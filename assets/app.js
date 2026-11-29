@@ -514,7 +514,7 @@ ${trail([], 'Starred')}
   const ME = {
     name: 'Amr Yasser', role: 'SOC Analyst (Tier 1)', place: 'Cairo, Egypt',
     email: 'amry02077@gmail.com', phone: '+20 115 556 3245', tel: '+201155563245',
-    linkedin: 'https://www.linkedin.com/in/amr-yasser-soc/', github: 'https://github.com/ammaryasser28',
+    linkedin: 'https://www.linkedin.com/in/bn-yasser/', github: 'https://github.com/ammaryasser28',
     cv: 'assets/Amr_Yasser_SOC_Analyst_CV.pdf',
     summary: 'SOC Analyst (Tier 1 / L1) with a Computer Science degree and a SOC-specialized Cybersecurity Diploma. Hands-on in security monitoring, alert triage, log analysis and incident investigation with Splunk SIEM, Wireshark, and Windows Security Event Logs.',
     about: [
@@ -697,7 +697,7 @@ ${trail([], '<code>whoami</code>')}
         <div class="who-contact">
           <a class="panel reveal ct" href="mailto:${ME.email}"><span class="panel-ico">${ic('mail')}</span><span><small>Email</small><b>${ME.email}</b></span></a>
           <a class="panel reveal ct" style="--d:1" href="tel:${ME.tel}"><span class="panel-ico">${ic('phone')}</span><span><small>Phone</small><b>${ME.phone}</b></span></a>
-          <a class="panel reveal ct" style="--d:2" href="${ME.linkedin}" target="_blank" rel="noopener"><span class="panel-ico">${ic('linkedin')}</span><span><small>LinkedIn</small><b>amr-yasser-soc</b></span></a>
+          <a class="panel reveal ct" style="--d:2" href="${ME.linkedin}" target="_blank" rel="noopener"><span class="panel-ico">${ic('linkedin')}</span><span><small>LinkedIn</small><b>bn-yasser</b></span></a>
           <div class="panel reveal ct" style="--d:3"><span class="panel-ico">${ic('pin')}</span><span><small>Location</small><b>${ME.place}</b></span></div>
         </div>
         <div class="who-cta reveal">
