@@ -512,18 +512,18 @@ ${trail([], 'Starred')}
 
   /* ---------- whoami: the author's profile ---------- */
   const ME = {
-    name: 'Amr Yasser', role: 'SOC Analyst (Tier 1)', place: 'Cairo, Egypt',
+    name: 'Amr Yasser', role: 'Cybersecurity Instructor · Blue Team & SOC', place: 'Cairo, Egypt',
     email: 'amry02077@gmail.com', phone: '+20 115 556 3245', tel: '+201155563245',
     linkedin: 'https://www.linkedin.com/in/bn-yasser/', github: 'https://github.com/ammaryasser28',
     cv: 'assets/Amr_Yasser_SOC_Analyst_CV.pdf',
-    summary: 'SOC Analyst (Tier 1 / L1) with a Computer Science degree and a SOC-specialized Cybersecurity Diploma. Hands-on in security monitoring, alert triage, log analysis and incident investigation with Splunk SIEM, Wireshark, and Windows Security Event Logs.',
+    summary: 'Blue Team and SOC-focused cybersecurity professional with a Computer Science degree and a SOC-specialized Cybersecurity Diploma. Hands-on in security monitoring, alert triage, log analysis and incident investigation with Splunk SIEM, Wireshark, and Windows Security Event Logs.',
     about: [
       'I teach the SOC-track Cybersecurity Diploma as an instructor at Route Academy, build detection and response labs mapped to MITRE ATT&CK, and administer Active Directory daily in an enterprise environment.',
       'I also write up everything I study and publish it here as Blue Team Notes, so the next analyst can learn it faster.',
     ],
     facts: [['Based in', 'Cairo, Egypt'], ['Focus', 'SOC, detection and response'], ['Languages', 'Arabic (native), English'], ['Degree', 'B.Sc. Computer Science'], ['Military service', 'Completed'], ['Open to', 'SOC Analyst L1 roles']],
     skills: [
-      ['shield', 'Security Operations', ['SIEM (Splunk)', 'Security Monitoring', 'Alert Triage', 'False-Positive Analysis', 'Log Analysis', 'Incident Response', 'Incident Reporting', 'IOC Analysis', 'Threat Hunting', 'Threat Intelligence', 'Phishing & Email Analysis', 'SOAR & Automation', 'Basic Malware Analysis', 'Vulnerability Assessment']],
+      ['shield', 'Security Operations', ['SIEM (Splunk)', 'Security Monitoring', 'Alert Triage', 'False-Positive Analysis', 'Log Analysis', 'Incident Response', 'Incident Reporting', 'IOC Analysis', 'Threat Hunting', 'Threat Intelligence', 'Phishing Analysis', 'Vulnerability Assessment']],
       ['layers', 'Frameworks', ['MITRE ATT&CK', 'Cyber Kill Chain', 'Pyramid of Pain', 'NIST Cybersecurity Framework', 'Zero Trust']],
       ['net', 'Network Security', ['Wireshark', 'TCP/IP', 'OSI Model', 'ARP / DHCP / DNS / HTTP Analysis', 'IDS/IPS', 'Firewalls (FortiGate)', 'VLANs', 'Port Security', 'DHCP Snooping', 'Dynamic ARP Inspection']],
       ['lock', 'Windows & Identity', ['Active Directory', 'Kerberos & NTLM', 'Windows Security Event Logs', 'Sysmon', 'PowerShell Logging', 'EDR Concepts', 'NTFS Permissions', 'Windows Hardening']],
@@ -562,7 +562,7 @@ ${trail([], 'Starred')}
   let whoTimer = 0;
   let whoScroll = null;
   function renderWhoami() {
-    document.title = 'Amr Yasser | SOC Analyst';
+    document.title = 'Amr Yasser | Cybersecurity Instructor';
     const total = DATA.tracks.reduce((a, t) => a + t.count, 0);
     const issuers = [...new Set(ME.certs.map((c) => c.by))];
     const sec = (id, icon, title, sub, body, cls = '') => `
@@ -710,7 +710,7 @@ ${trail([], '<code>whoami</code>')}
     // the terminal types its commands once, then stays
     clearTimeout(whoTimer);
     const term = document.getElementById('term');
-    const lines = [['whoami', 'amr_yasser'], ['cat role.txt', 'SOC Analyst (Tier 1) · Cairo, Egypt'], ['ls skills/', 'siem/  log-analysis/  incident-response/\nactive-directory/  network-security/'], ['cat status.txt', 'open to SOC Analyst roles']];
+    const lines = [['whoami', 'amr_yasser'], ['cat role.txt', 'Cybersecurity Instructor · Cairo, Egypt'], ['ls skills/', 'siem/  log-analysis/  incident-response/\nactive-directory/  network-security/'], ['cat status.txt', 'open to SOC Analyst roles']];
     const prompt = '<span class="t-p">amr@blue-team</span><span class="t-c">:</span><span class="t-d">~</span><span class="t-c">$</span> ';
     const row = (cmd, out) => `<div class="t-row">${prompt}<span class="t-cmd">${esc(cmd)}</span></div>${out === null ? '' : `<div class="t-out">${esc(out)}</div>`}`;
     // then it keeps watching: a quiet tail of the alert log, the way a SOC screen never stops
@@ -825,7 +825,7 @@ ${trail([], '<code>whoami</code>')}
           <div class="welcome-text">
             <p class="hello">Welcome, I'm</p>
             <h1>Bn Yasser</h1>
-            <p class="role">SOC Analyst</p>
+            <p class="role">Cybersecurity Instructor</p>
             <p class="tagline">Documenting everything I learn in blue team, so others can learn it faster.</p>
             <p class="bio">${total} notes across four security courses, from networking basics to SANS SEC450, each with interactive diagrams and a full English version.</p>
             <div class="actions">
