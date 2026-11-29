@@ -518,7 +518,7 @@ ${trail([], 'Starred')}
     cv: 'assets/Amr_Yasser_SOC_Analyst_CV.pdf',
     summary: 'SOC Analyst (Tier 1 / L1) with a Computer Science degree and a SOC-specialized Cybersecurity Diploma. Hands-on in security monitoring, alert triage, log analysis and incident investigation with Splunk SIEM, Wireshark, and Windows Security Event Logs.',
     about: [
-      'I build detection and response labs mapped to MITRE ATT&CK, mentor Cybersecurity Diploma students, and administer Active Directory daily in an enterprise environment.',
+      'I teach the SOC-track Cybersecurity Diploma as an instructor at Route Academy, build detection and response labs mapped to MITRE ATT&CK, and administer Active Directory daily in an enterprise environment.',
       'I also write up everything I study and publish it here as Blue Team Notes, so the next analyst can learn it faster.',
     ],
     facts: [['Based in', 'Cairo, Egypt'], ['Focus', 'SOC, detection and response'], ['Languages', 'Arabic (native), English'], ['Degree', 'B.Sc. Computer Science'], ['Military service', 'Completed'], ['Open to', 'SOC Analyst L1 roles']],
@@ -530,10 +530,13 @@ ${trail([], 'Starred')}
       ['tools', 'Systems & Tools', ['Linux (Ubuntu, Kali)', 'Bash', 'Python (Basic Scripting)', 'Git', 'GitHub Actions', 'VMware', 'Cisco IOS', 'Cisco Packet Tracer', 'Yersinia', 'arpspoof']],
     ],
     jobs: [
-      { t: 'Cybersecurity Mentor', kind: 'Part-time', org: 'Route Academy', when: 'Jul 2026 – Present', now: true, pts: [
-        'Mentor Cybersecurity Diploma students (SOC track) and run weekly hands-on workshops covering the Introduction to Cybersecurity and Cybersecurity Essentials courses.',
-        'Design hands-on SOC labs end to end (attack, detect, mitigate): lab environment, step-by-step tasks, explanation material, and graded assignments.',
-        'Review and grade student incident reports, giving feedback on evidence, indicators of compromise, and recommended mitigations.'] },
+      { t: 'Cybersecurity Instructor', kind: 'Part-time', org: 'Route Academy', when: 'Nov 2026 – Present', now: true, pts: [
+        'Promoted from Mentor to Instructor. Teach the full SOC-track Cybersecurity Diploma, all four courses from Introduction to Cybersecurity to Incident Response.',
+        'Prepare slides, live demos, and in-class practice for every session, and record and publish each session for students.',
+        'Own the track\'s hands-on labs: design SOC labs end to end (attack, detect, mitigate) with the lab environment, step-by-step tasks, explanation material, and graded assignments, giving the mentors a set lab curriculum to run with students.'] },
+      { t: 'Cybersecurity Mentor', kind: 'Part-time', org: 'Route Academy', when: 'Jul 2026 – Nov 2026', pts: [
+        'Mentored Cybersecurity Diploma students (SOC track) and ran weekly hands-on workshops covering the Introduction to Cybersecurity and Cybersecurity Essentials courses.',
+        'Reviewed and graded student incident reports, giving feedback on evidence, indicators of compromise, and recommended mitigations.'] },
       { t: 'IT Support Specialist', kind: '', org: 'NG University', when: 'Oct 2025 – Present', now: true, pts: [
         'Administer Active Directory user accounts, security groups, permissions, and password resets, following access control and least-privilege practices.',
         'Triage, document, and resolve user incidents and service requests through Zoho ServiceDesk Plus, escalating when needed.',
