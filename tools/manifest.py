@@ -31,7 +31,7 @@ TRACKS = [
 
 SMALL = {"and", "of", "the", "a", "vs", "to", "in", "for", "on"}
 UP = {"vpn": "VPN", "dlp": "DLP", "siem": "SIEM", "mdm": "MDM", "raid": "RAID", "lockbit": "LockBit",
-      "ssh": "SSH", "dns": "DNS"}
+      "ssh": "SSH", "dns": "DNS", "waf": "WAF"}
 
 
 def pretty(name, is_file=True):
@@ -84,9 +84,10 @@ for t in TRACKS:
             words = len(WORD.findall(text))
             parts = rel.split("/")
             title = pretty(parts[-1])
-            # a dashed file name ("log4shell-case-study.md") can't carry capitals or punctuation,
-            # so the note's own Topic cell names it when it has one
-            if "-" in parts[-1] and " " not in parts[-1].strip():
+            # a dashed or all-lowercase file name ("log4shell-case-study.md", "waf.md") can't carry
+            # capitals or punctuation, so the note's own Topic cell names it when it has one
+            stem = parts[-1][:-3]
+            if " " not in stem.strip() and ("-" in stem or stem == stem.lower()):
                 title = topic_of(text) or title
             sub = [pretty(p, False) for p in parts[1:-1]]
             note = {"path": rel, "title": title, "sub": sub, "words": words}
