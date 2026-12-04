@@ -563,10 +563,13 @@ ${trail([], 'Starred')}
       { t: 'Cybersecurity Mentor', kind: 'Part-time', org: 'Route Academy', when: 'Jul 2026 – Nov 2026', pts: [
         'Mentored Cybersecurity Diploma students (SOC track) and ran weekly hands-on workshops covering the Introduction to Cybersecurity and Cybersecurity Essentials courses.',
         'Reviewed and graded student incident reports, giving feedback on evidence, indicators of compromise, and recommended mitigations.'] },
-      { t: 'IT Support Specialist', kind: '', org: 'NG University', when: 'Oct 2025 – Present', now: true, pts: [
+      { t: 'Senior IT Support Specialist', kind: '', org: 'NG University', when: 'Dec 2026 – Present', now: true, pts: [
+        'Promoted from IT Support Specialist.',
+        'Own Kaspersky endpoint updates through Kaspersky Security Center: deploy updates across the university\'s devices and follow up on any device that misses them.',
         'Administer Active Directory user accounts, security groups, permissions, and password resets, following access control and least-privilege practices.',
         'Triage, document, and resolve user incidents and service requests through Zoho ServiceDesk Plus, escalating when needed.',
         'Configure Cisco switches (VLANs, Port Security) and manage endpoints with ManageEngine Desktop Central and ADManager Plus.'] },
+      { t: 'IT Support Specialist', kind: '', org: 'NG University', when: 'Oct 2025 – Dec 2026', pts: [] },
       { t: 'Coding Instructor', kind: 'Part-time', org: 'iSchool', when: 'May 2026 – Jul 2026', pts: [
         'Delivered hands-on coding sessions and technical training to scholarship students, focusing on programming logic and foundational computer science concepts.'] },
     ],
@@ -654,7 +657,7 @@ ${trail([], '<code>whoami</code>')}
             <div class="panel">
               <div class="tl-top"><h3>${esc(j.t)}${j.kind ? `<small>${j.kind}</small>` : ''}</h3><span class="tl-when">${j.when}</span></div>
               <p class="tl-org">${esc(j.org)}</p>
-              <ul>${j.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+              ${j.pts.length ? `<ul>${j.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
             </div>
           </li>`).join('')}
         </ol>`)}
