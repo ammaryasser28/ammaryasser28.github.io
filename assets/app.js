@@ -96,7 +96,7 @@
     store.set('stars', STARS);
     renderNav();
     const p = new URLSearchParams(location.search);
-    if (p.has('starred') || (!p.get('t') && !p.has('courses') && !p.has('whoami'))) { const y = scrollY; route(true); scrollTo(0, y); return; }
+    if (p.has('starred') || (!p.get('t') && !p.has('courses') && !p.has('whoami') && !p.has('interview'))) { const y = scrollY; route(true); scrollTo(0, y); return; }
     document.querySelectorAll('[data-star]').forEach((x) => {
       if (x.dataset.star !== k) return;
       x.setAttribute('aria-pressed', String(!had));
@@ -193,6 +193,7 @@
     c_copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
     c_list: '<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/>',
     term: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/>',
+    qa: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/><path d="M9.8 8a2.3 2.3 0 1 1 3.2 2.1c-.6.3-1 .8-1 1.400v.2M12 13.6v.2"/>',
     download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',
     phone: '<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/>',
     pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
@@ -249,7 +250,8 @@
     const onCourses = p.has('courses') && !cur;
     const onMe = p.has('whoami') && !cur;
     const onStars = p.has('starred') && !cur;
-    const onHome = !cur && !onCourses && !onMe && !onStars;
+    const onIv = p.has('interview') && !cur;
+    const onHome = !cur && !onCourses && !onMe && !onStars && !onIv;
     if (!onCourses) coursesFold = null;
     const open = coursesFold === null ? (onCourses || !!cur) : !coursesFold;
     const animate = open && !coursesWasOpen;
@@ -262,6 +264,7 @@
       <nav class="nav-scroll" aria-label="Site">
         <a class="nav-item${onHome ? ' active' : ''}" href="./">${ic('home')}<span>Dashboard</span></a>
         <a class="nav-item nav-stars${onStars ? ' active' : ''}" href="?starred">${ic('star')}<span>Starred</span>${STARS.length ? `<span class="nc-count">${STARS.length}</span>` : ''}</a>
+        <a class="nav-item nav-iv${onIv ? ' active' : ''}" href="?interview" title="Interview questions from the notes and real SOC interviews">${ic('qa')}<span>Interview Questions</span></a>
         <a class="nav-item nav-who${onMe ? ' active' : ''}" href="?whoami" title="About the author">${ic('term')}<span><code>whoami</code></span></a>
         <a class="nav-item nav-courses${onCourses ? ' active' : ''}" href="?courses" aria-expanded="${open}" aria-controls="nav-courses">${ic('layers')}<span>Courses</span><span class="nc-count">${DATA.tracks.length}</span>${ic('chev', 'i nc-chev')}</a>
         <div class="nav-group${open && !animate ? ' open' : ''}" id="nav-courses"><div class="ng-inner">
@@ -406,6 +409,7 @@
     if (p.get('t')) return renderMissing();
     if (p.has('courses')) return renderCourses();
     if (p.has('whoami')) return renderWhoami();
+    if (p.has('interview')) return renderInterview();
     if (p.has('starred')) return renderStarred();
     renderHome();
   }
@@ -533,6 +537,122 @@ ${trail([], 'Starred')}
     </div>`;
     V.enhance(main);
     main.querySelectorAll('.star-tabs button').forEach((b) => b.addEventListener('click', () => { starFilter = b.dataset.kind; const y = scrollY; renderStarred(); scrollTo(0, y); }));
+    scrollTo(0, 0);
+  }
+
+
+  /* ---------- interview: questions built from the notes and from real SOC interviews ---------- */
+  let IV = null, ivLevel = '', ivQuery = '';
+  const ivOpen = new Set();
+  const loadInterview = () => IV ? Promise.resolve(IV) : fetch('data/interview.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => (IV = d));
+  function renderInterview() {
+    setTitle('Interview Questions');
+    if (!IV) {
+      main.innerHTML = `<div class="page iv-page">${trail([], 'Interview Questions')}<p class="iv-loading">Loading the questions…</p></div>`;
+      loadInterview().then(() => { if (new URLSearchParams(location.search).has('interview')) renderInterview(); })
+        .catch(() => { const el = main.querySelector('.iv-loading'); if (el) el.textContent = 'The questions could not be loaded. Check your connection and refresh the page.'; });
+      return;
+    }
+    const p = new URLSearchParams(location.search);
+    const topics = IV.topics;
+    let topic = p.get('topic') || '';
+    if (topic && !topics.some((x) => x.id === topic)) topic = '';
+    const ar = LANG !== 'en';
+    const all = IV.questions;
+    const fromNotes = all.filter((q) => q.src === 'notes').length;
+    main.innerHTML = `
+    <div class="page iv-page">
+${trail([], 'Interview Questions')}
+      <header class="cp-head reveal">
+        <div class="cp-text">
+          <h1>Interview Questions</h1>
+          <p>SOC and blue team interview questions with model answers: built from the notes on this site and from what is actually asked in SOC Analyst interviews. Read the question, answer it out loud, then open the answer to check yourself.</p>
+        </div>
+        <div class="ch-stats cp-stats">
+          <div><b data-count="${all.length}">${all.length}</b><span>Questions</span></div>
+          <div><b data-count="${topics.length}">${topics.length}</b><span>Topics</span></div>
+          <div><b data-count="${fromNotes}">${fromNotes}</b><span>From the notes</span></div>
+        </div>
+      </header>
+      <div class="iv-tools reveal">
+        <label class="iv-search">${ic('zoom')}<input type="search" placeholder="Search the questions and answers" value="${esc(ivQuery)}" aria-label="Search the interview questions"></label>
+        <div class="cert-tabs iv-levels" role="group" aria-label="Level">
+          ${[['', 'All levels'], ['Junior', 'Junior'], ['Mid', 'Mid']].map(([k, l]) => `<button type="button" data-level="${k}" aria-pressed="${ivLevel === k}">${l}</button>`).join('')}
+        </div>
+        <button class="btn iv-all" type="button">Open all answers</button>
+      </div>
+      <div class="cert-tabs iv-topics reveal" role="group" aria-label="Topic"></div>
+      <div id="iv-list"></div>
+      <p class="fine">${ar ? 'Answers are shown in Arabic with English terms. Switch the language at the top to read them in English, the way you would answer in the interview.' : 'Answers are shown in English, the way you would say them in the interview. Switch the language at the top to read them in Arabic.'} Facts were checked against the notes and official sources; standards change, so check the linked note for details.</p>
+    </div>`;
+    const list = main.querySelector('#iv-list'), tabs = main.querySelector('.iv-topics');
+    const textOf = (q) => `${q.en.q} ${q.en.a} ${q.ar.q} ${q.ar.a}`.toLowerCase();
+    const shown = () => {
+      const s = ivQuery.trim().toLowerCase();
+      return all.filter((q) => (!ivLevel || q.level === ivLevel) && (!s || textOf(q).includes(s)));
+    };
+    const draw = () => {
+      const pool = shown();
+      if (topic && !pool.some((q) => q.topic === topic) && ivQuery) topic = '';
+      tabs.innerHTML = [['', 'All', pool.length], ...topics.map((x) => [x.id, x.en, pool.filter((q) => q.topic === x.id).length])]
+        .filter(([k, , c]) => !k || c).map(([k, l, c]) => `<button type="button" data-topic="${k}" aria-pressed="${topic === k}">${esc(l)}<span>${c}</span></button>`).join('');
+      const qs = pool.filter((q) => !topic || q.topic === topic);
+      const groups = topics.filter((x) => qs.some((q) => q.topic === x.id));
+      list.innerHTML = qs.length ? groups.map((g) => `
+        <section class="iv-group">
+          <h2>${esc(g.en)}${ar ? `<small dir="rtl" lang="ar">${esc(g.ar)}</small>` : ''}<span>${qs.filter((q) => q.topic === g.id).length}</span></h2>
+          ${qs.filter((q) => q.topic === g.id).map((q, i) => {
+            const L = ar ? q.ar : q.en, d = ar ? ' dir="rtl" lang="ar"' : ' lang="en"', o = ivOpen.has(q.id);
+            return `
+          <article class="iq${o ? ' open' : ''}" data-id="${q.id}">
+            <button class="iq-q" type="button" aria-expanded="${o}" aria-controls="iqa-${q.id}">
+              <span class="iq-n">${i + 1}</span>
+              <span class="iq-text"${d}>${esc(L.q)}</span>
+              <span class="iq-lvl lvl-${q.level.toLowerCase()}">${q.level}</span>
+              ${ic('chev', 'i iq-chev')}
+            </button>
+            <div class="iq-a" id="iqa-${q.id}"${o ? '' : ' hidden'}>
+              <p${d}>${esc(L.a)}</p>
+              <div class="iq-tip"${d}><b>${ar ? 'الـ interviewer عايز يسمع إيه' : 'What the interviewer wants to hear'}</b><p>${esc(L.tip)}</p></div>
+              <div class="iq-foot">
+                <span class="iq-src">${q.src === 'notes' ? `${ic('notes')}From the notes` : `${ic('brief')}Commonly asked in SOC interviews`}</span>
+                ${q.link ? `<a href="?t=${q.link.t}&n=${encodeURIComponent(q.link.n)}">Read the note: ${esc(q.link.title)} ${ic('chev', 'i')}</a>` : ''}
+              </div>
+            </div>
+          </article>`;
+          }).join('')}
+        </section>`).join('') : `<p class="iv-empty">No question matches “${esc(ivQuery)}”. Try another word.</p>`;
+      main.querySelector('.iv-all').textContent = qs.length && qs.every((q) => ivOpen.has(q.id)) ? 'Close all answers' : 'Open all answers';
+    };
+    draw();
+    V.enhance(main);
+    tabs.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-topic]'); if (!b) return;
+      topic = b.dataset.topic;
+      const u = new URLSearchParams(location.search); if (topic) u.set('topic', topic); else u.delete('topic');
+      history.replaceState(history.state, '', `?${u.toString().replace(/=(?=&|$)/g, '')}`);
+      draw();
+    });
+    main.querySelector('.iv-levels').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-level]'); if (!b) return;
+      ivLevel = b.dataset.level;
+      main.querySelectorAll('.iv-levels button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      draw();
+    });
+    let tm;
+    main.querySelector('.iv-search input').addEventListener('input', (e) => { clearTimeout(tm); tm = setTimeout(() => { ivQuery = e.target.value; draw(); }, 120); });
+    list.addEventListener('click', (e) => {
+      const b = e.target.closest('.iq-q'); if (!b) return;
+      const art = b.parentElement, id = art.dataset.id, o = !ivOpen.has(id);
+      if (o) ivOpen.add(id); else ivOpen.delete(id);
+      art.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o)); art.querySelector('.iq-a').hidden = !o;
+    });
+    main.querySelector('.iv-all').addEventListener('click', () => {
+      const qs = shown().filter((q) => !topic || q.topic === topic);
+      const openAll = !qs.every((q) => ivOpen.has(q.id));
+      qs.forEach((q) => (openAll ? ivOpen.add(q.id) : ivOpen.delete(q.id)));
+      draw();
+    });
     scrollTo(0, 0);
   }
 
