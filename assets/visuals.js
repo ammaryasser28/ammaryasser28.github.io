@@ -129,14 +129,14 @@ window.Visuals = (() => {
       return `<div class="cmap cm-layers" aria-label="Course map">
         ${head('Course stack', `${n} layers, from the first to the last topic`)}
         <div class="cm-body"><span class="cm-packet" aria-hidden="true"></span><span class="cm-packet late" aria-hidden="true"></span>
-          ${units.map((u, i) => item(u, i, 'cm-layer', `<span class="cm-no">L${i + 1}</span><span class="cm-name">${e(u.name)}</span><span class="cm-count">${u.count} notes</span>`)).join('')}
+          ${units.map((u, i) => item(u, i, 'cm-layer', `<span class="cm-no">L${i + 1}</span><span class="cm-name">${e(u.name)}</span><span class="cm-count">${u.count} ${u.count === 1 ? 'note' : 'notes'}</span>`)).join('')}
         </div></div>`;
     }
     if (slug === 'intro') {
       return `<div class="cmap cm-cipher" aria-label="Course map">
         ${head('Decrypted topics', `${n} blocks. Hover one to decrypt it again`)}
         <div class="cm-body">
-          ${units.map((u, i) => item(u, i, 'cm-tile', `<svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="cm-name" data-text="${e(u.name)}">${e(u.name)}</span><span class="cm-count">${u.count} notes</span>`)).join('')}
+          ${units.map((u, i) => item(u, i, 'cm-tile', `<svg class="cm-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="cm-name" data-text="${e(u.name)}">${e(u.name)}</span><span class="cm-count">${u.count} ${u.count === 1 ? 'note' : 'notes'}</span>`)).join('')}
         </div></div>`;
     }
     if (slug === 'essentials') {

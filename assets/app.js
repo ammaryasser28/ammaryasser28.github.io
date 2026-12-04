@@ -104,6 +104,26 @@
       if (!had) { x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); }
     });
   }, true);
+  // Notes were reorganized into numbered modules (Dec 2026). data/moved.json maps each old "course|path"
+  // to its new one, so old links still open the right note and this browser keeps its reading progress and stars.
+  let MOVED = {};
+  function migrateMoved() {
+    let changed = false;
+    [...readSet].forEach((k) => { if (MOVED[k]) { readSet.delete(k); readSet.add(MOVED[k]); changed = true; } });
+    if (changed) store.set('read', [...readSet]);
+    let starsChanged = false;
+    STARS = STARS.map((e) => {
+      const to = MOVED[`${e.t}|${e.n}`];
+      if (!to) return e;
+      starsChanged = true;
+      const [t, ...rest] = to.split('|');
+      const ne = { ...e, t, n: rest.join('|') };
+      return { ...ne, k: starKey(ne) };
+    });
+    if (starsChanged) store.set('stars', STARS);
+    const last = store.get('last', null);
+    if (last && MOVED[`${last.t}|${last.n}`]) { const [t, ...rest] = MOVED[`${last.t}|${last.n}`].split('|'); store.set('last', { t, n: rest.join('|') }); }
+  }
   const isRead = (t, path) => readSet.has(key(t, path));
   const readCount = (t) => flatNotes(t).filter((n) => isRead(t, n.path)).length;
   function markRead(t, path) {
@@ -372,6 +392,12 @@
   function route(quiet) {
     if (!quiet) setTimeout(track, 0);
     const p = new URLSearchParams(location.search);
+    const to = p.get('t') && p.get('n') && MOVED[`${p.get('t')}|${p.get('n')}`];
+    if (to && !(trackBy(p.get('t')) && flatNotes(trackBy(p.get('t'))).some((x) => x.path === p.get('n')))) {
+      const [mt, ...rest] = to.split('|');
+      p.set('t', mt); p.set('n', rest.join('|'));
+      history.replaceState(history.state, '', `?${p.toString()}${location.hash}`);
+    }
     const t = p.get('t') && trackBy(p.get('t'));
     const n = p.get('n');
     renderNav();
@@ -388,13 +414,13 @@
   /* ---------- home ---------- */
   const PICKS = [
     { t: 'sec450', n: '450.3 - Understanding Hosts, Logs, and Files/Interpreting Important Events.md', icon: 'log', hook: 'The Windows and Linux events an analyst reads every shift: 4624, 4625, 4688, 7045 and Kerberos.' },
-    { t: 'essentials', n: 'Security Framework/MITRE ATT&CK Framework.md', icon: 'grid', hook: 'Tactics, techniques and procedures, and how the matrix describes a real intrusion.' },
-    { t: 'essentials', n: 'Pyramid of Pain.md', icon: 'pyramid', hook: 'Why blocking a hash barely slows an attacker down, and blocking their behaviour does.' },
-    { t: 'essentials', n: 'Security Framework/Cyber Kill Chain.md', icon: 'chain', hook: 'The seven phases of an attack and where a SOC can break the chain.' },
+    { t: 'essentials', n: '02 - Security Frameworks/04 - MITRE ATT&CK Framework.md', icon: 'grid', hook: 'Tactics, techniques and procedures, and how the matrix describes a real intrusion.' },
+    { t: 'essentials', n: '02 - Security Frameworks/05 - Pyramid of Pain.md', icon: 'pyramid', hook: 'Why blocking a hash barely slows an attacker down, and blocking their behaviour does.' },
+    { t: 'essentials', n: '02 - Security Frameworks/02 - Cyber Kill Chain.md', icon: 'chain', hook: 'The seven phases of an attack and where a SOC can break the chain.' },
     { t: 'sec450', n: '450.1 - Blue Team Tools and Operation /SIEM and Automation.md', icon: 'siem', hook: 'What a SIEM collects, how correlation turns events into alerts, and where automation helps.' },
-    { t: 'essentials', n: 'Log-Analysis-and-Digital-Forensics/impossible-travel-and-vpn-detection.md', icon: 'globe', hook: 'One account logging in from two countries an hour apart, and how to rule out the VPN.' },
-    { t: 'intro', n: 'DNS/DNS Sinkhole.md', icon: 'sink', hook: 'Redirecting malicious domains to a safe address so infected hosts reveal themselves.' },
-    { t: 'essentials', n: 'SOC Analyst Fundamentals.md', icon: 'radar', hook: 'The tiers, the alert queue and the daily work of a SOC analyst.' },
+    { t: 'essentials', n: '07 - Log Analysis & Digital Forensics/03 - Impossible Travel & VPN Detection.md', icon: 'globe', hook: 'One account logging in from two countries an hour apart, and how to rule out the VPN.' },
+    { t: 'essentials', n: '03 - Network Security Architecture/07 - DNS Sinkhole — How It Works & How It Can Be Bypassed.md', icon: 'sink', hook: 'Redirecting malicious domains to a safe address so infected hosts reveal themselves.' },
+    { t: 'pre-security', n: '01 - Introduction to Cyber Security/01 - What Is Cybersecurity — Careers, Red vs Blue & the SOC.md', icon: 'radar', hook: 'Red, blue and purple teams, the SOC tiers and the daily work of a SOC analyst.' },
   ];
   const pickList = () => PICKS.map((p) => ({ ...p, track: trackBy(p.t) }))
     .filter((p) => p.track && flatNotes(p.track).some((x) => x.path === p.n))
@@ -1780,7 +1806,8 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
   const UPPER = { vpn: 'VPN', dlp: 'DLP', siem: 'SIEM', mdm: 'MDM', raid: 'RAID', lockbit: 'LockBit', ssh: 'SSH', dns: 'DNS' };
   function pretty(name, isFile = true) {
     if (isFile && name.toLowerCase().endsWith('.md')) name = name.slice(0, -3);
-    name = name.trim();
+    // folders and files are numbered in study order ("03 - Cryptography/02 - Hashing.md"); the number is for sorting only
+    name = name.trim().replace(/^\d+\s*-\s*/, '');
     if (name.includes(' ')) return name;
     return name.replace(/-/g, ' ').split(/\s+/).filter(Boolean)
       .map((w, i) => UPPER[w.toLowerCase()] || (i && SMALL.has(w.toLowerCase()) ? w : w.slice(0, 1).toUpperCase() + w.slice(1)))
@@ -1855,10 +1882,13 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
   }
 
   /* ---------- boot ---------- */
+  const movedP = fetch('data/moved.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   fetch('data/manifest.json')
     .then((r) => r.json())
     .then(async (d) => {
       DATA = d;
+      MOVED = await movedP;
+      migrateMoved();
       const live = Promise.allSettled(DATA.tracks.map(liveTrack));
       const meta = live.then(() => Promise.all(DATA.tracks.map((t) => fetch(`${RAW}/${DATA.owner}/${t.repo}/${refOf(t)}/.site/meta.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null))))
         .then(async (ms) => {

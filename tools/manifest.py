@@ -13,15 +13,15 @@ ONLY = sys.argv[3] if len(sys.argv) > 3 else None
 TRACKS = [
     dict(slug="pre-security", repo="Pre-Security", clone="pre-security",
          name="Pre-Security", ar="ما قبل الأمن السيبراني",
-         blurb="Networking and Linux fundamentals: the OSI and TCP/IP models, core protocols, and the Linux file system, users and permissions.",
+         blurb="Where the path starts: how the field and the SOC work, networking from the OSI model to subnetting, core protocols, and Linux and Windows fundamentals.",
          status=None),
     dict(slug="intro", repo="Introduction-To-Cyber-Security", clone="introduction-to-cyber-security",
          name="Introduction to Cybersecurity", ar="مقدمة في الأمن السيبراني",
-         blurb="How networks and the web work, how common attacks abuse them, and the controls that stop them: DNS, cryptography, firewalls, IDS and IPS.",
+         blurb="The core security concepts: risk and the CIA triad, cryptography, firewalls and secure network design, how the web and email work, and the network attacks that abuse them.",
          status=None),
     dict(slug="essentials", repo="Cyber-Security-Essentials", clone="cyber-security-essentials",
          name="Cybersecurity Essentials", ar="أساسيات الأمن السيبراني",
-         blurb="The defensive side end to end: MITRE ATT&CK and the Kill Chain, Active Directory, Zero Trust, DLP, log analysis and ransomware resilience.",
+         blurb="The defender's work end to end: SOC frameworks, network security, Zero Trust and Active Directory, log analysis, web attacks, vulnerability management, DLP and ransomware resilience.",
          status=None),
     dict(slug="sec450", repo="SEC450", clone="sec450",
          name="SANS SEC450", ar="أساسيات البلو تيم",
@@ -37,7 +37,8 @@ UP = {"vpn": "VPN", "dlp": "DLP", "siem": "SIEM", "mdm": "MDM", "raid": "RAID", 
 def pretty(name, is_file=True):
     if is_file:
         name = name[:-3] if name.lower().endswith(".md") else name
-    name = name.strip()
+    # folders and files are numbered in study order ("03 - Cryptography/02 - Hashing.md"); the number only sorts them
+    name = re.sub(r"^\d+\s*-\s*", "", name.strip())
     if " " in name:
         return name
     words = name.replace("-", " ").split()
