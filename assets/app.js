@@ -613,6 +613,7 @@ ${trail([], 'Interview Questions')}
             </button>
             <div class="iq-a" id="iqa-${q.id}"${o ? '' : ' hidden'}>
               <p${d}>${esc(L.a)}</p>
+              ${q.dg ? `<figure class="diagram iq-dg" dir="ltr" data-h="${h36(q.dg)}"><pre class="mermaid">${esc(q.dg)}</pre></figure>` : ''}
               <div class="iq-tip"${d}><b>${ar ? 'الـ interviewer عايز يسمع إيه' : 'What the interviewer wants to hear'}</b><p>${esc(L.tip)}</p></div>
               <div class="iq-foot">
                 <span class="iq-src">${q.src === 'notes' ? `${ic('notes')}From the notes` : `${ic('brief')}Commonly asked in SOC interviews`}</span>
@@ -623,6 +624,7 @@ ${trail([], 'Interview Questions')}
           }).join('')}
         </section>`).join('') : `<p class="iv-empty">No question matches “${esc(ivQuery)}”. Try another word.</p>`;
       main.querySelector('.iv-all').textContent = qs.length && qs.every((q) => ivOpen.has(q.id)) ? 'Close all answers' : 'Open all answers';
+      ivDraw(list);
     };
     draw();
     V.enhance(main);
@@ -646,6 +648,7 @@ ${trail([], 'Interview Questions')}
       const art = b.parentElement, id = art.dataset.id, o = !ivOpen.has(id);
       if (o) ivOpen.add(id); else ivOpen.delete(id);
       art.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o)); art.querySelector('.iq-a').hidden = !o;
+      if (o) ivDraw(art);
     });
     main.querySelector('.iv-all').addEventListener('click', () => {
       const qs = shown().filter((q) => !topic || q.topic === topic);
@@ -654,6 +657,31 @@ ${trail([], 'Interview Questions')}
       draw();
     });
     scrollTo(0, 0);
+  }
+
+  // diagrams under the open answers: drawn live (cached per theme) when the answer opens, then animated like the notes'
+  let ivBusy = Promise.resolve();
+  function ivDraw(root) {
+    const figs = [...root.querySelectorAll('.iq-a:not([hidden]) figure.iq-dg')].filter((f) => f.querySelector('pre.mermaid') && !f.dataset.ready);
+    if (!figs.length) return;
+    figs.forEach((f) => f.classList.add('pending'));
+    ivBusy = ivBusy.then(async () => {
+      let mm;
+      try { if (document.fonts && document.fonts.ready) await document.fonts.ready; mm = await readyMermaid(); } catch (e) {
+        figs.forEach((f) => { f.classList.remove('pending'); f.classList.add('as-code'); }); return;
+      }
+      const mode = isDark() ? 'd' : 'l';
+      for (const f of figs) {
+        if (!f.isConnected || f.dataset.ready) continue;
+        const key = `${mode}|${f.dataset.h}`;
+        try {
+          let svg = svgCache.get(key);
+          if (!svg) { svg = await drawLive(mm, f.querySelector('pre.mermaid').textContent, f.clientWidth || 640); svgCache.set(key, svg); }
+          place(f, svg);
+        } catch (e) { f.classList.remove('pending'); f.classList.add('as-code'); if (window.__ivErr) window.__ivErr.push([f.dataset.h, String(e && e.message || e)]); }
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    });
   }
 
   /* ---------- whoami: the author's profile ---------- */
