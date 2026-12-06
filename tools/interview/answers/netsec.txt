@@ -1,0 +1,338 @@
+# Network Security Controls
+
+@@ da2f5114
+TIP: Name the state table and note that it can be exhausted: a SYN flood fills it, which links nicely to DoS questions.
+S: A stateless firewall judges every packet alone. A stateful firewall tracks connections, so it allows replies automatically and drops packets that don't belong to a known session.
+T: :: Stateless :: Stateful
+T: Looks at :: Each packet alone: IPs, ports, protocol :: The packet plus the connection it belongs to (state table)
+T: Return traffic :: Needs its own explicit rules :: Allowed automatically for established sessions
+T: Unsolicited ACK packet :: May pass if a rule matches it :: Dropped: no matching connection
+T: Typical example :: Router ACLs :: Almost every modern firewall
+M: Thinking stateful means it inspects the application content. That's deep packet inspection or an NGFW; stateful only tracks the connection state.
+-- ar
+TIP: اذكر الـ state table بالاسم، وإنها ممكن تتملي: الـ SYN flood بيملاها، وده بيربطك بأسئلة الـ DoS.
+S: الـ stateless firewall بيحكم على كل packet لوحدها. الـ stateful firewall بيتابع الـ connections، فبيعدّي الردود لوحده وبيرمي أي packet مش تبع session معروفة.
+T: :: Stateless :: Stateful
+T: بيبص على :: كل packet لوحدها: الـ IPs والـ ports والـ protocol :: الـ packet والـ connection اللي تبعها (الـ state table)
+T: الترافيك الراجع :: محتاج rules مخصوصة ليه :: بيعدي لوحده للـ sessions المفتوحة
+T: ACK packet محدش طلبها :: ممكن تعدي لو فيه rule بتطابقها :: بتترمي: مفيش connection مطابق
+T: مثال مشهور :: الـ ACLs على الـ routers :: تقريبًا أي firewall حديث
+M: إنك تفتكر إن الـ stateful معناه إنه بيفحص محتوى الـ application. ده الـ deep packet inspection أو الـ NGFW، والـ stateful بيتابع حالة الـ connection بس.
+
+@@ 223ee15b
+TIP: Add that you'd log deny rules and review hit counts. Rules with zero hits for months are candidates for removal.
+S: Rules are checked top to bottom, the first match wins, and anything that matches nothing hits the implicit deny at the end.
+P: 1. Top to bottom :: The firewall compares the packet with each rule in order.
+P: 2. First match wins :: The first matching rule's action (allow or deny) is applied and checking stops.
+P: 3. Implicit deny :: If no rule matches, the default rule at the bottom drops the traffic.
+P: Ordering mistake :: "Allow any to web server" placed above "Deny 203.0.113.50 to web server" means the deny never triggers.
+P: Good practice :: Specific rules above general ones, a business reason for every rule, logging on deny rules, and periodic reviews to remove unused or any-any rules.
+M: Thinking the firewall picks the "best" or most specific rule. It doesn't; it takes the first match, so order decides everything.
+-- ar
+TIP: زوّد إنك بتعمل logging للـ deny rules وبتراجع الـ hit counts. الـ rules اللي ما اتطابقتش شهور مرشحة إنها تتشال.
+S: الـ rules بتتفحص من فوق لتحت، وأول rule بتطابق هي اللي بتتنفذ، وأي حاجة مش مطابقة لحاجة بتقع في الـ implicit deny في الآخر.
+P: 1. من فوق لتحت :: الـ firewall بيقارن الـ packet بكل rule بالترتيب.
+P: 2. أول تطابق بيكسب :: الـ action بتاع أول rule مطابقة (allow أو deny) بيتنفذ والفحص بيقف.
+P: 3. الـ Implicit deny :: لو مفيش rule طابقت، الـ rule الافتراضية اللي تحت بترمي الترافيك.
+P: غلطة في الترتيب :: "Allow any للـ web server" فوق "Deny 203.0.113.50 للـ web server" معناها إن الـ deny عمرها ما هتشتغل.
+P: الممارسة الصح :: الـ rules المحددة فوق العامة، وسبب business لكل rule، وlogging على الـ deny rules، ومراجعة دورية تشيل الـ rules اللي مش مستخدمة أو الـ any-any.
+M: إنك تفتكر إن الـ firewall بيختار "أحسن" rule أو أدقها. لأ، بياخد أول تطابق، فالترتيب هو اللي بيحدد كل حاجة.
+
+@@ 53a9248d
+TIP: Say where you'd place each: an IDS on a SPAN of the core switch for broad visibility, an IPS inline at the internet edge where blocking matters most.
+S: An IDS watches a copy of the traffic and alerts. An IPS sits inline and can block in real time.
+T: :: IDS :: IPS
+T: Placement :: Out of band, fed by a SPAN port or TAP :: Inline, traffic passes through it
+T: Action :: Alerts only :: Drops or resets malicious traffic
+T: Cost of a false positive :: Noise for the analyst :: Legitimate traffic gets blocked
+T: Cost of a failure :: Lose visibility :: Can cut traffic, unless it fails open
+T: Examples :: Suricata or Snort in IDS mode, Zeek (NSM) :: Suricata or Snort inline, NGFW IPS engine
+P: Host versions :: HIDS/HIPS run on the endpoint itself instead of watching the network.
+M: Saying an IDS can block traffic. It can't, because it only sees a copy; at most it can send an alert or trigger another device.
+-- ar
+TIP: قول هتحط كل واحد فين: الـ IDS على SPAN من الـ core switch عشان visibility واسعة، والـ IPS inline على الـ internet edge حيث البلوك أهم.
+S: الـ IDS بيراقب نسخة من الترافيك ويطلّع alerts. الـ IPS قاعد inline ويقدر يبلوك في نفس اللحظة.
+T: :: IDS :: IPS
+T: مكانه :: Out of band، بياخد الترافيك من SPAN port أو TAP :: Inline، الترافيك بيعدي من جواه
+T: بيعمل إيه :: alerts بس :: بيرمي أو يقطع الترافيك الخبيث
+T: تمن الـ false positive :: دوشة للـ analyst :: ترافيك سليم بيتبلوك
+T: لو وقع :: بتخسر الـ visibility :: ممكن يقطع الترافيك، إلا لو بيعمل fail open
+T: أمثلة :: Suricata أو Snort في وضع IDS، وZeek (NSM) :: Suricata أو Snort inline، والـ IPS engine في الـ NGFW
+P: نسخ الـ Host :: الـ HIDS/HIPS بيشتغلوا على الـ endpoint نفسه بدل ما يراقبوا الشبكة.
+M: إنك تقول إن الـ IDS يقدر يبلوك. ما يقدرش لأنه شايف نسخة بس، أقصى حاجة يطلّع alert أو يشغّل جهاز تاني.
+
+@@ 4fdcdf88
+S: Signature-based matches known patterns: precise, but blind to new attacks. Anomaly-based alerts on deviations from normal: catches the unknown, but noisier.
+T: :: Signature-based :: Anomaly-based (behavioral)
+T: Works by :: Matching known attack patterns or hashes :: Learning a baseline and alerting on deviations
+T: New or modified attacks :: Usually missed :: Can be caught
+T: False positives :: Few :: More, especially early on
+T: Needs :: Up-to-date signatures :: A clean, representative baseline
+T: Example :: A Suricata rule for a known exploit :: A user suddenly uploading 20 GB at 3 AM
+M: Thinking anomaly means malicious. It only means unusual; a new backup job or a quarter-end report can look exactly like an attack.
+-- ar
+S: الـ Signature-based بيطابق patterns معروفة: دقيق، بس أعمى قدام الهجمات الجديدة. الـ Anomaly-based بيطلّع alert على أي خروج عن الطبيعي: بيمسك المجهول، بس دوشته أكتر.
+T: :: Signature-based :: Anomaly-based (behavioral)
+T: بيشتغل إزاي :: بيطابق patterns أو hashes لهجمات معروفة :: بيتعلم baseline وبيطلّع alert على أي خروج عنه
+T: الهجمات الجديدة أو المعدلة :: غالبًا بتفوت :: ممكن تتمسك
+T: الـ False positives :: قليلة :: أكتر، خصوصًا في الأول
+T: محتاج :: signatures محدّثة :: baseline نضيف ومعبّر
+T: مثال :: Suricata rule لـ exploit معروف :: مستخدم فجأة بيرفع 20 GB الساعة 3 الفجر
+M: إنك تفتكر إن الـ anomaly معناها خبيث. معناها غير معتاد بس، وbackup job جديد أو تقرير آخر الربع ممكن يبان زي الهجوم بالظبط.
+
+@@ ca15246f
+TIP: Mention that cloud designs use the same idea with public and private subnets and security groups.
+S: A separate zone for public-facing servers, so a compromised web or mail server doesn't put the attacker straight inside the internal network.
+T: Traffic direction :: Typical policy
+T: Internet to DMZ :: Only the published services, e.g. TCP 443 to the web server, 25 to the mail gateway
+T: DMZ to internal :: Denied, except specific needed flows (e.g. app server to one database port)
+T: Internal to DMZ :: Allowed for management, from admin hosts only
+T: DMZ to internet :: Restricted to what the servers need (updates, DNS)
+P: Where the protection comes from :: The tight DMZ-to-internal rules. A DMZ with open access inward is just another flat network.
+M: Putting the database in the DMZ next to the web server "for speed". Sensitive data stays internal; only the front end is exposed.
+-- ar
+TIP: اذكر إن تصميمات الـ cloud بتستخدم نفس الفكرة بـ public وprivate subnets والـ security groups.
+S: zone منفصلة للـ servers اللي مكشوفة للإنترنت، عشان لو web أو mail server اتخترق المهاجم ما يبقاش جوه الشبكة الداخلية على طول.
+T: اتجاه الترافيك :: السياسة المعتادة
+T: من الإنترنت للـ DMZ :: الخدمات المنشورة بس، زي TCP 443 للـ web server و25 للـ mail gateway
+T: من الـ DMZ للداخلي :: ممنوع، إلا flows محددة ومطلوبة (زي app server لـ port واحد في الـ database)
+T: من الداخلي للـ DMZ :: مسموح للإدارة، من أجهزة الـ admins بس
+T: من الـ DMZ للإنترنت :: محدود باللي الـ servers محتاجاه (updates وDNS)
+P: الحماية جاية منين :: من الـ rules المشددة من الـ DMZ للداخلي. DMZ مفتوح على جوه هو مجرد شبكة flat تانية.
+M: إنك تحط الـ database في الـ DMZ جنب الـ web server "عشان السرعة". الـ data الحساسة تفضل جوه، والـ front end بس هو اللي مكشوف.
+
+@@ 315ca788
+TIP: Use ransomware as your example: segmentation is what keeps one infected laptop from becoming an encrypted data center.
+S: Splitting the network into zones with filtered traffic between them, so one compromised machine can't reach everything.
+P: How :: VLANs and subnets separate the zones; firewalls or ACLs between them enforce who may talk to whom.
+P: Limits lateral movement :: Ransomware on a user laptop can't reach the servers or backups directly.
+P: Protects crown jewels :: Finance, domain controllers, OT and backup networks get their own tightly controlled zones.
+P: Better detection :: Unexpected cross-zone traffic stands out and is easy to alert on.
+P: Smaller audits :: Isolating card-payment systems shrinks PCI DSS scope.
+M: Saying VLANs alone are segmentation. VLANs split broadcast domains; without filtering between them, routed traffic still flows freely.
+-- ar
+TIP: استخدم الـ ransomware كمثال: الـ segmentation هو اللي بيمنع لابتوب واحد مصاب إنه يتحول لـ data center متشفّر.
+S: تقسيم الشبكة لـ zones والترافيك بينها متفلتر، عشان جهاز واحد متخترق ما يوصلش لكل حاجة.
+P: إزاي :: الـ VLANs والـ subnets بتفصل الـ zones، والـ firewalls أو الـ ACLs بينهم بتحدد مين يكلم مين.
+P: بيحد الـ lateral movement :: ransomware على لابتوب مستخدم ما يقدرش يوصل للـ servers أو الـ backups مباشرة.
+P: بيحمي الأهم :: الـ Finance والـ domain controllers والـ OT وشبكة الـ backups كل واحد ليه zone متحكم فيها كويس.
+P: Detection أحسن :: الترافيك غير المتوقع بين الـ zones بيبان وسهل تعمل عليه alert.
+P: Audits أصغر :: عزل أنظمة الدفع بالكروت بيصغّر نطاق الـ PCI DSS.
+M: إنك تقول إن الـ VLANs لوحدها segmentation. الـ VLANs بتقسم الـ broadcast domains، ومن غير filtering بينهم الترافيك اللي بيتعمله routing بيعدي عادي.
+
+@@ 74e7eb3c
+TIP: Mention split tunneling: when it's on, the user's normal internet traffic bypasses the company's proxy and monitoring.
+S: A VPN is an encrypted tunnel over an untrusted network. Site-to-site joins whole networks; remote access connects individual users.
+T: :: Site-to-site :: Remote access
+T: Connects :: Network to network (branch to HQ) :: One user's device to the company network
+T: Endpoints :: Two gateways (routers or firewalls) :: VPN client to a VPN gateway
+T: Typical protocol :: IPsec :: TLS-based (SSL VPN) or IPsec
+T: User action :: None, always on :: User logs in, ideally with MFA
+P: SOC value :: VPN logs show who connected, from which public IP and country, and when. They're key for impossible travel and stolen-credential investigations.
+M: Saying a VPN makes the user anonymous or the device safe. It only protects the path; a compromised laptop on the VPN brings the attacker inside.
+-- ar
+TIP: اذكر الـ split tunneling: لما يبقى شغال، ترافيك الإنترنت العادي بتاع المستخدم بيعدي من غير الـ proxy والمراقبة بتاعة الشركة.
+S: الـ VPN هو tunnel متشفّر على شبكة مش موثوقة. الـ site-to-site بيوصّل شبكات كاملة، والـ remote access بيوصّل مستخدمين أفراد.
+T: :: Site-to-site :: Remote access
+T: بيوصّل :: شبكة بشبكة (فرع بالمقر الرئيسي) :: جهاز مستخدم واحد بشبكة الشركة
+T: الأطراف :: اتنين gateways (routers أو firewalls) :: VPN client مع VPN gateway
+T: البروتوكول المعتاد :: IPsec :: معتمد على TLS (SSL VPN) أو IPsec
+T: المستخدم بيعمل إيه :: ولا حاجة، شغال دايمًا :: بيعمل login، والأفضل بـ MFA
+P: قيمته للـ SOC :: الـ VPN logs بتبيّن مين اتصل، ومن أنهي public IP وبلد، وإمتى. ودي أساسية في تحقيقات الـ impossible travel والـ credentials المسروقة.
+M: إنك تقول إن الـ VPN بيخلي المستخدم مجهول أو الجهاز آمن. هو بيحمي الطريق بس، ولابتوب متخترق على الـ VPN بيدخّل المهاجم جوه.
+
+@@ 3a14f443
+TIP: Mention that for HTTPS without TLS inspection, the proxy only sees the destination host (from CONNECT and the SNI), not the full URL.
+S: A forward proxy acts for clients going out. A reverse proxy acts for servers receiving traffic in.
+T: :: Forward proxy :: Reverse proxy
+T: Sits in front of :: Users / clients :: Servers
+T: Direction :: Outbound requests :: Inbound requests
+T: Used for :: Web filtering, policy, logging, TLS inspection :: Load balancing, TLS termination, caching, hiding the backend, WAF
+T: Examples :: Squid, Zscaler, Blue Coat :: NGINX, HAProxy, Cloudflare
+P: Investigation value :: Forward proxy logs record what each user requested, with time, category and bytes: full URLs for HTTP or with TLS inspection, otherwise just the domain. They're often the fastest way to confirm a phishing click.
+M: Saying the client must know about a reverse proxy. Clients just see one server; only forward proxies need client configuration (or transparent interception).
+-- ar
+TIP: اذكر إن في الـ HTTPS من غير TLS inspection، الـ proxy بيشوف الـ host اللي رايحله بس (من الـ CONNECT والـ SNI)، مش الـ URL كامل.
+S: الـ forward proxy بيشتغل بالنيابة عن الـ clients وهما طالعين. الـ reverse proxy بيشتغل بالنيابة عن الـ servers والترافيك داخل عليهم.
+T: :: Forward proxy :: Reverse proxy
+T: قاعد قدام :: المستخدمين / الـ clients :: الـ Servers
+T: الاتجاه :: الطلبات الطالعة :: الطلبات الداخلة
+T: بيستخدم في :: الـ Web filtering والـ policy والـ logging والـ TLS inspection :: الـ Load balancing والـ TLS termination والـ caching وتخبية الـ backend والـ WAF
+T: أمثلة :: Squid، Zscaler، Blue Coat :: NGINX، HAProxy، Cloudflare
+P: قيمته في التحقيق :: الـ forward proxy logs بتسجل كل مستخدم طلب إيه، ومعاه الوقت والـ category والـ bytes: الـ URL كامل في الـ HTTP أو مع الـ TLS inspection، وإلا الـ domain بس. وغالبًا هي أسرع طريقة تتأكد بيها من ضغطة على لينك phishing.
+M: إنك تقول إن الـ client لازم يعرف إن فيه reverse proxy. الـ client شايف server واحد وخلاص، والـ forward proxy بس هو اللي محتاج إعداد على الـ client (أو interception شفاف).
+
+@@ 2a322973
+TIP: Mention that a new WAF usually runs in detection-only mode first, to tune false positives before switching to blocking.
+S: A network firewall filters by IP, port and protocol. A WAF reads the HTTP requests themselves to block web attacks like SQL injection and XSS.
+T: :: Network firewall :: WAF
+T: Layer :: 3-4 (NGFWs add some Layer 7) :: 7, HTTP/HTTPS
+T: Decides on :: IPs, ports, protocol, connection state :: URLs, parameters, headers, bodies
+T: Stops :: Unwanted connections, port access :: SQL injection, XSS, path traversal, bad bots
+T: Placement :: Network edge and between zones :: In front of web apps, usually as a reverse proxy where TLS is decrypted
+P: Rule sets :: Commonly the OWASP Core Rule Set (CRS) plus custom rules, tuned per application.
+M: Treating a WAF as the fix. It reduces risk and buys time, but the vulnerable code still has to be fixed, and WAF rules can be bypassed.
+-- ar
+TIP: اذكر إن الـ WAF الجديد غالبًا بيشتغل detection-only الأول، عشان تظبط الـ false positives قبل ما تقلبه blocking.
+S: الـ network firewall بيفلتر بالـ IP والـ port والـ protocol. الـ WAF بيقرا طلبات الـ HTTP نفسها عشان يبلوك هجمات الويب زي SQL injection والـ XSS.
+T: :: Network firewall :: WAF
+T: الـ Layer :: 3-4 (والـ NGFW بيزود شوية Layer 7) :: 7، HTTP/HTTPS
+T: بيقرر على أساس :: الـ IPs والـ ports والـ protocol وحالة الـ connection :: الـ URLs والـ parameters والـ headers والـ bodies
+T: بيوقف :: connections مش مطلوبة، الوصول للـ ports :: SQL injection، XSS، path traversal، bots سيئة
+T: مكانه :: الـ edge وبين الـ zones :: قدام الـ web apps، غالبًا reverse proxy في المكان اللي الـ TLS بيتفك فيه
+P: الـ Rule sets :: غالبًا الـ OWASP Core Rule Set (CRS) ومعاها custom rules، متظبطة لكل application.
+M: إنك تعتبر الـ WAF هو الحل. هو بيقلل الـ risk ويكسب وقت، لكن الكود اللي فيه الثغرة لازم يتصلح، والـ WAF rules ممكن تتعدّى.
+
+@@ e0ea5104
+S: A decoy with no legitimate use. Since nobody should ever touch it, almost any interaction is suspicious, so its alerts are rarely false positives.
+P: Honeypot :: A fake server or service, e.g. an SSH or SMB server nobody uses.
+P: Honeytoken :: Fake credentials, a fake AWS key, or a document that alerts when used or opened.
+P: Honeyuser :: A fake AD account with an SPN; any Kerberos ticket request for it suggests Kerberoasting.
+P: Extra value :: Watching what attackers do on it reveals their tools and techniques.
+M: Exposing a poorly isolated honeypot. If it isn't contained, an attacker can use it as a foothold into the real network.
+-- ar
+S: فخ مالوش أي استخدام شرعي. وبما إن محدش المفروض يلمسه، أي تعامل معاه تقريبًا مريب، فالـ alerts بتاعته نادرًا ما تبقى false positives.
+P: الـ Honeypot :: server أو service مزيف، زي SSH أو SMB server محدش بيستخدمه.
+P: الـ Honeytoken :: credentials مزيفة، أو AWS key مزيف، أو مستند بيطلّع alert لما حد يستخدمه أو يفتحه.
+P: الـ Honeyuser :: حساب AD مزيف عليه SPN، وأي طلب Kerberos ticket ليه معناه غالبًا Kerberoasting.
+P: قيمة زيادة :: لما تراقب المهاجم بيعمل إيه عليه بتعرف أدواته وطرقه.
+M: إنك تكشف honeypot مش معزول كويس. لو مش محاصر، المهاجم ممكن يستخدمه كنقطة دخول للشبكة الحقيقية.
+
+@@ 63dd5577
+TIP: Tie it to an incident: when an unknown device shows up, NAC and switch logs tell you which port, and so which room, it's plugged into.
+S: Network Access Control decides whether a device may join the network, and what it can reach, based on the user's identity and the device's health.
+P: 802.1X :: The switch or access point (authenticator) blocks the port until the device (supplicant) authenticates to a RADIUS server.
+P: Posture check :: Is it managed, patched, running EDR or antivirus?
+P: Outcome :: Compliant devices get their normal VLAN; unknown or non-compliant ones are blocked or placed in a guest or quarantine VLAN.
+P: SOC value :: NAC logs tell you which device and user were on which switch port and when.
+M: Thinking MAC address filtering is NAC. MACs are easily spoofed; real NAC authenticates the device or user with 802.1X and certificates or credentials.
+-- ar
+TIP: اربطه بـ incident: لما جهاز مجهول يظهر، الـ NAC والـ switch logs بيقولولك متوصل على أنهي port، وبالتالي في أنهي أوضة.
+S: الـ Network Access Control بيقرر إذا كان الجهاز ينفع يدخل الشبكة، ويوصل لإيه، على حسب هوية المستخدم وحالة الجهاز.
+P: الـ 802.1X :: الـ switch أو الـ access point (الـ authenticator) بيقفل الـ port لحد ما الجهاز (الـ supplicant) يعمل authentication مع RADIUS server.
+P: الـ Posture check :: الجهاز تبع الشركة؟ عليه patches؟ عليه EDR أو antivirus؟
+P: النتيجة :: الأجهزة السليمة بتاخد الـ VLAN العادي، والمجهولة أو المخالفة بتتبلوك أو تتحط في guest أو quarantine VLAN.
+P: قيمته للـ SOC :: الـ NAC logs بتقولك أنهي جهاز ومستخدم كانوا على أنهي switch port وإمتى.
+M: إنك تفتكر إن الـ MAC filtering هو NAC. الـ MAC سهل يتعمله spoofing، والـ NAC الحقيقي بيعمل authentication للجهاز أو المستخدم بـ 802.1X وcertificates أو credentials.
+
+@@ c39079e1
+S: After a compromise the malware has to get out: to reach C2, download tools and exfiltrate data. Egress filtering blocks or exposes that way out.
+P: Allow only what's needed :: Web through the proxy, DNS only from internal resolvers, mail only from mail servers.
+P: Block direct connections :: Workstations shouldn't talk directly to the internet on odd ports like 4444 or 8443.
+P: Force DNS internally :: Block outbound 53 and known DoH resolvers from clients, so all lookups are logged and filterable.
+P: Detection payoff :: With a tight egress policy, every blocked outbound attempt is a meaningful alert, not noise.
+M: Thinking egress filtering stops C2 completely. Malware can still use allowed paths like HTTPS through the proxy; filtering narrows the options and makes the rest visible.
+-- ar
+S: بعد الاختراق الـ malware لازم يطلع بره: يوصل للـ C2، وينزّل أدوات، ويسرّب data. والـ egress filtering بيقفل أو يكشف الطريق ده.
+P: اسمح باللي محتاجه بس :: الويب عن طريق الـ proxy، والـ DNS من الـ resolvers الداخلية بس، والإيميل من الـ mail servers بس.
+P: اقفل الاتصال المباشر :: الـ workstations ما تكلمش الإنترنت مباشرة على ports غريبة زي 4444 أو 8443.
+P: اجبر الـ DNS يبقى داخلي :: اقفل الـ 53 الطالع والـ DoH resolvers المعروفة من الأجهزة، عشان كل الـ lookups تتسجل وتتفلتر.
+P: المكسب في الـ detection :: مع egress policy مشددة، أي محاولة طالعة اتبلوكت بتبقى alert ليها معنى، مش دوشة.
+M: إنك تفتكر إن الـ egress filtering بيوقف الـ C2 تمامًا. الـ malware لسه يقدر يستخدم طرق مسموحة زي HTTPS عن طريق الـ proxy، الـ filtering بيضيّق الاختيارات وبيكشف الباقي.
+
+@@ 00c5f4e9
+TIP: Mention that researchers and law enforcement also sinkhole botnet domains to count infections and notify victims.
+S: The internal DNS resolver answers known-malicious domains with a controlled address instead of the real one, so infected hosts can't reach C2 and reveal themselves.
+P: 1. Query :: An infected host asks the internal resolver for a known C2 domain.
+P: 2. Sinkhole answer :: The resolver returns a sinkhole IP (or NXDOMAIN) instead of the attacker's server.
+P: 3. Detection :: Every query or connection to the sinkhole is a high-confidence alert pointing at the exact machine.
+P: Bypasses :: Hard-coded IPs, the malware's own DNS servers, or DNS over HTTPS. Blocking outbound DNS except from internal resolvers closes most of these.
+M: Treating a sinkhole hit as "blocked, case closed". The host is still infected; the hit tells you where to start the investigation.
+-- ar
+TIP: اذكر إن الباحثين والجهات الأمنية كمان بيعملوا sinkhole لـ domains الـ botnets عشان يعدّوا الإصابات ويبلّغوا الضحايا.
+S: الـ DNS resolver الداخلي بيرد على الـ domains الخبيثة المعروفة بعنوان متحكم فيه بدل الحقيقي، فالأجهزة المصابة ما توصلش للـ C2 وتكشف نفسها.
+P: 1. الـ Query :: جهاز مصاب بيسأل الـ resolver الداخلي على C2 domain معروف.
+P: 2. رد الـ Sinkhole :: الـ resolver بيرجّع sinkhole IP (أو NXDOMAIN) بدل الـ server بتاع المهاجم.
+P: 3. الـ Detection :: أي query أو اتصال بالـ sinkhole بيبقى alert ثقته عالية وبيشاور على الجهاز بالظبط.
+P: طرق التخطي :: IPs مكتوبة جوه الـ malware، أو DNS servers بتاعته، أو DNS over HTTPS. وقفل الـ DNS الطالع إلا من الـ resolvers الداخلية بيقفل أغلبهم.
+M: إنك تعتبر الـ sinkhole hit "اتبلوك وخلصنا". الجهاز لسه مصاب، والـ hit بيقولك تبدأ التحقيق منين.
+
+@@ 75e35e8e
+TIP: Name vendors you know, such as Palo Alto Networks, Fortinet, Check Point or Cisco, to show you know the market.
+S: A firewall that understands applications and users, not just ports and IPs, with IPS, TLS inspection and threat intelligence built in.
+T: Feature :: What it adds
+T: Application awareness :: Identifies apps (e.g. Tor, TeamViewer, Dropbox) on any port
+T: User identity :: Rules by user or AD group, not just IP
+T: Built-in IPS :: Blocks known exploits inline
+T: TLS inspection :: Decrypts and inspects encrypted traffic
+T: Threat intelligence :: URL categories, IP and domain reputation feeds
+P: UTM vs NGFW :: A UTM bundles firewall, IPS, antivirus, web filtering and VPN into one box, usually for smaller organizations.
+M: Saying an NGFW is the same as a WAF. An NGFW protects the network broadly; a WAF is specialized in HTTP attacks against your own web apps.
+-- ar
+TIP: اذكر vendors تعرفهم، زي Palo Alto Networks أو Fortinet أو Check Point أو Cisco، عشان تبيّن إنك عارف السوق.
+S: Firewall فاهم الـ applications والمستخدمين، مش الـ ports والـ IPs بس، وجواه IPS وTLS inspection وthreat intelligence.
+T: الميزة :: بتضيف إيه
+T: الـ Application awareness :: بيعرف الـ apps (زي Tor وTeamViewer وDropbox) على أي port
+T: هوية المستخدم :: rules بالمستخدم أو الـ AD group، مش بالـ IP بس
+T: IPS جواه :: بيبلوك exploits معروفة inline
+T: الـ TLS inspection :: بيفك الترافيك المتشفّر ويفحصه
+T: الـ Threat intelligence :: categories للـ URLs، وfeeds لسمعة الـ IPs والـ domains
+P: الـ UTM مقابل الـ NGFW :: الـ UTM بيجمع firewall وIPS وantivirus وweb filtering وVPN في جهاز واحد، غالبًا للشركات الصغيرة.
+M: إنك تقول إن الـ NGFW هو هو الـ WAF. الـ NGFW بيحمي الشبكة بشكل عام، والـ WAF متخصص في هجمات الـ HTTP على الـ web apps بتاعتك.
+
+@@ c1945090
+S: Every common switch attack has a matching switch feature that stops it.
+T: Attack :: What it does :: Mitigation
+T: MAC flooding :: Fills the CAM table so the switch floods frames like a hub :: Port Security (limit MACs per port)
+T: DHCP starvation :: Exhausts the real server's address pool :: Port Security, DHCP Snooping rate limiting
+T: Rogue DHCP server :: Hands out an attacker gateway or DNS :: DHCP Snooping (trusted vs untrusted ports)
+T: ARP spoofing :: Poisons ARP caches for man-in-the-middle :: Dynamic ARP Inspection (uses the DHCP Snooping binding table)
+T: VLAN hopping :: Switch spoofing or double tagging to reach other VLANs :: Disable DTP, hard-set access ports, don't use the native VLAN for users
+T: STP manipulation :: Becomes root bridge to see traffic :: BPDU Guard, Root Guard
+M: Saying DAI works alone. Dynamic ARP Inspection checks ARP against the DHCP Snooping binding table, so DHCP Snooping must be enabled first (or static bindings configured).
+-- ar
+S: كل هجوم مشهور على الـ switch ليه feature في الـ switch بتوقفه.
+T: الهجوم :: بيعمل إيه :: الحماية
+T: MAC flooding :: بيملا الـ CAM table فالـ switch يبعت الـ frames للكل زي الـ hub :: Port Security (حد أقصى للـ MACs على الـ port)
+T: DHCP starvation :: بيخلّص الـ pool بتاع الـ server الحقيقي :: Port Security، والـ rate limiting في DHCP Snooping
+T: Rogue DHCP server :: بيدّي gateway أو DNS بتاع المهاجم :: DHCP Snooping (ports trusted وuntrusted)
+T: ARP spoofing :: بيسمّم الـ ARP cache عشان man-in-the-middle :: Dynamic ARP Inspection (بيستخدم الـ binding table بتاع DHCP Snooping)
+T: VLAN hopping :: Switch spoofing أو double tagging عشان يوصل لـ VLANs تانية :: اقفل الـ DTP، وثبّت الـ access ports، وما تستخدمش الـ native VLAN للمستخدمين
+T: STP manipulation :: بيبقى الـ root bridge عشان يشوف الترافيك :: BPDU Guard، Root Guard
+M: إنك تقول إن الـ DAI بيشتغل لوحده. الـ Dynamic ARP Inspection بيقارن الـ ARP بالـ binding table بتاع DHCP Snooping، فلازم DHCP Snooping يتفعّل الأول (أو static bindings).
+
+@@ 449736ec
+TIP: Mention the PMKID attack: a crackable WPA2-Personal hash can be captured from the access point without waiting for a client to connect.
+S: Never WEP, avoid WPA, WPA2 with AES only if needed, and WPA3 is the recommended choice. Companies should use Enterprise mode (802.1X).
+T: Protocol :: Status :: Note
+T: WEP :: Broken :: Cracked in minutes, never use
+T: WPA (TKIP) :: Deprecated :: Stopgap from 2003
+T: WPA2 (AES-CCMP) :: Still common :: Personal mode: a captured handshake can be cracked offline if the passphrase is weak
+T: WPA3 :: Recommended :: SAE resists offline dictionary attacks
+P: Personal vs Enterprise :: Personal shares one passphrase; Enterprise (802.1X with RADIUS) gives each user their own credentials, so access can be revoked per user and logged.
+M: Thinking WPA3 makes the Wi-Fi network safe from everything. It protects the link; rogue access points, evil twins and weak Enterprise setups (not validating the server certificate) are still risks.
+-- ar
+TIP: اذكر الـ PMKID attack: ممكن تاخد hash بتاع WPA2-Personal قابل للكسر من الـ access point من غير ما تستنى client يتوصل.
+S: الـ WEP لأ خالص، والـ WPA بلاش، والـ WPA2 بـ AES بس لو مضطر، والـ WPA3 هو الاختيار الموصى بيه. والشركات تستخدم الـ Enterprise mode (802.1X).
+T: البروتوكول :: الحالة :: ملاحظة
+T: WEP :: مكسور :: بيتكسر في دقايق، ما يتستخدمش أبدًا
+T: WPA (TKIP) :: قديم ومتلغي :: حل مؤقت من 2003
+T: WPA2 (AES-CCMP) :: لسه منتشر :: في الـ Personal: الـ handshake لو اتسجل ممكن يتكسر offline لو الباسورد ضعيف
+T: WPA3 :: الموصى بيه :: الـ SAE بيقاوم الـ offline dictionary attacks
+P: Personal مقابل Enterprise :: الـ Personal فيه passphrase واحدة مشتركة، والـ Enterprise (802.1X مع RADIUS) بيدّي كل مستخدم credentials خاصة بيه، فتقدر تشيل صلاحية مستخدم لوحده وكل حاجة بتتسجل.
+M: إنك تفتكر إن الـ WPA3 بيأمّن الـ Wi-Fi من كل حاجة. هو بيحمي الـ link، لكن الـ rogue access points والـ evil twins وإعدادات Enterprise الضعيفة (اللي مش بتتأكد من الـ certificate بتاع الـ server) لسه مخاطر.
+
+@@ be0ab48c
+TIP: Answer in layers (network, host, central) so it sounds like a plan, not a shopping list.
+S: Visibility at the right points, from the network and the endpoints, all centralized in a SIEM with synchronized time and asset context.
+T: Source :: Answers the question
+T: Firewall and proxy logs :: What left or entered the network, and which URLs users visited
+T: DNS logs (internal resolvers) :: Which host looked up which domain
+T: NetFlow / IPFIX :: Who talked to whom, when, and how much
+T: IDS / NSM sensors (Suricata, Zeek) :: Known attacks and rich protocol metadata
+T: Full packet capture (selected points) :: Exactly what was sent
+T: EDR or Sysmon on hosts :: Which process made the connection
+P: Glue :: A SIEM to correlate, NTP so timestamps line up, and an asset inventory so you know what's normal for each system.
+M: Assuming more logs means better monitoring. Without parsing, time sync and a baseline, extra data is just extra noise and cost.
+-- ar
+TIP: جاوب على طبقات (الشبكة، الأجهزة، المركزي) عشان تبان خطة مش قايمة مشتريات.
+S: Visibility في الأماكن الصح، من الشبكة ومن الأجهزة، وكله متجمع في SIEM بوقت متزامن وسياق عن الأجهزة.
+T: المصدر :: بيجاوب على
+T: الـ Firewall والـ proxy logs :: إيه اللي خرج أو دخل الشبكة، والمستخدمين زاروا أنهي URLs
+T: الـ DNS logs (الـ resolvers الداخلية) :: أنهي جهاز سأل على أنهي domain
+T: NetFlow / IPFIX :: مين كلم مين، وإمتى، وقد إيه
+T: الـ IDS / NSM sensors (Suricata وZeek) :: الهجمات المعروفة وmetadata غنية عن البروتوكولات
+T: الـ Full packet capture (في نقط مختارة) :: إيه اللي اتبعت بالظبط
+T: EDR أو Sysmon على الأجهزة :: أنهي process هو اللي عمل الاتصال
+P: اللي بيربط كله :: SIEM يعمل correlation، وNTP عشان الأوقات تتطابق، وasset inventory عشان تعرف إيه الطبيعي لكل نظام.
+M: إنك تفترض إن logs أكتر معناها monitoring أحسن. من غير parsing وتزامن وقت وbaseline، الـ data الزيادة مجرد دوشة وتكلفة زيادة.

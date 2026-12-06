@@ -1,0 +1,488 @@
+# Windows, AD & Authentication
+
+@@ 69105420
+TIP: Pick two you've actually investigated and say what you found. One real story beats twenty numbers.
+S: I group them by what they detect: logons, account changes, execution and persistence, Kerberos and NTLM, and log tampering.
+T: Area :: Event IDs
+T: Logons :: 4624 success · 4625 failure · 4634/4647 logoff · 4648 explicit credentials · 4672 admin (special privileges) logon
+T: Accounts :: 4720 user created · 4726 deleted · 4724 password reset · 4740 locked out
+T: Groups :: 4728 global · 4732 local · 4756 universal group member added
+T: Execution and persistence :: 4688 process created · 4698 scheduled task created · 7045 service installed (System log)
+T: Kerberos and NTLM :: 4768 TGT requested · 4769 service ticket requested · 4771 pre-auth failed · 4776 NTLM validation
+T: Tampering :: 1102 Security log cleared
+T: PowerShell :: 4104 script block logging (PowerShell Operational log)
+P: Caveat :: Many of these only appear if the matching audit policy is enabled, and 4688 needs command-line auditing turned on to show the command line.
+M: Saying 4625 means an attack. Most 4625s are typos; it's the pattern (volume, spread across accounts, source) that matters.
+-- ar
+TIP: اختار اتنين حققت فيهم فعلًا وقول لقيت إيه. قصة حقيقية واحدة أحسن من عشرين رقم.
+S: بقسّمهم حسب بيكشفوا إيه: الـ logons، وتغييرات الحسابات، والتنفيذ والـ persistence، والـ Kerberos والـ NTLM، والعبث بالـ logs.
+T: المجال :: الـ Event IDs
+T: الـ Logons :: 4624 نجاح · 4625 فشل · 4634/4647 logoff · 4648 credentials صريحة · 4672 logon بصلاحيات admin (special privileges)
+T: الحسابات :: 4720 مستخدم اتعمل · 4726 اتمسح · 4724 reset باسورد · 4740 اتقفل
+T: الـ Groups :: 4728 global · 4732 local · 4756 universal: عضو اتضاف
+T: التنفيذ والـ persistence :: 4688 process اتعمل · 4698 scheduled task اتعملت · 7045 service اتسطّبت (الـ System log)
+T: الـ Kerberos والـ NTLM :: 4768 طلب TGT · 4769 طلب service ticket · 4771 الـ pre-auth فشل · 4776 NTLM validation
+T: العبث :: 1102 الـ Security log اتمسح
+T: الـ PowerShell :: 4104 script block logging (الـ PowerShell Operational log)
+P: تنبيه :: كتير منهم مش بيظهر غير لو الـ audit policy بتاعته متفعّلة، والـ 4688 محتاج command-line auditing عشان يبيّن الأمر.
+M: إنك تقول إن الـ 4625 معناه هجوم. أغلب الـ 4625 غلطات كتابة، والمهم الـ pattern (العدد، والانتشار على الحسابات، والمصدر).
+
+@@ e3e057e7
+S: The Logon Type field in 4624/4625 tells you how someone logged on. Types 2, 3 and 10 matter most.
+T: Type :: Name :: Meaning
+T: 2 :: Interactive :: At the keyboard (or console)
+T: 3 :: Network :: Accessing a share or resource over the network (SMB, many remote tools)
+T: 4 :: Batch :: Scheduled task
+T: 5 :: Service :: Service started under an account
+T: 7 :: Unlock :: Workstation unlocked
+T: 8 :: NetworkCleartext :: Credentials sent in clear text (e.g. IIS Basic auth)
+T: 9 :: NewCredentials :: `runas /netonly`; also seen with pass-the-hash tools
+T: 10 :: RemoteInteractive :: RDP
+T: 11 :: CachedInteractive :: Cached domain credentials, DC unreachable
+P: Lateral movement signals :: Type 10 from an unexpected source, and type 3 bursts with one admin account across many hosts.
+M: Treating type 3 as suspicious by itself. Every file share, printer and many management tools generate type 3 all day; context decides.
+-- ar
+S: الـ Logon Type في 4624/4625 بيقولك الشخص عمل logon إزاي. أهمهم 2 و3 و10.
+T: النوع :: الاسم :: معناه
+T: 2 :: Interactive :: على الكيبورد (أو الـ console)
+T: 3 :: Network :: وصول لـ share أو resource عبر الشبكة (SMB وأدوات remote كتير)
+T: 4 :: Batch :: Scheduled task
+T: 5 :: Service :: Service اشتغلت بحساب
+T: 7 :: Unlock :: الجهاز اتفتح بعد قفل
+T: 8 :: NetworkCleartext :: Credentials اتبعتت نص واضح (زي IIS Basic auth)
+T: 9 :: NewCredentials :: `runas /netonly`، وبيظهر كمان مع أدوات الـ pass-the-hash
+T: 10 :: RemoteInteractive :: RDP
+T: 11 :: CachedInteractive :: Cached domain credentials، والـ DC مش متاح
+P: علامات الـ lateral movement :: Type 10 من مصدر مش متوقع، وموجات type 3 بحساب admin واحد على أجهزة كتير.
+M: إنك تعتبر type 3 مريب لوحده. كل file share وطابعة وأدوات إدارة كتير بتطلّع type 3 طول اليوم، والسياق هو اللي بيحدد.
+
+@@ 922e7e29
+TIP: Say you'd check the same source against all accounts first. That turns a single alert into a spraying detection if that's what it is.
+S: Either a password attack that finally worked or a user who mistyped. I decide which with the source, the pattern and what the account did next.
+P: 1. Source :: Which IP and workstation? Internal, VPN, or an unusual external address?
+P: 2. Pattern :: How many failures, over how long, and is the same source failing on other accounts too (spraying)?
+P: 3. Failure reason :: Sub Status 0xC000006A (wrong password) vs 0xC0000064 (user doesn't exist), plus the logon type.
+P: 4. After the success :: What did the account do next: new processes, file access, logons to other hosts, mailbox rules?
+P: 5. Act :: If suspicious: escalate, reset the password, revoke sessions or disable the account, and block the source.
+M: Closing it as a typo just because it ended in a success. A success after many failures is exactly what a successful brute force looks like.
+-- ar
+TIP: قول إنك أول حاجة هتشوف نفس المصدر على كل الحسابات. ده بيحوّل alert واحد لكشف spraying لو هو كده فعلًا.
+S: يا إما هجوم باسوردات نجح في الآخر، يا إما مستخدم كتب غلط. بحدد أنهي فيهم من المصدر والـ pattern والحساب عمل إيه بعدها.
+P: 1. المصدر :: أنهي IP وworkstation؟ داخلي، ولا VPN، ولا عنوان خارجي غريب؟
+P: 2. الـ Pattern :: كام محاولة فاشلة، وفي قد إيه، ونفس المصدر بيفشل على حسابات تانية (spraying)؟
+P: 3. سبب الفشل :: الـ Sub Status بـ 0xC000006A (باسورد غلط) مقابل 0xC0000064 (المستخدم مش موجود)، ومعاها الـ logon type.
+P: 4. بعد النجاح :: الحساب عمل إيه بعدها: processes جديدة، ووصول لملفات، وlogons على أجهزة تانية، وmailbox rules؟
+P: 5. التصرف :: لو مريب: escalate، وreset للباسورد، وإلغاء الـ sessions أو disable للحساب، وبلوك للمصدر.
+M: إنك تقفلها على إنها غلطة كتابة عشان انتهت بنجاح. نجاح بعد فشل كتير هو بالظبط شكل الـ brute force اللي نجح.
+
+@@ 0889d21b
+TIP: Put one detection into plain words, for example: one source with failures on more than 10 different accounts in 10 minutes means spraying.
+S: Brute force hammers one account, spraying tries one password on many accounts, and credential stuffing replays leaked username-password pairs.
+T: :: Brute force :: Password spraying :: Credential stuffing
+T: Tries :: Many passwords, one account :: One or few common passwords, many accounts :: Leaked pairs from other breaches
+T: Bets on :: A guessable password :: Someone using Winter2026! :: Password reuse
+T: Lockouts :: Triggers them :: Stays under the threshold :: Few, each pair tried once
+T: In the logs :: Many 4625s on one account :: A few failures on each of many accounts, often from one source :: Many accounts, mixed failures and some successes, often from many IPs
+P: Defenses :: MFA, lockout and rate limiting, banned-password lists, and alerts on failures spread across accounts.
+M: Saying account lockout stops all three. Spraying is designed to stay under lockout thresholds, and stuffing often succeeds on the first try.
+-- ar
+TIP: قول rule كشف بالكلام العادي، زي: مصدر واحد عنده فشل على أكتر من 10 حسابات مختلفة في 10 دقايق يبقى spraying.
+S: الـ Brute force بيضرب على حساب واحد، والـ spraying بيجرب باسورد واحد على حسابات كتير، والـ credential stuffing بيعيد استخدام أزواج username وباسورد متسرّبة.
+T: :: Brute force :: Password spraying :: Credential stuffing
+T: بيجرب :: باسوردات كتير، حساب واحد :: باسورد واحد أو كام باسورد مشهور، حسابات كتير :: أزواج متسرّبة من اختراقات تانية
+T: بيراهن على :: باسورد سهل التخمين :: حد مستخدم Winter2026! :: تكرار الباسورد
+T: الـ Lockouts :: بيعملها :: بيفضل تحت الحد :: قليلة، كل زوج بيتجرب مرة
+T: في الـ logs :: 4625s كتير على حساب واحد :: كام فشل على كل حساب من حسابات كتير، غالبًا من مصدر واحد :: حسابات كتير، فشل ونجاحات متلخبطة، غالبًا من IPs كتير
+P: الحماية :: MFA، وlockout وrate limiting، وقوايم باسوردات ممنوعة، وalerts على الفشل المتوزع على الحسابات.
+M: إنك تقول إن الـ account lockout بيوقف التلاتة. الـ spraying معمول عشان يفضل تحت الحد، والـ stuffing غالبًا بينجح من أول محاولة.
+
+@@ 2948a8cd
+TIP: Name the services a DC answers on (Kerberos 88, LDAP 389/636, DNS 53, SMB 445 for SYSVOL). It shows network-level understanding.
+S: Active Directory is Microsoft's central directory of users, computers and groups. A domain controller is the server that runs it and authenticates everyone.
+P: Active Directory :: Stores identities and policy for the domain, organized into OUs, and controls authentication and authorization.
+P: Domain controller :: Runs AD DS, authenticates logons with Kerberos and NTLM, and replicates the directory with other DCs.
+P: NTDS.dit :: The directory database on each DC, holding every account's password hashes.
+P: SYSVOL :: Shares Group Policy files and scripts that domain members download and apply.
+P: Why it's the crown jewel :: Whoever controls a DC controls every account in the domain, so DC logs and access get top priority.
+M: Treating AD as just a user list. It's the authentication backbone; most ransomware attacks aim to reach domain admin before deploying.
+-- ar
+TIP: اذكر الخدمات اللي الـ DC بيرد عليها (Kerberos 88 وLDAP 389/636 وDNS 53 وSMB 445 للـ SYSVOL). ده بيبيّن فهمك على مستوى الشبكة.
+S: الـ Active Directory هو الـ directory المركزي بتاع Microsoft للمستخدمين والأجهزة والـ groups. والـ domain controller هو الـ server اللي شغّله وبيعمل authentication للكل.
+P: الـ Active Directory :: بيخزن الهويات والـ policies بتاعة الـ domain، متنظمة في OUs، وبيتحكم في الـ authentication والـ authorization.
+P: الـ Domain controller :: بيشغّل AD DS، وبيعمل authentication للـ logons بـ Kerberos وNTLM، وبيعمل replication للـ directory مع الـ DCs التانية.
+P: الـ NTDS.dit :: الـ database بتاعة الـ directory على كل DC، وفيها password hashes كل الحسابات.
+P: الـ SYSVOL :: بيشارك ملفات الـ Group Policy والـ scripts اللي أجهزة الـ domain بتنزّلها وتطبّقها.
+P: ليه هو الأهم :: اللي متحكم في DC متحكم في كل حساب في الـ domain، فالـ logs والوصول للـ DCs ليهم الأولوية الأولى.
+M: إنك تعتبر الـ AD مجرد قايمة مستخدمين. هو العمود الفقري للـ authentication، وأغلب هجمات الـ ransomware بتحاول توصل لـ domain admin قبل ما تنشر.
+
+@@ e6a2b6df
+TIP: If there's a whiteboard, draw it: three arrows (TGT, service ticket, access) are easier to follow than words.
+S: The user gets a TGT from the KDC, trades it for a service ticket for the service they want, and presents that ticket to the service. Passwords never cross the network.
+P: 1. AS-REQ / AS-REP :: The user proves knowledge of their key (pre-authentication) and gets a TGT encrypted with the krbtgt account's key. Event 4768.
+P: 2. TGS-REQ / TGS-REP :: The client shows the TGT and asks for a ticket to a service's SPN. The service ticket is encrypted with that service account's key. Event 4769.
+P: 3. AP-REQ :: The client presents the service ticket; the service decrypts it with its own key, without contacting the DC.
+T: Key :: Encrypts :: Attack if stolen or weak
+T: krbtgt :: Every TGT :: Golden ticket
+T: Service account :: Service tickets for its SPN :: Kerberoasting (weak password), silver ticket (key stolen)
+T: User :: Pre-auth data :: AS-REP roasting if pre-auth is disabled
+M: Saying the DC is contacted every time a service is accessed. The service validates the ticket itself, which is exactly why forged silver tickets work.
+-- ar
+TIP: لو فيه سبورة ارسمها: تلات أسهم (TGT، وservice ticket، والدخول) أسهل في المتابعة من الكلام.
+S: المستخدم بياخد TGT من الـ KDC، ويبدّله بـ service ticket للخدمة اللي عايزها، ويقدّم التذكرة دي للخدمة. والباسورد عمره ما بيعدي على الشبكة.
+P: 1. AS-REQ / AS-REP :: المستخدم بيثبت إنه عارف الـ key بتاعه (pre-authentication) وبياخد TGT متشفّر بـ key حساب الـ krbtgt. الـ Event 4768.
+P: 2. TGS-REQ / TGS-REP :: الـ client بيوري الـ TGT ويطلب ticket للـ SPN بتاع خدمة. الـ service ticket متشفّر بـ key حساب الخدمة دي. الـ Event 4769.
+P: 3. AP-REQ :: الـ client بيقدّم الـ service ticket، والخدمة بتفكه بالـ key بتاعها من غير ما تكلم الـ DC.
+T: الـ Key :: بيشفّر إيه :: الهجوم لو اتسرق أو ضعيف
+T: krbtgt :: كل TGT :: Golden ticket
+T: حساب الخدمة :: الـ service tickets للـ SPN بتاعه :: Kerberoasting (باسورد ضعيف)، silver ticket (الـ key اتسرق)
+T: المستخدم :: بيانات الـ pre-auth :: AS-REP roasting لو الـ pre-auth مقفول
+M: إنك تقول إن الـ DC بيتكلم في كل مرة حد يدخل على خدمة. الخدمة بتتحقق من التذكرة بنفسها، وده بالظبط سبب إن الـ silver tickets المزوّرة بتشتغل.
+
+@@ 36a02bf8
+TIP: Mention that Microsoft has announced NTLM's deprecation, and that NTLM auditing policies help find what still depends on it.
+S: NTLM is an older challenge-response protocol where the hash itself works as a credential. Kerberos uses tickets from a trusted KDC and is the default in AD.
+T: :: NTLM :: Kerberos
+T: Method :: Challenge-response using the NT hash :: Tickets issued by the KDC
+T: Mutual authentication :: No :: Yes
+T: Relay attacks :: Vulnerable (without signing / EPA) :: Resistant
+T: Hash reuse :: Pass-the-hash :: Pass-the-ticket, overpass-the-hash
+T: Log on the DC :: 4776 :: 4768 / 4769
+T: Used when :: Fallback: access by IP address, non-domain systems, some legacy apps :: Normal domain access by name
+M: Saying NTLM is gone from modern networks. It still appears as a fallback, which is why auditing and restricting NTLM is a common hardening project.
+-- ar
+TIP: اذكر إن Microsoft أعلنت إن الـ NTLM في طريقه للإلغاء، وإن الـ NTLM auditing policies بتساعدك تعرف إيه لسه معتمد عليه.
+S: الـ NTLM بروتوكول challenge-response قديم والـ hash نفسه بيشتغل كـ credential. الـ Kerberos بيستخدم tickets من KDC موثوق وهو الافتراضي في الـ AD.
+T: :: NTLM :: Kerberos
+T: الطريقة :: Challenge-response بالـ NT hash :: Tickets بيطلّعها الـ KDC
+T: الـ Mutual authentication :: لأ :: أيوه
+T: هجمات الـ Relay :: معرّض ليها (من غير signing / EPA) :: بيقاومها
+T: إعادة استخدام الـ hash :: Pass-the-hash :: Pass-the-ticket، overpass-the-hash
+T: الـ Log على الـ DC :: 4776 :: 4768 / 4769
+T: بيستخدم إمتى :: Fallback: الوصول بالـ IP، أنظمة بره الـ domain، وبعض الـ apps القديمة :: الوصول العادي في الـ domain بالاسم
+M: إنك تقول إن الـ NTLM اختفى من الشبكات الحديثة. لسه بيظهر كـ fallback، وعشان كده مراجعة الـ NTLM وتقييده مشروع hardening مشهور.
+
+@@ a9e7bba0
+S: With NTLM the NT hash works like the password, so an attacker who dumps it can log on elsewhere without ever cracking it.
+P: 1. Dump :: Admin rights on one machine, then hashes from LSASS memory or the SAM (e.g. Mimikatz).
+P: 2. Reuse :: Authenticate to other machines with the hash over NTLM.
+P: 3. Spread :: Shared local admin passwords make one hash work on many machines.
+T: Where :: What to look for
+T: Target host :: 4624 Logon Type 3, Authentication Package NTLM, from an unusual source
+T: Source host :: 4624 Logon Type 9 with Logon Process seclogo
+T: Across the domain :: One admin account logging on to many hosts in minutes
+T: Source host (Sysmon) :: Event 10: unexpected process accessing lsass.exe
+P: Mitigations :: LAPS (unique local admin passwords), Credential Guard, restricting NTLM, and tiered admin accounts.
+M: Saying a strong password prevents pass-the-hash. The attacker never needs the password; they reuse the hash, however strong the password was.
+-- ar
+S: مع الـ NTLM الـ NT hash بيشتغل زي الباسورد، فالمهاجم اللي يسحبه يقدر يعمل logon في أماكن تانية من غير ما يكسره أبدًا.
+P: 1. السحب :: صلاحيات admin على جهاز، وبعدين الـ hashes من ذاكرة LSASS أو الـ SAM (زي Mimikatz).
+P: 2. إعادة الاستخدام :: authentication على أجهزة تانية بالـ hash عن طريق NTLM.
+P: 3. الانتشار :: باسوردات الـ local admin المتكررة بتخلي hash واحد يشتغل على أجهزة كتير.
+T: فين :: بتدوّر على إيه
+T: الجهاز الهدف :: 4624 Logon Type 3، والـ Authentication Package بـ NTLM، من مصدر غريب
+T: الجهاز المصدر :: 4624 Logon Type 9 والـ Logon Process بـ seclogo
+T: على الـ domain كله :: حساب admin واحد بيعمل logon على أجهزة كتير في دقايق
+T: الجهاز المصدر (Sysmon) :: Event 10: process مش متوقع بيوصل لـ lsass.exe
+P: الحماية :: LAPS (باسوردات local admin مختلفة)، وCredential Guard، وتقييد الـ NTLM، وحسابات admin متقسمة tiers.
+M: إنك تقول إن الباسورد القوي بيمنع الـ pass-the-hash. المهاجم مش محتاج الباسورد خالص، بيعيد استخدام الـ hash مهما كان الباسورد قوي.
+
+@@ c2dacc36
+TIP: Mention AS-REP roasting as the sibling attack: accounts with pre-authentication disabled can be cracked the same way, visible as 4768 with Pre-Authentication Type 0.
+S: Any domain user can request a service ticket for any account with an SPN, then crack it offline to recover a weak service-account password.
+P: 1. Find targets :: Query AD for user accounts with SPNs (service accounts).
+P: 2. Request :: Ask for service tickets for them, a normal TGS-REQ any user may make.
+P: 3. Crack offline :: The ticket is encrypted with the service account's password-derived key, so Hashcat cracks it without touching the network.
+T: Detection :: Detail
+T: 4769 bursts :: One user requesting tickets for many different services in a short time
+T: Encryption type 0x17 :: RC4 tickets in an environment that normally uses AES (0x12)
+T: Honey SPN :: A fake service account nobody uses; any 4769 for it is an alert
+P: Defenses :: Long random passwords or group Managed Service Accounts (gMSA), AES-only encryption, and least privilege for service accounts.
+M: Saying you need admin rights to Kerberoast. Any authenticated domain user can do it, which is what makes it so common.
+-- ar
+TIP: اذكر الـ AS-REP roasting كهجوم قريب: الحسابات اللي الـ pre-authentication فيها مقفول ممكن تتكسر بنفس الطريقة، وبتبان 4768 بـ Pre-Authentication Type 0.
+S: أي مستخدم في الـ domain يقدر يطلب service ticket لأي حساب عليه SPN، وبعدين يكسره offline عشان يجيب باسورد حساب الخدمة لو ضعيف.
+P: 1. يلاقي الأهداف :: يسأل الـ AD على حسابات المستخدمين اللي عليها SPNs (الـ service accounts).
+P: 2. يطلب :: يطلب service tickets ليهم، وده TGS-REQ عادي أي مستخدم يقدر يعمله.
+P: 3. الكسر offline :: التذكرة متشفّرة بـ key جاي من باسورد حساب الخدمة، فالـ Hashcat بيكسرها من غير ما يلمس الشبكة.
+T: الـ Detection :: التفاصيل
+T: موجات 4769 :: مستخدم واحد بيطلب tickets لخدمات كتير مختلفة في وقت قصير
+T: Encryption type بـ 0x17 :: tickets بـ RC4 في بيئة بتستخدم AES (0x12) عادةً
+T: Honey SPN :: حساب خدمة مزيف محدش بيستخدمه، وأي 4769 ليه alert
+P: الحماية :: باسوردات طويلة وعشوائية أو group Managed Service Accounts (gMSA)، وتشفير AES بس، وأقل صلاحيات لحسابات الخدمات.
+M: إنك تقول إن الـ Kerberoasting محتاج صلاحيات admin. أي مستخدم authenticated في الـ domain يقدر يعمله، وده اللي مخليه منتشر.
+
+@@ 94add6e6
+TIP: Contrast it with a silver ticket: a forged service ticket made with a service account's key never touches the DC, so it's even quieter.
+S: With the krbtgt account's key, an attacker forges their own TGTs for any user and any groups, giving persistent domain-wide access.
+P: 1. Get domain admin :: First the attacker needs high privileges in the domain.
+P: 2. Steal krbtgt :: Via DCSync (replication requests) or by extracting NTDS.dit from a DC.
+P: 3. Forge :: Create TGTs offline for any user, with any group membership and long lifetimes.
+P: 4. Use :: Request service tickets with the forged TGT; the DCs accept it because it's encrypted with the real krbtgt key.
+T: Detection signal :: Why
+T: 4662 with replication rights from a non-DC :: DCSync stealing the krbtgt hash
+T: Ticket lifetimes beyond policy :: Forged tickets often use 10-year defaults
+T: 4769 with no matching 4768 :: Service tickets requested with a TGT the DC never issued
+P: Recovery :: Reset the krbtgt password twice (replication between resets), because the previous key is still accepted.
+M: Thinking resetting the compromised users' passwords removes a golden ticket. Only resetting krbtgt (twice) invalidates forged TGTs.
+-- ar
+TIP: قارنه بالـ silver ticket: service ticket مزوّر بـ key حساب خدمة، عمره ما بيلمس الـ DC، فهو أهدى كمان.
+S: بالـ key بتاع حساب الـ krbtgt، المهاجم بيزوّر TGTs لأي مستخدم وأي groups، فبياخد وصول دائم على الـ domain كله.
+P: 1. يوصل لـ domain admin :: الأول المهاجم محتاج صلاحيات عالية في الـ domain.
+P: 2. يسرق الـ krbtgt :: عن طريق DCSync (طلبات replication) أو باستخراج NTDS.dit من DC.
+P: 3. يزوّر :: يعمل TGTs offline لأي مستخدم، بأي groups وأعمار طويلة.
+P: 4. يستخدم :: يطلب service tickets بالـ TGT المزوّر، والـ DCs بتقبله لأنه متشفّر بالـ krbtgt key الحقيقي.
+T: علامة الـ Detection :: ليه
+T: 4662 بصلاحيات replication من جهاز مش DC :: DCSync بيسرق الـ krbtgt hash
+T: أعمار tickets أطول من الـ policy :: التذاكر المزوّرة غالبًا بتستخدم default بـ 10 سنين
+T: 4769 من غير 4768 مقابله :: service tickets بتتطلب بـ TGT الـ DC عمره ما طلّعه
+P: الاسترجاع :: reset لباسورد الـ krbtgt مرتين (والـ replication يخلص بينهم)، لأن الـ key اللي قبله لسه مقبول.
+M: إنك تفتكر إن reset باسوردات المستخدمين المتخترقين بيشيل الـ golden ticket. reset الـ krbtgt (مرتين) بس هو اللي بيبطّل الـ TGTs المزوّرة.
+
+@@ 6362bd4c
+TIP: Point out that dumping LSASS needs admin or SYSTEM rights (SeDebugPrivilege), so seeing it means the attacker has already escalated.
+S: Local hashes live in the SAM, domain hashes in NTDS.dit on DCs, and the credentials of logged-on users in LSASS memory, which is why attackers dump LSASS.
+T: Location :: Holds :: Typical attack
+T: SAM (registry) :: Local account NT hashes :: `reg save HKLM\SAM` with the SYSTEM hive
+T: NTDS.dit (DC) :: Every domain account's hashes :: DCSync, Volume Shadow Copy of the DC
+T: LSASS memory :: Credentials of logged-on users: NT hashes, Kerberos tickets :: Mimikatz, or a dump via procdump or comsvcs.dll MiniDump
+P: Protections :: Credential Guard, LSA protection (RunAsPPL), not logging on to workstations with domain admin accounts, and alerting on any process opening LSASS.
+M: Thinking only Mimikatz dumps LSASS. Attackers often use signed Microsoft tools (procdump, comsvcs.dll via rundll32, Task Manager) to blend in.
+-- ar
+TIP: وضّح إن سحب LSASS محتاج صلاحيات admin أو SYSTEM (SeDebugPrivilege)، فلو شفته يبقى المهاجم رفع صلاحياته خلاص.
+S: الـ local hashes في الـ SAM، والـ domain hashes في NTDS.dit على الـ DCs، والـ credentials بتاعة المستخدمين اللي عاملين logon في ذاكرة LSASS، وعشان كده المهاجمين بيسحبوا LSASS.
+T: المكان :: فيه إيه :: الهجوم المعتاد
+T: SAM (الـ registry) :: الـ NT hashes للحسابات المحلية :: `reg save HKLM\SAM` مع الـ SYSTEM hive
+T: NTDS.dit (الـ DC) :: hashes كل حسابات الـ domain :: DCSync، أو Volume Shadow Copy من الـ DC
+T: ذاكرة LSASS :: credentials المستخدمين اللي عاملين logon: NT hashes وKerberos tickets :: Mimikatz، أو dump بـ procdump أو comsvcs.dll MiniDump
+P: الحماية :: Credential Guard، وLSA protection (RunAsPPL)، وعدم الدخول على الـ workstations بحسابات domain admin، وalert على أي process بيفتح LSASS.
+M: إنك تفتكر إن Mimikatz بس اللي بيسحب LSASS. المهاجمين كتير بيستخدموا أدوات Microsoft موقّعة (procdump، وcomsvcs.dll عن طريق rundll32، والـ Task Manager) عشان يدوبوا وسط الطبيعي.
+
+@@ fc28d3d8
+TIP: Name one hardening GPO you'd push first, such as disabling LLMNR and NetBIOS name resolution to stop Responder-style credential capture.
+S: Group Policy enforces settings centrally on domain users and computers. It's the main hardening tool in AD, and also a powerful attack path if someone can edit a GPO.
+P: How :: GPOs are linked to sites, domains or OUs; members download them from SYSVOL and apply them.
+P: Helps :: Password and lockout policy, audit policy, firewall rules, disabling SMBv1 and LLMNR, application control, BitLocker.
+P: Hurts :: An attacker with edit rights on a GPO can push a scheduled task or script to every machine it applies to, e.g. to deploy ransomware.
+P: Monitor :: Event 5136 (directory object modified) for GPO changes, and changes to GPO files in SYSVOL.
+M: Saying GPO changes apply instantly. Clients refresh about every 90 minutes (plus a random offset) or at reboot/logon, unless forced with `gpupdate`.
+-- ar
+TIP: اذكر GPO للـ hardening تبدأ بيها، زي قفل LLMNR والـ NetBIOS name resolution عشان توقف سرقة الـ credentials بأسلوب Responder.
+S: الـ Group Policy بيفرض الإعدادات مركزيًا على مستخدمين وأجهزة الـ domain. هو أداة الـ hardening الأساسية في الـ AD، وفي نفس الوقت طريق هجوم قوي لو حد قدر يعدّل GPO.
+P: إزاي :: الـ GPOs بتتربط بـ sites أو domains أو OUs، والأجهزة بتنزّلها من الـ SYSVOL وتطبّقها.
+P: بيساعد :: الـ Password والـ lockout policy، والـ audit policy، والـ firewall rules، وقفل SMBv1 وLLMNR، والـ application control، والـ BitLocker.
+P: بيضر :: مهاجم معاه صلاحية تعديل GPO يقدر يبعت scheduled task أو script لكل جهاز بيطبّقه، زي إنه ينشر ransomware.
+P: المراقبة :: الـ Event 5136 (directory object اتعدّل) لتغييرات الـ GPO، والتغييرات على ملفات الـ GPO في الـ SYSVOL.
+M: إنك تقول إن تغييرات الـ GPO بتتطبق في نفس اللحظة. الأجهزة بتعمل refresh كل حوالي 90 دقيقة (مع فرق عشوائي) أو مع الـ reboot أو الـ logon، إلا لو اتعمل `gpupdate`.
+
+@@ 2bb7591b
+TIP: Link PAM to real incidents: ransomware operators almost always need a privileged account, and PAM is what makes that account hard to get and use.
+S: Controlling, limiting and monitoring accounts with elevated rights, so one stolen credential can't quietly become domain compromise.
+T: PAM feature :: What it does
+T: Password vault :: Stores privileged passwords and rotates them after use
+T: Just-in-time access :: Rights granted for a task after approval, then removed
+T: Session recording :: Records what admins do on critical systems
+T: MFA :: Required to check out or use privileged access
+P: Tiered administration :: Tier 0 (DCs) admins never log on to Tier 2 (workstations), so a compromised laptop can't leak domain admin credentials.
+P: Examples :: CyberArk, BeyondTrust, Delinea, and Microsoft Entra PIM for cloud roles.
+M: Thinking PAM is only about humans. Service accounts and API keys are privileged too and are often forgotten.
+-- ar
+TIP: اربط الـ PAM بـ incidents حقيقية: جروبات الـ ransomware تقريبًا دايمًا محتاجين حساب privileged، والـ PAM هو اللي بيصعّب الوصول له واستخدامه.
+S: التحكم في الحسابات اللي عندها صلاحيات عالية وتقييدها ومراقبتها، عشان credential واحدة مسروقة ما تتحولش بهدوء لاختراق الـ domain.
+T: ميزة الـ PAM :: بتعمل إيه
+T: Password vault :: بيخزن الباسوردات الـ privileged وبيغيّرها بعد الاستخدام
+T: Just-in-time access :: الصلاحيات بتتدي لـ task بعد موافقة وبعدين بتتشال
+T: Session recording :: بيسجل الـ admins بيعملوا إيه على الأنظمة المهمة
+T: MFA :: مطلوب عشان تاخد أو تستخدم الصلاحية العالية
+P: الـ Tiered administration :: admins الـ Tier 0 (الـ DCs) عمرهم ما يعملوا logon على Tier 2 (الـ workstations)، فاللابتوب المتخترق ما يسرّبش credentials الـ domain admin.
+P: أمثلة :: CyberArk وBeyondTrust وDelinea، وMicrosoft Entra PIM للـ cloud roles.
+M: إنك تفتكر إن الـ PAM للبشر بس. الـ service accounts والـ API keys كمان privileged وغالبًا بيتنسوا.
+
+@@ 1ed73b67
+TIP: Mention comparing against a known-good baseline: a brand-new autorun entry matters more than one that's been there for years.
+S: Anywhere that makes code run again after a reboot or logon. Each location has an event or tool that catches it.
+T: Persistence :: Where :: Caught by
+T: Run keys :: HKCU / HKLM\Software\Microsoft\Windows\CurrentVersion\Run and RunOnce :: Sysmon 13 (registry value set), Autoruns
+T: Startup folder :: Per-user and all-users Startup folders :: Sysmon 11 (file created), Autoruns
+T: Services :: New or modified service :: 7045 (System log), 4697 (Security)
+T: Scheduled tasks :: Task Scheduler :: 4698, TaskScheduler Operational log
+T: WMI event subscriptions :: WMI repository :: Sysmon 19/20/21
+T: Accounts :: New local or domain user :: 4720, group changes 4728/4732
+T: Others :: Winlogon keys, DLL hijacking, IFEO :: Autoruns, EDR
+P: One-stop check :: Sysinternals Autoruns lists most autostart locations, with signatures and VirusTotal lookups.
+M: Checking only HKLM Run keys. Attackers without admin rights use HKCU and the user's Startup folder, which need no elevation.
+-- ar
+TIP: اذكر المقارنة بـ baseline سليم: autorun جديد خالص أهم من واحد موجود من سنين.
+S: أي مكان بيخلي الكود يشتغل تاني بعد reboot أو logon. وكل مكان ليه event أو أداة بتمسكه.
+T: الـ Persistence :: فين :: بيتمسك بـ
+T: الـ Run keys :: HKCU / HKLM\Software\Microsoft\Windows\CurrentVersion\Run والـ RunOnce :: Sysmon 13 (registry value set)، Autoruns
+T: الـ Startup folder :: فولدر الـ Startup لكل مستخدم ولكل المستخدمين :: Sysmon 11 (file created)، Autoruns
+T: الـ Services :: service جديدة أو متعدّلة :: 7045 (الـ System log)، 4697 (الـ Security)
+T: الـ Scheduled tasks :: الـ Task Scheduler :: 4698، والـ TaskScheduler Operational log
+T: الـ WMI event subscriptions :: الـ WMI repository :: Sysmon 19/20/21
+T: الحسابات :: مستخدم local أو domain جديد :: 4720، وتغييرات الـ groups 4728/4732
+T: غيرهم :: الـ Winlogon keys، والـ DLL hijacking، والـ IFEO :: Autoruns، EDR
+P: فحص في مكان واحد :: الـ Sysinternals Autoruns بيعرض أغلب أماكن التشغيل التلقائي، ومعاها الـ signatures والبحث في VirusTotal.
+M: إنك تفحص الـ HKLM Run keys بس. المهاجمين اللي معهمش admin بيستخدموا الـ HKCU وفولدر الـ Startup بتاع المستخدم، ودول مش محتاجين صلاحيات.
+
+@@ a97baf32
+TIP: Mention AMSI: PowerShell hands scripts to the antivirus after deobfuscation, which is why attackers try to bypass AMSI first.
+S: Hiding flags, download cradles and an odd parent process. Then I decode it and read the script block logs.
+T: Indicator :: Example
+T: Encoded command :: `-EncodedCommand` / `-enc` with Base64
+T: Hiding :: `-WindowStyle Hidden`, `-NoProfile`, `-NonInteractive`
+T: Policy bypass :: `-ExecutionPolicy Bypass`
+T: Download cradle :: `IEX (New-Object Net.WebClient).DownloadString('http://...')`, `iwr ... | iex`
+T: Odd parent :: Started by winword.exe, excel.exe, outlook.exe or a browser
+T: Obfuscation :: String concatenation, backticks, `-join`, character codes
+P: Investigate :: Decode the Base64 (it's UTF-16LE) in CyberChef, then read Event 4104 (script block logging) and 4688 or Sysmon 1 for the full command line and parent.
+M: Treating any encoded PowerShell as malicious. Some management tools and installers use -EncodedCommand legitimately; decode it before deciding.
+-- ar
+TIP: اذكر الـ AMSI: الـ PowerShell بيدّي الـ scripts للـ antivirus بعد فك الـ obfuscation، وعشان كده المهاجمين بيحاولوا يعدّوا الـ AMSI الأول.
+S: flags للتخبية، وdownload cradles، وparent process غريب. وبعدين بفك التكويد وبقرا الـ script block logs.
+T: المؤشر :: مثال
+T: أمر متكوّد :: `-EncodedCommand` / `-enc` بـ Base64
+T: التخبية :: `-WindowStyle Hidden` و`-NoProfile` و`-NonInteractive`
+T: تخطي الـ policy :: `-ExecutionPolicy Bypass`
+T: Download cradle :: `IEX (New-Object Net.WebClient).DownloadString('http://...')`، و`iwr ... | iex`
+T: Parent غريب :: اشتغل من winword.exe أو excel.exe أو outlook.exe أو browser
+T: الـ Obfuscation :: لزق نصوص، وbackticks، و`-join`، وأكواد حروف
+P: التحقيق :: فك الـ Base64 (هو UTF-16LE) في CyberChef، وبعدين اقرا الـ Event 4104 (script block logging) و4688 أو Sysmon 1 عشان الـ command line الكامل والـ parent.
+M: إنك تعتبر أي PowerShell متكوّد خبيث. بعض أدوات الإدارة والـ installers بتستخدم -EncodedCommand بشكل شرعي، ففكّه قبل ما تحكم.
+
+@@ 30acebe2
+TIP: Name the view you'd use, like the EDR process tree or Sysmon Event 1 in the SIEM, and walk through one chain out loud.
+S: Legitimate processes have predictable parents. When the chain breaks that pattern, it's often the clearest sign of compromise.
+T: Normal :: Suspicious :: Likely meaning
+T: explorer.exe → winword.exe :: winword.exe → powershell.exe :: Malicious macro
+T: services.exe → svchost.exe :: svchost.exe with a different parent, or outside System32 :: Masquerading malware
+T: w3wp.exe (IIS) → its worker tasks :: w3wp.exe → cmd.exe :: Web shell
+T: outlook.exe → browser :: outlook.exe → mshta.exe or wscript.exe :: Malicious attachment or link
+T: services.exe → service binary :: wmiprvse.exe → powershell.exe :: Remote execution through WMI
+P: Data needed :: Process creation events with parent fields: Sysmon Event 1, or 4688 with command-line auditing, or the EDR process tree.
+M: Relying on the process name alone. Malware names itself svchost.exe; check the path, the parent and the signature.
+-- ar
+TIP: اذكر الشاشة اللي هتستخدمها، زي الـ process tree في الـ EDR أو Sysmon Event 1 في الـ SIEM، وامشي في سلسلة واحدة بصوت عالي.
+S: الـ processes السليمة ليها parents متوقعين. ولما السلسلة تكسر الـ pattern ده، غالبًا بتبقى أوضح علامة على الاختراق.
+T: الطبيعي :: المريب :: غالبًا معناه
+T: explorer.exe ← winword.exe :: winword.exe ← powershell.exe :: Macro خبيث
+T: services.exe ← svchost.exe :: svchost.exe بـ parent مختلف، أو بره System32 :: Malware بيتنكر
+T: w3wp.exe (IIS) ← شغله العادي :: w3wp.exe ← cmd.exe :: Web shell
+T: outlook.exe ← browser :: outlook.exe ← mshta.exe أو wscript.exe :: مرفق أو لينك خبيث
+T: services.exe ← الـ service binary :: wmiprvse.exe ← powershell.exe :: تنفيذ عن بعد عن طريق WMI
+P: الـ data المطلوبة :: events الـ process creation ومعاها الـ parent: Sysmon Event 1، أو 4688 مع الـ command-line auditing، أو الـ process tree في الـ EDR.
+M: إنك تعتمد على اسم الـ process بس. الـ malware بيسمّي نفسه svchost.exe، فافحص الـ path والـ parent والـ signature.
+
+@@ 16d1a991
+S: A free Sysinternals service that writes rich endpoint telemetry to the event log: process, network, registry, file and DNS activity, controlled by an XML config.
+T: Event ID :: Records :: Typical use
+T: 1 :: Process creation (command line, hashes, parent) :: Malicious macros, LOLBins
+T: 3 :: Network connection :: Which process talked to which IP
+T: 7 :: Image (DLL) loaded :: DLL side-loading
+T: 8 :: CreateRemoteThread :: Process injection
+T: 10 :: Process access :: Access to lsass.exe (credential dumping)
+T: 11 :: File created :: Dropped payloads
+T: 12 / 13 / 14 :: Registry create/delete, value set, rename :: Run key persistence
+T: 22 :: DNS query :: Which process resolved which domain
+P: Configuration :: Community configs such as SwiftOnSecurity's sysmon-config or Olaf Hartong's sysmon-modular are common starting points.
+M: Saying Sysmon blocks attacks. It only records; prevention is the EDR's or antivirus's job. (Recent versions do add some blocking events, but that's not its main role.)
+-- ar
+S: service مجانية من Sysinternals بتكتب telemetry غنية في الـ event log: نشاط الـ processes والشبكة والـ registry والملفات والـ DNS، وبتتحكم فيها بـ XML config.
+T: الـ Event ID :: بيسجل :: الاستخدام المعتاد
+T: 1 :: Process creation (الـ command line والـ hashes والـ parent) :: Macros خبيثة، LOLBins
+T: 3 :: Network connection :: أنهي process كلم أنهي IP
+T: 7 :: Image (DLL) loaded :: DLL side-loading
+T: 8 :: CreateRemoteThread :: Process injection
+T: 10 :: Process access :: الوصول لـ lsass.exe (سحب الـ credentials)
+T: 11 :: File created :: ملفات payload اتنزلت
+T: 12 / 13 / 14 :: Registry create/delete، وvalue set، وrename :: Persistence في الـ Run keys
+T: 22 :: DNS query :: أنهي process سأل على أنهي domain
+P: الإعدادات :: configs من المجتمع زي sysmon-config بتاع SwiftOnSecurity أو sysmon-modular بتاع Olaf Hartong نقطة بداية مشهورة.
+M: إنك تقول إن الـ Sysmon بيبلوك الهجمات. هو بيسجل بس، والمنع شغل الـ EDR أو الـ antivirus. (النسخ الجديدة ضافت كام event للبلوك، بس ده مش دوره الأساسي.)
+
+@@ 45f16676
+TIP: Mention log size and retention: the default Security log is small, so a busy server can overwrite its events within hours.
+S: As .evtx files in C:\Windows\System32\winevt\Logs. Security, System and Application are the main ones, plus many Applications and Services logs.
+T: Log :: Contains
+T: Security :: Logons, account and group changes, audited activity
+T: System :: Services (7045), drivers, shutdowns and restarts
+T: Application :: Events written by programs
+T: Setup / Forwarded Events :: Installs and updates / events collected from other machines
+T: Microsoft-Windows-PowerShell/Operational :: Script block logging (4104)
+T: Microsoft-Windows-Sysmon/Operational :: Sysmon events, only if Sysmon is installed
+P: Reading them :: Event Viewer, `Get-WinEvent -LogName Security` in PowerShell, `wevtutil`, or centrally in the SIEM through a forwarder.
+M: Assuming the local logs will be there when you need them. They roll over when full and attackers clear them (1102), so forwarding to a SIEM matters.
+-- ar
+TIP: اذكر حجم الـ log ومدة الاحتفاظ: الـ Security log الافتراضي صغير، فـ server مشغول ممكن يكتب فوق الـ events بتاعته في ساعات.
+S: ملفات .evtx في C:\Windows\System32\winevt\Logs. الأساسيين Security وSystem وApplication، ومعاهم logs كتير تحت Applications and Services.
+T: الـ Log :: فيه إيه
+T: Security :: الـ logons، وتغييرات الحسابات والـ groups، والنشاط اللي عليه audit
+T: System :: الـ Services (7045)، والـ drivers، والقفل وإعادة التشغيل
+T: Application :: events البرامج بتكتبها
+T: Setup / Forwarded Events :: التسطيب والتحديثات / events متجمعة من أجهزة تانية
+T: Microsoft-Windows-PowerShell/Operational :: الـ Script block logging (4104)
+T: Microsoft-Windows-Sysmon/Operational :: events الـ Sysmon، بس لو Sysmon متسطّب
+P: بتقراهم إزاي :: الـ Event Viewer، أو `Get-WinEvent -LogName Security` في PowerShell، أو `wevtutil`، أو مركزيًا في الـ SIEM عن طريق forwarder.
+M: إنك تفترض إن الـ logs المحلية هتبقى موجودة وقت ما تحتاجها. بتتمسح لما تتملي والمهاجمين بيمسحوها (1102)، فإرسالها للـ SIEM مهم.
+
+@@ 04aab710
+TIP: Mention integrity levels: a UAC bypass shows up as a high-integrity process appearing from a chain that started at medium integrity, with no consent prompt.
+S: UAC runs even admins with a standard token and asks before elevating. A UAC bypass gets elevated execution without showing that prompt.
+P: How UAC works :: An admin's session gets two tokens; programs run with the filtered (standard) one until the user consents to elevate.
+P: How bypasses work :: Abusing auto-elevating Windows binaries (e.g. fodhelper.exe, eventvwr.exe) that read a registry key the user can write under HKCU.
+P: MITRE :: T1548.002, Abuse Elevation Control Mechanism: Bypass User Account Control.
+P: Detection :: Registry changes under HKCU\Software\Classes\...\shell\open\command followed by an auto-elevating binary spawning an unexpected child, such as cmd.exe or powershell.exe, at high integrity.
+M: Calling UAC a security boundary. Microsoft states it isn't one; a UAC bypass needs the user to already be a local admin.
+-- ar
+TIP: اذكر الـ integrity levels: الـ UAC bypass بيبان process بـ high integrity طالع من سلسلة بدأت medium integrity، من غير رسالة موافقة.
+S: الـ UAC بيشغّل حتى الـ admins بـ token عادي وبيسأل قبل الـ elevation. والـ UAC bypass بياخد تنفيذ بصلاحيات عالية من غير ما الرسالة دي تظهر.
+P: الـ UAC بيشتغل إزاي :: الـ session بتاعة الـ admin ليها اتنين tokens، والبرامج بتشتغل بالـ token المحدود (العادي) لحد ما المستخدم يوافق على الـ elevation.
+P: الـ bypasses بتشتغل إزاي :: استغلال binaries في Windows بتعمل auto-elevate (زي fodhelper.exe وeventvwr.exe) وبتقرا registry key المستخدم يقدر يكتب فيه تحت HKCU.
+P: الـ MITRE :: T1548.002، Abuse Elevation Control Mechanism: Bypass User Account Control.
+P: الـ Detection :: تغييرات في الـ registry تحت HKCU\Software\Classes\...\shell\open\command وبعدها binary بيعمل auto-elevate بيشغّل child مش متوقع، زي cmd.exe أو powershell.exe، بـ high integrity.
+M: إنك تسمّي الـ UAC security boundary. Microsoft بتقول صراحة إنه مش كده، والـ UAC bypass محتاج المستخدم يكون local admin أصلًا.
+
+@@ 466a9f2c
+TIP: Pair the policy with enforcement, such as Microsoft Entra Password Protection banning weak and breached passwords in AD.
+S: Current NIST guidance (SP 800-63B-4) favors length and blocklists over complexity rules and forced rotation, with MFA wherever possible.
+T: Do :: Don't
+T: At least 15 characters for password-only login (8 if part of MFA) :: Composition rules like "1 upper, 1 number, 1 symbol"
+T: Allow long passphrases (at least 64 characters) :: Forced periodic changes without evidence of compromise
+T: Check new passwords against breached and common-password blocklists :: Password hints or security questions
+T: Rate-limit or lock out failed attempts :: Truncating or silently trimming passwords
+T: Force a change when compromise is suspected :: Relying on passwords alone for remote or admin access
+P: Why :: Complexity rules and frequent rotation push people toward predictable patterns like Password1! then Password2!.
+M: Quoting the old "change every 90 days, must include a symbol" rule as best practice. NIST now says not to require either.
+-- ar
+TIP: اربط الـ policy بالتنفيذ، زي Microsoft Entra Password Protection اللي بيمنع الباسوردات الضعيفة والمتسرّبة في الـ AD.
+S: إرشادات NIST الحالية (SP 800-63B-4) بتفضّل الطول والـ blocklists على قواعد التعقيد والتغيير الإجباري، ومعاهم MFA في كل مكان ممكن.
+T: اعمل :: ما تعملش
+T: 15 حرف على الأقل للدخول بالباسورد لوحده (8 لو جزء من MFA) :: قواعد تركيب زي "حرف كابيتال ورقم ورمز"
+T: اسمح بـ passphrases طويلة (64 حرف على الأقل) :: تغيير إجباري دوري من غير دليل على اختراق
+T: افحص الباسوردات الجديدة ضد blocklists للمتسرّب والمشهور :: Password hints أو أسئلة أمان
+T: اعمل rate-limit أو lockout للمحاولات الفاشلة :: قص الباسورد أو تقصيره من غير ما المستخدم يعرف
+T: اجبر التغيير لما يكون فيه شك في اختراق :: الاعتماد على الباسورد لوحده للـ remote أو الـ admin access
+P: ليه :: قواعد التعقيد والتغيير المتكرر بتدفع الناس لـ patterns متوقعة زي Password1! وبعدها Password2!.
+M: إنك تقول القاعدة القديمة "غيّر كل 90 يوم ولازم رمز" على إنها أفضل ممارسة. NIST بتقول دلوقتي ما تطلبش الاتنين.
+
+@@ 6312acd2
+TIP: Mention GTFOBins (Linux) and LOLBAS (Windows) as the references both attackers and defenders use for abusable binaries.
+S: Gaining more privileges than you were given: vertical (user to admin or root) or horizontal (to another account at the same level).
+T: Windows :: Linux
+T: Unquoted service paths, writable service binaries :: Misconfigured sudo rules (e.g. sudo on vim, find, less)
+T: AlwaysInstallElevated policy :: SUID binaries that can spawn a shell (GTFOBins)
+T: Token impersonation (SeImpersonatePrivilege, "Potato" attacks) :: Writable cron jobs or scripts run by root
+T: UAC bypass (from local admin to high integrity) :: Weak permissions on /etc/passwd, /etc/shadow or SSH keys
+T: Unpatched kernel or driver exploits :: Kernel exploits (e.g. Dirty Pipe, CVE-2022-0847)
+P: Detection :: New admin rights (4672 for unexpected accounts, group changes 4728/4732), processes running as SYSTEM or root with an unusual parent, and sudo logs in /var/log/auth.log.
+M: Mixing up horizontal and vertical. Using another user's account at the same level is horizontal; it still matters because that user may have different data or access.
+-- ar
+TIP: اذكر GTFOBins (Linux) وLOLBAS (Windows) كمراجع المهاجمين والـ defenders بيستخدموها للـ binaries اللي ممكن تتستغل.
+S: إنك تاخد صلاحيات أعلى من اللي اتدتلك: vertical (من مستخدم لـ admin أو root) أو horizontal (لحساب تاني في نفس المستوى).
+T: Windows :: Linux
+T: الـ Unquoted service paths، وservice binaries قابلة للكتابة :: sudo rules متظبطة غلط (زي sudo على vim أو find أو less)
+T: الـ AlwaysInstallElevated policy :: SUID binaries تقدر تفتح shell (GTFOBins)
+T: Token impersonation (الـ SeImpersonatePrivilege، وهجمات "Potato") :: cron jobs أو scripts قابلة للكتابة والـ root بيشغّلها
+T: UAC bypass (من local admin لـ high integrity) :: صلاحيات ضعيفة على /etc/passwd أو /etc/shadow أو مفاتيح SSH
+T: Kernel أو driver exploits مش متصلحة :: Kernel exploits (زي Dirty Pipe، CVE-2022-0847)
+P: الـ Detection :: صلاحيات admin جديدة (4672 لحسابات مش متوقعة، وتغييرات الـ groups 4728/4732)، وprocesses شغالة SYSTEM أو root بـ parent غريب، والـ sudo logs في /var/log/auth.log.
+M: إنك تخلط بين الـ horizontal والـ vertical. إنك تستخدم حساب مستخدم تاني في نفس المستوى ده horizontal، وبرضه مهم لأن المستخدم ده ممكن يكون عنده data أو صلاحيات مختلفة.

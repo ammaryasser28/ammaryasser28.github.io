@@ -5,7 +5,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 sys.path.insert(0, HERE)
 import bank1, bank2, bank3, bank4, bank5
 from diagrams import D as DG
-Q = bank1.Q
+import answers as AN
+STRUCT, NEW, DROP = AN.parse()
+Q = [q for q in bank1.Q if hashlib.sha1(q['q'].encode()).hexdigest()[:8] not in DROP]
 FIX = {
  "What is NAT and how does it affect investigations?": "pre-security:IP Addressing & Routing",
  "What is the cloud shared responsibility model?": "intro:Cloud Computing & Cloud-based Cybersecurity",
@@ -38,10 +40,31 @@ for q in Q:
                 'en': {'q': q['q'], 'a': q['a'], 'tip': q['tip']},
                 'ar': {'q': q['q_ar'], 'a': q['a_ar'], 'tip': q['tip_ar']}})
     if qid in DG: out[-1]['dg'] = DG[qid]
+    if qid in STRUCT:
+        st = STRUCT[qid]
+        for lg in ('en', 'ar'):
+            out[-1][lg]['x'] = AN.pack(st[lg])
+            if st[lg]['TIP']: out[-1][lg]['tip'] = st[lg]['TIP']
+for e in NEW:
+    qid = e['id']; assert qid not in seen, e['en']['Q']; seen.add(qid)
+    path = None
+    if e['link']:
+        slug, title = e['link'].split(':', 1); path = byTitle.get(f'{slug}|{title}')
+        if not path: bad.append(e['link'])
+    o = {'id': qid, 'topic': e['topic'], 'level': e['level'], 'src': 'market',
+         'link': {'t': slug, 'n': path, 'title': title} if path else None,
+         'en': {'q': e['en']['Q'], 'a': '', 'tip': e['en']['TIP'], 'x': AN.pack(e['en'])},
+         'ar': {'q': e['ar']['Q'], 'a': '', 'tip': e['ar']['TIP'], 'x': AN.pack(e['ar'])}}
+    if e.get('dg'): o['dg'] = e['dg']
+    elif qid in DG: o['dg'] = DG[qid]
+    out.append(o)
+missing = [x['id'] for x in out if 'x' not in x['en']]
+print('structured', len(out) - len(missing), 'still prose', len(missing))
+assert not (set(STRUCT) - seen), set(STRUCT) - seen
 print('total', len(out), 'bad links', bad, 'diagrams', sum('dg' in x for x in out))
-assert set(DG) <= seen, set(DG) - seen
+print('unused diagrams', set(DG) - seen - DROP)
 print(collections.Counter(x['topic'] for x in out)); print(collections.Counter(x['level'] for x in out)); print(collections.Counter(x['src'] for x in out))
-data = {'updated': '2026-12-05', 'topics': [{'id': a, 'en': b, 'ar': c} for a, b, c in TOPICS], 'questions': out}
+data = {'updated': '2026-12-06', 'topics': [{'id': a, 'en': b, 'ar': c} for a, b, c in TOPICS], 'questions': out}
 assert {x['topic'] for x in out} <= {t[0] for t in TOPICS}
 json.dump(data, open(os.path.join(ROOT, 'data/interview.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 import os; print(os.path.getsize(os.path.join(ROOT, 'data/interview.json')))

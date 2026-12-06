@@ -1,0 +1,239 @@
+# Cryptography & PKI
+
+@@ e3a5cea0
+TIP: Sort any example with two questions: is there a key, and can it be reversed? That handles whatever the interviewer throws at you.
+S: Encoding changes format and anyone can reverse it, hashing is one-way, and encryption is reversible only with the key.
+T: :: Encoding :: Hashing :: Encryption
+T: Goal :: Format for transport or storage :: Integrity check, password storage :: Confidentiality
+T: Reversible? :: Yes, by anyone, no key :: No (one-way) :: Yes, only with the key
+T: Output :: Varies with input :: Fixed length :: Varies with input
+T: Examples :: Base64, URL encoding, hex :: SHA-256, SHA-512 :: AES, RSA
+P: SOC example :: `powershell -enc SQBFAFgA...` is Base64 (of UTF-16LE text). Decoding it in CyberChef shows the real command: it's hiding, not encryption.
+M: Calling Base64 encryption. It has no key and gives zero confidentiality; it's only obfuscation.
+-- ar
+TIP: صنّف أي مثال بسؤالين: فيه key؟ وينفع يترجع؟ ده بيحل أي مثال الـ interviewer يرميه عليك.
+S: الـ Encoding بيغيّر الشكل وأي حد يقدر يرجّعه، والـ hashing اتجاه واحد، والـ encryption بيترجع بالـ key بس.
+T: :: Encoding :: Hashing :: Encryption
+T: الهدف :: شكل مناسب للنقل أو التخزين :: فحص الـ integrity وتخزين الباسوردات :: الـ Confidentiality
+T: بيترجع؟ :: أيوه، لأي حد ومن غير key :: لأ (اتجاه واحد) :: أيوه، بالـ key بس
+T: الناتج :: بيتغير طوله مع الـ input :: طوله ثابت :: بيتغير طوله مع الـ input
+T: أمثلة :: Base64، URL encoding، hex :: SHA-256، SHA-512 :: AES، RSA
+P: مثال من الـ SOC :: الأمر `powershell -enc SQBFAFgA...` ده Base64 (لنص UTF-16LE). لما تفكّه في CyberChef بيبان الأمر الحقيقي: ده تخبية مش تشفير.
+M: إنك تسمّي الـ Base64 تشفير. مالوش key ومبيدّيش أي confidentiality، هو مجرد obfuscation.
+
+@@ 906bd7e9
+TIP: Quote sizes you'd expect today: AES-128 or AES-256, RSA 2048 bits or more, or ECC P-256.
+S: Symmetric uses one shared key and is fast. Asymmetric uses a public/private key pair, solves key exchange and enables signatures, but is slow. TLS uses both.
+T: :: Symmetric :: Asymmetric
+T: Keys :: One shared secret key :: Public key + private key
+T: Speed :: Fast, for bulk data :: Much slower
+T: Main problem solved :: Encrypting lots of data :: Key exchange and digital signatures
+T: Weak point :: Sharing the key securely :: Protecting the private key, and performance
+T: Examples :: AES, ChaCha20 :: RSA, ECC (ECDSA, ECDH)
+P: Hybrid in TLS :: Asymmetric crypto authenticates the server and agrees on a session key; symmetric AES or ChaCha20 then encrypts the actual data.
+M: Saying you encrypt with the private key to keep data secret. For confidentiality you encrypt with the recipient's public key; the private key is for decrypting and signing.
+-- ar
+TIP: اذكر الأحجام المتوقعة النهارده: AES-128 أو AES-256، وRSA بـ 2048 bit أو أكتر، أو ECC P-256.
+S: الـ Symmetric بيستخدم key واحد مشترك وسريع. الـ Asymmetric بيستخدم public/private key pair، وبيحل مشكلة تبادل المفاتيح وبيعمل signatures، بس بطيء. والـ TLS بيستخدم الاتنين.
+T: :: Symmetric :: Asymmetric
+T: المفاتيح :: secret key واحد مشترك :: Public key + private key
+T: السرعة :: سريع، للـ data الكبيرة :: أبطأ بكتير
+T: بيحل مشكلة إيه :: تشفير data كتير :: تبادل المفاتيح والـ digital signatures
+T: نقطة الضعف :: إزاي تشارك الـ key بأمان :: حماية الـ private key، والأداء
+T: أمثلة :: AES، ChaCha20 :: RSA، ECC (ECDSA، ECDH)
+P: الـ Hybrid في TLS :: الـ Asymmetric بيثبت هوية الـ server وبيتفق على session key، وبعدين AES أو ChaCha20 (symmetric) بيشفّر الـ data نفسها.
+M: إنك تقول إنك بتشفّر بالـ private key عشان تخبّي الـ data. عشان الـ confidentiality بتشفّر بالـ public key بتاع المستقبل، والـ private key للفك والتوقيع.
+
+@@ bedffe2f
+TIP: Mention that Windows NT hashes are unsalted (MD4), which is one reason dumped NT hashes crack so quickly.
+S: A unique random salt per password makes identical passwords hash differently and makes precomputed rainbow tables useless.
+P: Without a salt :: Same password, same hash. Attackers crack many accounts at once and use rainbow tables.
+P: With a salt :: A random value stored next to each hash and added before hashing, so every hash is unique and each must be attacked separately.
+P: Slow algorithm :: Use bcrypt, scrypt, Argon2 or PBKDF2, which are deliberately slow and tunable, not a fast hash like MD5 or plain SHA-256.
+P: Pepper (optional) :: A secret value kept outside the database (for example in an HSM or config) adds protection if only the database leaks.
+M: Saying the salt must be kept secret. It's stored in the clear next to the hash; its job is uniqueness, not secrecy.
+-- ar
+TIP: اذكر إن الـ NT hashes في Windows من غير salt (MD4)، وده من أسباب إن الـ NT hashes المسروقة بتتكسر بسرعة.
+S: الـ salt العشوائي المختلف لكل باسورد بيخلي الباسوردات المتشابهة يطلعلها hashes مختلفة، وبيخلي الـ rainbow tables الجاهزة ملهاش لازمة.
+P: من غير salt :: نفس الباسورد بيطلع نفس الـ hash. المهاجم بيكسر حسابات كتير مرة واحدة وبيستخدم rainbow tables.
+P: مع salt :: قيمة عشوائية متخزنة جنب كل hash وبتتضاف قبل الـ hashing، فكل hash بيبقى مختلف ولازم يتهاجم لوحده.
+P: Algorithm بطيء :: استخدم bcrypt أو scrypt أو Argon2 أو PBKDF2، ودول بطيئين عن قصد وتقدر تظبط بطئهم، مش hash سريع زي MD5 أو SHA-256 لوحده.
+P: الـ Pepper (اختياري) :: قيمة سرية متخزنة بره الـ database (زي في HSM أو config) بتزوّد الحماية لو الـ database بس هي اللي اتسربت.
+M: إنك تقول إن الـ salt لازم يبقى سري. هو متخزن عادي جنب الـ hash، وشغلته إنه يخلي كل hash مختلف مش إنه يبقى سر.
+
+@@ 161da8ef
+TIP: Say which hash you'd share: SHA-256 is the standard IOC format today, while MD5 still appears in older feeds.
+S: A hash like SHA-256 is a fingerprint of a file's exact contents. Analysts use it to look up, hunt, prove integrity and share IOCs.
+P: Look up :: Check the hash in VirusTotal or threat intelligence before touching the file.
+P: Hunt :: Search EDR or SIEM for the same hash on other hosts to find the scope of an infection.
+P: Prove integrity :: Hash evidence when collected and again later to show it wasn't altered.
+P: Share :: Send the hash as an IOC to other teams or blocklists without sending the malware.
+P: The limit :: Change one byte and the hash changes, which is why hashes sit at the bottom of the Pyramid of Pain.
+M: Saying "the hash is clean on VirusTotal, so the file is safe". No detections can just mean the file is new or targeted.
+-- ar
+TIP: قول أنهي hash هتشاركه: الـ SHA-256 هو الشكل المعتمد للـ IOCs النهارده، والـ MD5 لسه بيظهر في الـ feeds القديمة.
+S: الـ hash زي SHA-256 هو بصمة لمحتوى الملف بالظبط. الـ analysts بيستخدموه في البحث والـ hunting وإثبات الـ integrity ومشاركة الـ IOCs.
+P: البحث :: تدوّر على الـ hash في VirusTotal أو الـ threat intelligence قبل ما تلمس الملف.
+P: الـ Hunting :: تدوّر في الـ EDR أو الـ SIEM على نفس الـ hash على أجهزة تانية عشان تعرف حجم الإصابة.
+P: إثبات الـ integrity :: تاخد hash للدليل وقت ما تجمعه وتاخده تاني بعدين عشان تثبت إنه ما اتغيرش.
+P: المشاركة :: تبعت الـ hash كـ IOC لفرق تانية أو لـ blocklists من غير ما تبعت الـ malware.
+P: الحد :: لو byte واحد اتغير الـ hash بيتغير، وده سبب إن الـ hashes في قاع الـ Pyramid of Pain.
+M: إنك تقول "الـ hash نضيف على VirusTotal يبقى الملف آمن". إن مفيش detections ممكن يكون معناه إن الملف جديد أو معمول مخصوص.
+
+@@ 20734cfc
+S: The sender signs a hash of the message with their private key; anyone verifies it with the public key. It proves integrity, authenticity and non-repudiation, but not confidentiality.
+P: 1. Hash :: The sender hashes the message.
+P: 2. Sign :: The sender signs that hash with their private key. The result is the signature.
+P: 3. Verify :: The receiver hashes the message too and verifies the signature with the sender's public key.
+T: Property :: Given by a signature?
+T: Integrity :: Yes
+T: Authenticity :: Yes
+T: Non-repudiation :: Yes
+T: Confidentiality :: No, the message itself can still be read
+M: Describing a signature as "encrypting the hash with the private key". That shortcut only fits RSA; the correct terms are sign and verify.
+-- ar
+S: المرسل بيوقّع hash الرسالة بالـ private key بتاعه، وأي حد يتحقق منه بالـ public key. بيثبت الـ integrity والـ authenticity والـ non-repudiation، لكن مش الـ confidentiality.
+P: 1. Hash :: المرسل بيعمل hash للرسالة.
+P: 2. التوقيع :: المرسل بيوقّع الـ hash ده بالـ private key بتاعه، والناتج هو الـ signature.
+P: 3. التحقق :: المستقبل بيعمل hash للرسالة هو كمان وبيتحقق من الـ signature بالـ public key بتاع المرسل.
+T: الخاصية :: الـ signature بيدّيها؟
+T: Integrity :: أيوه
+T: Authenticity :: أيوه
+T: Non-repudiation :: أيوه
+T: Confidentiality :: لأ، الرسالة نفسها لسه ممكن تتقري
+M: إنك توصف الـ signature إنه "تشفير الـ hash بالـ private key". الاختصار ده بيمشي مع RSA بس، والمصطلحات الصح هي sign وverify.
+
+@@ 5ac806de
+TIP: Mention Certificate Transparency: defenders search the public CT logs (for example crt.sh) to spot lookalike domains getting certificates.
+S: A certificate binds a public key to an identity and is signed by a Certificate Authority the browser already trusts.
+P: What's inside :: The subject (domain name, in the SAN field), the public key, the issuer, the validity dates and the CA's signature.
+P: Chain of trust :: Site certificate, signed by an intermediate CA, signed by a root CA that's in the browser or OS trust store.
+P: Browser checks :: The chain builds to a trusted root, the name matches the site, the date is valid, and it isn't revoked (CRL or OCSP).
+P: SOC angle :: Self-signed or brand-new certificates on odd domains, or certificate errors users click through, are worth investigating.
+M: Thinking a valid certificate means a trustworthy site. CAs verify control of the domain, not the honesty of its owner.
+-- ar
+TIP: اذكر الـ Certificate Transparency: الـ defenders بيدوّروا في الـ CT logs العامة (زي crt.sh) عشان يلاقوا domains شبه دومين الشركة طلّعت certificates.
+S: الـ certificate بيربط public key بهوية، ومتوقّع من Certificate Authority المتصفح واثق فيها أصلًا.
+P: جواه إيه :: الـ subject (اسم الـ domain في الـ SAN field)، والـ public key، والـ issuer، وتواريخ الصلاحية، وتوقيع الـ CA.
+P: الـ Chain of trust :: certificate الموقع، موقّع من intermediate CA، موقّع من root CA موجود في الـ trust store بتاع المتصفح أو الـ OS.
+P: المتصفح بيفحص إيه :: الـ chain بيوصل لـ root موثوق، والاسم مطابق للموقع، والتاريخ ساري، ومش متلغي (CRL أو OCSP).
+P: زاوية الـ SOC :: certificates معمولة self-signed أو جديدة خالص على domains غريبة، أو أخطاء certificate المستخدمين بيتخطوها، كلها محتاجة تحقيق.
+M: إنك تفتكر إن الـ certificate الصالح معناه موقع موثوق. الـ CA بتتأكد إنك متحكم في الـ domain، مش إن صاحبه أمين.
+
+@@ bbeab5ce
+TIP: Know that the SNI is still sent in clear text in the ClientHello unless Encrypted Client Hello (ECH) is used. That's what proxies and sensors log.
+S: In TLS 1.3 the client and server exchange key shares in one round trip, the server proves its identity with its certificate, and both derive the same session keys.
+P: 1. ClientHello :: Supported versions and cipher suites, plus a key share for (EC)DHE.
+P: 2. ServerHello :: The server picks the cipher and sends its own key share. Both sides can now compute the shared secret.
+P: 3. Encrypted server messages :: Certificate, CertificateVerify (a signature proving it owns the private key) and Finished, all already encrypted.
+P: 4. Client Finished :: The client verifies the certificate chain and signature, sends Finished, and application data flows.
+P: Why it's better than 1.2 :: One round trip instead of two, forward secrecy always on, and old weak options (static RSA key exchange, RC4, CBC-mode ciphers) removed.
+M: Saying the client encrypts a session key with the server's RSA public key. That's TLS 1.2's RSA key exchange, which TLS 1.3 removed.
+-- ar
+TIP: اعرف إن الـ SNI لسه بيتبعت نص واضح في الـ ClientHello إلا لو Encrypted Client Hello (ECH) مستخدم. وده اللي الـ proxies والـ sensors بيسجلوه.
+S: في TLS 1.3 الـ client والـ server بيتبادلوا key shares في round trip واحدة، والـ server بيثبت هويته بالـ certificate، والاتنين بيطلعوا نفس الـ session keys.
+P: 1. ClientHello :: الـ versions والـ cipher suites المدعومة، ومعاها key share للـ (EC)DHE.
+P: 2. ServerHello :: الـ server بيختار الـ cipher وبيبعت الـ key share بتاعه. دلوقتي الاتنين يقدروا يحسبوا الـ shared secret.
+P: 3. رسايل الـ server المتشفّرة :: الـ Certificate والـ CertificateVerify (توقيع بيثبت إنه معاه الـ private key) والـ Finished، وكلهم متشفّرين خلاص.
+P: 4. الـ Client Finished :: الـ client بيتأكد من الـ certificate chain والتوقيع، وبيبعت Finished، والـ application data بتبدأ.
+P: ليه أحسن من 1.2 :: round trip واحدة بدل اتنين، والـ forward secrecy شغالة دايمًا، والاختيارات القديمة الضعيفة (static RSA key exchange وRC4 والـ CBC-mode ciphers) اتشالت.
+M: إنك تقول إن الـ client بيشفّر session key بالـ RSA public key بتاع الـ server. ده الـ RSA key exchange بتاع TLS 1.2، والـ TLS 1.3 شاله.
+
+@@ 20a905cc
+TIP: Link it to "harvest now, decrypt later", the same worry behind adding post-quantum key exchange to TLS.
+S: Each session uses throwaway keys, so stealing the server's long-term private key later doesn't decrypt traffic that was recorded earlier.
+P: The threat :: An attacker records encrypted traffic today and steals the server's private key next year.
+P: Without it :: With static RSA key exchange, that key decrypts every recorded session.
+P: With it :: Ephemeral Diffie-Hellman (DHE/ECDHE) creates a new key per session and discards it, so old sessions stay safe.
+P: Where :: Mandatory in TLS 1.3, which removed static RSA key exchange.
+M: Saying forward secrecy protects a session whose keys are stolen while it's live. It protects past sessions from a future key compromise.
+-- ar
+TIP: اربطها بـ "harvest now, decrypt later"، ونفس القلق ده هو سبب إضافة post-quantum key exchange للـ TLS.
+S: كل session بتستخدم keys بتترمي بعدها، فلو الـ private key بتاع الـ server اتسرق بعدين، الترافيك اللي اتسجل قبل كده مش هيتفك.
+P: التهديد :: مهاجم بيسجل ترافيك متشفّر النهارده وبيسرق الـ private key بتاع الـ server السنة الجاية.
+P: من غيرها :: مع الـ static RSA key exchange، الـ key ده بيفك كل session اتسجلت.
+P: معاها :: الـ Ephemeral Diffie-Hellman (DHE/ECDHE) بيعمل key جديد لكل session ويرميه، فالـ sessions القديمة تفضل آمنة.
+P: فين :: إجبارية في TLS 1.3، اللي شال الـ static RSA key exchange.
+M: إنك تقول إن الـ forward secrecy بتحمي session الـ keys بتاعتها اتسرقت وهي شغالة. هي بتحمي الـ sessions اللي فاتت من سرقة key في المستقبل.
+
+@@ bc4d82e0
+TIP: Use JWTs as your example: HS256 is an HMAC with a shared secret, RS256 is a signature with a key pair.
+S: An HMAC is a hash mixed with a secret key, so only someone with the key can produce or verify it. It proves integrity and origin.
+T: :: Plain hash :: HMAC
+T: Key :: None :: Shared secret key
+T: Stops accidental changes :: Yes :: Yes
+T: Stops a deliberate attacker :: No, they just recompute the hash :: Yes, they don't have the key
+T: Proves origin :: No :: Yes, came from a key holder
+T: Non-repudiation :: No :: No, both sides share the key
+P: Where it's used :: API request signing, JWTs signed with HS256, and inside protocols like TLS and IPsec.
+M: Saying a plain SHA-256 next to a download proves nobody tampered with it. If the attacker can change the file, they can change the posted hash too.
+-- ar
+TIP: استخدم الـ JWT كمثال: الـ HS256 هو HMAC بـ secret مشترك، والـ RS256 هو signature بـ key pair.
+S: الـ HMAC هو hash متخلط بـ secret key، فاللي معاه الـ key بس يقدر يعمله أو يتحقق منه. بيثبت الـ integrity والمصدر.
+T: :: Hash عادي :: HMAC
+T: الـ Key :: مفيش :: Secret key مشترك
+T: بيوقف التغيير بالغلط :: أيوه :: أيوه
+T: بيوقف مهاجم قاصد :: لأ، هيعيد حساب الـ hash :: أيوه، معهوش الـ key
+T: بيثبت المصدر :: لأ :: أيوه، جاي من حد معاه الـ key
+T: الـ Non-repudiation :: لأ :: لأ، الطرفين معاهم نفس الـ key
+P: بيستخدم فين :: توقيع الـ API requests، والـ JWTs الموقّعة بـ HS256، وجوه بروتوكولات زي TLS وIPsec.
+M: إنك تقول إن SHA-256 عادي جنب ملف للتحميل بيثبت إن محدش عدّله. لو المهاجم يقدر يغيّر الملف، يقدر يغيّر الـ hash المنشور كمان.
+
+@@ cac49d43
+TIP: Answer it like a table out loud: property, then tool. It's easy for the interviewer to follow and hard for you to get wrong.
+S: Encryption gives confidentiality, hashing and HMACs give integrity, HMACs and signatures give authentication, and only signatures give non-repudiation.
+T: Property :: Tool :: Example
+T: Confidentiality :: Encryption :: AES; RSA/ECDH for key exchange
+T: Integrity :: Hash, or HMAC against an active attacker :: SHA-256, HMAC-SHA256
+T: Authentication :: HMAC, digital signature, certificate :: TLS server certificate
+T: Non-repudiation :: Digital signature only :: Signed code, signed documents
+P: Why not HMAC for non-repudiation :: Both sides hold the same key, so either could have produced the HMAC.
+M: Saying encryption alone guarantees integrity. Without authentication (an HMAC or an AEAD mode like AES-GCM), ciphertext can sometimes be altered undetected.
+-- ar
+TIP: جاوبها كأنها جدول بصوت عالي: الخاصية، وبعدين الأداة. سهلة على الـ interviewer يتابعها وصعب إنك تغلط فيها.
+S: التشفير بيدّي confidentiality، والـ hashing والـ HMAC بيدّوا integrity، والـ HMAC والـ signatures بيدّوا authentication، والـ signatures بس هي اللي بتدّي non-repudiation.
+T: الخاصية :: الأداة :: مثال
+T: Confidentiality :: التشفير :: AES، وRSA/ECDH لتبادل المفاتيح
+T: Integrity :: Hash، أو HMAC قصاد مهاجم نشط :: SHA-256، HMAC-SHA256
+T: Authentication :: HMAC، digital signature، certificate :: الـ certificate بتاع الـ TLS server
+T: Non-repudiation :: الـ Digital signature بس :: كود موقّع، مستندات موقّعة
+P: ليه الـ HMAC ما ينفعش للـ non-repudiation :: الطرفين معاهم نفس الـ key، فأي واحد فيهم كان ممكن يعمل الـ HMAC.
+M: إنك تقول إن التشفير لوحده بيضمن الـ integrity. من غير authentication (HMAC أو AEAD mode زي AES-GCM)، الـ ciphertext ممكن ساعات يتعدّل من غير ما حد ياخد باله.
+
+@@ 22ed2a0b
+S: Practical collision attacks exist for both, so they can't be trusted where collision resistance matters, like signatures and certificates.
+T: :: MD5 :: SHA-1
+T: Digest size :: 128 bits :: 160 bits
+T: First practical collision :: 2004 (Wang et al.) :: 2017 (SHAttered, Google and CWI)
+T: Abused in the wild :: Flame malware forged a Microsoft code-signing certificate (2012) :: Chosen-prefix collision shown in 2020 ("SHA-1 is a Shambles")
+T: Still OK for :: Non-security checksums, IOC lookups :: IOC lookups, legacy compatibility
+P: What to use :: SHA-256 or stronger (SHA-2 or SHA-3 family) for integrity and signing.
+M: Saying MD5 is broken because it can be "decrypted" or reversed. The break is collisions; cracking weak passwords stored as MD5 is a different problem (fast, unsalted hashing).
+-- ar
+S: فيه collision attacks عملية على الاتنين، فمينفعش نعتمد عليهم في أي حاجة محتاجة collision resistance، زي الـ signatures والـ certificates.
+T: :: MD5 :: SHA-1
+T: حجم الـ digest :: 128 bit :: 160 bit
+T: أول collision عملي :: 2004 (Wang وزمايله) :: 2017 (SHAttered، من Google وCWI)
+T: اتستغل في الواقع :: الـ Flame malware زوّر code-signing certificate من Microsoft (2012) :: Chosen-prefix collision اتعرض سنة 2020 ("SHA-1 is a Shambles")
+T: لسه ينفع في :: Checksums مش أمنية، والبحث عن IOCs :: البحث عن IOCs، والتوافق مع الأنظمة القديمة
+P: نستخدم إيه :: SHA-256 أو أقوى (عيلة SHA-2 أو SHA-3) للـ integrity والتوقيع.
+M: إنك تقول إن الـ MD5 مكسور عشان ممكن "يتفك" أو يترجع. الكسر هو الـ collisions، أما كسر الباسوردات الضعيفة المتخزنة MD5 فدي مشكلة تانية (hashing سريع ومن غير salt).
+
+@@ a2437961
+TIP: Mention that cloud providers encrypt at rest by default, so the real question becomes who holds the keys: provider-managed or customer-managed.
+S: In transit protects data moving across a network; at rest protects stored data. You need both, plus good key management.
+T: :: In transit :: At rest
+T: Protects against :: Sniffing and tampering on the network :: Stolen disks, laptops, backups
+T: Technologies :: TLS, SSH, IPsec VPN :: BitLocker, LUKS, database TDE, encrypted cloud storage
+T: Classic example :: Sniffed traffic on public Wi-Fi :: A stolen laptop
+P: Key management :: Encryption is only as strong as where the keys live. BitLocker recovery keys belong in AD or Entra ID, not on a sticky note.
+M: Saying disk encryption protects data from malware on a running machine. Once the system is unlocked, the files are readable to anything running as the user.
+-- ar
+TIP: اذكر إن الـ cloud providers بيشفّروا الـ at rest افتراضيًا، فالسؤال الحقيقي بيبقى مين ماسك المفاتيح: الـ provider ولا العميل.
+S: الـ In transit بيحمي الـ data وهي ماشية على الشبكة، والـ at rest بيحمي الـ data المتخزنة. محتاج الاتنين، ومعاهم key management كويس.
+T: :: In transit :: At rest
+T: بيحمي من :: الـ Sniffing والتعديل على الشبكة :: سرقة الهاردات واللابتوبات والـ backups
+T: التقنيات :: TLS، SSH، IPsec VPN :: BitLocker، LUKS، database TDE، cloud storage متشفّر
+T: مثال مشهور :: ترافيك اتعمله sniffing على Wi-Fi عام :: لابتوب مسروق
+P: الـ Key management :: التشفير قوته على قد مكان المفاتيح. الـ BitLocker recovery keys مكانها في AD أو Entra ID، مش على ورقة لازقة.
+M: إنك تقول إن تشفير الهارد بيحمي الـ data من malware على جهاز شغال. أول ما النظام يتفتح، الملفات بتبقى مقروءة لأي حاجة شغالة بصلاحيات المستخدم.

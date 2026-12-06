@@ -1,0 +1,173 @@
+# Vulnerability Management & Cloud
+
+@@ 23539e5c
+TIP: Add that you'd validate scan findings before raising tickets: it shows you know scanners produce false positives.
+S: A vulnerability scan says a weakness might exist. A penetration test proves whether it can actually be exploited and what the impact is.
+T: :: Vulnerability scan :: Penetration test
+T: Done by :: Automated tool (Nessus, Qualys, OpenVAS) :: Skilled testers, with tools
+T: Goal :: List known weaknesses and missing patches :: Exploit, chain weaknesses, show real impact
+T: Breadth vs depth :: Broad, shallow :: Narrow scope, deep
+T: Frequency :: Continuous or weekly/monthly :: Periodic (e.g. yearly, or after big changes)
+T: False positives :: Common, need validation :: Findings are proven
+T: Authorization :: Still needed :: Written scope and rules of engagement
+M: Calling a scan report a pentest. Running Nessus and exporting the PDF isn't a penetration test, and clients who are sold one as the other get a false sense of security.
+-- ar
+TIP: قول إنك بتتأكد من نتايج الـ scan قبل ما تفتح tickets: ده بيبيّن إنك عارف إن الـ scanners بتطلّع false positives.
+S: الـ vulnerability scan بيقول إن فيه ضعف ممكن يكون موجود. الـ penetration test بيثبت إذا كان ينفع يتستغل فعلًا وتأثيره قد إيه.
+T: :: Vulnerability scan :: Penetration test
+T: مين بيعمله :: أداة أوتوماتيك (Nessus وQualys وOpenVAS) :: testers عندهم خبرة، ومعاهم أدوات
+T: الهدف :: قايمة بالضعف المعروف والـ patches الناقصة :: استغلال، وربط نقط ضعف ببعض، وإثبات التأثير الحقيقي
+T: الاتساع مقابل العمق :: واسع وسطحي :: نطاق محدد وعميق
+T: التكرار :: مستمر أو أسبوعي/شهري :: دوري (زي كل سنة، أو بعد تغييرات كبيرة)
+T: الـ False positives :: كتير ومحتاجة تأكيد :: الـ findings متثبتة
+T: التصريح :: برضه مطلوب :: scope مكتوب وrules of engagement
+M: إنك تسمّي تقرير الـ scan إنه pentest. إنك تشغّل Nessus وتطلّع PDF مش penetration test، والعملاء اللي بيتباع لهم ده على إنه ده بياخدوا إحساس غلط بالأمان.
+
+@@ ab0f5ed1
+TIP: Quote one real example end to end: Log4Shell is CVE-2021-44228 with a CVSS v3.1 score of 10.0.
+S: A CVE names one specific vulnerability, a CWE names the type of weakness behind it, and CVSS scores how severe it is.
+T: Term :: What it is :: Example
+T: CVE (Common Vulnerabilities and Exposures) :: ID for one publicly known vulnerability :: CVE-2021-44228 (Log4Shell)
+T: CWE (Common Weakness Enumeration) :: Category of weakness :: CWE-89 SQL Injection, CWE-79 XSS
+T: CVSS (Common Vulnerability Scoring System) :: 0.0 to 10.0 severity score :: 10.0 Critical for Log4Shell
+P: Rating bands :: None 0.0 · Low 0.1–3.9 · Medium 4.0–6.9 · High 7.0–8.9 · Critical 9.0–10.0.
+P: Versions :: CVSS v3.1 is still the most widely published; v4.0 was released in November 2023 and uses the same rating ranges.
+M: Treating the CVSS score as your risk. It measures technical severity in general, not exposure or business impact in your environment.
+-- ar
+TIP: اذكر مثال حقيقي كامل: Log4Shell هي CVE-2021-44228 ودرجتها 10.0 على CVSS v3.1.
+S: الـ CVE بيسمّي ثغرة واحدة محددة، والـ CWE بيسمّي نوع الضعف اللي وراها، والـ CVSS بيدّيها درجة خطورة.
+T: المصطلح :: هو إيه :: مثال
+T: CVE (Common Vulnerabilities and Exposures) :: ID لثغرة واحدة معروفة علنًا :: CVE-2021-44228 (Log4Shell)
+T: CWE (Common Weakness Enumeration) :: نوع الضعف :: CWE-89 SQL Injection، CWE-79 XSS
+T: CVSS (Common Vulnerability Scoring System) :: درجة خطورة من 0.0 لـ 10.0 :: 10.0 Critical للـ Log4Shell
+P: درجات التقييم :: None 0.0 · Low 0.1–3.9 · Medium 4.0–6.9 · High 7.0–8.9 · Critical 9.0–10.0.
+P: النسخ :: الـ CVSS v3.1 لسه الأكتر انتشارًا، والـ v4.0 نزلت في نوفمبر 2023 وبتستخدم نفس مدى التقييمات.
+M: إنك تعتبر درجة الـ CVSS هي الـ risk بتاعك. هي بتقيس الخطورة التقنية بشكل عام، مش الانكشاف أو التأثير على الـ business في بيئتك.
+
+@@ 9392d4d2
+TIP: Finish with your own one-line rule, e.g. 'exploited + exposed first, then critical assets, then CVSS'.
+S: Not by CVSS alone. I combine severity with whether it's being exploited, how exposed the asset is, and how much the asset matters.
+T: Factor :: Question :: Source
+T: Active exploitation :: Is it exploited in the wild? :: CISA Known Exploited Vulnerabilities (KEV) catalog, threat intel
+T: Likelihood :: How likely is exploitation soon? :: EPSS probability (FIRST)
+T: Exposure :: Is the asset internet-facing or reachable by many users? :: Asset inventory, attack surface scans
+T: Asset criticality :: What would compromise cost? :: CMDB, data classification
+T: Severity :: How bad is it technically? :: CVSS
+T: Compensating controls :: Is it already mitigated? :: WAF rules, segmentation, disabled feature
+P: Example :: An actively exploited Medium on an internet-facing VPN beats a Critical on an isolated test server.
+M: Patching strictly from the highest CVSS down. Teams drown in "criticals" while a lower-scored, actively exploited bug on the edge stays open.
+-- ar
+TIP: اقفل بقاعدة منك في سطر، زي: 'اللي بيتستغل ومكشوف الأول، بعدين الأجهزة المهمة، بعدين الـ CVSS'.
+S: مش بالـ CVSS لوحده. بجمع الخطورة مع إذا كانت بتتستغل، والجهاز مكشوف قد إيه، والجهاز مهم قد إيه.
+T: العامل :: السؤال :: المصدر
+T: الاستغلال الفعلي :: بتتستغل في الواقع؟ :: كتالوج CISA Known Exploited Vulnerabilities (KEV)، والـ threat intel
+T: الاحتمال :: احتمال تتستغل قريب قد إيه؟ :: احتمال الـ EPSS (من FIRST)
+T: الانكشاف :: الجهاز مكشوف على الإنترنت أو متاح لناس كتير؟ :: الـ Asset inventory، وفحص الـ attack surface
+T: أهمية الجهاز :: الاختراق هيكلّف قد إيه؟ :: الـ CMDB، وتصنيف الـ data
+T: الخطورة :: وحشة تقنيًا قد إيه؟ :: الـ CVSS
+T: الحمايات البديلة :: هي متعالجة أصلًا؟ :: WAF rules، segmentation، feature مقفولة
+P: مثال :: Medium بيتستغل فعلًا على VPN مكشوف على الإنترنت أهم من Critical على test server معزول.
+M: إنك تعمل patch بالترتيب من أعلى CVSS لتحت. الفرق بتغرق في الـ "criticals" وفي نفس الوقت bug أقل درجة بيتستغل فعلًا على الـ edge بيفضل مفتوح.
+
+@@ ae2a80bb
+TIP: Say how a SOC analyst benefits: purple exercises turn red-team findings into new detection rules you own.
+S: The red team attacks like a real adversary, the blue team defends, and purple teaming is the two working together to improve detection in real time.
+T: :: Red team :: Blue team :: Purple teaming
+T: Role :: Emulate real attackers toward an objective :: Monitor, detect, respond, harden :: Red and blue collaborating openly
+T: Style :: Often stealthy, tests people and process too :: Continuous defense :: Run a technique, check the detection, fix, repeat
+T: Output :: Report of paths that worked :: Detections, incident handling :: Improved detections, mapped to ATT&CK
+P: How it differs from a pentest :: A pentest looks for as many vulnerabilities as possible in a scope; a red team pursues an objective and tests whether the blue team notices.
+M: Thinking purple must be a separate team. It's usually a way of working: red and blue sharing results instead of only exchanging a report at the end.
+-- ar
+TIP: قول الـ SOC analyst بيستفيد إزاي: تمارين الـ purple بتحوّل نتايج الـ red team لـ detection rules جديدة إنت مسؤول عنها.
+S: الـ red team بيهاجم زي مهاجم حقيقي، والـ blue team بيدافع، والـ purple teaming هو الاتنين بيشتغلوا مع بعض عشان يحسّنوا الـ detection في نفس اللحظة.
+T: :: Red team :: Blue team :: Purple teaming
+T: الدور :: محاكاة مهاجمين حقيقيين لحد هدف معين :: مراقبة وdetection وresponse وhardening :: الـ red والـ blue بيتعاونوا علنًا
+T: الأسلوب :: غالبًا متخفي، وبيختبر الناس والإجراءات كمان :: دفاع مستمر :: شغّل technique، شوف الـ detection، صلّح، وكرر
+T: الناتج :: تقرير بالطرق اللي نجحت :: Detections والتعامل مع الـ incidents :: Detections متحسنة ومربوطة بالـ ATT&CK
+P: الفرق عن الـ pentest :: الـ pentest بيدوّر على أكبر عدد ثغرات في نطاق معين، والـ red team بيمشي ورا هدف وبيختبر الـ blue team هياخد باله ولا لأ.
+M: إنك تفتكر إن الـ purple لازم يبقى فريق منفصل. غالبًا هو طريقة شغل: الـ red والـ blue بيشاركوا النتايج بدل ما يبدّلوا تقرير في الآخر بس.
+
+@@ b542d244
+TIP: Link each type to who it simulates; that's what makes the answer stick.
+S: How much the testers know beforehand: nothing (black), everything (white), or partial access such as a normal user account (grey).
+T: Type :: Testers get :: Simulates :: Trade-off
+T: Black-box :: No internal information :: An outside attacker :: Realistic, but time goes into discovery
+T: Grey-box :: Partial info, often a user account :: An insider or a compromised user :: Good balance of realism and coverage
+T: White-box :: Full info: architecture, source code, credentials :: A deep audit :: Deepest coverage in the time available
+P: Always required :: Written authorization, an agreed scope and rules of engagement, whatever the type.
+M: Thinking black-box is always the "best" test because it's most realistic. Real attackers have unlimited time; testers don't, so white or grey-box often finds more in a fixed engagement.
+-- ar
+TIP: اربط كل نوع بالمهاجم اللي بيحاكيه، ده اللي بيخلّي الإجابة تثبت.
+S: الـ testers عارفين قد إيه من الأول: ولا حاجة (black)، أو كل حاجة (white)، أو وصول جزئي زي حساب مستخدم عادي (grey).
+T: النوع :: الـ testers بياخدوا :: بيحاكي :: الـ Trade-off
+T: Black-box :: مفيش أي معلومات داخلية :: مهاجم من بره :: واقعي، بس الوقت بيروح في الاستكشاف
+T: Grey-box :: معلومات جزئية، غالبًا حساب مستخدم :: حد من جوه أو مستخدم متخترق :: توازن كويس بين الواقعية والتغطية
+T: White-box :: كل المعلومات: الـ architecture والـ source code والـ credentials :: مراجعة عميقة :: أعمق تغطية في الوقت المتاح
+P: مطلوب دايمًا :: تصريح مكتوب، ونطاق متفق عليه، وrules of engagement، مهما كان النوع.
+M: إنك تفتكر إن الـ black-box دايمًا "الأحسن" عشان الأكتر واقعية. المهاجم الحقيقي وقته مفتوح والـ testers لأ، فالـ white أو الـ grey-box غالبًا بيلاقوا أكتر في مدة ثابتة.
+
+@@ b900ed0d
+TIP: Give one concrete item you'd check first on a Windows server, like SMBv1 disabled and local admin rights removed.
+S: Reducing a system's attack surface: remove what isn't needed, lock down what stays, and check it against a security baseline.
+P: Remove :: Unneeded software, services, features and accounts; close unused ports.
+P: Lock down :: Change default credentials, least privilege, host firewall, disable legacy protocols (SMBv1, LLMNR, NTLMv1, TLS 1.0/1.1).
+P: Baseline :: Apply CIS Benchmarks or Microsoft security baselines (often through GPO or Intune).
+P: Keep it that way :: Patching, logging enabled, and configuration scans to catch drift from the baseline.
+M: Treating hardening as a one-time build step. Systems drift as people install and change things, so compliance against the baseline has to be checked continuously.
+-- ar
+TIP: اذكر حاجة محددة هتفحصها الأول على Windows server، زي إن SMBv1 مقفول وصلاحيات الـ local admin متشالة.
+S: تقليل الـ attack surface بتاع النظام: تشيل اللي مش محتاجه، وتقفل كويس على اللي فاضل، وتفحصه قصاد security baseline.
+P: الشيل :: البرامج والخدمات والـ features والحسابات اللي مش محتاجها، واقفل الـ ports اللي مش مستخدمة.
+P: القفل :: غيّر الـ default credentials، وأقل صلاحيات، وhost firewall، واقفل البروتوكولات القديمة (SMBv1 وLLMNR وNTLMv1 وTLS 1.0/1.1).
+P: الـ Baseline :: طبّق CIS Benchmarks أو Microsoft security baselines (غالبًا عن طريق GPO أو Intune).
+P: يفضل كده :: الـ Patching، والـ logging شغال، وفحص الإعدادات عشان تمسك أي انحراف عن الـ baseline.
+M: إنك تعتبر الـ hardening خطوة بتتعمل مرة وقت التجهيز. الأنظمة بتنحرف لما الناس تسطّب وتغيّر حاجات، فالالتزام بالـ baseline لازم يتفحص باستمرار.
+
+@@ dfceb534
+TIP: Mention you'd still pivot on the IOCs it gives (domains, hashes) in the SIEM to find other victims.
+S: An isolated environment where a suspicious file or URL runs safely while everything it does is recorded.
+T: Sandbox records :: Why it matters
+T: Processes created :: Shows the execution chain, e.g. Word → PowerShell
+T: Files and registry changes :: Dropped payloads, persistence
+T: Network connections and DNS :: C2 domains and IPs to block and hunt
+T: Screenshots :: What the user would have seen
+P: When analysts use it :: Triage of phishing attachments and links, unknown executables, extracting IOCs, and deciding severity.
+P: Tools :: ANY.RUN, Hybrid Analysis, Joe Sandbox, CAPE, or a sandbox built into the email gateway or EDR.
+M: Treating a clean sandbox report as proof of safety. Malware can detect virtual machines, wait before acting, or need a user click, and show nothing.
+-- ar
+TIP: قول إنك هتاخد الـ IOCs اللي طلّعها (domains وhashes) وتدوّر بيها في الـ SIEM عشان تلاقي ضحايا تانيين.
+S: بيئة معزولة بيشتغل فيها ملف أو لينك مريب بأمان وكل حاجة بيعملها بتتسجل.
+T: الـ Sandbox بيسجل :: ليه مهم
+T: الـ Processes اللي اتعملت :: بيوري سلسلة التنفيذ، زي Word → PowerShell
+T: تغييرات الملفات والـ registry :: payloads اتنزلت، وpersistence
+T: اتصالات الشبكة والـ DNS :: C2 domains وIPs للبلوك والـ hunting
+T: Screenshots :: المستخدم كان هيشوف إيه
+P: الـ analysts بيستخدموه إمتى :: الـ triage للمرفقات واللينكات في الـ phishing، والـ executables المجهولة، واستخراج الـ IOCs، وتحديد الخطورة.
+P: الأدوات :: ANY.RUN وHybrid Analysis وJoe Sandbox وCAPE، أو sandbox جوه الـ email gateway أو الـ EDR.
+M: إنك تعتبر تقرير sandbox نضيف دليل أمان. الـ malware ممكن يكتشف الـ virtual machines، أو يستنى قبل ما يعمل حاجة، أو يحتاج ضغطة من المستخدم، فما يبيّنش حاجة.
+
+@@ dda53d12
+TIP: Name a cloud log you'd check as an analyst: AWS CloudTrail or Microsoft Entra ID sign-in logs.
+S: The provider secures the cloud itself; the customer secures what they put in it. The customer's share grows from SaaS to PaaS to IaaS.
+T: Layer :: IaaS :: PaaS :: SaaS
+T: Physical, hardware, hypervisor :: Provider :: Provider :: Provider
+T: Operating system and patching :: Customer :: Provider :: Provider
+T: Application :: Customer :: Customer :: Provider
+T: Network rules / security groups :: Customer :: Shared :: Provider
+T: Identities and access :: Customer :: Customer :: Customer
+T: Data and its configuration :: Customer :: Customer :: Customer
+P: Where breaches happen :: Mostly on the customer side: public storage buckets, leaked access keys, over-permissive roles, no MFA on admin accounts.
+M: Thinking SaaS means the provider handles all security. You still own your users, their access, MFA, sharing settings and your data.
+-- ar
+TIP: اذكر cloud log هتبص فيه كـ analyst: AWS CloudTrail أو Microsoft Entra ID sign-in logs.
+S: الـ provider بيأمّن الـ cloud نفسه، والعميل بيأمّن اللي حاطه فيه. ونصيب العميل بيكبر من SaaS لـ PaaS لـ IaaS.
+T: الطبقة :: IaaS :: PaaS :: SaaS
+T: الـ Physical والـ hardware والـ hypervisor :: الـ Provider :: الـ Provider :: الـ Provider
+T: الـ OS والـ patching :: العميل :: الـ Provider :: الـ Provider
+T: الـ Application :: العميل :: العميل :: الـ Provider
+T: Network rules / security groups :: العميل :: مشترك :: الـ Provider
+T: الهويات والصلاحيات :: العميل :: العميل :: العميل
+T: الـ data وإعداداتها :: العميل :: العميل :: العميل
+P: الاختراقات بتحصل فين :: غالبًا عند العميل: storage buckets عامة، وaccess keys متسرّبة، وroles بصلاحيات زيادة، وحسابات admin من غير MFA.
+M: إنك تفتكر إن الـ SaaS معناه إن الـ provider شايل كل الأمان. إنت لسه مسؤول عن المستخدمين وصلاحياتهم والـ MFA وإعدادات المشاركة والـ data بتاعتك.

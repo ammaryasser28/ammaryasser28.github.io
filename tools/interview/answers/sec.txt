@@ -1,0 +1,279 @@
+# Security Fundamentals
+
+@@ 461747cf
+S: Confidentiality, Integrity and Availability: the three things security protects. Every incident hits at least one of them.
+T: Pillar :: Means :: Attack that breaks it :: Control that protects it
+T: Confidentiality :: Only authorized people can read the data :: Data breach, sniffing, stolen laptop :: Encryption, access control, MFA
+T: Integrity :: Data isn't changed without authorization :: Tampering, man-in-the-middle editing traffic :: Hashing, digital signatures, change control
+T: Availability :: Systems work when needed :: DDoS, ransomware, deleting backups :: Redundancy, backups, DDoS protection
+P: Using it in a SOC :: When writing an incident report, stating which pillar was impacted helps managers grasp severity quickly.
+M: Saying ransomware only hits availability. Modern ransomware also steals the data first, so it breaks confidentiality too.
+-- ar
+S: الـ Confidentiality والـ Integrity والـ Availability: التلات حاجات اللي الـ security بيحميها. وأي incident بيضرب واحدة منهم على الأقل.
+T: الركن :: معناه :: هجوم بيكسره :: Control بيحميه
+T: Confidentiality :: المصرح لهم بس يقروا الـ data :: Data breach، sniffing، لابتوب مسروق :: التشفير، الـ access control، الـ MFA
+T: Integrity :: الـ data ما تتغيرش من غير تصريح :: Tampering، man-in-the-middle بيعدّل الترافيك :: الـ Hashing، الـ digital signatures، الـ change control
+T: Availability :: الأنظمة شغالة وقت ما نحتاجها :: DDoS، ransomware، مسح الـ backups :: الـ Redundancy، الـ backups، حماية الـ DDoS
+P: استخدامه في الـ SOC :: لما تكتب incident report، إنك تقول أنهي ركن اتأثر بيساعد المديرين يفهموا الخطورة بسرعة.
+M: إنك تقول إن الـ ransomware بيضرب الـ availability بس. الـ ransomware الحديث بيسرق الـ data الأول، فبيكسر الـ confidentiality كمان.
+
+@@ b7eba2ae
+S: A vulnerability is a weakness, a threat is what could exploit it, and risk is how likely that is multiplied by how bad it would be.
+T: Term :: Meaning :: Example
+T: Vulnerability :: A weakness :: An internet-facing server missing a critical patch
+T: Threat :: Anyone or anything that could exploit it :: A ransomware group scanning for that bug
+T: Exploit :: The code or technique that uses the weakness :: A public proof-of-concept for that CVE
+T: Risk :: Likelihood × impact :: High: exposed, actively exploited, and the server holds customer data
+P: Reducing risk :: Remove the vulnerability (patch), reduce exposure (take it off the internet), or reduce impact (segmentation, backups).
+M: Using threat and vulnerability as the same word. You can fix a vulnerability; you usually can't remove a threat, only defend against it.
+-- ar
+S: الـ vulnerability نقطة ضعف، والـ threat هو اللي ممكن يستغلها، والـ risk هو احتمال ده مضروب في حجم الضرر.
+T: المصطلح :: معناه :: مثال
+T: Vulnerability :: نقطة ضعف :: server مكشوف على الإنترنت ناقصه patch خطير
+T: Threat :: أي حد أو حاجة ممكن تستغلها :: جروب ransomware بيعمل scan على الثغرة دي
+T: Exploit :: الكود أو الطريقة اللي بتستغل الضعف :: proof-of-concept منشور للـ CVE ده
+T: Risk :: الاحتمال × التأثير :: عالي: مكشوف، وبيتستغل فعلًا، والـ server عليه data العملاء
+P: تقليل الـ risk :: تشيل الـ vulnerability (patch)، أو تقلل الانكشاف (تشيله من على الإنترنت)، أو تقلل التأثير (segmentation وbackups).
+M: إنك تستخدم الـ threat والـ vulnerability كأنهم نفس الكلمة. الـ vulnerability تقدر تصلحها، لكن الـ threat غالبًا ما تقدرش تشيله، بتدافع ضده بس.
+
+@@ 655d6e1b
+S: Authentication proves who you are. Authorization decides what you're allowed to do after that.
+T: :: Authentication :: Authorization :: Accounting
+T: Question :: Who are you? :: What can you do? :: What did you do?
+T: Examples :: Password, certificate, MFA :: Permissions, roles, ACLs :: Logs, audit trails
+T: HTTP failure :: 401 Unauthorized :: 403 Forbidden :: —
+P: Order :: Authentication always comes first; you can't decide what someone may do before you know who they are.
+M: Thinking 401 "Unauthorized" is an authorization error. Despite its name, 401 means not authenticated; 403 is the authorization failure.
+-- ar
+S: الـ Authentication بيثبت إنت مين. الـ Authorization بيحدد مسموحلك تعمل إيه بعد كده.
+T: :: Authentication :: Authorization :: Accounting
+T: السؤال :: إنت مين؟ :: تقدر تعمل إيه؟ :: عملت إيه؟
+T: أمثلة :: باسورد، certificate، MFA :: Permissions، roles، ACLs :: Logs، audit trails
+T: الفشل في HTTP :: 401 Unauthorized :: 403 Forbidden :: —
+P: الترتيب :: الـ Authentication دايمًا الأول، مينفعش تحدد حد يعمل إيه قبل ما تعرف هو مين.
+M: إنك تفتكر إن الـ 401 "Unauthorized" غلطة authorization. رغم اسمها، الـ 401 معناها مش authenticated، والـ 403 هي فشل الـ authorization.
+
+@@ 29b8f9b8
+S: Every user, service and process gets only the access it needs, only for as long as it needs it.
+P: Why :: It limits the blast radius. A phished standard account does far less damage than a phished domain admin.
+P: Separate admin accounts :: Admins use a normal account for email and browsing, and a separate privileged account only for admin work.
+P: Role-based access :: Rights come from the job role, and unused rights are removed in periodic access reviews.
+P: Just-in-time access :: Privileged rights are granted for a task and expire automatically.
+M: Applying it only to users. Service accounts are often the most over-privileged accounts in the domain, and attackers target them (Kerberoasting).
+-- ar
+S: كل مستخدم وservice وprocess بياخد الصلاحيات اللي محتاجها بس، وللمدة اللي محتاجها بس.
+P: ليه :: بيقلل الـ blast radius. حساب عادي اتعمله phishing ضرره أقل بكتير من domain admin اتعمله phishing.
+P: حسابات admin منفصلة :: الـ admin بيستخدم حساب عادي للإيميل والتصفح، وحساب privileged منفصل لشغل الإدارة بس.
+P: صلاحيات حسب الدور :: الصلاحيات بتيجي من الـ job role، والصلاحيات اللي مش مستخدمة بتتشال في الـ access reviews الدورية.
+P: Just-in-time access :: الصلاحيات العالية بتتدي عشان task معين وبتنتهي لوحدها.
+M: إنك تطبقه على المستخدمين بس. الـ service accounts غالبًا أكتر حسابات عندها صلاحيات زيادة في الـ domain، والمهاجمين بيستهدفوها (Kerberoasting).
+
+@@ 03a9b369
+TIP: Point out that monitoring runs across every layer. Prevention layers buy time; detection is what tells you one of them failed.
+S: Layering independent controls so that when one fails, the next one still stops or detects the attack.
+T: Layer :: Example controls
+T: People and policy :: Security awareness, policies
+T: Physical :: Badges, locks, cameras
+T: Perimeter :: Firewall, email gateway, WAF
+T: Network :: Segmentation, IDS/IPS
+T: Endpoint :: EDR, hardening, patching
+T: Application and data :: Access control, encryption, backups
+T: Across all :: Logging and SOC monitoring
+P: Walk-through :: A phishing email slips past the gateway, but EDR blocks the payload, least privilege limits the account, and segmentation stops the spread.
+M: Describing it as "buying many security products". The layers must be independent, so one mistake doesn't switch them all off.
+-- ar
+TIP: وضّح إن الـ monitoring شغال على كل الطبقات. طبقات المنع بتكسبك وقت، والـ detection هو اللي بيقولك إن واحدة منهم فشلت.
+S: إنك تحط controls مستقلة فوق بعض، فلو واحد فشل، اللي بعده يوقف الهجوم أو يكشفه.
+T: الطبقة :: أمثلة controls
+T: الناس والسياسات :: الـ Security awareness والـ policies
+T: الـ Physical :: الكروت والأقفال والكاميرات
+T: الـ Perimeter :: الـ Firewall والـ email gateway والـ WAF
+T: الـ Network :: الـ Segmentation والـ IDS/IPS
+T: الـ Endpoint :: الـ EDR والـ hardening والـ patching
+T: الـ Application والـ data :: الـ Access control والتشفير والـ backups
+T: على كل الطبقات :: الـ Logging ومراقبة الـ SOC
+P: مثال عملي :: إيميل phishing عدّى من الـ gateway، لكن الـ EDR وقف الـ payload، والـ least privilege حدّ من الحساب، والـ segmentation منع الانتشار.
+M: إنك توصفه على إنه "شراء منتجات security كتير". الطبقات لازم تكون مستقلة، عشان غلطة واحدة ما تقفلهمش كلهم.
+
+@@ 22fc6a34
+TIP: Give one example per category from a real environment you know. It shows you can apply the list, not just recite it.
+S: Controls are grouped two ways: by what they do (function) and by how they're implemented (type).
+T: By function :: Purpose :: Example
+T: Preventive :: Stop it happening :: Firewall rule, MFA
+T: Detective :: Find it when it happens :: IDS, SIEM alert, log review
+T: Corrective :: Fix and restore after :: Restore from backup, reimage, incident response
+T: Deterrent :: Discourage the attempt :: Warning banner, visible cameras
+T: Compensating :: Alternative when the main control isn't possible :: Extra monitoring on a legacy system that can't be patched
+P: By type :: Administrative (policies, training), technical (encryption, access control) and physical (locks, guards).
+P: Where the SOC sits :: Mostly the detective layer. It exists because preventive controls eventually fail.
+M: Classifying a camera as only preventive. A recording camera is detective; a visible one is also a deterrent. The same control can serve more than one function.
+-- ar
+TIP: ادّي مثال لكل نوع من بيئة حقيقية تعرفها. ده بيبيّن إنك بتطبق القايمة مش بتحفظها.
+S: الـ controls بتتقسم بطريقتين: حسب وظيفتها (function) وحسب طريقة تنفيذها (type).
+T: حسب الوظيفة :: الغرض :: مثال
+T: Preventive :: تمنع الحاجة تحصل :: Firewall rule، MFA
+T: Detective :: تكتشفها وهي بتحصل :: IDS، SIEM alert، مراجعة logs
+T: Corrective :: تصلح وترجّع بعدها :: Restore من backup، reimage، incident response
+T: Deterrent :: تخوّف المهاجم من المحاولة :: رسالة تحذير، كاميرات ظاهرة
+T: Compensating :: بديل لما الـ control الأساسي مش ممكن :: مراقبة زيادة على نظام قديم مش بياخد patches
+P: حسب النوع :: Administrative (policies وتدريب)، وTechnical (تشفير وaccess control)، وPhysical (أقفال وأمن).
+P: الـ SOC فين :: غالبًا في الطبقة الـ detective. وموجود أصلًا عشان الـ preventive controls في الآخر بتفشل.
+M: إنك تصنّف الكاميرا preventive بس. الكاميرا اللي بتسجل detective، ولو ظاهرة كمان deterrent. نفس الـ control ممكن يعمل أكتر من وظيفة.
+
+@@ bbd50041
+S: Mitigate, transfer, accept or avoid.
+T: Treatment :: Meaning :: Example
+T: Mitigate :: Reduce likelihood or impact with controls :: Patch the server, add MFA
+T: Transfer :: Shift the financial impact to someone else :: Cyber insurance, outsourcing to a provider
+T: Accept :: Live with it because fixing costs more than the expected loss :: A low-risk legacy app, signed off by management
+T: Avoid :: Stop the risky activity :: Shut down an unneeded internet-facing service
+M: Saying transfer removes the risk. Insurance moves the financial cost, but the company still owns the incident and the reputational damage.
+-- ar
+S: Mitigate أو transfer أو accept أو avoid.
+T: المعالجة :: معناها :: مثال
+T: Mitigate :: تقلل الاحتمال أو التأثير بـ controls :: تعمل patch للـ server، تضيف MFA
+T: Transfer :: تنقل الأثر المادي لحد تاني :: Cyber insurance، أو تسلّمها لـ provider
+T: Accept :: تعيش بيها لأن تصليحها أغلى من الخسارة المتوقعة :: application قديم الـ risk بتاعه قليل، والإدارة موافقة رسميًا
+T: Avoid :: توقف النشاط اللي فيه الخطر :: تقفل خدمة مكشوفة على الإنترنت ومش محتاجينها
+M: إنك تقول إن الـ transfer بيشيل الـ risk. التأمين بينقل التكلفة المادية، لكن الشركة لسه شايلة الـ incident والضرر في السمعة.
+
+@@ ed772c5b
+TIP: Name a real case, such as the MOVEit Transfer zero-day exploited by the Cl0p group in 2023. It shows you follow real incidents.
+S: A vulnerability attackers know about or exploit before the vendor has a fix, so defenders had "zero days" to patch it.
+P: Why it's hard :: No patch and usually no signature yet, so signature-based tools tend to miss it.
+P: How you catch it :: Behavior: an unusual child process, an unexpected outbound connection, new persistence, privilege changes.
+P: What you do :: Apply vendor mitigations or workarounds, reduce exposure, and hunt for the published indicators until a patch ships.
+M: Calling any unpatched vulnerability a zero-day. Once a patch exists, it's a known (n-day) vulnerability that just hasn't been fixed yet.
+-- ar
+TIP: اذكر حالة حقيقية، زي الـ zero-day في MOVEit Transfer اللي جروب Cl0p استغلها سنة 2023. ده بيبيّن إنك متابع incidents حقيقية.
+S: ثغرة المهاجمين عارفينها أو بيستغلوها قبل ما الشركة المصنّعة يبقى عندها حل، فالـ defenders كان عندهم "صفر أيام" يعملوا patch.
+P: ليه صعبة :: مفيش patch وغالبًا مفيش signature لسه، فالأدوات المعتمدة على الـ signatures غالبًا بتفوّتها.
+P: بتكشفها إزاي :: بالسلوك: child process غريب، اتصال خارجي مش متوقع، persistence جديدة، تغيير في الصلاحيات.
+P: بتعمل إيه :: تطبّق الـ mitigations أو الـ workarounds بتاعة الـ vendor، وتقلل الانكشاف، وتدوّر على الـ indicators المنشورة لحد ما الـ patch ينزل.
+M: إنك تسمّي أي ثغرة مش متصلحة zero-day. أول ما الـ patch يبقى موجود، بتبقى ثغرة معروفة (n-day) لسه ما اتصلحتش.
+
+@@ 41adfe96
+S: Manipulating people into giving up information or access instead of hacking the systems directly.
+T: Type :: How it works
+T: Phishing :: Mass emails with malicious links or attachments
+T: Spear phishing :: Targeted at a specific person, using researched details
+T: Whaling :: Spear phishing aimed at executives
+T: Vishing / smishing :: Over voice calls / SMS
+T: Pretexting :: A made-up scenario, such as fake IT support asking for a password
+T: Baiting :: Leaving infected USB drives or tempting downloads
+T: Tailgating :: Following an authorized person through a secure door
+T: Business email compromise (BEC) :: Impersonating an executive or supplier to redirect payments
+P: The common thread :: Urgency, authority and fear are the levers. Training teaches people to pause and verify through a second channel.
+M: Treating social engineering as email-only. Phone calls to the help desk to reset passwords and MFA are one of the most effective modern techniques.
+-- ar
+S: إنك تتلاعب بالناس عشان يدّوا معلومات أو صلاحيات بدل ما تخترق الأنظمة مباشرة.
+T: النوع :: بيشتغل إزاي
+T: Phishing :: إيميلات بالجملة فيها لينكات أو مرفقات خبيثة
+T: Spear phishing :: موجّه لشخص معين بتفاصيل اتجمعت عنه
+T: Whaling :: Spear phishing موجّه للمديرين الكبار
+T: Vishing / smishing :: بالمكالمات / بالـ SMS
+T: Pretexting :: سيناريو متألّف، زي IT support مزيف بيطلب الباسورد
+T: Baiting :: ترك USBs ملغّمة أو تحميلات مغرية
+T: Tailgating :: إنك تمشي ورا حد مصرّح له وتعدي من باب مؤمّن
+T: Business email compromise (BEC) :: انتحال شخصية مدير أو مورّد عشان يحوّلوا فلوس
+P: القاسم المشترك :: الاستعجال والسلطة والخوف هما أدوات الضغط. والتدريب بيعلّم الناس يهدوا ويتأكدوا من قناة تانية.
+M: إنك تعتبر الـ social engineering إيميلات بس. المكالمات للـ help desk عشان يعملوا reset للباسورد والـ MFA من أنجح الطرق الحديثة.
+
+@@ fb59c7e2
+TIP: Mention that modern malware blends these behaviors, like a trojan that drops a self-spreading module. The labels describe how it spreads.
+S: A virus needs a host file and a user to run it, a worm spreads by itself over the network, and a trojan pretends to be legitimate software.
+T: :: Virus :: Worm :: Trojan
+T: Spreads by :: Infecting other files or programs :: Exploiting vulnerabilities across the network :: Tricking the user into running it
+T: Needs user action? :: Yes, the infected file must run :: No :: Yes, the user installs it
+T: Self-replicates? :: Yes :: Yes :: No
+T: Example :: ILOVEYOU-era macro viruses :: WannaCry (2017) :: Fake cracked software dropping a RAT
+M: Calling every piece of malware a virus. In a report, using the right term tells the team how it spreads and how to contain it.
+-- ar
+TIP: اذكر إن الـ malware الحديث بيجمع السلوكيات دي، زي trojan بينزّل module بينتشر لوحده. المصطلحات بتوصف طريقة الانتشار.
+S: الـ virus محتاج ملف يلزق فيه ومستخدم يشغّله، والـ worm بينتشر لوحده على الشبكة، والـ trojan بيتنكر في شكل برنامج شرعي.
+T: :: Virus :: Worm :: Trojan
+T: بينتشر إزاي :: بيعدي ملفات أو برامج تانية :: بيستغل ثغرات على الشبكة :: بيضحك على المستخدم يشغّله
+T: محتاج المستخدم يعمل حاجة؟ :: أيوه، الملف المصاب لازم يشتغل :: لأ :: أيوه، المستخدم بيسطّبه
+T: بيكرر نفسه؟ :: أيوه :: أيوه :: لأ
+T: مثال :: الـ macro viruses أيام ILOVEYOU :: WannaCry (2017) :: برنامج cracked مزيف بينزّل RAT
+M: إنك تسمّي أي malware فيروس. في الـ report، المصطلح الصح بيقول للفريق بينتشر إزاي وإزاي يتحاصر.
+
+@@ b3708402
+TIP: Name an EDR you've used or studied (Microsoft Defender for Endpoint, CrowdStrike Falcon, SentinelOne) and one thing you looked at in it.
+S: Antivirus mostly blocks known-bad files by signature. EDR records endpoint behavior, detects suspicious activity without a signature, and lets you respond remotely.
+T: :: Traditional antivirus :: EDR
+T: Detection :: Signatures of known malware :: Behavior and telemetry, plus signatures
+T: Visibility :: A verdict on a file :: Process tree, command lines, network, registry and file events
+T: Investigation :: Little to none :: Full timeline of what happened on the host
+T: Response :: Quarantine the file :: Isolate the host, kill processes, collect files, remediate remotely
+P: Analyst's daily use :: You open the EDR alert, read the process tree, check the command line and network connections, and isolate the host if it's confirmed.
+M: Saying EDR replaces the SOC. EDR produces alerts and telemetry; people still have to triage, investigate and decide.
+-- ar
+TIP: اذكر EDR استخدمته أو درسته (Microsoft Defender for Endpoint أو CrowdStrike Falcon أو SentinelOne) وحاجة واحدة بصيت عليها فيه.
+S: الـ Antivirus غالبًا بيبلوك ملفات معروفة إنها خبيثة بالـ signature. الـ EDR بيسجل سلوك الجهاز، وبيكشف النشاط المريب من غير signature، وبيخليك ترد عن بعد.
+T: :: Antivirus تقليدي :: EDR
+T: الـ Detection :: Signatures لـ malware معروف :: السلوك والـ telemetry، ومعاها signatures
+T: الـ Visibility :: حكم على ملف :: الـ Process tree والـ command lines والـ network والـ registry والـ file events
+T: التحقيق :: تقريبًا مفيش :: timeline كامل باللي حصل على الجهاز
+T: الـ Response :: Quarantine للملف :: Isolate للجهاز، kill للـ processes، جمع ملفات، remediation عن بعد
+P: استخدام الـ analyst اليومي :: بتفتح الـ EDR alert، وتقرا الـ process tree، وتشوف الـ command line والاتصالات، ولو اتأكدت بتعمل isolate للجهاز.
+M: إنك تقول إن الـ EDR بيغني عن الـ SOC. الـ EDR بيطلّع alerts وtelemetry، ولسه لازم ناس تعمل triage وتحقق وتقرر.
+
+@@ e1386e25
+TIP: Connect it to identity: in Zero Trust, identity and device health become the new perimeter.
+S: "Never trust, always verify": nothing is trusted just because it's inside the network. Every request is checked on identity, device and context.
+P: 1. Verify explicitly :: Authenticate and authorize every request using identity, device health, location and other signals.
+P: 2. Least privilege :: Just-enough and just-in-time access, so a compromised account reaches as little as possible.
+P: 3. Assume breach :: Segment to limit spread, encrypt end to end, and monitor everything as if an attacker is already inside.
+P: What it replaces :: The castle-and-moat model, where everything inside the firewall was trusted.
+M: Calling Zero Trust a product you can buy. It's an architecture and a strategy (described in NIST SP 800-207) built from many controls.
+-- ar
+TIP: اربطه بالهوية: في الـ Zero Trust، الهوية وحالة الجهاز بقوا هما الـ perimeter الجديد.
+S: "Never trust, always verify": مفيش حاجة موثوقة لمجرد إنها جوه الشبكة. كل طلب بيتفحص على الهوية والجهاز والسياق.
+P: 1. Verify explicitly :: اعمل authentication وauthorization لكل طلب باستخدام الهوية وحالة الجهاز والمكان وإشارات تانية.
+P: 2. Least privilege :: صلاحيات على قد الحاجة وفي وقتها، فالحساب المتخترق يوصل لأقل حاجة ممكنة.
+P: 3. Assume breach :: اعمل segmentation عشان تحد الانتشار، وشفّر من الأول للآخر، وراقب كل حاجة كأن المهاجم جوه أصلًا.
+P: بيحل محل إيه :: الـ castle-and-moat model، اللي كان أي حاجة جوه الـ firewall فيه موثوقة.
+M: إنك تقول إن الـ Zero Trust منتج بيتشري. هو architecture واستراتيجية (موصوفة في NIST SP 800-207) مبنية من controls كتير.
+
+@@ 4aee13bf
+S: MFA requires two or more different factor types: something you know, something you have, something you are.
+T: Factor :: Examples
+T: Something you know :: Password, PIN
+T: Something you have :: Authenticator app, hardware key, smart card
+T: Something you are :: Fingerprint, face
+P: MFA fatigue :: The attacker spams push prompts until the user taps approve. Defense: number matching and alerts on repeated denied prompts.
+P: SIM swapping :: The attacker moves the victim's number to a new SIM to receive SMS codes. Defense: avoid SMS, use app or hardware factors.
+P: Adversary-in-the-middle phishing :: A proxy phishing page relays the login and steals the session cookie after MFA. Defense: phishing-resistant FIDO2 keys or passkeys, and conditional access.
+M: Calling a password plus a security question MFA. Both are "something you know", so it's still single-factor.
+-- ar
+S: الـ MFA بيطلب نوعين أو أكتر من factors مختلفة: حاجة تعرفها، وحاجة معاك، وحاجة فيك.
+T: الـ Factor :: أمثلة
+T: حاجة تعرفها :: باسورد، PIN
+T: حاجة معاك :: Authenticator app، hardware key، smart card
+T: حاجة فيك :: البصمة، الوش
+P: الـ MFA fatigue :: المهاجم بيغرق المستخدم بـ push prompts لحد ما يدوس approve. الحماية: number matching وalert على رفض الـ prompts المتكرر.
+P: الـ SIM swapping :: المهاجم بينقل رقم الضحية على SIM جديدة عشان ياخد أكواد الـ SMS. الحماية: بلاش SMS، استخدم app أو hardware factors.
+P: الـ Adversary-in-the-middle phishing :: صفحة phishing شغالة proxy بتعدّي الـ login وبتسرق الـ session cookie بعد الـ MFA. الحماية: FIDO2 keys أو passkeys المقاومين للـ phishing، والـ conditional access.
+M: إنك تسمّي باسورد مع سؤال أمان MFA. الاتنين "حاجة تعرفها"، فلسه single-factor.
+
+@@ 39b72a21
+TIP: Say which model a real environment you know uses. A personal example lands better than four definitions.
+S: DAC lets the owner decide, MAC enforces labels, RBAC grants by job role, and ABAC decides on attributes and context.
+T: Model :: Who decides :: Real example
+T: DAC (Discretionary) :: The resource owner :: NTFS permissions set by a file's owner
+T: MAC (Mandatory) :: The system, by labels and clearances :: Military classification, SELinux
+T: RBAC (Role-based) :: Permissions attached to roles :: AD groups like "HR-Readers"
+T: ABAC (Attribute-based) :: Policy over attributes: user, device, location, time :: "Finance staff, on a managed device, during work hours"
+P: In companies :: Most use RBAC day to day, with ABAC-style conditional access on top for Zero Trust.
+M: Confusing MAC the access model with MAC addresses. In access control, MAC means Mandatory Access Control.
+-- ar
+TIP: قول أنهي model مستخدم في بيئة حقيقية تعرفها. المثال الشخصي بيوصل أحسن من أربع تعريفات.
+S: الـ DAC صاحب الحاجة هو اللي بيقرر، والـ MAC بيفرض labels، والـ RBAC بيدّي حسب الـ job role، والـ ABAC بيقرر حسب attributes وسياق.
+T: الـ Model :: مين بيقرر :: مثال حقيقي
+T: DAC (Discretionary) :: صاحب الـ resource :: صلاحيات NTFS اللي صاحب الملف بيحطها
+T: MAC (Mandatory) :: النظام، بالـ labels والـ clearances :: التصنيفات العسكرية، SELinux
+T: RBAC (Role-based) :: الصلاحيات مربوطة بـ roles :: AD groups زي "HR-Readers"
+T: ABAC (Attribute-based) :: policy على attributes: المستخدم والجهاز والمكان والوقت :: "موظفين الـ Finance، من جهاز الشركة، في مواعيد الشغل"
+P: في الشركات :: أغلبها بيستخدم RBAC في الشغل اليومي، وفوقيه conditional access بأسلوب ABAC عشان الـ Zero Trust.
+M: إنك تخلط الـ MAC بتاع الـ access control بالـ MAC address. في الـ access control، الـ MAC معناها Mandatory Access Control.

@@ -1,0 +1,194 @@
+# Linux
+
+@@ 9726672e
+TIP: Mention forwarding these logs to the SIEM, since an attacker with root can edit or wipe local files.
+S: /var/log/auth.log on Debian and Ubuntu, /var/log/secure on RHEL-family systems, and journalctl on systemd. I look for failed and successful logins, sudo use and account changes.
+T: Look for :: Meaning
+T: `Failed password` / `Invalid user` :: SSH guessing; many from one IP is brute force
+T: `Accepted password` / `Accepted publickey` :: A successful login, and from which IP
+T: `sudo: ... COMMAND=` :: Commands run with sudo, and failed sudo attempts
+T: `useradd`, `passwd`, `usermod` :: Account creation and changes
+T: `su:` sessions :: Switching users
+P: Login history :: `last` reads successful logins from /var/log/wtmp; `lastb` reads failed ones from /var/log/btmp (needs root).
+M: Expecting auth.log on every distro. RHEL, CentOS, Rocky and Fedora use /var/log/secure, and some minimal systems only keep the journal.
+-- ar
+TIP: اذكر إرسال الـ logs دي للـ SIEM، لأن المهاجم اللي معاه root يقدر يعدّل أو يمسح الملفات المحلية.
+S: الـ /var/log/auth.log في Debian وUbuntu، والـ /var/log/secure في عيلة RHEL، والـ journalctl في أنظمة systemd. بدوّر على الـ logins الفاشلة والناجحة واستخدام sudo وتغييرات الحسابات.
+T: دوّر على :: معناه
+T: `Failed password` / `Invalid user` :: تخمين على SSH، ولو كتير من IP واحد يبقى brute force
+T: `Accepted password` / `Accepted publickey` :: login ناجح، ومن أنهي IP
+T: `sudo: ... COMMAND=` :: الأوامر اللي اشتغلت بـ sudo، ومحاولات sudo الفاشلة
+T: `useradd` و`passwd` و`usermod` :: إنشاء الحسابات وتعديلها
+T: sessions الـ `su:` :: التبديل بين المستخدمين
+P: تاريخ الـ logins :: الـ `last` بيقرا الـ logins الناجحة من /var/log/wtmp، والـ `lastb` بيقرا الفاشلة من /var/log/btmp (محتاج root).
+M: إنك تتوقع auth.log في كل توزيعة. RHEL وCentOS وRocky وFedora بيستخدموا /var/log/secure، وبعض الأنظمة الصغيرة بتحتفظ بالـ journal بس.
+
+@@ b2cdbbce
+TIP: Mention `umask`: it sets the default permissions for new files (022 gives 644 files and 755 directories).
+S: rwxr-xr-x: the owner can read, write and execute; the group and everyone else can read and execute but not change it.
+T: Digit :: Who :: Sum :: Permissions
+T: 7 :: Owner :: 4 + 2 + 1 :: rwx
+T: 5 :: Group :: 4 + 0 + 1 :: r-x
+T: 5 :: Others :: 4 + 0 + 1 :: r-x
+P: The math :: read = 4, write = 2, execute = 1; each digit is the sum for one class.
+P: Secure defaults :: 600 for private keys, 644 for normal files, 700 for private directories, 755 for programs and public directories.
+P: Red flag :: 777 (world-writable) files or directories, especially ones run by root.
+M: Reading the digits in the wrong order. It's always owner, then group, then others.
+-- ar
+TIP: اذكر الـ `umask`: هو اللي بيحدد الصلاحيات الافتراضية للملفات الجديدة (022 بيدّي ملفات 644 وفولدرات 755).
+S: rwxr-xr-x: صاحب الملف يقرا ويكتب وينفّذ، والـ group وباقي الناس يقروا وينفّذوا بس من غير ما يغيّروا.
+T: الرقم :: لمين :: المجموع :: الصلاحيات
+T: 7 :: صاحب الملف :: 4 + 2 + 1 :: rwx
+T: 5 :: الـ Group :: 4 + 0 + 1 :: r-x
+T: 5 :: الباقي :: 4 + 0 + 1 :: r-x
+P: الحسبة :: read = 4، وwrite = 2، وexecute = 1، وكل رقم هو مجموع الصلاحيات لفئة واحدة.
+P: قيم آمنة :: 600 للـ private keys، و644 للملفات العادية، و700 للفولدرات الخاصة، و755 للبرامج والفولدرات العامة.
+P: علامة خطر :: ملفات أو فولدرات 777 (أي حد يكتب فيها)، خصوصًا اللي الـ root بيشغّلها.
+M: إنك تقرا الأرقام بترتيب غلط. الترتيب دايمًا: صاحب الملف، وبعدين الـ group، وبعدين الباقي.
+
+@@ 04984a86
+TIP: Mention GTFOBins as the reference for which SUID binaries can be abused and how.
+S: SUID makes a program run with its owner's privileges instead of the caller's. A SUID-root binary that can be abused gives the attacker root.
+P: Legitimate use :: `passwd` is SUID root so a normal user can update /etc/shadow. It shows as `s` in the owner execute slot: `-rwsr-xr-x`.
+P: The risk :: If a SUID-root binary can run commands or spawn a shell (a misconfigured `find`, `vim`, or a custom script), the attacker gets a root shell.
+P: Audit :: `find / -perm -4000 -type f 2>/dev/null` lists SUID files; compare the list with a known-good baseline.
+P: Relatives :: SGID (`-perm -2000`) runs with the group's privileges; the sticky bit on /tmp stops users deleting each other's files.
+M: Thinking SUID on a shell script is the usual danger. Linux ignores SUID on interpreted scripts; the risk is in binaries and in what they let you execute.
+-- ar
+TIP: اذكر GTFOBins كمرجع لأنهي SUID binaries ممكن تتستغل وإزاي.
+S: الـ SUID بيخلي البرنامج يشتغل بصلاحيات صاحبه بدل صلاحيات اللي شغّله. وأي SUID-root binary ينفع يتستغل بيدّي المهاجم root.
+P: الاستخدام الشرعي :: الـ `passwd` عليه SUID root عشان المستخدم العادي يقدر يحدّث /etc/shadow. وبيظهر `s` مكان الـ execute بتاع صاحب الملف: `-rwsr-xr-x`.
+P: الخطر :: لو SUID-root binary يقدر يشغّل أوامر أو يفتح shell (زي `find` أو `vim` متظبطين غلط، أو script معمول مخصوص)، المهاجم بياخد root shell.
+P: المراجعة :: الأمر `find / -perm -4000 -type f 2>/dev/null` بيطلّع ملفات الـ SUID، وقارن القايمة بـ baseline سليم.
+P: قرايبه :: الـ SGID (`-perm -2000`) بيشغّل بصلاحيات الـ group، والـ sticky bit على /tmp بيمنع المستخدمين يمسحوا ملفات بعض.
+M: إنك تفتكر إن الخطر المعتاد هو SUID على shell script. الـ Linux بيتجاهل الـ SUID على الـ scripts، والخطر في الـ binaries واللي بيخلوك تشغّله.
+
+@@ 929f329d
+TIP: Mention that the hash prefix tells you the algorithm: $6$ is SHA-512 crypt, $y$ is yescrypt (the default on recent Debian and Ubuntu).
+S: /etc/passwd lists accounts and is readable by everyone; /etc/shadow holds the password hashes and is readable only by root.
+T: :: /etc/passwd :: /etc/shadow
+T: Holds :: Username, UID, GID, home, shell; `x` where the hash used to be :: Password hash, last change, aging rules
+T: Readable by :: Everyone :: root (and the shadow group on Debian/Ubuntu)
+T: Typical permissions :: 644 :: 640 or 600 (000 on some RHEL systems)
+T: Example line :: `alice:x:1001:1001::/home/alice:/bin/bash` :: `alice:$y$j9T$...:19850:0:99999:7:::`
+P: Indicators of compromise :: A second account with UID 0, a service account given a login shell, or /etc/shadow readable by everyone.
+M: Saying /etc/passwd stores passwords. It hasn't for decades; the `x` just points to /etc/shadow.
+-- ar
+TIP: اذكر إن أول الـ hash بيقولك الـ algorithm: الـ $6$ يبقى SHA-512 crypt، والـ $y$ يبقى yescrypt (الافتراضي في Debian وUbuntu الحديثة).
+S: الـ /etc/passwd فيه الحسابات وأي حد يقدر يقراه، والـ /etc/shadow فيه الـ password hashes والـ root بس اللي يقراه.
+T: :: /etc/passwd :: /etc/shadow
+T: فيه :: الـ Username والـ UID والـ GID والـ home والـ shell، و`x` مكان الـ hash القديم :: الـ Password hash، وآخر تغيير، وقواعد الصلاحية
+T: مين يقراه :: الكل :: الـ root (والـ shadow group في Debian/Ubuntu)
+T: الصلاحيات المعتادة :: 644 :: 640 أو 600 (و000 في بعض أنظمة RHEL)
+T: مثال سطر :: `alice:x:1001:1001::/home/alice:/bin/bash` :: `alice:$y$j9T$...:19850:0:99999:7:::`
+P: علامات الاختراق :: حساب تاني بـ UID 0، أو service account اتداله login shell، أو /etc/shadow مقروء للكل.
+M: إنك تقول إن /etc/passwd بيخزن الباسوردات. ده ما حصلش من عشرات السنين، والـ `x` بس بتشاور على /etc/shadow.
+
+@@ 24dfcaac
+TIP: Name a collection tool such as UAC (Unix-like Artifacts Collector) or Velociraptor, to show you know how it's done at scale.
+S: I check who's on the box, what's running, what it's talking to, how it persists, and what changed, collecting evidence before changing anything.
+T: Question :: Commands
+T: Who is or was logged in? :: `w`, `who`, `last`, `lastb`
+T: What's running, and from what parent? :: `ps auxf`, `ps -ef --forest`, `top`
+T: What's listening or connected? :: `ss -tulpn`, `ss -tnp`, `lsof -i`
+T: How does it persist? :: `crontab -l` per user, `/etc/cron*`, `systemctl list-unit-files`, `~/.ssh/authorized_keys`
+T: What changed recently? :: `find / -mtime -2 -type f`, `find / -newer <file>`
+T: What do the logs say? :: `grep`, `awk`, `tail -f` on /var/log, `journalctl`
+P: Order of work :: Collect volatile data (processes, connections) first, because it disappears on reboot, then disk artifacts.
+M: Trusting the output blindly on a compromised host. Rootkits can hide processes and files from `ps` and `ls`; EDR or memory analysis is more reliable.
+-- ar
+TIP: اذكر أداة جمع زي UAC (Unix-like Artifacts Collector) أو Velociraptor، عشان تبيّن إنك عارف ده بيتعمل إزاي على نطاق واسع.
+S: بشوف مين على الجهاز، وإيه شغال، وبيكلم مين، وإزاي بيفضل موجود، وإيه اتغير، وبجمع الأدلة قبل ما أغيّر أي حاجة.
+T: السؤال :: الأوامر
+T: مين عامل أو كان عامل login؟ :: `w` و`who` و`last` و`lastb`
+T: إيه شغال، ومين الـ parent بتاعه؟ :: `ps auxf` و`ps -ef --forest` و`top`
+T: إيه بيسمع أو متصل؟ :: `ss -tulpn` و`ss -tnp` و`lsof -i`
+T: بيفضل موجود إزاي؟ :: `crontab -l` لكل مستخدم، و`/etc/cron*`، و`systemctl list-unit-files`، و`~/.ssh/authorized_keys`
+T: إيه اتغير قريب؟ :: `find / -mtime -2 -type f` و`find / -newer <file>`
+T: الـ logs بتقول إيه؟ :: `grep` و`awk` و`tail -f` على /var/log، و`journalctl`
+P: ترتيب الشغل :: اجمع الـ volatile data (الـ processes والاتصالات) الأول، لأنها بتختفي مع الـ reboot، وبعدين آثار الهارد.
+M: إنك تثق في الناتج على جهاز متخترق من غير تفكير. الـ rootkits ممكن تخبّي processes وملفات عن `ps` و`ls`، والـ EDR أو تحليل الذاكرة أوثق.
+
+@@ 192bc2e1
+TIP: Mention that on systemd hosts the same search works with `journalctl -u ssh` (the unit is `sshd` on RHEL).
+S: Grep the failures, pull out the source IP, count per IP, then check whether any of those IPs later logged in successfully.
+P: 1. Find failures :: `grep "Failed password" /var/log/auth.log`
+P: 2. Rank source IPs :: `grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -nr | head`
+P: 3. Check for success :: `grep "Accepted" /var/log/auth.log | grep <top IP>`
+P: Why $(NF-3) :: The line ends with `from <IP> port <N> ssh2`, so the IP is the fourth field from the end, for both valid and invalid users.
+M: Counting with `uniq -c` without sorting first. `uniq` only merges adjacent lines, so you need `sort` before it.
+-- ar
+TIP: اذكر إن على أنظمة systemd نفس البحث بيشتغل بـ `journalctl -u ssh` (الـ unit اسمها `sshd` في RHEL).
+S: اعمل grep على الفشل، وطلّع الـ source IP، واعدّ لكل IP، وبعدين شوف لو أي IP منهم عمل login ناجح بعدها.
+P: 1. لاقي الفشل :: `grep "Failed password" /var/log/auth.log`
+P: 2. رتّب الـ IPs :: `grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -nr | head`
+P: 3. شوف النجاح :: `grep "Accepted" /var/log/auth.log | grep <top IP>`
+P: ليه $(NF-3) :: السطر بيخلص بـ `from <IP> port <N> ssh2`، فالـ IP هو رابع field من الآخر، سواء المستخدم موجود أو مش موجود.
+M: إنك تعدّ بـ `uniq -c` من غير `sort` قبلها. الـ `uniq` بيدمج السطور اللي جنب بعض بس، فلازم `sort` الأول.
+
+@@ 066805c4
+TIP: Mention `sudo -l`: it shows what the current user may run, and it's one of the first commands an attacker tries.
+S: su switches to another user with that user's password. sudo runs a specific command as another user with your own password, scoped by policy and logged.
+T: :: su :: sudo
+T: Password asked :: The target user's (root's) :: Your own
+T: Gives :: A full shell as that user :: One command (or a shell, if allowed)
+T: Controlled by :: Knowing the password :: /etc/sudoers rules per user and command
+T: Audit trail :: Only that a switch happened :: Every command, who ran it and when
+P: Why sudo wins :: Root's password isn't shared, permissions can be narrowed, and every action is attributable.
+M: Thinking sudo rules are always safe. Allowing commands like `vim`, `less`, `find` or `tar` with sudo can give a full root shell (see GTFOBins).
+-- ar
+TIP: اذكر `sudo -l`: بيوريك المستخدم الحالي مسموحله يشغّل إيه، وهو من أول الأوامر اللي المهاجم بيجربها.
+S: الـ su بيبدّلك لمستخدم تاني بباسورد المستخدم ده. والـ sudo بيشغّل أمر معين كمستخدم تاني بالباسورد بتاعك، ومتحدد بـ policy وبيتسجل.
+T: :: su :: sudo
+T: بيطلب باسورد :: بتاع المستخدم الهدف (الـ root) :: بتاعك إنت
+T: بيدّي :: shell كامل كالمستخدم ده :: أمر واحد (أو shell لو مسموح)
+T: بيتحكم فيه :: إنك تعرف الباسورد :: rules في /etc/sudoers لكل مستخدم وأمر
+T: الـ Audit trail :: بس إن حصل تبديل :: كل أمر، مين شغّله وإمتى
+P: ليه الـ sudo أحسن :: باسورد الـ root مش بيتشارك، والصلاحيات ممكن تتضيّق، وكل حاجة معروف مين عملها.
+M: إنك تفتكر إن الـ sudo rules دايمًا آمنة. السماح بأوامر زي `vim` أو `less` أو `find` أو `tar` بـ sudo ممكن يدّي root shell كامل (شوف GTFOBins).
+
+@@ c6bf4385
+TIP: Mention /etc/ld.so.preload and LD_PRELOAD as a stealthier trick used by userland rootkits.
+S: SSH keys, cron, systemd, shell startup files, new accounts and web shells. I check each location and compare against what should be there.
+T: Persistence :: Where to check
+T: SSH keys :: `~/.ssh/authorized_keys` for every user, including root
+T: Cron :: `crontab -l -u <user>`, /etc/crontab, /etc/cron.d, /var/spool/cron
+T: systemd :: New services or timers in /etc/systemd/system, `systemctl list-timers`
+T: Shell startup :: .bashrc, .profile, /etc/profile, /etc/profile.d
+T: Accounts :: New users, extra UID 0 accounts in /etc/passwd, sudoers changes
+T: Web shells :: Recently modified script files in the web root
+P: Method :: Compare timestamps and contents against a known-good baseline or package checks (`rpm -Va`, `debsums`), and check auth logs for logins with unexpected keys.
+M: Forgetting authorized_keys. An added key survives password resets, which is why it's an attacker favorite.
+-- ar
+TIP: اذكر /etc/ld.so.preload والـ LD_PRELOAD كحيلة أخفى بيستخدمها الـ userland rootkits.
+S: مفاتيح SSH، والـ cron، والـ systemd، وملفات تشغيل الـ shell، وحسابات جديدة، والـ web shells. بفحص كل مكان وبقارنه باللي المفروض يكون موجود.
+T: الـ Persistence :: تفحص فين
+T: مفاتيح SSH :: `~/.ssh/authorized_keys` لكل مستخدم، ومعاهم الـ root
+T: الـ Cron :: `crontab -l -u <user>` و/etc/crontab و/etc/cron.d و/var/spool/cron
+T: الـ systemd :: services أو timers جديدة في /etc/systemd/system، و`systemctl list-timers`
+T: تشغيل الـ shell :: .bashrc و.profile و/etc/profile و/etc/profile.d
+T: الحسابات :: مستخدمين جداد، وحسابات UID 0 زيادة في /etc/passwd، وتغييرات في الـ sudoers
+T: الـ Web shells :: ملفات scripts اتعدلت قريب في الـ web root
+P: الطريقة :: قارن التواريخ والمحتوى بـ baseline سليم أو بفحص الـ packages (`rpm -Va` و`debsums`)، وشوف الـ auth logs لو فيه logins بمفاتيح مش متوقعة.
+M: إنك تنسى الـ authorized_keys. المفتاح المضاف بيفضل شغال حتى بعد reset الباسورد، وده سبب إن المهاجمين بيحبوه.
+
+@@ a785d6d1
+TIP: Mention Ed25519 as the recommended key type today, and SSH certificates or short-lived keys for large fleets.
+S: The private key never leaves the client and can't be guessed, and the server holds only a public key that's useless to a thief.
+T: :: Password :: SSH key
+T: Sent to the server :: The password itself (inside the encrypted tunnel) :: Only a signature proving you hold the key
+T: Brute force :: Possible if weak :: Infeasible
+T: Stolen from the server :: A reusable secret, or a crackable hash :: A public key, useless for logging in
+T: Phishing or reuse :: Common risks :: Not applicable
+P: Hardening :: Passphrase on the private key and 600 permissions, `PasswordAuthentication no` and `PermitRootLogin no` in sshd_config, and removing keys when people leave.
+M: Thinking keys need no management. Unprotected private keys on laptops and forgotten authorized_keys entries are a real attack path.
+-- ar
+TIP: اذكر إن Ed25519 هو نوع المفتاح الموصى بيه النهارده، والـ SSH certificates أو المفاتيح قصيرة العمر للأعداد الكبيرة من السيرفرات.
+S: الـ private key عمره ما بيسيب الـ client ومينفعش يتخمّن، والـ server عنده public key بس ملوش أي فايدة للحرامي.
+T: :: باسورد :: SSH key
+T: بيتبعت للـ server :: الباسورد نفسه (جوه الـ tunnel المتشفّر) :: signature بس بتثبت إن الـ key معاك
+T: الـ Brute force :: ممكن لو ضعيف :: مستحيل عمليًا
+T: لو اتسرق من الـ server :: secret ينفع يتعاد استخدامه، أو hash ممكن يتكسر :: public key، مالوش لازمة في الدخول
+T: الـ Phishing أو التكرار :: مخاطر منتشرة :: مش بتنطبق
+P: الـ Hardening :: passphrase على الـ private key وصلاحيات 600، و`PasswordAuthentication no` و`PermitRootLogin no` في sshd_config، وشيل المفاتيح لما حد يمشي.
+M: إنك تفتكر إن المفاتيح مش محتاجة إدارة. الـ private keys من غير حماية على اللابتوبات والـ authorized_keys المنسية طريق هجوم حقيقي.

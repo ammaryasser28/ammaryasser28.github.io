@@ -542,9 +542,35 @@ ${trail([], 'Starred')}
 
 
   /* ---------- interview: questions built from the notes and from real SOC interviews ---------- */
-  let IV = null, ivLevel = '', ivQuery = '';
+  let IV = null, ivLevel = '', ivQuery = '', ivRevOnly = false;
   const ivOpen = new Set();
   const loadInterview = () => IV ? Promise.resolve(IV) : fetch('data/interview.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => (IV = d));
+  const ivFmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+  const ivReview = () => new Set(store.get('iv-review', []));
+  const ivSaveReview = (set) => store.set('iv-review', [...set]);
+  // the structured answer: one-line answer, table, key points (steps or cards), diagram, then the interviewer / mistake boxes
+  function ivBody(q, ar, opts = {}) {
+    const L = ar ? q.ar : q.en, d = ar ? ' dir="rtl" lang="ar"' : ' lang="en"', x = L.x;
+    const dg = q.dg && !opts.noDiagram ? `<figure class="diagram iq-dg" dir="ltr" data-h="${h36(q.dg)}"><pre class="mermaid">${esc(q.dg)}</pre></figure>` : '';
+    const tip = `<div class="iq-tip"${d}><b>${ic('user')}${ar ? 'الـ interviewer عايز يسمع إيه' : 'What the interviewer wants to hear'}</b><p>${ivFmt(L.tip)}</p></div>`;
+    if (!x) return `<p${d}>${esc(L.a)}</p>${dg}${tip}`;
+    let n = 0;
+    const tbl = x.t ? `<div class="iqx-tbl" style="--i:${++n}"${d}><table><thead><tr>${x.t[0].map((c) => `<th>${ivFmt(c)}</th>`).join('')}</tr></thead><tbody>${x.t.slice(1).map((r) => `<tr>${r.map((c, j) => j ? `<td data-l="${esc(x.t[0][j] || '')}">${ivFmt(c)}</td>` : `<th scope="row">${ivFmt(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+    // numbered labels ("1. SYN") read as a timeline; the rest as cards
+    const isStep = (p) => /^\d+\.\s/.test(p[0]);
+    const nSteps = x.p.filter(isStep).length;
+    const li = (p, i, step) => `<li style="--i:${++n}">${opts.check ? `<label><input type="checkbox" data-pt="${i}"><span class="iqx-box">${ic('check')}</span>` : ''}<span class="iqx-n">${step ? p[0].match(/^\d+/)[0] : ic('chev', 'i iqx-dot')}</span><span class="iqx-c"><b>${ivFmt(step ? p[0].replace(/^\d+\.\s*/, '') : p[0])}</b><span>${ivFmt(p[1])}</span></span>${opts.check ? '</label>' : ''}</li>`;
+    const group = (step) => {
+      const items = x.p.map((p, i) => [p, i]).filter(([p]) => (nSteps > 1 && isStep(p)) === step);
+      return items.length ? `<ol class="iqx-pts${step ? ' steps' : ''}${opts.check ? ' check' : ''}"${d}>${items.map(([p, i]) => li(p, i, step)).join('')}</ol>` : '';
+    };
+    const pts = group(true) + group(false);
+    return `<div class="iqx">
+              <div class="iqx-short" style="--i:0"${d}><span class="iqx-k">${ic('qa')}${ar ? 'الإجابة في جملة' : 'The answer in one line'}</span><p>${ivFmt(x.s)}</p></div>
+              ${tbl}${pts}${dg}
+              <div class="iqx-boxes" style="--i:${++n}">${tip}<div class="iq-trap"${d}><b>${ic('close')}${ar ? 'غلطة شائعة بتخسّرك السؤال' : 'The mistake that costs you the question'}</b><p>${ivFmt(x.m)}</p></div></div>
+            </div>`;
+  }
   function renderInterview() {
     setTitle('Interview Questions');
     if (!IV) {
@@ -579,17 +605,25 @@ ${trail([], 'Interview Questions')}
         <div class="cert-tabs iv-levels" role="group" aria-label="Level">
           ${[['', 'All levels'], ['Junior', 'Junior'], ['Mid', 'Mid']].map(([k, l]) => `<button type="button" data-level="${k}" aria-pressed="${ivLevel === k}">${l}</button>`).join('')}
         </div>
+        <button class="btn iv-rev" type="button" aria-pressed="${ivRevOnly}">${ic('star')}<span></span></button>
         <button class="btn iv-all" type="button">Open all answers</button>
       </div>
+      <div class="iv-mock-cta reveal">
+        <div><b>${ic('clock')}Mock interview</b><p>One question at a time with a timer. Answer out loud, then reveal the key points and tick the ones you said. Questions you miss are saved to review later.</p></div>
+        <button class="btn primary iv-mock" type="button">${ic('qa')}Start a mock interview</button>
+      </div>
+      <div id="iv-mock" hidden></div>
       <div class="cert-tabs iv-topics reveal" role="group" aria-label="Topic"></div>
       <div id="iv-list"></div>
       <p class="fine">${ar ? 'Answers are shown in Arabic with English terms. Switch the language at the top to read them in English, the way you would answer in the interview.' : 'Answers are shown in English, the way you would say them in the interview. Switch the language at the top to read them in Arabic.'} Facts were checked against the notes and official sources; standards change, so check the linked note for details.</p>
     </div>`;
     const list = main.querySelector('#iv-list'), tabs = main.querySelector('.iv-topics');
-    const textOf = (q) => `${q.en.q} ${q.en.a} ${q.ar.q} ${q.ar.a}`.toLowerCase();
+    const xText = (x) => x ? `${x.s} ${x.m} ${x.p.flat().join(' ')} ${(x.t || []).flat().join(' ')}` : '';
+    const textOf = (q) => q._t || (q._t = `${q.en.q} ${q.en.a} ${xText(q.en.x)} ${q.ar.q} ${q.ar.a} ${xText(q.ar.x)}`.toLowerCase());
+    let rev = ivReview();
     const shown = () => {
       const s = ivQuery.trim().toLowerCase();
-      return all.filter((q) => (!ivLevel || q.level === ivLevel) && (!s || textOf(q).includes(s)));
+      return all.filter((q) => (!ivLevel || q.level === ivLevel) && (!ivRevOnly || rev.has(q.id)) && (!s || textOf(q).includes(s)));
     };
     const draw = () => {
       const pool = shown();
@@ -607,14 +641,13 @@ ${trail([], 'Interview Questions')}
           <article class="iq${o ? ' open' : ''}" data-id="${q.id}">
             <button class="iq-q" type="button" aria-expanded="${o}" aria-controls="iqa-${q.id}">
               <span class="iq-n">${i + 1}</span>
-              <span class="iq-text"${d}>${esc(L.q)}</span>
+              <span class="iq-text"${d}>${ivFmt(L.q)}</span>
+              ${rev.has(q.id) ? `<span class="iq-rev" title="Marked to review">${ic('star')}</span>` : ''}
               <span class="iq-lvl lvl-${q.level.toLowerCase()}">${q.level}</span>
               ${ic('chev', 'i iq-chev')}
             </button>
             <div class="iq-a" id="iqa-${q.id}"${o ? '' : ' hidden'}>
-              <p${d}>${esc(L.a)}</p>
-              ${q.dg ? `<figure class="diagram iq-dg" dir="ltr" data-h="${h36(q.dg)}"><pre class="mermaid">${esc(q.dg)}</pre></figure>` : ''}
-              <div class="iq-tip"${d}><b>${ar ? 'الـ interviewer عايز يسمع إيه' : 'What the interviewer wants to hear'}</b><p>${esc(L.tip)}</p></div>
+              ${ivBody(q, ar)}
               <div class="iq-foot">
                 <span class="iq-src">${q.src === 'notes' ? `${ic('notes')}From the notes` : `${ic('brief')}Commonly asked in SOC interviews`}</span>
                 ${q.link ? `<a href="?t=${q.link.t}&n=${encodeURIComponent(q.link.n)}">Read the note: ${esc(q.link.title)} ${ic('chev', 'i')}</a>` : ''}
@@ -622,8 +655,9 @@ ${trail([], 'Interview Questions')}
             </div>
           </article>`;
           }).join('')}
-        </section>`).join('') : `<p class="iv-empty">No question matches “${esc(ivQuery)}”. Try another word.</p>`;
+        </section>`).join('') : (ivRevOnly && !ivQuery ? `<p class="iv-empty">Nothing to review yet. Questions you mark “Review later” in a mock interview show up here.</p>` : `<p class="iv-empty">No question matches “${esc(ivQuery)}”. Try another word.</p>`);
       main.querySelector('.iv-all').textContent = qs.length && qs.every((q) => ivOpen.has(q.id)) ? 'Close all answers' : 'Open all answers';
+      const rb = main.querySelector('.iv-rev'); rb.setAttribute('aria-pressed', String(ivRevOnly)); rb.querySelector('span').textContent = `To review (${rev.size})`;
       ivDraw(list);
     };
     draw();
@@ -650,12 +684,96 @@ ${trail([], 'Interview Questions')}
       art.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o)); art.querySelector('.iq-a').hidden = !o;
       if (o) ivDraw(art);
     });
+    main.querySelector('.iv-rev').addEventListener('click', () => { ivRevOnly = !ivRevOnly; draw(); });
+    main.querySelector('.iv-mock').addEventListener('click', () => ivMock(shown().filter((q) => !topic || q.topic === topic), () => { rev = ivReview(); draw(); }));
     main.querySelector('.iv-all').addEventListener('click', () => {
       const qs = shown().filter((q) => !topic || q.topic === topic);
       const openAll = !qs.every((q) => ivOpen.has(q.id));
       qs.forEach((q) => (openAll ? ivOpen.add(q.id) : ivOpen.delete(q.id)));
       draw();
     });
+    scrollTo(0, 0);
+  }
+
+  /* mock interview: one question at a time, a timer, then the key points as a checklist */
+  function ivMock(pool, onDone) {
+    const box = main.querySelector('#iv-mock'), page = main.querySelector('.iv-page');
+    if (!box || !pool.length) return;
+    const ar = LANG !== 'en', d = ar ? ' dir="rtl" lang="ar"' : ' lang="en"';
+    const qs = [...pool];
+    for (let k = qs.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [qs[k], qs[j]] = [qs[j], qs[k]]; }
+    const N = Math.min(10, qs.length); qs.length = N;
+    const TARGET = 90, res = [];
+    let i = 0, tick = 0, t0 = 0, spoke = 0;
+    const topicName = (id) => (IV.topics.find((t) => t.id === id) || {}).en || '';
+    const mmss = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    const stop = () => clearInterval(tick);
+    const key = (e) => { if (e.key === 'Escape') close(); };
+    const close = () => {
+      stop(); document.removeEventListener('keydown', key);
+      page.classList.remove('mocking'); box.hidden = true; box.innerHTML = '';
+      onDone(); scrollTo(0, 0);
+    };
+    const head = () => `<div class="mk-top"><span>Question ${Math.min(i + 1, N)} of ${N}</span><div class="mk-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${i}"><i style="width:${i / N * 100}%"></i></div><button class="btn icon-only mk-x" type="button" aria-label="End the mock interview" title="End (Esc)">${ic('close')}</button></div>`;
+    const meta = (q) => `<div class="mk-meta"><span class="iq-lvl lvl-${q.level.toLowerCase()}">${q.level}</span><span>${esc(topicName(q.topic))}</span></div>`;
+    const ask = () => {
+      const q = qs[i], L = ar ? q.ar : q.en;
+      box.innerHTML = `${head()}<article class="mk-card">${meta(q)}
+        <h2 class="mk-q"${d}>${ivFmt(L.q)}</h2>
+        <div class="mk-timer"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52" pathLength="100"/></svg><b>0:00</b><span>aim for 1 to 1.5 minutes</span></div>
+        <p class="mk-hint">Answer out loud, the way you would in the interview. Then check yourself against the model answer.</p>
+        <button class="btn primary mk-show" type="button">Show the model answer</button>
+      </article>`;
+      t0 = Date.now(); stop();
+      const t = box.querySelector('.mk-timer'), b = t.querySelector('b'), arc = t.querySelector('.arc');
+      tick = setInterval(() => {
+        const sec = Math.floor((Date.now() - t0) / 1000);
+        b.textContent = mmss(sec); arc.style.strokeDasharray = `${Math.min(100, sec / TARGET * 100)} 100`; t.classList.toggle('over', sec > TARGET);
+      }, 250);
+      box.querySelector('.mk-show').focus({ preventScroll: true });
+    };
+    const reveal = () => {
+      stop(); spoke = Math.floor((Date.now() - t0) / 1000);
+      const q = qs[i], L = ar ? q.ar : q.en, np = L.x ? L.x.p.length : 0;
+      box.innerHTML = `${head()}<article class="mk-card open">${meta(q)}
+        <h2 class="mk-q"${d}>${ivFmt(L.q)}</h2>
+        <p class="mk-time">${ic('clock')}You took ${mmss(spoke)}${np ? '. Tick the key points you mentioned.' : '.'}</p>
+        <div class="iq-a mk-a">${ivBody(q, ar, { check: true })}</div>
+        <div class="mk-act"><span class="mk-score">${np ? `0 of ${np} key points` : ''}</span><button class="btn mk-again" type="button">${ic('star')}Review later</button><button class="btn primary mk-ok" type="button">${ic('check')}I nailed it</button></div>
+      </article>`;
+      box.querySelectorAll('input[data-pt]').forEach((c) => c.addEventListener('change', () => {
+        box.querySelector('.mk-score').textContent = `${box.querySelectorAll('input[data-pt]:checked').length} of ${np} key points`;
+      }));
+      ivDraw(box);
+      box.querySelector('.mk-card').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    };
+    const answer = (ok) => {
+      const q = qs[i], set = ivReview();
+      if (ok) set.delete(q.id); else set.add(q.id);
+      ivSaveReview(set); res.push({ q, ok, said: box.querySelectorAll('input[data-pt]:checked').length, of: box.querySelectorAll('input[data-pt]').length });
+      i++; if (i < N) ask(); else summary();
+    };
+    const summary = () => {
+      const ok = res.filter((r) => r.ok).length, miss = res.filter((r) => !r.ok).map((r) => r.q);
+      box.innerHTML = `${head()}<article class="mk-card mk-sum">
+        <h2>Mock interview finished</h2>
+        <div class="mk-big"><b>${ok}</b><span>of ${N} nailed</span></div>
+        <ol class="mk-list">${res.map((r) => `<li class="${r.ok ? 'ok' : 'again'}">${ic(r.ok ? 'check' : 'star')}<span${d}>${ivFmt((ar ? r.q.ar : r.q.en).q)}</span>${r.of ? `<small>${r.said}/${r.of}</small>` : ''}</li>`).join('')}</ol>
+        <p class="mk-hint">${miss.length ? `${miss.length} question${miss.length > 1 ? 's were' : ' was'} added to “To review”. Read their answers, then run another round on them.` : 'Clean round. Try another topic or the Mid level next.'}</p>
+        <div class="mk-act">${miss.length ? `<button class="btn primary mk-redo" type="button">${ic('star')}Practice the ${miss.length} to review</button>` : ''}<button class="btn mk-new" type="button">New round</button><button class="btn mk-done" type="button">Back to the questions</button></div>
+      </article>`;
+      box.querySelector('.mk-redo')?.addEventListener('click', () => { stop(); ivMock(miss, onDone); });
+      box.querySelector('.mk-new').addEventListener('click', () => { ivMock(pool, onDone); });
+      box.querySelector('.mk-done').addEventListener('click', close);
+    };
+    box.onclick = (e) => {
+      if (e.target.closest('.mk-x')) close();
+      else if (e.target.closest('.mk-show')) reveal();
+      else if (e.target.closest('.mk-ok')) answer(true);
+      else if (e.target.closest('.mk-again')) answer(false);
+    };
+    document.removeEventListener('keydown', ivMock.key || (() => {})); ivMock.key = key; document.addEventListener('keydown', key);
+    page.classList.add('mocking'); box.hidden = false; ask();
     scrollTo(0, 0);
   }
 

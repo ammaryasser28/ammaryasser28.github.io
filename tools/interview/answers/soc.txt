@@ -1,0 +1,429 @@
+# SOC Operations, SIEM & Logs
+
+@@ b6d65d3b
+TIP: Mention how Tier 1 is measured, such as time to triage and how accurate escalations are. It shows you understand how a SOC runs.
+S: Watch the alert queues, triage each alert, close the false positives with a reason, follow playbooks, and escalate real or unclear cases with a clear write-up.
+P: Monitor :: SIEM and EDR alert queues, plus user-reported phishing.
+P: Triage :: Is it real, how severe, and what's affected?
+P: Enrich :: Asset owner and criticality, user context, threat intelligence, related logs.
+P: Act :: Close false positives with a documented reason, follow the playbook for common cases (phishing, malware), or escalate to Tier 2 with a summary and evidence.
+P: Keep the SOC running :: Clean shift handovers, accurate tickets, and flagging noisy rules for tuning.
+M: Describing the job as "watching screens". The value is in judgment and documentation: deciding quickly and leaving a trail others can trust.
+-- ar
+TIP: اذكر الـ Tier 1 بيتقاس إزاي، زي وقت الـ triage ودقة الـ escalations. ده بيبيّن إنك فاهم الـ SOC بيشتغل إزاي.
+S: بيراقب طوابير الـ alerts، ويعمل triage لكل alert، ويقفل الـ false positives بسبب واضح، ويمشي على الـ playbooks، ويعمل escalate للحالات الحقيقية أو المش واضحة بكتابة واضحة.
+P: المراقبة :: طوابير الـ alerts في الـ SIEM والـ EDR، ومعاها الـ phishing اللي المستخدمين بيبلّغوا عنه.
+P: الـ Triage :: حقيقي ولا لأ، وخطورته قد إيه، وإيه اللي اتأثر؟
+P: الـ Enrichment :: صاحب الجهاز وأهميته، وسياق المستخدم، والـ threat intelligence، والـ logs المرتبطة.
+P: التصرف :: يقفل الـ false positives بسبب مكتوب، أو يمشي على الـ playbook للحالات المعتادة (phishing وmalware)، أو يعمل escalate لـ Tier 2 بملخص وأدلة.
+P: يخلي الـ SOC ماشي :: تسليم شيفت نضيف، وتيكتات دقيقة، والإبلاغ عن الـ rules اللي دوشتها كتير عشان تتظبط.
+M: إنك توصف الشغلانة إنها "قعدة قدام شاشات". القيمة في الحكم والتوثيق: إنك تقرر بسرعة وتسيب أثر الناس تقدر تثق فيه.
+
+@@ b09e2c22
+TIP: Name the SIEM you've used and one search you wrote in it. Hands-on beats definitions.
+S: A SIEM collects logs from everywhere, normalizes them, correlates them into alerts, and gives analysts one place to search and investigate.
+P: 1. Collect :: Agents, syslog and APIs bring in logs from firewalls, endpoints, servers, identity, cloud and email.
+P: 2. Parse and normalize :: Raw logs are mapped to common fields (user, src_ip, action) so all sources can be searched the same way.
+P: 3. Store :: Indexed for fast search and kept for the retention period compliance requires.
+P: 4. Correlate :: Rules and analytics link events, e.g. 10 failed logins then a success from a new country.
+P: 5. Alert and investigate :: Alerts go to the queue; analysts pivot across all sources from one screen.
+P: Examples :: Splunk, Microsoft Sentinel, IBM QRadar, Elastic Security, Wazuh (open source).
+M: Thinking a SIEM detects threats out of the box. It's only as good as the logs fed in and the rules written and tuned by people.
+-- ar
+TIP: اذكر الـ SIEM اللي استخدمته وsearch واحد كتبته فيه. التجربة العملية أحسن من التعريفات.
+S: الـ SIEM بيجمع الـ logs من كل حتة، ويوحّد شكلها، ويربطها ببعض عشان يطلّع alerts، ويدّي الـ analysts مكان واحد يدوّروا ويحققوا فيه.
+P: 1. الجمع :: Agents وsyslog وAPIs بتجيب الـ logs من الـ firewalls والأجهزة والـ servers والـ identity والـ cloud والإيميل.
+P: 2. الـ Parsing والـ normalization :: الـ logs الخام بتتحول لـ fields موحدة (user وsrc_ip وaction) عشان كل المصادر تتدوّر فيها بنفس الطريقة.
+P: 3. التخزين :: متفهرسة عشان البحث يبقى سريع، ومحفوظة المدة اللي الـ compliance بيطلبها.
+P: 4. الـ Correlation :: rules وanalytics بتربط الـ events، زي 10 logins فاشلة وبعدها نجاح من بلد جديدة.
+P: 5. الـ Alert والتحقيق :: الـ alerts بتروح للطابور، والـ analysts بيتنقلوا بين كل المصادر من شاشة واحدة.
+P: أمثلة :: Splunk وMicrosoft Sentinel وIBM QRadar وElastic Security وWazuh (open source).
+M: إنك تفتكر إن الـ SIEM بيكشف التهديدات لوحده من أول يوم. هو كويس على قد الـ logs اللي داخلة له والـ rules اللي ناس كتبتها وظبطتها.
+
+@@ 50c403c9
+TIP: Give a real example of each from your labs or job. It shows you've lived it, not memorized it.
+S: Two questions: did an alert fire, and was it really malicious? The answers give the four outcomes.
+T: :: Malicious activity happened :: Nothing malicious happened
+T: Alert fired :: True positive :: False positive
+T: No alert :: False negative (the dangerous one) :: True negative
+P: False positive cost :: Wasted time and alert fatigue, so real alerts get missed.
+P: False negative cost :: An attack nobody knows about, which is why tuning must never just switch rules off.
+P: Benign true positive :: The rule worked correctly but the activity was approved, e.g. a pentest or an admin script. Many SOCs track it separately.
+M: Calling every closed alert a false positive. If the rule caught exactly what it was built for but it was authorized, that's a benign true positive, and the difference matters for tuning.
+-- ar
+TIP: ادّي مثال حقيقي لكل واحد من اللابات أو الشغل. ده بيبيّن إنك عشته مش حافظه.
+S: سؤالين: الـ alert اشتغل ولا لأ، والنشاط كان خبيث فعلًا ولا لأ؟ والإجابات بتطلّع الأربع حالات.
+T: :: حصل نشاط خبيث :: ما حصلش حاجة خبيثة
+T: الـ Alert اشتغل :: True positive :: False positive
+T: مفيش alert :: False negative (الخطير) :: True negative
+P: تمن الـ false positive :: وقت ضايع وalert fatigue، فالـ alerts الحقيقية بتفوت.
+P: تمن الـ false negative :: هجوم محدش عارف عنه حاجة، وعشان كده الـ tuning عمره ما يبقى إنك تقفل الـ rules وخلاص.
+P: الـ Benign true positive :: الـ rule اشتغلت صح بس النشاط كان متوافق عليه، زي pentest أو script بتاع admin. SOCs كتير بتحسبه لوحده.
+M: إنك تسمّي أي alert اتقفل false positive. لو الـ rule مسكت بالظبط اللي اتعملت عشانه بس كان مصرّح بيه، يبقى benign true positive، والفرق ده مهم في الـ tuning.
+
+@@ 1e980030
+TIP: Mention that declaring an incident is a defined decision with an owner in the process. It shows you know how escalation works.
+S: A funnel: events are everything that happens, alerts are events a rule flagged, and incidents are confirmed security problems that need a response.
+T: Term :: Meaning :: Example :: Volume
+T: Event :: Any observable occurrence :: A logon, a file opened, a DNS query :: Millions per day
+T: Alert :: An event or pattern a detection rule flagged :: 50 failed logons for one account in 5 minutes :: Hundreds
+T: Incident :: A confirmed (or highly likely) policy violation affecting confidentiality, integrity or availability :: An attacker logged in with that account and accessed files :: A few
+P: Why it matters :: The words decide process: an alert gets triaged; an incident triggers the incident response plan, notifications and possibly legal steps.
+M: Calling every alert an incident. Declaring an incident starts a formal process, so it happens only after triage confirms it.
+-- ar
+TIP: اذكر إن إعلان الـ incident قرار محدد وليه مسؤول في الإجراءات. ده بيبيّن إنك عارف الـ escalation بيمشي إزاي.
+S: قمع: الـ events هي كل اللي بيحصل، والـ alerts هي events الـ rule علّمت عليها، والـ incidents مشاكل أمنية متأكدة محتاجة response.
+T: المصطلح :: معناه :: مثال :: الحجم
+T: Event :: أي حاجة حصلت وممكن تتشاف :: logon، أو ملف اتفتح، أو DNS query :: ملايين في اليوم
+T: Alert :: event أو pattern الـ detection rule علّمت عليه :: 50 logon فاشل لحساب واحد في 5 دقايق :: مئات
+T: Incident :: مخالفة للـ policy متأكدة (أو غالبًا) بتأثر على الـ confidentiality أو الـ integrity أو الـ availability :: مهاجم دخل بالحساب ده ووصل لملفات :: قليل
+P: ليه مهم :: الكلمة بتحدد الإجراء: الـ alert بيتعمله triage، والـ incident بيشغّل خطة الـ incident response والتبليغات وممكن خطوات قانونية.
+M: إنك تسمّي كل alert incident. إعلان الـ incident بيبدأ إجراء رسمي، فبيحصل بس بعد ما الـ triage يأكده.
+
+@@ abac9476
+S: Understand the rule, collect the facts, validate in the raw logs, add context, scope it, decide, and act or escalate with a clear write-up.
+P: 1. Understand the rule :: What is it designed to catch, and why did it fire this time?
+P: 2. Collect the facts :: Who, what, where, when: user, host, source and destination, process, time.
+P: 3. Validate :: Check the raw logs, not just the alert summary.
+P: 4. Add context :: Asset criticality, is this normal for the user or host, threat intel on IPs, domains and hashes.
+P: 5. Scope :: Do other users or hosts show the same thing?
+P: 6. Decide and act :: True or false positive and severity. Close with a documented reason, follow the playbook, or escalate with evidence.
+M: Jumping to a verdict from the alert title or one reputation lookup. The raw evidence and the context decide, not the rule's name.
+-- ar
+S: افهم الـ rule، واجمع الحقايق، واتأكد من الـ logs الخام، وضيف سياق، وحدد النطاق، واحكم، وبعدين اتصرف أو اعمل escalate بكتابة واضحة.
+P: 1. افهم الـ rule :: معمولة تمسك إيه، واشتغلت المرة دي ليه؟
+P: 2. اجمع الحقايق :: مين، وإيه، وفين، وإمتى: المستخدم، والجهاز، والمصدر والوجهة، والـ process، والوقت.
+P: 3. اتأكد :: افحص الـ logs الخام، مش ملخص الـ alert بس.
+P: 4. ضيف سياق :: أهمية الجهاز، وهل ده طبيعي للمستخدم أو الجهاز، والـ threat intel على الـ IPs والـ domains والـ hashes.
+P: 5. النطاق :: فيه مستخدمين أو أجهزة تانية عندهم نفس الحاجة؟
+P: 6. احكم واتصرف :: true ولا false positive والخطورة. اقفل بسبب مكتوب، أو امشي على الـ playbook، أو اعمل escalate بالأدلة.
+M: إنك تحكم من عنوان الـ alert أو من بحث reputation واحد. الأدلة الخام والسياق هما اللي بيحكموا، مش اسم الـ rule.
+
+@@ adb223fb
+TIP: Give one IOC and one IOA from the same attack, such as the ransomware's file hash vs one process renaming thousands of files.
+S: An IOC is evidence that a compromise already happened. An IOA is behavior showing an attack in progress, whatever tool is used.
+T: :: IOC (Indicator of Compromise) :: IOA (Indicator of Attack)
+T: Tells you :: Something bad already happened :: An attack is happening now
+T: Examples :: Malicious hash, IP, domain, file path, registry key :: Office spawning PowerShell, LSASS being read, mass file renames
+T: Attacker can change it :: Easily (recompile, new domain) :: Hard, it's how the technique works
+T: Pyramid of Pain :: Bottom levels :: Top (TTPs)
+T: Typical use :: Blocklists, retro-hunting :: Behavioral detections in EDR and SIEM
+M: Treating IOCs as useless. They're cheap and fast for blocking and for hunting across past data; they just shouldn't be your only detection.
+-- ar
+TIP: ادّي IOC وIOA من نفس الهجوم، زي الـ hash بتاع الـ ransomware مقابل process واحد بيعمل rename لآلاف الملفات.
+S: الـ IOC دليل إن الاختراق حصل خلاص. الـ IOA سلوك بيوري إن الهجوم شغال دلوقتي، مهما كانت الأداة.
+T: :: IOC (Indicator of Compromise) :: IOA (Indicator of Attack)
+T: بيقولك :: حاجة وحشة حصلت خلاص :: هجوم بيحصل دلوقتي
+T: أمثلة :: hash أو IP أو domain أو مسار ملف أو registry key خبيث :: Office بيشغّل PowerShell، وLSASS بيتقري، وrename لملفات بالجملة
+T: المهاجم يقدر يغيّره :: بسهولة (يعمل compile تاني، domain جديد) :: صعب، ده طريقة شغل الـ technique نفسها
+T: الـ Pyramid of Pain :: المستويات اللي تحت :: الآخر فوق (الـ TTPs)
+T: الاستخدام المعتاد :: الـ Blocklists والـ retro-hunting :: الـ Behavioral detections في الـ EDR والـ SIEM
+M: إنك تعتبر الـ IOCs ملهاش لازمة. هي رخيصة وسريعة في البلوك وفي الـ hunting على الـ data القديمة، بس ما ينفعش تبقى الـ detection الوحيد عندك.
+
+@@ 74ccadc4
+TIP: Name the schema of a SIEM you've used (CIM for Splunk, ECS for Elastic). It's a quick credibility point.
+S: Every source names the same thing differently. Normalization maps them to one schema so a single search or rule works across all of them.
+T: Source :: Raw field name :: Normalized
+T: Firewall :: `src` :: `src_ip`
+T: Windows event :: `IpAddress` :: `src_ip`
+T: Web proxy :: `c-ip` :: `src_ip`
+T: Cloud sign-in log :: `ipAddress` :: `src_ip`
+P: Schemas :: Splunk CIM, Elastic ECS, Microsoft Sentinel ASIM, and the vendor-neutral OCSF.
+P: Payoff :: One correlation rule covers every source, and you can join events by user, host or IP.
+P: Time :: Normalizing timestamps (stored in UTC) is part of it, or timelines won't line up.
+M: Assuming a rule works because it has no errors. If a source isn't parsed into the expected fields, the rule silently misses it: a hidden false negative.
+-- ar
+TIP: اذكر الـ schema بتاعة SIEM استخدمته (CIM في Splunk، وECS في Elastic). دي نقطة مصداقية سريعة.
+S: كل مصدر بيسمّي نفس الحاجة باسم مختلف. والـ normalization بيحوّلهم لـ schema واحدة عشان search أو rule واحدة تشتغل عليهم كلهم.
+T: المصدر :: اسم الـ field الخام :: بعد التوحيد
+T: Firewall :: `src` :: `src_ip`
+T: Windows event :: `IpAddress` :: `src_ip`
+T: Web proxy :: `c-ip` :: `src_ip`
+T: Cloud sign-in log :: `ipAddress` :: `src_ip`
+P: الـ Schemas :: Splunk CIM وElastic ECS وMicrosoft Sentinel ASIM، والـ OCSF المحايد.
+P: المكسب :: correlation rule واحدة بتغطي كل المصادر، وتقدر تربط الـ events بالمستخدم أو الجهاز أو الـ IP.
+P: الوقت :: توحيد الـ timestamps (ومتخزنة UTC) جزء منه، وإلا الـ timelines مش هتتطابق.
+M: إنك تفترض إن الـ rule شغالة عشان مفيهاش errors. لو مصدر مش متحوّل للـ fields المتوقعة، الـ rule بتفوّته من غير صوت: false negative مستخبي.
+
+@@ 16714a38
+S: SOAR connects security tools through APIs and runs playbooks that automate the repetitive parts of investigation and response.
+T: Playbook step :: Automated by SOAR
+T: Enrich :: Look up IPs, domains and hashes in threat intel; pull asset and user details
+T: Analyze :: Detonate the attachment in a sandbox, check the URL
+T: Contain :: Block the IP or domain, isolate the host, disable the account (often after approval)
+T: Document :: Open and update the ticket, notify the right people
+P: Value :: Faster response, consistent handling, and analysts freed from copy-paste work.
+P: Examples :: Splunk SOAR, Microsoft Sentinel playbooks (Logic Apps), Cortex XSOAR, Tines, Shuffle (open source).
+M: Saying SOAR replaces analysts. It automates known steps; deciding on new or ambiguous cases is still human work.
+-- ar
+S: الـ SOAR بيوصّل أدوات الـ security ببعض عن طريق APIs ويشغّل playbooks بتعمل الأجزاء المتكررة من التحقيق والـ response أوتوماتيك.
+T: خطوة الـ Playbook :: الـ SOAR بيعملها أوتوماتيك
+T: الـ Enrichment :: البحث عن الـ IPs والـ domains والـ hashes في الـ threat intel، وجلب بيانات الجهاز والمستخدم
+T: التحليل :: تشغيل المرفق في sandbox، وفحص اللينك
+T: الـ Containment :: بلوك للـ IP أو الـ domain، وisolate للجهاز، وdisable للحساب (غالبًا بعد موافقة)
+T: التوثيق :: فتح التيكت وتحديثها، وتبليغ الناس الصح
+P: القيمة :: response أسرع، وتعامل ثابت، والـ analysts بيرتاحوا من شغل الـ copy-paste.
+P: أمثلة :: Splunk SOAR، وMicrosoft Sentinel playbooks (Logic Apps)، وCortex XSOAR، وTines، وShuffle (open source).
+M: إنك تقول إن الـ SOAR بيغني عن الـ analysts. هو بيعمل الخطوات المعروفة أوتوماتيك، والقرار في الحالات الجديدة أو المش واضحة لسه شغل بشري.
+
+@@ e67e9dbb
+TIP: Mention detection-as-code: rules kept in Git with reviews and tests make tuning safe and traceable.
+S: Find out why it's noisy, tune narrowly with documented exclusions, and prove the change didn't break detection of real attacks.
+P: 1. Measure :: Which users, hosts, processes or command lines produce most of the alerts?
+P: 2. Understand :: Confirm those top contributors are really benign, with the system owners if needed.
+P: 3. Tune narrowly :: Exclude the specific benign pattern (this tool, from these admin hosts, with this command line), not whole users or subnets. Add thresholds or asset context where it helps.
+P: 4. Document :: Every exclusion gets a reason, an owner and a review date.
+P: 5. Test and track :: Replay past true positives and attack simulations against the new logic, then watch the false-positive rate.
+M: Disabling the rule or excluding a whole server to stop the noise. That's how a blind spot is created, and attackers love excluded admin hosts.
+-- ar
+TIP: اذكر الـ detection-as-code: الـ rules متخزنة في Git بمراجعات واختبارات بتخلي الـ tuning آمن ومعروف مين عمل إيه.
+S: اعرف ليه هي دوشة، واظبطها بدقة باستثناءات متوثقة، واثبت إن التعديل ما بوّظش كشف الهجمات الحقيقية.
+P: 1. القياس :: أنهي مستخدمين أو أجهزة أو processes أو command lines بيطلّعوا أغلب الـ alerts؟
+P: 2. الفهم :: اتأكد إن الأكتر تكرارًا دول سليمين فعلًا، ومع أصحاب الأنظمة لو محتاج.
+P: 3. ظبط بدقة :: استثني الـ pattern السليم بالتحديد (الأداة دي، من أجهزة الـ admins دي، بالـ command line ده)، مش مستخدمين أو subnets كاملة. وضيف thresholds أو سياق عن الأجهزة لو بيساعد.
+P: 4. التوثيق :: كل استثناء ليه سبب وصاحب وميعاد مراجعة.
+P: 5. اختبر وتابع :: شغّل الـ true positives القديمة ومحاكاة هجمات على الـ logic الجديد، وبعدين تابع نسبة الـ false positives.
+M: إنك تقفل الـ rule أو تستثني server كامل عشان الدوشة تقف. كده بتعمل blind spot، والمهاجمين بيحبوا أجهزة الـ admins المستثناة.
+
+@@ e2dd96c3
+TIP: Name your main evidence source: the identity provider's sign-in logs, such as Microsoft Entra ID sign-in logs.
+S: The same account signed in from two places too far apart for the time between them. It may be stolen credentials, or just a VPN or proxy confusing the geolocation.
+P: 1. Both successful? :: A failed attempt from abroad is a different (lower) case than two successful sessions.
+P: 2. Explain the IPs :: Is one a corporate VPN, cloud proxy, mobile carrier or known travel? These cause most false positives.
+P: 3. Compare sessions :: Device, OS, browser and user agent: does the second session look like the user's usual device?
+P: 4. Check MFA :: Was MFA satisfied, and how? A token reused from another IP can mean session theft.
+P: 5. What happened next :: Mailbox rules, file downloads, MFA method changes, OAuth app consents.
+P: 6. Respond :: If unexplained: revoke sessions, reset the password, review MFA methods, and contact the user through a separate channel.
+M: Closing it the moment MFA shows "passed". Adversary-in-the-middle phishing steals the session after MFA, so a passed MFA doesn't prove it was the user.
+-- ar
+TIP: اذكر مصدر الأدلة الأساسي: الـ sign-in logs بتاعة الـ identity provider، زي Microsoft Entra ID sign-in logs.
+S: نفس الحساب عمل sign in من مكانين بعاد عن بعض بشكل مستحيل في الوقت ده. ممكن credentials مسروقة، أو مجرد VPN أو proxy بيلخبط تحديد المكان.
+P: 1. الاتنين نجحوا؟ :: محاولة فاشلة من بره حالة مختلفة (وأقل) من اتنين sessions ناجحين.
+P: 2. فسّر الـ IPs :: واحد فيهم VPN بتاع الشركة، أو cloud proxy، أو شبكة موبايل، أو سفر معروف؟ دول سبب أغلب الـ false positives.
+P: 3. قارن الـ sessions :: الجهاز والـ OS والمتصفح والـ user agent: الـ session التانية شبه جهاز المستخدم المعتاد؟
+P: 4. افحص الـ MFA :: الـ MFA اتعمل، وإزاي؟ token مستخدم تاني من IP مختلف ممكن يعني سرقة session.
+P: 5. حصل إيه بعدها :: Mailbox rules، وتحميل ملفات، وتغيير طرق الـ MFA، وموافقات لـ OAuth apps.
+P: 6. التصرف :: لو مش متفسر: إلغاء الـ sessions، وreset للباسورد، ومراجعة طرق الـ MFA، والتواصل مع المستخدم من قناة تانية.
+M: إنك تقفلها أول ما تشوف الـ MFA "passed". الـ adversary-in-the-middle phishing بيسرق الـ session بعد الـ MFA، فنجاح الـ MFA مش دليل إنه المستخدم.
+
+@@ 8bd10a82
+TIP: Mention tshark or Zeek for large captures; Wireshark struggles with multi-gigabyte files.
+S: Get the big picture from Statistics, narrow down with display filters, follow the interesting streams, and export any transferred files for analysis.
+P: 1. Overview :: Statistics → Protocol Hierarchy and Conversations: who talked to whom, and which protocols dominate.
+P: 2. Filter :: Narrow to the host, protocol or behavior you care about.
+P: 3. Follow :: Right-click → Follow → TCP / HTTP Stream to read a whole session.
+P: 4. Extract :: File → Export Objects → HTTP (or SMB) to pull out transferred files, then hash them.
+T: Display filter :: Shows
+T: `ip.addr == 10.0.0.5` :: Traffic to or from one host
+T: `dns` :: DNS queries and answers
+T: `http.request` :: Web requests (method, host, URI)
+T: `tcp.flags.syn == 1 && tcp.flags.ack == 0` :: Connection attempts, e.g. scans
+T: `tls.handshake.extensions_server_name` :: TLS destinations by SNI
+M: Confusing display filters with capture filters. `ip.addr == x` is a display filter; capture filters use BPF syntax like `host x`.
+-- ar
+TIP: اذكر tshark أو Zeek للـ captures الكبيرة، لأن Wireshark بيتعب مع الملفات اللي بالجيجات.
+S: خد الصورة الكبيرة من الـ Statistics، وضيّق بالـ display filters، وامشي ورا الـ streams المهمة، وطلّع أي ملفات اتنقلت عشان تحللها.
+P: 1. نظرة عامة :: Statistics → Protocol Hierarchy وConversations: مين كلم مين، وأنهي بروتوكولات مسيطرة.
+P: 2. الفلترة :: ضيّق على الجهاز أو البروتوكول أو السلوك اللي يهمك.
+P: 3. التتبع :: Right-click → Follow → TCP / HTTP Stream عشان تقرا الـ session كلها.
+P: 4. الاستخراج :: File → Export Objects → HTTP (أو SMB) عشان تطلّع الملفات اللي اتنقلت، وبعدين تاخد الـ hash بتاعها.
+T: الـ Display filter :: بيوريك
+T: `ip.addr == 10.0.0.5` :: الترافيك من وإلى جهاز واحد
+T: `dns` :: الـ DNS queries والردود
+T: `http.request` :: طلبات الويب (الـ method والـ host والـ URI)
+T: `tcp.flags.syn == 1 && tcp.flags.ack == 0` :: محاولات الاتصال، زي الـ scans
+T: `tls.handshake.extensions_server_name` :: وجهات الـ TLS بالـ SNI
+M: إنك تخلط الـ display filters بالـ capture filters. الـ `ip.addr == x` ده display filter، والـ capture filters بتستخدم صيغة BPF زي `host x`.
+
+@@ bfcae2a4
+TIP: Name sources you actually follow, such as CISA advisories, vendor threat reports or a MISP community.
+S: Four levels, from board-room trends down to IPs and hashes, each serving a different audience.
+T: Type :: Audience :: Content :: Example
+T: Strategic :: Executives :: Trends, motives, business risk :: "Ransomware groups are targeting universities in our region"
+T: Operational :: SOC leads, IR :: Specific campaigns and adversaries, timing and intent :: "Group X is phishing HR teams this week with fake CVs"
+T: Tactical :: Detection engineers, analysts :: Adversary TTPs, often mapped to MITRE ATT&CK :: "They use ISO attachments and rundll32 to load DLLs"
+T: Technical :: SOC tools :: Indicators: IPs, domains, hashes :: A list of C2 domains for blocking
+P: Good intel :: Relevant to your organization, timely, and actionable. A feed of a million stale IPs is mostly noise.
+M: Treating threat intelligence as just IOC feeds. Indicators are the shortest-lived part; TTPs and context last much longer.
+-- ar
+TIP: اذكر مصادر إنت متابعها فعلًا، زي CISA advisories أو تقارير الـ vendors أو مجتمع MISP.
+S: أربع مستويات، من اتجاهات مجلس الإدارة لحد الـ IPs والـ hashes، وكل مستوى ليه جمهور مختلف.
+T: النوع :: الجمهور :: المحتوى :: مثال
+T: Strategic :: الإدارة العليا :: الاتجاهات والدوافع والـ business risk :: "جروبات الـ ransomware بتستهدف الجامعات في منطقتنا"
+T: Operational :: قادة الـ SOC والـ IR :: حملات ومهاجمين محددين، وتوقيتهم ونيتهم :: "جروب X بيعمل phishing على فرق الـ HR الأسبوع ده بـ CVs مزيفة"
+T: Tactical :: الـ Detection engineers والـ analysts :: الـ TTPs بتاعة المهاجم، وغالبًا متربطة بـ MITRE ATT&CK :: "بيستخدموا مرفقات ISO وrundll32 عشان يحمّلوا DLLs"
+T: Technical :: أدوات الـ SOC :: Indicators: IPs وdomains وhashes :: قايمة C2 domains للبلوك
+P: الـ intel الكويس :: مرتبط بمنظمتك، وفي وقته، وينفع تتصرف بيه. feed فيه مليون IP قديم أغلبه دوشة.
+M: إنك تعتبر الـ threat intelligence مجرد IOC feeds. الـ indicators هي أقصر جزء عمرًا، والـ TTPs والسياق بيعيشوا أطول بكتير.
+
+@@ 158c9947
+TIP: Mention pivoting: one malicious IP can lead you to more attacker domains on the same infrastructure through passive DNS.
+S: Check reputation, check the infrastructure, check where else it appears internally, and treat the results as context, not a verdict.
+T: Check :: Tools
+T: Reputation :: VirusTotal, AbuseIPDB, URLhaus, MalwareBazaar, your threat intel platform
+T: Infrastructure :: WHOIS and domain age, passive DNS, certificate details, hosting provider
+T: Behavior :: Sandbox (e.g. ANY.RUN, Hybrid Analysis) for files and URLs, if policy allows
+T: Internal spread :: SIEM and EDR search for the same IP, domain or hash on other hosts
+P: Read with care :: Zero detections doesn't mean safe (new or targeted), and shared hosting or CDN IPs can look bad without being so.
+P: Privacy :: Never upload sensitive internal files to public services; uploads can be visible to other users. Search by hash instead.
+M: Uploading a suspicious internal document to VirusTotal to "check it". Search the hash first; uploading can leak confidential data and tip off the attacker.
+-- ar
+TIP: اذكر الـ pivoting: IP خبيث واحد ممكن يوصلك لـ domains تانية للمهاجم على نفس البنية التحتية عن طريق الـ passive DNS.
+S: افحص السمعة، وافحص البنية التحتية، وشوف موجود فين تاني جوه الشركة، واعتبر النتايج سياق مش حكم نهائي.
+T: الفحص :: الأدوات
+T: السمعة :: VirusTotal وAbuseIPDB وURLhaus وMalwareBazaar والـ threat intel platform بتاعتكم
+T: البنية التحتية :: WHOIS وعمر الـ domain، والـ passive DNS، وتفاصيل الـ certificate، والـ hosting provider
+T: السلوك :: Sandbox (زي ANY.RUN وHybrid Analysis) للملفات واللينكات، لو الـ policy تسمح
+T: الانتشار الداخلي :: بحث في الـ SIEM والـ EDR عن نفس الـ IP أو الـ domain أو الـ hash على أجهزة تانية
+P: اقرا بحذر :: صفر detections مش معناه آمن (ممكن جديد أو معمول مخصوص)، والـ IPs بتاعة الـ shared hosting أو الـ CDN ممكن تبان وحشة وهي مش كده.
+P: الخصوصية :: عمرك ما ترفع ملفات داخلية حساسة على خدمات عامة، لأن الرفع ممكن يبان لمستخدمين تانيين. دوّر بالـ hash بدل كده.
+M: إنك ترفع مستند داخلي مريب على VirusTotal "عشان تفحصه". دوّر بالـ hash الأول، لأن الرفع ممكن يسرّب data سرية وينبّه المهاجم.
+
+@@ bed40f84
+TIP: Point out that TLP controls sharing, not secrecy: it says who may receive the information, not how it's protected.
+S: A label that tells recipients how far they may share information. Version 2.0 has five labels.
+T: Label :: May be shared with
+T: TLP:RED :: The named recipients only, no further
+T: TLP:AMBER+STRICT :: The recipient's own organization only, on a need-to-know basis
+T: TLP:AMBER :: The recipient's organization and its clients, on a need-to-know basis
+T: TLP:GREEN :: The wider community, but not publicly
+T: TLP:CLEAR :: Anyone, no restriction
+P: Who maintains it :: FIRST (Forum of Incident Response and Security Teams); version 2.0 has been in use since August 2022.
+M: Saying TLP:WHITE. Version 2.0 renamed it TLP:CLEAR and added AMBER+STRICT.
+-- ar
+TIP: وضّح إن الـ TLP بيتحكم في المشاركة مش في السرية: بيقول مين يستلم المعلومة، مش هتتحمى إزاي.
+S: علامة بتقول للي استلم المعلومة يقدر ينشرها لحد فين. والنسخة 2.0 فيها خمس علامات.
+T: العلامة :: ممكن تتشارك مع
+T: TLP:RED :: المستلمين بالاسم بس، ومش أبعد من كده
+T: TLP:AMBER+STRICT :: منظمة المستلم بس، على قد الحاجة
+T: TLP:AMBER :: منظمة المستلم وعملائها، على قد الحاجة
+T: TLP:GREEN :: المجتمع الأوسع، بس مش للعامة
+T: TLP:CLEAR :: أي حد، من غير قيود
+P: مين مسؤول عنه :: FIRST (Forum of Incident Response and Security Teams)، والنسخة 2.0 شغالة من أغسطس 2022.
+M: إنك تقول TLP:WHITE. النسخة 2.0 غيّرت اسمها لـ TLP:CLEAR وضافت AMBER+STRICT.
+
+@@ c01d750c
+S: Enough for the next person to act without calling you: what happened, the evidence, what you checked, what you did, and what you need from them.
+P: Summary :: One or two sentences: what happened and why it matters.
+P: Timeline :: Key events with timestamps in UTC.
+P: Scope :: Affected users, hosts, IPs, accounts and data.
+P: Evidence :: Queries, log excerpts, hashes, screenshots, and where each came from.
+P: Already done :: What you checked and ruled out, and actions taken (blocked, isolated, reset).
+P: Severity and ask :: Severity with the reasoning, and a clear question or recommended next step.
+M: Writing "suspicious activity on host X, please check". It forces the next tier to redo your work and loses the context you already had.
+-- ar
+S: كفاية إن اللي بعدك يتصرف من غير ما يكلمك: إيه اللي حصل، والأدلة، وفحصت إيه، وعملت إيه، ومحتاج منه إيه.
+P: الملخص :: جملة أو اتنين: إيه اللي حصل وليه مهم.
+P: الـ Timeline :: الأحداث المهمة بأوقاتها بالـ UTC.
+P: النطاق :: المستخدمين والأجهزة والـ IPs والحسابات والـ data اللي اتأثرت.
+P: الأدلة :: الـ queries، ومقتطفات الـ logs، والـ hashes، والـ screenshots، وكل واحدة جاية منين.
+P: اللي اتعمل :: فحصت إيه واستبعدت إيه، والتصرفات اللي اتعملت (بلوك، isolate، reset).
+P: الخطورة والطلب :: الخطورة وسببها، وسؤال واضح أو الخطوة الجاية المقترحة.
+M: إنك تكتب "نشاط مريب على جهاز X، برجاء الفحص". كده بتجبر اللي بعدك يعيد شغلك وبتضيّع السياق اللي كان معاك.
+
+@@ f76dbc46
+TIP: Mention response targets by severity (for example, critical alerts picked up within minutes). SOCs work to SLAs.
+S: By business impact and confidence first: critical assets, privileged accounts and high-fidelity or spreading activity come before noisy, isolated alerts.
+P: 1. Asset criticality :: Domain controllers, finance systems and internet-facing servers before ordinary workstations.
+P: 2. Identity :: Admin and service accounts before standard users.
+P: 3. Fidelity :: EDR malware detections, honeypot hits and confirmed C2 before broad anomaly rules.
+P: 4. Activity :: Signs of spread, encryption or data loss before single, contained events.
+P: 5. Group :: Merge alerts about the same host, user or attack into one case instead of working them separately.
+P: Follow the process :: Use the SOC's severity matrix and SLAs, and ask for help early instead of letting a critical alert wait.
+M: Working the queue strictly oldest-first (first in, first out). A ransomware alert that arrived five minutes ago beats a noisy rule from an hour ago.
+-- ar
+TIP: اذكر أهداف الـ response حسب الخطورة (زي إن الـ critical يتمسك في دقايق). الـ SOCs شغالة بـ SLAs.
+S: حسب التأثير على الـ business والثقة الأول: الأنظمة المهمة، والحسابات الـ privileged، والنشاط عالي الثقة أو المنتشر قبل الـ alerts الدوشة والمعزولة.
+P: 1. أهمية الجهاز :: الـ domain controllers وأنظمة الـ finance والـ servers المكشوفة على الإنترنت قبل الـ workstations العادية.
+P: 2. الهوية :: حسابات الـ admin والـ service قبل المستخدمين العاديين.
+P: 3. الثقة :: detections الـ malware من الـ EDR، وhits الـ honeypot، والـ C2 المتأكد قبل rules الـ anomaly الواسعة.
+P: 4. النشاط :: علامات انتشار أو تشفير أو ضياع data قبل الأحداث الفردية المحصورة.
+P: 5. التجميع :: ادمج الـ alerts اللي عن نفس الجهاز أو المستخدم أو الهجوم في case واحدة بدل ما تشتغل على كل واحد لوحده.
+P: امشي على الإجراء :: استخدم الـ severity matrix والـ SLAs بتوع الـ SOC، واطلب مساعدة بدري بدل ما تسيب alert خطير مستني.
+M: إنك تشتغل على الطابور بالأقدم الأول (first in, first out). alert ransomware جه من خمس دقايق أهم من rule دوشة من ساعة.
+
+@@ bdb7ccad
+TIP: Tell a short story: a one-hour time zone mismatch that made events look out of order is very relatable.
+S: Investigations depend on one accurate timeline across many systems. Drifting clocks or mixed time zones break correlation and the story of the attack.
+P: Correlation :: Rules with time windows ("5 failures then a success within 10 minutes") miss matches if clocks disagree.
+P: Timeline :: A logon can appear after the malware it launched, sending the investigation in the wrong direction.
+P: Kerberos :: Authentication fails if a client's clock differs from the DC by more than the allowed skew (5 minutes by default).
+P: Evidence :: Inconsistent timestamps weaken findings in legal or HR cases.
+P: Practice :: NTP everywhere (domain members follow the DC hierarchy), and the SIEM stores UTC while keeping the original time zone.
+M: Assuming all logs are already in UTC. Many devices and applications log in local time, which needs converting during parsing.
+-- ar
+TIP: احكي قصة قصيرة: فرق ساعة في الـ time zone خلى الأحداث تبان مش مترتبة، وده موقف أي حد يفهمه.
+S: التحقيقات معتمدة على timeline واحد دقيق على أنظمة كتير. الساعات اللي بتقدّم أو تأخّر أو الـ time zones المتلخبطة بتبوّظ الـ correlation وقصة الهجوم.
+P: الـ Correlation :: الـ rules اللي فيها time window ("5 فشل وبعدها نجاح في خلال 10 دقايق") بتفوّت التطابق لو الساعات مختلفة.
+P: الـ Timeline :: ممكن الـ logon يبان بعد الـ malware اللي هو شغّله، فالتحقيق يمشي في اتجاه غلط.
+P: الـ Kerberos :: الـ authentication بيفشل لو ساعة الـ client مختلفة عن الـ DC أكتر من الفرق المسموح (5 دقايق افتراضيًا).
+P: الأدلة :: الأوقات المش متسقة بتضعّف النتايج في القضايا القانونية أو قضايا الـ HR.
+P: الممارسة :: NTP في كل مكان (أجهزة الـ domain بتمشي ورا ترتيب الـ DCs)، والـ SIEM بيخزن UTC ومعاه الـ time zone الأصلية.
+M: إنك تفترض إن كل الـ logs UTC أصلًا. أجهزة وapplications كتير بتسجل بالوقت المحلي، ولازم يتحوّل وقت الـ parsing.
+
+@@ 52500a7a
+TIP: Mention that unmanaged, unknown devices are where breaches often start: no EDR, missed patches, nobody watching.
+S: You can't protect or judge what you don't know exists. The inventory sets priority; the baseline makes the abnormal stand out.
+P: Inventory (CMDB) :: Which hosts exist, who owns them, how critical they are and what they should run. It decides alert priority.
+P: Baseline :: Normal traffic, logons and processes: which servers talk to which, when, and how much.
+P: Example 1 :: A workstation suddenly talking SMB to fifty other workstations.
+P: Example 2 :: A database server opening outbound internet connections it has never made before.
+P: Unknown assets :: A device not in the inventory is itself a finding: shadow IT or an attacker's machine.
+M: Thinking baselining is a one-time project. Environments change constantly, so baselines must be refreshed or they produce false positives.
+-- ar
+TIP: اذكر إن الأجهزة المجهولة والمش متدارة غالبًا بيبدأ منها الاختراق: مفيش EDR، وpatches فايتة، ومحدش مراقب.
+S: ما تقدرش تحمي أو تحكم على حاجة إنت مش عارف إنها موجودة. الـ inventory بيحدد الأولوية، والـ baseline بيخلي الغير طبيعي يبان.
+P: الـ Inventory (CMDB) :: أنهي أجهزة موجودة، ومين صاحبها، وأهميتها قد إيه، والمفروض يشتغل عليها إيه. وده اللي بيحدد أولوية الـ alerts.
+P: الـ Baseline :: الترافيك والـ logons والـ processes الطبيعية: أنهي servers بتكلم أنهي، وإمتى، وقد إيه.
+P: مثال 1 :: workstation فجأة بتكلم خمسين workstation تانية بـ SMB.
+P: مثال 2 :: database server بيفتح اتصالات طالعة للإنترنت عمره ما عملها قبل كده.
+P: أجهزة مجهولة :: أي جهاز مش في الـ inventory هو finding لوحده: shadow IT أو جهاز المهاجم.
+M: إنك تفتكر إن الـ baselining مشروع بيتعمل مرة واحدة. البيئات بتتغير طول الوقت، فالـ baselines لازم تتحدث وإلا هتطلّع false positives.
+
+@@ 74e73350
+TIP: Map it to MITRE: tactic TA0008 Lateral Movement, with techniques like T1021 Remote Services.
+S: Logs that show relationships: who logged on where, with which account, using which tool, and the east-west traffic between internal hosts.
+T: Source :: What it shows
+T: Windows Security (all hosts) :: 4624 types 3 and 10, 4648 explicit credentials, 4672 admin logons
+T: Domain controllers :: 4768 / 4769 Kerberos, 4776 NTLM: who authenticated to what
+T: System log :: 7045 service installed, typical of PsExec-style tools
+T: Sysmon / EDR :: Process trees and connections (PsExec, WMI, WinRM, RDP clients)
+T: Firewall or NetFlow (internal) :: East-west SMB 445, RDP 3389, WinRM 5985/5986, RPC 135
+T: VPN and identity provider :: Remote entry points and sign-ins
+P: What to look for :: Workstation-to-workstation admin activity, one account logging on to many hosts, and admin tools used from unusual sources.
+M: Monitoring only the perimeter. Lateral movement happens entirely inside the network, so without internal (east-west) visibility it's invisible.
+-- ar
+TIP: اربطه بالـ MITRE: الـ tactic هو TA0008 Lateral Movement، ومعاه techniques زي T1021 Remote Services.
+S: logs بتبيّن العلاقات: مين عمل logon فين، بأنهي حساب، بأنهي أداة، والترافيك الـ east-west بين الأجهزة الداخلية.
+T: المصدر :: بيبيّن إيه
+T: Windows Security (كل الأجهزة) :: 4624 types 3 و10، و4648 credentials صريحة، و4672 logons بصلاحيات admin
+T: الـ Domain controllers :: 4768 / 4769 Kerberos، و4776 NTLM: مين عمل authentication لإيه
+T: الـ System log :: 7045 service اتسطّبت، وده معتاد مع أدوات زي PsExec
+T: Sysmon / EDR :: الـ Process trees والاتصالات (PsExec وWMI وWinRM وRDP clients)
+T: Firewall أو NetFlow (داخلي) :: الـ East-west على SMB 445 وRDP 3389 وWinRM 5985/5986 وRPC 135
+T: الـ VPN والـ identity provider :: نقط الدخول عن بعد والـ sign-ins
+P: بتدوّر على إيه :: نشاط admin من workstation لـ workstation، وحساب واحد بيعمل logon على أجهزة كتير، وأدوات admin مستخدمة من مصادر غريبة.
+M: إنك تراقب الـ perimeter بس. الـ lateral movement بيحصل كله جوه الشبكة، فمن غير visibility داخلية (east-west) مش هيبان.
+
+@@ a45d6f2e
+TIP: Mention that allow-listing also stops many living-off-the-land tricks if risky built-ins like mshta.exe are denied for normal users.
+S: Instead of blocking known-bad software, only explicitly approved software is allowed to run, so unknown malware and tools are blocked by default.
+T: :: Block-listing (antivirus) :: Allow-listing
+T: Default :: Allow, unless known bad :: Deny, unless approved
+T: Unknown new malware :: Often allowed :: Blocked
+T: Maintenance effort :: Low :: High: every legitimate update must be approved
+P: How rules are defined :: By publisher signature (most maintainable), path, or file hash.
+P: Tools :: Windows AppLocker and App Control for Business (formerly WDAC); on Linux, fapolicyd or SELinux policies.
+P: Rollout :: Start in audit mode, then enforce on servers and single-purpose systems before general workstations.
+M: Allowing whole folders users can write to, like C:\Users or Temp. Attackers just drop their tools there; path rules must point only to admin-protected locations.
+-- ar
+TIP: اذكر إن الـ allow-listing كمان بيوقف حيل living-off-the-land كتير لو أدوات مدمجة خطيرة زي mshta.exe اتمنعت على المستخدمين العاديين.
+S: بدل ما تبلوك البرامج المعروفة إنها وحشة، بتسمح بس بالبرامج المتوافق عليها بالاسم، فالـ malware والأدوات المجهولة بتتبلوك افتراضيًا.
+T: :: Block-listing (antivirus) :: Allow-listing
+T: الافتراضي :: مسموح، إلا لو معروف إنه وحش :: ممنوع، إلا لو متوافق عليه
+T: malware جديد مجهول :: غالبًا بيعدي :: بيتبلوك
+T: مجهود الصيانة :: قليل :: كبير: كل تحديث شرعي لازم يتوافق عليه
+P: الـ rules بتتحدد إزاي :: بالـ publisher signature (الأسهل في الصيانة)، أو بالـ path، أو بالـ file hash.
+P: الأدوات :: Windows AppLocker وApp Control for Business (اللي كان اسمه WDAC)، وعلى Linux الـ fapolicyd أو SELinux policies.
+P: التطبيق :: ابدأ بـ audit mode، وبعدين طبّق على الـ servers والأنظمة اللي ليها شغلانة واحدة قبل الـ workstations العامة.
+M: إنك تسمح بفولدرات كاملة المستخدم يقدر يكتب فيها، زي C:\Users أو Temp. المهاجم هيحط أدواته هناك وخلاص، والـ path rules لازم تشاور على أماكن محمية بالـ admin بس.

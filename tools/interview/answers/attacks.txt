@@ -1,0 +1,253 @@
+# Network Attacks
+
+@@ fbc637af
+S: The attacker sends masses of SYNs and never completes the handshake, so the server's half-open connection backlog fills and real users can't connect.
+P: 1. Flood :: Thousands of SYN packets, often from spoofed source IPs.
+P: 2. Server replies :: The server sends SYN-ACKs (to the spoofed addresses) and keeps a half-open entry for each.
+P: 3. Exhaustion :: The final ACK never comes, the backlog fills, and new legitimate connections are refused.
+T: Mitigation :: How it helps
+T: SYN cookies :: The server encodes the state in its sequence number and stores nothing until the final ACK
+T: Shorter half-open timeout / bigger backlog :: Entries clear faster, more room before exhaustion
+T: Rate limiting at the edge :: Caps SYNs per source
+T: Firewall or load balancer SYN proxy :: Completes the handshake on the server's behalf
+T: Upstream DDoS scrubbing :: Absorbs volumes your link can't
+M: Saying the SYN-ACKs go back to the attacker. With spoofed sources they go to the spoofed IPs, which is why those innocent hosts may see unexpected SYN-ACKs (backscatter).
+-- ar
+S: المهاجم بيبعت SYNs بالآلاف ومبيكملش الـ handshake أبدًا، فالـ backlog بتاع الـ half-open connections عند الـ server بيتملي والمستخدمين الحقيقيين ما يقدروش يتصلوا.
+P: 1. الإغراق :: آلاف الـ SYN packets، وغالبًا من source IPs مزيفة.
+P: 2. الـ server بيرد :: الـ server بيبعت SYN-ACKs (للعناوين المزيفة) وبيحتفظ بـ entry مفتوحة نص فتحة لكل واحدة.
+P: 3. الاستنزاف :: الـ ACK الأخير مبييجيش، والـ backlog بيتملي، والاتصالات الحقيقية الجديدة بتترفض.
+T: الحماية :: بتساعد إزاي
+T: SYN cookies :: الـ server بيحط الحالة جوه الـ sequence number ومبيخزنش حاجة لحد الـ ACK الأخير
+T: Timeout أقصر للـ half-open / backlog أكبر :: الـ entries بتتمسح أسرع، ومساحة أكبر قبل الاستنزاف
+T: Rate limiting على الـ edge :: حد أقصى للـ SYNs من كل مصدر
+T: SYN proxy على الـ firewall أو الـ load balancer :: بيكمّل الـ handshake بالنيابة عن الـ server
+T: DDoS scrubbing من الـ provider :: بيمتص أحجام الـ link بتاعك ما يستحملهاش
+M: إنك تقول إن الـ SYN-ACKs بترجع للمهاجم. مع الـ sources المزيفة بتروح للـ IPs المزيفة، وعشان كده الأجهزة البريئة دي ممكن تشوف SYN-ACKs مش متوقعة (backscatter).
+
+@@ 031e662a
+TIP: Mention that a DDoS is sometimes a smokescreen to keep the SOC busy while another attack happens.
+S: DoS comes from one source; DDoS from many (usually a botnet), so blocking one IP doesn't help. DDoS comes in three families.
+T: Type :: Targets :: Example :: Measured in
+T: Volumetric :: Bandwidth :: UDP reflection/amplification via DNS, NTP, memcached :: Bits per second
+T: Protocol :: Connection state in servers, firewalls, load balancers :: SYN flood :: Packets per second
+T: Application layer (L7) :: The application itself :: HTTP request floods that look like real users :: Requests per second
+P: Amplification :: The attacker sends small requests with the victim's spoofed IP to open servers, which send much larger replies to the victim.
+P: Hardest to filter :: Layer 7 floods, because each request looks legitimate.
+M: Thinking a firewall alone stops a big volumetric DDoS. If the flood is bigger than your internet link, it's full before traffic ever reaches your firewall; you need upstream scrubbing or a CDN.
+-- ar
+TIP: اذكر إن الـ DDoS ساعات بيبقى ستارة دخان يشغل الـ SOC وفي نفس الوقت هجوم تاني بيحصل.
+S: الـ DoS من مصدر واحد، والـ DDoS من مصادر كتير (غالبًا botnet)، فإنك تبلوك IP واحد مش هيفرق. والـ DDoS ليه تلات عائلات.
+T: النوع :: بيستهدف :: مثال :: بيتقاس بـ
+T: Volumetric :: الـ Bandwidth :: UDP reflection/amplification عن طريق DNS وNTP وmemcached :: Bits per second
+T: Protocol :: حالة الـ connections في الـ servers والـ firewalls والـ load balancers :: SYN flood :: Packets per second
+T: Application layer (L7) :: الـ application نفسه :: HTTP request floods شكلها زي مستخدمين حقيقيين :: Requests per second
+P: الـ Amplification :: المهاجم بيبعت طلبات صغيرة بالـ IP بتاع الضحية متزوّر لـ servers مفتوحة، فبترد على الضحية بردود أكبر بكتير.
+P: الأصعب في الفلترة :: الـ Layer 7 floods، لأن كل طلب شكله سليم.
+M: إنك تفتكر إن الـ firewall لوحده بيوقف DDoS volumetric كبير. لو الإغراق أكبر من الـ internet link بتاعك، الـ link بيتملي قبل ما الترافيك يوصل للـ firewall أصلًا، ومحتاج scrubbing من بره أو CDN.
+
+@@ 323733b7
+S: The attacker secretly sits between two parties to read or change their traffic. ARP spoofing shows up as MAC/IP mappings that don't make sense.
+P: Common ways in :: ARP spoofing on a LAN, rogue or evil-twin Wi-Fi access points, DNS spoofing, and malicious proxies.
+P: Signal 1 :: One MAC address claiming several IPs, especially the gateway's IP.
+P: Signal 2 :: The gateway's MAC suddenly changes in hosts' ARP tables (`arp -a`).
+P: Signal 3 :: Floods of unsolicited ARP replies in a capture; the Wireshark filter `arp.duplicate-address-detected` shows conflicting claims.
+P: Signal 4 :: Alerts from Dynamic ARP Inspection, or from tools like arpwatch.
+M: Saying HTTPS makes MITM impossible. It protects content if the user doesn't click through certificate warnings, but the attacker still sees metadata and can attack anything unencrypted.
+-- ar
+S: المهاجم بيقعد في السر بين طرفين عشان يقرا أو يعدّل الترافيك بتاعهم. والـ ARP spoofing بيبان في شكل ربط MAC/IP مش منطقي.
+P: طرق الدخول المشهورة :: ARP spoofing على الـ LAN، وaccess points مزيفة أو evil twin، وDNS spoofing، وproxies خبيثة.
+P: علامة 1 :: MAC address واحد بيدّعي إنه صاحب أكتر من IP، خصوصًا الـ IP بتاع الـ gateway.
+P: علامة 2 :: الـ MAC بتاع الـ gateway بيتغير فجأة في الـ ARP tables عند الأجهزة (`arp -a`).
+P: علامة 3 :: سيل unsolicited ARP replies في الـ capture، والفلتر `arp.duplicate-address-detected` في Wireshark بيوريك الادعاءات المتضاربة.
+P: علامة 4 :: Alerts من الـ Dynamic ARP Inspection، أو من أدوات زي arpwatch.
+M: إنك تقول إن الـ HTTPS بيخلي الـ MITM مستحيل. هو بيحمي المحتوى لو المستخدم ما تخطاش تحذيرات الـ certificate، لكن المهاجم لسه شايف الـ metadata ويقدر يهاجم أي حاجة مش متشفّرة.
+
+@@ 948d7735
+TIP: Add the context check: is the source an approved internal vulnerability scanner on its schedule? Many internal scan alerts turn out to be exactly that.
+S: Connect, SYN and UDP scans probe ports in different ways. In logs, scanning is one source touching many ports or many hosts in a short time.
+T: Scan :: How it works :: What you see
+T: TCP connect (`nmap -sT`) :: Completes the full handshake :: Full connections, logged by the target application
+T: SYN / half-open (`nmap -sS`) :: SYN, then RST after the SYN-ACK :: Many SYNs, no completed sessions
+T: UDP (`nmap -sU`) :: Sends UDP probes :: ICMP port-unreachable replies from closed ports
+T: Vertical scan :: One source, many ports, one host :: e.g. 1,000 ports on 10.0.0.5 in seconds
+T: Horizontal scan (sweep) :: One source, same port, many hosts :: e.g. port 445 across the whole /24
+P: Key signal :: Mostly failed or rejected connections (RSTs, firewall denies) from one source in a short window.
+M: Saying a SYN scan is invisible. Firewalls, IDS and NetFlow see the SYNs clearly; it's only the target application that never logs a completed connection.
+-- ar
+TIP: زوّد خطوة السياق: المصدر ده vulnerability scanner داخلي معتمد وفي ميعاده؟ alerts كتير للـ scanning الداخلي بتطلع كده بالظبط.
+S: الـ Connect والـ SYN والـ UDP scans بيجسّوا الـ ports بطرق مختلفة. وفي الـ logs، الـ scanning بيبان مصدر واحد بيلمس ports كتير أو أجهزة كتير في وقت قصير.
+T: الـ Scan :: بيشتغل إزاي :: بتشوف إيه
+T: TCP connect (`nmap -sT`) :: بيكمّل الـ handshake كله :: connections كاملة، والـ application على الهدف بيسجلها
+T: SYN / half-open (`nmap -sS`) :: SYN، وبعدين RST بعد الـ SYN-ACK :: SYNs كتير، ومفيش sessions اتقفلت كاملة
+T: UDP (`nmap -sU`) :: بيبعت UDP probes :: ردود ICMP port-unreachable من الـ ports المقفولة
+T: Vertical scan :: مصدر واحد، ports كتير، جهاز واحد :: زي 1,000 port على 10.0.0.5 في ثواني
+T: Horizontal scan (sweep) :: مصدر واحد، نفس الـ port، أجهزة كتير :: زي port 445 على الـ /24 كلها
+P: العلامة الأساسية :: أغلب الاتصالات فاشلة أو مرفوضة (RSTs أو firewall denies) من مصدر واحد في فترة قصيرة.
+M: إنك تقول إن الـ SYN scan مخفي. الـ firewalls والـ IDS والـ NetFlow شايفين الـ SYNs بوضوح، اللي مش بيسجل هو الـ application على الهدف بس.
+
+@@ 1a47185e
+S: The ones that matter most: cache poisoning, hijacking, tunneling, DGAs, amplification DDoS and lookalike domains.
+T: Attack :: What happens :: Where you'd notice
+T: Cache poisoning :: Forged records injected into a resolver send users to the attacker's IP :: Resolver logs, unexpected answers for known domains
+T: DNS hijacking :: A domain's records or a device's DNS settings are changed :: Registrar alerts, endpoints using unknown DNS servers
+T: DNS tunneling :: C2 or stolen data hidden inside queries and responses :: Long, random subdomains, high volume to one domain
+T: DGA :: Malware generates many random domains to find its C2 :: Lots of NXDOMAIN answers from one host
+T: Amplification DDoS :: Open resolvers reflect large answers at a victim :: Huge inbound DNS responses nobody asked for
+T: Typosquatting / lookalikes :: Domains like rnicrosoft.com for phishing :: Newly registered domain alerts, email and proxy logs
+M: Mixing up poisoning and hijacking. Poisoning corrupts a resolver's cache; hijacking changes the authoritative records or the client's DNS settings.
+-- ar
+S: الأهم: الـ cache poisoning، والـ hijacking، والـ tunneling، والـ DGAs، والـ amplification DDoS، والـ domains الشبيهة.
+T: الهجوم :: إيه اللي بيحصل :: هتاخد بالك منين
+T: Cache poisoning :: records مزيفة بتتحط في الـ resolver فتودّي المستخدمين للـ IP بتاع المهاجم :: logs الـ resolver، وردود غريبة على domains معروفة
+T: DNS hijacking :: الـ records بتاعة الـ domain أو إعدادات الـ DNS على جهاز بتتغير :: alerts من الـ registrar، وأجهزة بتستخدم DNS servers مجهولة
+T: DNS tunneling :: C2 أو data مسروقة متخبية جوه الـ queries والردود :: subdomains طويلة وعشوائية، وحجم كبير لـ domain واحد
+T: DGA :: الـ malware بيولّد domains عشوائية كتير عشان يلاقي الـ C2 :: NXDOMAIN كتير من جهاز واحد
+T: Amplification DDoS :: open resolvers بتعكس ردود كبيرة على الضحية :: ردود DNS ضخمة داخلة محدش طلبها
+T: Typosquatting / domains شبيهة :: domains زي rnicrosoft.com للـ phishing :: alerts للـ domains المتسجلة جديد، وlogs الإيميل والـ proxy
+M: إنك تخلط بين الـ poisoning والـ hijacking. الـ poisoning بيبوّظ الـ cache بتاع الـ resolver، والـ hijacking بيغيّر الـ authoritative records أو إعدادات الـ DNS عند الـ client.
+
+@@ b83ed65c
+S: Look for DNS that doesn't behave like normal browsing: long random subdomains, huge numbers of unique names under one domain, and heavy query volume from one host.
+T: Indicator :: Why it's suspicious
+T: Long or high-entropy subdomains :: Encoded data, e.g. 4a6f686e2e646f65.exfil.example.com
+T: Many unique subdomains under one domain :: Each query carries a new chunk of data
+T: High volume from one host to one rare domain :: Normal browsing spreads across popular domains
+T: Unusual record types (TXT, NULL) with large answers :: Room to carry commands or data back
+T: Very regular query timing :: Beaconing over DNS
+T: Hosts using external DNS directly :: Bypassing the internal resolver and its logging
+P: Tools :: Zeek dns.log or resolver logs in the SIEM, with queries on subdomain length, unique-subdomain count per domain and bytes per host.
+M: Relying on one indicator. CDNs and security tools also generate long or random-looking names; combine length, uniqueness, volume and the domain's reputation.
+-- ar
+S: دوّر على DNS مش شبه التصفح العادي: subdomains طويلة وعشوائية، وعدد ضخم من الأسامي المختلفة تحت domain واحد، وqueries كتير من جهاز واحد.
+T: المؤشر :: ليه مريب
+T: Subdomains طويلة أو عالية الـ entropy :: data متكوّدة، زي 4a6f686e2e646f65.exfil.example.com
+T: Subdomains مختلفة كتير تحت domain واحد :: كل query شايلة حتة data جديدة
+T: حجم كبير من جهاز واحد لـ domain نادر :: التصفح العادي بيتوزع على domains مشهورة
+T: Record types غريبة (TXT وNULL) بردود كبيرة :: مساحة تشيل أوامر أو data راجعة
+T: توقيت queries منتظم جدًا :: Beaconing عن طريق الـ DNS
+T: أجهزة بتكلم DNS خارجي مباشرة :: بتتخطى الـ resolver الداخلي والـ logging بتاعه
+P: الأدوات :: الـ Zeek dns.log أو logs الـ resolver في الـ SIEM، مع queries على طول الـ subdomain، وعدد الـ subdomains المختلفة لكل domain، والـ bytes لكل جهاز.
+M: إنك تعتمد على مؤشر واحد. الـ CDNs وأدوات الـ security كمان بتطلّع أسامي طويلة أو شكلها عشوائي، فاجمع الطول والتنوع والحجم وسمعة الـ domain.
+
+@@ 4bec5afe
+TIP: Connect it to DDoS: spoofing is what makes reflection attacks possible and blocking by source IP useless.
+S: Forging the source IP of packets. It works for one-way attacks, but not for a full TCP session, because the replies go to the forged address.
+P: Where it works :: SYN floods and reflection/amplification DDoS, where the attacker never needs to see a reply.
+P: Why TCP breaks :: The server's SYN-ACK goes to the spoofed IP, so the attacker never learns the server's sequence number and can't complete the handshake (blind spoofing is impractical with random ISNs).
+P: Defense :: Ingress and egress filtering at network edges (BCP 38): drop packets whose source address can't legitimately come from that side.
+M: Saying IP spoofing lets an attacker log in as a trusted IP over the internet. Without seeing the replies, they can't hold a TCP session; trust based on source IP is still weak, but for other reasons.
+-- ar
+TIP: اربطه بالـ DDoS: الـ spoofing هو اللي بيخلي الـ reflection attacks ممكنة والبلوك بالـ source IP ملوش لازمة.
+S: تزوير الـ source IP في الـ packets. بينفع في الهجمات اللي في اتجاه واحد، لكن مش في TCP session كاملة، لأن الردود بتروح للعنوان المزوّر.
+P: بينفع فين :: الـ SYN floods والـ reflection/amplification DDoS، اللي المهاجم فيها مش محتاج يشوف أي رد.
+P: ليه الـ TCP بيبوظ :: الـ SYN-ACK بتاع الـ server بيروح للـ IP المزوّر، فالمهاجم عمره ما بيعرف الـ sequence number بتاع الـ server وما يقدرش يكمّل الـ handshake (والتخمين الأعمى صعب جدًا مع الـ ISNs العشوائية).
+P: الحماية :: Ingress وegress filtering على حدود الشبكات (BCP 38): ارمي أي packet الـ source بتاعها مستحيل ييجي من الناحية دي.
+M: إنك تقول إن الـ IP spoofing بيخلي المهاجم يعمل login كأنه IP موثوق عبر الإنترنت. من غير ما يشوف الردود ما يقدرش يمسك TCP session، والثقة بالـ source IP ضعيفة فعلًا بس لأسباب تانية.
+
+@@ c1f5f629
+S: Instead of attacking the targets directly, the attacker compromises a website the target group already trusts and visits, and infects them there.
+P: 1. Research :: Find sites the target group visits: an industry forum, a supplier portal, a local news site.
+P: 2. Compromise :: Plant an exploit kit, malicious script or trojanized download on that site.
+P: 3. Filter :: Often serve the payload only to visitors from the target's IP ranges, to stay hidden.
+P: 4. Infect :: Visitors from the target organization get compromised through a trusted site.
+P: Defenses :: Patched browsers, web filtering or browser isolation, EDR, and alerts on browsers spawning shells or dropping executables.
+M: Confusing it with phishing. Nothing is sent to the victim; they go to a legitimate site on their own, which is why URL reputation often shows it as clean.
+-- ar
+S: بدل ما يهاجم الأهداف مباشرة، المهاجم بيخترق موقع المجموعة المستهدفة واثقة فيه وبتزوره، ويعديهم من هناك.
+P: 1. البحث :: يعرف المواقع اللي المجموعة بتزورها: منتدى مجال الشغل، أو portal مورّد، أو موقع أخبار محلي.
+P: 2. الاختراق :: يزرع exploit kit أو script خبيث أو تحميل ملغّم على الموقع ده.
+P: 3. الفلترة :: غالبًا بيقدّم الـ payload لزوار الـ IP ranges بتاعة الهدف بس، عشان يفضل مستخبي.
+P: 4. الإصابة :: زوار المنظمة المستهدفة بيتخترقوا عن طريق موقع موثوق.
+P: الحماية :: Browsers عليها patches، وweb filtering أو browser isolation، وEDR، وalerts لما الـ browser يشغّل shell أو ينزّل executables.
+M: إنك تخلطه بالـ phishing. مفيش حاجة بتتبعت للضحية، هو بيروح لموقع شرعي بنفسه، وده سبب إن الـ URL reputation غالبًا بتقول عليه نضيف.
+
+@@ 3343314a
+TIP: Describe the pivot after you find a beacon: to the endpoint to find the process, then to every other host talking to the same destination.
+S: C2 is the channel compromised machines use to get orders and send data back. Beaconing is the regular check-in, and its regular timing is what gives it away.
+T: Beaconing signal :: What it looks like
+T: Regular timing :: One host to the same destination every ~60 seconds, even with some jitter
+T: Consistent sizes :: Similar request and response sizes each time
+T: Rare destination :: A domain few or no other hosts contact, often newly registered
+T: Odd client :: Unusual user agent, or a non-browser process making HTTPS connections
+T: Long, low-volume sessions :: Small traffic all day, including outside working hours
+P: Common channels :: HTTPS and DNS, because they blend into normal traffic.
+P: Tools :: RITA on Zeek logs, SIEM queries on connection intervals, and EDR to find which process owns the connection.
+M: Expecting perfectly regular intervals. Frameworks such as Cobalt Strike add jitter (random variation), so you look for statistical regularity, not identical gaps.
+-- ar
+TIP: اوصف الخطوة اللي بعد ما تلاقي beacon: تروح للـ endpoint تعرف الـ process، وبعدين لكل الأجهزة التانية اللي بتكلم نفس الوجهة.
+S: الـ C2 هو القناة اللي الأجهزة المتخترقة بتاخد منها الأوامر وبترجّع عليها الـ data. والـ beaconing هو الـ check-in المنتظم، وانتظام توقيته هو اللي بيفضحه.
+T: علامة الـ Beaconing :: شكلها إيه
+T: توقيت منتظم :: جهاز واحد لنفس الوجهة كل ~60 ثانية، حتى مع شوية jitter
+T: أحجام ثابتة :: الطلبات والردود أحجامها متقاربة كل مرة
+T: وجهة نادرة :: domain مفيش أجهزة تانية تقريبًا بتكلمه، وغالبًا متسجل جديد
+T: Client غريب :: user agent مش معتاد، أو process مش browser بيعمل HTTPS connections
+T: Sessions طويلة وقليلة الحجم :: ترافيك صغير طول اليوم، حتى بره مواعيد الشغل
+P: القنوات المشهورة :: الـ HTTPS والـ DNS، لأنهم بيدوبوا وسط الترافيك العادي.
+P: الأدوات :: RITA على Zeek logs، وSIEM queries على الفواصل بين الاتصالات، والـ EDR عشان تعرف أنهي process صاحب الاتصال.
+M: إنك تستنى فواصل منتظمة بالظبط. Frameworks زي Cobalt Strike بتضيف jitter (تغيير عشوائي)، فبتدوّر على انتظام إحصائي مش فواصل متطابقة.
+
+@@ 40c5499d
+S: Anything sent in clear text: credentials, cookies, internal names. Switching and encryption limit it, but metadata stays visible.
+T: What can be captured :: Example
+T: Credentials :: HTTP Basic auth, FTP, Telnet, POP3, IMAP without TLS
+T: Session cookies :: Hijack a logged-in session on plain HTTP
+T: Network map :: Hostnames, IP plan, protocols in use
+T: Metadata, even when encrypted :: IPs, ports, timing, volumes, TLS SNI
+P: Limit 1, switching :: On a switch you see only your own traffic and broadcasts, unless you use ARP spoofing or MAC flooding, or get a SPAN port.
+P: Limit 2, encryption :: TLS, SSH and VPNs hide the content.
+M: Saying a sniffer on a switched network sees everything. Without MITM or a SPAN port it doesn't, which is also why NSM sensors need a SPAN or TAP.
+-- ar
+S: أي حاجة متبعتة نص واضح: credentials وcookies وأسامي داخلية. الـ switching والتشفير بيحدّوا منه، بس الـ metadata بتفضل باينة.
+T: إيه اللي ممكن يتسجل :: مثال
+T: الـ Credentials :: HTTP Basic auth وFTP وTelnet وPOP3 وIMAP من غير TLS
+T: الـ Session cookies :: خطف session مفتوحة على HTTP عادي
+T: خريطة الشبكة :: أسامي الأجهزة، وتقسيم الـ IPs، والبروتوكولات المستخدمة
+T: الـ Metadata حتى مع التشفير :: الـ IPs والـ ports والتوقيت والأحجام والـ TLS SNI
+P: الحد الأول، الـ switching :: على الـ switch بتشوف ترافيكك والـ broadcasts بس، إلا لو عملت ARP spoofing أو MAC flooding، أو خدت SPAN port.
+P: الحد التاني، التشفير :: الـ TLS والـ SSH والـ VPNs بيخبّوا المحتوى.
+M: إنك تقول إن الـ sniffer على شبكة فيها switch بيشوف كل حاجة. من غير MITM أو SPAN port لأ، وده نفس السبب إن الـ NSM sensors محتاجة SPAN أو TAP.
+
+@@ 1a177d31
+TIP: End with the response: block the sender and URL, purge the email from every mailbox, and reset credentials for anyone who entered them.
+S: I triage it in four passes: sender, headers, content, then indicators, and I check whether others received it.
+P: 1. Sender :: Display name vs real address, lookalike domains, and a Reply-To that differs from From.
+P: 2. Headers :: SPF, DKIM and DMARC results, Return-Path, and the Received chain read bottom-up.
+P: 3. Content :: Urgency or threats, requests for credentials or payment, unexpected attachments (macros, ISO, HTML, archives, OneNote), and links whose real target differs from the text.
+P: 4. Indicators :: Domain age and reputation, URL and attachment analysis in a sandbox, and hash lookups.
+P: 5. Scope :: Search the mail gateway for the same sender, subject or URL to find every recipient, and check proxy logs for clicks.
+M: Judging only by spelling mistakes and bad grammar. Modern phishing, often AI-written, is clean; the technical checks matter more.
+-- ar
+TIP: اختم بالـ response: بلوك للمرسل واللينك، وامسح الإيميل من كل الـ mailboxes، واعمل reset للـ credentials لأي حد كتبها.
+S: بعمل triage على أربع مراحل: المرسل، والـ headers، والمحتوى، وبعدين الـ indicators، وبشوف لو ناس تانية استلمته.
+P: 1. المرسل :: الاسم الظاهر مقابل العنوان الحقيقي، والـ domains الشبيهة، والـ Reply-To لو مختلف عن الـ From.
+P: 2. الـ Headers :: نتايج الـ SPF والـ DKIM والـ DMARC، والـ Return-Path، وسلسلة الـ Received من تحت لفوق.
+P: 3. المحتوى :: استعجال أو تهديد، وطلب credentials أو فلوس، ومرفقات مش متوقعة (macros وISO وHTML وarchives وOneNote)، ولينكات وجهتها الحقيقية غير النص الظاهر.
+P: 4. الـ Indicators :: عمر الـ domain وسمعته، وتحليل اللينك والمرفق في sandbox، والبحث بالـ hashes.
+P: 5. النطاق :: تدوّر في الـ mail gateway على نفس المرسل أو العنوان أو اللينك عشان تعرف كل اللي استلموه، وتشوف الـ proxy logs لو حد ضغط.
+M: إنك تحكم من الأخطاء الإملائية والقواعد بس. الـ phishing الحديث، واللي غالبًا مكتوب بالـ AI، نضيف، والفحوصات التقنية أهم.
+
+@@ 7b184a44
+S: A program writes more data into a fixed-size buffer than it can hold, overwriting nearby memory. On the stack that can hijack execution.
+P: 1. Overflow :: Unchecked input (e.g. `strcpy`) writes past the end of a stack buffer.
+P: 2. Overwrite :: The saved return address next to it is replaced with an attacker-chosen value.
+P: 3. Hijack :: When the function returns, execution jumps to the attacker's code or a ROP chain.
+T: Protection :: How it helps
+T: Memory-safe languages, bounds-checked functions :: Prevent the overflow in the first place
+T: Stack canaries :: A random value before the return address; if it changed, the program aborts
+T: DEP / NX :: Data memory isn't executable, so injected shellcode can't run directly
+T: ASLR :: Randomized addresses make jump targets hard to predict
+T: Fuzzing :: Finds the bugs before attackers do
+M: Thinking DEP alone solves it. Attackers bypass DEP with return-oriented programming (ROP), reusing existing code; that's why the protections are layered with ASLR and canaries.
+-- ar
+S: برنامج بيكتب data في buffer حجمه ثابت أكتر من اللي يشيله، فبيكتب فوق الذاكرة اللي جنبه. وعلى الـ stack ده ممكن يخطف التنفيذ.
+P: 1. الـ Overflow :: input مش متفحوص (زي `strcpy`) بيكتب بعد نهاية buffer على الـ stack.
+P: 2. الكتابة فوق :: الـ return address المحفوظ جنبه بيتبدل بقيمة المهاجم اختارها.
+P: 3. الخطف :: لما الـ function ترجع، التنفيذ بينط لكود المهاجم أو لـ ROP chain.
+T: الحماية :: بتساعد إزاي
+T: Languages آمنة للذاكرة، وfunctions بتفحص الحدود :: بتمنع الـ overflow من الأساس
+T: Stack canaries :: قيمة عشوائية قبل الـ return address، ولو اتغيرت البرنامج بيقفل
+T: DEP / NX :: ذاكرة الـ data مش قابلة للتنفيذ، فالـ shellcode المحقون ما يشتغلش مباشرة
+T: ASLR :: العناوين العشوائية بتخلي مكان النط صعب يتوقع
+T: Fuzzing :: بيلاقي الـ bugs قبل المهاجمين
+M: إنك تفتكر إن الـ DEP لوحده بيحلها. المهاجمين بيعدّوا الـ DEP بالـ return-oriented programming (ROP) باستخدام كود موجود أصلًا، وعشان كده الحمايات بتتحط مع بعض: ASLR وcanaries.

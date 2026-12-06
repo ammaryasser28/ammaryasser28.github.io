@@ -1,0 +1,232 @@
+# Frameworks & Threat Models
+
+@@ 22df736d
+TIP: Mention its companions: MITRE D3FEND for defensive countermeasures and the Cyber Analytics Repository (CAR) for detection ideas.
+S: A free, global knowledge base of real attacker behavior, organized by goal (tactic) and method (technique). In a SOC it's the shared language for detections, gaps and investigations.
+P: Structure :: Tactics (the why, e.g. Credential Access), techniques and sub-techniques (the how, e.g. T1003.001 LSASS Memory), and procedures (what specific groups actually did).
+P: Common language :: Alerts, reports and intel all name behavior the same way, e.g. "T1059.001 PowerShell".
+P: Coverage mapping :: Mark which techniques your detections cover (ATT&CK Navigator) to find and prioritize gaps.
+P: Hunting and intel :: Pick techniques used by groups that target your sector and hunt for them.
+P: Investigation :: Once you identify one technique, ATT&CK suggests what the attacker likely did before and next.
+M: Treating ATT&CK coverage as a score to max out. Covering a technique with one weak rule isn't coverage; quality and testing matter more than coloring the matrix.
+-- ar
+TIP: اذكر الأدوات المكملة: MITRE D3FEND للـ countermeasures الدفاعية، والـ Cyber Analytics Repository (CAR) لأفكار الـ detection.
+S: قاعدة معرفة مجانية وعالمية بسلوك المهاجمين الحقيقي، متقسمة حسب الهدف (tactic) والطريقة (technique). وفي الـ SOC هي اللغة المشتركة للـ detections والثغرات في التغطية والتحقيقات.
+P: التركيبة :: الـ Tactics (الـ ليه، زي Credential Access)، والـ techniques والـ sub-techniques (الـ إزاي، زي T1003.001 LSASS Memory)، والـ procedures (جروبات معينة عملت إيه فعلًا).
+P: لغة مشتركة :: الـ alerts والتقارير والـ intel بيسمّوا السلوك بنفس الطريقة، زي "T1059.001 PowerShell".
+P: خريطة التغطية :: علّم الـ techniques اللي الـ detections بتاعتك بتغطيها (ATT&CK Navigator) عشان تلاقي الثغرات وترتّبها.
+P: الـ Hunting والـ intel :: اختار techniques الجروبات اللي بتستهدف مجالك بتستخدمها ودوّر عليها.
+P: التحقيق :: أول ما تحدد technique واحدة، الـ ATT&CK بيقترح المهاجم غالبًا عمل إيه قبلها وهيعمل إيه بعدها.
+M: إنك تتعامل مع تغطية الـ ATT&CK كأنها score عايز تقفله. إنك تغطي technique بـ rule واحدة ضعيفة مش تغطية، والجودة والاختبار أهم من تلوين الـ matrix.
+
+@@ 80bf111e
+TIP: Practice one full example out loud until it flows. It's a favorite warm-up question.
+S: Tactic is the attacker's goal (why), technique is the method (how), and procedure is the exact way a specific actor did it.
+T: Level :: Answers :: Example
+T: Tactic :: Why? The goal at this stage :: Persistence (TA0003)
+T: Technique :: How, in general :: T1053 Scheduled Task/Job
+T: Sub-technique :: How, more specifically :: T1053.005 Scheduled Task
+T: Procedure :: Exactly what this actor did :: `schtasks /create` running a PowerShell loader every hour as SYSTEM
+P: Detection lesson :: Rules built on one procedure (an exact command line) break easily; rules built on the technique (any new task running a script from a user-writable path) last longer.
+M: Calling a tool a technique. Mimikatz is a tool (software); the technique it performs is OS Credential Dumping (T1003).
+-- ar
+TIP: اتمرن على مثال كامل بصوت عالي لحد ما يطلع سلس. ده من أسئلة التسخين المفضلة.
+S: الـ Tactic هو هدف المهاجم (ليه)، والـ technique هي الطريقة (إزاي)، والـ procedure هي الطريقة بالظبط اللي مهاجم معين عملها بيها.
+T: المستوى :: بيجاوب على :: مثال
+T: Tactic :: ليه؟ الهدف في المرحلة دي :: Persistence (TA0003)
+T: Technique :: إزاي، بشكل عام :: T1053 Scheduled Task/Job
+T: Sub-technique :: إزاي، بشكل أدق :: T1053.005 Scheduled Task
+T: Procedure :: المهاجم ده عمل إيه بالظبط :: `schtasks /create` بيشغّل PowerShell loader كل ساعة كـ SYSTEM
+P: درس الـ detection :: الـ rules المبنية على procedure واحدة (command line بالظبط) بتتكسر بسهولة، والمبنية على الـ technique (أي task جديدة بتشغّل script من مكان المستخدم يقدر يكتب فيه) بتعيش أطول.
+M: إنك تسمّي أداة technique. الـ Mimikatz أداة (software)، والـ technique اللي بتعملها هي OS Credential Dumping (T1003).
+
+@@ 3d34d81d
+TIP: Know the April 2026 change (v19): Defense Evasion was split into Stealth and Defense Impairment, which is why there are now 15 tactics instead of 14.
+S: Fifteen tactics in ATT&CK Enterprise v19 (April 2026), which split Defense Evasion into Stealth and Defense Impairment.
+T: # :: Tactic :: ID
+T: 1 :: Reconnaissance :: TA0043
+T: 2 :: Resource Development :: TA0042
+T: 3 :: Initial Access :: TA0001
+T: 4 :: Execution :: TA0002
+T: 5 :: Persistence :: TA0003
+T: 6 :: Privilege Escalation :: TA0004
+T: 7 :: Stealth :: TA0005
+T: 8 :: Defense Impairment :: TA0112
+T: 9 :: Credential Access :: TA0006
+T: 10 :: Discovery :: TA0007
+T: 11 :: Lateral Movement :: TA0008
+T: 12 :: Collection :: TA0009
+T: 13 :: Command and Control :: TA0011
+T: 14 :: Exfiltration :: TA0010
+T: 15 :: Impact :: TA0040
+M: Presenting the tactics as a strict sequence. Real intrusions skip, repeat and loop through them; the order is just how the matrix is laid out.
+-- ar
+TIP: اعرف تغيير أبريل 2026 (v19): الـ Defense Evasion اتقسم لـ Stealth وDefense Impairment، وعشان كده بقوا 15 tactic بدل 14.
+S: خمستاشر tactic في ATT&CK Enterprise v19 (أبريل 2026)، اللي قسمت الـ Defense Evasion لـ Stealth وDefense Impairment.
+T: # :: الـ Tactic :: الـ ID
+T: 1 :: Reconnaissance :: TA0043
+T: 2 :: Resource Development :: TA0042
+T: 3 :: Initial Access :: TA0001
+T: 4 :: Execution :: TA0002
+T: 5 :: Persistence :: TA0003
+T: 6 :: Privilege Escalation :: TA0004
+T: 7 :: Stealth :: TA0005
+T: 8 :: Defense Impairment :: TA0112
+T: 9 :: Credential Access :: TA0006
+T: 10 :: Discovery :: TA0007
+T: 11 :: Lateral Movement :: TA0008
+T: 12 :: Collection :: TA0009
+T: 13 :: Command and Control :: TA0011
+T: 14 :: Exfiltration :: TA0010
+T: 15 :: Impact :: TA0040
+M: إنك تقدّم الـ tactics على إنها تسلسل ثابت. الاختراقات الحقيقية بتنط وتكرر وتلف فيهم، والترتيب ده مجرد شكل الـ matrix.
+
+@@ bdb7e480
+TIP: Give one defensive control per phase, such as email filtering at Delivery and EDR at Installation.
+S: Lockheed Martin's seven phases of an intrusion. Breaking any link stops the attack, and the earlier you break it, the cheaper it is.
+P: 1. Reconnaissance :: Researching the target: employees, tech stack, exposed services.
+P: 2. Weaponization :: Building the payload, e.g. a malicious document with an exploit.
+P: 3. Delivery :: Getting it to the victim: email, web, USB.
+P: 4. Exploitation :: Triggering the vulnerability or user action that runs the code.
+P: 5. Installation :: Establishing persistence on the host.
+P: 6. Command and Control :: Opening a channel back to the attacker.
+P: 7. Actions on Objectives :: Stealing data, encrypting, or moving deeper.
+P: Limitation :: It's perimeter- and malware-centric and compresses post-compromise activity, so insider threats and lateral movement fit poorly. ATT&CK and the Unified Kill Chain cover those better.
+M: Mixing up Weaponization and Delivery. Weaponization happens on the attacker's side with nothing touching the victim, so defenders rarely see it directly.
+-- ar
+TIP: ادّي control دفاعي لكل مرحلة، زي فلترة الإيميل في الـ Delivery والـ EDR في الـ Installation.
+S: سبع مراحل للاختراق من Lockheed Martin. لو كسرت أي حلقة الهجوم بيقف، وكل ما تكسره بدري كل ما يبقى أرخص.
+P: 1. Reconnaissance :: البحث عن الهدف: الموظفين، والتقنيات المستخدمة، والخدمات المكشوفة.
+P: 2. Weaponization :: تجهيز الـ payload، زي مستند خبيث فيه exploit.
+P: 3. Delivery :: توصيله للضحية: إيميل أو ويب أو USB.
+P: 4. Exploitation :: تشغيل الثغرة أو فعل المستخدم اللي بيشغّل الكود.
+P: 5. Installation :: عمل persistence على الجهاز.
+P: 6. Command and Control :: فتح قناة راجعة للمهاجم.
+P: 7. Actions on Objectives :: سرقة data، أو تشفير، أو التوغل أكتر.
+P: العيب :: مركّز على الـ perimeter والـ malware ومختصر اللي بيحصل بعد الاختراق، فالـ insider threats والـ lateral movement مش بيتمثلوا كويس. والـ ATT&CK والـ Unified Kill Chain بيغطوهم أحسن.
+M: إنك تخلط بين الـ Weaponization والـ Delivery. الـ Weaponization بيحصل عند المهاجم ومفيش حاجة بتلمس الضحية، فالـ defenders نادرًا ما بيشوفوه مباشرة.
+
+@@ 8a2f0471
+TIP: Place a few of your own detections on the pyramid. It shows you can apply it to a real SOC.
+S: David Bianco's model ranks indicators by how much pain it causes attackers when you detect them. Higher up means harder for them to change.
+T: Level (bottom to top) :: Example :: Pain for the attacker
+T: Hash values :: SHA-256 of the malware :: Trivial: recompile
+T: IP addresses :: C2 server IP :: Easy: new server
+T: Domain names :: C2 domain :: Simple: register another
+T: Network / host artifacts :: URI pattern, user agent, registry key :: Annoying: change the tool's settings
+T: Tools :: Mimikatz, Cobalt Strike :: Challenging: find or build new tools
+T: TTPs :: Credential dumping from LSASS :: Tough: change how they operate
+P: The lesson :: Blocking hashes barely slows attackers; detecting behavior forces them to change their methods. Mature SOCs push detections up the pyramid.
+M: Calling low-level indicators worthless. They're fast and cheap to block and great for hunting; the pyramid is about what lasts, not what to ignore.
+-- ar
+TIP: حط كام detection من شغلك على الهرم. ده بيبيّن إنك تقدر تطبقه على SOC حقيقي.
+S: موديل David Bianco اللي بيرتّب الـ indicators حسب قد إيه بيوجعوا المهاجم لما تكشفهم. كل ما تطلع لفوق كل ما يبقى أصعب عليه يغيّرها.
+T: المستوى (من تحت لفوق) :: مثال :: الوجع للمهاجم
+T: Hash values :: الـ SHA-256 بتاع الـ malware :: تافه: يعمل compile تاني
+T: IP addresses :: الـ IP بتاع الـ C2 server :: سهل: server جديد
+T: Domain names :: الـ C2 domain :: بسيط: يسجّل واحد تاني
+T: Network / host artifacts :: pattern في الـ URI، أو user agent، أو registry key :: مزعج: يغيّر إعدادات الأداة
+T: Tools :: Mimikatz، Cobalt Strike :: صعب: يلاقي أو يبني أدوات جديدة
+T: TTPs :: سحب الـ credentials من LSASS :: صعب جدًا: يغيّر طريقة شغله
+P: الدرس :: بلوك الـ hashes بالكاد بيبطّأ المهاجمين، لكن كشف السلوك بيجبرهم يغيّروا طرقهم. والـ SOCs الناضجة بتطلّع الـ detections لفوق في الهرم.
+M: إنك تقول إن الـ indicators اللي تحت ملهاش قيمة. هي سريعة ورخيصة في البلوك وممتازة في الـ hunting، والهرم بيتكلم عن اللي بيعيش أطول، مش اللي نتجاهله.
+
+@@ 03face09
+TIP: Mention that CSF 2.0 widened its audience to every organization, not only critical infrastructure.
+S: A voluntary framework for managing cybersecurity risk. Version 2.0 (February 2024) has six functions, with Govern added on top of the original five.
+T: Function :: Covers :: SOC example
+T: Govern (new in 2.0) :: Strategy, roles, policy, supply-chain risk :: Who owns incident decisions
+T: Identify :: Assets, risks, improvement :: Asset inventory that sets alert priority
+T: Protect :: Safeguards: access control, training, data security :: MFA, hardening
+T: Detect :: Finding and analyzing events :: SIEM monitoring, alert triage
+T: Respond :: Acting on incidents :: Containment, communication, analysis
+T: Recover :: Restoring operations :: Restoring from backups, lessons learned
+P: Where the SOC lives :: Mostly Detect and Respond, depending on Identify for context and feeding Recover.
+M: Calling it a compliance standard you get certified against. CSF is voluntary guidance; certifications come from standards like ISO/IEC 27001.
+-- ar
+TIP: اذكر إن الـ CSF 2.0 وسّع جمهوره لأي منظمة، مش البنية التحتية الحرجة بس.
+S: framework اختياري لإدارة الـ cybersecurity risk. النسخة 2.0 (فبراير 2024) فيها ست functions، اتضاف فيهم Govern على الخمسة الأصليين.
+T: الـ Function :: بتغطي :: مثال من الـ SOC
+T: Govern (جديدة في 2.0) :: الاستراتيجية والأدوار والـ policy ومخاطر الـ supply chain :: مين صاحب قرارات الـ incidents
+T: Identify :: الأجهزة والمخاطر والتحسين :: الـ Asset inventory اللي بيحدد أولوية الـ alerts
+T: Protect :: الحمايات: الـ access control والتدريب وأمن الـ data :: الـ MFA والـ hardening
+T: Detect :: اكتشاف الـ events وتحليلها :: مراقبة الـ SIEM والـ triage
+T: Respond :: التصرف في الـ incidents :: الـ Containment والتواصل والتحليل
+T: Recover :: رجوع الشغل :: الـ restore من الـ backups والـ lessons learned
+P: الـ SOC فين :: غالبًا في Detect وRespond، ومعتمد على Identify عشان السياق، وبيغذّي Recover.
+M: إنك تسمّيه standard للـ compliance بتاخد عليه شهادة. الـ CSF إرشادات اختيارية، والشهادات بتيجي من standards زي ISO/IEC 27001.
+
+@@ 603be88f
+TIP: Use one real ransomware case and point out where it was In, Through and Out.
+S: It merges the Cyber Kill Chain with ATT&CK into 18 phases in three stages, In, Through and Out, so post-compromise activity is modeled properly.
+T: Stage :: Goal :: Example phases
+T: In :: Get an initial foothold :: Reconnaissance, Delivery, Social Engineering, Exploitation, Persistence, Command and Control
+T: Through :: Move through the network :: Discovery, Privilege Escalation, Credential Access, Lateral Movement
+T: Out :: Achieve the objective :: Collection, Exfiltration, Impact, Objectives
+P: What it adds :: The original chain squeezes everything after the foothold into Installation and Actions on Objectives. The UKC shows the loops attackers run inside the network.
+P: Who made it :: Paul Pols, first published in 2017.
+M: Saying the UKC replaces ATT&CK. It builds on ATT&CK's tactics; it's a way to order and explain an attack, not a technique catalog.
+-- ar
+TIP: استخدم حالة ransomware حقيقية ووضّح كانت فين In وThrough وOut.
+S: بيدمج الـ Cyber Kill Chain مع الـ ATT&CK في 18 مرحلة على تلات مراحل كبيرة، In وThrough وOut، عشان اللي بيحصل بعد الاختراق يتمثل صح.
+T: المرحلة :: الهدف :: أمثلة phases
+T: In :: ياخد موطئ قدم :: Reconnaissance، Delivery، Social Engineering، Exploitation، Persistence، Command and Control
+T: Through :: يتحرك جوه الشبكة :: Discovery، Privilege Escalation، Credential Access، Lateral Movement
+T: Out :: يحقق الهدف :: Collection، Exfiltration، Impact، Objectives
+P: بيضيف إيه :: الـ chain الأصلية بتحشر كل اللي بعد موطئ القدم في Installation وActions on Objectives. والـ UKC بيوري اللفات اللي المهاجم بيعملها جوه الشبكة.
+P: مين عمله :: Paul Pols، واتنشر أول مرة سنة 2017.
+M: إنك تقول إن الـ UKC بيحل محل الـ ATT&CK. هو مبني على tactics الـ ATT&CK، وطريقة لترتيب الهجوم وشرحه، مش كتالوج techniques.
+
+@@ 45ae71da
+TIP: Add a quick pivot example: a phishing domain (infrastructure) leading to a second domain registered with the same email.
+S: Every intrusion event has four connected features: adversary, capability, infrastructure and victim. Analysts pivot between them to find more.
+T: Feature :: Means :: Example
+T: Adversary :: Who is behind it :: A named threat group
+T: Capability :: What they use :: A malware family, an exploit, a technique
+T: Infrastructure :: What they use it through :: C2 domains, IPs, email accounts
+T: Victim :: Who or what is targeted :: An organization, a person, a server
+P: Pivoting :: From a C2 domain (infrastructure) to other victims talking to it, or from a malware family (capability) to the group that uses it.
+P: With ATT&CK :: ATT&CK describes the techniques; the Diamond Model describes the relationships between the pieces of an intrusion.
+M: Thinking you need to know the adversary to use it. Most analysis starts from infrastructure or capability; attribution often comes last, if at all.
+-- ar
+TIP: زوّد مثال pivot سريع: phishing domain (بنية تحتية) وصلك لـ domain تاني متسجل بنفس الإيميل.
+S: كل حدث اختراق ليه أربع عناصر مترابطة: المهاجم، والقدرة، والبنية التحتية، والضحية. والـ analysts بيتنقلوا بينهم عشان يلاقوا أكتر.
+T: العنصر :: معناه :: مثال
+T: Adversary :: مين ورا الهجوم :: جروب تهديد معروف بالاسم
+T: Capability :: بيستخدم إيه :: عيلة malware، أو exploit، أو technique
+T: Infrastructure :: بيستخدمه عن طريق إيه :: C2 domains، وIPs، وحسابات إيميل
+T: Victim :: مين أو إيه المستهدف :: منظمة، أو شخص، أو server
+P: الـ Pivoting :: من C2 domain (بنية تحتية) لضحايا تانيين بيكلموه، أو من عيلة malware (قدرة) للجروب اللي بيستخدمها.
+P: مع الـ ATT&CK :: الـ ATT&CK بيوصف الـ techniques، والـ Diamond Model بيوصف العلاقات بين أجزاء الاختراق.
+M: إنك تفتكر إنك لازم تعرف المهاجم عشان تستخدمه. أغلب التحليل بيبدأ من البنية التحتية أو القدرة، ومعرفة المهاجم غالبًا بتيجي في الآخر، ولو جت.
+
+@@ beb88e0c
+TIP: Say you'd confirm each ID on the current ATT&CK site, because technique names and IDs change between versions.
+S: Walk the attack step by step and name the tactic and technique at each step. Every step is also a place to detect it.
+T: Step :: Tactic :: Technique
+T: Phishing email with a malicious attachment :: Initial Access :: T1566.001 Spearphishing Attachment
+T: User opens it :: Execution :: T1204.002 User Execution: Malicious File
+T: Macro launches PowerShell :: Execution :: T1059.001 PowerShell
+T: Scheduled task for persistence :: Persistence :: T1053.005 Scheduled Task
+T: Dumps credentials from LSASS :: Credential Access :: T1003.001 LSASS Memory
+T: Spreads with admin shares :: Lateral Movement :: T1021.002 SMB/Windows Admin Shares
+T: Steals data first :: Exfiltration :: T1041 Exfiltration Over C2 Channel
+T: Deletes shadow copies :: Impact :: T1490 Inhibit System Recovery
+T: Encrypts files :: Impact :: T1486 Data Encrypted for Impact
+P: Detection angle :: Office spawning PowerShell, LSASS access, new services on many hosts, and `vssadmin delete shadows` are each a chance to stop it before encryption.
+M: Mapping only the encryption step. By the time T1486 fires, it's too late; the value is in catching the earlier steps.
+-- ar
+TIP: قول إنك هتتأكد من كل ID على موقع الـ ATT&CK الحالي، لأن أسامي الـ techniques والـ IDs بتتغير بين النسخ.
+S: امشي في الهجوم خطوة خطوة وسمّي الـ tactic والـ technique في كل خطوة. وكل خطوة كمان فرصة تكشفه فيها.
+T: الخطوة :: الـ Tactic :: الـ Technique
+T: إيميل phishing فيه مرفق خبيث :: Initial Access :: T1566.001 Spearphishing Attachment
+T: المستخدم بيفتحه :: Execution :: T1204.002 User Execution: Malicious File
+T: الـ Macro بيشغّل PowerShell :: Execution :: T1059.001 PowerShell
+T: Scheduled task للـ persistence :: Persistence :: T1053.005 Scheduled Task
+T: بيسحب credentials من LSASS :: Credential Access :: T1003.001 LSASS Memory
+T: بينتشر بالـ admin shares :: Lateral Movement :: T1021.002 SMB/Windows Admin Shares
+T: بيسرق الـ data الأول :: Exfiltration :: T1041 Exfiltration Over C2 Channel
+T: بيمسح الـ shadow copies :: Impact :: T1490 Inhibit System Recovery
+T: بيشفّر الملفات :: Impact :: T1486 Data Encrypted for Impact
+P: زاوية الـ detection :: Office بيشغّل PowerShell، والوصول لـ LSASS، وservices جديدة على أجهزة كتير، و`vssadmin delete shadows`، كل واحدة فرصة توقفه قبل التشفير.
+M: إنك تربط خطوة التشفير بس. لما الـ T1486 يظهر يبقى الوقت فات، والقيمة في إنك تمسك الخطوات اللي قبلها.

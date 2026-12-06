@@ -1,0 +1,278 @@
+# Protocols & Services
+
+@@ 0764e9cf
+TIP: Keep the main path to about a minute, then offer to go deeper on any step. It shows structure and lets the interviewer steer.
+S: DNS resolves the name, TCP connects, TLS secures the connection, HTTP asks for the page, and the browser renders it. Each step leaves logs a defender can use.
+P: 1. DNS :: Browser cache, then the OS cache and hosts file, then a recursive query to the configured resolver, which asks root, TLD and authoritative servers to get the IP.
+P: 2. TCP :: Three-way handshake to that IP on port 443.
+P: 3. TLS :: The handshake agrees on keys, and the browser checks the server's certificate against the hostname and a trusted CA.
+P: 4. HTTP :: The browser sends a GET with headers and cookies; the server returns status, headers and HTML.
+P: 5. Render :: The browser parses the HTML and fetches scripts, styles and images the same way.
+T: Step :: Where a defender sees it
+T: DNS :: DNS server or resolver logs, Sysmon Event ID 22
+T: TCP :: Firewall logs, NetFlow
+T: TLS :: SNI and certificate details in proxy or Zeek logs
+T: HTTP :: Proxy logs, web server access logs, WAF
+M: Skipping DNS or putting TLS before TCP. The order is name resolution, then the TCP connection, then TLS, then HTTP.
+-- ar
+TIP: خلّي الطريق الأساسي في حوالي دقيقة، وبعدين اعرض إنك تتعمق في أي خطوة. ده بيبيّن إنك منظم وبيسيب الـ interviewer يوجّه.
+S: الـ DNS بيجيب الـ IP، والـ TCP بيفتح الاتصال، والـ TLS بيأمّنه، والـ HTTP بيطلب الصفحة، والمتصفح بيعرضها. وكل خطوة بتسيب logs ينفع الـ defender يستخدمها.
+P: 1. الـ DNS :: الـ cache بتاع المتصفح، وبعدين الـ cache بتاع الـ OS وملف الـ hosts، وبعدين recursive query للـ resolver المتظبط، وهو بيسأل الـ root والـ TLD والـ authoritative servers لحد ما يجيب الـ IP.
+P: 2. الـ TCP :: Three-way handshake مع الـ IP ده على port 443.
+P: 3. الـ TLS :: الـ handshake بيتفق على المفاتيح، والمتصفح بيتأكد إن الـ certificate بتاع الـ server مطابق للـ hostname وصادر من CA موثوق.
+P: 4. الـ HTTP :: المتصفح بيبعت GET ومعاه الـ headers والـ cookies، والـ server بيرجّع status وheaders وHTML.
+P: 5. العرض :: المتصفح بيقرا الـ HTML ويجيب الـ scripts والـ styles والصور بنفس الطريقة.
+T: الخطوة :: الـ defender بيشوفها فين
+T: DNS :: logs الـ DNS server أو الـ resolver، وSysmon Event ID 22
+T: TCP :: الـ Firewall logs والـ NetFlow
+T: TLS :: الـ SNI وتفاصيل الـ certificate في logs الـ proxy أو Zeek
+T: HTTP :: الـ Proxy logs والـ web server access logs والـ WAF
+M: إنك تنسى الـ DNS أو تحط الـ TLS قبل الـ TCP. الترتيب: الـ name resolution، وبعدين اتصال الـ TCP، وبعدين الـ TLS، وبعدين الـ HTTP.
+
+@@ caa0ecc7
+S: Each record type answers a different question about a domain, from "what's its IP" to "who handles its mail".
+T: Record :: What it holds :: Example use
+T: A :: Name to IPv4 address :: example.com to 203.0.113.10
+T: AAAA :: Name to IPv6 address :: IPv6 websites
+T: CNAME :: Alias to another name :: www to example.com
+T: MX :: Mail servers for the domain, with priority :: Where to deliver email
+T: NS :: Authoritative name servers :: Who answers for the zone
+T: PTR :: IP back to a name (reverse lookup) :: Checking a mail server's identity
+T: TXT :: Free text :: SPF, DKIM keys, DMARC policy, domain verification
+T: SOA :: Zone admin details: primary server, serial, timers :: Zone transfers and caching
+P: SOC use :: A brand-new domain with no MX and an odd TXT, or a flood of TXT queries to one domain, are both things worth a second look.
+M: Saying PTR is the same as A. PTR is the reverse direction, and it's controlled by whoever owns the IP block, not the domain owner.
+-- ar
+S: كل نوع record بيجاوب سؤال مختلف عن الـ domain، من "الـ IP بتاعه إيه" لحد "مين بيستقبل الإيميل بتاعه".
+T: الـ Record :: بيحتوي على إيه :: مثال استخدام
+T: A :: الاسم لـ IPv4 address :: example.com لـ 203.0.113.10
+T: AAAA :: الاسم لـ IPv6 address :: مواقع الـ IPv6
+T: CNAME :: اسم بديل (alias) لاسم تاني :: الـ www لـ example.com
+T: MX :: الـ mail servers بتوع الـ domain بالأولوية :: الإيميل يتسلم فين
+T: NS :: الـ authoritative name servers :: مين بيرد عن الـ zone
+T: PTR :: الـ IP لاسم (reverse lookup) :: التأكد من هوية mail server
+T: TXT :: نص حر :: الـ SPF ومفاتيح الـ DKIM وسياسة الـ DMARC والـ domain verification
+T: SOA :: بيانات إدارة الـ zone: الـ primary server والـ serial والـ timers :: الـ zone transfers والـ caching
+P: استخدامه في الـ SOC :: domain جديد خالص من غير MX وفيه TXT غريب، أو سيل TXT queries لـ domain واحد، الاتنين محتاجين بصة تانية.
+M: إنك تقول إن الـ PTR زي الـ A. الـ PTR في الاتجاه العكسي، واللي بيتحكم فيه صاحب الـ IP block مش صاحب الـ domain.
+
+@@ feee9d78
+TIP: Mention the TC (truncated) flag. It shows you know exactly when DNS switches to TCP.
+S: Both, on port 53. UDP for normal queries, TCP for zone transfers and large responses.
+T: Transport :: When
+T: UDP 53 :: Normal queries and answers: small and fast
+T: TCP 53 :: Zone transfers (AXFR/IXFR), and retries when a UDP answer comes back truncated (TC flag)
+T: TCP 853 :: DNS over TLS (DoT)
+T: TCP 443 :: DNS over HTTPS (DoH), looks like normal web traffic
+P: SOC angle :: DoH hides lookups from traditional DNS logs, so many companies block public DoH resolvers and force clients to use the internal resolver.
+M: Answering "UDP only". Firewalls that block TCP 53 break large responses, and an unexpected zone transfer to an outside IP is itself a finding.
+-- ar
+TIP: اذكر الـ TC (truncated) flag. ده بيبيّن إنك عارف بالظبط إمتى الـ DNS بيقلب TCP.
+S: الاتنين، على port 53. الـ UDP للـ queries العادية، والـ TCP للـ zone transfers والردود الكبيرة.
+T: الـ Transport :: إمتى
+T: UDP 53 :: الـ queries والردود العادية: صغيرة وسريعة
+T: TCP 53 :: الـ Zone transfers (AXFR/IXFR)، وإعادة المحاولة لما رد الـ UDP يرجع ناقص (TC flag)
+T: TCP 853 :: DNS over TLS (DoT)
+T: TCP 443 :: DNS over HTTPS (DoH)، شكله زي ترافيك الويب العادي
+P: زاوية الـ SOC :: الـ DoH بيخبّي الـ lookups عن الـ DNS logs التقليدية، فشركات كتير بتقفل الـ DoH resolvers العامة وتجبر الأجهزة تستخدم الـ resolver الداخلي.
+M: إنك تقول "UDP بس". الـ firewalls اللي بتقفل TCP 53 بتبوّظ الردود الكبيرة، وأي zone transfer لـ IP بره الشركة هو في حد ذاته finding.
+
+@@ 2af52a4a
+TIP: Say why Discover is a broadcast: the client has no IP yet and doesn't know where the server is.
+S: DORA: Discover, Offer, Request, Acknowledge. The client ends up with an IP, mask, gateway, DNS servers and a lease time.
+P: 1. Discover :: The client broadcasts looking for any DHCP server (UDP, client port 68 to server port 67).
+P: 2. Offer :: A server offers an IP address and settings.
+P: 3. Request :: The client broadcasts that it wants that offer, which also tells other servers their offers were declined.
+P: 4. Acknowledge :: The server confirms with the IP, subnet mask, default gateway, DNS servers and lease time.
+P: SOC use :: DHCP lease logs map an IP to a MAC and hostname at a given time: "which machine had 10.0.0.25 at 14:03?"
+M: Mixing up the ports or the attacks. Server is UDP 67, client UDP 68. Starvation exhausts the pool; a rogue server hands out a fake gateway or DNS. DHCP Snooping stops rogue servers.
+-- ar
+TIP: قول ليه الـ Discover بيبقى broadcast: الـ client لسه مالوش IP ومش عارف الـ server فين.
+S: الـ DORA: Discover وOffer وRequest وAcknowledge. الـ client بيطلع منها بـ IP وmask وgateway وDNS servers ومدة lease.
+P: 1. Discover :: الـ client بيعمل broadcast يدوّر على أي DHCP server (UDP، من port 68 بتاع الـ client لـ port 67 بتاع الـ server).
+P: 2. Offer :: الـ server بيعرض IP address وإعدادات.
+P: 3. Request :: الـ client بيعمل broadcast إنه عايز العرض ده، وده كمان بيعرّف باقي الـ servers إن عروضهم اترفضت.
+P: 4. Acknowledge :: الـ server بيأكد ومعاه الـ IP والـ subnet mask والـ default gateway والـ DNS servers ومدة الـ lease.
+P: استخدامه في الـ SOC :: الـ DHCP lease logs بتربط الـ IP بالـ MAC والـ hostname في وقت معين: "مين الجهاز اللي كان واخد 10.0.0.25 الساعة 14:03؟"
+M: إنك تخلط الـ ports أو الهجمات. الـ server على UDP 67 والـ client على UDP 68. الـ Starvation بيخلّص الـ pool، والـ rogue server بيدّي gateway أو DNS مزيف. والـ DHCP Snooping بيمنع الـ rogue servers.
+
+@@ c3b9e2dc
+TIP: If asked how a company still inspects HTTPS, explain TLS inspection: the proxy terminates TLS using a company CA that the endpoints trust.
+S: HTTPS is HTTP inside TLS: encrypted, tamper-evident and with the server's identity verified by a certificate.
+T: :: HTTP :: HTTPS
+T: Port :: 80 :: 443
+T: Confidentiality :: Clear text: passwords and cookies readable on the path :: Encrypted
+T: Integrity :: Can be modified in transit :: Tampering is detected
+T: Server identity :: Not verified :: Verified with a certificate from a trusted CA
+P: Defender's trade-off :: Encryption hides the payload from network sensors. Visibility comes from TLS inspection at a proxy, the SNI, certificate details, JA3/JA4 fingerprints, or endpoint telemetry.
+M: Saying HTTPS means the site is safe. Phishing sites get valid certificates for free; the padlock only proves the connection is encrypted to that domain.
+-- ar
+TIP: لو اتسألت الشركة بتفحص الـ HTTPS إزاي، اشرح الـ TLS inspection: الـ proxy بيفك الـ TLS باستخدام CA بتاع الشركة الأجهزة واثقة فيه.
+S: الـ HTTPS هو HTTP جوه TLS: متشفّر، وأي تعديل بيتكشف، وهوية الـ server متأكد منها بـ certificate.
+T: :: HTTP :: HTTPS
+T: الـ Port :: 80 :: 443
+T: الـ Confidentiality :: نص واضح: الباسوردات والـ cookies تتقري في الطريق :: متشفّر
+T: الـ Integrity :: ممكن يتعدل في الطريق :: أي تعديل بيتكشف
+T: هوية الـ server :: مش متأكد منها :: متأكد منها بـ certificate من CA موثوق
+P: الـ trade-off عند الـ defender :: التشفير بيخبّي الـ payload عن الـ network sensors. الـ visibility بتيجي من الـ TLS inspection على الـ proxy، أو الـ SNI، أو تفاصيل الـ certificate، أو بصمات JA3/JA4، أو الـ endpoint telemetry.
+M: إنك تقول إن الـ HTTPS معناه إن الموقع آمن. مواقع الـ phishing بتاخد certificates صالحة ببلاش، والقفل بيثبت بس إن الاتصال متشفّر مع الـ domain ده.
+
+@@ 8e44cb5e
+S: 2xx success, 3xx redirect, 4xx client error, 5xx server error. In logs, patterns of codes reveal attacks.
+T: Code :: Meaning :: What a burst of it can mean
+T: 200 OK :: Request succeeded :: After an attack string, the attack may have worked
+T: 301 Moved Permanently :: Permanent redirect :: Usually normal
+T: 401 Unauthorized :: Authentication missing or failed :: Brute force or password spraying
+T: 403 Forbidden :: Authenticated or not, access is denied :: Probing for restricted paths, or a WAF block
+T: 404 Not Found :: Resource doesn't exist :: Directory brute forcing or vulnerability scanning
+T: 500 Internal Server Error :: The server failed to handle the request :: Malformed input such as injection attempts hitting something
+M: Mixing up 401 and 403. 401 means "who are you?" (not authenticated); 403 means "I know, and you're not allowed".
+-- ar
+S: الـ 2xx نجاح، والـ 3xx redirect، والـ 4xx غلطة من الـ client، والـ 5xx غلطة من الـ server. وفي الـ logs، تكرار codes معينة بيكشف الهجمات.
+T: الكود :: المعنى :: لو اتكرر كتير ممكن يعني إيه
+T: 200 OK :: الطلب نجح :: لو جه بعد attack string، يبقى الهجوم ممكن يكون نجح
+T: 301 Moved Permanently :: redirect دائم :: غالبًا طبيعي
+T: 401 Unauthorized :: مفيش authentication أو فشل :: Brute force أو password spraying
+T: 403 Forbidden :: الوصول مرفوض :: محاولات لمسارات ممنوعة، أو WAF بيبلوك
+T: 404 Not Found :: الحاجة مش موجودة :: Directory brute forcing أو vulnerability scanning
+T: 500 Internal Server Error :: الـ server فشل يتعامل مع الطلب :: input غريب زي محاولات injection ضربت في حاجة
+M: إنك تخلط بين 401 و403. الـ 401 معناها "إنت مين؟" (مش authenticated)، والـ 403 معناها "عارفك، بس مش مسموحلك".
+
+@@ db0da680
+TIP: Add that GET is meant to be safe and idempotent. A GET that changes state, like /delete?id=5, is an easy CSRF target.
+S: GET retrieves data with parameters in the URL. POST sends data in the request body. Neither is encrypted without HTTPS.
+T: :: GET :: POST
+T: Purpose :: Read data, shouldn't change server state :: Submit data: forms, logins, uploads
+T: Parameters :: In the URL query string :: In the request body
+T: Logged? :: Yes: browser history, proxy logs, web server access logs :: Body usually not in access logs
+T: Cached / bookmarked :: Can be :: Normally not
+P: Analyst impact :: Attack payloads in GET parameters show up in access logs; payloads in POST bodies need a WAF, full packet capture or application logs to see.
+M: Saying POST is more secure because it's hidden. It's only out of the URL; without HTTPS the body is as readable as the URL.
+-- ar
+TIP: زوّد إن الـ GET المفروض يكون safe وidempotent. أي GET بيغيّر حاجة، زي /delete?id=5، هدف سهل للـ CSRF.
+S: الـ GET بيجيب data والـ parameters في الـ URL. الـ POST بيبعت data في الـ request body. والاتنين مش متشفّرين من غير HTTPS.
+T: :: GET :: POST
+T: الغرض :: قراءة data، المفروض ما يغيرش حاجة في الـ server :: إرسال data: forms وlogins وuploads
+T: الـ Parameters :: في الـ URL query string :: في الـ request body
+T: بيتسجل في الـ logs؟ :: أيوه: الـ browser history والـ proxy logs والـ web server access logs :: الـ body غالبًا مش في الـ access logs
+T: الـ Cache والـ bookmark :: ممكن :: عادةً لأ
+P: تأثيره على الـ analyst :: الـ attack payloads في الـ GET parameters بتبان في الـ access logs، لكن اللي في الـ POST body محتاج WAF أو full packet capture أو application logs عشان تشوفه.
+M: إنك تقول إن الـ POST أأمن عشان مستخبي. هو بس مش في الـ URL، ومن غير HTTPS الـ body مقروء زي الـ URL بالظبط.
+
+@@ 37723068
+TIP: Name the port at each hop (587 to submit, 25 between servers, 993 to read). It shows you know submission and relay are different.
+S: The client submits to its mail server over SMTP, that server finds the recipient's MX record and relays over SMTP, and the recipient reads with IMAP, POP3 or webmail.
+P: 1. Submit :: The sender's client submits the message to its own mail server over SMTP, usually port 587 with authentication.
+P: 2. Look up :: The sending server queries DNS for the recipient domain's MX record.
+P: 3. Relay :: It delivers over SMTP port 25 to the recipient's server, often through a filtering gateway that checks SPF, DKIM, DMARC, links and attachments.
+P: 4. Read :: The recipient fetches it with IMAP (143/993), POP3 (110/995) or webmail.
+P: Tracing :: Every server adds a Received header at the top, so you read Received headers bottom-up to follow the real path.
+M: Reading Received headers top-down as the path. The oldest hop is at the bottom, and headers below your own trusted servers can be forged by the sender.
+-- ar
+TIP: اذكر الـ port في كل مرحلة (587 للتسليم، و25 بين الـ servers، و993 للقراءة). ده بيبيّن إنك عارف إن الـ submission غير الـ relay.
+S: الـ client بيسلّم الإيميل لـ mail server بتاعه بـ SMTP، والـ server ده بيدوّر على الـ MX record بتاع المستقبل ويوصّله بـ SMTP، والمستقبل بيقراه بـ IMAP أو POP3 أو webmail.
+P: 1. التسليم :: الـ client بتاع المرسل بيسلّم الرسالة للـ mail server بتاعه بـ SMTP، غالبًا على port 587 مع authentication.
+P: 2. البحث :: الـ server اللي بيبعت بيسأل الـ DNS على الـ MX record بتاع domain المستقبل.
+P: 3. التوصيل :: بيوصّلها بـ SMTP على port 25 للـ server بتاع المستقبل، وغالبًا بتعدي على filtering gateway بيفحص الـ SPF والـ DKIM والـ DMARC واللينكات والمرفقات.
+P: 4. القراءة :: المستقبل بيجيبها بـ IMAP (143/993) أو POP3 (110/995) أو webmail.
+P: التتبع :: كل server بيضيف Received header فوق، فبتقرا الـ Received headers من تحت لفوق عشان تمشي ورا الطريق الحقيقي.
+M: إنك تقرا الـ Received headers من فوق لتحت على إنها الطريق. أقدم hop في الآخر تحت، والـ headers اللي تحت الـ servers الموثوقة بتاعتك ممكن المرسل يكون مزوّرها.
+
+@@ 60a116f9
+S: SPF says which servers may send for a domain, DKIM signs the message, and DMARC requires one of them to pass and align with the visible From domain.
+T: :: SPF :: DKIM :: DMARC
+T: What it is :: DNS TXT list of allowed sending servers :: Cryptographic signature on the message :: Policy that ties SPF/DKIM to the From domain
+T: What it checks :: Envelope sender (MAIL FROM / Return-Path) :: The signing domain (d=) and that signed parts weren't altered :: Alignment with the header From address
+T: Published in :: TXT record on the domain :: Public key in TXT at selector._domainkey :: TXT at _dmarc.domain
+T: On failure :: Result recorded; action depends on the receiver :: Result recorded; action depends on the receiver :: p=none, quarantine or reject, plus reports
+P: Alignment :: The domain that passed SPF or DKIM must match the From domain the user actually sees. That's what stops spoofing of the visible sender.
+M: Saying SPF protects the From address the user sees. SPF only checks the envelope sender; without DMARC alignment, the visible From can still be spoofed.
+-- ar
+S: الـ SPF بيحدد مين الـ servers المسموح لها تبعت باسم الـ domain، والـ DKIM بيوقّع الرسالة، والـ DMARC بيشترط إن واحد منهم ينجح ويكون aligned مع الـ From اللي باين للمستخدم.
+T: :: SPF :: DKIM :: DMARC
+T: هو إيه :: TXT في الـ DNS فيه الـ servers المسموح لها تبعت :: توقيع تشفيري على الرسالة :: سياسة بتربط الـ SPF/DKIM بالـ From domain
+T: بيفحص إيه :: الـ envelope sender (MAIL FROM / Return-Path) :: الـ domain اللي وقّع (d=) وإن الأجزاء الموقّعة ما اتعدلتش :: الـ Alignment مع الـ From header
+T: منشور فين :: TXT record على الـ domain :: الـ public key في TXT على selector._domainkey :: TXT على _dmarc.domain
+T: لو فشل :: النتيجة بتتسجل، والتصرف حسب الـ receiver :: النتيجة بتتسجل، والتصرف حسب الـ receiver :: p=none أو quarantine أو reject، ومعاها reports
+P: الـ Alignment :: الـ domain اللي نجح في الـ SPF أو الـ DKIM لازم يطابق الـ From domain اللي المستخدم شايفه فعلًا. وده اللي بيمنع spoofing المرسل الظاهر.
+M: إنك تقول إن الـ SPF بيحمي الـ From اللي المستخدم شايفه. الـ SPF بيفحص الـ envelope sender بس، ومن غير DMARC alignment الـ From الظاهر لسه ممكن يتزوّر.
+
+@@ 4357b779
+S: SPF and DKIM only prove the mail came from the domain that was checked. The attacker can own that domain, or use a real compromised account.
+P: Attacker-owned domain :: A lookalike such as paypa1.com or a new domain with perfectly valid SPF and DKIM records.
+P: Compromised account :: Mail sent from a real, hacked mailbox passes everything because it is legitimate mail.
+P: Trusted platforms :: Phishing sent through legitimate services (cloud file sharing, marketing platforms) inherits their good authentication.
+T: Check :: What to look for
+T: From vs Return-Path vs DKIM d= :: Do they match the brand being claimed?
+T: Domain age and owner :: Registered days ago? WHOIS, reputation
+T: Links :: Real destination vs displayed text, URL reputation, sandbox
+T: Attachments :: Hash reputation, detonate in a sandbox
+M: Treating spf=pass as "the email is legitimate". Pass means authenticated for that domain, not trustworthy.
+-- ar
+S: الـ SPF والـ DKIM بيثبتوا بس إن الإيميل جاي من الـ domain اللي اتفحص. والمهاجم ممكن يكون هو صاحب الـ domain ده، أو بيستخدم حساب حقيقي متخترق.
+P: Domain بتاع المهاجم :: domain شبه الأصلي زي paypa1.com أو domain جديد عليه SPF وDKIM سليمين تمامًا.
+P: حساب متخترق :: إيميل جاي من mailbox حقيقي متهكّر بيعدّي كل الفحوصات لأنه إيميل حقيقي فعلًا.
+P: منصات موثوقة :: phishing مبعوت من خدمات شرعية (مشاركة ملفات على الـ cloud، أو منصات marketing) بياخد الـ authentication الكويس بتاعها.
+T: الفحص :: بتدوّر على إيه
+T: الـ From والـ Return-Path والـ DKIM d= :: هل مطابقين للبراند اللي بيدّعي إنه هو؟
+T: عمر الـ domain وصاحبه :: متسجّل من كام يوم؟ الـ WHOIS والـ reputation
+T: اللينكات :: الوجهة الحقيقية مقابل النص الظاهر، والـ URL reputation، والـ sandbox
+T: المرفقات :: الـ reputation بتاع الـ hash، وتشغيلها في sandbox
+M: إنك تعتبر spf=pass معناها "الإيميل سليم". الـ pass معناها authenticated للـ domain ده، مش إنه موثوق.
+
+@@ 36c4abd0
+TIP: Mention that SSH also supports key-based authentication, which takes the password off the wire entirely.
+S: Telnet and FTP send everything, credentials included, in clear text. Replace Telnet with SSH, and FTP with SFTP or FTPS.
+T: Old :: Port :: Replace with :: Port
+T: Telnet :: 23 :: SSH :: 22
+T: FTP :: 20/21 :: SFTP (file transfer over SSH) :: 22
+T: FTP :: 20/21 :: FTPS (FTP over TLS) :: 990 implicit, or 21 with explicit TLS
+P: Detection :: Telnet or plain FTP logins seen in network logs are a finding by themselves, because the credentials were exposed.
+M: Mixing up SFTP and FTPS. SFTP is a different protocol running over SSH; FTPS is the old FTP wrapped in TLS.
+-- ar
+TIP: اذكر إن الـ SSH كمان بيدعم الـ key-based authentication، وده بيشيل الباسورد من الشبكة خالص.
+S: الـ Telnet والـ FTP بيبعتوا كل حاجة، ومعاها الـ credentials، نص واضح. الـ Telnet يتبدل بـ SSH، والـ FTP بـ SFTP أو FTPS.
+T: القديم :: الـ Port :: البديل :: الـ Port
+T: Telnet :: 23 :: SSH :: 22
+T: FTP :: 20/21 :: SFTP (نقل ملفات عن طريق SSH) :: 22
+T: FTP :: 20/21 :: FTPS (FTP جوه TLS) :: 990 لو implicit، أو 21 مع explicit TLS
+P: الـ Detection :: لو شفت Telnet أو FTP login عادي في الـ network logs ده finding لوحده، لأن الـ credentials اتكشفت.
+M: إنك تخلط بين SFTP وFTPS. الـ SFTP بروتوكول مختلف شغال على SSH، والـ FTPS هو الـ FTP القديم ملفوف في TLS.
+
+@@ 1db35fea
+S: SMB (TCP 445) is Windows file and printer sharing and remote administration, which makes it the attacker's favorite road for lateral movement.
+P: What it does :: File shares, admin shares (C$, ADMIN$, IPC$) and named pipes used for remote administration.
+P: Lateral movement :: PsExec-style tools copy a binary to ADMIN$ and create a service over SMB to run it on the target.
+P: Relay and worms :: NTLM relay without SMB signing; EternalBlue (MS17-010) in SMBv1 powered WannaCry and NotPetya in 2017.
+P: Defenses :: Disable SMBv1, block 445 at the perimeter, require SMB signing, and restrict workstation-to-workstation SMB.
+P: Detection :: Event 5140/5145 (share access), 7045 (new service) on the target, and alerts on workstation-to-workstation SMB.
+M: Saying SMB is only for file sharing. Its remote administration use (services, named pipes) is exactly why it matters for lateral movement.
+-- ar
+S: الـ SMB (TCP 445) هو مشاركة الملفات والطابعات والإدارة عن بعد في Windows، وده بيخليه الطريق المفضل للمهاجم في الـ lateral movement.
+P: بيعمل إيه :: مشاركة ملفات، والـ admin shares (C$ وADMIN$ وIPC$)، والـ named pipes اللي بتستخدم في الإدارة عن بعد.
+P: الـ Lateral movement :: أدوات زي PsExec بتنسخ ملف على ADMIN$ وتعمل service عن طريق SMB عشان تشغّله على الجهاز التاني.
+P: الـ Relay والـ worms :: NTLM relay لما الـ SMB signing مش مفعّل، والـ EternalBlue (MS17-010) في SMBv1 هو اللي شغّل WannaCry وNotPetya سنة 2017.
+P: الحماية :: اقفل SMBv1، واقفل 445 على الـ perimeter، وفعّل SMB signing إجباري، وامنع الـ SMB بين الـ workstations وبعضها.
+P: الـ Detection :: الـ Events 5140/5145 (الوصول للـ shares) و7045 (service جديدة) على الجهاز الهدف، وalert على SMB من workstation لـ workstation.
+M: إنك تقول إن الـ SMB لمشاركة الملفات بس. استخدامه في الإدارة عن بعد (services وnamed pipes) هو بالظبط سبب أهميته في الـ lateral movement.
+
+@@ db019a33
+S: Internet-facing RDP gives full interactive access to a Windows machine, so it's brute-forced constantly and is one of the most common ransomware entry points.
+P: Brute force and spraying :: Exposed TCP 3389 is scanned and attacked around the clock.
+P: Vulnerabilities :: Pre-authentication bugs such as BlueKeep (CVE-2019-0708) allowed code execution without credentials.
+P: Fix :: Put it behind a VPN or RD Gateway with MFA, enable Network Level Authentication (NLA) and account lockout, and patch.
+T: Log :: What it shows
+T: 4624, Logon Type 10 :: Successful RDP (RemoteInteractive) logon
+T: 4625 :: Failed logons; with NLA these usually show Logon Type 3, because authentication happens before the session starts
+T: 4778 / 4779 :: RDP session reconnected / disconnected
+M: Looking only for Logon Type 10 failures when hunting RDP brute force. With NLA on, the failures usually appear as 4625 with Logon Type 3.
+-- ar
+S: الـ RDP المكشوف على الإنترنت بيدّي تحكم كامل في جهاز Windows، فبيتعمله brute force طول الوقت، وهو من أشهر مداخل الـ ransomware.
+P: الـ Brute force والـ spraying :: الـ TCP 3389 المكشوف بيتعمله scan وهجوم ليل نهار.
+P: الثغرات :: ثغرات قبل الـ authentication زي BlueKeep (CVE-2019-0708) كانت بتسمح بتشغيل كود من غير credentials.
+P: الحل :: حطه ورا VPN أو RD Gateway مع MFA، وفعّل Network Level Authentication (NLA) والـ account lockout، واعمل patch.
+T: الـ Log :: بيبيّن إيه
+T: 4624، Logon Type 10 :: RDP logon ناجح (RemoteInteractive)
+T: 4625 :: logons فاشلة، ومع الـ NLA غالبًا بتظهر Logon Type 3، لأن الـ authentication بيحصل قبل ما الـ session تبدأ
+T: 4778 / 4779 :: الـ RDP session اتوصلت تاني / اتفصلت
+M: إنك تدوّر على فشل بـ Logon Type 10 بس وإنت بتدوّر على RDP brute force. لما الـ NLA مفعّل، الفشل غالبًا بيظهر 4625 بـ Logon Type 3.

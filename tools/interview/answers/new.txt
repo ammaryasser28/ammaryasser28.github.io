@@ -1,0 +1,443 @@
+# New hands-on questions that SOC interviews ask often
+
+@@ new soc Mid sec450:SIEM_and_Automation
+Q: How would you search the SIEM for brute-force and password-spraying attempts on Windows?
+TIP: Write the query on the whiteboard and explain each pipe. Then say how you'd adjust the threshold to your environment instead of copying a number.
+S: Count failed logons (4625) per source in a short window: many failures on one account is brute force, a few failures across many accounts is spraying, and a success after failures is the alert that matters.
+T: Goal :: Splunk SPL :: Microsoft Sentinel KQL
+T: Failures per source :: `index=wineventlog EventCode=4625 earliest=-15m | stats count AS fails dc(user) AS users BY src | where fails > 20` :: `SecurityEvent | where TimeGenerated > ago(15m) and EventID == 4625 | summarize fails=count(), users=dcount(TargetAccount) by IpAddress | where fails > 20`
+T: Spraying :: Same search, then `| where users > 10` :: Same query, then `| where users > 10`
+T: Failures then success :: `index=wineventlog (EventCode=4625 OR EventCode=4624) | stats count(eval(EventCode=4625)) AS fails count(eval(EventCode=4624)) AS ok BY src user | where fails > 10 AND ok > 0` :: `SecurityEvent | where EventID in (4625, 4624) | summarize fails=countif(EventID == 4625), ok=countif(EventID == 4624) by IpAddress, TargetAccount | where fails > 10 and ok > 0`
+P: Field names :: Fields like `user` and `src` depend on the add-on and data model; check them in your SIEM before writing the rule.
+P: Next steps :: For a hit, check the source IP's reputation, whether it's internal, the logon type, and what the account did after the success.
+M: Using one fixed threshold everywhere. A VPN gateway or a busy server needs a different baseline than a single workstation.
+-- ar
+Q: إزاي تدوّر في الـ SIEM على محاولات brute-force والـ password spraying على Windows؟
+TIP: اكتب الـ query على السبورة واشرح كل pipe. وبعدين قول هتظبط الـ threshold إزاي على البيئة بتاعتك بدل ما تنقل رقم.
+S: عِد الـ logons الفاشلة (4625) لكل مصدر في وقت قصير: فشل كتير على حساب واحد يبقى brute force، وفشل قليل على حسابات كتير يبقى spraying، والنجاح بعد الفشل هو الـ alert المهم.
+T: الهدف :: Splunk SPL :: Microsoft Sentinel KQL
+T: الفشل لكل مصدر :: `index=wineventlog EventCode=4625 earliest=-15m | stats count AS fails dc(user) AS users BY src | where fails > 20` :: `SecurityEvent | where TimeGenerated > ago(15m) and EventID == 4625 | summarize fails=count(), users=dcount(TargetAccount) by IpAddress | where fails > 20`
+T: الـ Spraying :: نفس البحث، وبعده `| where users > 10` :: نفس الـ query، وبعده `| where users > 10`
+T: فشل وبعده نجاح :: `index=wineventlog (EventCode=4625 OR EventCode=4624) | stats count(eval(EventCode=4625)) AS fails count(eval(EventCode=4624)) AS ok BY src user | where fails > 10 AND ok > 0` :: `SecurityEvent | where EventID in (4625, 4624) | summarize fails=countif(EventID == 4625), ok=countif(EventID == 4624) by IpAddress, TargetAccount | where fails > 10 and ok > 0`
+P: أسامي الـ fields :: الـ fields زي `user` و`src` بتختلف حسب الـ add-on والـ data model، فشيّك عليها في الـ SIEM بتاعك قبل ما تكتب الـ rule.
+P: الخطوة الجاية :: لو طلع نتيجة، شيّك على سمعة الـ IP، وهل هو داخلي، والـ logon type، والحساب عمل إيه بعد النجاح.
+M: إنك تستخدم threshold واحد ثابت في كل حتة. الـ VPN gateway أو السيرفر المشغول محتاج baseline مختلف عن جهاز مستخدم واحد.
+
+@@ new soc Junior sec450:SIEM_and_Automation
+Q: What is the difference between SIEM, EDR, NDR and XDR?
+TIP: Say which data each one sees. That single idea explains why a SOC needs more than one.
+S: They differ in what they see: the SIEM sees logs from everything, EDR sees deep inside endpoints, NDR sees network traffic, and XDR ties a vendor's detections across several of these into one incident.
+T: Tool :: Sees :: Strength :: Can respond?
+T: SIEM :: Logs from all sources :: Correlation, search, long retention :: Mostly through SOAR
+T: EDR :: Processes, files, registry, connections on each endpoint :: Process trees, deep host visibility :: Yes: isolate host, kill process
+T: NDR :: Network traffic and flows :: Lateral movement, C2, devices without agents :: Limited (block via firewall integration)
+T: XDR :: Endpoint, identity, email, cloud from one vendor's stack :: Correlated incidents out of the box :: Yes, across its sources
+P: Examples :: SIEM: Splunk, Sentinel, QRadar. EDR: Microsoft Defender for Endpoint, CrowdStrike Falcon, SentinelOne. NDR: Zeek-based tools, Darktrace, Vectra.
+M: Saying XDR replaces the SIEM. Most SOCs keep a SIEM for sources outside the XDR vendor and for long-term search and compliance.
+-- ar
+Q: إيه الفرق بين الـ SIEM والـ EDR والـ NDR والـ XDR؟
+TIP: قول كل واحد بيشوف data إيه. الفكرة دي لوحدها بتشرح ليه الـ SOC محتاج أكتر من واحد.
+S: الفرق في هما شايفين إيه: الـ SIEM بيشوف logs من كل حاجة، والـ EDR بيشوف جوه الأجهزة بعمق، والـ NDR بيشوف ترافيك الشبكة، والـ XDR بيربط detections vendor واحد على كذا مصدر من دول في incident واحد.
+T: الأداة :: بتشوف :: قوتها :: بتعمل response؟
+T: SIEM :: logs من كل المصادر :: الـ Correlation والبحث والحفظ لمدة طويلة :: غالبًا عن طريق الـ SOAR
+T: EDR :: الـ processes والملفات والـ registry والاتصالات على كل جهاز :: الـ Process trees ورؤية عميقة للجهاز :: أيوه: تعزل الجهاز، وتقتل process
+T: NDR :: ترافيك الشبكة والـ flows :: الـ Lateral movement والـ C2 والأجهزة اللي من غير agent :: محدود (block عن طريق الربط مع الـ firewall)
+T: XDR :: الأجهزة والـ identity والإيميل والـ cloud من منتجات vendor واحد :: incidents مترابطة جاهزة :: أيوه، على مصادره
+P: أمثلة :: SIEM: Splunk وSentinel وQRadar. EDR: Microsoft Defender for Endpoint وCrowdStrike Falcon وSentinelOne. NDR: أدوات مبنية على Zeek وDarktrace وVectra.
+M: إنك تقول إن الـ XDR بيلغي الـ SIEM. أغلب الـ SOCs بيفضل عندهم SIEM للمصادر اللي بره الـ vendor بتاع الـ XDR، وللبحث على مدة طويلة والـ compliance.
+
+@@ new soc Junior sec450:Incident_Management_Systems
+Q: What is the difference between a playbook and a runbook?
+TIP: Give one example of each for the same incident type, like phishing. It makes the difference obvious.
+S: A playbook is the overall plan for an incident type: who does what, the decision points and when to escalate. A runbook is the detailed step-by-step procedure for one specific task inside it.
+T: :: Playbook :: Runbook
+T: Level :: Strategic, the whole incident type :: Tactical, one task
+T: Answers :: What do we do, who decides, when do we escalate? :: Exactly how do I do this step?
+T: Phishing example :: Triage, scope recipients, contain, notify, close :: How to purge an email from all mailboxes in Microsoft 365
+T: Automation :: Orchestrated in SOAR with decision branches :: Often automated as a single action
+M: Insisting on one fixed definition. Many companies use the two words loosely; show you understand the levels, then use the team's terms.
+-- ar
+Q: إيه الفرق بين الـ playbook والـ runbook؟
+TIP: ادّي مثال لكل واحد لنفس نوع الـ incident، زي الـ phishing. ده بيخلّي الفرق واضح.
+S: الـ playbook هو الخطة الكاملة لنوع incident: مين بيعمل إيه، ونقط القرار، وإمتى تعمل escalate. والـ runbook هو الخطوات التفصيلية لمهمة واحدة محددة جواه.
+T: :: Playbook :: Runbook
+T: المستوى :: استراتيجي، نوع الـ incident كله :: تكتيكي، مهمة واحدة
+T: بيجاوب على :: هنعمل إيه، ومين بيقرر، وإمتى نعمل escalate؟ :: أعمل الخطوة دي إزاي بالظبط؟
+T: مثال phishing :: Triage، وتحديد المستلمين، وcontainment، وإبلاغ، وقفل :: إزاي تمسح إيميل من كل الـ mailboxes في Microsoft 365
+T: الأتمتة :: بيتنفّذ في الـ SOAR بفروع قرارات :: غالبًا بيتعمل أوتوماتيك كـ action واحد
+M: إنك تصمم على تعريف واحد ثابت. شركات كتير بتستخدم الكلمتين بشكل مرن، فبيّن إنك فاهم المستويات، وبعدين استخدم مصطلحات الفريق.
+
+@@ new soc Junior sec450:Incident_Management_Systems
+Q: Which metrics are used to measure a SOC, and what are SLAs?
+TIP: Pair every speed metric with a quality metric. It shows you know fast and wrong is worse than slow.
+S: Speed metrics show how fast threats are found and handled, quality metrics show how good the detections and decisions are, and SLAs are the agreed time limits per severity.
+T: Metric :: Measures
+T: MTTD (Mean Time to Detect) :: Time from the attack starting to the SOC detecting it
+T: MTTA (Mean Time to Acknowledge) :: Time from an alert firing to an analyst picking it up
+T: MTTR (Mean Time to Respond) :: Time from detection to containment or resolution
+T: False-positive rate :: Share of alerts that weren't real, per rule
+T: Escalation accuracy :: Share of Tier 1 escalations that Tier 2 confirms
+P: SLA example :: Critical alerts acknowledged within 15 minutes, high within 1 hour; the exact numbers are set by each SOC or contract.
+M: Chasing only closing speed. Analysts start closing alerts too fast, and real incidents slip through as false positives.
+-- ar
+Q: أنهي metrics بتستخدم لقياس الـ SOC، وإيه هي الـ SLAs؟
+TIP: اربط كل metric للسرعة بـ metric للجودة. ده بيبيّن إنك عارف إن السريع الغلط أوحش من البطيء.
+S: metrics السرعة بتقيس التهديدات بتتلاقى وبتتعامل معاها بسرعة قد إيه، وmetrics الجودة بتقيس الـ detections والقرارات كويسة قد إيه، والـ SLAs هي حدود الوقت المتفق عليها لكل خطورة.
+T: الـ Metric :: بيقيس
+T: MTTD (Mean Time to Detect) :: الوقت من بداية الهجوم لحد ما الـ SOC يكتشفه
+T: MTTA (Mean Time to Acknowledge) :: الوقت من ما الـ alert يضرب لحد ما analyst يمسكه
+T: MTTR (Mean Time to Respond) :: الوقت من الاكتشاف لحد الـ containment أو الحل
+T: نسبة الـ False positives :: نسبة الـ alerts اللي طلعت مش حقيقية، لكل rule
+T: دقة الـ Escalation :: نسبة الـ escalations من Tier 1 اللي Tier 2 بيأكدها
+P: مثال SLA :: الـ alerts الـ critical تتمسك خلال 15 دقيقة، والـ high خلال ساعة، والأرقام بالظبط بيحددها كل SOC أو العقد.
+M: إنك تجري ورا سرعة القفل بس. الـ analysts بيبدأوا يقفلوا الـ alerts بسرعة زيادة، وincidents حقيقية بتعدّي على إنها false positives.
+
+@@ new soc Junior sec450:SOC_Overview
+Q: How is a SOC usually structured? What do Tier 1, Tier 2 and Tier 3 do?
+TIP: Say where you want to grow after Tier 1. It shows you understand the career path.
+S: Tier 1 triages alerts, Tier 2 investigates and responds to confirmed incidents, and Tier 3 handles the most advanced work: hunting, malware analysis and complex incidents.
+T: Role :: Main work
+T: Tier 1 analyst :: Monitor queues, triage, close false positives, escalate with evidence
+T: Tier 2 analyst / incident responder :: Deep investigation, scoping, containment and eradication
+T: Tier 3 / senior :: Threat hunting, malware and forensic analysis, leading major incidents
+T: Detection engineering :: Write, test and tune detection rules
+T: Threat intelligence :: Track threat actors and turn intel into detections
+T: SOC manager :: People, processes, metrics, reporting to leadership
+M: Thinking Tier 1 can't contain anything. In many SOCs Tier 1 runs playbook actions like isolating a host or resetting a password.
+-- ar
+Q: الـ SOC عادة متقسم إزاي؟ وTier 1 وTier 2 وTier 3 بيعملوا إيه؟
+TIP: قول عايز تكبر لفين بعد Tier 1. ده بيبيّن إنك فاهم المسار المهني.
+S: الـ Tier 1 بيعمل triage للـ alerts، والـ Tier 2 بيحقق ويعمل response للـ incidents المؤكدة، والـ Tier 3 بيمسك الشغل الأصعب: hunting وتحليل malware والـ incidents المعقدة.
+T: الدور :: الشغل الأساسي
+T: Tier 1 analyst :: مراقبة الطوابير، وtriage، وقفل الـ false positives، وescalate بأدلة
+T: Tier 2 analyst / incident responder :: تحقيق عميق، وscoping، وcontainment وeradication
+T: Tier 3 / senior :: الـ Threat hunting، وتحليل الـ malware والـ forensics، وقيادة الـ incidents الكبيرة
+T: الـ Detection engineering :: كتابة الـ detection rules وتجربتها وظبطها
+T: الـ Threat intelligence :: متابعة الـ threat actors وتحويل المعلومات لـ detections
+T: الـ SOC manager :: الناس والإجراءات والـ metrics والتقارير للإدارة
+M: إنك تفتكر إن الـ Tier 1 ما بيعملش containment خالص. في SOCs كتير الـ Tier 1 بينفّذ actions من الـ playbook زي عزل جهاز أو تغيير باسورد.
+
+@@ new soc Mid sec450:SIEM_and_Automation
+Q: What is Sigma, and why do detection teams use it?
+TIP: Mention that you'd test any new rule against past data before turning it on, to see how noisy it is.
+S: Sigma is an open, vendor-neutral format for writing log detection rules in YAML, which tools then convert into SPL, KQL or other SIEM queries.
+P: Write once :: One rule describes the log source, the fields to match and the condition.
+P: Convert :: `sigma-cli` (pySigma) turns it into a query for Splunk, Sentinel, Elastic and others.
+P: Share :: The SigmaHQ repository holds thousands of community rules, tagged with ATT&CK techniques.
+P: Detection as code :: Rules live in Git with review and testing, like software.
+M: Converting community rules and enabling them unchanged. They need tuning to your field names and environment, or they flood the queue.
+-- ar
+Q: إيه هو Sigma، وليه فرق الـ detection بتستخدمه؟
+TIP: قول إنك هتجرّب أي rule جديدة على data قديمة قبل ما تشغّلها، عشان تشوف هتعمل دوشة قد إيه.
+S: الـ Sigma هو format مفتوح ومش تبع vendor معين لكتابة detection rules للـ logs بالـ YAML، والأدوات بتحوّله لـ SPL أو KQL أو queries لأي SIEM تاني.
+P: اكتب مرة :: الـ rule الواحدة بتوصف مصدر الـ log، والـ fields اللي بتطابقها، والشرط.
+P: حوّل :: الـ `sigma-cli` (pySigma) بيحوّلها لـ query لـ Splunk وSentinel وElastic وغيرهم.
+P: شارك :: الـ SigmaHQ repository فيه آلاف الـ rules من المجتمع، عليها tags بالـ ATT&CK techniques.
+P: Detection as code :: الـ rules بتتحفظ في Git بمراجعة واختبار، زي الـ software.
+M: إنك تحوّل rules المجتمع وتشغّلها زي ما هي. محتاجة ظبط على أسامي الـ fields والبيئة بتاعتك، وإلا هتغرق الطابور.
+
+@@ new soc Junior pre-security:Windows_Fundamentals_3_—_Command_Line,_CMD_&_PowerShell_Basics
+Q: EDR alerts on `powershell.exe -nop -w hidden -enc <Base64>` on a workstation. How do you investigate?
+TIP: Mention decoding as UTF-16LE. It's the detail that shows you've really done this.
+S: Decode the command, check what launched it and what it did next, then decide whether to isolate the host.
+P: 1. Read the flags :: `-nop` skips the profile, `-w hidden` hides the window, `-enc` takes a Base64 command: all common in attacks.
+P: 2. Decode :: The Base64 is UTF-16LE text; in CyberChef use From Base64, then Decode text (UTF-16LE).
+P: 3. Parent process :: Word, Outlook or a browser launching PowerShell points to phishing; a management agent may be legitimate.
+P: 4. What it did :: Child processes, network connections, files written, and PowerShell Script Block logs (Event 4104).
+P: 5. Decide :: Download cradle or C2 → isolate, collect the payload, hunt for the same command on other hosts.
+M: Judging it by the flags alone. Some admin and software-deployment tools use encoded commands too; the decoded content and the parent decide.
+-- ar
+Q: الـ EDR طلّع alert على `powershell.exe -nop -w hidden -enc <Base64>` على جهاز مستخدم. هتحقق إزاي؟
+TIP: اذكر إنك بتفك الـ encoding كـ UTF-16LE. دي التفصيلة اللي بتبيّن إنك عملتها فعلًا قبل كده.
+S: فك الـ command، وشوف مين شغّله وعمل إيه بعدها، وبعدين قرر تعزل الجهاز ولا لأ.
+P: 1. اقرا الـ flags :: الـ `-nop` بيتخطى الـ profile، والـ `-w hidden` بيخبّي الشباك، والـ `-enc` بياخد command بالـ Base64: كلهم منتشرين في الهجمات.
+P: 2. فك الـ encoding :: الـ Base64 ده نص UTF-16LE، وفي CyberChef استخدم From Base64 وبعدها Decode text (UTF-16LE).
+P: 3. الـ Parent process :: لو Word أو Outlook أو browser شغّلوا PowerShell يبقى غالبًا phishing، ولو management agent ممكن يكون شرعي.
+P: 4. عمل إيه :: الـ child processes، واتصالات الشبكة، والملفات اللي اتكتبت، والـ PowerShell Script Block logs (Event 4104).
+P: 5. قرر :: لو download cradle أو C2 ← اعزل، واجمع الـ payload، ودوّر على نفس الـ command في أجهزة تانية.
+M: إنك تحكم من الـ flags بس. شوية أدوات admin وتسطيب برامج بتستخدم encoded commands برضه، والمحتوى بعد الفك والـ parent هما اللي بيحددوا.
+
+@@ new win Mid essentials:Network_&_Authentication_Logs
+Q: How would you detect PsExec being used for lateral movement?
+TIP: Name the service name PSEXESVC and Event 7045 together. Those two are what interviewers check for.
+S: PsExec copies a service binary to the target's ADMIN$ share, installs it as a service and talks over named pipes, so the target logs a network logon, a share access and a new service.
+T: Evidence on the target :: Where
+T: 4624 logon type 3 from the source host :: Security log
+T: 5145 access to `\\*\ADMIN$` writing `PSEXESVC.exe` :: Security log (file share auditing)
+T: 7045 new service `PSEXESVC` installed :: System log
+T: 4697 service installed :: Security log (if auditing enabled)
+T: Named pipes `\PSEXESVC-<host>-<pid>-stdin/stdout/stderr` :: Sysmon events 17/18
+P: On the source :: `PsExec.exe` or `PsExec64.exe` process creation with `\\target` in the command line.
+P: Evasion :: The `-r` flag renames the service, and Impacket's psexec uses a random name, so also alert on any new service from a remote logon.
+M: Alerting only on the name "PSEXESVC". Attackers rename it; the pattern of remote logon + ADMIN$ write + new service is what to detect.
+-- ar
+Q: إزاي تكتشف إن PsExec بيستخدم في الـ lateral movement؟
+TIP: اذكر اسم الـ service اللي هو PSEXESVC والـ Event 7045 مع بعض. دول اللي المقابل بيدوّر عليهم.
+S: الـ PsExec بينسخ service binary على الـ ADMIN$ share في الجهاز الهدف، ويسطّبه كـ service، ويتكلم عن طريق named pipes، فالجهاز الهدف بيسجّل network logon وshare access وservice جديدة.
+T: الدليل على الجهاز الهدف :: فين
+T: 4624 logon type 3 من جهاز المصدر :: الـ Security log
+T: 5145 وصول لـ `\\*\ADMIN$` بيكتب `PSEXESVC.exe` :: الـ Security log (file share auditing)
+T: 7045 service جديدة اسمها `PSEXESVC` اتسطّبت :: الـ System log
+T: 4697 service اتسطّبت :: الـ Security log (لو الـ auditing شغال)
+T: Named pipes `\PSEXESVC-<host>-<pid>-stdin/stdout/stderr` :: Sysmon events 17/18
+P: على جهاز المصدر :: process creation لـ `PsExec.exe` أو `PsExec64.exe` وفي الـ command line `\\target`.
+P: التخفي :: الـ flag `-r` بيغيّر اسم الـ service، والـ psexec بتاع Impacket بيستخدم اسم عشوائي، فاعمل alert كمان على أي service جديدة جاية من remote logon.
+M: إنك تعمل alert على اسم "PSEXESVC" بس. المهاجمين بيغيّروه، والـ pattern اللي لازم تكتشفه هو remote logon + كتابة على ADMIN$ + service جديدة.
+DG<<
+flowchart LR
+    A["Attacker host<br/>PsExec \\target cmd"] -->|"SMB 445, logon type 3 (4624)"| B["Write PSEXESVC.exe<br/>to ADMIN$ (5145)"]
+    B --> C["Service installed<br/>PSEXESVC (7045)"]
+    C --> D["Named pipes for<br/>stdin/stdout (Sysmon 17/18)"]
+    D --> E["Commands run as SYSTEM"]
+>>
+
+@@ new win Mid essentials:Group_Policy_&_Credential_Storage
+Q: How would you detect credential dumping from LSASS, such as with Mimikatz?
+TIP: Name Sysmon Event 10 with TargetImage lsass.exe. Then name one prevention, like Credential Guard.
+S: Watch for processes that open LSASS's memory or write a dump of it, because legitimate software rarely does that.
+T: Technique :: What you see
+T: Mimikatz `sekurlsa::logonpasswords` :: Sysmon 10 (ProcessAccess) to `lsass.exe` with access like `0x1010` or `0x1410` from an unusual process
+T: `rundll32.exe comsvcs.dll, MiniDump <lsass pid> ...` :: Process creation with that command line, then a .dmp file written
+T: ProcDump `-ma lsass.exe` :: A signed Sysinternals tool dumping LSASS: suspicious outside a support case
+T: Task Manager "Create dump file" :: `lsass.DMP` in the user's Temp folder
+P: Prevention :: Credential Guard, LSA protection (RunAsPPL), the Defender ASR rule that blocks credential stealing from LSASS, and fewer admins logging on to workstations.
+P: Mapping :: MITRE ATT&CK T1003.001 (OS Credential Dumping: LSASS Memory).
+M: Relying on antivirus to catch the Mimikatz file. Attackers rename, obfuscate or use built-in tools; the behavior of accessing LSASS memory is what to detect.
+-- ar
+Q: إزاي تكتشف الـ credential dumping من الـ LSASS، زي بالـ Mimikatz؟
+TIP: اذكر الـ Sysmon Event 10 والـ TargetImage فيه lsass.exe. وبعدين اذكر حماية واحدة زي Credential Guard.
+S: راقب أي processes بتفتح memory الـ LSASS أو بتكتب dump ليها، لأن البرامج الشرعية نادرًا ما بتعمل كده.
+T: الطريقة :: هتشوف إيه
+T: Mimikatz `sekurlsa::logonpasswords` :: Sysmon 10 (ProcessAccess) على `lsass.exe` بـ access زي `0x1010` أو `0x1410` من process غريبة
+T: `rundll32.exe comsvcs.dll, MiniDump <lsass pid> ...` :: Process creation بالـ command line ده، وبعده ملف .dmp بيتكتب
+T: ProcDump `-ma lsass.exe` :: أداة Sysinternals موقّعة بتعمل dump للـ LSASS: مريبة بره حالة دعم فني
+T: Task Manager "Create dump file" :: ملف `lsass.DMP` في فولدر Temp بتاع المستخدم
+P: الحماية :: الـ Credential Guard، والـ LSA protection (RunAsPPL)، وقاعدة الـ Defender ASR اللي بتمنع سرقة الـ credentials من الـ LSASS، وتقليل دخول الـ admins على أجهزة المستخدمين.
+P: الـ Mapping :: MITRE ATT&CK T1003.001 (OS Credential Dumping: LSASS Memory).
+M: إنك تعتمد على الـ antivirus يمسك ملف الـ Mimikatz. المهاجمين بيغيّروا اسمه أو يعملوله obfuscation أو يستخدموا أدوات Windows نفسها، والسلوك بتاع الوصول لـ memory الـ LSASS هو اللي لازم تكتشفه.
+
+@@ new win Junior sec450:How_Windows_Logging_Works
+Q: What's the difference between Event ID 4688 and Sysmon Event ID 1?
+TIP: Say that 4688 has no command line unless a policy enables it. Many environments miss it.
+S: Both log process creation. 4688 is built into Windows; Sysmon 1 is richer, with hashes, the parent's command line and a process GUID.
+T: :: Security 4688 :: Sysmon 1
+T: Source :: Built-in Windows auditing :: Sysmon, a free Sysinternals tool you install
+T: Command line :: Only if "Include command line in process creation events" is enabled :: Always
+T: Parent :: Parent process name :: Parent image and its full command line
+T: File hashes :: No :: Yes (MD5, SHA256, IMPHASH…)
+T: Process GUID :: No :: Yes, for linking events reliably
+P: Enabling 4688 :: Audit Process Creation (Detailed Tracking) plus the command-line policy under Administrative Templates > System > Audit Process Creation.
+M: Assuming 4688 is useless. With the command line enabled it covers most investigations on hosts where Sysmon isn't deployed.
+-- ar
+Q: إيه الفرق بين الـ Event ID 4688 والـ Sysmon Event ID 1؟
+TIP: قول إن الـ 4688 مفيهوش command line إلا لو policy شغلته. بيئات كتير بتنسى ده.
+S: الاتنين بيسجلوا إنشاء الـ processes. الـ 4688 جوه Windows أصلًا، والـ Sysmon 1 أغنى: فيه hashes والـ command line بتاع الـ parent وprocess GUID.
+T: :: Security 4688 :: Sysmon 1
+T: المصدر :: الـ auditing بتاع Windows :: الـ Sysmon، أداة Sysinternals مجانية بتسطّبها
+T: الـ Command line :: بس لو "Include command line in process creation events" شغال :: دايمًا
+T: الـ Parent :: اسم الـ parent process :: الـ parent image والـ command line بتاعه كامل
+T: الـ File hashes :: لأ :: أيوه (MD5 وSHA256 وIMPHASH…)
+T: الـ Process GUID :: لأ :: أيوه، عشان تربط الـ events ببعض بثقة
+P: تشغيل الـ 4688 :: Audit Process Creation (Detailed Tracking)، ومعاها policy الـ command line تحت Administrative Templates > System > Audit Process Creation.
+M: إنك تفتكر إن الـ 4688 ملوش لازمة. لما الـ command line يبقى شغال بيغطي أغلب التحقيقات على الأجهزة اللي مفيهاش Sysmon.
+
+@@ new win Junior sec450:Interpreting_Important_Events
+Q: Which Windows events show account creation and changes to privileged groups?
+TIP: Name 4720 and 4728/4732 together, and say who added whom is in the event. That's the investigative detail.
+S: 4720 shows a new account, and 4728, 4732 and 4756 show a member added to a global, local or universal security group.
+T: Event ID :: Meaning
+T: 4720 :: A user account was created
+T: 4722 / 4725 :: An account was enabled / disabled
+T: 4724 :: An attempt to reset an account's password
+T: 4726 :: A user account was deleted
+T: 4728 :: Member added to a security-enabled global group (e.g. Domain Admins)
+T: 4732 :: Member added to a security-enabled local group (e.g. Administrators)
+T: 4756 :: Member added to a security-enabled universal group (e.g. Enterprise Admins)
+P: What to check :: Who made the change (Subject), who was added (Member), the group, and whether a change ticket exists.
+M: Watching only Domain Admins. Attackers also use local Administrators, Backup Operators or groups with delegated rights.
+-- ar
+Q: أنهي Windows events بتبيّن إنشاء حسابات وتغيير في الـ groups ذات الصلاحيات العالية؟
+TIP: اذكر الـ 4720 والـ 4728/4732 مع بعض، وقول إن مين ضاف مين موجود في الـ event. دي التفصيلة التحقيقية.
+S: الـ 4720 بيبيّن حساب جديد، والـ 4728 والـ 4732 والـ 4756 بيبيّنوا عضو اتضاف لـ security group من نوع global أو local أو universal.
+T: الـ Event ID :: المعنى
+T: 4720 :: حساب مستخدم اتعمل
+T: 4722 / 4725 :: حساب اتفعّل / اتقفل
+T: 4724 :: محاولة reset لباسورد حساب
+T: 4726 :: حساب مستخدم اتمسح
+T: 4728 :: عضو اتضاف لـ security-enabled global group (زي Domain Admins)
+T: 4732 :: عضو اتضاف لـ security-enabled local group (زي Administrators)
+T: 4756 :: عضو اتضاف لـ security-enabled universal group (زي Enterprise Admins)
+P: تشيّك على إيه :: مين عمل التغيير (Subject)، ومين اتضاف (Member)، والـ group، وهل فيه change ticket.
+M: إنك تراقب Domain Admins بس. المهاجمين بيستخدموا كمان الـ local Administrators والـ Backup Operators أو groups ليها صلاحيات متفوّضة.
+
+@@ new win Mid essentials:Active_Directory_Core_Concepts
+Q: What is DCSync, and how is it detected?
+TIP: Say the key detail: the request comes from a machine that isn't a domain controller.
+S: DCSync abuses the directory replication protocol: an account with replication rights pretends to be a domain controller and asks a real DC for password hashes, including krbtgt's.
+P: Needs :: The "Replicating Directory Changes" and "Replicating Directory Changes All" rights, held by Domain Admins and DCs by default.
+P: Tools :: Mimikatz `lsadump::dcsync` and Impacket `secretsdump.py`.
+P: Event evidence :: 4662 on a DC with the replication GUIDs `1131f6aa-9c07-11d1-f79f-00c04fc2dcd2` / `1131f6ad-9c07-11d1-f79f-00c04fc2dcd2`, by an account that isn't a DC (needs Directory Service Access auditing).
+P: Network evidence :: DRSUAPI replication traffic from an IP that isn't a domain controller.
+P: Mapping :: MITRE ATT&CK T1003.006 (OS Credential Dumping: DCSync).
+M: Thinking DCSync needs code on the DC. It runs remotely from any machine; that's why the source not being a DC is the signal.
+-- ar
+Q: إيه هو الـ DCSync، وبيتكشف إزاي؟
+TIP: قول التفصيلة الأساسية: الطلب جاي من جهاز مش domain controller.
+S: الـ DCSync بيستغل بروتوكول الـ replication: حساب معاه صلاحيات replication بيعمل نفسه domain controller ويطلب من DC حقيقي الـ password hashes، ومنها بتاع الـ krbtgt.
+P: محتاج :: صلاحيتين "Replicating Directory Changes" و"Replicating Directory Changes All"، واللي عندهم الصلاحيات دي افتراضيًا الـ Domain Admins والـ DCs.
+P: الأدوات :: الـ Mimikatz `lsadump::dcsync` والـ Impacket `secretsdump.py`.
+P: دليل الـ Events :: 4662 على DC فيه replication GUIDs `1131f6aa-9c07-11d1-f79f-00c04fc2dcd2` / `1131f6ad-9c07-11d1-f79f-00c04fc2dcd2`، من حساب مش DC (محتاج Directory Service Access auditing).
+P: دليل الشبكة :: ترافيك DRSUAPI replication من IP مش domain controller.
+P: الـ Mapping :: MITRE ATT&CK T1003.006 (OS Credential Dumping: DCSync).
+M: إنك تفتكر إن الـ DCSync محتاج code يشتغل على الـ DC. هو بيشتغل من بعيد من أي جهاز، وعشان كده إن المصدر مش DC هو الـ signal.
+
+@@ new win Junior sec450:Interpreting_Important_Events
+Q: What do the failure codes in Event 4625 tell you?
+TIP: Explain how the codes separate password spraying from username guessing. It shows you read the event, not just its count.
+S: The Status and Sub Status codes say why the logon failed, which tells you whether someone is guessing passwords, guessing usernames, or hitting a locked or disabled account.
+T: Code :: Meaning :: What it suggests
+T: 0xC000006A :: Correct username, wrong password :: Brute force or spraying on real accounts
+T: 0xC0000064 :: Username does not exist :: Username enumeration or guessing
+T: 0xC0000234 :: Account locked out :: Attack continuing after lockout
+T: 0xC0000072 :: Account disabled :: Use of an old or leaked account
+T: 0xC0000071 :: Password expired :: Often a user, not an attacker
+T: 0xC000006F :: Logon outside allowed hours :: Policy hit, check who
+P: Read with :: Logon type, source IP or workstation name, and how many different accounts failed from the same source.
+M: Treating every 4625 the same. A burst of 0xC0000064 from one IP is a different story from one user's expired password.
+-- ar
+Q: أكواد الفشل في الـ Event 4625 بتقولك إيه؟
+TIP: اشرح إزاي الأكواد بتفرّق بين الـ password spraying وتخمين أسامي المستخدمين. ده بيبيّن إنك بتقرا الـ event نفسه مش عدده بس.
+S: أكواد الـ Status والـ Sub Status بتقول الـ logon فشل ليه، وده بيعرّفك هل حد بيخمّن باسوردات، ولا بيخمّن أسامي مستخدمين، ولا بيخبط في حساب مقفول أو متعطّل.
+T: الكود :: المعنى :: بيشاور على إيه
+T: 0xC000006A :: اسم المستخدم صح والباسورد غلط :: Brute force أو spraying على حسابات حقيقية
+T: 0xC0000064 :: اسم المستخدم مش موجود :: Username enumeration أو تخمين
+T: 0xC0000234 :: الحساب مقفول (locked out) :: الهجوم مكمّل بعد الـ lockout
+T: 0xC0000072 :: الحساب متعطّل :: استخدام حساب قديم أو متسرّب
+T: 0xC0000071 :: الباسورد خلصت صلاحيته :: غالبًا مستخدم مش مهاجم
+T: 0xC000006F :: دخول بره الساعات المسموحة :: policy اتطبّقت، شوف مين
+P: اقراه مع :: الـ logon type، والـ IP أو اسم الجهاز المصدر، وكام حساب مختلف فشل من نفس المصدر.
+M: إنك تتعامل مع كل 4625 زي بعض. دفعة 0xC0000064 من IP واحد قصة مختلفة خالص عن باسورد مستخدم واحد خلصت صلاحيتها.
+
+@@ new attacks Junior intro:How_Email_Works
+Q: Walk me through analyzing the headers of a suspected phishing email.
+TIP: Say you read the Received headers from the bottom up. It's the detail interviewers listen for.
+S: Find the real origin in the Received chain, compare the visible sender with the envelope and reply addresses, and check the authentication results.
+T: Header :: What to check
+T: Received (read bottom to top) :: The first server and IP that sent the message
+T: From vs Return-Path :: The visible sender vs the envelope sender; a mismatch needs a reason
+T: Reply-To :: Replies redirected to a different, often free-mail, address
+T: Authentication-Results :: SPF, DKIM and DMARC results and which domain they passed for
+T: Message-ID :: Domain that doesn't match the sender's system
+P: Tools :: Microsoft Message Header Analyzer, MXToolbox header analyzer; then check sender IP and domains in threat intel.
+P: Next :: Analyze links and attachments safely, then search mail logs for other recipients.
+M: Trusting the From line. It's just text the sender chooses; the Received chain and authentication results show where the mail really came from.
+-- ar
+Q: احكيلي هتحلل الـ headers بتاعة إيميل phishing مشكوك فيه إزاي.
+TIP: قول إنك بتقرا الـ Received headers من تحت لفوق. دي التفصيلة اللي المقابل مستنيها.
+S: لاقي المصدر الحقيقي في سلسلة الـ Received، وقارن المرسل الظاهر بعنوان الـ envelope وعنوان الرد، وشيّك على نتايج الـ authentication.
+T: الـ Header :: تشيّك على إيه
+T: الـ Received (اقرا من تحت لفوق) :: أول server والـ IP اللي بعت الرسالة
+T: From مقابل Return-Path :: المرسل الظاهر مقابل مرسل الـ envelope، ولو مختلفين لازم يكون فيه سبب
+T: Reply-To :: الردود رايحة لعنوان تاني، غالبًا free-mail
+T: Authentication-Results :: نتايج الـ SPF والـ DKIM والـ DMARC وعدّت لأنهي domain
+T: Message-ID :: domain مش متوافق مع نظام المرسل
+P: الأدوات :: Microsoft Message Header Analyzer وMXToolbox header analyzer، وبعدين شيّك على IP المرسل والـ domains في الـ threat intel.
+P: الخطوة الجاية :: حلّل اللينكات والمرفقات بأمان، وبعدين دوّر في الـ mail logs على مستلمين تانيين.
+M: إنك تثق في سطر الـ From. ده مجرد نص المرسل بيختاره، وسلسلة الـ Received ونتايج الـ authentication هي اللي بتبيّن الإيميل جاي منين فعلًا.
+DG<<
+flowchart BT
+    A["Received: from mail.attacker-host.net (198.51.100.7)<br/>first hop, read first"] --> B["Received: by relay server"] --> C["Received: by your mail gateway<br/>top line, read last"]
+>>
+
+@@ new attacks Junior intro:Social_Engineering_&_Phishing
+Q: What is business email compromise (BEC), and how would you investigate it?
+TIP: Mention the inbox rule check. Hidden forwarding or delete rules are the classic BEC fingerprint.
+S: BEC tricks staff into sending money or data by impersonating or taking over a trusted email account, usually with no malware at all.
+P: Common forms :: Fake CEO payment requests, supplier invoices with changed bank details, payroll redirection, and requests for gift cards.
+P: Scale :: The FBI's IC3 recorded about $2.77 billion in BEC losses in 2024.
+P: Investigate the mailbox :: Sign-ins from new IPs or countries, new inbox rules that forward, move or delete mail, and new MFA methods.
+P: Investigate the email :: Lookalike domains (`rnicrosoft.com`), Reply-To mismatches, and the full thread with the supplier.
+P: Respond :: Contact finance to stop or recall the transfer fast, reset and revoke the account, remove rules, and warn the affected partners.
+M: Looking for a malicious attachment. BEC usually has none: it's a plain-text email that passes filters, so the evidence is in sign-ins and mailbox changes.
+-- ar
+Q: إيه هو الـ business email compromise (BEC)، وهتحقق فيه إزاي؟
+TIP: اذكر إنك بتشيّك على الـ inbox rules. الـ rules المستخبية اللي بتعمل forward أو بتمسح هي البصمة المعروفة للـ BEC.
+S: الـ BEC بيخدع الموظفين إنهم يبعتوا فلوس أو data عن طريق انتحال أو الاستيلاء على حساب إيميل موثوق، وغالبًا من غير أي malware.
+P: أشكال منتشرة :: طلبات دفع مزيّفة من الـ CEO، وفواتير مورّدين بتفاصيل بنك متغيّرة، وتحويل المرتبات، وطلبات gift cards.
+P: الحجم :: الـ IC3 بتاع الـ FBI سجّل خساير BEC حوالي 2.77 مليار دولار في 2024.
+P: حقق في الـ mailbox :: logins من IPs أو بلاد جديدة، وinbox rules جديدة بتعمل forward أو نقل أو مسح، وMFA methods جديدة.
+P: حقق في الإيميل :: domains شبه الأصلي (`rnicrosoft.com`)، واختلاف الـ Reply-To، والـ thread كله مع المورّد.
+P: الـ Response :: كلّم الـ finance يوقفوا التحويل أو يرجّعوه بسرعة، واعمل reset وrevoke للحساب، وشيل الـ rules، ونبّه الشركاء اللي اتأثروا.
+M: إنك تدوّر على attachment خبيث. الـ BEC غالبًا مفيهوش: إيميل نص عادي بيعدّي من الفلاتر، والدليل بيكون في الـ sign-ins وتغييرات الـ mailbox.
+
+@@ new attacks Mid essentials:Identity_&_Access_Management_(IAM)
+Q: How do attackers get past MFA, and what actually stops them?
+TIP: Name phishing-resistant MFA (FIDO2, passkeys) as the real fix for AiTM. It shows you know which MFA is strong.
+S: They steal the session after MFA (adversary-in-the-middle phishing), wear the user down with push requests (MFA fatigue), or social-engineer the help desk. Phishing-resistant MFA and number matching stop the first two.
+T: Technique :: How it works :: What stops it
+T: Adversary-in-the-middle (AiTM) :: A proxy phishing page (e.g. Evilginx) relays the real login and steals the session cookie after MFA :: FIDO2 security keys or passkeys, which are bound to the real site
+T: MFA fatigue :: Repeated push prompts until the user approves (used in the Uber breach, 2022) :: Number matching, limiting prompts, user training
+T: SIM swapping :: The attacker moves the victim's number to their own SIM to receive SMS codes :: Avoid SMS; use app or FIDO2
+T: Help desk social engineering :: The attacker calls IT pretending to be the user to reset MFA :: Strong identity checks before any MFA reset
+P: Detection :: The same session token used from a new IP or ASN, many denied pushes followed by one approval, and new MFA methods registered.
+M: Saying "we have MFA, so phishing isn't a risk". Push and SMS MFA are bypassed routinely; only phishing-resistant methods resist AiTM.
+-- ar
+Q: المهاجمين بيعدّوا الـ MFA إزاي، وإيه اللي بيوقفهم فعلًا؟
+TIP: اذكر الـ phishing-resistant MFA (FIDO2 وpasskeys) على إنها الحل الحقيقي للـ AiTM. ده بيبيّن إنك عارف أنهي MFA قوي.
+S: بيسرقوا الـ session بعد الـ MFA (adversary-in-the-middle phishing)، أو بيزهّقوا المستخدم بطلبات push (MFA fatigue)، أو بيضحكوا على الـ help desk. والـ phishing-resistant MFA والـ number matching بيوقفوا أول اتنين.
+T: الطريقة :: بتشتغل إزاي :: إيه اللي بيوقفها
+T: Adversary-in-the-middle (AiTM) :: صفحة phishing بتعمل proxy (زي Evilginx) بتمرّر الـ login الحقيقي وتسرق الـ session cookie بعد الـ MFA :: FIDO2 security keys أو passkeys، لأنها مربوطة بالموقع الحقيقي
+T: MFA fatigue :: push prompts ورا بعض لحد ما المستخدم يوافق (اتستخدمت في اختراق Uber سنة 2022) :: الـ Number matching، وتحديد عدد الـ prompts، وتدريب المستخدمين
+T: SIM swapping :: المهاجم بينقل رقم الضحية على SIM بتاعته عشان يستلم أكواد الـ SMS :: ابعد عن الـ SMS، واستخدم app أو FIDO2
+T: Help desk social engineering :: المهاجم بيكلّم الـ IT وبيعمل نفسه المستخدم عشان يعمل reset للـ MFA :: تحقق قوي من الهوية قبل أي reset للـ MFA
+P: الـ Detection :: نفس الـ session token بيستخدم من IP أو ASN جديد، وpushes كتير مرفوضة وبعدها موافقة واحدة، وMFA methods جديدة اتسجلت.
+M: إنك تقول "عندنا MFA يبقى الـ phishing مش خطر". الـ MFA بالـ push والـ SMS بيتعدّوا عادي، والطرق الـ phishing-resistant بس هي اللي بتصمد قدام الـ AiTM.
+DG<<
+flowchart LR
+    U["User"] -->|"password + MFA"| P["AiTM proxy<br/>(lookalike domain)"]
+    P -->|"relays login"| R["Real login page"]
+    R -->|"session cookie"| P
+    P -->|"steals cookie"| A["Attacker reuses the session<br/>no MFA needed"]
+>>
+
+@@ new ir Junior sec450:Events,_Alerts,_Anomalies,_and_Incidents
+Q: An internal host connected to an IP on a threat-intel blocklist. What do you do?
+TIP: Ask "which process made the connection?" early. It's the question that turns a network alert into an investigation.
+S: Check whether the indicator is still trustworthy, whether the connection actually succeeded, and which process made it, then decide whether to contain.
+P: 1. Judge the indicator :: How old is it, how confident is the source, and is the IP shared hosting or a CDN that serves thousands of sites?
+P: 2. Did it succeed? :: Allowed or blocked, bytes sent and received, one hit or regular beaconing.
+P: 3. Which process :: EDR network events show the process, its parent and the user behind the connection.
+P: 4. Scope :: Other hosts talking to the same IP or the domains that resolve to it.
+P: 5. Act :: Malicious process or beaconing → isolate and investigate; a browser hit on a shared IP → document and close.
+M: Isolating the host on the IP match alone. Old or shared-hosting indicators cause many false positives; context decides.
+-- ar
+Q: جهاز داخلي اتصل بـ IP موجود في threat-intel blocklist. هتعمل إيه؟
+TIP: اسأل بدري "أنهي process عملت الاتصال؟". ده السؤال اللي بيحوّل alert شبكة لتحقيق.
+S: اتأكد إن الـ indicator لسه موثوق، وإن الاتصال نجح فعلًا، وأنهي process عملته، وبعدين قرر تعمل containment ولا لأ.
+P: 1. قيّم الـ indicator :: عمره قد إيه، والمصدر واثق قد إيه، وهل الـ IP ده shared hosting أو CDN بيخدم آلاف المواقع؟
+P: 2. نجح؟ :: اتسمح ولا اتعمله block، والـ bytes اللي راحت وجت، ومرة واحدة ولا beaconing منتظم.
+P: 3. أنهي process :: الـ network events في الـ EDR بتبيّن الـ process والـ parent بتاعها والمستخدم ورا الاتصال.
+P: 4. الـ Scope :: أجهزة تانية بتكلّم نفس الـ IP أو الـ domains اللي بتشاور عليه.
+P: 5. اتصرف :: process خبيثة أو beaconing ← اعزل وحقق، وزيارة من browser لـ IP مشترك ← وثّق واقفل.
+M: إنك تعزل الجهاز عشان الـ IP طابق وبس. الـ indicators القديمة أو بتاعة الـ shared hosting بتعمل false positives كتير، والسياق هو اللي بيحدد.
+
+@@ new ir Junior intro:Malware_&_Antivirus
+Q: Antivirus detected and quarantined malware on a laptop. Can you close the alert?
+TIP: Ask "did it run before it was caught?" That one question shows the right instinct.
+S: Not yet. Confirm how it arrived, whether it ran before being quarantined, and whether anything else from the same attack is still there.
+P: 1. How it arrived :: Email attachment, download, USB, or dropped by another process?
+P: 2. Did it run? :: Check the process history and timeline around the detection in EDR.
+P: 3. What else :: Other files, persistence, or connections from the same chain; a loader often brings more.
+P: 4. Scope :: Search the hash and source on other hosts and mailboxes.
+P: 5. Close with reason :: Close only once you've shown it was blocked before execution, or after cleanup if it ran.
+M: Treating "quarantined" as "resolved". AV often catches only one file of an infection whose first stage already ran.
+-- ar
+Q: الـ Antivirus اكتشف malware على لابتوب وعمله quarantine. ينفع تقفل الـ alert؟
+TIP: اسأل "اشتغل قبل ما يتمسك؟". السؤال ده لوحده بيبيّن إن الغريزة صح.
+S: لسه. اتأكد وصل إزاي، واشتغل ولا لأ قبل الـ quarantine، وهل فيه حاجة تانية من نفس الهجوم لسه موجودة.
+P: 1. وصل إزاي :: attachment في إيميل، ولا download، ولا USB، ولا process تانية نزّلته؟
+P: 2. اشتغل؟ :: شيّك على تاريخ الـ processes والـ timeline حوالين الاكتشاف في الـ EDR.
+P: 3. إيه كمان :: ملفات تانية، أو persistence، أو اتصالات من نفس السلسلة، والـ loader غالبًا بيجيب حاجات أكتر.
+P: 4. الـ Scope :: دوّر على الـ hash والمصدر في أجهزة وmailboxes تانية.
+P: 5. اقفل بسبب :: اقفل بس لما تثبت إنه اتوقف قبل ما يشتغل، أو بعد التنضيف لو كان اشتغل.
+M: إنك تعتبر "quarantined" يعني "اتحل". الـ AV كتير بيمسك ملف واحد بس من إصابة مرحلتها الأولى اشتغلت خلاص.

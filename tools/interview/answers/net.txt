@@ -1,0 +1,300 @@
+# Networking Fundamentals. Format: see tools/interview/answers/README.md
+
+@@ e4e8ef29
+S: Seven layers, from Physical up to Application. I use the model to place a problem or an attack at the right layer.
+T: Layer :: What lives there :: Attack example
+T: 7 Application :: HTTP, DNS, SMTP :: SQL injection, phishing links
+T: 6 Presentation :: Encoding, compression, encryption format :: Malicious file formats
+T: 5 Session :: Opening and keeping sessions :: Session hijacking
+T: 4 Transport :: TCP, UDP, ports (segments) :: SYN flood, port scans
+T: 3 Network :: IP addresses, routers (packets) :: IP spoofing
+T: 2 Data Link :: MAC addresses, switches (frames) :: ARP spoofing, MAC flooding
+T: 1 Physical :: Cables, signals, Wi-Fi radio :: Wiretapping, jamming
+P: Why an analyst cares :: Saying "this is a Layer 7 attack" tells the team which tool sees it: a WAF or web logs for Layer 7, a firewall or NetFlow for Layers 3 and 4.
+M: Getting the order wrong under pressure. The mnemonic "Please Do Not Throw Sausage Pizza Away" (Physical to Application) keeps it straight.
+-- ar
+S: سبع layers من الـ Physical لحد الـ Application. بستخدم الـ model عشان أحدد المشكلة أو الهجوم في أنهي layer.
+T: الـ Layer :: إيه اللي فيها :: مثال هجوم
+T: 7 Application :: HTTP وDNS وSMTP :: SQL injection، لينكات phishing
+T: 6 Presentation :: الـ encoding والضغط وشكل التشفير :: ملفات بصيغ خبيثة
+T: 5 Session :: فتح الـ session والحفاظ عليها :: Session hijacking
+T: 4 Transport :: TCP وUDP والـ ports (segments) :: SYN flood، port scans
+T: 3 Network :: الـ IP والـ routers (packets) :: IP spoofing
+T: 2 Data Link :: الـ MAC والـ switches (frames) :: ARP spoofing، MAC flooding
+T: 1 Physical :: الكابلات والإشارات والـ Wi-Fi :: Wiretapping، jamming
+P: ليه الـ analyst يهتم :: لما تقول "ده Layer 7 attack" الفريق بيعرف أنهي أداة شايفاه: الـ WAF أو الـ web logs في Layer 7، والـ firewall أو الـ NetFlow في Layer 3 و4.
+M: إنك تلخبط الترتيب تحت الضغط. جملة "Please Do Not Throw Sausage Pizza Away" (من الـ Physical للـ Application) بتثبّته في دماغك.
+
+@@ e006f30b
+S: OSI is a 7-layer reference model for teaching and troubleshooting. TCP/IP is the 4-layer model the internet actually runs on.
+T: TCP/IP layer :: Matches OSI layers :: Examples
+T: Application :: 5, 6, 7 :: HTTP, DNS, SMTP, SSH
+T: Transport :: 4 :: TCP, UDP
+T: Internet :: 3 :: IP, ICMP
+T: Network Access :: 1, 2 :: Ethernet, Wi-Fi, ARP
+P: OSI :: A common vocabulary. People say "Layer 7 attack" using OSI numbers even though networks run TCP/IP.
+P: TCP/IP :: The real protocol suite. IP, TCP and HTTP were designed around it.
+M: Saying OSI is "old" or "not used". It's still the language every network and security team uses to describe where something happens.
+-- ar
+S: الـ OSI هو reference model من 7 layers للشرح والـ troubleshooting. الـ TCP/IP هو الـ model اللي الإنترنت شغال بيه فعلًا، وفيه 4 layers.
+T: Layer في TCP/IP :: بتقابل أنهي layers في OSI :: أمثلة
+T: Application :: 5 و6 و7 :: HTTP وDNS وSMTP وSSH
+T: Transport :: 4 :: TCP وUDP
+T: Internet :: 3 :: IP وICMP
+T: Network Access :: 1 و2 :: Ethernet وWi-Fi وARP
+P: الـ OSI :: لغة مشتركة. الناس بتقول "Layer 7 attack" بأرقام الـ OSI حتى لو الشبكة شغالة TCP/IP.
+P: الـ TCP/IP :: الـ protocol suite الحقيقي. الـ IP والـ TCP والـ HTTP اتصمموا عليه.
+M: إنك تقول إن الـ OSI "قديم" أو "مش مستخدم". هو لسه اللغة اللي أي فريق network أو security بيوصف بيها مكان الحاجة.
+
+@@ 73373ddb
+TIP: For each example, say why the application chose it: DNS lookups want speed, SSH and file transfers need every byte to arrive.
+S: TCP is reliable and connection-oriented. UDP is connectionless: faster and lighter, with no guarantees.
+T: :: TCP :: UDP
+T: Connection :: Three-way handshake first :: None, just sends datagrams
+T: Reliability :: Sequence numbers, ACKs, retransmission :: No ACKs, no retransmission
+T: Order :: Delivered in order :: May arrive out of order
+T: Overhead :: Higher :: Lower
+T: Examples :: HTTP/HTTPS, SSH, SMTP, RDP, SMB :: DNS queries, DHCP, NTP, SNMP, VoIP, streaming
+P: Security angle :: With no handshake, a UDP source IP is easy to spoof. That's why DNS, NTP and memcached are abused for reflection and amplification DDoS.
+M: Saying "UDP is insecure" or "TCP is encrypted". Neither protocol encrypts anything; encryption comes from TLS or similar on top.
+-- ar
+TIP: مع كل مثال قول ليه الـ application اختارته: الـ DNS lookup عايز سرعة، والـ SSH ونقل الملفات محتاجين كل byte توصل.
+S: الـ TCP بروتوكول reliable و connection-oriented. الـ UDP بروتوكول connectionless: أسرع وأخف، بس من غير أي ضمانات.
+T: :: TCP :: UDP
+T: الاتصال :: Three-way handshake الأول :: مفيش، بيبعت datagrams على طول
+T: الـ Reliability :: Sequence numbers وACKs وإعادة إرسال :: لا ACKs ولا إعادة إرسال
+T: الترتيب :: بيوصل بالترتيب :: ممكن يوصل مش مترتب
+T: الـ Overhead :: أعلى :: أقل
+T: أمثلة :: HTTP/HTTPS وSSH وSMTP وRDP وSMB :: DNS queries وDHCP وNTP وSNMP وVoIP والـ streaming
+P: الزاوية الأمنية :: عشان مفيش handshake، الـ source IP في الـ UDP سهل يتعمله spoofing. وده سبب إن DNS وNTP وmemcached بيتستغلوا في الـ reflection والـ amplification DDoS.
+M: إنك تقول "الـ UDP مش آمن" أو "الـ TCP متشفّر". ولا واحد فيهم بيشفّر حاجة، التشفير بييجي من TLS أو حاجة زيه فوقيهم.
+
+@@ d407c7e0
+S: SYN, SYN-ACK, ACK. Three packets that agree on sequence numbers before any data flows.
+P: 1. SYN :: The client sends SYN with its initial sequence number (x).
+P: 2. SYN-ACK :: The server acknowledges it (ack = x+1) and sends its own sequence number (y).
+P: 3. ACK :: The client acknowledges the server (ack = y+1). The connection is open and data can flow.
+P: In Wireshark :: Three packets flagged [SYN], [SYN, ACK], [ACK]. A clean close is FIN/ACK in both directions; an abrupt one is RST. The filter `tcp.flags.syn == 1 && tcp.flags.ack == 0` shows only connection attempts.
+M: Saying the server answers with a plain ACK and then a separate SYN. Step 2 is one packet with both the SYN and ACK flags set.
+-- ar
+S: SYN، وSYN-ACK، وACK. تلات packets بيتفقوا فيهم على الـ sequence numbers قبل ما أي data تتبعت.
+P: 1. SYN :: الـ client بيبعت SYN ومعاه الـ initial sequence number بتاعه (x).
+P: 2. SYN-ACK :: الـ server بيأكد إنه استلمه (ack = x+1) وبيبعت الـ sequence number بتاعه (y).
+P: 3. ACK :: الـ client بيأكد للـ server (ack = y+1). كده الـ connection اتفتح والـ data تقدر تمشي.
+P: في Wireshark :: تلات packets عليهم [SYN] و[SYN, ACK] و[ACK]. القفل الطبيعي بيبقى FIN/ACK من الناحيتين، والقفل المفاجئ بيبقى RST. الفلتر `tcp.flags.syn == 1 && tcp.flags.ack == 0` بيوريك محاولات الاتصال بس.
+M: إنك تقول إن الـ server بيرد بـ ACK لوحده وبعدين SYN لوحده. الخطوة التانية packet واحدة عليها الـ SYN والـ ACK flags مع بعض.
+
+@@ 1cc58d2c
+S: The ports I need to recognize instantly, grouped by what they do, so anything that doesn't belong stands out.
+T: Group :: Ports
+T: Remote access :: SSH 22 · Telnet 23 · RDP 3389
+T: File transfer :: FTP 20/21 · SMB 445 · NetBIOS 137-139
+T: Mail :: SMTP 25 (587 submission) · POP3 110 · IMAP 143 · IMAPS 993 · POP3S 995
+T: Web :: HTTP 80 · HTTPS 443
+T: Core services :: DNS 53 · DHCP 67/68 (UDP) · NTP 123 (UDP) · SNMP 161/162 (UDP) · Syslog 514 (UDP)
+T: Windows and directory :: Kerberos 88 · LDAP 389 · LDAPS 636 · WinRM 5985/5986
+T: Databases :: MSSQL 1433 · MySQL 3306
+P: Why it matters :: RDP or SMB reachable from the internet, or a workstation talking SMB to another workstation, should catch your eye immediately.
+M: Getting the transport wrong. DHCP, NTP, SNMP and classic Syslog run on UDP, DNS uses both UDP and TCP 53, and modern SMB runs directly on TCP 445 (139 is the old NetBIOS way).
+-- ar
+S: الـ ports اللي لازم أعرفها على طول، متقسمة حسب شغلها، عشان أي حاجة مش في مكانها تبان.
+T: المجموعة :: الـ Ports
+T: Remote access :: SSH 22 · Telnet 23 · RDP 3389
+T: نقل الملفات :: FTP 20/21 · SMB 445 · NetBIOS 137-139
+T: الـ Mail :: SMTP 25 (و587 للـ submission) · POP3 110 · IMAP 143 · IMAPS 993 · POP3S 995
+T: الـ Web :: HTTP 80 · HTTPS 443
+T: خدمات أساسية :: DNS 53 · DHCP 67/68 (UDP) · NTP 123 (UDP) · SNMP 161/162 (UDP) · Syslog 514 (UDP)
+T: Windows والـ directory :: Kerberos 88 · LDAP 389 · LDAPS 636 · WinRM 5985/5986
+T: قواعد البيانات :: MSSQL 1433 · MySQL 3306
+P: ليه ده مهم :: لو RDP أو SMB مفتوحين على الإنترنت، أو workstation بتكلم workstation تانية بـ SMB، ده لازم يلفت نظرك على طول.
+M: إنك تغلط في الـ transport. الـ DHCP والـ NTP والـ SNMP والـ Syslog التقليدي شغالين UDP، والـ DNS بيستخدم UDP وTCP على 53، والـ SMB الحديث شغال على TCP 445 مباشرة (الـ 139 هي الطريقة القديمة عن طريق NetBIOS).
+
+@@ c315ba29
+S: MAC is the Layer 2 address used inside the local network. IP is the Layer 3 address used to route between networks.
+T: :: MAC address :: IP address
+T: Layer :: 2 (Data Link) :: 3 (Network)
+T: Size :: 48 bits, e.g. 00:1A:2B:3C:4D:5E :: 32 bits (IPv4) or 128 bits (IPv6)
+T: Assigned by :: Manufacturer, on the network card (can be changed in software) :: Configuration or DHCP
+T: Scope :: Local segment only :: End to end across networks
+T: Used by :: Switches :: Routers
+P: The key point :: When a packet crosses a router, the IP addresses stay the same but the MAC addresses are rewritten at every hop.
+M: Saying a MAC address can't be changed. It can be spoofed in software, which is why MAC filtering alone isn't real security.
+-- ar
+S: الـ MAC هو عنوان Layer 2 اللي بيستخدم جوه الشبكة المحلية. الـ IP هو عنوان Layer 3 اللي بيستخدم في الـ routing بين الشبكات.
+T: :: MAC address :: IP address
+T: الـ Layer :: 2 (Data Link) :: 3 (Network)
+T: الحجم :: 48 bit، زي 00:1A:2B:3C:4D:5E :: 32 bit (IPv4) أو 128 bit (IPv6)
+T: مين بيحدده :: الشركة المصنّعة على كارت الشبكة (وممكن يتغير بالـ software) :: الإعدادات أو الـ DHCP
+T: النطاق :: الـ segment المحلي بس :: من الأول للآخر عبر الشبكات
+T: بيستخدمه :: الـ Switches :: الـ Routers
+P: النقطة المهمة :: لما الـ packet تعدي على router، الـ IP addresses بتفضل زي ما هي، لكن الـ MAC addresses بتتغير في كل hop.
+M: إنك تقول إن الـ MAC مش ممكن يتغير. ممكن يتعمله spoofing بالـ software، وعشان كده الـ MAC filtering لوحده مش حماية حقيقية.
+
+@@ cac011d5
+S: ARP maps an IP to a MAC on the local network. It has no authentication, so forged replies can poison caches and put an attacker in the middle.
+P: How it works :: A host broadcasts "Who has 192.168.1.1?", the owner replies with its MAC, and the host caches the answer.
+P: The weakness :: No authentication, and hosts accept unsolicited replies (including gratuitous ARP) they never asked for.
+P: The attack :: The attacker sends forged replies saying "the gateway's IP is at my MAC", so the victim's traffic goes through the attacker.
+P: Defenses :: Dynamic ARP Inspection (DAI) with DHCP Snooping on switches, static ARP entries for critical hosts, and alerts on one MAC claiming several IPs.
+M: Saying ARP spoofing can be done across the internet. It only works inside the same Layer 2 segment (broadcast domain) as the victim.
+-- ar
+S: الـ ARP بيربط الـ IP بالـ MAC في الشبكة المحلية. مالوش أي authentication، فردود مزيفة ممكن تسمّم الـ cache وتحط المهاجم في النص.
+P: بيشتغل إزاي :: الجهاز بيعمل broadcast "مين عنده 192.168.1.1؟"، وصاحب الـ IP بيرد بالـ MAC بتاعه، والجهاز بيحفظ الرد في الـ cache.
+P: نقطة الضعف :: مفيش authentication، والأجهزة بتقبل ردود محدش طلبها (unsolicited) ومنها الـ gratuitous ARP.
+P: الهجوم :: المهاجم بيبعت ردود مزيفة بتقول "الـ IP بتاع الـ gateway عند الـ MAC بتاعي"، فالترافيك بتاع الضحية يعدي على المهاجم.
+P: الحماية :: Dynamic ARP Inspection (DAI) مع DHCP Snooping على الـ switches، وstatic ARP entries للأجهزة المهمة، وalert لما MAC واحد يدّعي إنه صاحب أكتر من IP.
+M: إنك تقول إن الـ ARP spoofing ممكن يتعمل عبر الإنترنت. هو بيشتغل بس جوه نفس الـ Layer 2 segment (الـ broadcast domain) اللي فيه الضحية.
+
+@@ a58551ed
+TIP: Start every alert by labeling each IP as internal or external. Saying that out loud shows you have a triage routine.
+S: RFC 1918 reserves three ranges for internal networks. In an alert, knowing what's internal tells you the direction of the activity.
+T: Range :: CIDR :: Note
+T: 10.0.0.0 - 10.255.255.255 :: 10.0.0.0/8 :: Private (RFC 1918)
+T: 172.16.0.0 - 172.31.255.255 :: 172.16.0.0/12 :: Private (RFC 1918)
+T: 192.168.0.0 - 192.168.255.255 :: 192.168.0.0/16 :: Private (RFC 1918)
+T: 127.0.0.0 - 127.255.255.255 :: 127.0.0.0/8 :: Loopback
+T: 169.254.0.0 - 169.254.255.255 :: 169.254.0.0/16 :: Link-local (APIPA), usually a DHCP failure
+P: Internal to external :: Traffic on an odd port may be C2 or exfiltration.
+P: External to internal :: May be an exposed service being attacked.
+P: Internal to internal :: May be lateral movement.
+M: Treating 172.x.x.x as private in general. Only 172.16 to 172.31 is private; 172.32.0.1 is a public address.
+-- ar
+TIP: ابدأ أي alert بإنك تحدد كل IP داخلي ولا خارجي. لما تقول ده بصوت عالي بيبان إن عندك طريقة ثابتة في الـ triage.
+S: الـ RFC 1918 حاجز تلات ranges للشبكات الداخلية. في الـ alert، معرفة إيه الداخلي بتقولك اتجاه النشاط.
+T: الـ Range :: الـ CIDR :: ملاحظة
+T: 10.0.0.0 - 10.255.255.255 :: 10.0.0.0/8 :: Private (RFC 1918)
+T: 172.16.0.0 - 172.31.255.255 :: 172.16.0.0/12 :: Private (RFC 1918)
+T: 192.168.0.0 - 192.168.255.255 :: 192.168.0.0/16 :: Private (RFC 1918)
+T: 127.0.0.0 - 127.255.255.255 :: 127.0.0.0/8 :: Loopback
+T: 169.254.0.0 - 169.254.255.255 :: 169.254.0.0/16 :: Link-local (APIPA)، غالبًا معناها إن الـ DHCP فشل
+P: من جوه لبره :: ترافيك على port غريب ممكن يبقى C2 أو exfiltration.
+P: من بره لجوه :: ممكن تكون خدمة مكشوفة بتتهاجم.
+P: من جوه لجوه :: ممكن يبقى lateral movement.
+M: إنك تعتبر أي 172.x.x.x private. الـ private من 172.16 لـ 172.31 بس، يعني 172.32.0.1 عنوان public.
+
+@@ b5d09a61
+S: Network 192.168.1.64, broadcast 192.168.1.127, usable hosts .65 to .126 (62 hosts).
+P: 1. Host bits :: /26 leaves 32 - 26 = 6 host bits.
+P: 2. Block size :: 2^6 = 64 addresses per subnet, so blocks start at .0, .64, .128, .192.
+P: 3. Find the block :: .100 falls between .64 and .127.
+P: 4. Answer :: Network = first address (.64), broadcast = last (.127), usable = everything between (.65 to .126) = 64 - 2 = 62 hosts.
+M: Counting the network and broadcast addresses as usable hosts. Usable hosts = block size minus 2.
+-- ar
+S: الـ Network هو 192.168.1.64، والـ broadcast هو 192.168.1.127، والـ usable من .65 لـ .126 (62 host).
+P: 1. الـ Host bits :: الـ /26 بتسيب 32 - 26 = 6 host bits.
+P: 2. حجم الـ block :: 2^6 = 64 عنوان في كل subnet، فالـ blocks بتبدأ من .0 و.64 و.128 و.192.
+P: 3. نحدد الـ block :: الـ .100 واقعة بين .64 و.127.
+P: 4. الإجابة :: الـ Network هو أول عنوان (.64)، والـ broadcast آخر عنوان (.127)، والـ usable هو اللي بينهم (.65 لـ .126) = 64 - 2 = 62 host.
+M: إنك تحسب الـ network والـ broadcast ضمن الأجهزة. عدد الـ usable hosts = حجم الـ block ناقص 2.
+
+@@ 7885fae1
+TIP: Link each device to visibility: a switch needs a SPAN port or TAP for a sensor to see traffic, and a router or firewall at the edge is where flow logs come from.
+S: A hub repeats everything to everyone (Layer 1), a switch forwards by MAC (Layer 2), and a router forwards by IP between networks (Layer 3).
+T: :: Hub :: Switch :: Router
+T: Layer :: 1 :: 2 :: 3
+T: Forwards by :: Nothing, repeats bits out of every port :: MAC address (CAM table) :: IP address (routing table)
+T: Connects :: Devices on one segment :: Devices in one LAN :: Different networks
+T: Sniffing :: Everyone sees all traffic :: Only your own traffic and broadcasts :: Not applicable
+P: Security link :: MAC flooding fills the switch's CAM table so it floods frames out of all ports like a hub. Port Security stops it.
+M: Saying a switch makes sniffing impossible. Attacks like MAC flooding and ARP spoofing get around it.
+-- ar
+TIP: اربط كل جهاز بالـ visibility: الـ switch محتاج SPAN port أو TAP عشان الـ sensor يشوف الترافيك، والـ router أو الـ firewall على الـ edge هو مصدر الـ flow logs.
+S: الـ hub بيكرر كل حاجة للكل (Layer 1)، والـ switch بيوجّه بالـ MAC (Layer 2)، والـ router بيوجّه بالـ IP بين الشبكات (Layer 3).
+T: :: Hub :: Switch :: Router
+T: الـ Layer :: 1 :: 2 :: 3
+T: بيوجّه على أساس :: ولا حاجة، بيكرر الـ bits على كل الـ ports :: الـ MAC address (الـ CAM table) :: الـ IP address (الـ routing table)
+T: بيوصّل :: أجهزة على segment واحد :: أجهزة في LAN واحدة :: شبكات مختلفة
+T: الـ Sniffing :: الكل شايف كل الترافيك :: ترافيكك والـ broadcasts بس :: مش بتنطبق
+P: الربط الأمني :: الـ MAC flooding بيملا الـ CAM table بتاع الـ switch فيبدأ يبعت الـ frames على كل الـ ports زي الـ hub. والـ Port Security بيمنع ده.
+M: إنك تقول إن الـ switch بيمنع الـ sniffing تمامًا. هجمات زي الـ MAC flooding والـ ARP spoofing بتعدّيه.
+
+@@ c7e093f7
+S: Each layer wraps the data with its own header on the way down, and the receiver strips them in reverse on the way up.
+T: Step :: Header added :: Unit name
+T: 1 :: Application data :: Data
+T: 2 :: TCP or UDP header (ports) :: Segment (TCP) / Datagram (UDP)
+T: 3 :: IP header (IP addresses) :: Packet
+T: 4 :: Ethernet header and trailer (MACs, FCS) :: Frame
+T: 5 :: Sent on the wire :: Bits
+P: Decapsulation :: The receiver removes the headers in reverse order until the application gets its data.
+P: Why analysts care :: It's why one packet in Wireshark shows Ethernet, IP, TCP and HTTP fields stacked on top of each other.
+M: Saying encapsulation encrypts the data. It only adds headers; encryption is a separate layer such as TLS or IPsec.
+-- ar
+S: كل layer بتغلّف الـ data بالـ header بتاعها وهي نازلة، والجهاز اللي بيستقبل بيشيلهم بالعكس وهي طالعة.
+T: الخطوة :: الـ Header اللي بيتضاف :: اسم الوحدة
+T: 1 :: Application data :: Data
+T: 2 :: TCP أو UDP header (الـ ports) :: Segment (TCP) / Datagram (UDP)
+T: 3 :: IP header (الـ IP addresses) :: Packet
+T: 4 :: Ethernet header وtrailer (الـ MACs والـ FCS) :: Frame
+T: 5 :: بتتبعت على السلك :: Bits
+P: الـ Decapsulation :: الجهاز اللي بيستقبل بيشيل الـ headers بالعكس لحد ما الـ application تاخد الـ data بتاعتها.
+P: ليه الـ analyst يهتم :: ده السبب إن packet واحدة في Wireshark بتوريك Ethernet وIP وTCP وHTTP فوق بعض.
+M: إنك تقول إن الـ encapsulation بيشفّر الـ data. هو بيضيف headers بس، والتشفير حاجة منفصلة زي TLS أو IPsec.
+
+@@ 0208fe8f
+TIP: Quoting the ICMP types (8, 0, 11) and the Windows vs Linux difference shows you've actually used both tools.
+S: Ping tests reachability with ICMP Echo. Traceroute maps the path by raising the TTL one hop at a time.
+P: Ping :: Sends ICMP Echo Request (type 8) and waits for Echo Reply (type 0). Shows whether the host answers and the round-trip time.
+P: Traceroute :: Sends packets with TTL = 1, 2, 3 and so on. Each router that drops one because the TTL hit zero returns ICMP Time Exceeded (type 11), revealing that hop.
+P: Windows vs Linux :: Windows `tracert` uses ICMP Echo. Linux `traceroute` uses UDP to high ports by default (`-I` for ICMP, `-T` for TCP).
+M: Saying a host is down because it doesn't answer ping. Firewalls often block ICMP while the host is up.
+-- ar
+TIP: لما تذكر الـ ICMP types (8 و0 و11) والفرق بين Windows وLinux، بيبان إنك استخدمت الأداتين فعلًا.
+S: الـ Ping بيختبر إن الجهاز بيرد باستخدام ICMP Echo. الـ Traceroute بيرسم الطريق برفع الـ TTL hop ورا hop.
+P: الـ Ping :: بيبعت ICMP Echo Request (type 8) ويستنى Echo Reply (type 0). بيوريك إذا كان الجهاز بيرد وكمان الـ round-trip time.
+P: الـ Traceroute :: بيبعت packets بـ TTL = 1 و2 و3 وهكذا. كل router بيرمي packet لأن الـ TTL بقى صفر بيرجّع ICMP Time Exceeded (type 11)، فبيبان الـ hop ده.
+P: Windows وLinux :: الـ `tracert` في Windows بيستخدم ICMP Echo. الـ `traceroute` في Linux بيستخدم UDP على ports عالية افتراضيًا (`-I` لـ ICMP، و`-T` لـ TCP).
+M: إنك تقول إن الجهاز واقع عشان مش بيرد على ping. الـ firewalls كتير بتقفل الـ ICMP والجهاز شغال عادي.
+
+@@ b4740a48
+S: NAT rewrites private addresses to a public one at the edge. To find the real internal host, you correlate time and source port with the NAT logs.
+P: How it works :: The edge device replaces the private source IP with a public IP. With PAT (port address translation), many internal hosts share one public IP using different source ports.
+P: The investigation problem :: An external log or abuse report only shows the public IP, which could be hundreds of users.
+P: The fix :: Match the exact timestamp and public source port against the firewall or NAT translation logs to get the internal IP, then DHCP logs to get the machine.
+M: Calling NAT a security control. It changes addresses; blocking unsolicited inbound traffic is a side effect, and real filtering is the firewall's job.
+-- ar
+S: الـ NAT بيغيّر الـ private addresses لعنوان public على الـ edge. عشان توصل للجهاز الداخلي الحقيقي، بتربط الوقت والـ source port بالـ NAT logs.
+P: بيشتغل إزاي :: الجهاز اللي على الـ edge بيبدّل الـ private source IP بـ public IP. ومع الـ PAT (port address translation)، أجهزة كتير بتشارك نفس الـ public IP بـ source ports مختلفة.
+P: مشكلة التحقيق :: أي log خارجي أو abuse report بيبيّن الـ public IP بس، وده ممكن يكون وراه مئات المستخدمين.
+P: الحل :: تطابق الـ timestamp بالظبط والـ public source port مع الـ firewall أو الـ NAT translation logs عشان تجيب الـ IP الداخلي، وبعدين الـ DHCP logs عشان تعرف الجهاز.
+M: إنك تعتبر الـ NAT أداة حماية. هو بيغيّر العناوين، وإنه بيمنع الترافيك الداخل اللي محدش طلبه ده أثر جانبي، والـ filtering الحقيقي شغل الـ firewall.
+
+@@ bd029c0d
+TIP: Give a real example of each. ARP requests and DHCP Discover are the broadcast examples interviewers expect.
+S: Unicast is one-to-one, broadcast is one-to-all on the local segment, and multicast is one-to-a-subscribed-group.
+T: :: Unicast :: Broadcast :: Multicast
+T: Receivers :: One host :: Every host in the broadcast domain :: Hosts that joined the group
+T: Example address :: A normal host IP :: 255.255.255.255, MAC ff:ff:ff:ff:ff:ff :: 224.0.0.0/4 (IPv4)
+T: Example use :: Web browsing :: ARP request, DHCP Discover :: Streaming, OSPF (224.0.0.5)
+P: Boundary :: Routers don't forward broadcasts, so a broadcast stays inside its broadcast domain. VLANs split a switch into separate broadcast domains.
+M: Forgetting that IPv6 has no broadcast at all; it uses multicast instead.
+-- ar
+TIP: ادّي مثال حقيقي لكل نوع. الـ ARP request والـ DHCP Discover هما أمثلة الـ broadcast اللي الـ interviewer مستنيها.
+S: الـ Unicast من واحد لواحد، والـ broadcast من واحد للكل في الـ segment المحلي، والـ multicast من واحد لمجموعة مشتركة.
+T: :: Unicast :: Broadcast :: Multicast
+T: مين بيستقبل :: جهاز واحد :: كل الأجهزة في الـ broadcast domain :: الأجهزة اللي اشتركت في الـ group
+T: مثال عنوان :: IP عادي لجهاز :: 255.255.255.255، والـ MAC ff:ff:ff:ff:ff:ff :: 224.0.0.0/4 (IPv4)
+T: مثال استخدام :: تصفح الويب :: ARP request وDHCP Discover :: الـ Streaming وOSPF (224.0.0.5)
+P: الحدود :: الـ routers ما بتعدّيش الـ broadcast، فبيفضل جوه الـ broadcast domain بتاعه. والـ VLANs بتقسم الـ switch لكذا broadcast domain.
+M: إنك تنسى إن الـ IPv6 مفيهوش broadcast أصلًا، بيستخدم multicast بداله.
+
+@@ 7d0f752d
+S: TTL is a hop counter in the IP header that stops routing loops. Its value in a capture hints at the sender's OS and distance.
+P: How it works :: An 8-bit field. Every router decrements it by one; at zero the packet is dropped and ICMP Time Exceeded is sent back.
+T: Starting TTL :: Typical sender
+T: 64 :: Linux, macOS, Android
+T: 128 :: Windows
+T: 255 :: Many network devices (e.g. Cisco)
+P: Reading it :: A TTL of 117 most likely started at 128 (Windows) and crossed 11 hops.
+P: Limits :: Defaults can be changed, so it's a hint, not proof.
+M: Saying TTL is a time in seconds. In practice it's a hop count; IPv6 even renamed the field Hop Limit.
+-- ar
+S: الـ TTL عدّاد hops في الـ IP header بيمنع الـ routing loops. قيمته في الـ capture بتلمّح لنوع الـ OS بتاع الراسل وبُعده.
+P: بيشتغل إزاي :: field حجمه 8 bit. كل router بينقصه واحد، ولما يوصل صفر الـ packet بتترمي وبيرجع ICMP Time Exceeded.
+T: الـ TTL الابتدائي :: الراسل غالبًا
+T: 64 :: Linux وmacOS وAndroid
+T: 128 :: Windows
+T: 255 :: أجهزة شبكات كتير (زي Cisco)
+P: إزاي تقراه :: لو الـ TTL بـ 117، غالبًا بدأ من 128 (Windows) وعدّى 11 hop.
+P: الحدود :: الـ defaults ممكن تتغير، فهو تلميح مش دليل.
+M: إنك تقول إن الـ TTL وقت بالثواني. عمليًا هو عدّاد hops، والـ IPv6 غيّر اسم الـ field نفسه لـ Hop Limit.
