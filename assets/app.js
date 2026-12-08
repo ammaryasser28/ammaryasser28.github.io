@@ -1038,6 +1038,42 @@ ${trail([], 'Interview Questions')}
       ['Security', ['SANS SEC450 (Blue Team Fundamentals)', 'CompTIA Security+', 'Fortinet FortiGate Firewall']],
       ['Networking & Systems', ['Cisco CCNA Routing & Switching', 'CompTIA Network+', 'CompTIA A+', 'Linux Admin I']],
     ],
+    // the note on this site that backs each skill up: [course, note address]
+    proof: {
+      "SIEM (Splunk)": ["sec450", "siem-and-automation"],
+      "Security Monitoring": ["sec450", "defensible-network-concepts"],
+      "Alert Triage": ["sec450", "events-alerts-anomalies-and-incidents"],
+      "Log Analysis": ["essentials", "core-log-types-and-web-server-logs"],
+      "Incident Response": ["sec450", "incident-management-systems"],
+      "Threat Intelligence": ["sec450", "threat-intelligence-platforms"],
+      "Phishing Analysis": ["intro", "social-engineering-and-phishing"],
+      "Vulnerability Assessment": ["essentials", "vulnerability-assessment-and-risk-scoring"],
+      "MITRE ATT&CK": ["essentials", "mitre-att-and-ck-framework"],
+      "Cyber Kill Chain": ["essentials", "cyber-kill-chain"],
+      "Pyramid of Pain": ["essentials", "pyramid-of-pain"],
+      "NIST Cybersecurity Framework": ["essentials", "nist-cybersecurity-framework-csf"],
+      "Zero Trust": ["essentials", "zero-trust-model"],
+      "Wireshark": ["sec450", "traffic-capture-and-analysis"],
+      "TCP/IP": ["pre-security", "tcp-ip-model"],
+      "OSI Model": ["pre-security", "osi-model-overview"],
+      "ARP / DHCP / DNS / HTTP Analysis": ["sec450", "dns-analysis-and-attacks"],
+      "IDS/IPS": ["intro", "ids-vs-ips"],
+      "Firewalls (FortiGate)": ["essentials", "firewalls-and-network-placement"],
+      "VLANs": ["intro", "vlans-and-network-segmentation"],
+      "Port Security": ["essentials", "router-and-switch-attacks"],
+      "DHCP Snooping": ["pre-security", "dhcp"],
+      "Dynamic ARP Inspection": ["intro", "arp-and-arp-cache-poisoning"],
+      "Active Directory": ["essentials", "active-directory-core-concepts"],
+      "Kerberos & NTLM": ["essentials", "windows-authentication-hashes-lm-ntlm-and-ntlmv2"],
+      "Windows Security Event Logs": ["sec450", "interpreting-important-events"],
+      "Sysmon": ["sec450", "how-windows-logging-works"],
+      "PowerShell Logging": ["sec450", "how-windows-logging-works"],
+      "EDR Concepts": ["sec450", "endpoint-defense-in-depth"],
+      "NTFS Permissions": ["pre-security", "windows-fundamentals-1-desktop-ntfs-file-system-and-user-accounts"],
+      "Windows Hardening": ["intro", "os-hardening-and-patch-management"],
+      "Linux (Ubuntu, Kali)": ["pre-security", "linux-overview"],
+      "Bash": ["pre-security", "file-system-navigation"],
+    },
     // what students and colleagues said, word for word, with their permission:
     // { quote: '...', name: '...', role: 'Cybersecurity Diploma student, Route Academy', url: 'https://www.linkedin.com/...' }
     // The section shows only once there is at least one.
@@ -1105,49 +1141,76 @@ ${trail([], '<code>whoami</code>')}
           <dl class="panel reveal who-facts" style="--d:1">${ME.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
         </div>`)}
 
-      ${sec('skills', 'shield', 'Skills', 'What I work with, grouped the way a SOC uses it.', `
-        <div class="who-skills">${ME.skills.map(([icon, name, list], i) => `
+      ${sec('skills', 'shield', 'Skills', 'What I work with, grouped the way a SOC uses it. Highlighted skills link to the note I wrote on them.', `
+        <div class="who-skills">${ME.skills.map(([icon, name, list], i) => {
+          const proofOf = (x) => { const pr = ME.proof[x]; const t = pr && trackBy(pr[0]); const path = t && BYSLUG.get(`${t.slug}|${pr[1]}`); return path ? { t, path, n: flatNotes(t).find((y) => y.path === path) } : null; };
+          const backed = list.filter((x) => proofOf(x)).length;
+          return `
           <div class="panel reveal skill${i === 0 ? ' wide' : ''}" style="--d:${i % 3}">
-            <h3>${ic(icon)}${esc(name)}</h3>
-            <ul class="chips">${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-          </div>`).join('')}
+            <div class="skill-head"><span class="skill-ico">${ic(icon)}</span><h3>${esc(name)}</h3>${backed ? `<span class="skill-proof" title="Skills with a note of mine behind them">${ic('notes')}${backed}/${list.length}</span>` : ''}</div>
+            <ul class="chips skill-chips">${list.map((x) => { const pf = proofOf(x); return pf ? `<li class="has-proof"><a href="${noteHref(pf.t, pf.path)}" title="Read my note: ${esc(nameOf(pf.n))}">${esc(x)}${ic('chev', 'i sp-go')}</a></li>` : `<li>${esc(x)}</li>`; }).join('')}</ul>
+          </div>`; }).join('')}
         </div>`)}
 
-      ${sec('experience', 'brief', 'Experience', '', `
-        <ol class="tl">${ME.jobs.map((j, i) => `
-          <li class="reveal${j.now ? ' now' : ''}" style="--d:${i}">
+      ${sec('experience', 'brief', 'Experience', 'Each organisation with the roles I held there, newest first.', `
+        <ol class="tl xp">${(() => {
+          const orgs = [];
+          ME.jobs.forEach((j) => { const g = orgs.find((o) => o.org === j.org); if (g) g.roles.push(j); else orgs.push({ org: j.org, roles: [j] }); });
+          return orgs.map((o, i) => {
+            const first = o.roles[o.roles.length - 1], last = o.roles[0];
+            const span = `${first.when.split('–')[0].trim()} – ${last.when.split('–').pop().trim()}`;
+            const now = o.roles.some((r) => r.now);
+            return `
+          <li class="xp-org reveal${now ? ' now' : ''}" style="--d:${i}">
             <div class="panel">
-              <div class="tl-top"><h3>${esc(j.t)}${j.kind ? `<small>${j.kind}</small>` : ''}</h3><span class="tl-when">${j.when}</span></div>
-              <p class="tl-org">${esc(j.org)}</p>
-              ${j.pts.length ? `<ul>${j.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+              <header class="xp-head">
+                <span class="xp-logo" aria-hidden="true">${esc(o.org.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase())}</span>
+                <div><h3>${esc(o.org)}</h3><p>${esc(span)}${o.roles.length > 1 ? ` · ${o.roles.length} roles` : ''}</p></div>
+                ${o.roles.length > 1 ? `<span class="xp-badge">${ic('award')}Promoted</span>` : ''}${now ? '<span class="xp-now">Current</span>' : ''}
+              </header>
+              <ol class="xp-roles">${o.roles.map((r) => `
+                <li${r.now ? ' class="now"' : ''}>
+                  <div class="tl-top"><h4>${esc(r.t)}${r.kind ? `<small>${r.kind}</small>` : ''}</h4><span class="tl-when">${r.when}</span></div>
+                  ${r.pts.length ? `<ul>${r.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+                </li>`).join('')}
+              </ol>
             </div>
-          </li>`).join('')}
+          </li>`; }).join(''); })()}
         </ol>`)}
 
-      ${sec('projects', 'diagram', 'Projects', '', `
-        <div class="who-projects">
-          <article class="panel reveal proj">
-            <p class="proj-kind">Home lab · 2026</p>
-            <h3>SOC Detection &amp; Response Lab Series</h3>
-            <p>A home SOC lab on VMware (Kali Linux, Ubuntu, Windows 11) with isolated host-only networking, plus Cisco Packet Tracer. Every lab follows an Attack, Detect, Mitigate workflow and ends with an incident report mapped to MITRE ATT&amp;CK.</p>
-            <ul class="proj-list">
-              <li><b>Windows Security Monitoring:</b> investigated suspicious account creation and privileged group changes through Security Event IDs 4720, 4732 and 4726, and enforced least privilege with NTFS permissions.</li>
-              <li><b>Man-in-the-Middle Attacks:</b> simulated ARP spoofing and DHCP starvation / rogue DHCP, detected them in Wireshark, and mitigated with Dynamic ARP Inspection and DHCP Snooping (T1557.002, T1557.003).</li>
-              <li><b>PCAP Investigation:</b> analyzed a MAC flooding capture, identified CAM table overflow indicators, and contained the attack with switch Port Security.</li>
-              <li><b>Network Traffic Analysis:</b> baselined ARP, ICMP, DHCP, DNS, HTTP and TCP traffic with Wireshark filters, and exposed cleartext credentials in HTTP versus HTTPS.</li>
-            </ul>
-            <ul class="chips sm">${['VMware', 'Wireshark', 'Windows Event Logs', 'Packet Tracer', 'MITRE ATT&CK'].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      ${sec('projects', 'diagram', 'Projects', 'Two projects I built and run, laid out as case studies.', `
+        <div class="who-cases">
+          <article class="panel reveal case">
+            <header class="case-head"><p class="proj-kind">Home lab · 2026</p><h3>SOC Detection &amp; Response Lab Series</h3></header>
+            <dl class="case-grid">
+              <div><dt>${ic('c_target')}Goal</dt><dd>Practise the full analyst loop on real evidence: run an attack, find it in the logs and packets, stop it, and report it.</dd></div>
+              <div><dt>${ic('tools')}What I built</dt><dd>A home SOC lab on VMware (Kali Linux, Ubuntu, Windows 11) with isolated host-only networking, plus Cisco Packet Tracer. Every lab follows an Attack, Detect, Mitigate workflow and ends with an incident report mapped to MITRE ATT&amp;CK.</dd></div>
+            </dl>
+            <p class="case-sub">Labs</p>
+            <div class="case-labs">
+              ${[['Windows Security Monitoring', 'Investigated suspicious account creation and privileged group changes through Security Event IDs 4720, 4732 and 4726, and enforced least privilege with NTFS permissions.', ['4720', '4732', '4726']],
+                ['Man-in-the-Middle Attacks', 'Simulated ARP spoofing and DHCP starvation / rogue DHCP, detected them in Wireshark, and mitigated with Dynamic ARP Inspection and DHCP Snooping.', ['T1557.002', 'T1557.003']],
+                ['PCAP Investigation', 'Analyzed a MAC flooding capture, identified CAM table overflow indicators, and contained the attack with switch Port Security.', ['Port Security']],
+                ['Network Traffic Analysis', 'Baselined ARP, ICMP, DHCP, DNS, HTTP and TCP traffic with Wireshark filters, and exposed cleartext credentials in HTTP versus HTTPS.', ['Wireshark']]]
+                .map(([h, d, tags]) => `<div class="case-lab"><b>${esc(h)}</b><p>${esc(d)}</p><span class="case-tags">${tags.map((x) => `<code>${esc(x)}</code>`).join('')}</span></div>`).join('')}
+            </div>
+            <footer class="case-foot"><ul class="chips sm">${['VMware', 'Wireshark', 'Windows Event Logs', 'Packet Tracer', 'MITRE ATT&CK'].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></footer>
           </article>
-          <article class="panel reveal proj" style="--d:1">
-            <p class="proj-kind">Personal project · 2026</p>
-            <h3>Blue Team Notes</h3>
-            <p>This site: a free learning platform for aspiring SOC analysts. ${total} study notes across ${DATA.tracks.length} courses, from Pre-Security to SANS SEC450, with ${DIAGRAMS} interactive diagrams, section-level search, and a full English version of every note.</p>
-            <ul class="proj-list">
-              <li><b>Automated publishing:</b> every push to a course repository rebuilds the search index and renders its diagrams with GitHub Actions, so new notes go live with no manual steps.</li>
-              <li><b>Bilingual:</b> every note in Arabic with English terms, or English only.</li>
-            </ul>
-            <ul class="chips sm">${['JavaScript', 'GitHub Actions', 'GitHub Pages', 'Mermaid', 'Technical Writing'].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-            <a class="btn proj-go" href="?courses">${ic('layers')}Browse the courses</a>
+          <article class="panel reveal case" style="--d:1">
+            <header class="case-head"><p class="proj-kind">Personal project · 2026</p><h3>Blue Team Notes</h3></header>
+            <dl class="case-grid">
+              <div><dt>${ic('c_target')}Goal</dt><dd>A free place for aspiring SOC analysts to learn the field from zero, in Arabic with English terms or in English only.</dd></div>
+              <div><dt>${ic('tools')}What I built</dt><dd>This site. Every push to a course repository rebuilds the index, the search and the diagrams with GitHub Actions, so new notes go live with no manual steps.</dd></div>
+            </dl>
+            <p class="case-sub">By the numbers</p>
+            <div class="case-nums">
+              <div><b>${total}</b><span>Notes</span></div>
+              <div><b>${DATA.tracks.length}</b><span>Courses</span></div>
+              <div><b>${DIAGRAMS}</b><span>Diagrams</span></div>
+              <div><b>2</b><span>Languages</span></div>
+            </div>
+            <footer class="case-foot"><ul class="chips sm">${['JavaScript', 'GitHub Actions', 'GitHub Pages', 'Mermaid', 'Technical Writing'].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+              <a class="btn proj-go" href="?courses">${ic('layers')}Browse the courses</a></footer>
           </article>
         </div>`)}
 
@@ -1201,8 +1264,13 @@ ${trail([], '<code>whoami</code>')}
         </div>
         <div class="who-cta reveal">
           <p>Hiring for a SOC team, or have a question about the notes?</p>
-          <div class="actions"><a class="btn primary" href="mailto:${ME.email}?subject=${encodeURIComponent('Hello Amr')}">${ic('mail')}Send a message</a><a class="btn" href="${ME.cv}" download target="_blank" rel="noopener">${ic('download')}Download CV</a></div>
+          <div class="actions"><a class="btn primary" href="mailto:${ME.email}?subject=${encodeURIComponent('Hello Amr')}">${ic('mail')}Send a message</a><a class="btn" href="${ME.cv}" download target="_blank" rel="noopener">${ic('download')}Download CV</a><button class="btn" type="button" data-print>${ic('notes')}Print this page</button></div>
         </div>`)}
+    </div>
+    <div class="who-dock" role="region" aria-label="Quick contact">
+      <p><i></i>Open to SOC Analyst roles</p>
+      <a class="btn primary" href="${ME.cv}" download target="_blank" rel="noopener">${ic('download')}CV</a>
+      <a class="btn icon-only" href="mailto:${ME.email}" aria-label="Send an email">${ic('mail')}</a>
     </div>`;
     V.enhance(main);
 
@@ -1301,6 +1369,12 @@ ${trail([], '<code>whoami</code>')}
         p.style.setProperty('--mx', `${e.clientX - r.left}px`); p.style.setProperty('--my', `${e.clientY - r.top}px`);
       });
     }
+    // print: load the lazy certificate thumbnails first so the paper copy is complete
+    main.querySelector('[data-print]')?.addEventListener('click', () => {
+      const imgs = [...main.querySelectorAll('img[loading="lazy"]')];
+      imgs.forEach((im) => { im.loading = 'eager'; });
+      Promise.race([Promise.all(imgs.map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })))), new Promise((r) => setTimeout(r, 3000))]).then(() => print());
+    });
     if (location.hash) setTimeout(() => scrollToHash(location.hash), 80); else scrollTo(0, 0);
   }
 
