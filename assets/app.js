@@ -804,8 +804,8 @@ ${trail([], 'Interview Questions')}
 
   /* ---------- whoami: the author's profile ---------- */
   const ME = {
-    name: 'Amr Yasser', role: 'Cybersecurity Instructor · Blue Team & SOC', place: 'Cairo, Egypt',
-    email: 'amry02077@gmail.com', phone: '+20 115 556 3245', tel: '+201155563245',
+    name: 'Bn Yasser', legal: 'Amr Yasser', role: 'Cybersecurity Instructor · Blue Team & SOC', place: 'Cairo, Egypt',
+    email: 'amry02077@gmail.com',
     linkedin: 'https://www.linkedin.com/in/bn-yasser/', github: 'https://github.com/ammaryasser28',
     cv: 'assets/Amr_Yasser_SOC_Analyst_CV.pdf',
     summary: 'Blue Team and SOC-focused cybersecurity professional with a Computer Science degree and a SOC-specialized Cybersecurity Diploma. Hands-on in security monitoring, alert triage, log analysis and incident investigation with Splunk SIEM, Wireshark, and Windows Security Event Logs.',
@@ -857,7 +857,7 @@ ${trail([], 'Interview Questions')}
   let whoTimer = 0;
   let whoScroll = null;
   function renderWhoami() {
-    document.title = 'Amr Yasser | Cybersecurity Instructor';
+    document.title = `${ME.name} (${ME.legal}) | Cybersecurity Instructor`;
     const total = DATA.tracks.reduce((a, t) => a + t.count, 0);
     const issuers = [...new Set(ME.certs.map((c) => c.by))];
     const sec = (id, icon, title, sub, body, cls = '') => `
@@ -865,7 +865,7 @@ ${trail([], 'Interview Questions')}
         <div class="who-head reveal"><span class="panel-ico">${ic(icon)}</span><div><h2 id="${id}-h">${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div></div>
         ${body}
       </section>`;
-    const photo = `<span class="avatar xl"><img src="${PHOTO}" alt="${ME.name}" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">AY</span></span>`;
+    const photo = `<span class="avatar xl"><img src="${PHOTO}" alt="${ME.name}" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>`;
     main.innerHTML = `
     <div class="page who">
 ${trail([], '<code>whoami</code>')}
@@ -877,6 +877,7 @@ ${trail([], '<code>whoami</code>')}
           <div class="who-text">
             <p class="who-open"><i></i>Open to SOC Analyst roles</p>
             <h1 aria-label="${esc(ME.name)}">${[...ME.name].map((ch, k) => `<span aria-hidden="true" style="--i:${k}">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('')}</h1>
+            <p class="who-legal">${esc(ME.legal)}</p>
             <p class="who-role">${ME.role}<span>${ic('pin')}${ME.place}</span></p>
             <p class="who-sum">${esc(ME.summary)}</p>
             <div class="actions">
@@ -887,8 +888,8 @@ ${trail([], '<code>whoami</code>')}
             </div>
           </div>
         </div>
-        <div class="term" role="img" aria-label="Terminal: whoami prints amr_yasser, a SOC Analyst in Cairo, Egypt">
-          <div class="term-bar"><i></i><i></i><i></i><span>amr@blue-team: ~</span></div>
+        <div class="term" role="img" aria-label="Terminal: whoami prints bn_yasser, a SOC Analyst in Cairo, Egypt">
+          <div class="term-bar"><i></i><i></i><i></i><span>bnyasser@blue-team: ~</span></div>
           <div class="term-body" id="term" aria-hidden="true"></div>
         </div>
       </header>
@@ -991,9 +992,8 @@ ${trail([], '<code>whoami</code>')}
       ${sec('contact', 'mail', 'Contact', 'The fastest way to reach me is email or LinkedIn.', `
         <div class="who-contact">
           <a class="panel reveal ct" href="mailto:${ME.email}"><span class="panel-ico">${ic('mail')}</span><span><small>Email</small><b>${ME.email}</b></span></a>
-          <a class="panel reveal ct" style="--d:1" href="tel:${ME.tel}"><span class="panel-ico">${ic('phone')}</span><span><small>Phone</small><b>${ME.phone}</b></span></a>
-          <a class="panel reveal ct" style="--d:2" href="${ME.linkedin}" target="_blank" rel="noopener"><span class="panel-ico">${ic('linkedin')}</span><span><small>LinkedIn</small><b>bn-yasser</b></span></a>
-          <div class="panel reveal ct" style="--d:3"><span class="panel-ico">${ic('pin')}</span><span><small>Location</small><b>${ME.place}</b></span></div>
+          <a class="panel reveal ct" style="--d:1" href="${ME.linkedin}" target="_blank" rel="noopener"><span class="panel-ico">${ic('linkedin')}</span><span><small>LinkedIn</small><b>bn-yasser</b></span></a>
+          <div class="panel reveal ct" style="--d:2"><span class="panel-ico">${ic('pin')}</span><span><small>Location</small><b>${ME.place}</b></span></div>
         </div>
         <div class="who-cta reveal">
           <p>Hiring for a SOC team, or have a question about the notes?</p>
@@ -1005,8 +1005,8 @@ ${trail([], '<code>whoami</code>')}
     // the terminal types its commands once, then stays
     clearTimeout(whoTimer);
     const term = document.getElementById('term');
-    const lines = [['whoami', 'amr_yasser'], ['cat role.txt', 'Cybersecurity Instructor · Cairo, Egypt'], ['ls skills/', 'siem/  log-analysis/  incident-response/\nactive-directory/  network-security/'], ['cat status.txt', 'open to SOC Analyst roles']];
-    const prompt = '<span class="t-p">amr@blue-team</span><span class="t-c">:</span><span class="t-d">~</span><span class="t-c">$</span> ';
+    const lines = [['whoami', 'bn_yasser'], ['cat role.txt', 'Cybersecurity Instructor · Cairo, Egypt'], ['ls skills/', 'siem/  log-analysis/  incident-response/\nactive-directory/  network-security/'], ['cat status.txt', 'open to SOC Analyst roles']];
+    const prompt = '<span class="t-p">bnyasser@blue-team</span><span class="t-c">:</span><span class="t-d">~</span><span class="t-c">$</span> ';
     const row = (cmd, out) => `<div class="t-row">${prompt}<span class="t-cmd">${esc(cmd)}</span></div>${out === null ? '' : `<div class="t-out">${esc(out)}</div>`}`;
     // then it keeps watching: a quiet tail of the alert log, the way a SOC screen never stops
     const feed = [['info', '4624', 'logon ok', 'jdoe @ WS-14'], ['warn', '4625', 'failed logon x6', 'admin @ DC-01'], ['alert', 'T1110', 'brute force', 'triaged, #1042'],
