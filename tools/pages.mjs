@@ -74,7 +74,7 @@ function page(t, n, i, all, mix, en) {
   const prev = all[i - 1], next = all[i + 1];
   const ld = [{
     '@context': 'https://schema.org', '@type': 'TechArticle', headline: title, description: desc, url, image: img,
-    inLanguage: en ? ['ar', 'en'] : 'ar', author: { '@type': 'Person', name: 'Bn Yasser', alternateName: 'Amr Yasser', url: `${SITE}/?whoami` },
+    inLanguage: en ? ['ar', 'en'] : 'ar', author: { '@type': 'Person', name: 'Bn Yasser', alternateName: 'Amr Yasser', url: `${SITE}/whoami/` },
     isPartOf: { '@type': 'Course', name: t.name, url: `${SITE}/?t=${t.slug}` }, ...(n.updated ? { dateModified: n.updated } : {}), ...(n.added ? { datePublished: n.added } : {}),
   }, {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -108,7 +108,7 @@ function page(t, n, i, all, mix, en) {
     <article class="note static-note" data-c="${t.slug}">
       <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=${t.slug}">${esc(t.name)}</a></li><li aria-current="page">${esc(title)}</li></ol></nav>
       <header class="note-head"><h1>${esc(title)}</h1>
-        <p class="meta">${esc(t.name)}${n.section ? ` · ${esc(n.section)}` : ''} · Note ${i + 1} of ${all.length}${n.updated ? ` · Updated <time datetime="${n.updated}">${fmtDate(n.updated)}</time>` : ''} · by <a href="?whoami">Bn Yasser</a></p>
+        <p class="meta">${esc(t.name)}${n.section ? ` · ${esc(n.section)}` : ''} · Note ${i + 1} of ${all.length}${n.updated ? ` · Updated <time datetime="${n.updated}">${fmtDate(n.updated)}</time>` : ''} · by <a href="whoami/">Bn Yasser</a></p>
       </header>
       <div class="prose" dir="auto" lang="ar">${mix}</div>
       ${en ? `<section class="prose" lang="en" dir="ltr"><h2>English version</h2>${en}</section>` : ''}
@@ -119,6 +119,68 @@ function page(t, n, i, all, mix, en) {
     </article>`;
   html = html.replace(/<main id="main" tabindex="-1">[\s\S]*?<\/main>/, `<main id="main" tabindex="-1">${article}\n  </main>`);
   return { html, title, desc };
+}
+
+// ---------- the author's profile: whoami/ and whoami/ar/ ----------
+// The page itself is drawn by assets/app.js (ME and ME_AR); this copy is what search engines and link previews read.
+// Keep the summary in step with ME.summary / ME_AR.summary there.
+const WHO = {
+  en: { url: `${SITE}/whoami/`, lang: 'en', dir: 'ltr', role: 'SOC Analyst & Cybersecurity Instructor', place: 'Cairo, Egypt',
+    summary: 'Blue Team and SOC-focused cybersecurity professional with a Computer Science degree and a SOC-specialized Cybersecurity Diploma. Hands-on in security monitoring, alert triage, log analysis and incident investigation with Splunk SIEM, Wireshark, and Windows Security Event Logs.',
+    open: 'Open to SOC Analyst roles', cv: 'Download CV', other: ['whoami/ar/', 'اقرأ الصفحة بالعربي'] },
+  ar: { url: `${SITE}/whoami/ar/`, lang: 'ar', dir: 'rtl', role: 'SOC Analyst & Cybersecurity Instructor', place: 'القاهرة، مصر',
+    summary: 'متخصص في الأمن السيبراني بتركيز على الـ Blue Team والـ SOC، حاصل على بكالوريوس علوم الحاسب ودبلومة أمن سيبراني تخصص SOC. خبرة عملية في Security Monitoring وAlert Triage وLog Analysis والتحقيق في الحوادث باستخدام Splunk SIEM وWireshark وWindows Security Event Logs.',
+    open: 'متاح لوظائف SOC Analyst', cv: 'تحميل الـ CV', other: ['whoami/', 'Read this page in English'] },
+};
+function whoPage(k) {
+  const w = WHO[k];
+  const title = `Bn Yasser (Amr Yasser) | ${w.role}`;
+  const desc = clip(w.summary);
+  const ld = [{
+    '@context': 'https://schema.org', '@type': 'ProfilePage', url: w.url, inLanguage: w.lang,
+    mainEntity: { '@type': 'Person', '@id': `${SITE}/#me`, name: 'Bn Yasser', alternateName: 'Amr Yasser', jobTitle: w.role, description: w.summary,
+      image: `${SITE}/assets/og-whoami.jpg`, address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
+      sameAs: ['https://www.linkedin.com/in/bn-yasser/', 'https://github.com/ammaryasser28'] },
+  }];
+  const head = [
+    `<title>${esc(title)}</title>`,
+    `<meta name="description" content="${esc(desc)}">`,
+    `<link rel="canonical" href="${w.url}">`,
+    `<link rel="alternate" hreflang="en" href="${WHO.en.url}">`,
+    `<link rel="alternate" hreflang="ar" href="${WHO.ar.url}">`,
+    `<link rel="alternate" hreflang="x-default" href="${WHO.en.url}">`,
+    `<meta property="og:type" content="profile">`,
+    `<meta property="og:url" content="${w.url}">`,
+    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:description" content="${esc(desc)}">`,
+    `<meta property="og:image" content="${SITE}/assets/og-whoami.jpg">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<meta property="og:image:alt" content="Bn Yasser, ${esc(w.role)}">`,
+    `<meta property="profile:first_name" content="Amr">`,
+    `<meta property="profile:last_name" content="Yasser">`,
+    `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
+  ].join('\n');
+  let html = shell
+    .replace(/<title>[\s\S]*?<\/title>\n/, '')
+    .replace(/<meta name="description"[^>]*>\n/, '')
+    .replace(/<link rel="canonical"[^>]*>\n/, '')
+    .replace(/<meta property="og:[^>]*>\n/g, '')
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n/g, '')
+    .replace('<meta name="twitter:card"', `${head}\n<meta name="twitter:card"`);
+  if (k === 'ar') html = html.replace(/<html lang="[^"]*"/, '<html lang="ar"');
+  const body = `
+    <article class="note static-note static-who" lang="${w.lang}" dir="${w.dir}">
+      <header class="note-head"><p>${esc(w.open)}</p><h1>Bn Yasser</h1><p>Amr Yasser · <span dir="ltr">${esc(w.role)}</span> · ${esc(w.place)}</p></header>
+      <p>${esc(w.summary)}</p>
+      <p><a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf">${esc(w.cv)}</a> · <a href="https://www.linkedin.com/in/bn-yasser/">LinkedIn</a> · <a href="https://github.com/ammaryasser28">GitHub</a> · <a href="${w.other[0]}">${esc(w.other[1])}</a></p>
+    </article>`;
+  return html.replace(/<main id="main" tabindex="-1">[\s\S]*?<\/main>/, `<main id="main" tabindex="-1">${body}\n  </main>`);
+}
+for (const k of ['en', 'ar']) {
+  const dir = path.join(ROOT, k === 'en' ? 'whoami' : 'whoami/ar');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), whoPage(k));
 }
 
 // ---------- the preview images ----------
@@ -201,7 +263,7 @@ const ogCard = (t, title, num) => `<!doctype html><html><head><meta charset="utf
   // sitemap: the main pages, every course and every note
   const today = new Date().toISOString().slice(0, 10);
   const newest = urls.map((u) => u.lastmod).filter(Boolean).sort().pop() || today;
-  const main = ['', '?courses', '?new', '?interview', '?whoami'].map((q) => ({ loc: `${SITE}/${q}`, lastmod: newest }))
+  const main = ['', '?courses', '?new', '?interview', 'whoami/', 'whoami/ar/'].map((q) => ({ loc: `${SITE}/${q}`, lastmod: newest }))
     .concat(manifest.tracks.map((t) => ({ loc: `${SITE}/?t=${t.slug}`, lastmod: newest })));
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${main.concat(urls).map((u) => `  <url><loc>${xml(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);

@@ -323,7 +323,7 @@ window.Visuals = (() => {
     svg.style.maxWidth = 'none'; svg.removeAttribute('height');
 
     // viewport + toolbar
-    const port = document.createElement('div'); port.className = 'dg-port';
+    const port = document.createElement('div'); port.className = 'dg-port'; port.tabIndex = 0;
     const pre = svg.parentElement; pre.replaceWith(port); port.appendChild(svg);
     const bar = document.createElement('div'); bar.className = 'dg-bar';
     bar.innerHTML = `<span class="dg-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M6 9v3h12V9M12 12v3"/></svg>Diagram<small class="dg-hint"></small></span>
