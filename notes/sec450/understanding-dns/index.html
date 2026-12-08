@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understanding DNS | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what DNS is and why it matters to every SOC Analyst, learn the different types of DNS Records, see how DNS works from the moment you…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/understanding-dns/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/understanding-dns/">
+<meta property="og:title" content="Understanding DNS | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what DNS is and why it matters to every SOC Analyst, learn the different types of DNS Records, see how DNS works from the moment you…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/understanding-dns.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Understanding DNS, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Understanding DNS","description":"You'll understand what DNS is and why it matters to every SOC Analyst, learn the different types of DNS Records, see how DNS works from the moment you…","url":"https://ammaryasser28.github.io/notes/sec450/understanding-dns/","image":"https://ammaryasser28.github.io/og/sec450/understanding-dns.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-04-21","datePublished":"2026-04-20"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Understanding DNS","item":"https://ammaryasser28.github.io/notes/sec450/understanding-dns/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Understanding DNS</li></ol></nav>
+      <header class="note-head"><h1>Understanding DNS</h1>
+        <p class="meta">SANS SEC450 · 450.2 - Understanding Your Network · Note 13 of 23 · Updated <time datetime="2026-04-21">21 Apr 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong>
+هتفهم إيه هو الـ DNS وليه بيهم كل SOC Analyst، وهتعرف أنواع الـ DNS Records المختلفة، وإزاي الـ DNS بيشتغل من أول ما تكتب اسم موقع لحد ما يتحول لـ IP Address، وإيه المخاطر اللي ممكن تتعمل باستخدام الـ DNS ضدك.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>الـ DNS أو <strong>Domain Name System</strong> هو واحد من أهم البروتوكولات اللي لازم أي <strong>SOC Analyst</strong> يفهمه كويس. في الواقع، تقريباً كل <strong>Incident</strong> هتشتغل عليه هيحتاج منك إنك تربط بين الـ <strong>IP Address</strong> والـ <strong>Domain Name</strong>. الـ DNS مش بس بروتوكول عادي، هو كمان أداة ممكن المهاجمين يستغلوها بطرق كتيرة زي الـ <strong>DNS Tunneling</strong> والـ <strong>DNS Spoofing</strong>.</p>
+<hr>
+<h2>why-dns-matters</h2>
+<h3>الفكرة الأساسية: دليل التليفون الرقمي</h3>
+<p>تخيل إنك عايز تتصل بـ John بس ما تعرفش رقمه، فبتدور في دليل التليفون على اسمه وبتلاقي الرقم. الـ DNS بيعمل نفس الموضوع بالضبط للإنترنت.</p>
+<ul>
+<li><strong>الاسم</strong> = <code>google.com</code></li>
+<li><strong>الرقم</strong> = <code>172.217.31.174</code></li>
+<li><strong>الـ DNS Server</strong> = دليل التليفون</li>
+</ul>
+<pre><code>أنت بتكتب: google.com
+    ↓
+الـ DNS بيرجع: 172.217.31.174
+    ↓
+المتصفح بيبعت: HTTP GET Request على 172.217.31.174
+</code></pre>
+<h3>ليه ده مهم للـ Blue Team؟</h3>
+<ol>
+<li><strong>كل Incident</strong> تقريباً بيحتاج ربط الـ IP بالـ Domain Name</li>
+<li>الـ DNS ممكن يتستخدم لـ <strong>Command &amp; Control (C2)</strong></li>
+<li>الـ DNS ممكن يتستخدم لـ <strong>Data Exfiltration</strong> عن طريق الـ <strong>DNS Tunneling</strong></li>
+<li>الـ DNS ممكن يتلاعب فيه عشان تحويل المستخدمين لمواقع مزيفة</li>
+<li>بيمدك بـ <strong>Threat Intelligence</strong> مهم عن الـ Attacker Infrastructure</li>
+</ol>
+<hr>
+<h2>dns-server-client-types</h2>
+<h3>1. Stub Resolver</h3>
+<p>ده الـ <strong>DNS Client</strong> اللي بيشتغل على جهازك (اللابتوب أو المحمول).</p>
+<ul>
+<li>هو اللي بيبدأ الـ <strong>DNS Query</strong></li>
+<li>ممكن يعمل <strong>Cache</strong> للإجابات اللي قبل كده شافها</li>
+<li>على Windows تقدر تشوف الـ Cache بالأمر ده:</li>
+</ul>
+<pre><code class="language-cmd">ipconfig /displaydns
+</code></pre>
+<blockquote>
+<p><strong>ملاحظة:</strong> Linux ما بيعملش Cache بشكل افتراضي.</p>
+</blockquote>
+<h3>2. Forwarding Server</h3>
+<p>ده عادةً بيكون الـ <strong>Home Router</strong> أو الـ <strong>Domain Controller</strong> في الشركة.</p>
+<ul>
+<li>بيحفظ الإجابات في الـ <strong>Cache</strong> عشان يردّ بسرعة</li>
+<li>ما بيعملش <strong>Recursion</strong> للـ Root Servers</li>
+<li>لو ما عندوش الإجابة، بيبعت السؤال لفوق للـ Caching Server</li>
+</ul>
+<h3>3. Caching/Recursive Server</h3>
+<p>ده الـ <strong>ISP DNS</strong> أو خدمات زي <strong>8.8.8.8</strong> (Google) أو <strong>1.1.1.1</strong> (Cloudflare).</p>
+<ul>
+<li>بيعمل <strong>Recursion</strong> كامل للـ Root Servers لو الإجابة مش موجودة في الـ Cache</li>
+<li>بيحفظ الإجابات للاستخدام التاني</li>
+<li>تقدر تعمل واحد في بيتك باستخدام <strong>Pi-Hole</strong></li>
+</ul>
+<h3>4. Authoritative Nameserver</h3>
+<p>ده الـ Server اللي عنده الإجابات الأصلية والنهائية.</p>
+<ul>
+<li><strong>ما بيعملش Cache ولا Recursion</strong></li>
+<li>هو المصدر الحقيقي للمعلومات</li>
+<li>مثال: <code>ns1.google.com</code> عنده الإجابات الأصلية لكل حاجة في <code>google.com</code></li>
+</ul>
+<hr>
+<h2>dns-lookup-route</h2>
+<h3>الـ Flow الكامل</h3>
+<p>لما بتكتب <code>google.com</code> في المتصفح وما فيش حاجة في الـ Cache، الرحلة بتتم على النحو ده:</p>
+<pre><code>1. جهازك (Stub Resolver) بيسأل الـ Local Forwarding Server
+2. الـ Forwarding Server ما عندوش الإجابة → بيسأل الـ Recursive Server
+3. الـ Recursive Server بيسأل الـ Root Nameservers &quot;.&quot;
+4. الـ Root Server بيقول: &quot;اسأل الـ .com Nameservers&quot;
+5. الـ Recursive Server بيسأل الـ .com Nameservers
+6. الـ .com Server بيقول: &quot;اسأل ns1.google.com&quot;
+7. الـ Recursive Server بيسأل ns1.google.com ويجيب الـ IP
+8. الإجابة بتتحفظ في Cache وبترجع لجهازك
+</code></pre>
+<h3>مفهوم الـ TTL</h3>
+<p>كل إجابة DNS بيكون معاها <strong>TTL (Time To Live)</strong> بالثواني.</p>
+<ul>
+<li>لو الـ TTL = 300 ثانية (5 دقايق)</li>
+<li>أي حد يسأل عن نفس الـ Domain في الـ 5 دقايق دول هيجيب الإجابة من الـ Cache على طول</li>
+<li>بعد انتهاء الـ TTL، الـ Cache بينتهي وبيتم الـ Query من أوله</li>
+</ul>
+<hr>
+<h2>dns-record-types</h2>
+<h3>A Record و AAAA Record</h3>
+<p>أهم نوع في الـ DNS وأكتر نوع هتشوفه.</p>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الاستخدام</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A</strong></td>
+<td>بيترجم Domain Name لـ IPv4 Address</td>
+</tr>
+<tr>
+<td><strong>AAAA</strong></td>
+<td>بيترجم Domain Name لـ IPv6 Address</td>
+</tr>
+</tbody></table>
+<p><strong>أهم الـ Fields في الـ A Record:</strong></p>
+<ul>
+<li><strong>Question:</strong> إيه الـ Domain اللي بيتسأل عنه؟</li>
+<li><strong>Answer:</strong> إيه الـ IP Address؟ (ممكن يكون أكتر من IP!)</li>
+<li><strong>Transaction ID:</strong> رقم بيربط الـ Request بالـ Response</li>
+<li><strong>TTL:</strong> قد إيه الإجابة هتتحفظ في الـ Cache (بالثواني)</li>
+<li><strong>Source/Destination IP:</strong> مين سأل؟ ومين اتسأل؟</li>
+</ul>
+<blockquote>
+<p><strong>مثال عملي:</strong>
+زيارة واحدة لـ <code>aol.com</code> بتولّد أكتر من 60 A Record Query لـ 58 Domain مختلف!</p>
+</blockquote>
+<h3>PTR Record</h3>
+<p>ده عكس الـ A Record، &quot;الرقم العكسي&quot; في الـ DNS.</p>
+<ul>
+<li>بتبعت الـ IP وبترجع الـ Domain Name</li>
+<li><strong>مهم جداً:</strong> الـ IP بيتكتب بالعكس!</li>
+<li>مثال: لو عايز تعمل Reverse Lookup لـ <code>8.8.4.4</code> هتشوف في الـ Wireshark: <code>4.4.8.8.in-addr.arpa</code></li>
+</ul>
+<pre><code class="language-bash"># في الـ Terminal
+nslookup 8.8.4.4
+</code></pre>
+<blockquote>
+<p><strong>تحذير:</strong> لا تعتمد على الـ PTR Record! ممكن يكون مختلف عن الـ A Record ومش لازم يكون صحيح.</p>
+</blockquote>
+<h3>TXT Record</h3>
+<p>بيخزن أي نص ASCII حتى 255 حرف.</p>
+<p><strong>الاستخدامات الرئيسية:</strong></p>
+<table>
+<thead>
+<tr>
+<th>الاستخدام</th>
+<th>الشرح</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>SPF (Sender Policy Framework)</strong></td>
+<td>قائمة بالـ Servers المسموح لها ترسل Email من الـ Domain ده</td>
+</tr>
+<tr>
+<td><strong>DKIM</strong></td>
+<td>Public Key بيستخدم للتحقق من توقيع الـ Email</td>
+</tr>
+<tr>
+<td><strong>Domain Ownership</strong></td>
+<td>إثبات ملكية الـ Domain لخدمات التحقق</td>
+</tr>
+</tbody></table>
+<p><strong>مثال على SPF Record:</strong></p>
+<pre><code>v=spf1 include:_spf.google.com ~all
+</code></pre>
+<blockquote>
+<p><strong>خطر أمني:</strong> الـ TXT Records ممكن تتستخدم في الـ DNS Tunneling! هنتكلم عنه لاحقاً.</p>
+</blockquote>
+<h3>CNAME Record</h3>
+<p>بيعمل Redirect من Domain لـ Domain تاني.</p>
+<pre><code>www.sec450.com  →  CNAME  →  sec450.com  →  1.2.3.4
+</code></pre>
+<p><strong>استخداماته:</strong></p>
+<ul>
+<li>تعدد الأسماء لنفس السيرفر (www, ftp, mail كلهم بيشيروا لنفس IP)</li>
+<li>تحويل <code>sans.org</code> لـ <code>www.sans.org</code> تلقائياً</li>
+</ul>
+<blockquote>
+<p><strong>تحذير:</strong> ما تعملش CNAME يشير لـ CNAME تاني لأن ده ممكن يعمل Loop لا نهاية!</p>
+</blockquote>
+<h3>MX Record</h3>
+<p>بيحدد الـ Mail Server المسؤول عن الـ Domain.</p>
+<p><strong>رحلة إرسال Email:</strong></p>
+<pre><code>1. MX Record Query لـ sec450.com → mail.sec450.com
+2. A Record Query لـ mail.sec450.com → 1.2.3.4
+3. SMTP Connection على الـ IP ده
+</code></pre>
+<p><strong>قاعدة مهمة:</strong> الـ Priority الأقل = أولوية أعلى (يتوجه إليه الـ Email أولاً)</p>
+<h3>SRV Record</h3>
+<p>بيساعد الـ Clients يلاقوا Service معينة على الـ Network.</p>
+<p><strong>الصيغة:</strong></p>
+<pre><code>_service._proto.name
+</code></pre>
+<p><strong>مثال:</strong></p>
+<pre><code>_ldap._tcp.sec450.com  →  LDAP service على TCP
+</code></pre>
+<p>هتشوفه كتير في بيئات الـ <strong>Active Directory</strong>.</p>
+<h3>NS Record</h3>
+<p>بيحدد اسم الـ Authoritative DNS Server للـ Domain.</p>
+<pre><code>google.com  →  NS  →  ns1.google.com
+</code></pre>
+<p>بيتخزن في مكانين:</p>
+<ol>
+<li>على الـ <strong>TLD Nameserver</strong> (مثلاً <code>.com</code>) للـ Delegation</li>
+<li>على الـ <strong>Domain&#39;s Own Nameservers</strong> كـ Authority Records</li>
+</ol>
+<hr>
+<h2>dns-many-to-many</h2>
+<h3>قواعد مهمة لازم تحفظها</h3>
+<p>هذه القواعد مهمة جداً في التحقيقات الأمنية:</p>
+<ol>
+<li><p><strong>Domain واحد ممكن يشير لأكتر من IP (أو ولا IP)</strong></p>
+<ul>
+<li><code>host_1.com</code> → <code>1.1.1.1</code> و <code>2.2.2.2</code></li>
+</ul>
+</li>
+<li><p><strong>أكتر من Domain ممكن يشيروا لنفس الـ IP</strong></p>
+<ul>
+<li><code>host_1.com</code> و <code>host_2.com</code> كلاهما → <code>2.2.2.2</code></li>
+</ul>
+</li>
+<li><p><strong>الـ PTR Record ممكن يشير لأي Domain (أو ولا حاجة)</strong></p>
+<ul>
+<li>مش لازم يكون نفس الـ Domain اللي طلبه</li>
+</ul>
+</li>
+<li><p><strong>أي حاجة من دي ممكن تتغير في أي وقت</strong></p>
+<ul>
+<li>ده مهم جداً في الـ Investigations!</li>
+</ul>
+</li>
+</ol>
+<h3>تأثير ده على التحقيقات</h3>
+<pre><code>سيناريو خطير:
+
+1. Attacker بيشتري evilsite.com
+2. بيوجّه evilsite.com لـ نفس IP بتاع google.com
+3. نظام الـ Security بيلاحظ نشاط مشبوه على evilsite.com
+4. أنت بتبلوك الـ IP
+5. النتيجة: بلوكت Google بدل ما بلوكت الـ Attacker!
+</code></pre>
+<blockquote>
+<p><strong>الدرس:</strong> دايماً اعمل Check على الـ Logs قبل ما تبلوك أي IP!</p>
+</blockquote>
+<hr>
+<h2>dns-misunderstanding-dangers</h2>
+<h3>PTR Records مش موثوق فيها</h3>
+<p>الـ RFC 1912 بيوصي بإن &quot;كل host بيبتدي منه ألف أمر، لازم يكون ليه PTR Record&quot;، بس في الواقع:</p>
+<ul>
+<li>الـ PTR مش دايماً موجود</li>
+<li>الـ PTR ممكن يشير لـ Domain غلط</li>
+<li>الـ PTR ممكن يتغير في أي وقت</li>
+</ul>
+<p><strong>مثال حقيقي من Google:</strong></p>
+<pre><code>google.com  →  A Record  →  142.250.6.206
+142.250.6.206  →  PTR Record  →  lga25s72-in-f14.1e100.net
+</code></pre>
+<p>لاحظ إن الـ PTR مش بيرجع <code>google.com</code> وده طبيعي جداً!</p>
+<p><strong>ليه <code>1e100.net</code>؟</strong>
+ده من Google! الـ <code>1e100</code> هو الطريقة العلمية لكتابة رقم الـ Googol (10^100) اللي اشتقوا منه اسم الشركة.</p>
+<hr>
+<h2>dns-diagrams</h2>
+<h3>مخطط رحلة الـ DNS Query</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Your Computer
+    participant F as Local Forwarding Server
+    participant R as Recursive DNS Server
+    participant ROOT as Root Nameservers
+    participant TLD as .com Nameservers
+    participant AUTH as ns1.google.com
+
+    C-&gt;&gt;F: What is google.com?
+    F-&gt;&gt;R: What is google.com? (not in cache)
+    R-&gt;&gt;ROOT: What is google.com?
+    ROOT-&gt;&gt;R: Ask .com nameservers
+    R-&gt;&gt;TLD: What is google.com?
+    TLD-&gt;&gt;R: Ask ns1.google.com
+    R-&gt;&gt;AUTH: What is google.com?
+    AUTH-&gt;&gt;R: 172.217.31.174 (TTL: 300)
+    R-&gt;&gt;F: 172.217.31.174 (cached)
+    F-&gt;&gt;C: 172.217.31.174 (cached)
+</code></pre>
+<h3>مخطط أنواع الـ DNS Servers</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Your Browser] --&gt; B[Stub Resolver on your PC]
+    B --&gt; C[Local Forwarding Server]
+    C --&gt; D[Caching/Recursive Server]
+    D --&gt; E[Root Nameservers]
+    D --&gt; F[TLD Nameservers]
+    D --&gt; G[Authoritative Nameserver]
+    G --&gt; H[Final Answer: IP Address]
+    H --&gt; D --&gt; C --&gt; B --&gt; A
+</code></pre>
+<h3>مخطط العلاقة المتعددة في الـ DNS</h3>
+<pre><code class="language-mermaid">flowchart LR
+    D1[host_1.com] --&gt;|A Record| IP1[1.1.1.1]
+    D1 --&gt;|A Record| IP2[2.2.2.2]
+    D2[host_2.com] --&gt;|A Record| IP2
+    D2 --&gt;|A Record| IP3[3.3.3.3]
+    IP2 --&gt;|PTR Record| D3[host_3.com]
+</code></pre>
+<h3>مخطط أنواع الـ DNS Records</h3>
+<pre><code class="language-mermaid">flowchart TD
+    DNS[DNS Records] --&gt; A_R[A Record: Domain to IPv4]
+    DNS --&gt; AAAA_R[AAAA Record: Domain to IPv6]
+    DNS --&gt; PTR_R[PTR Record: IP to Domain]
+    DNS --&gt; CNAME_R[CNAME Record: Domain to Domain]
+    DNS --&gt; MX_R[MX Record: Mail Server]
+    DNS --&gt; TXT_R[TXT Record: Text Data]
+    DNS --&gt; NS_R[NS Record: Nameserver Name]
+    DNS --&gt; SRV_R[SRV Record: Service Location]
+</code></pre>
+<hr>
+<h2>comparison-tables</h2>
+<h3>جدول أنواع الـ DNS Records الكاملة</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الكود</th>
+<th>الاستخدام</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A</strong></td>
+<td>1</td>
+<td>Domain → IPv4</td>
+<td><code>google.com → 142.250.6.206</code></td>
+</tr>
+<tr>
+<td><strong>AAAA</strong></td>
+<td>28</td>
+<td>Domain → IPv6</td>
+<td><code>google.com → 2607:f8b0:4004::200e</code></td>
+</tr>
+<tr>
+<td><strong>PTR</strong></td>
+<td>12</td>
+<td>IP → Domain</td>
+<td><code>206.6.250.142.in-addr.arpa → google.com</code></td>
+</tr>
+<tr>
+<td><strong>CNAME</strong></td>
+<td>5</td>
+<td>Domain → Domain</td>
+<td><code>www.example.com → example.com</code></td>
+</tr>
+<tr>
+<td><strong>MX</strong></td>
+<td>15</td>
+<td>Mail Server</td>
+<td><code>sec450.com → mail.sec450.com</code></td>
+</tr>
+<tr>
+<td><strong>TXT</strong></td>
+<td>16</td>
+<td>Text Data</td>
+<td><code>v=spf1 include:_spf.google.com ~all</code></td>
+</tr>
+<tr>
+<td><strong>NS</strong></td>
+<td>2</td>
+<td>Nameserver</td>
+<td><code>google.com → ns1.google.com</code></td>
+</tr>
+<tr>
+<td><strong>SRV</strong></td>
+<td>33</td>
+<td>Service Location</td>
+<td><code>_ldap._tcp.sec450.com → ldap.sec450.com:389</code></td>
+</tr>
+</tbody></table>
+<h3>مقارنة أنواع الـ DNS Servers</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>Cache</th>
+<th>Recursion</th>
+<th>Authority</th>
+<th>المثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Stub Resolver</strong></td>
+<td>أحياناً</td>
+<td>لا</td>
+<td>لا</td>
+<td>جهازك الشخصي</td>
+</tr>
+<tr>
+<td><strong>Forwarding Server</strong></td>
+<td>نعم</td>
+<td>لا</td>
+<td>لا</td>
+<td>Home Router, Domain Controller</td>
+</tr>
+<tr>
+<td><strong>Caching/Recursive</strong></td>
+<td>نعم</td>
+<td>نعم</td>
+<td>لا</td>
+<td>8.8.8.8, 1.1.1.1</td>
+</tr>
+<tr>
+<td><strong>Authoritative</strong></td>
+<td>لا</td>
+<td>لا</td>
+<td>نعم</td>
+<td>ns1.google.com</td>
+</tr>
+</tbody></table>
+<h3>أوامر مفيدة للـ DNS Analysis</h3>
+<table>
+<thead>
+<tr>
+<th>الأمر</th>
+<th>الاستخدام</th>
+<th>المنصة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>nslookup google.com</code></td>
+<td>A Record Query</td>
+<td>Windows/Linux</td>
+</tr>
+<tr>
+<td><code>nslookup -type=mx google.com</code></td>
+<td>MX Record Query</td>
+<td>Windows/Linux</td>
+</tr>
+<tr>
+<td><code>nslookup 8.8.4.4</code></td>
+<td>PTR Record Query</td>
+<td>Windows/Linux</td>
+</tr>
+<tr>
+<td><code>dig google.com A</code></td>
+<td>A Record Query تفصيلي</td>
+<td>Linux</td>
+</tr>
+<tr>
+<td><code>dig -x 8.8.4.4</code></td>
+<td>Reverse DNS Lookup</td>
+<td>Linux</td>
+</tr>
+<tr>
+<td><code>ipconfig /displaydns</code></td>
+<td>عرض الـ DNS Cache</td>
+<td>Windows</td>
+</tr>
+<tr>
+<td><code>host -t txt google.com</code></td>
+<td>TXT Records</td>
+<td>Linux</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>key-notes</h2>
+<blockquote>
+<p>[!IMPORTANT]
+الـ <strong>PTR Record</strong> مش موثوق فيه! ما تبنيش قراراتك الأمنية عليه لوحده. دايماً اتحقق من الـ A Record مقارنةً بالـ PTR.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+لو لاقيت Domain مشبوه بيشير لـ IP بتاع موقع موثوق (زي Google)، <strong>لا تبلوك الـ IP دا فوراً!</strong> هتبلوك الموقع الموثوق بالغلط! دايماً ابلوك الـ <strong>Domain</strong> مش الـ IP في الحالات دي.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+الـ <strong>Transaction ID</strong> في الـ DNS مهم جداً. بيربط كل <strong>Request</strong> بـ <strong>Response</strong> بتاعته. مفيد جداً في الـ Analysis.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+لما تعمل تحقيق في Incident، دايماً اجمع الـ <strong>Domain Name</strong> والـ <strong>IP Address</strong> مع بعض. لو عندك الـ Domain بس أو الـ IP بس، هتفوتك معلومات مهمة جداً.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+الـ <strong>TXT Records</strong> ممكن تتستخدم لـ <strong>DNS Tunneling</strong> وهو تقنية بيستخدمها المهاجمين عشان يسرّبوا Data أو يتحكموا في Malware عبر بروتوكول الـ DNS. لازم تراقب الـ TXT Records غير العادية!</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+الـ <strong>TTL</strong> المنخفض جداً ممكن يكون مؤشر خطر! المهاجمين أحياناً بيستخدموا TTL قصير جداً عشان يقدروا يغيروا الـ IP بسرعة ويتهربوا من الـ Blocking.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>النقاط الأساسية</h3>
+<ul>
+<li>الـ <strong>DNS</strong> هو &quot;دليل التليفون&quot; للإنترنت، بيترجم الأسماء لأرقام</li>
+<li>في <strong>4 أنواع</strong> من DNS Servers: Stub Resolver, Forwarding, Caching/Recursive, Authoritative</li>
+<li>الـ <strong>A Record</strong> هو الأهم وبيترجم Domain لـ IPv4</li>
+<li>الـ <strong>PTR Record</strong> هو العكس ومش موثوق فيه</li>
+<li>الـ <strong>CNAME</strong> بيعمل Alias من Domain لـ Domain</li>
+<li>الـ <strong>MX</strong> للـ Email، <strong>TXT</strong> للنصوص (زي SPF وDKIM)</li>
+<li>علاقة الـ DNS <strong>Many-to-Many</strong>: Domain واحد → أكتر من IP، وأكتر من Domain → IP واحد</li>
+<li>دايماً ابلوك الـ <strong>Domain</strong> مش الـ <strong>IP</strong> لتجنب Collateral Damage</li>
+<li>الـ <strong>TTL</strong> بيحدد قد إيه الإجابة تتحفظ في الـ Cache</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand what DNS is and why it matters to every SOC Analyst, learn the different types of DNS Records, see how DNS works from the moment you type a website name until it turns into an IP Address, and learn about the risks that can be carried out against you using DNS.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>DNS, or the <strong>Domain Name System</strong>, is one of the most important protocols that any <strong>SOC Analyst</strong> needs to understand well. In fact, almost every <strong>Incident</strong> you work on will require you to link an <strong>IP Address</strong> to a <strong>Domain Name</strong>. DNS isn&#39;t just an ordinary protocol; it&#39;s also a tool that attackers can exploit in many ways, such as <strong>DNS Tunneling</strong> and <strong>DNS Spoofing</strong>.</p>
+<hr>
+<h2>why-dns-matters</h2>
+<h3>The core idea: a digital phone book</h3>
+<p>Imagine you want to call John but you don&#39;t know his number, so you look up his name in the phone book and find the number. DNS does exactly the same thing for the internet.</p>
+<ul>
+<li><strong>The name</strong> = <code>google.com</code></li>
+<li><strong>The number</strong> = <code>172.217.31.174</code></li>
+<li><strong>The DNS Server</strong> = the phone book</li>
+</ul>
+<pre><code>You type: google.com
+    ↓
+DNS returns: 172.217.31.174
+    ↓
+The browser sends: an HTTP GET Request to 172.217.31.174
+</code></pre>
+<h3>Why does this matter to the Blue Team?</h3>
+<ol>
+<li>Almost <strong>every Incident</strong> requires linking the IP to the Domain Name</li>
+<li>DNS can be used for <strong>Command &amp; Control (C2)</strong></li>
+<li>DNS can be used for <strong>Data Exfiltration</strong> through <strong>DNS Tunneling</strong></li>
+<li>DNS can be manipulated to redirect users to fake websites</li>
+<li>It provides you with important <strong>Threat Intelligence</strong> about the Attacker Infrastructure</li>
+</ol>
+<hr>
+<h2>dns-server-client-types</h2>
+<h3>1. Stub Resolver</h3>
+<p>This is the <strong>DNS Client</strong> that runs on your device (your laptop or phone).</p>
+<ul>
+<li>It is what initiates the <strong>DNS Query</strong></li>
+<li>It can <strong>Cache</strong> answers it has already seen</li>
+<li>On Windows, you can view the Cache with this command:</li>
+</ul>
+<pre><code class="language-cmd">ipconfig /displaydns
+</code></pre>
+<blockquote>
+<p><strong>Note:</strong> Linux doesn&#39;t cache by default.</p>
+</blockquote>
+<h3>2. Forwarding Server</h3>
+<p>This is usually the <strong>Home Router</strong> or the company&#39;s <strong>Domain Controller</strong>.</p>
+<ul>
+<li>It stores answers in its <strong>Cache</strong> so it can respond quickly</li>
+<li>It doesn&#39;t perform <strong>Recursion</strong> to the Root Servers</li>
+<li>If it doesn&#39;t have the answer, it sends the question up to the Caching Server</li>
+</ul>
+<h3>3. Caching/Recursive Server</h3>
+<p>This is the <strong>ISP DNS</strong> or services such as <strong>8.8.8.8</strong> (Google) or <strong>1.1.1.1</strong> (Cloudflare).</p>
+<ul>
+<li>It performs full <strong>Recursion</strong> to the Root Servers if the answer isn&#39;t in the Cache</li>
+<li>It stores answers for later use</li>
+<li>You can run one at home using <strong>Pi-Hole</strong></li>
+</ul>
+<h3>4. Authoritative Nameserver</h3>
+<p>This is the Server that holds the original, definitive answers.</p>
+<ul>
+<li><strong>It performs neither Caching nor Recursion</strong></li>
+<li>It is the true source of the information</li>
+<li>Example: <code>ns1.google.com</code> holds the original answers for everything in <code>google.com</code></li>
+</ul>
+<hr>
+<h2>dns-lookup-route</h2>
+<h3>The complete Flow</h3>
+<p>When you type <code>google.com</code> in the browser and there&#39;s nothing in the Cache, the journey goes like this:</p>
+<pre><code>1. Your device (Stub Resolver) asks the Local Forwarding Server
+2. The Forwarding Server doesn&#39;t have the answer → it asks the Recursive Server
+3. The Recursive Server asks the Root Nameservers &quot;.&quot;
+4. The Root Server says: &quot;Ask the .com Nameservers&quot;
+5. The Recursive Server asks the .com Nameservers
+6. The .com Server says: &quot;Ask ns1.google.com&quot;
+7. The Recursive Server asks ns1.google.com and gets the IP
+8. The answer is stored in the Cache and returned to your device
+</code></pre>
+<h3>The TTL concept</h3>
+<p>Every DNS answer comes with a <strong>TTL (Time To Live)</strong> in seconds.</p>
+<ul>
+<li>If the TTL = 300 seconds (5 minutes)</li>
+<li>Anyone who asks about the same Domain within those 5 minutes gets the answer straight from the Cache</li>
+<li>Once the TTL expires, the Cache entry expires and the Query is done from scratch</li>
+</ul>
+<hr>
+<h2>dns-record-types</h2>
+<h3>A Record and AAAA Record</h3>
+<p>The most important type in DNS and the one you&#39;ll see most often.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A</strong></td>
+<td>Translates a Domain Name to an IPv4 Address</td>
+</tr>
+<tr>
+<td><strong>AAAA</strong></td>
+<td>Translates a Domain Name to an IPv6 Address</td>
+</tr>
+</tbody></table>
+<p><strong>The most important Fields in the A Record:</strong></p>
+<ul>
+<li><strong>Question:</strong> Which Domain is being asked about?</li>
+<li><strong>Answer:</strong> What is the IP Address? (There can be more than one IP!)</li>
+<li><strong>Transaction ID:</strong> A number that links the Request to the Response</li>
+<li><strong>TTL:</strong> How long the answer will be kept in the Cache (in seconds)</li>
+<li><strong>Source/Destination IP:</strong> Who asked? And who was asked?</li>
+</ul>
+<blockquote>
+<p><strong>A practical example:</strong>
+A single visit to <code>aol.com</code> generates more than 60 A Record Queries for 58 different Domains!</p>
+</blockquote>
+<h3>PTR Record</h3>
+<p>This is the opposite of the A Record — the &quot;reverse lookup&quot; of DNS.</p>
+<ul>
+<li>You send the IP and get back the Domain Name</li>
+<li><strong>Very important:</strong> The IP is written in reverse!</li>
+<li>Example: If you want to do a Reverse Lookup for <code>8.8.4.4</code>, you&#39;ll see this in Wireshark: <code>4.4.8.8.in-addr.arpa</code></li>
+</ul>
+<pre><code class="language-bash"># In the Terminal
+nslookup 8.8.4.4
+</code></pre>
+<blockquote>
+<p><strong>Warning:</strong> Don&#39;t rely on the PTR Record! It can differ from the A Record and isn&#39;t necessarily correct.</p>
+</blockquote>
+<h3>TXT Record</h3>
+<p>It stores any ASCII text up to 255 characters.</p>
+<p><strong>Main uses:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Use</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>SPF (Sender Policy Framework)</strong></td>
+<td>A list of the Servers allowed to send Email from this Domain</td>
+</tr>
+<tr>
+<td><strong>DKIM</strong></td>
+<td>A Public Key used to verify the Email&#39;s signature</td>
+</tr>
+<tr>
+<td><strong>Domain Ownership</strong></td>
+<td>Proving ownership of the Domain to verification services</td>
+</tr>
+</tbody></table>
+<p><strong>Example of an SPF Record:</strong></p>
+<pre><code>v=spf1 include:_spf.google.com ~all
+</code></pre>
+<blockquote>
+<p><strong>Security risk:</strong> TXT Records can be used for DNS Tunneling! We&#39;ll talk about it later.</p>
+</blockquote>
+<h3>CNAME Record</h3>
+<p>It Redirects from one Domain to another Domain.</p>
+<pre><code>www.sec450.com  →  CNAME  →  sec450.com  →  1.2.3.4
+</code></pre>
+<p><strong>Its uses:</strong></p>
+<ul>
+<li>Multiple names for the same server (www, ftp, and mail all point to the same IP)</li>
+<li>Automatically redirecting <code>sans.org</code> to <code>www.sans.org</code></li>
+</ul>
+<blockquote>
+<p><strong>Warning:</strong> Don&#39;t make a CNAME point to another CNAME, because that can create an infinite Loop!</p>
+</blockquote>
+<h3>MX Record</h3>
+<p>It specifies the Mail Server responsible for the Domain.</p>
+<p><strong>The journey of sending an Email:</strong></p>
+<pre><code>1. MX Record Query for sec450.com → mail.sec450.com
+2. A Record Query for mail.sec450.com → 1.2.3.4
+3. SMTP Connection to that IP
+</code></pre>
+<p><strong>Important rule:</strong> A lower Priority value = a higher priority (the Email is sent to it first)</p>
+<h3>SRV Record</h3>
+<p>It helps Clients find a specific Service on the Network.</p>
+<p><strong>Syntax:</strong></p>
+<pre><code>_service._proto.name
+</code></pre>
+<p><strong>Example:</strong></p>
+<pre><code>_ldap._tcp.sec450.com  →  LDAP service over TCP
+</code></pre>
+<p>You&#39;ll see it a lot in <strong>Active Directory</strong> environments.</p>
+<h3>NS Record</h3>
+<p>It specifies the name of the Authoritative DNS Server for the Domain.</p>
+<pre><code>google.com  →  NS  →  ns1.google.com
+</code></pre>
+<p>It is stored in two places:</p>
+<ol>
+<li>On the <strong>TLD Nameserver</strong> (for example <code>.com</code>) for Delegation</li>
+<li>On the <strong>Domain&#39;s Own Nameservers</strong> as Authority Records</li>
+</ol>
+<hr>
+<h2>dns-many-to-many</h2>
+<h3>Important rules you need to memorize</h3>
+<p>These rules are very important in security investigations:</p>
+<ol>
+<li><p><strong>A single Domain can point to more than one IP (or to no IP at all)</strong></p>
+<ul>
+<li><code>host_1.com</code> → <code>1.1.1.1</code> and <code>2.2.2.2</code></li>
+</ul>
+</li>
+<li><p><strong>Multiple Domains can point to the same IP</strong></p>
+<ul>
+<li><code>host_1.com</code> and <code>host_2.com</code> both → <code>2.2.2.2</code></li>
+</ul>
+</li>
+<li><p><strong>A PTR Record can point to any Domain (or to nothing)</strong></p>
+<ul>
+<li>It doesn&#39;t have to be the same Domain that was requested</li>
+</ul>
+</li>
+<li><p><strong>Any of these can change at any time</strong></p>
+<ul>
+<li>This is very important in Investigations!</li>
+</ul>
+</li>
+</ol>
+<h3>How this affects investigations</h3>
+<pre><code>A dangerous scenario:
+
+1. An Attacker buys evilsite.com
+2. They point evilsite.com to the same IP as google.com
+3. The Security system notices suspicious activity on evilsite.com
+4. You block the IP
+5. The result: you blocked Google instead of blocking the Attacker!
+</code></pre>
+<blockquote>
+<p><strong>The lesson:</strong> Always Check the Logs before you block any IP!</p>
+</blockquote>
+<hr>
+<h2>dns-misunderstanding-dangers</h2>
+<h3>PTR Records aren&#39;t trustworthy</h3>
+<p>RFC 1912 recommends that &quot;every Internet-reachable host should have a PTR Record,&quot; but in reality:</p>
+<ul>
+<li>The PTR isn&#39;t always present</li>
+<li>The PTR can point to the wrong Domain</li>
+<li>The PTR can change at any time</li>
+</ul>
+<p><strong>A real example from Google:</strong></p>
+<pre><code>google.com  →  A Record  →  142.250.6.206
+142.250.6.206  →  PTR Record  →  lga25s72-in-f14.1e100.net
+</code></pre>
+<p>Notice that the PTR doesn&#39;t return <code>google.com</code>, and that&#39;s completely normal!</p>
+<p><strong>Why <code>1e100.net</code>?</strong>
+It comes from Google! <code>1e100</code> is the scientific way of writing the number Googol (10^100), from which the company&#39;s name was derived.</p>
+<hr>
+<h2>dns-diagrams</h2>
+<h3>DNS Query journey diagram</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Your Computer
+    participant F as Local Forwarding Server
+    participant R as Recursive DNS Server
+    participant ROOT as Root Nameservers
+    participant TLD as .com Nameservers
+    participant AUTH as ns1.google.com
+
+    C-&gt;&gt;F: What is google.com?
+    F-&gt;&gt;R: What is google.com? (not in cache)
+    R-&gt;&gt;ROOT: What is google.com?
+    ROOT-&gt;&gt;R: Ask .com nameservers
+    R-&gt;&gt;TLD: What is google.com?
+    TLD-&gt;&gt;R: Ask ns1.google.com
+    R-&gt;&gt;AUTH: What is google.com?
+    AUTH-&gt;&gt;R: 172.217.31.174 (TTL: 300)
+    R-&gt;&gt;F: 172.217.31.174 (cached)
+    F-&gt;&gt;C: 172.217.31.174 (cached)
+</code></pre>
+<h3>DNS Server types diagram</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Your Browser] --&gt; B[Stub Resolver on your PC]
+    B --&gt; C[Local Forwarding Server]
+    C --&gt; D[Caching/Recursive Server]
+    D --&gt; E[Root Nameservers]
+    D --&gt; F[TLD Nameservers]
+    D --&gt; G[Authoritative Nameserver]
+    G --&gt; H[Final Answer: IP Address]
+    H --&gt; D --&gt; C --&gt; B --&gt; A
+</code></pre>
+<h3>DNS many-to-many relationship diagram</h3>
+<pre><code class="language-mermaid">flowchart LR
+    D1[host_1.com] --&gt;|A Record| IP1[1.1.1.1]
+    D1 --&gt;|A Record| IP2[2.2.2.2]
+    D2[host_2.com] --&gt;|A Record| IP2
+    D2 --&gt;|A Record| IP3[3.3.3.3]
+    IP2 --&gt;|PTR Record| D3[host_3.com]
+</code></pre>
+<h3>DNS Record types diagram</h3>
+<pre><code class="language-mermaid">flowchart TD
+    DNS[DNS Records] --&gt; A_R[A Record: Domain to IPv4]
+    DNS --&gt; AAAA_R[AAAA Record: Domain to IPv6]
+    DNS --&gt; PTR_R[PTR Record: IP to Domain]
+    DNS --&gt; CNAME_R[CNAME Record: Domain to Domain]
+    DNS --&gt; MX_R[MX Record: Mail Server]
+    DNS --&gt; TXT_R[TXT Record: Text Data]
+    DNS --&gt; NS_R[NS Record: Nameserver Name]
+    DNS --&gt; SRV_R[SRV Record: Service Location]
+</code></pre>
+<hr>
+<h2>comparison-tables</h2>
+<h3>Complete table of DNS Record types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Code</th>
+<th>Use</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A</strong></td>
+<td>1</td>
+<td>Domain → IPv4</td>
+<td><code>google.com → 142.250.6.206</code></td>
+</tr>
+<tr>
+<td><strong>AAAA</strong></td>
+<td>28</td>
+<td>Domain → IPv6</td>
+<td><code>google.com → 2607:f8b0:4004::200e</code></td>
+</tr>
+<tr>
+<td><strong>PTR</strong></td>
+<td>12</td>
+<td>IP → Domain</td>
+<td><code>206.6.250.142.in-addr.arpa → google.com</code></td>
+</tr>
+<tr>
+<td><strong>CNAME</strong></td>
+<td>5</td>
+<td>Domain → Domain</td>
+<td><code>www.example.com → example.com</code></td>
+</tr>
+<tr>
+<td><strong>MX</strong></td>
+<td>15</td>
+<td>Mail Server</td>
+<td><code>sec450.com → mail.sec450.com</code></td>
+</tr>
+<tr>
+<td><strong>TXT</strong></td>
+<td>16</td>
+<td>Text Data</td>
+<td><code>v=spf1 include:_spf.google.com ~all</code></td>
+</tr>
+<tr>
+<td><strong>NS</strong></td>
+<td>2</td>
+<td>Nameserver</td>
+<td><code>google.com → ns1.google.com</code></td>
+</tr>
+<tr>
+<td><strong>SRV</strong></td>
+<td>33</td>
+<td>Service Location</td>
+<td><code>_ldap._tcp.sec450.com → ldap.sec450.com:389</code></td>
+</tr>
+</tbody></table>
+<h3>Comparing DNS Server types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Cache</th>
+<th>Recursion</th>
+<th>Authority</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Stub Resolver</strong></td>
+<td>Sometimes</td>
+<td>No</td>
+<td>No</td>
+<td>Your personal device</td>
+</tr>
+<tr>
+<td><strong>Forwarding Server</strong></td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+<td>Home Router, Domain Controller</td>
+</tr>
+<tr>
+<td><strong>Caching/Recursive</strong></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No</td>
+<td>8.8.8.8, 1.1.1.1</td>
+</tr>
+<tr>
+<td><strong>Authoritative</strong></td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+<td>ns1.google.com</td>
+</tr>
+</tbody></table>
+<h3>Useful commands for DNS Analysis</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Use</th>
+<th>Platform</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>nslookup google.com</code></td>
+<td>A Record Query</td>
+<td>Windows/Linux</td>
+</tr>
+<tr>
+<td><code>nslookup -type=mx google.com</code></td>
+<td>MX Record Query</td>
+<td>Windows/Linux</td>
+</tr>
+<tr>
+<td><code>nslookup 8.8.4.4</code></td>
+<td>PTR Record Query</td>
+<td>Windows/Linux</td>
+</tr>
+<tr>
+<td><code>dig google.com A</code></td>
+<td>Detailed A Record Query</td>
+<td>Linux</td>
+</tr>
+<tr>
+<td><code>dig -x 8.8.4.4</code></td>
+<td>Reverse DNS Lookup</td>
+<td>Linux</td>
+</tr>
+<tr>
+<td><code>ipconfig /displaydns</code></td>
+<td>Display the DNS Cache</td>
+<td>Windows</td>
+</tr>
+<tr>
+<td><code>host -t txt google.com</code></td>
+<td>TXT Records</td>
+<td>Linux</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>key-notes</h2>
+<blockquote>
+<p>[!IMPORTANT]
+The <strong>PTR Record</strong> isn&#39;t trustworthy! Don&#39;t base your security decisions on it alone. Always verify the A Record against the PTR.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+If you find a suspicious Domain pointing to the IP of a trusted website (such as Google), <strong>don&#39;t block that IP right away!</strong> You&#39;ll block the trusted website by mistake! In these cases, always block the <strong>Domain</strong>, not the IP.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+The <strong>Transaction ID</strong> in DNS is very important. It links each <strong>Request</strong> to its <strong>Response</strong>. It&#39;s very useful in Analysis.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+When you investigate an Incident, always collect the <strong>Domain Name</strong> and the <strong>IP Address</strong> together. If you only have the Domain or only the IP, you&#39;ll miss very important information.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>TXT Records</strong> can be used for <strong>DNS Tunneling</strong>, a technique attackers use to exfiltrate Data or control Malware over the DNS protocol. You need to monitor unusual TXT Records!</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+A very low <strong>TTL</strong> can be a warning sign! Attackers sometimes use a very short TTL so they can change the IP quickly and evade Blocking.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>Key points</h3>
+<ul>
+<li><strong>DNS</strong> is the internet&#39;s &quot;phone book&quot;; it translates names into numbers</li>
+<li>There are <strong>4 types</strong> of DNS Servers: Stub Resolver, Forwarding, Caching/Recursive, Authoritative</li>
+<li>The <strong>A Record</strong> is the most important; it translates a Domain to IPv4</li>
+<li>The <strong>PTR Record</strong> is the reverse, and it isn&#39;t trustworthy</li>
+<li><strong>CNAME</strong> creates an Alias from one Domain to another Domain</li>
+<li><strong>MX</strong> is for Email, <strong>TXT</strong> is for text (such as SPF and DKIM)</li>
+<li>DNS relationships are <strong>Many-to-Many</strong>: one Domain → multiple IPs, and multiple Domains → one IP</li>
+<li>Always block the <strong>Domain</strong>, not the <strong>IP</strong>, to avoid Collateral Damage</li>
+<li>The <strong>TTL</strong> determines how long the answer is kept in the Cache</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/dns-analysis-and-attacks/"><small>Previous</small>DNS Analysis and Attacks</a>
+        <a class="next" href="notes/sec450/http-s-analysis-and-attacks/"><small>Next</small>HTTP(S) Analysis and Attacks</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hashing | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how Hashing works and what its core properties are (Deterministic, One-way, Fixed length, Avalanche Effect, Collision Resistance), how…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/hashing/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/hashing/">
+<meta property="og:title" content="Hashing | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how Hashing works and what its core properties are (Deterministic, One-way, Fixed length, Avalanche Effect, Collision Resistance), how…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/hashing.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hashing, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Hashing","description":"You'll understand how Hashing works and what its core properties are (Deterministic, One-way, Fixed length, Avalanche Effect, Collision Resistance), how…","url":"https://ammaryasser28.github.io/notes/intro/hashing/","image":"https://ammaryasser28.github.io/og/intro/hashing.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-08-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Hashing","item":"https://ammaryasser28.github.io/notes/intro/hashing/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Hashing</li></ol></nav>
+      <header class="note-head"><h1>Hashing</h1>
+        <p class="meta">Introduction to Cybersecurity · Cryptography · Note 14 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم الـ Hashing بيشتغل إزاي، وإيه خصائصه الأساسية (Deterministic, One-way, Fixed length, Avalanche Effect, Collision Resistance)، وإزاي بيتستخدم في تخزين الباسوردات وفحص سلامة الملفات، وليه بالرغم من قوته، لسه محتاج إضافة عشان يثبت هوية المرسل مش بس سلامة البيانات.</p>
+</blockquote>
+
+<hr>
+<h2>What is a Hash?</h2>
+<p>الـ Hash Function بتاخد أي <strong>Input</strong> (نص، ملف، باسورد، بيانات مهما كان حجمها) وبتنتج <strong>Output ثابت الحجم</strong> اسمه الـ <strong>Hash</strong> أو <strong>Message Digest</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Hashing <strong>مش تشفير (Encryption)</strong>. مفيش ليه Key، ومفيش طريقة ترجع بيها من الـ Hash للـ Original Data. هو عملية اتجاه واحد (One-Way) بالكامل. لو نسيت الباسورد، مفيش طريقة &quot;ترجّعه&quot; — لذلك أي سيستم صح بيطلب منك تعمل <strong>Reset</strong> مش <strong>Recovery</strong>.</p>
+</blockquote>
+<hr>
+<h2>Hash Function Properties</h2>
+<p>عشان أي Hash Function تتاعتبر آمنة Cryptographically، لازم تحقق كل الخصائص دي مع بعض:</p>
+<table>
+<thead>
+<tr>
+<th>الخاصية</th>
+<th>الشرح</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Deterministic</strong></td>
+<td>نفس الـ Input دايماً بينتج نفس الـ Hash بالظبط — <code>hash(&quot;hello&quot;) = X</code> كل مرة</td>
+</tr>
+<tr>
+<td><strong>Fixed Output Size</strong></td>
+<td>مهما كان حجم الـ Input، حجم الـ Output ثابت دايماً (مثلاً SHA-256 دايماً بينتج 256 bit)</td>
+</tr>
+<tr>
+<td><strong>One-Way (Preimage Resistance)</strong></td>
+<td>مستحيل (حسابياً) ترجع من الـ Hash للـ Original Data. رياضياً: بيدي Hash معين H، مستحيل نلاقي Input M بحيث <code>hash(M) = H</code></td>
+</tr>
+<tr>
+<td><strong>Avalanche Effect</strong></td>
+<td>تغيير بسيط جداً في الـ Input (حرف واحد حتى) بيدي تغيير كامل ومختلف تماماً في الـ Hash — <code>hash(&quot;hello&quot;) ≠ hash(&quot;Hello&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Collision Resistance</strong></td>
+<td>مستحيل (حسابياً) نلاقي Inputين مختلفين M1 و M2 بحيث <code>hash(M1) = hash(M2)</code></td>
+</tr>
+<tr>
+<td><strong>Fast</strong></td>
+<td>سريع جداً في الحساب مقارنة بعمليات الـ Encryption</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+لاحظ الفرق الدقيق بين <strong>One-Way (Preimage Resistance)</strong> و<strong>Collision Resistance</strong>: الأولى بتقول &quot;مستحيل ترجع من الـ Hash للـ Input الأصلي&quot;، والتانية بتقول &quot;مستحيل تلاقي Inputين مختلفين يديوا نفس الـ Hash&quot;. الاتنين مهمين لكن بيحموا من هجمات مختلفة.</p>
+</blockquote>
+<hr>
+<h2>Which Security Properties Does It Achieve?</h2>
+<p>زي ما اتفقنا نعمل مع كل موضوع، خلينا نطبق نفس الـ 5 مبادئ (Confidentiality, Integrity, Authentication, Non-repudiation, Key Exchange) على الـ Hashing:</p>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>بيحققه؟</th>
+<th>إزاي</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Confidentiality</td>
+<td>❌</td>
+<td>الـ Hash مش مصمم يخبي المحتوى — لو عرفت الـ Input الأصلي، أي حد يقدر يحسب نفس الـ Hash ويتأكد</td>
+</tr>
+<tr>
+<td><strong>Integrity</strong></td>
+<td>✅</td>
+<td>ده الهدف الأساسي والوحيد اللي الـ Hashing اتصمم عشانه</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>❌ (لوحده)</td>
+<td>الـ Hash العادي بيثبت إن البيانات متطابقة، لكن مش بيثبت <strong>مين</strong> اللي أرسلها</td>
+</tr>
+<tr>
+<td>Non-repudiation</td>
+<td>❌</td>
+<td>مفيش أي ربط بهوية — أي شخص يقدر يحسب نفس الـ Hash لنفس البيانات</td>
+</tr>
+<tr>
+<td>Key Exchange</td>
+<td>❌</td>
+<td>مالوش علاقة بالموضوع خالص</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Hashing → بيحقق Integrity بس.</strong> ده الهدف الأساسي والمباشر، وأي استخدام تاني بيبني عليه (زي تخزين الباسوردات) هو تطبيق فرعي لنفس المبدأ.</p>
+</blockquote>
+<hr>
+<h2>File Integrity Verification — Step by Step</h2>
+<p>تخيل إنك بتبعت ملف مهم عبر الإنترنت، العملية بتمشي كده:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Sender Hashes Data: H = hash of the file] --&gt; B[Sender Transmits: file and hash H sent together]
+    B --&gt; C[Receiver Hashes Data: H prime = hash of received file]
+    C --&gt; D[Compare Hashes: if H equals H prime data is unchanged, if not tampering detected]
+</code></pre>
+<ol>
+<li><strong>Sender Hashes Data:</strong> المرسل بيحسب Hash فريد (H) للملف الأصلي</li>
+<li><strong>Sender Transmits:</strong> الملف والـ Hash بتاعه (H) بيتبعتوا مع بعض للمستقبِل</li>
+<li><strong>Receiver Hashes Data:</strong> المستقبِل بيحسب Hash جديد (H&#39;) من الملف اللي استلمه</li>
+<li><strong>Compare Hashes:</strong> لو <code>H == H&#39;</code> يبقى البيانات ما اتغيرتش، ولو <code>H ≠ H&#39;</code> يبقى فيه تلاعب حصل</li>
+</ol>
+<hr>
+<h2>Practical Example: Verifying File Integrity</h2>
+<p>لو حمّلت برنامج من الإنترنت زي VLC، الموقع الرسمي بيعرض الـ Hash بتاع الـ <code>.exe</code>. بعد ما تحمّله، تحسب الـ Hash بنفسك وتقارنه — لو مختلف، يبقى الملف اتعدّل أو اتلاعب فيه.</p>
+<pre><code class="language-bash"># على Windows
+certutil -hashfile vlc.exe SHA256
+
+# على Linux
+sha256sum vlc.exe
+</code></pre>
+<blockquote>
+<p>[!TIP]
+الخطوة دي أساسية في أي عملية Threat Hunting أو Malware Analysis — دايماً قارن الـ Hash بتاع أي ملف تحمّله من مصدر خارجي مع الـ Hash المنشور رسمياً قبل ما تشغّله.</p>
+</blockquote>
+<hr>
+<h2>Hash vs Encryption</h2>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>Encryption</th>
+<th>Hashing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>المفتاح</td>
+<td>لازم Key</td>
+<td>مفيش Key</td>
+</tr>
+<tr>
+<td>الاتجاه</td>
+<td>ذهاباً وإياباً (Reversible)</td>
+<td>اتجاه واحد فقط (One-Way)</td>
+</tr>
+<tr>
+<td>الهدف</td>
+<td>السرية (Confidentiality)</td>
+<td>التحقق من السلامة (Integrity)</td>
+</tr>
+<tr>
+<td>حجم الـ Output</td>
+<td>بيتغير حسب حجم الـ Input</td>
+<td>ثابت دايماً بغض النظر عن حجم الـ Input</td>
+</tr>
+</tbody></table>
+<p><strong>استخدامات الـ Encryption:</strong></p>
+<ul>
+<li>Disk Encryption</li>
+<li>VPNs</li>
+<li>Web Traffic (HTTPS)</li>
+<li>حماية الملفات</li>
+</ul>
+<p><strong>استخدامات الـ Hashing:</strong></p>
+<ul>
+<li>تخزين الـ Passwords</li>
+<li>File Integrity Checks</li>
+<li>Digital Signatures</li>
+</ul>
+<hr>
+<h2>Hash Algorithms</h2>
+<h3>MDX Family</h3>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>الحجم</th>
+<th>الحالة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MD2</td>
+<td>128-bit</td>
+<td>بطيء جداً، متروك (Obsolete)</td>
+</tr>
+<tr>
+<td>MD4</td>
+<td>128-bit</td>
+<td>أسرع، متروك</td>
+</tr>
+<tr>
+<td>MD5</td>
+<td>128-bit</td>
+<td>الأشهر تاريخياً، لكن غير موصى به</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+الـ MDX Family كلها مش بتتستخدم في التطبيقات الأمنية الحديثة. الـ MD5 تحديداً فيه Collisions معروفة وموثقة — إياك تستخدمه لأي حاجة أمنية (زي تخزين باسوردات أو توقيعات).</p>
+</blockquote>
+<h3>SHA Family</h3>
+<p>بتاخد اسمها من <strong>NIST</strong> اللي صممها.</p>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>الحجم</th>
+<th>الحالة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SHA-0</td>
+<td>160-bit</td>
+<td>فيه عيوب، متروك</td>
+</tr>
+<tr>
+<td>SHA-1</td>
+<td>160-bit</td>
+<td>مكسور (Broken)، لا تستخدمه</td>
+</tr>
+<tr>
+<td><strong>SHA-256</strong></td>
+<td>256-bit</td>
+<td>المعيار الحالي (Current Standard)</td>
+</tr>
+<tr>
+<td>SHA-512</td>
+<td>512-bit</td>
+<td>أقوى، أبطأ نسبياً</td>
+</tr>
+<tr>
+<td>SHA-3</td>
+<td>متغير</td>
+<td>قوي جداً، احتياطي (Backup) لو SHA-2 اتكسر</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+الـ SHA-2 بيشمل مجموعة Algorithms، واسمها بيقولك حجم الـ Hash — يعني SHA-256 بينتج Hash بحجم 256-bit. الـ SHA-3 موجود كـ Backup احتياطي لو حد اكتشف ضعف كبير في الـ SHA-2 مستقبلاً، عشان النظام العالمي مايفضلش معتمد على عائلة واحدة بس.</p>
+</blockquote>
+<hr>
+<h2>How Hashing Is Used to Store Passwords</h2>
+<p>الاستخدام الأشهر للـ Hashing في الأمان هو تخزين كلمات المرور. العملية بتمشي كده:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[User Creates a Password: password = MyPas123] --&gt; B[System Hashes Password: stored_hash = hash of password]
+    B --&gt; C[Store Only Hash: database keeps stored_hash]
+    C --&gt; D[Password Verification at login: input hashed then compared with stored_hash]
+</code></pre>
+<p><strong>عند تسجيل الدخول:</strong></p>
+<ul>
+<li><code>input_password → hash → compare with stored_hash</code></li>
+<li>لو تطابقوا → Access Granted</li>
+<li>لو ما تطابقوش → Access Denied</li>
+</ul>
+<p><strong>ليه الطريقة دي بتحمي الباسوردات:</strong></p>
+<table>
+<thead>
+<tr>
+<th>السبب</th>
+<th>التفصيل</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Database Leak محدود الضرر</td>
+<td>لو الداتابيز اتسرقت، المهاجم بياخد Hashes بس مش الباسوردات الحقيقية</td>
+</tr>
+<tr>
+<td>Hashes مالهاش رجعة</td>
+<td>مستحيل (حسابياً) ترجع من الـ Hash للباسورد الأصلي</td>
+</tr>
+<tr>
+<td>المهاجم لازم يعمل Brute-force</td>
+<td>مفيش طريقة سريعة، المهاجم مضطر يجرب تخمينات كتير</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Hash Collisions</h2>
+<p>الـ <strong>Collision</strong> هو لما Inputين مختلفين ينتجوا نفس الـ Hash بالظبط.</p>
+<p>ده خطر جداً لأن:</p>
+<ul>
+<li>لو عندك File A، وعملت Collision مع File B الخبيث</li>
+<li>الـ Hash هيبان <strong>صح</strong> رغم إن الملف اتغير فعلياً</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+الـ SHA-1 والـ MDX Family فيهم Collisions موثقة ومعروفة — ده سبب رئيسي إنهم اتعملوا Deprecated في كل التطبيقات الأمنية الحديثة.</p>
+</blockquote>
+<p><strong>مثال تبسيطي (Birthday Paradox):</strong>
+لو عندك Hash Function بتنتج بس 100 قيمة ممكنة، وعندك 101 ملف مختلف — بالضرورة الرياضية فيه ملفين على الأقل هيعطوا نفس الـ Hash. ده المبدأ المعروف بـ <strong>Birthday Paradox</strong> في الـ Cryptography، وهو الأساس اللي بتتبنى عليه هجمات الـ Collision الحقيقية على خوارزميات ضعيفة.</p>
+<hr>
+<h2>Salting</h2>
+<p><strong>Salting</strong> هو إضافة <strong>قيمة عشوائية (Random Value)</strong> للباسورد قبل عملية الـ Hashing:</p>
+<pre><code>hash(password || salt)
+</code></pre>
+<p>النتيجة: نفس الباسورد لأكتر من مستخدم هينتج <strong>Hash مختلف تماماً لكل واحد فيهم</strong>، لأن كل مستخدم عنده Salt مختلف.</p>
+<p><strong>الـ Salting بيمنع:</strong></p>
+<ul>
+<li><strong>Rainbow Table Attacks</strong> — لأن الجداول المحسوبة مسبقاً (Precomputed Tables) بقت مش نافعة، لأن كل Hash دلوقتي مرتبط بـ Salt مختلف</li>
+<li><strong>Hash Reuse Across Users</strong> — يعني حتى لو مستخدمين استخدموا نفس الباسورد بالظبط، الـ Hash المخزّن هيبقى مختلف</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+الـ Salt نفسه مش لازم يكون سري — بيتخزن عادةً جنب الـ Hash في نفس الداتابيز. قوته مش في إنه سري، قوته في إنه <strong>فريد لكل مستخدم</strong>، وده بيكسر فكرة الجداول المحسوبة مسبقاً بالكامل.</p>
+</blockquote>
+<hr>
+<h2>What Hashing Alone Does NOT Prevent</h2>
+<p>بالرغم من كل قوة الـ Hashing، فيه حدود مهمة جداً لازم تكون واعي بيها:</p>
+<table>
+<thead>
+<tr>
+<th>المشكلة</th>
+<th>التفصيل</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Attacker Modifies Both</strong></td>
+<td>مهاجم نشط (Active Attacker) يقدر يعدّل البيانات <strong>والـ Hash بتاعها مع بعض</strong> أثناء النقل، فالمقارنة العادية (Simple Comparison) مش هتكتشف أي تلاعب</td>
+</tr>
+<tr>
+<td><strong>No Authentication</strong></td>
+<td>الـ Hashing مبيثبتش <strong>مين</strong> اللي أرسل البيانات، بس بيثبت إنها ما اتغيرتش من وقت ما اتحسب الـ Hash بتاعها</td>
+</tr>
+<tr>
+<td><strong>No Protection Against Active Attackers</strong></td>
+<td>مفيش أي دفاع ضد شخص بيتلاعب بشكل نشط في قناة الاتصال (Man-in-the-Middle)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>المشكلة:</strong> لو مهاجم قدر يعترض البيانات وهي ماشية في الشبكة، ويعدّل <strong>البيانات نفسها والـ Hash المرفق معاها في نفس الوقت</strong>، الطرف المستقبل مش هيقدر يكتشف إن فيه تلاعب حصل — لأن الـ Hash الجديد هيتطابق تماماً مع البيانات المعدّلة. الـ Hashing بيثبت &quot;اتساق البيانات مع نفسها&quot; بس، مش بيثبت <strong>مصداقيتها (Authenticity)</strong> ولا <strong>مصدرها</strong>.</p>
+<p><strong>الحل:</strong> <strong>HMAC (Hash-based Message Authentication Code)</strong> — اللي بيربط عملية الـ Hashing بمفتاح سري (Secret Key) معروف بس للطرفين الشرعيين، فمهاجم مالوش الـ Key ده مش هيقدر يزوّر Hash صحيح حتى لو عدّل البيانات بالكامل.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ Hash Function بتاخد أي Input وبتنتج Output ثابت الحجم (Hash / Message Digest)</li>
+<li>خصائصه الأساسية: <strong>Deterministic, Fixed Output Size, One-Way (Preimage Resistance), Avalanche Effect, Collision Resistance, Fast</strong></li>
+<li>بيحقق <strong>Integrity بس</strong> من بين الـ 5 Security Properties</li>
+<li>الـ Hashing مختلف تماماً عن الـ Encryption: مفيش Key، ومفيش رجعة (One-Way)</li>
+<li>بيتستخدم في: تخزين الباسوردات، فحص سلامة الملفات (File Integrity)، والـ Digital Signatures</li>
+<li><strong>MD5 و SHA-1</strong> أصبحوا غير آمنين بسبب Collisions موثقة — استخدم <strong>SHA-256</strong> أو أعلى</li>
+<li><strong>Salting</strong> بيحمي من Rainbow Table Attacks عن طريق ما يخلي كل Hash فريد لكل مستخدم</li>
+<li><strong>المشكلة:</strong> الـ Hashing لوحده مش بيحمي من مهاجم نشط يقدر يعدّل البيانات والـ Hash مع بعض — محتاج <strong>HMAC</strong> عشان يضيف طبقة الـ Authentication</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>الـ Hash Values بتعتبر من أهم الـ <strong>IOCs (Indicators of Compromise)</strong> — لما تشوف Hash معروف بتاع Malware (زي MD5 أو SHA-256) في Logs أو Files، ده دليل قاطع على وجود تهديد معروف مسبقاً</li>
+<li>MITRE ATT&amp;CK: تقنية <strong>T1553.004 (Install Root Certificate)</strong> وتقنيات تانية مرتبطة بـ Code Signing Bypass بتستغل ضعف بعض آليات التحقق من الـ Hash؛ وكمان <strong>T1027 (Obfuscated Files)</strong> بيستخدمها المهاجمين لتغيير الـ Hash بتاع Malware مع الحفاظ على نفس الوظيفة (Hash Evasion)</li>
+<li>في الـ Digital Forensics، الـ Hashing بيتستخدم لعمل <strong>Chain of Custody</strong> — يعني إثبات إن الدليل الرقمي (Evidence) ما اتلاعبش فيه من وقت الاستيلاء عليه لحد تقديمه في المحكمة</li>
+<li>أدوات عملية: <code>VirusTotal</code> بيسمحلك تدوّر بـ Hash بتاع أي ملف مشبوه وتشوف لو معروف كـ Malware من قبل؛ وأدوات زي <code>HashCalc</code> و <code>sha256sum</code> أساسية في أي Incident Response Workflow</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand how Hashing works and what its core properties are (Deterministic, One-way, Fixed length, Avalanche Effect, Collision Resistance), how it&#39;s used for storing passwords and checking file integrity, and why, despite its strength, it still needs something extra to prove the sender&#39;s identity, not just the integrity of the data.</p>
+</blockquote>
+
+<hr>
+<h2>What is a Hash?</h2>
+<p>A Hash Function takes any <strong>Input</strong> (text, a file, a password, data of any size) and produces a <strong>fixed-size Output</strong> called the <strong>Hash</strong> or <strong>Message Digest</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Hashing is <strong>not Encryption</strong>. It has no Key, and there&#39;s no way to get from the Hash back to the Original Data. It&#39;s an entirely One-Way process. If you forget your password, there&#39;s no way to &quot;bring it back&quot; — that&#39;s why any properly built system asks you to do a <strong>Reset</strong>, not a <strong>Recovery</strong>.</p>
+</blockquote>
+<hr>
+<h2>Hash Function Properties</h2>
+<p>For a Hash Function to be considered cryptographically secure, it must satisfy all of these properties together:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Deterministic</strong></td>
+<td>The same Input always produces exactly the same Hash — <code>hash(&quot;hello&quot;) = X</code> every time</td>
+</tr>
+<tr>
+<td><strong>Fixed Output Size</strong></td>
+<td>No matter how big the Input is, the Output size is always fixed (for example, SHA-256 always produces 256 bits)</td>
+</tr>
+<tr>
+<td><strong>One-Way (Preimage Resistance)</strong></td>
+<td>It&#39;s (computationally) impossible to get from the Hash back to the Original Data. Mathematically: given a specific Hash H, it&#39;s impossible to find an Input M such that <code>hash(M) = H</code></td>
+</tr>
+<tr>
+<td><strong>Avalanche Effect</strong></td>
+<td>A tiny change in the Input (even a single character) produces a complete, totally different change in the Hash — <code>hash(&quot;hello&quot;) ≠ hash(&quot;Hello&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Collision Resistance</strong></td>
+<td>It&#39;s (computationally) impossible to find two different Inputs M1 and M2 such that <code>hash(M1) = hash(M2)</code></td>
+</tr>
+<tr>
+<td><strong>Fast</strong></td>
+<td>Very fast to compute compared to Encryption operations</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+Notice the subtle difference between <strong>One-Way (Preimage Resistance)</strong> and <strong>Collision Resistance</strong>: the first says &quot;it&#39;s impossible to get from the Hash back to the original Input,&quot; and the second says &quot;it&#39;s impossible to find two different Inputs that give the same Hash.&quot; Both are important, but they protect against different attacks.</p>
+</blockquote>
+<hr>
+<h2>Which Security Properties Does It Achieve?</h2>
+<p>As we agreed to do with every topic, let&#39;s apply the same 5 principles (Confidentiality, Integrity, Authentication, Non-repudiation, Key Exchange) to Hashing:</p>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>Achieved?</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Confidentiality</td>
+<td>❌</td>
+<td>A Hash isn&#39;t designed to hide content — if you know the original Input, anyone can compute the same Hash and confirm it</td>
+</tr>
+<tr>
+<td><strong>Integrity</strong></td>
+<td>✅</td>
+<td>This is the main and only goal Hashing was designed for</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>❌ (on its own)</td>
+<td>A regular Hash proves the data matches, but it doesn&#39;t prove <strong>who</strong> sent it</td>
+</tr>
+<tr>
+<td>Non-repudiation</td>
+<td>❌</td>
+<td>There&#39;s no link to any identity — anyone can compute the same Hash for the same data</td>
+</tr>
+<tr>
+<td>Key Exchange</td>
+<td>❌</td>
+<td>It has nothing to do with this at all</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Hashing → achieves Integrity only.</strong> That&#39;s its main, direct goal, and any other use built on it (such as storing passwords) is a secondary application of the same principle.</p>
+</blockquote>
+<hr>
+<h2>File Integrity Verification — Step by Step</h2>
+<p>Imagine you&#39;re sending an important file over the internet. The process goes like this:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Sender Hashes Data: H = hash of the file] --&gt; B[Sender Transmits: file and hash H sent together]
+    B --&gt; C[Receiver Hashes Data: H prime = hash of received file]
+    C --&gt; D[Compare Hashes: if H equals H prime data is unchanged, if not tampering detected]
+</code></pre>
+<ol>
+<li><strong>Sender Hashes Data:</strong> the sender computes a unique Hash (H) of the original file</li>
+<li><strong>Sender Transmits:</strong> the file and its Hash (H) are sent together to the receiver</li>
+<li><strong>Receiver Hashes Data:</strong> the receiver computes a new Hash (H&#39;) from the file it received</li>
+<li><strong>Compare Hashes:</strong> if <code>H == H&#39;</code>, the data hasn&#39;t changed; if <code>H ≠ H&#39;</code>, tampering has occurred</li>
+</ol>
+<hr>
+<h2>Practical Example: Verifying File Integrity</h2>
+<p>If you download a program from the internet, like VLC, the official website displays the Hash of the <code>.exe</code>. After you download it, you compute the Hash yourself and compare — if it&#39;s different, the file has been modified or tampered with.</p>
+<pre><code class="language-bash"># On Windows
+certutil -hashfile vlc.exe SHA256
+
+# On Linux
+sha256sum vlc.exe
+</code></pre>
+<blockquote>
+<p>[!TIP]
+This step is essential in any Threat Hunting or Malware Analysis process — always compare the Hash of any file you download from an external source with the officially published Hash before you run it.</p>
+</blockquote>
+<hr>
+<h2>Hash vs Encryption</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Encryption</th>
+<th>Hashing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Key</td>
+<td>Requires a Key</td>
+<td>No Key</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>Two-way (Reversible)</td>
+<td>One direction only (One-Way)</td>
+</tr>
+<tr>
+<td>Goal</td>
+<td>Confidentiality</td>
+<td>Integrity</td>
+</tr>
+<tr>
+<td>Output size</td>
+<td>Varies with the Input size</td>
+<td>Always fixed regardless of the Input size</td>
+</tr>
+</tbody></table>
+<p><strong>Uses of Encryption:</strong></p>
+<ul>
+<li>Disk Encryption</li>
+<li>VPNs</li>
+<li>Web Traffic (HTTPS)</li>
+<li>Protecting files</li>
+</ul>
+<p><strong>Uses of Hashing:</strong></p>
+<ul>
+<li>Storing Passwords</li>
+<li>File Integrity Checks</li>
+<li>Digital Signatures</li>
+</ul>
+<hr>
+<h2>Hash Algorithms</h2>
+<h3>MDX Family</h3>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Size</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MD2</td>
+<td>128-bit</td>
+<td>Very slow, Obsolete</td>
+</tr>
+<tr>
+<td>MD4</td>
+<td>128-bit</td>
+<td>Faster, obsolete</td>
+</tr>
+<tr>
+<td>MD5</td>
+<td>128-bit</td>
+<td>Historically the best known, but not recommended</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+The whole MDX Family is no longer used in modern security applications. MD5 in particular has known, documented Collisions — never use it for anything security-related (such as storing passwords or signatures).</p>
+</blockquote>
+<h3>SHA Family</h3>
+<p>It gets its name from <strong>NIST</strong>, which designed it.</p>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Size</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SHA-0</td>
+<td>160-bit</td>
+<td>Flawed, obsolete</td>
+</tr>
+<tr>
+<td>SHA-1</td>
+<td>160-bit</td>
+<td>Broken, don&#39;t use it</td>
+</tr>
+<tr>
+<td><strong>SHA-256</strong></td>
+<td>256-bit</td>
+<td>The Current Standard</td>
+</tr>
+<tr>
+<td>SHA-512</td>
+<td>512-bit</td>
+<td>Stronger, relatively slower</td>
+</tr>
+<tr>
+<td>SHA-3</td>
+<td>Variable</td>
+<td>Very strong, a Backup in case SHA-2 is broken</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+SHA-2 includes a group of Algorithms, and the name tells you the Hash size — so SHA-256 produces a 256-bit Hash. SHA-3 exists as a Backup in case someone discovers a major weakness in SHA-2 in the future, so the global system doesn&#39;t remain dependent on a single family.</p>
+</blockquote>
+<hr>
+<h2>How Hashing Is Used to Store Passwords</h2>
+<p>The best-known use of Hashing in security is storing passwords. The process goes like this:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[User Creates a Password: password = MyPas123] --&gt; B[System Hashes Password: stored_hash = hash of password]
+    B --&gt; C[Store Only Hash: database keeps stored_hash]
+    C --&gt; D[Password Verification at login: input hashed then compared with stored_hash]
+</code></pre>
+<p><strong>At login:</strong></p>
+<ul>
+<li><code>input_password → hash → compare with stored_hash</code></li>
+<li>If they match → Access Granted</li>
+<li>If they don&#39;t match → Access Denied</li>
+</ul>
+<p><strong>Why this method protects passwords:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A Database Leak causes limited damage</td>
+<td>If the database is stolen, the attacker only gets Hashes, not the real passwords</td>
+</tr>
+<tr>
+<td>Hashes can&#39;t be reversed</td>
+<td>It&#39;s (computationally) impossible to get from the Hash back to the original password</td>
+</tr>
+<tr>
+<td>The attacker has to Brute-force</td>
+<td>There&#39;s no quick way; the attacker is forced to try many guesses</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Hash Collisions</h2>
+<p>A <strong>Collision</strong> is when two different Inputs produce exactly the same Hash.</p>
+<p>This is very dangerous because:</p>
+<ul>
+<li>If you have File A, and you create a Collision with a malicious File B</li>
+<li>The Hash will look <strong>correct</strong> even though the file has actually changed</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+SHA-1 and the MDX Family have documented, known Collisions — that&#39;s a major reason they&#39;ve been Deprecated in all modern security applications.</p>
+</blockquote>
+<p><strong>A simplified example (Birthday Paradox):</strong>
+If you have a Hash Function that produces only 100 possible values, and you have 101 different files, then by mathematical necessity at least two files will give the same Hash. This principle is known as the <strong>Birthday Paradox</strong> in Cryptography, and it&#39;s the basis on which real Collision attacks against weak algorithms are built.</p>
+<hr>
+<h2>Salting</h2>
+<p><strong>Salting</strong> is adding a <strong>Random Value</strong> to the password before Hashing it:</p>
+<pre><code>hash(password || salt)
+</code></pre>
+<p>The result: the same password used by more than one user will produce a <strong>completely different Hash for each of them</strong>, because each user has a different Salt.</p>
+<p><strong>Salting prevents:</strong></p>
+<ul>
+<li><strong>Rainbow Table Attacks</strong> — because Precomputed Tables are no longer useful, since every Hash is now tied to a different Salt</li>
+<li><strong>Hash Reuse Across Users</strong> — meaning that even if users use exactly the same password, the stored Hash will be different</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+The Salt itself doesn&#39;t need to be secret — it&#39;s usually stored next to the Hash in the same database. Its strength isn&#39;t in being secret; its strength is in being <strong>unique for each user</strong>, which completely breaks the idea of precomputed tables.</p>
+</blockquote>
+<hr>
+<h2>What Hashing Alone Does NOT Prevent</h2>
+<p>Despite all the strength of Hashing, there are very important limits you need to be aware of:</p>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Attacker Modifies Both</strong></td>
+<td>An Active Attacker can modify the data <strong>and its Hash together</strong> in transit, so a Simple Comparison won&#39;t detect any tampering</td>
+</tr>
+<tr>
+<td><strong>No Authentication</strong></td>
+<td>Hashing doesn&#39;t prove <strong>who</strong> sent the data; it only proves the data hasn&#39;t changed since its Hash was computed</td>
+</tr>
+<tr>
+<td><strong>No Protection Against Active Attackers</strong></td>
+<td>There&#39;s no defense against someone actively tampering with the communication channel (Man-in-the-Middle)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>The problem:</strong> if an attacker manages to intercept the data as it travels across the network and modifies <strong>both the data itself and the attached Hash at the same time</strong>, the receiving side won&#39;t be able to detect that tampering occurred — because the new Hash will match the modified data perfectly. Hashing only proves &quot;the data is consistent with itself&quot;; it doesn&#39;t prove its <strong>Authenticity</strong> or its <strong>source</strong>.</p>
+<p><strong>The solution:</strong> <strong>HMAC (Hash-based Message Authentication Code)</strong> — which ties the Hashing process to a Secret Key known only to the two legitimate parties, so an attacker who doesn&#39;t have that Key can&#39;t forge a valid Hash even if they modify the data completely.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>A Hash Function takes any Input and produces a fixed-size Output (Hash / Message Digest)</li>
+<li>Its core properties: <strong>Deterministic, Fixed Output Size, One-Way (Preimage Resistance), Avalanche Effect, Collision Resistance, Fast</strong></li>
+<li>It achieves <strong>Integrity only</strong> out of the 5 Security Properties</li>
+<li>Hashing is completely different from Encryption: no Key, and no way back (One-Way)</li>
+<li>It&#39;s used for: storing passwords, File Integrity checks, and Digital Signatures</li>
+<li><strong>MD5 and SHA-1</strong> are no longer secure because of documented Collisions — use <strong>SHA-256</strong> or higher</li>
+<li><strong>Salting</strong> protects against Rainbow Table Attacks by making every Hash unique for each user</li>
+<li><strong>The problem:</strong> Hashing alone doesn&#39;t protect against an active attacker who can modify the data and the Hash together — you need <strong>HMAC</strong> to add the Authentication layer</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>Hash Values are among the most important <strong>IOCs (Indicators of Compromise)</strong> — when you see a known Malware Hash (such as MD5 or SHA-256) in Logs or Files, it&#39;s conclusive evidence of a previously known threat</li>
+<li>MITRE ATT&amp;CK: technique <strong>T1553.004 (Install Root Certificate)</strong> and other techniques related to Code Signing Bypass exploit weaknesses in some Hash verification mechanisms; attackers also use <strong>T1027 (Obfuscated Files)</strong> to change a Malware&#39;s Hash while keeping the same functionality (Hash Evasion)</li>
+<li>In Digital Forensics, Hashing is used to maintain the <strong>Chain of Custody</strong> — that is, to prove that the digital Evidence hasn&#39;t been tampered with from the moment it was seized until it&#39;s presented in court</li>
+<li>Practical tools: <code>VirusTotal</code> lets you search by the Hash of any suspicious file and see whether it&#39;s already known as Malware; tools like <code>HashCalc</code> and <code>sha256sum</code> are essential in any Incident Response Workflow</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/asymmetric-encryption/"><small>Previous</small>Asymmetric Encryption</a>
+        <a class="next" href="notes/intro/hmac/"><small>Next</small>HMAC</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

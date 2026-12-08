@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIEM and Automation | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We&#39;ll learn how the SIEM works as the log-aggregation hub of the SOC, how SOAR automates repetitive tasks and takes the load off analysts, and how all…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/siem-and-automation/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/siem-and-automation/">
+<meta property="og:title" content="SIEM and Automation | Blue Team Notes">
+<meta property="og:description" content="We&#39;ll learn how the SIEM works as the log-aggregation hub of the SOC, how SOAR automates repetitive tasks and takes the load off analysts, and how all…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/siem-and-automation.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SIEM and Automation, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"SIEM and Automation","description":"We'll learn how the SIEM works as the log-aggregation hub of the SOC, how SOAR automates repetitive tasks and takes the load off analysts, and how all…","url":"https://ammaryasser28.github.io/notes/sec450/siem-and-automation/","image":"https://ammaryasser28.github.io/og/sec450/siem-and-automation.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-05-14","datePublished":"2026-05-14"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"SIEM and Automation","item":"https://ammaryasser28.github.io/notes/sec450/siem-and-automation/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">SIEM and Automation</li></ol></nav>
+      <header class="note-head"><h1>SIEM and Automation</h1>
+        <p class="meta">SANS SEC450 · 450.1 - Blue Team Tools and Operation · Note 5 of 23 · Updated <time datetime="2026-05-14">14 May 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هنتعلم إزاي الـ SIEM بيشتغل كمركز تجميع الـ Logs في الـ SOC، وإزاي الـ SOAR بيأتمت المهام المتكررة ويريح الـ Analysts، وإزاي كل الأدوات دي بتتكامل مع بعض عشان نبني SOC فعّال.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>في الـ SOC الحديث، البيانات بتيجي من كل حتة: الـ Firewalls، الـ Endpoints، الـ Network Sensors، الـ Applications... إلخ. المشكلة مش في إن البيانات مش موجودة، المشكلة إن البيانات دي كتير جداً ومش منظمة.</p>
+<p>هنا بييجي دور الـ <strong>SIEM</strong> (Security Information and Event Management)، اللي بيعمل حاجة زي &quot;المركز العصبي&quot; لكل بيانات الـ Security في المنظمة. وجنبه بييجي الـ <strong>SOAR</strong> (Security Orchestration, Automation, and Response) اللي بيأتمت الردود والتحقيقات.</p>
+<p>الـ Section ده هيفهمك:</p>
+<ul>
+<li>الـ SIEM بيعمل إيه بالظبط وإيه اللي لازم تدور عليه في الـ SIEM الكويس</li>
+<li>إيه هي الـ Use Cases وإزاي تبنيها</li>
+<li>الفرق بين الـ Automation والـ Orchestration</li>
+<li>إزاي الـ SOAR بيغير طريقة الشغل في الـ SOC</li>
+</ul>
+<hr>
+<h2>ما هو الـ SIEM وليه بنحتاجه</h2>
+<p>تخيل إنك شغال في SOC وعندك:</p>
+<ul>
+<li>500 Server بيرسلوا Logs</li>
+<li>2000 Desktop بيرسلوا Windows Event Logs</li>
+<li>10 Firewalls بيرسلوا Traffic Logs</li>
+<li>IDS/IPS بيرسل Alerts</li>
+</ul>
+<p>لو مفيش أداة بتجمع كل ده في مكان واحد، هتضطر تفتح 10+ أدوات مختلفة عشان تحقق في أي Alert. ده مستحيل عملياً.</p>
+<p>الـ <strong>SIEM</strong> هو الحل: بيجمع كل الـ Logs دي في مكان واحد، بيحللها، وبيعملك Alerts لما يلاقي حاجة مريبة.</p>
+<blockquote>
+<p>[!IMPORTANT]
+الـ SIEM مش بس أداة لتخزين الـ Logs — ده المركز الأساسي للـ Detection والـ Investigation في أي SOC محترف. بدونه، الـ Analyst بيشتغل أعمى.</p>
+</blockquote>
+<hr>
+<h2>وظائف الـ SIEM الأساسية</h2>
+<p>الـ SIEM بيعمل خطوات متسلسلة مع كل Log بييجيه:</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[Log Sources - Endpoints - Network - Cloud] --&gt; B[Log Aggregation]
+    B --&gt; C[Parsing - تحليل هيكل الـ Log]
+    C --&gt; D[Filtering - حذف اللي مش مهم]
+    D --&gt; E[Enrichment - إضافة سياق]
+    E --&gt; F[Indexing and Storage]
+    F --&gt; G1[Search]
+    F --&gt; G2[Alerts]
+    F --&gt; G3[Visualizations and Dashboards]
+    F --&gt; G4[Reports]
+</code></pre>
+<h3>1. Log Aggregation (تجميع الـ Logs)</h3>
+<p>الخطوة الأولى: الـ SIEM بيستلم الـ Logs من كل المصادر المختلفة. دي بتتم عن طريق:</p>
+<ul>
+<li><strong>Agents</strong> مثبتة على كل جهاز</li>
+<li><strong>Syslog</strong> لأجهزة الـ Network</li>
+<li><strong>APIs</strong> لـ Cloud Services</li>
+</ul>
+<h3>2. Parsing (تحليل الـ Logs)</h3>
+<p>كل Log Source بيكتب بطريقة مختلفة. الـ SIEM لازم يفهم هيكل كل Log ويستخرج منه الـ Fields المهمة زي:</p>
+<ul>
+<li><code>source_ip</code></li>
+<li><code>destination_ip</code></li>
+<li><code>username</code></li>
+<li><code>event_type</code></li>
+<li><code>timestamp</code></li>
+</ul>
+<h3>3. Filtering (الفلترة)</h3>
+<p>مش كل Log مهم للـ Security. الـ SIEM بيتخلص من الـ Noise عشان الـ Analyst ميضيعش وقته في حاجات مش مهمة.</p>
+<h3>4. Enrichment (إثراء البيانات)</h3>
+<p>ده من أهم خطوات الـ SIEM! بدل ما الـ Log يكون بس:</p>
+<pre><code>source_ip=1.2.3.4, domain=evil.com
+</code></pre>
+<p>بعد الـ Enrichment بيبقى:</p>
+<pre><code>source_ip=1.2.3.4
+domain=evil.com
+domain_age=3 days
+reputation=malicious
+geo_location=Russia
+user=ahmed.hassan
+user_role=Finance Manager
+</code></pre>
+<p>الـ Enrichment بيضيف سياق بيساعد الـ Analyst ياخد قرار أسرع بكتير.</p>
+<h3>5. Indexing and Storage</h3>
+<p>الـ SIEM بيخزن الـ Logs في Database بطريقة تخليك تقدر تعمل Search سريع عليها. الـ Indexing ده زي فهرس الكتاب — بدله هتقرأ كل صفحة عشان تلاقي المعلومة.</p>
+<h3>6. Search, Alerts, Visualizations, Reports</h3>
+<p>الـ Output النهائي للـ SIEM:</p>
+<ul>
+<li><strong>Search</strong>: تقدر تسأله &quot;مين اتلوجن من IP خارجي؟&quot;</li>
+<li><strong>Alerts</strong>: لما يحصل شرط معين، يبعتلك إشعار</li>
+<li><strong>Dashboards</strong>: رسوم بيانية تبين الـ Traffic والـ Incidents</li>
+<li><strong>Reports</strong>: تقارير دورية للـ Management</li>
+</ul>
+<hr>
+<h2>مميزات الـ SIEM الجيد</h2>
+<p>لما تيجي تختار SIEM لمنظمتك، دي الحاجات اللي تبص عليها:</p>
+<table>
+<thead>
+<tr>
+<th>الميزة</th>
+<th>ليه مهمة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Fast Search Capability</td>
+<td>الـ Analyst محتاج إجابات سريعة وهو بيحقق</td>
+</tr>
+<tr>
+<td>Expressive Query Language</td>
+<td>عشان تقدر تسأل أسئلة معقدة بسهولة</td>
+</tr>
+<tr>
+<td>Multiple Visualization Types</td>
+<td>تحويل البيانات لـ Charts سهل الفهم</td>
+</tr>
+<tr>
+<td>Well-Designed UI</td>
+<td>الـ Analyst بيقضي يومه في الأداة دي</td>
+</tr>
+<tr>
+<td>Flexible Alerting Options</td>
+<td>تحديد متى وإزاي تتعلم بالـ Incidents</td>
+</tr>
+<tr>
+<td>Log Enrichment and Correlation</td>
+<td>إضافة سياق تلقائي للـ Logs</td>
+</tr>
+<tr>
+<td>API Integration</td>
+<td>ربط الـ SIEM بأدوات تانية زي الـ SOAR</td>
+</tr>
+<tr>
+<td>High-Performance Ingestion</td>
+<td>استقبال ملايين الـ Logs في الثانية</td>
+</tr>
+<tr>
+<td>Multi-Format Log Compatibility</td>
+<td>دعم كل صيغ الـ Logs المختلفة</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+عند اختيار الـ SIEM، لازم تجرب المنتج فعلياً قبل الشراء. كتير من المنتجات بتبان كويسة على الورق بس التنفيذ الفعلي بيكون صعب. اسأل عن نقاط الضعف مش بس نقاط القوة!</p>
+</blockquote>
+<hr>
+<h2>أمثلة على منتجات الـ SIEM</h2>
+<p>في السوق فيه خيارات كتير:</p>
+<table>
+<thead>
+<tr>
+<th>المنتج</th>
+<th>الشركة</th>
+<th>ملاحظات</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Splunk</td>
+<td>Splunk Inc.</td>
+<td>الأكثر انتشاراً، غالي</td>
+</tr>
+<tr>
+<td>QRadar</td>
+<td>IBM</td>
+<td>شائع في المؤسسات الكبيرة</td>
+</tr>
+<tr>
+<td>ArcSight</td>
+<td>Micro Focus</td>
+<td>قديم لكن واسع الانتشار</td>
+</tr>
+<tr>
+<td>LogRhythm</td>
+<td>LogRhythm</td>
+<td>سهل الاستخدام</td>
+</tr>
+<tr>
+<td>Elastic SIEM</td>
+<td>Elastic</td>
+<td>Open Source بالأساس</td>
+</tr>
+<tr>
+<td>Microsoft Sentinel</td>
+<td>Microsoft</td>
+<td>Cloud-Native على Azure</td>
+</tr>
+<tr>
+<td>Chronicle</td>
+<td>Google</td>
+<td>Cloud-Native على GCP</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+في الـ Lab بتاع الـ Course ده، هنستخدم الـ <strong>Elastic Stack</strong> (Elasticsearch + Logstash + Kibana) كـ SIEM. ده مش SIEM تجاري بالكامل لكنه بيعلمك المفاهيم الأساسية.</p>
+</blockquote>
+<hr>
+<h2>الـ SIEM Use Cases</h2>
+<h3>إيه هو الـ Use Case؟</h3>
+<p>الـ <strong>Use Case</strong> هو توثيق رسمي لحاجة معينة عايز الـ SIEM يعملها، وبيتضمن:</p>
+<ul>
+<li>الـ Condition اللي هتتحقق فيها (الشرط)</li>
+<li>ليه الشرط ده مهم</li>
+<li>إيه الـ Action المطلوبة لما يحصل</li>
+<li>الـ Data Sources المحتاجها</li>
+<li>إزاي تقلل الـ False Positives</li>
+</ul>
+<h3>أمثلة على Use Cases شائعة</h3>
+<pre><code>Use Case 1: Brute Force Login Detection
+- الشرط: أكتر من 10 Failed Logins في دقيقة واحدة من نفس الـ IP
+- الأهمية: ممكن يكون هجوم Brute Force
+- الـ Action: Alert + Block IP تلقائياً
+
+Use Case 2: Suspicious Upload Volume
+- الشرط: User رفع أكتر من 500MB في وقت غير عادي (مثلاً الساعة 2 الصبح)
+- الأهمية: ممكن يكون Data Exfiltration
+- الـ Action: Alert + تحقيق فوري
+
+Use Case 3: New Admin Account Created
+- الشرط: إنشاء حساب جديد وإضافته لـ Administrators Group
+- الأهمية: ممكن يكون Persistence من Attacker
+- الـ Action: Alert فوري + تحقيق
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+الـ Use Case مش بس الـ Rule في الـ SIEM! ده توثيق كامل يشمل الـ Logic والـ Response والـ False Positive Reduction. كتير من الـ SOCs بتعمل Rules بدون توثيق وبعدين مفيش حد فاهم ليه الـ Rule دي موجودة!</p>
+</blockquote>
+<hr>
+<h2>إزاي تبني Use Case جديد</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[تحديد الـ Condition اللي عايز تشوفها] --&gt; B[تحديد الـ Data Sources المحتاجها]
+    B --&gt; C[كتابة الـ Analytic Logic في الـ SIEM]
+    C --&gt; D[اختبار على True Positives]
+    D --&gt; E{شغال صح؟}
+    E -- لا --&gt; C
+    E -- نعم --&gt; F[اختبار على Historical Data - False Positives]
+    F --&gt; G{بييجي False Positives كتير؟}
+    G -- نعم --&gt; H[تعديل الـ Logic عشان تقلل الـ False Positives]
+    H --&gt; F
+    G -- لا --&gt; I[التوثيق في قاعدة بيانات الـ Use Cases]
+    I --&gt; J[Deploy في الـ Production]
+    J --&gt; K[مراجعة دورية وإعادة اختبار]
+</code></pre>
+<h3>الخطوات بالتفصيل</h3>
+<p><strong>الخطوة 1: تحديد الـ Condition</strong>
+لازم تكون محدد جداً. مش &quot;حاجة مريبة في الـ Login&quot; لكن &quot;أكتر من 10 Failed Logins في 60 ثانية من نفس الـ Source IP على نفس الـ Target Account.&quot;</p>
+<p><strong>الخطوة 2: تحديد Data Sources</strong>
+إيه الـ Logs اللي هتستخدمها؟ Windows Security Logs؟ Linux auth.log؟ Firewall Logs؟ كل ده لازم يكون واضح.</p>
+<p><strong>الخطوة 3: الاختبار على True Positives</strong>
+اعمل Simulation للهجوم في بيئة Test وتأكد إن الـ Rule بتشتغل صح.</p>
+<p><strong>الخطوة 4: الاختبار على Historical Data</strong>
+شغّل الـ Rule على Logs قديمة وشوف كم False Positive هيطلع. لو كتير، الـ Rule محتاجة تعديل.</p>
+<p><strong>الخطوة 5: التوثيق</strong>
+اكتب كل التفاصيل في قاعدة بيانات الـ Use Cases.</p>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Use Case مش حاجة بتعملها مرة وخلاص! الـ Environment بيتغير، الـ Software بيتحدث، الـ Attackers بيغيروا تكتيكاتهم. لازم تعيد اختبار الـ Use Cases بشكل دوري باستخدام Purple Team Testing أو Security Validation Tools.</p>
+</blockquote>
+<hr>
+<h2>توثيق الـ Use Cases</h2>
+<h3>الـ Fields المهمة في توثيق الـ Use Case</h3>
+<table>
+<thead>
+<tr>
+<th>الـ Field</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Name</strong></td>
+<td>اسم واضح ومعبر للـ Use Case</td>
+</tr>
+<tr>
+<td><strong>Description</strong></td>
+<td>وصف مختصر بالـ Use Case</td>
+</tr>
+<tr>
+<td><strong>Problem Statement</strong></td>
+<td>إيه المشكلة الأمنية اللي بيحلها</td>
+</tr>
+<tr>
+<td><strong>Goals</strong></td>
+<td>إيه الهدف من الـ Use Case ده</td>
+</tr>
+<tr>
+<td><strong>Requirements</strong></td>
+<td>إيه الـ Data Sources والـ Configurations المحتاجة</td>
+</tr>
+<tr>
+<td><strong>Primary Data Source</strong></td>
+<td>المصدر الرئيسي للـ Logs</td>
+</tr>
+<tr>
+<td><strong>Secondary Data Sources</strong></td>
+<td>مصادر إضافية داعمة</td>
+</tr>
+<tr>
+<td><strong>Analytic Logic</strong></td>
+<td>الـ Query أو الـ Rule بالتفصيل</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>مراجع خارجية (MITRE ATT&amp;CK, CVEs, إلخ)</td>
+</tr>
+<tr>
+<td><strong>Suggested Analysis Steps</strong></td>
+<td>خطوات التحقيق لما الـ Alert يطلع</td>
+</tr>
+<tr>
+<td><strong>False Positive Reduction</strong></td>
+<td>إزاي تقلل الـ False Positives</td>
+</tr>
+<tr>
+<td><strong>MITRE ATT&amp;CK Mapping</strong></td>
+<td>ربط الـ Use Case بـ Techniques في MITRE</td>
+</tr>
+<tr>
+<td><strong>Compliance Support</strong></td>
+<td>الـ Regulations اللي الـ Use Case بيساعد فيها</td>
+</tr>
+</tbody></table>
+<h3>أين تخزن الـ Use Cases؟</h3>
+<p>الخيارات المتاحة:</p>
+<ul>
+<li><strong>Ticketing Systems</strong> زي Jira أو ServiceNow</li>
+<li><strong>Excel Spreadsheets</strong> (بسيطة لكن صعبة في الـ Collaboration)</li>
+<li><strong>Wiki Software</strong> زي Confluence أو MediaWiki</li>
+<li><strong>Git Repositories</strong> (الأفضل لإن فيه Version Control)</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+استخدم الـ Git Repository لتخزين الـ Use Cases. ده بيديك Version History كامل لكل تغيير، وبتعرف مين غير إيه ومتى وليه.</p>
+</blockquote>
+<hr>
+<h2>الـ Elastic Stack كـ Lab SIEM</h2>
+<h3>مكونات الـ Elastic Stack</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[Log Sources] --&gt; B[Beats - Log Agents]
+    B --&gt; C[Logstash - Parsing and Enrichment]
+    C --&gt; D[Elasticsearch - Storage and Indexing]
+    D --&gt; E[Kibana - Search and Visualization]
+</code></pre>
+<h3>تفاصيل كل مكون</h3>
+<p><strong>Beats</strong>
+دي عبارة عن Lightweight Agents بتتنصب على الـ Endpoints وبترسل الـ Logs. في أنواع مختلفة:</p>
+<ul>
+<li><code>Filebeat</code>: لرفع الـ Log Files</li>
+<li><code>Winlogbeat</code>: لـ Windows Event Logs</li>
+<li><code>Packetbeat</code>: لـ Network Traffic</li>
+</ul>
+<p><strong>Logstash</strong>
+بيستقبل الـ Logs، بيعملها Parsing وEnrichment، وبيبعتها لـ Elasticsearch.</p>
+<p><strong>Elasticsearch</strong>
+ده الـ Database اللي بيخزن الـ Logs. الـ Logs بتتخزن كـ JSON Documents في Indexes. ده مش Database تقليدي بـ Tables وColumns، ده Document Store قابل للـ Search بسرعة عالية جداً.</p>
+<p><strong>Kibana</strong>
+الـ Frontend اللي الـ Analyst بيشتغل بيه. بيقدر يعمل:</p>
+<ul>
+<li>Search على الـ Logs</li>
+<li>Dashboards ورسوم بيانية</li>
+<li>Alerts</li>
+<li>Reports</li>
+</ul>
+<hr>
+<h2>البحث في Kibana</h2>
+<h3>الـ Discover Tab</h3>
+<p>الـ Discover Tab هو المكان الأساسي للـ Search. بيتكون من:</p>
+<ul>
+<li><strong>Time Picker</strong>: لتحديد النطاق الزمني</li>
+<li><strong>Index Selector</strong>: لتحديد مجموعة الـ Logs</li>
+<li><strong>Search Bar</strong>: لكتابة الـ Query</li>
+<li><strong>Histogram</strong>: رسم بياني يبين توزيع الـ Logs على الوقت</li>
+<li><strong>Field List</strong>: قائمة بكل الـ Fields المتاحة</li>
+<li><strong>Document View</strong>: عرض الـ Logs التفصيلي</li>
+</ul>
+<h3>أمثلة على الـ KQL (Kibana Query Language)</h3>
+<pre><code class="language-kql"># البحث عن أي Log بيحتوي على كلمة معينة
+error
+
+# البحث في Field معين
+response:404
+
+# البحث بشرط رقمي
+destination_port &gt; 1024
+
+# البحث بشرطين معاً (AND)
+response:404 and destination_port:80
+
+# البحث بأحد شرطين (OR)
+response:404 or response:500
+
+# البحث بعدة قيم لنفس الـ Field
+response:(200 or 404 or 500)
+
+# البحث عن IP معين
+source_ip:192.168.1.100
+
+# البحث في نطاق زمني
+@timestamp &gt;= &quot;2024-01-01&quot; and @timestamp &lt;= &quot;2024-01-31&quot;
+</code></pre>
+<blockquote>
+<p>[!TIP]
+دايماً خصص البحث بتاعك! بدل ما تبحث عن &quot;ahmed&quot; في كل الـ Logs، ابحث عن <code>username:ahmed and log_type:authentication</code>. ده بيوفر وقت ضخم ومش بيعبّل الـ SIEM.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+الـ SIEM مش زي الـ Google! الـ SIEM بيبحث في Fields محددة اتعملها Indexing. لو عملت Search مفتوح من غير تحديد الـ Field والـ Index، هيبقى بطيء جداً وممكن ميرجعش نتائج صح.</p>
+</blockquote>
+<hr>
+<h2>الـ Automation والـ Orchestration</h2>
+<h3>الفرق الجوهري</h3>
+<p><strong>Automation</strong> هي: أتمتة مهمة واحدة محددة.
+مثال: &quot;لما Alert يطلع، ابحث تلقائياً عن الـ IP ده في VirusTotal.&quot;</p>
+<p><strong>Orchestration</strong> هي: ربط مجموعة Automated Tasks مع بعض في Workflow متكامل.
+مثال: &quot;لما Alert يطلع، ابحث في VirusTotal، لو النتيجة Malicious، Block الـ IP، وابعت Ticket للـ Analyst، واعزل الجهاز من الـ Network.&quot;</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as SIEM Alert
+    participant B as SOAR Orchestrator
+    participant C as VirusTotal API
+    participant D as Firewall API
+    participant E as IMS - Ticketing
+    participant F as EDR
+
+    A-&gt;&gt;B: New Alert - Malicious IP Detected
+    B-&gt;&gt;C: Lookup IP Reputation
+    C--&gt;&gt;B: Result - Confirmed Malicious
+    B-&gt;&gt;D: Block IP on Firewall
+    D--&gt;&gt;B: IP Blocked
+    B-&gt;&gt;E: Create Incident Ticket
+    E--&gt;&gt;B: Ticket ID Created
+    B-&gt;&gt;F: Isolate Affected Host
+    F--&gt;&gt;B: Host Isolated
+    B-&gt;&gt;E: Update Ticket with All Actions Taken
+</code></pre>
+<h3>فوائد الـ Automation في الـ SOC</h3>
+<table>
+<thead>
+<tr>
+<th>الفائدة</th>
+<th>الشرح</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Standardization</strong></td>
+<td>كل Incident بيتعامل معاه بنفس الطريقة</td>
+</tr>
+<tr>
+<td><strong>Speed</strong></td>
+<td>الرد بيحصل في ثواني مش ساعات</td>
+</tr>
+<tr>
+<td><strong>Capacity</strong></td>
+<td>الـ Analysts يقدروا يتعاملوا مع Alerts أكتر</td>
+</tr>
+<tr>
+<td><strong>Reduced Fatigue</strong></td>
+<td>مش محتاجين يعملوا نفس المهام المتكررة</td>
+</tr>
+<tr>
+<td><strong>Faster Onboarding</strong></td>
+<td>الـ Analysts الجدد بيتعلموا بسرعة أكبر</td>
+</tr>
+<tr>
+<td><strong>Consistency</strong></td>
+<td>مفيش حاجة بتتنسى</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Automation مش بديل للـ Analyst — ده مضاعف لقدراته! الـ Automation بيعمل المهام الميكانيكية المتكررة، والـ Analyst بيركز على الـ Analysis والقرارات الصعبة.</p>
+</blockquote>
+<hr>
+<h2>منصات الـ SOAR</h2>
+<h3>المنتجات التجارية</h3>
+<table>
+<thead>
+<tr>
+<th>المنتج</th>
+<th>الشركة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Splunk SOAR</td>
+<td>Splunk</td>
+</tr>
+<tr>
+<td>Palo Alto Cortex XSOAR</td>
+<td>Palo Alto Networks</td>
+</tr>
+<tr>
+<td>Siemplify</td>
+<td>Google</td>
+</tr>
+<tr>
+<td>FortiSOAR</td>
+<td>Fortinet</td>
+</tr>
+<tr>
+<td>Swimlane</td>
+<td>Swimlane</td>
+</tr>
+<tr>
+<td>D3 XGEN SOAR</td>
+<td>D3 Security</td>
+</tr>
+</tbody></table>
+<h3>أدوات مجانية</h3>
+<table>
+<thead>
+<tr>
+<th>الأداة</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IBM Node-RED</strong></td>
+<td>Flow-Based Programming Tool مجاني</td>
+</tr>
+<tr>
+<td><strong>StackStorm</strong></td>
+<td>Open Source Event-Driven Automation</td>
+</tr>
+<tr>
+<td><strong>n8n.io</strong></td>
+<td>Low-Code Workflow Automation</td>
+</tr>
+<tr>
+<td><strong>Huginn</strong></td>
+<td>Open Source Agent Automation</td>
+</tr>
+<tr>
+<td><strong>Cortex</strong></td>
+<td>مكمل مجاني لـ TheHive</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+الـ Cortex هو أداة الـ Automation المجانية اللي بتيجي مع الـ TheHive. بتسمح بعمل Automated Enrichment للـ Observables في الـ Tickets تلقائياً.</p>
+</blockquote>
+<hr>
+<h2>فوائد الـ SOAR في الـ SOC</h2>
+<h3>أمثلة على مهام الـ SOAR</h3>
+<p><strong>1. في حالة Phishing Email:</strong></p>
+<pre><code>Alert: Email مشبوه وصل
+SOAR Action:
+  1. استخراج كل الـ URLs من الـ Email
+  2. فحص كل URL على VirusTotal
+  3. فحص الـ Sender Domain على AbuseIPDB
+  4. لو Malicious: Delete Email من كل Inboxes
+  5. Reset Password للـ User لو فتحه
+  6. إنشاء Ticket في الـ IMS
+  7. إشعار الـ Security Team
+</code></pre>
+<p><strong>2. في حالة Malware Detection:</strong></p>
+<pre><code>Alert: Antivirus اكتشف Malware
+SOAR Action:
+  1. عزل الجهاز من الـ Network
+  2. جمع الـ Forensic Evidence من الجهاز
+  3. فحص الـ Hash على VirusTotal
+  4. البحث عن نفس الـ Hash في باقي الأجهزة
+  5. إنشاء Incident Ticket
+  6. إشعار الـ IT Team بطلب Reimaging
+</code></pre>
+<p><strong>3. في حالة Suspicious Login:</strong></p>
+<pre><code>Alert: Login من بلد جديد
+SOAR Action:
+  1. البحث عن User&#39;s Login History
+  2. فحص الـ IP على GeoIP Database
+  3. فحص الـ IP على Threat Intel Feeds
+  4. لو مريب: Force Password Reset
+  5. إرسال Email للـ User للتحقق
+  6. إنشاء Ticket للـ Review
+</code></pre>
+<hr>
+<h2>كيف تتكامل كل الأدوات مع بعض</h2>
+<pre><code class="language-mermaid">flowchart TD
+    L[Log Sources - Endpoints - Network - Cloud] --&gt; SIEM
+    
+    SIEM --&gt; |Alerts| IMS
+    SIEM --&gt; |API Queries| TIP
+    TIP --&gt; |IOC Lists| SIEM
+    
+    IMS --&gt; |Trigger Automation| SOAR
+    SOAR --&gt; |Enrichment Data| IMS
+    SOAR --&gt; |IOC Submission| TIP
+    SOAR --&gt; |Additional Context| SIEM
+    
+    IMS --&gt; |Closed Cases and Metrics| MGMT[Management Reports]
+    
+    subgraph SOC Tools
+        SIEM[SIEM - Central Log Platform]
+        IMS[IMS - Incident Management System]
+        TIP[TIP - Threat Intelligence Platform]
+        SOAR[SOAR - Automation Platform]
+    end
+</code></pre>
+<h3>شرح التكامل</h3>
+<p><strong>SIEM → IMS:</strong>
+لما الـ SIEM يعمل Alert، بيبعته لـ IMS (زي TheHive) عشان ينشئ Ticket ويتعامل معاه الـ Analyst.</p>
+<p><strong>SIEM ↔ TIP:</strong>
+الـ SIEM بيسأل الـ TIP عن الـ IOCs (زي IPs وDomains) عشان يعرف لو الـ Traffic ده خطير. وفي نفس الوقت، الـ SIEM بيبعت IOCs جديدة للـ TIP.</p>
+<p><strong>IMS → SOAR:</strong>
+لما ييجي Incident في الـ IMS، الـ SOAR بيشتغل تلقائياً ويعمل الخطوات الأولى للتحقيق.</p>
+<p><strong>SOAR ↔ Everything:</strong>
+الـ SOAR هو البرق بين كل الأدوات — بيأتمت الـ Data Flow ويخلي كل أداة تاكل من بيانات الأداة التانية.</p>
+<hr>
+<h2>تخزين المعلومات غير المهيكلة</h2>
+<p>الـ SOC محتاج أكتر من بس Security Tools. محتاج مكان لتخزين:</p>
+<ul>
+<li><strong>Runbooks والـ Playbooks</strong>: خطوات التعامل مع كل نوع Incident</li>
+<li><strong>Onboarding Materials</strong>: لتدريب الـ Analysts الجدد</li>
+<li><strong>Scripts والـ Custom Code</strong>: أكواد بكتبها الـ Team</li>
+<li><strong>Meeting Notes وقرارات الفريق</strong></li>
+<li><strong>Lessons Learned من كل Incident</strong></li>
+</ul>
+<h3>الخيارات المتاحة</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الأداة</th>
+<th>الاستخدام الأمثل</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Wiki</td>
+<td>Confluence / MediaWiki</td>
+<td>توثيق وإجراءات</td>
+</tr>
+<tr>
+<td>Notes</td>
+<td>OneNote / Notion</td>
+<td>ملاحظات الاجتماعات</td>
+</tr>
+<tr>
+<td>Code</td>
+<td>Git / GitHub</td>
+<td>Scripts والـ SOAR Playbooks</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>SharePoint</td>
+<td>ملفات ومستندات</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+استخدم <strong>Git</strong> لكل الـ Code والـ Automation Scripts الخاصة بالـ SOC. ده بيديك Version History، وبتعرف مين غير إيه، وبتقدر ترجع لنسخة قديمة لو حاجة اتكسرت. الـ Code بدون Version Control ده كارثة.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+الأهم في اختيار أداة التوثيق إنها <strong>بسيطة بما يكفي</strong> إن الفريق يستخدمها فعلاً. الأداة المثالية اللي مش حد بيستخدمها مفيدة أقل من أداة عادية كل الفريق بيكتب فيها.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>النقاط الأساسية</h3>
+<ul>
+<li>الـ <strong>SIEM</strong> هو المركز العصبي للـ SOC: بيجمع، يحلل، يخزن ويعمل Alerts على الـ Logs</li>
+<li>الـ SIEM بيمر بخطوات: Aggregation → Parsing → Filtering → Enrichment → Indexing → Output</li>
+<li>الـ <strong>Use Case</strong> هو توثيق رسمي لما عايز الـ SIEM يكشفه، ومش بس الـ Rule</li>
+<li>الـ Use Cases لازم تتبنى بشكل منهجي: Define → Test → Document → Maintain</li>
+<li>الـ <strong>Automation</strong> هي أتمتة مهمة واحدة، والـ <strong>Orchestration</strong> هي ربط مهام مع بعض</li>
+<li>الـ <strong>SOAR</strong> بيريح الـ Analysts من المهام المتكررة ويخليهم يركزوا على التحليل</li>
+<li>كل أدوات الـ SOC (SIEM, IMS, TIP, SOAR) لازم تتكامل مع بعض عشان تكون فعّالة</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>The goal of this section:</strong><br>We&#39;ll learn how the SIEM works as the log-aggregation hub of the SOC, how SOAR automates repetitive tasks and takes the load off analysts, and how all these tools integrate with each other so we can build an effective SOC.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>In a modern SOC, data comes from everywhere: Firewalls, Endpoints, Network Sensors, Applications, etc. The problem isn&#39;t that the data doesn&#39;t exist; the problem is that there&#39;s a huge amount of it and it isn&#39;t organized.</p>
+<p>This is where the <strong>SIEM</strong> (Security Information and Event Management) comes in, acting as the &quot;nerve center&quot; for all the organization&#39;s security data. Alongside it comes <strong>SOAR</strong> (Security Orchestration, Automation, and Response), which automates responses and investigations.</p>
+<p>This section will help you understand:</p>
+<ul>
+<li>What exactly the SIEM does and what to look for in a good SIEM</li>
+<li>What Use Cases are and how to build them</li>
+<li>The difference between Automation and Orchestration</li>
+<li>How SOAR changes the way work is done in the SOC</li>
+</ul>
+<hr>
+<h2>What Is a SIEM and Why Do We Need It</h2>
+<p>Imagine you work in a SOC and you have:</p>
+<ul>
+<li>500 Servers sending Logs</li>
+<li>2000 Desktops sending Windows Event Logs</li>
+<li>10 Firewalls sending Traffic Logs</li>
+<li>IDS/IPS sending Alerts</li>
+</ul>
+<p>Without a tool that collects all of this in one place, you&#39;d have to open 10+ different tools to investigate any Alert. That&#39;s practically impossible.</p>
+<p>The <strong>SIEM</strong> is the solution: it collects all these Logs in one place, analyzes them, and raises Alerts when it finds something suspicious.</p>
+<blockquote>
+<p>[!IMPORTANT]
+The SIEM isn&#39;t just a tool for storing Logs — it&#39;s the core hub for Detection and Investigation in any professional SOC. Without it, the Analyst is working blind.</p>
+</blockquote>
+<hr>
+<h2>Core SIEM Functions</h2>
+<p>The SIEM runs every Log it receives through a sequence of steps:</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[Log Sources - Endpoints - Network - Cloud] --&gt; B[Log Aggregation]
+    B --&gt; C[Parsing - analyzing the log structure]
+    C --&gt; D[Filtering - removing what is not important]
+    D --&gt; E[Enrichment - adding context]
+    E --&gt; F[Indexing and Storage]
+    F --&gt; G1[Search]
+    F --&gt; G2[Alerts]
+    F --&gt; G3[Visualizations and Dashboards]
+    F --&gt; G4[Reports]
+</code></pre>
+<h3>1. Log Aggregation</h3>
+<p>The first step: the SIEM receives Logs from all the different sources. This is done through:</p>
+<ul>
+<li><strong>Agents</strong> installed on each device</li>
+<li><strong>Syslog</strong> for Network devices</li>
+<li><strong>APIs</strong> for Cloud Services</li>
+</ul>
+<h3>2. Parsing</h3>
+<p>Every Log Source writes in a different way. The SIEM has to understand the structure of each Log and extract the important Fields from it, such as:</p>
+<ul>
+<li><code>source_ip</code></li>
+<li><code>destination_ip</code></li>
+<li><code>username</code></li>
+<li><code>event_type</code></li>
+<li><code>timestamp</code></li>
+</ul>
+<h3>3. Filtering</h3>
+<p>Not every Log matters for Security. The SIEM gets rid of the Noise so the Analyst doesn&#39;t waste time on things that don&#39;t matter.</p>
+<h3>4. Enrichment</h3>
+<p>This is one of the most important SIEM steps! Instead of the Log being just:</p>
+<pre><code>source_ip=1.2.3.4, domain=evil.com
+</code></pre>
+<p>After Enrichment, it becomes:</p>
+<pre><code>source_ip=1.2.3.4
+domain=evil.com
+domain_age=3 days
+reputation=malicious
+geo_location=Russia
+user=ahmed.hassan
+user_role=Finance Manager
+</code></pre>
+<p>Enrichment adds context that helps the Analyst make a decision much faster.</p>
+<h3>5. Indexing and Storage</h3>
+<p>The SIEM stores Logs in a Database in a way that lets you search them quickly. Indexing is like a book&#39;s index — without it, you&#39;d have to read every page to find the information.</p>
+<h3>6. Search, Alerts, Visualizations, Reports</h3>
+<p>The final Output of the SIEM:</p>
+<ul>
+<li><strong>Search</strong>: you can ask it &quot;Who logged in from an external IP?&quot;</li>
+<li><strong>Alerts</strong>: when a certain condition occurs, it sends you a notification</li>
+<li><strong>Dashboards</strong>: charts that show Traffic and Incidents</li>
+<li><strong>Reports</strong>: periodic reports for Management</li>
+</ul>
+<hr>
+<h2>Features of a Good SIEM</h2>
+<p>When you&#39;re choosing a SIEM for your organization, these are the things to look at:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Why It Matters</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Fast Search Capability</td>
+<td>The Analyst needs quick answers while investigating</td>
+</tr>
+<tr>
+<td>Expressive Query Language</td>
+<td>So you can ask complex questions easily</td>
+</tr>
+<tr>
+<td>Multiple Visualization Types</td>
+<td>Turning data into easy-to-understand Charts</td>
+</tr>
+<tr>
+<td>Well-Designed UI</td>
+<td>The Analyst spends the whole day in this tool</td>
+</tr>
+<tr>
+<td>Flexible Alerting Options</td>
+<td>Defining when and how you get notified about Incidents</td>
+</tr>
+<tr>
+<td>Log Enrichment and Correlation</td>
+<td>Adding context to Logs automatically</td>
+</tr>
+<tr>
+<td>API Integration</td>
+<td>Connecting the SIEM to other tools such as SOAR</td>
+</tr>
+<tr>
+<td>High-Performance Ingestion</td>
+<td>Ingesting millions of Logs per second</td>
+</tr>
+<tr>
+<td>Multi-Format Log Compatibility</td>
+<td>Support for all the different Log formats</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+When choosing a SIEM, you must actually try the product before buying. Many products look good on paper, but the actual implementation turns out to be difficult. Ask about the weaknesses, not just the strengths!</p>
+</blockquote>
+<hr>
+<h2>Examples of SIEM Products</h2>
+<p>There are many options on the market:</p>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Company</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Splunk</td>
+<td>Splunk Inc.</td>
+<td>The most widely used, expensive</td>
+</tr>
+<tr>
+<td>QRadar</td>
+<td>IBM</td>
+<td>Common in large enterprises</td>
+</tr>
+<tr>
+<td>ArcSight</td>
+<td>Micro Focus</td>
+<td>Old but widely deployed</td>
+</tr>
+<tr>
+<td>LogRhythm</td>
+<td>LogRhythm</td>
+<td>Easy to use</td>
+</tr>
+<tr>
+<td>Elastic SIEM</td>
+<td>Elastic</td>
+<td>Open Source at its core</td>
+</tr>
+<tr>
+<td>Microsoft Sentinel</td>
+<td>Microsoft</td>
+<td>Cloud-Native on Azure</td>
+</tr>
+<tr>
+<td>Chronicle</td>
+<td>Google</td>
+<td>Cloud-Native on GCP</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+In this Course&#39;s Lab, we&#39;ll use the <strong>Elastic Stack</strong> (Elasticsearch + Logstash + Kibana) as the SIEM. It isn&#39;t a full commercial SIEM, but it teaches you the core concepts.</p>
+</blockquote>
+<hr>
+<h2>SIEM Use Cases</h2>
+<h3>What Is a Use Case?</h3>
+<p>A <strong>Use Case</strong> is formal documentation of a specific thing you want the SIEM to do, and it includes:</p>
+<ul>
+<li>The Condition it will check for</li>
+<li>Why that condition matters</li>
+<li>What Action is required when it occurs</li>
+<li>The Data Sources it needs</li>
+<li>How to reduce False Positives</li>
+</ul>
+<h3>Examples of Common Use Cases</h3>
+<pre><code>Use Case 1: Brute Force Login Detection
+- Condition: more than 10 Failed Logins in one minute from the same IP
+- Significance: could be a Brute Force attack
+- Action: Alert + Block IP automatically
+
+Use Case 2: Suspicious Upload Volume
+- Condition: a User uploaded more than 500MB at an unusual time (for example, 2 AM)
+- Significance: could be Data Exfiltration
+- Action: Alert + immediate investigation
+
+Use Case 3: New Admin Account Created
+- Condition: a new account is created and added to the Administrators Group
+- Significance: could be Persistence by an Attacker
+- Action: immediate Alert + investigation
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+A Use Case isn&#39;t just the Rule in the SIEM! It&#39;s complete documentation that covers the Logic, the Response, and False Positive Reduction. Many SOCs create Rules without documentation, and later nobody understands why the Rule exists!</p>
+</blockquote>
+<hr>
+<h2>How to Build a New Use Case</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Define the Condition you want to see] --&gt; B[Identify the Data Sources it needs]
+    B --&gt; C[Write the Analytic Logic in the SIEM]
+    C --&gt; D[Test on True Positives]
+    D --&gt; E{Working correctly?}
+    E -- No --&gt; C
+    E -- Yes --&gt; F[Test on Historical Data - False Positives]
+    F --&gt; G{Too many False Positives?}
+    G -- Yes --&gt; H[Adjust the Logic to reduce False Positives]
+    H --&gt; F
+    G -- No --&gt; I[Document in the Use Case database]
+    I --&gt; J[Deploy to Production]
+    J --&gt; K[Periodic review and retesting]
+</code></pre>
+<h3>The Steps in Detail</h3>
+<p><strong>Step 1: Define the Condition</strong>
+You need to be very specific. Not &quot;something suspicious in Login,&quot; but &quot;more than 10 Failed Logins in 60 seconds from the same Source IP against the same Target Account.&quot;</p>
+<p><strong>Step 2: Identify the Data Sources</strong>
+Which Logs will you use? Windows Security Logs? Linux auth.log? Firewall Logs? All of this has to be clear.</p>
+<p><strong>Step 3: Test on True Positives</strong>
+Simulate the attack in a Test environment and make sure the Rule works correctly.</p>
+<p><strong>Step 4: Test on Historical Data</strong>
+Run the Rule against old Logs and see how many False Positives come up. If there are a lot, the Rule needs adjusting.</p>
+<p><strong>Step 5: Documentation</strong>
+Write down all the details in the Use Case database.</p>
+<blockquote>
+<p>[!IMPORTANT]
+A Use Case isn&#39;t something you do once and you&#39;re done! The Environment changes, Software gets updated, and Attackers change their tactics. You need to retest Use Cases periodically using Purple Team Testing or Security Validation Tools.</p>
+</blockquote>
+<hr>
+<h2>Documenting Use Cases</h2>
+<h3>Important Fields in Use Case Documentation</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Name</strong></td>
+<td>A clear, descriptive name for the Use Case</td>
+</tr>
+<tr>
+<td><strong>Description</strong></td>
+<td>A short description of the Use Case</td>
+</tr>
+<tr>
+<td><strong>Problem Statement</strong></td>
+<td>The security problem it solves</td>
+</tr>
+<tr>
+<td><strong>Goals</strong></td>
+<td>What this Use Case aims to achieve</td>
+</tr>
+<tr>
+<td><strong>Requirements</strong></td>
+<td>The Data Sources and Configurations needed</td>
+</tr>
+<tr>
+<td><strong>Primary Data Source</strong></td>
+<td>The main source of Logs</td>
+</tr>
+<tr>
+<td><strong>Secondary Data Sources</strong></td>
+<td>Additional supporting sources</td>
+</tr>
+<tr>
+<td><strong>Analytic Logic</strong></td>
+<td>The Query or Rule in detail</td>
+</tr>
+<tr>
+<td><strong>References</strong></td>
+<td>External references (MITRE ATT&amp;CK, CVEs, etc.)</td>
+</tr>
+<tr>
+<td><strong>Suggested Analysis Steps</strong></td>
+<td>Investigation steps when the Alert fires</td>
+</tr>
+<tr>
+<td><strong>False Positive Reduction</strong></td>
+<td>How to reduce False Positives</td>
+</tr>
+<tr>
+<td><strong>MITRE ATT&amp;CK Mapping</strong></td>
+<td>Mapping the Use Case to Techniques in MITRE</td>
+</tr>
+<tr>
+<td><strong>Compliance Support</strong></td>
+<td>The Regulations the Use Case helps with</td>
+</tr>
+</tbody></table>
+<h3>Where Do You Store Use Cases?</h3>
+<p>The available options:</p>
+<ul>
+<li><strong>Ticketing Systems</strong> such as Jira or ServiceNow</li>
+<li><strong>Excel Spreadsheets</strong> (simple but hard for Collaboration)</li>
+<li><strong>Wiki Software</strong> such as Confluence or MediaWiki</li>
+<li><strong>Git Repositories</strong> (the best, because they have Version Control)</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Use a Git Repository to store Use Cases. It gives you a complete Version History of every change, so you know who changed what, when, and why.</p>
+</blockquote>
+<hr>
+<h2>The Elastic Stack as a Lab SIEM</h2>
+<h3>Elastic Stack Components</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[Log Sources] --&gt; B[Beats - Log Agents]
+    B --&gt; C[Logstash - Parsing and Enrichment]
+    C --&gt; D[Elasticsearch - Storage and Indexing]
+    D --&gt; E[Kibana - Search and Visualization]
+</code></pre>
+<h3>Details of Each Component</h3>
+<p><strong>Beats</strong>
+These are Lightweight Agents installed on the Endpoints that send the Logs. There are different types:</p>
+<ul>
+<li><code>Filebeat</code>: for shipping Log Files</li>
+<li><code>Winlogbeat</code>: for Windows Event Logs</li>
+<li><code>Packetbeat</code>: for Network Traffic</li>
+</ul>
+<p><strong>Logstash</strong>
+Receives the Logs, does Parsing and Enrichment on them, and sends them to Elasticsearch.</p>
+<p><strong>Elasticsearch</strong>
+This is the Database that stores the Logs. Logs are stored as JSON Documents in Indexes. It isn&#39;t a traditional Database with Tables and Columns; it&#39;s a Document Store that can be searched extremely fast.</p>
+<p><strong>Kibana</strong>
+The Frontend the Analyst works with. It lets you do:</p>
+<ul>
+<li>Search across the Logs</li>
+<li>Dashboards and charts</li>
+<li>Alerts</li>
+<li>Reports</li>
+</ul>
+<hr>
+<h2>Searching in Kibana</h2>
+<h3>The Discover Tab</h3>
+<p>The Discover Tab is the main place for Search. It consists of:</p>
+<ul>
+<li><strong>Time Picker</strong>: to set the time range</li>
+<li><strong>Index Selector</strong>: to choose the set of Logs</li>
+<li><strong>Search Bar</strong>: to write the Query</li>
+<li><strong>Histogram</strong>: a chart showing how the Logs are distributed over time</li>
+<li><strong>Field List</strong>: a list of all available Fields</li>
+<li><strong>Document View</strong>: the detailed view of the Logs</li>
+</ul>
+<h3>KQL (Kibana Query Language) Examples</h3>
+<pre><code class="language-kql"># Search for any Log that contains a specific word
+error
+
+# Search in a specific Field
+response:404
+
+# Search with a numeric condition
+destination_port &gt; 1024
+
+# Search with two conditions together (AND)
+response:404 and destination_port:80
+
+# Search with either of two conditions (OR)
+response:404 or response:500
+
+# Search for multiple values of the same Field
+response:(200 or 404 or 500)
+
+# Search for a specific IP
+source_ip:192.168.1.100
+
+# Search within a time range
+@timestamp &gt;= &quot;2024-01-01&quot; and @timestamp &lt;= &quot;2024-01-31&quot;
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Always narrow down your search! Instead of searching for &quot;ahmed&quot; across all Logs, search for <code>username:ahmed and log_type:authentication</code>. This saves a huge amount of time and doesn&#39;t bog down the SIEM.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+The SIEM isn&#39;t like Google! The SIEM searches specific Fields that have been indexed. If you run an open-ended Search without specifying the Field and the Index, it will be very slow and may not return correct results.</p>
+</blockquote>
+<hr>
+<h2>Automation and Orchestration</h2>
+<h3>The Fundamental Difference</h3>
+<p><strong>Automation</strong> is: automating one specific task.
+Example: &quot;When an Alert fires, automatically look up this IP on VirusTotal.&quot;</p>
+<p><strong>Orchestration</strong> is: linking a set of Automated Tasks together into a complete Workflow.
+Example: &quot;When an Alert fires, look it up on VirusTotal; if the result is Malicious, Block the IP, send a Ticket to the Analyst, and isolate the machine from the Network.&quot;</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as SIEM Alert
+    participant B as SOAR Orchestrator
+    participant C as VirusTotal API
+    participant D as Firewall API
+    participant E as IMS - Ticketing
+    participant F as EDR
+
+    A-&gt;&gt;B: New Alert - Malicious IP Detected
+    B-&gt;&gt;C: Lookup IP Reputation
+    C--&gt;&gt;B: Result - Confirmed Malicious
+    B-&gt;&gt;D: Block IP on Firewall
+    D--&gt;&gt;B: IP Blocked
+    B-&gt;&gt;E: Create Incident Ticket
+    E--&gt;&gt;B: Ticket ID Created
+    B-&gt;&gt;F: Isolate Affected Host
+    F--&gt;&gt;B: Host Isolated
+    B-&gt;&gt;E: Update Ticket with All Actions Taken
+</code></pre>
+<h3>Benefits of Automation in the SOC</h3>
+<table>
+<thead>
+<tr>
+<th>Benefit</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Standardization</strong></td>
+<td>Every Incident is handled the same way</td>
+</tr>
+<tr>
+<td><strong>Speed</strong></td>
+<td>The response happens in seconds, not hours</td>
+</tr>
+<tr>
+<td><strong>Capacity</strong></td>
+<td>Analysts can handle more Alerts</td>
+</tr>
+<tr>
+<td><strong>Reduced Fatigue</strong></td>
+<td>They don&#39;t have to do the same repetitive tasks</td>
+</tr>
+<tr>
+<td><strong>Faster Onboarding</strong></td>
+<td>New Analysts learn faster</td>
+</tr>
+<tr>
+<td><strong>Consistency</strong></td>
+<td>Nothing gets forgotten</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Automation isn&#39;t a replacement for the Analyst — it&#39;s a force multiplier! Automation handles the repetitive mechanical tasks, and the Analyst focuses on Analysis and the hard decisions.</p>
+</blockquote>
+<hr>
+<h2>SOAR Platforms</h2>
+<h3>Commercial Products</h3>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Company</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Splunk SOAR</td>
+<td>Splunk</td>
+</tr>
+<tr>
+<td>Palo Alto Cortex XSOAR</td>
+<td>Palo Alto Networks</td>
+</tr>
+<tr>
+<td>Siemplify</td>
+<td>Google</td>
+</tr>
+<tr>
+<td>FortiSOAR</td>
+<td>Fortinet</td>
+</tr>
+<tr>
+<td>Swimlane</td>
+<td>Swimlane</td>
+</tr>
+<tr>
+<td>D3 XGEN SOAR</td>
+<td>D3 Security</td>
+</tr>
+</tbody></table>
+<h3>Free Tools</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IBM Node-RED</strong></td>
+<td>A free Flow-Based Programming Tool</td>
+</tr>
+<tr>
+<td><strong>StackStorm</strong></td>
+<td>Open Source Event-Driven Automation</td>
+</tr>
+<tr>
+<td><strong>n8n.io</strong></td>
+<td>Low-Code Workflow Automation</td>
+</tr>
+<tr>
+<td><strong>Huginn</strong></td>
+<td>Open Source Agent Automation</td>
+</tr>
+<tr>
+<td><strong>Cortex</strong></td>
+<td>A free companion to TheHive</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+Cortex is the free Automation tool that comes with TheHive. It lets you run Automated Enrichment on the Observables in Tickets automatically.</p>
+</blockquote>
+<hr>
+<h2>Benefits of SOAR in the SOC</h2>
+<h3>Examples of SOAR Tasks</h3>
+<p><strong>1. For a Phishing Email:</strong></p>
+<pre><code>Alert: A suspicious Email arrived
+SOAR Action:
+  1. Extract all URLs from the Email
+  2. Check each URL on VirusTotal
+  3. Check the Sender Domain on AbuseIPDB
+  4. If Malicious: Delete Email from all Inboxes
+  5. Reset Password for the User if they opened it
+  6. Create a Ticket in the IMS
+  7. Notify the Security Team
+</code></pre>
+<p><strong>2. For a Malware Detection:</strong></p>
+<pre><code>Alert: Antivirus detected Malware
+SOAR Action:
+  1. Isolate the machine from the Network
+  2. Collect Forensic Evidence from the machine
+  3. Check the Hash on VirusTotal
+  4. Search for the same Hash on the other machines
+  5. Create an Incident Ticket
+  6. Notify the IT Team with a Reimaging request
+</code></pre>
+<p><strong>3. For a Suspicious Login:</strong></p>
+<pre><code>Alert: Login from a new country
+SOAR Action:
+  1. Look up the User&#39;s Login History
+  2. Check the IP against the GeoIP Database
+  3. Check the IP against Threat Intel Feeds
+  4. If suspicious: Force Password Reset
+  5. Send an Email to the User for verification
+  6. Create a Ticket for Review
+</code></pre>
+<hr>
+<h2>How All the Tools Integrate</h2>
+<pre><code class="language-mermaid">flowchart TD
+    L[Log Sources - Endpoints - Network - Cloud] --&gt; SIEM
+    
+    SIEM --&gt; |Alerts| IMS
+    SIEM --&gt; |API Queries| TIP
+    TIP --&gt; |IOC Lists| SIEM
+    
+    IMS --&gt; |Trigger Automation| SOAR
+    SOAR --&gt; |Enrichment Data| IMS
+    SOAR --&gt; |IOC Submission| TIP
+    SOAR --&gt; |Additional Context| SIEM
+    
+    IMS --&gt; |Closed Cases and Metrics| MGMT[Management Reports]
+    
+    subgraph SOC Tools
+        SIEM[SIEM - Central Log Platform]
+        IMS[IMS - Incident Management System]
+        TIP[TIP - Threat Intelligence Platform]
+        SOAR[SOAR - Automation Platform]
+    end
+</code></pre>
+<h3>How the Integration Works</h3>
+<p><strong>SIEM → IMS:</strong>
+When the SIEM raises an Alert, it sends it to the IMS (such as TheHive) to create a Ticket for the Analyst to handle.</p>
+<p><strong>SIEM ↔ TIP:</strong>
+The SIEM queries the TIP about IOCs (such as IPs and Domains) to know whether the Traffic is dangerous. At the same time, the SIEM sends new IOCs to the TIP.</p>
+<p><strong>IMS → SOAR:</strong>
+When an Incident arrives in the IMS, the SOAR kicks in automatically and performs the first investigation steps.</p>
+<p><strong>SOAR ↔ Everything:</strong>
+SOAR is the link between all the tools — it automates the Data Flow and lets each tool feed on the other tools&#39; data.</p>
+<hr>
+<h2>Storing Unstructured Information</h2>
+<p>The SOC needs more than just Security Tools. It needs a place to store:</p>
+<ul>
+<li><strong>Runbooks and Playbooks</strong>: the steps for handling each type of Incident</li>
+<li><strong>Onboarding Materials</strong>: for training new Analysts</li>
+<li><strong>Scripts and Custom Code</strong>: code the Team writes</li>
+<li><strong>Meeting Notes and team decisions</strong></li>
+<li><strong>Lessons Learned from every Incident</strong></li>
+</ul>
+<h3>Available Options</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tool</th>
+<th>Best Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Wiki</td>
+<td>Confluence / MediaWiki</td>
+<td>Documentation and procedures</td>
+</tr>
+<tr>
+<td>Notes</td>
+<td>OneNote / Notion</td>
+<td>Meeting notes</td>
+</tr>
+<tr>
+<td>Code</td>
+<td>Git / GitHub</td>
+<td>Scripts and SOAR Playbooks</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>SharePoint</td>
+<td>Files and documents</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Use <strong>Git</strong> for all the SOC&#39;s Code and Automation Scripts. It gives you Version History, you know who changed what, and you can roll back to an old version if something breaks. Code without Version Control is a disaster.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+The most important thing when choosing a documentation tool is that it&#39;s <strong>simple enough</strong> for the team to actually use. The perfect tool that nobody uses is less useful than an ordinary tool the whole team writes in.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>Key Points</h3>
+<ul>
+<li>The <strong>SIEM</strong> is the nerve center of the SOC: it collects, analyzes, stores, and raises Alerts on Logs</li>
+<li>The SIEM goes through these steps: Aggregation → Parsing → Filtering → Enrichment → Indexing → Output</li>
+<li>A <strong>Use Case</strong> is formal documentation of what you want the SIEM to detect, not just the Rule</li>
+<li>Use Cases must be built methodically: Define → Test → Document → Maintain</li>
+<li><strong>Automation</strong> is automating a single task, and <strong>Orchestration</strong> is linking tasks together</li>
+<li><strong>SOAR</strong> takes repetitive tasks off the Analysts so they can focus on analysis</li>
+<li>All SOC tools (SIEM, IMS, TIP, SOAR) must integrate with each other to be effective</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/know-your-enemy/"><small>Previous</small>Know Your Enemy</a>
+        <a class="next" href="notes/sec450/soc-overview/"><small>Next</small>SOC Overview</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

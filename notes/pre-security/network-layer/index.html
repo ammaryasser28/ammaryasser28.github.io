@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Layer | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how the Network Layer delivers data between completely different networks through Logical Addressing and Routing, get to know its most…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/network-layer/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/network-layer/">
+<meta property="og:title" content="Network Layer | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how the Network Layer delivers data between completely different networks through Logical Addressing and Routing, get to know its most…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/network-layer.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Network Layer, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Network Layer","description":"You'll understand how the Network Layer delivers data between completely different networks through Logical Addressing and Routing, get to know its most…","url":"https://ammaryasser28.github.io/notes/pre-security/network-layer/","image":"https://ammaryasser28.github.io/og/pre-security/network-layer.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-08-11"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Network Layer","item":"https://ammaryasser28.github.io/notes/pre-security/network-layer/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Network Layer</li></ol></nav>
+      <header class="note-head"><h1>Network Layer</h1>
+        <p class="meta">Pre-Security · The OSI Model — Lower Layers · Note 11 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي الـ Network Layer بتوصل البيانات بين شبكات مختلفة تمامًا عن طريق الـ Logical Addressing والـ Routing، هتتعرف على أهم مسؤولياتها وبروتوكولاتها، وهتقدر تفرق بين الـ Routing والـ Flooding.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>الـ <strong>Network Layer</strong> هي الطبقة التالتة في الـ OSI Model، ومسؤولة عن الـ <strong>Logical Addressing</strong>، الـ <strong>Routing</strong>، وتوصيل الحزم من البداية للنهاية (<strong>End-to-End Packet Delivery</strong>) عبر شبكات مترابطة مع بعضها.</p>
+<ul>
+<li>Handles logical (IP) addressing of devices</li>
+<li>Determines optimal routing paths between networks</li>
+<li>Enables host-to-host communication across multiple networks</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    Host1[&quot;Source Host&quot;] --&gt;|Different Network| Router1[&quot;Router&quot;]
+    Router1 --&gt; Router2[&quot;Router&quot;]
+    Router2 --&gt;|Different Network| Host2[&quot;Destination Host&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+على عكس الـ <strong>Data Link Layer</strong> اللي بتركز بس على التوصيل جوه نفس الـ Network Segment (Node-to-Node)، الـ <strong>Network Layer</strong> بتضمن إن البيانات توصل من الـ Host المصدر للـ Host النهائي حتى لو كانوا على شبكات مختلفة تمامًا.</p>
+</blockquote>
+<hr>
+<h2>Key Responsibilities of the Network Layer</h2>
+<ul>
+<li><strong>Logical Addressing</strong>: Assigns unique IP addresses to devices, ensuring accurate identification and communication across networks</li>
+<li><strong>Packetization</strong>: Encapsulates transport layer segments into packets for efficient transmission</li>
+<li><strong>Host-to-Host Delivery</strong>: Ensures reliable delivery of packets from the sender to the intended receiver across diverse networks</li>
+<li><strong>Forwarding</strong>: Moves packets from the input interface of a router to the appropriate output interface based on the destination IP</li>
+<li><strong>Routing</strong>: Determines the optimal path for packets to travel across multiple networks using routing algorithms and protocols</li>
+<li><strong>Fragmentation and Reassembly</strong>: Splits large packets into smaller fragments to match the Maximum Transmission Unit (MTU) of a network, and reassembles them at the destination</li>
+<li><strong>Subnetting</strong>: Divides larger networks into smaller subnetworks for efficient addressing and traffic management</li>
+<li><strong>Network Address Translation (NAT)</strong>: Maps private IPs to public IPs for internet communication, conserving address space and adding security</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    NL[&quot;Network Layer Responsibilities&quot;]
+    NL --&gt; Addr[&quot;Logical Addressing&quot;]
+    NL --&gt; Packet[&quot;Packetization&quot;]
+    NL --&gt; Deliver[&quot;Host-to-Host Delivery&quot;]
+    NL --&gt; Fwd[&quot;Forwarding&quot;]
+    NL --&gt; Route[&quot;Routing&quot;]
+    NL --&gt; Frag[&quot;Fragmentation &amp; Reassembly&quot;]
+    NL --&gt; Sub[&quot;Subnetting&quot;]
+    NL --&gt; Nat[&quot;NAT&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+فكر في الفرق بين <strong>Forwarding</strong> و <strong>Routing</strong> كده: الـ Routing هو &quot;التخطيط&quot; - تحديد أفضل مسار ممكن مقدمًا وتخزينه في جدول (Routing Table). الـ Forwarding هو &quot;التنفيذ&quot; - القرار الفعلي السريع لكل Packet بيوصل لأنهي Interface يتحرك بناءً على الجدول ده.</p>
+</blockquote>
+<hr>
+<h2>How the Network Layer Works</h2>
+<ol>
+<li>Each device is assigned a unique logical address (IP address)</li>
+<li>Data from the transport layer is encapsulated into packets, with source and destination IPs attached</li>
+<li>Routers analyze the destination address and determine the best available path</li>
+<li>Packets traverse the network hop-by-hop, moving across routers until reaching the destination</li>
+<li>If the packet size exceeds the MTU, it is fragmented into smaller units</li>
+<li>At the destination, the fragments are reassembled into the original data</li>
+<li>If errors occur (e.g., unreachable destination), protocols like ICMP send error messages back to the source</li>
+</ol>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Source
+    participant R1 as Router 1
+    participant R2 as Router 2
+    participant Dest as Destination
+
+    Source-&gt;&gt;R1: Packet (Source IP, Destination IP)
+    R1-&gt;&gt;R1: Determine Best Path
+    R1-&gt;&gt;R2: Forward Packet (Hop 1)
+    R2-&gt;&gt;R2: Determine Best Path
+    R2-&gt;&gt;Dest: Forward Packet (Hop 2)
+    Dest-&gt;&gt;Dest: Reassemble Fragments if needed
+    alt Error Occurs
+        Dest--&gt;&gt;Source: ICMP Error Message
+    end
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+خطوة الـ <strong>Fragmentation</strong> بتحصل لو حجم الـ Packet أكبر من الـ <strong>MTU (Maximum Transmission Unit)</strong> بتاع أي شبكة في المسار. المشكلة إن كل جزء (Fragment) بيحتاج يتجمع تاني عند الوجهة النهائية بس، وده بيزود الحمل على المعالجة (Processing Overhead) ومصدر شائع لمشاكل الأداء.</p>
+</blockquote>
+<hr>
+<h2>Protocols Operating at the Network Layer</h2>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IP (Internet Protocol - IPv4/IPv6)</td>
+<td>Provides logical addressing and delivers packets across networks; IPv6 offers a larger address space and better efficiency</td>
+</tr>
+<tr>
+<td>ICMP (Internet Control Message Protocol)</td>
+<td>Sends error reports and diagnostic messages (e.g., destination unreachable, ping)</td>
+</tr>
+<tr>
+<td>ARP (Address Resolution Protocol)</td>
+<td>Maps IP addresses to MAC addresses within a local network</td>
+</tr>
+<tr>
+<td>RARP (Reverse Address Resolution Protocol)</td>
+<td>Retrieves a device&#39;s IP address using its MAC address (largely obsolete)</td>
+</tr>
+<tr>
+<td>NAT (Network Address Translation)</td>
+<td>Converts private IP addresses to public IPs, conserving addresses and improving security</td>
+</tr>
+<tr>
+<td>IPSec (Internet Protocol Security)</td>
+<td>Secures IP communication through encryption and authentication</td>
+</tr>
+<tr>
+<td>MPLS (Multiprotocol Label Switching)</td>
+<td>Uses labels to forward packets efficiently and manage traffic</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TB
+    Protocols[&quot;Network Layer Protocols&quot;]
+    Protocols --&gt; IP[&quot;IP - Addressing &amp; Delivery&quot;]
+    Protocols --&gt; ICMP[&quot;ICMP - Diagnostics &amp; Errors&quot;]
+    Protocols --&gt; ARP[&quot;ARP - IP to MAC&quot;]
+    Protocols --&gt; RARP[&quot;RARP - MAC to IP (Obsolete)&quot;]
+    Protocols --&gt; NAT[&quot;NAT - Private to Public IP&quot;]
+    Protocols --&gt; IPSec[&quot;IPSec - Encryption &amp; Authentication&quot;]
+    Protocols --&gt; MPLS[&quot;MPLS - Label-Based Forwarding&quot;]
+</code></pre>
+<hr>
+<h2>Routing Protocols</h2>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RIP (Routing Information Protocol)</td>
+<td>Distance-Vector</td>
+<td>Distance-vector protocol using hop count to select routes</td>
+</tr>
+<tr>
+<td>OSPF (Open Shortest Path First)</td>
+<td>Link-State</td>
+<td>Link-state protocol that computes the shortest path using network topology</td>
+</tr>
+<tr>
+<td>BGP (Border Gateway Protocol)</td>
+<td>Path-Vector</td>
+<td>Path-vector protocol that routes data between autonomous systems on the internet</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>BGP</strong> هو البروتوكول اللي بيربط الإنترنت كله فعليًا مع بعضه (بيوجه الـ Traffic بين الـ Autonomous Systems المختلفة زي شركات الاتصالات وISPs)، وأي مشكلة أو هجوم عليه ممكن يأثر على نطاق واسع جدًا من الإنترنت.</p>
+</blockquote>
+<hr>
+<h2>Advantages of the Network Layer</h2>
+<ul>
+<li>Enables end-to-end communication across multiple networks</li>
+<li>Supports scalability by allowing subnetting and hierarchical addressing</li>
+<li>Efficiently routes packets using shortest-path and dynamic routing algorithms</li>
+<li>Provides inter-networking by connecting heterogeneous networks</li>
+</ul>
+<hr>
+<h2>Limitations of the Network Layer</h2>
+<ul>
+<li>No flow control mechanism; congestion may occur if too many datagrams are in transit</li>
+<li>Limited error control; mainly relies on upper layers for reliability</li>
+<li>Routers may drop packets under heavy load, leading to possible data loss</li>
+<li>Fragmentation increases processing overhead and may affect performance</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+بما إن الـ Network Layer <strong>مفيهاش Flow Control مدمج</strong>، فمسؤولية التحكم في معدل الإرسال ومنع الـ Congestion بتقع بالكامل على طبقات أعلى (زي TCP في الـ Transport Layer). فهم النقطة دي مهم عشان تعرف تحدد صح مصدر أي مشكلة أداء - هل هي في مستوى الـ Routing نفسه ولا في التحكم بمعدل الإرسال فوقه؟</p>
+</blockquote>
+<hr>
+<h2>Difference Between Routing and Flooding</h2>
+<table>
+<thead>
+<tr>
+<th>Routing</th>
+<th>Flooding</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A routing table is required</td>
+<td>No Routing table is required</td>
+</tr>
+<tr>
+<td>May give the shortest path</td>
+<td>Always gives the shortest path</td>
+</tr>
+<tr>
+<td>Routing is less reliable</td>
+<td>Flooding is more reliable</td>
+</tr>
+<tr>
+<td>Traffic is less in Routing</td>
+<td>Traffic is more in Flooding</td>
+</tr>
+<tr>
+<td>Duplicate packets are not present</td>
+<td>Duplicate packets are present</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph RoutingDiagram[&quot;Routing&quot;]
+        RS[&quot;Source&quot;] --&gt;|Single Best Path via Table| RD[&quot;Destination&quot;]
+    end
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph FloodingDiagram[&quot;Flooding&quot;]
+        FS[&quot;Source&quot;] --&gt; FN1[&quot;Neighbor 1&quot;]
+        FS --&gt; FN2[&quot;Neighbor 2&quot;]
+        FS --&gt; FN3[&quot;Neighbor 3&quot;]
+        FN1 --&gt; FD[&quot;Destination&quot;]
+        FN2 --&gt; FD
+        FN3 --&gt; FD
+    end
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+الـ <strong>Flooding</strong> بيبعت نسخة من الـ Packet لكل الـ Interfaces ما عدا اللي جاله منها، وده بيضمن وصول البيانات (حتى لو مسارات كتير اتقطعت)، لكن على حساب حمل هائل من الـ Traffic المكرر مقارنة بالـ Routing العادي اللي بيعتمد على جدول محدد.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Network Layer هي المستوى اللي بيحصل فيه معظم قرارات الـ Traffic Filtering الأساسية (Firewalls, Router ACLs)، فمهم تفهم مسؤولياتها كويس عشان تعرف تحلل أي Log أو حدث مرتبط بالـ Routing أو الـ IP Addressing بشكل صحيح.</p>
+</blockquote>
+<h3>Common Threats at the Network Layer</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IP Spoofing</td>
+<td>تزوير الـ Source IP Address لانتحال هوية جهاز آخر أو إخفاء مصدر الهجوم</td>
+<td>T1090 - Proxy</td>
+</tr>
+<tr>
+<td>ICMP-based DoS (Ping/Smurf Flood)</td>
+<td>إغراق الهدف بحزم ICMP لاستنزاف الموارد</td>
+<td>T1498 / T1499 - Network/Endpoint Denial of Service</td>
+</tr>
+<tr>
+<td>Routing Table Manipulation</td>
+<td>التلاعب بجداول الـ Routing (زي BGP Hijacking) لتحويل مسار الـ Traffic</td>
+<td>T1584.004 - Compromise Infrastructure: Server</td>
+</tr>
+<tr>
+<td>Fragmentation-based Evasion</td>
+<td>تقسيم الحزم بشكل متعمد لتفادي أدوات IDS/IPS</td>
+<td>T1027 - Obfuscated Files or Information</td>
+</tr>
+</tbody></table>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>تفعيل <strong>Ingress/Egress Filtering</strong> على الـ Routers لمنع الحزم اللي بيها Source IP مزور</li>
+<li>مراقبة <strong>Routing Table Changes</strong> غير المتوقعة، خصوصًا في بيئات بتستخدم BGP</li>
+<li>مراجعة <strong>NAT وFirewall Logs</strong> بانتظام لفهم أنماط الاتصال الداخلي والخارجي</li>
+<li>استخدام أدوات تحليل الـ Fragmentation لاكتشاف محاولات تفادي الـ IDS/IPS</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لما تحلل أي حادثة أمنية على مستوى الشبكة، اسأل نفسك: &quot;المشكلة دي في الـ Addressing (مين اللي بيتكلم)، ولا في الـ Routing (المسار اللي البيانات ماشية فيه)؟&quot; - التفريق ده بيوجهك بسرعة لمصدر الـ Log الصح (Firewall/ACLs للـ Addressing، Routing Protocol Logs للـ Routing).</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>Network Layer</strong> (Layer 3) مسؤولة عن <strong>Logical Addressing, Routing, وEnd-to-End Delivery</strong> عبر شبكات مترابطة</li>
+<li>أهم مسؤولياتها: Logical Addressing, Packetization, Forwarding, Routing, Fragmentation/Reassembly, Subnetting, NAT</li>
+<li>أهم بروتوكولاتها: <strong>IP (IPv4/IPv6), ICMP, ARP, RARP</strong>، بالإضافة لـ NAT, IPSec, MPLS</li>
+<li>بروتوكولات الـ <strong>Routing</strong>: RIP (Distance-Vector), OSPF (Link-State), BGP (Path-Vector - العمود الفقري للإنترنت)</li>
+<li><strong>الفرق بين Routing وFlooding</strong>: Routing أكفأ وأقل Traffic، Flooding أكتر موثوقية لكن أعلى حمل وبيه Duplicate Packets</li>
+<li>من ناحية الـ SOC: أهم التهديدات هي <strong>IP Spoofing, ICMP-based DoS, وRouting Table Manipulation</strong>، وأدوات زي Ingress Filtering ومراقبة جداول الـ Routing أساسية للحماية</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand how the Network Layer delivers data between completely different networks through Logical Addressing and Routing, get to know its most important responsibilities and protocols, and be able to tell the difference between Routing and Flooding.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>The <strong>Network Layer</strong> is the third layer of the OSI Model, and it&#39;s responsible for <strong>Logical Addressing</strong>, <strong>Routing</strong>, and <strong>End-to-End Packet Delivery</strong> across interconnected networks.</p>
+<ul>
+<li>Handles logical (IP) addressing of devices</li>
+<li>Determines optimal routing paths between networks</li>
+<li>Enables host-to-host communication across multiple networks</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    Host1[&quot;Source Host&quot;] --&gt;|Different Network| Router1[&quot;Router&quot;]
+    Router1 --&gt; Router2[&quot;Router&quot;]
+    Router2 --&gt;|Different Network| Host2[&quot;Destination Host&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Unlike the <strong>Data Link Layer</strong>, which focuses only on delivery within the same Network Segment (Node-to-Node), the <strong>Network Layer</strong> ensures that data gets from the source Host to the final Host even if they&#39;re on completely different networks.</p>
+</blockquote>
+<hr>
+<h2>Key Responsibilities of the Network Layer</h2>
+<ul>
+<li><strong>Logical Addressing</strong>: Assigns unique IP addresses to devices, ensuring accurate identification and communication across networks</li>
+<li><strong>Packetization</strong>: Encapsulates transport layer segments into packets for efficient transmission</li>
+<li><strong>Host-to-Host Delivery</strong>: Ensures reliable delivery of packets from the sender to the intended receiver across diverse networks</li>
+<li><strong>Forwarding</strong>: Moves packets from the input interface of a router to the appropriate output interface based on the destination IP</li>
+<li><strong>Routing</strong>: Determines the optimal path for packets to travel across multiple networks using routing algorithms and protocols</li>
+<li><strong>Fragmentation and Reassembly</strong>: Splits large packets into smaller fragments to match the Maximum Transmission Unit (MTU) of a network, and reassembles them at the destination</li>
+<li><strong>Subnetting</strong>: Divides larger networks into smaller subnetworks for efficient addressing and traffic management</li>
+<li><strong>Network Address Translation (NAT)</strong>: Maps private IPs to public IPs for internet communication, conserving address space and adding security</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    NL[&quot;Network Layer Responsibilities&quot;]
+    NL --&gt; Addr[&quot;Logical Addressing&quot;]
+    NL --&gt; Packet[&quot;Packetization&quot;]
+    NL --&gt; Deliver[&quot;Host-to-Host Delivery&quot;]
+    NL --&gt; Fwd[&quot;Forwarding&quot;]
+    NL --&gt; Route[&quot;Routing&quot;]
+    NL --&gt; Frag[&quot;Fragmentation &amp; Reassembly&quot;]
+    NL --&gt; Sub[&quot;Subnetting&quot;]
+    NL --&gt; Nat[&quot;NAT&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Think of the difference between <strong>Forwarding</strong> and <strong>Routing</strong> this way: Routing is the &quot;planning&quot; - determining the best possible path in advance and storing it in a table (the Routing Table). Forwarding is the &quot;execution&quot; - the actual, fast decision for each arriving Packet about which Interface it should move to, based on that table.</p>
+</blockquote>
+<hr>
+<h2>How the Network Layer Works</h2>
+<ol>
+<li>Each device is assigned a unique logical address (IP address)</li>
+<li>Data from the transport layer is encapsulated into packets, with source and destination IPs attached</li>
+<li>Routers analyze the destination address and determine the best available path</li>
+<li>Packets traverse the network hop-by-hop, moving across routers until reaching the destination</li>
+<li>If the packet size exceeds the MTU, it is fragmented into smaller units</li>
+<li>At the destination, the fragments are reassembled into the original data</li>
+<li>If errors occur (e.g., unreachable destination), protocols like ICMP send error messages back to the source</li>
+</ol>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Source
+    participant R1 as Router 1
+    participant R2 as Router 2
+    participant Dest as Destination
+
+    Source-&gt;&gt;R1: Packet (Source IP, Destination IP)
+    R1-&gt;&gt;R1: Determine Best Path
+    R1-&gt;&gt;R2: Forward Packet (Hop 1)
+    R2-&gt;&gt;R2: Determine Best Path
+    R2-&gt;&gt;Dest: Forward Packet (Hop 2)
+    Dest-&gt;&gt;Dest: Reassemble Fragments if needed
+    alt Error Occurs
+        Dest--&gt;&gt;Source: ICMP Error Message
+    end
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The <strong>Fragmentation</strong> step happens if the Packet size is larger than the <strong>MTU (Maximum Transmission Unit)</strong> of any network along the path. The problem is that the Fragments only get reassembled at the final destination, which increases the Processing Overhead and is a common source of performance problems.</p>
+</blockquote>
+<hr>
+<h2>Protocols Operating at the Network Layer</h2>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IP (Internet Protocol - IPv4/IPv6)</td>
+<td>Provides logical addressing and delivers packets across networks; IPv6 offers a larger address space and better efficiency</td>
+</tr>
+<tr>
+<td>ICMP (Internet Control Message Protocol)</td>
+<td>Sends error reports and diagnostic messages (e.g., destination unreachable, ping)</td>
+</tr>
+<tr>
+<td>ARP (Address Resolution Protocol)</td>
+<td>Maps IP addresses to MAC addresses within a local network</td>
+</tr>
+<tr>
+<td>RARP (Reverse Address Resolution Protocol)</td>
+<td>Retrieves a device&#39;s IP address using its MAC address (largely obsolete)</td>
+</tr>
+<tr>
+<td>NAT (Network Address Translation)</td>
+<td>Converts private IP addresses to public IPs, conserving addresses and improving security</td>
+</tr>
+<tr>
+<td>IPSec (Internet Protocol Security)</td>
+<td>Secures IP communication through encryption and authentication</td>
+</tr>
+<tr>
+<td>MPLS (Multiprotocol Label Switching)</td>
+<td>Uses labels to forward packets efficiently and manage traffic</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TB
+    Protocols[&quot;Network Layer Protocols&quot;]
+    Protocols --&gt; IP[&quot;IP - Addressing &amp; Delivery&quot;]
+    Protocols --&gt; ICMP[&quot;ICMP - Diagnostics &amp; Errors&quot;]
+    Protocols --&gt; ARP[&quot;ARP - IP to MAC&quot;]
+    Protocols --&gt; RARP[&quot;RARP - MAC to IP (Obsolete)&quot;]
+    Protocols --&gt; NAT[&quot;NAT - Private to Public IP&quot;]
+    Protocols --&gt; IPSec[&quot;IPSec - Encryption &amp; Authentication&quot;]
+    Protocols --&gt; MPLS[&quot;MPLS - Label-Based Forwarding&quot;]
+</code></pre>
+<hr>
+<h2>Routing Protocols</h2>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RIP (Routing Information Protocol)</td>
+<td>Distance-Vector</td>
+<td>Distance-vector protocol using hop count to select routes</td>
+</tr>
+<tr>
+<td>OSPF (Open Shortest Path First)</td>
+<td>Link-State</td>
+<td>Link-state protocol that computes the shortest path using network topology</td>
+</tr>
+<tr>
+<td>BGP (Border Gateway Protocol)</td>
+<td>Path-Vector</td>
+<td>Path-vector protocol that routes data between autonomous systems on the internet</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>BGP</strong> is the protocol that actually ties the entire internet together (it directs Traffic between different Autonomous Systems, such as telecom companies and ISPs), and any problem with it or attack on it can affect a very wide portion of the internet.</p>
+</blockquote>
+<hr>
+<h2>Advantages of the Network Layer</h2>
+<ul>
+<li>Enables end-to-end communication across multiple networks</li>
+<li>Supports scalability by allowing subnetting and hierarchical addressing</li>
+<li>Efficiently routes packets using shortest-path and dynamic routing algorithms</li>
+<li>Provides inter-networking by connecting heterogeneous networks</li>
+</ul>
+<hr>
+<h2>Limitations of the Network Layer</h2>
+<ul>
+<li>No flow control mechanism; congestion may occur if too many datagrams are in transit</li>
+<li>Limited error control; mainly relies on upper layers for reliability</li>
+<li>Routers may drop packets under heavy load, leading to possible data loss</li>
+<li>Fragmentation increases processing overhead and may affect performance</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+Since the Network Layer <strong>has no built-in Flow Control</strong>, the responsibility for controlling the transmission rate and preventing Congestion falls entirely on higher layers (such as TCP at the Transport Layer). Understanding this point is important so you can correctly identify the source of any performance problem - is it at the Routing level itself, or in the rate control above it?</p>
+</blockquote>
+<hr>
+<h2>Difference Between Routing and Flooding</h2>
+<table>
+<thead>
+<tr>
+<th>Routing</th>
+<th>Flooding</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A routing table is required</td>
+<td>No Routing table is required</td>
+</tr>
+<tr>
+<td>May give the shortest path</td>
+<td>Always gives the shortest path</td>
+</tr>
+<tr>
+<td>Routing is less reliable</td>
+<td>Flooding is more reliable</td>
+</tr>
+<tr>
+<td>Traffic is less in Routing</td>
+<td>Traffic is more in Flooding</td>
+</tr>
+<tr>
+<td>Duplicate packets are not present</td>
+<td>Duplicate packets are present</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph RoutingDiagram[&quot;Routing&quot;]
+        RS[&quot;Source&quot;] --&gt;|Single Best Path via Table| RD[&quot;Destination&quot;]
+    end
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph FloodingDiagram[&quot;Flooding&quot;]
+        FS[&quot;Source&quot;] --&gt; FN1[&quot;Neighbor 1&quot;]
+        FS --&gt; FN2[&quot;Neighbor 2&quot;]
+        FS --&gt; FN3[&quot;Neighbor 3&quot;]
+        FN1 --&gt; FD[&quot;Destination&quot;]
+        FN2 --&gt; FD
+        FN3 --&gt; FD
+    end
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+<strong>Flooding</strong> sends a copy of the Packet out of every Interface except the one it arrived on, which guarantees the data gets through (even if many paths are cut), but at the cost of a huge load of duplicate Traffic compared to normal Routing, which relies on a specific table.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+The Network Layer is where most of the basic Traffic Filtering decisions happen (Firewalls, Router ACLs), so it&#39;s important to understand its responsibilities well so you can correctly analyze any Log or event related to Routing or IP Addressing.</p>
+</blockquote>
+<h3>Common Threats at the Network Layer</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IP Spoofing</td>
+<td>Forging the Source IP Address to impersonate another device or hide the source of the attack</td>
+<td>T1090 - Proxy</td>
+</tr>
+<tr>
+<td>ICMP-based DoS (Ping/Smurf Flood)</td>
+<td>Flooding the target with ICMP packets to exhaust its resources</td>
+<td>T1498 / T1499 - Network/Endpoint Denial of Service</td>
+</tr>
+<tr>
+<td>Routing Table Manipulation</td>
+<td>Tampering with Routing tables (such as BGP Hijacking) to divert the Traffic&#39;s path</td>
+<td>T1584.004 - Compromise Infrastructure: Server</td>
+</tr>
+<tr>
+<td>Fragmentation-based Evasion</td>
+<td>Deliberately fragmenting packets to evade IDS/IPS tools</td>
+<td>T1027 - Obfuscated Files or Information</td>
+</tr>
+</tbody></table>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>Enable <strong>Ingress/Egress Filtering</strong> on Routers to block packets with a spoofed Source IP</li>
+<li>Monitor for unexpected <strong>Routing Table Changes</strong>, especially in environments that use BGP</li>
+<li>Review <strong>NAT and Firewall Logs</strong> regularly to understand internal and external connection patterns</li>
+<li>Use Fragmentation analysis tools to detect attempts to evade the IDS/IPS</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+When you analyze any security incident at the network level, ask yourself: &quot;Is this problem in the Addressing (who is talking), or in the Routing (the path the data is taking)?&quot; - that distinction quickly points you to the right Log source (Firewall/ACLs for Addressing, Routing Protocol Logs for Routing).</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>The <strong>Network Layer</strong> (Layer 3) is responsible for <strong>Logical Addressing, Routing, and End-to-End Delivery</strong> across interconnected networks</li>
+<li>Its main responsibilities: Logical Addressing, Packetization, Forwarding, Routing, Fragmentation/Reassembly, Subnetting, NAT</li>
+<li>Its main protocols: <strong>IP (IPv4/IPv6), ICMP, ARP, RARP</strong>, plus NAT, IPSec, MPLS</li>
+<li><strong>Routing</strong> protocols: RIP (Distance-Vector), OSPF (Link-State), BGP (Path-Vector - the backbone of the internet)</li>
+<li><strong>The difference between Routing and Flooding</strong>: Routing is more efficient with less Traffic, while Flooding is more reliable but carries a higher load and Duplicate Packets</li>
+<li>From the SOC side: the main threats are <strong>IP Spoofing, ICMP-based DoS, and Routing Table Manipulation</strong>, and tools like Ingress Filtering and monitoring Routing tables are essential for protection</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/mac-address/"><small>Previous</small>MAC Address</a>
+        <a class="next" href="notes/pre-security/transport-layer/"><small>Next</small>Transport Layer</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

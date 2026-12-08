@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transmission Modes | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You will understand in detail the difference between the Simplex, Half-Duplex, and Full-Duplex modes, with practical examples of each and the advantages…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/transmission-modes/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/transmission-modes/">
+<meta property="og:title" content="Transmission Modes | Blue Team Notes">
+<meta property="og:description" content="You will understand in detail the difference between the Simplex, Half-Duplex, and Full-Duplex modes, with practical examples of each and the advantages…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/transmission-modes.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Transmission Modes, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Transmission Modes","description":"You will understand in detail the difference between the Simplex, Half-Duplex, and Full-Duplex modes, with practical examples of each and the advantages…","url":"https://ammaryasser28.github.io/notes/pre-security/transmission-modes/","image":"https://ammaryasser28.github.io/og/pre-security/transmission-modes.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-16"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Transmission Modes","item":"https://ammaryasser28.github.io/notes/pre-security/transmission-modes/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Transmission Modes</li></ol></nav>
+      <header class="note-head"><h1>Transmission Modes</h1>
+        <p class="meta">Pre-Security · The OSI Model — Transport &amp; Upper Layers · Note 18 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم بالتفصيل الفرق بين الـ Simplex والـ Half-Duplex والـ Full-Duplex Modes، أمثلة عملية على كل واحد فيهم، ومميزات وعيوب كل نوع، وهتقدر تربط ده بالسياق الأمني وقت تحليل أي وسيلة اتصال في الشبكة.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>الـ <strong>Transmission Modes</strong> (وبتتسمى كمان <strong>Communication Modes</strong>) بتوصف إزاي البيانات بتتدفق بين الأجهزة في شبكة أو نظام اتصال. بتحدد اتجاه نقل البيانات، وهل الأجهزة تقدر تبعت وتستقبل بيانات في نفس الوقت ولا لأ.</p>
+<p>المفاهيم دي أساسية جدًا في تصميم الشبكات والاتصالات.</p>
+<hr>
+<h2>Types of Transmission Modes</h2>
+<p>فيه 3 أنواع رئيسية من الـ Transmission Modes:</p>
+<ul>
+<li>Simplex Mode</li>
+<li>Half-Duplex Mode</li>
+<li>Full-Duplex Mode</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    Modes[&quot;Transmission Modes&quot;]
+    Modes --&gt; Simplex[&quot;Simplex - One Way Only&quot;]
+    Modes --&gt; Half[&quot;Half-Duplex - Two Way, Not Simultaneous&quot;]
+    Modes --&gt; Full[&quot;Full-Duplex - Two Way, Simultaneous&quot;]
+</code></pre>
+<hr>
+<h2>1. Simplex Mode</h2>
+<p>في الـ Simplex Mode، الاتصال بيكون في اتجاه واحد بس. جهاز واحد بيشتغل كـ <strong>Sender</strong> فقط، والتاني بيشتغل كـ <strong>Receiver</strong> فقط.</p>
+<pre><code class="language-mermaid">flowchart LR
+    Sender[&quot;Sender&quot;] --&gt;|One Direction Only| Receiver[&quot;Receiver&quot;]
+</code></pre>
+<h3>Key Characteristics</h3>
+<ul>
+<li>Data flows in a single direction</li>
+<li>Full channel capacity is used for transmission</li>
+<li>No feedback or acknowledgment</li>
+</ul>
+<h3>Examples</h3>
+<ul>
+<li>Keyboard → Computer</li>
+<li>Television broadcast</li>
+<li>Surveillance cameras</li>
+</ul>
+<h3>Advantages</h3>
+<ul>
+<li>Simple and cost-effective</li>
+<li>No coordination required between devices</li>
+</ul>
+<h3>Disadvantages</h3>
+<ul>
+<li>No error detection or confirmation</li>
+<li>Not suitable for interactive communication</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+غياب أي Feedback في الـ Simplex Mode معناه إن الجهاز المرسل مش عنده أي طريقة يتأكد بيها إن البيانات وصلت فعلاً للمستقبل بشكل صحيح.</p>
+</blockquote>
+<hr>
+<h2>2. Half-Duplex Mode</h2>
+<p>في الـ Half-Duplex Mode، الأجهزة تقدر تبعت وتستقبل بيانات، لكن مش في نفس الوقت. الاتصال بيحصل بالتبادل (Alternately) في كل اتجاه.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph HalfDuplex[&quot;Half-Duplex&quot;]
+        direction LR
+        A[&quot;Device A&quot;] -.-&gt;|Turn 1| B[&quot;Device B&quot;]
+        B -.-&gt;|Turn 2| A
+    end
+</code></pre>
+<h3>Key Characteristics</h3>
+<ul>
+<li>Bidirectional communication</li>
+<li>One direction active at a time</li>
+<li>Entire channel capacity is used per transmission</li>
+</ul>
+<h3>Example</h3>
+<ul>
+<li>Walkie-Talkie communication</li>
+</ul>
+<h3>Advantages</h3>
+<ul>
+<li>Better utilization than simplex</li>
+<li>Suitable where simultaneous communication is not required</li>
+</ul>
+<h3>Disadvantages</h3>
+<ul>
+<li>Delay due to turn-taking</li>
+<li>Slower than full-duplex systems</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+فكر في الـ Walkie-Talkie: لازم تقول &quot;Over&quot; وتسيب الزرار عشان الطرف التاني يقدر يرد. لو الاتنين اتكلموا في نفس الوقت، الرسالة هتضيع أو تتشوش. ده بالظبط منطق الـ Half-Duplex.</p>
+</blockquote>
+<hr>
+<h2>3. Full-Duplex Mode</h2>
+<p>في الـ Full-Duplex Mode، الأجهزة تقدر تبعت وتستقبل بيانات في نفس الوقت بالظبط. النوع ده بيستخدم لما الاتصال المستمر ثنائي الاتجاه يكون مطلوب.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph FullDuplex[&quot;Full-Duplex&quot;]
+        direction LR
+        FA[&quot;Device A&quot;] --&gt; FB[&quot;Device B&quot;]
+        FB --&gt; FA
+    end
+</code></pre>
+<h3>Key Characteristics</h3>
+<ul>
+<li>Simultaneous bidirectional communication</li>
+<li>Channel capacity is shared or duplicated</li>
+</ul>
+<h3>Examples</h3>
+<ul>
+<li>Telephone calls</li>
+<li>Video conferencing</li>
+<li>Modern network communications</li>
+</ul>
+<h3>Advantages</h3>
+<ul>
+<li>High efficiency and speed</li>
+<li>Ideal for real-time applications</li>
+</ul>
+<h3>Disadvantages</h3>
+<ul>
+<li>Higher cost</li>
+<li>More complex implementation</li>
+<li>Requires higher bandwidth</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+معظم شبكات الـ Ethernet الحديثة (زي Modern Switches) بتشتغل بنظام <strong>Full-Duplex</strong>، وده اللي بيسمح بنقل واستقبال البيانات في نفس الوقت من غير أي Collisions، على عكس الشبكات القديمة اللي كانت تعتمد على Hubs وكانت غالبًا Half-Duplex.</p>
+</blockquote>
+<hr>
+<h2>Comparison Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Simplex</th>
+<th>Half-Duplex</th>
+<th>Full-Duplex</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Direction</td>
+<td>One-way only</td>
+<td>Two-way, one at a time</td>
+<td>Two-way, simultaneous</td>
+</tr>
+<tr>
+<td>Feedback/Acknowledgment</td>
+<td>None</td>
+<td>Possible (alternating)</td>
+<td>Continuous</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>N/A (one direction)</td>
+<td>Slower due to turn-taking</td>
+<td>Fastest</td>
+</tr>
+<tr>
+<td>Complexity</td>
+<td>Simple</td>
+<td>Moderate</td>
+<td>Complex</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Low</td>
+<td>Moderate</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td>Real-World Example</td>
+<td>TV Broadcast</td>
+<td>Walkie-Talkie</td>
+<td>Phone Call</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TB
+    Simplex2[&quot;Simplex - Simple, One Way, No Feedback&quot;]
+    Half2[&quot;Half-Duplex - Alternating, Moderate Speed&quot;]
+    Full2[&quot;Full-Duplex - Simultaneous, Fastest, Most Complex&quot;]
+
+    Simplex2 --&gt; Half2 --&gt; Full2
+</code></pre>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!NOTE]
+الـ Transmission Mode مش مفهوم بيتعرض للهجوم بشكل مباشر زي Protocol معين، لكن فهمه مهم جدًا وقت تحليل بنية الشبكة والـ Traffic Patterns، وله انعكاسات أمنية غير مباشرة.</p>
+</blockquote>
+<h3>Security Implications</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Security Relevance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Simplex Devices (Sensors, Cameras)</td>
+<td>أجهزة الـ IoT وأنظمة المراقبة اللي بتشتغل Simplex غالبًا مفيهاش قناة للتأكد من سلامة البيانات، وده بيخليها هدف سهل للتلاعب (Data Injection/Spoofing) لو مؤمنتش صح على مستوى تاني</td>
+</tr>
+<tr>
+<td>Legacy Half-Duplex Networks (Hub-based)</td>
+<td>الشبكات القديمة اللي بتعتمد على Hubs (Half-Duplex بطبيعتها) بتسمح لأي جهاز متوصل إنه يشوف كل الـ Traffic، وده بيسهل عمليات الـ Sniffing مقارنة بالـ Switches الحديثة (Full-Duplex)</td>
+</tr>
+<tr>
+<td>Full-Duplex Modern Networks</td>
+<td>تقليل فرصة الـ Sniffing العشوائي، لكن محتاجة تقنيات زي Port Mirroring أو TAPs عشان الـ SOC يقدر يراقب الـ Traffic بشكل شرعي للتحليل</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+لو لقيت جهاز أو Segment في الشبكة لسه شغال بنظام <strong>Half-Duplex</strong> أو معتمد على <strong>Hub قديم</strong>، ده يستاهل مراجعة، لأنه بيمثل نقطة ضعف حقيقية من ناحية إمكانية الـ Sniffing وسهولة اعتراض الـ Traffic مقارنة بالبنية التحتية الحديثة.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+لما تحط أداة مراقبة (زي IDS Sensor) على الشبكة، لازم تتأكد إنها متوصلة عن طريق <strong>Port Mirroring (SPAN Port)</strong> أو <strong>Network TAP</strong>، لأن في بيئة Full-Duplex الحديثة، الـ Switch مش هيبعت كل الـ Traffic لكل الـ Ports زي الـ Hub القديم، فمن غيرهم مش هتقدر تشوف كل الـ Traffic اللي محتاج تحلله.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>Transmission Modes</strong> بتحدد اتجاه تدفق البيانات بين الأجهزة، وفيه 3 أنواع: <strong>Simplex, Half-Duplex, Full-Duplex</strong></li>
+<li><strong>Simplex</strong>: اتجاه واحد بس، بسيط ورخيص، لكن من غير Feedback (زي Keyboard, TV Broadcast)</li>
+<li><strong>Half-Duplex</strong>: اتجاهين لكن بالتبادل مش في نفس الوقت (زي Walkie-Talkie)</li>
+<li><strong>Full-Duplex</strong>: اتجاهين في نفس الوقت، الأسرع والأكفأ لكن الأعقد والأغلى (زي المكالمات وVideo Conferencing وشبكات اليوم)</li>
+<li>من ناحية الـ SOC: الأجهزة والشبكات القديمة اللي بتشتغل بنظام Half-Duplex أو معتمدة على Hubs بتمثل خطر أمني أعلى بسبب سهولة الـ Sniffing، بينما مراقبة الشبكات الـ Full-Duplex الحديثة بتحتاج أدوات زي Port Mirroring أو Network TAPs</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+ You will understand in detail the difference between the Simplex, Half-Duplex, and Full-Duplex modes, with practical examples of each and the advantages and disadvantages of each type, and you will be able to connect this to the security context when analyzing any communication medium on the network.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p><strong>Transmission Modes</strong> (also called <strong>Communication Modes</strong>) describe how data flows between devices in a network or communication system. They define the direction of data transfer and whether devices can send and receive data at the same time or not.</p>
+<p>These concepts are fundamental to network and communications design.</p>
+<hr>
+<h2>Types of Transmission Modes</h2>
+<p>There are 3 main types of Transmission Modes:</p>
+<ul>
+<li>Simplex Mode</li>
+<li>Half-Duplex Mode</li>
+<li>Full-Duplex Mode</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    Modes[&quot;Transmission Modes&quot;]
+    Modes --&gt; Simplex[&quot;Simplex - One Way Only&quot;]
+    Modes --&gt; Half[&quot;Half-Duplex - Two Way, Not Simultaneous&quot;]
+    Modes --&gt; Full[&quot;Full-Duplex - Two Way, Simultaneous&quot;]
+</code></pre>
+<hr>
+<h2>1. Simplex Mode</h2>
+<p>In Simplex Mode, communication happens in one direction only. One device acts only as the <strong>Sender</strong>, and the other acts only as the <strong>Receiver</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    Sender[&quot;Sender&quot;] --&gt;|One Direction Only| Receiver[&quot;Receiver&quot;]
+</code></pre>
+<h3>Key Characteristics</h3>
+<ul>
+<li>Data flows in a single direction</li>
+<li>Full channel capacity is used for transmission</li>
+<li>No feedback or acknowledgment</li>
+</ul>
+<h3>Examples</h3>
+<ul>
+<li>Keyboard → Computer</li>
+<li>Television broadcast</li>
+<li>Surveillance cameras</li>
+</ul>
+<h3>Advantages</h3>
+<ul>
+<li>Simple and cost-effective</li>
+<li>No coordination required between devices</li>
+</ul>
+<h3>Disadvantages</h3>
+<ul>
+<li>No error detection or confirmation</li>
+<li>Not suitable for interactive communication</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The absence of any feedback in Simplex Mode means the sending device has no way to confirm that the data actually reached the receiver correctly.</p>
+</blockquote>
+<hr>
+<h2>2. Half-Duplex Mode</h2>
+<p>In Half-Duplex Mode, devices can send and receive data, but not at the same time. Communication happens alternately in each direction.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph HalfDuplex[&quot;Half-Duplex&quot;]
+        direction LR
+        A[&quot;Device A&quot;] -.-&gt;|Turn 1| B[&quot;Device B&quot;]
+        B -.-&gt;|Turn 2| A
+    end
+</code></pre>
+<h3>Key Characteristics</h3>
+<ul>
+<li>Bidirectional communication</li>
+<li>One direction active at a time</li>
+<li>Entire channel capacity is used per transmission</li>
+</ul>
+<h3>Example</h3>
+<ul>
+<li>Walkie-Talkie communication</li>
+</ul>
+<h3>Advantages</h3>
+<ul>
+<li>Better utilization than simplex</li>
+<li>Suitable where simultaneous communication is not required</li>
+</ul>
+<h3>Disadvantages</h3>
+<ul>
+<li>Delay due to turn-taking</li>
+<li>Slower than full-duplex systems</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Think of a walkie-talkie: you have to say &quot;Over&quot; and release the button so the other side can reply. If both talk at the same time, the message is lost or garbled. That is exactly the logic of Half-Duplex.</p>
+</blockquote>
+<hr>
+<h2>3. Full-Duplex Mode</h2>
+<p>In Full-Duplex Mode, devices can send and receive data at exactly the same time. This type is used when continuous two-way communication is required.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph FullDuplex[&quot;Full-Duplex&quot;]
+        direction LR
+        FA[&quot;Device A&quot;] --&gt; FB[&quot;Device B&quot;]
+        FB --&gt; FA
+    end
+</code></pre>
+<h3>Key Characteristics</h3>
+<ul>
+<li>Simultaneous bidirectional communication</li>
+<li>Channel capacity is shared or duplicated</li>
+</ul>
+<h3>Examples</h3>
+<ul>
+<li>Telephone calls</li>
+<li>Video conferencing</li>
+<li>Modern network communications</li>
+</ul>
+<h3>Advantages</h3>
+<ul>
+<li>High efficiency and speed</li>
+<li>Ideal for real-time applications</li>
+</ul>
+<h3>Disadvantages</h3>
+<ul>
+<li>Higher cost</li>
+<li>More complex implementation</li>
+<li>Requires higher bandwidth</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+Most modern Ethernet networks (such as Modern Switches) operate in <strong>Full-Duplex</strong>, which allows data to be sent and received at the same time without any collisions, unlike older networks that relied on hubs and were often Half-Duplex.</p>
+</blockquote>
+<hr>
+<h2>Comparison Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Simplex</th>
+<th>Half-Duplex</th>
+<th>Full-Duplex</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Direction</td>
+<td>One-way only</td>
+<td>Two-way, one at a time</td>
+<td>Two-way, simultaneous</td>
+</tr>
+<tr>
+<td>Feedback/Acknowledgment</td>
+<td>None</td>
+<td>Possible (alternating)</td>
+<td>Continuous</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>N/A (one direction)</td>
+<td>Slower due to turn-taking</td>
+<td>Fastest</td>
+</tr>
+<tr>
+<td>Complexity</td>
+<td>Simple</td>
+<td>Moderate</td>
+<td>Complex</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Low</td>
+<td>Moderate</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td>Real-World Example</td>
+<td>TV Broadcast</td>
+<td>Walkie-Talkie</td>
+<td>Phone Call</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TB
+    Simplex2[&quot;Simplex - Simple, One Way, No Feedback&quot;]
+    Half2[&quot;Half-Duplex - Alternating, Moderate Speed&quot;]
+    Full2[&quot;Full-Duplex - Simultaneous, Fastest, Most Complex&quot;]
+
+    Simplex2 --&gt; Half2 --&gt; Full2
+</code></pre>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!NOTE]
+The Transmission Mode isn&#39;t a concept that is attacked directly like a specific protocol, but understanding it is very important when analyzing network architecture and Traffic Patterns, and it has indirect security implications.</p>
+</blockquote>
+<h3>Security Implications</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Security Relevance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Simplex Devices (Sensors, Cameras)</td>
+<td>IoT devices and surveillance systems that operate in Simplex usually have no channel to verify data integrity, which makes them an easy target for manipulation (Data Injection/Spoofing) if they aren&#39;t properly secured at another level</td>
+</tr>
+<tr>
+<td>Legacy Half-Duplex Networks (Hub-based)</td>
+<td>Older networks that rely on hubs (Half-Duplex by nature) let any connected device see all the traffic, which makes Sniffing easier compared to modern switches (Full-Duplex)</td>
+</tr>
+<tr>
+<td>Full-Duplex Modern Networks</td>
+<td>They reduce the chance of opportunistic Sniffing, but require techniques such as Port Mirroring or TAPs so the SOC can legitimately monitor the traffic for analysis</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+If you find a device or segment on the network still running in <strong>Half-Duplex</strong> or relying on an <strong>old hub</strong>, it deserves a review, because it represents a real weakness in terms of Sniffing potential and the ease of intercepting traffic compared to modern infrastructure.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+When you deploy a monitoring tool (such as an IDS Sensor) on the network, you must make sure it is connected through <strong>Port Mirroring (SPAN Port)</strong> or a <strong>Network TAP</strong>, because in a modern Full-Duplex environment the switch won&#39;t send all the traffic to every port like the old hub did, so without them you won&#39;t be able to see all the traffic you need to analyze.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>Transmission Modes</strong> define the direction of data flow between devices, and there are 3 types: <strong>Simplex, Half-Duplex, Full-Duplex</strong></li>
+<li><strong>Simplex</strong>: One direction only, simple and cheap, but without feedback (such as Keyboard, TV Broadcast)</li>
+<li><strong>Half-Duplex</strong>: Two directions, but alternating rather than at the same time (such as Walkie-Talkie)</li>
+<li><strong>Full-Duplex</strong>: Two directions at the same time, the fastest and most efficient but the most complex and expensive (such as phone calls, Video Conferencing, and today&#39;s networks)</li>
+<li>From the SOC&#39;s perspective: older devices and networks that operate in Half-Duplex or rely on hubs pose a higher security risk because Sniffing is easy, while monitoring modern Full-Duplex networks requires tools such as Port Mirroring or Network TAPs</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/session-layer/"><small>Previous</small>Session Layer</a>
+        <a class="next" href="notes/pre-security/presentation-layer/"><small>Next</small>Presentation Layer</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

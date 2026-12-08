@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity &amp; Access Management (IAM) | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand the IAM framework that determines who a person is, what they&#39;re allowed to do, and how that is proven and tracked, and how it applies…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/identity-and-access-management-iam/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/identity-and-access-management-iam/">
+<meta property="og:title" content="Identity &amp; Access Management (IAM) | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand the IAM framework that determines who a person is, what they&#39;re allowed to do, and how that is proven and tracked, and how it applies…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/identity-and-access-management-iam.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Identity &amp; Access Management (IAM), a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Identity & Access Management (IAM)","description":"You'll understand the IAM framework that determines who a person is, what they're allowed to do, and how that is proven and tracked, and how it applies…","url":"https://ammaryasser28.github.io/notes/essentials/identity-and-access-management-iam/","image":"https://ammaryasser28.github.io/og/essentials/identity-and-access-management-iam.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-09-27"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Identity & Access Management (IAM)","item":"https://ammaryasser28.github.io/notes/essentials/identity-and-access-management-iam/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Identity &amp; Access Management (IAM)</li></ol></nav>
+      <header class="note-head"><h1>Identity &amp; Access Management (IAM)</h1>
+        <p class="meta">Cybersecurity Essentials · Zero Trust &amp; Access Management · Note 16 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Identity and Access Management (IAM)</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Zero Trust Model, basic idea of authentication</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم إطار الـ IAM اللي بيحدد مين الشخص، وهو مسموحله يعمل إيه، وإزاي ده بيتثبت ويتتبع، وإزاي ده بيتطبق مش بس على الموظفين لكن على الـ applications والـ services كمان.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>IAM</strong> and explain the three core questions it answers: authentication, authorization, and auditing.</li>
+<li>Describe the <strong>Joiner, Mover, Leaver</strong> lifecycle and explain how skipping a step causes <strong>privilege creep</strong> or delayed deprovisioning.</li>
+<li>Differentiate between how users authenticate and how applications and services authenticate to each other.</li>
+<li>List the three <strong>authentication factors</strong> and explain what makes something genuine <strong>Multi-Factor Authentication (MFA)</strong>.</li>
+<li>Explain the NIST <strong>Authenticator Assurance Levels (AAL1, AAL2, AAL3)</strong> and how sensitivity determines which level applies.</li>
+<li>Explain the role of <strong>NIST</strong> and <strong>GRC</strong> in compliance, and why standards like these matter for international business.</li>
+<li>Differentiate between <strong>SSO</strong>, <strong>Federation</strong>, and the protocols behind them: <strong>SAML</strong>, <strong>OAuth 2.0</strong>, and <strong>OpenID Connect</strong>.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#the-iam-lifecycle-joiner-mover-leaver">The IAM Lifecycle: Joiner, Mover, Leaver</a><ul>
+<li><a href="notes/essentials/identity-and-access-management-iam/#joiner">Joiner</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#mover">Mover</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#leaver">Leaver</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#authenticating-users-applications-and-services">Authenticating Users, Applications, and Services</a><ul>
+<li><a href="notes/essentials/identity-and-access-management-iam/#how-users-authenticate">How Users Authenticate</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#how-applications-and-services-authenticate">How Applications and Services Authenticate</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#authentication-factors">Authentication Factors</a><ul>
+<li><a href="notes/essentials/identity-and-access-management-iam/#the-three-categories">The Three Categories</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#what-makes-mfa-genuine">What Makes MFA Genuine</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#authenticator-assurance-levels-aal">Authenticator Assurance Levels (AAL)</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#nist-grc-and-compliance-in-practice">NIST, GRC, and Compliance in Practice</a><ul>
+<li><a href="notes/essentials/identity-and-access-management-iam/#what-nist-is">What NIST Is</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#grcs-job">GRC&#39;s Job</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#real-world-consequences">Real-World Consequences</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#single-sign-on-and-federation">Single Sign-On and Federation</a><ul>
+<li><a href="notes/essentials/identity-and-access-management-iam/#single-sign-on-sso">Single Sign-On (SSO)</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#federation">Federation</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#the-protocols-behind-sso">The Protocols Behind SSO</a><ul>
+<li><a href="notes/essentials/identity-and-access-management-iam/#saml">SAML</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#oauth-20">OAuth 2.0</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#openid-connect-oidc">OpenID Connect (OIDC)</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#the-key-distinction">The Key Distinction</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#summary">Summary</a></li>
+</ul>
+<h2>IAM: Definition and Purpose</h2>
+<h3>The Three Core Questions</h3>
+<p><strong>Identity and Access Management (IAM)</strong> هو الإطار اللي بيضمن إن الجهات الصحيحة، سواء <strong>أشخاص أو applications أو services</strong>، عندها الوصول المناسب للموارد الصحيحة في الوقت الصحيح.</p>
+<p>الـ IAM بيجاوب على تلات أسئلة أساسية:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Function</th>
+<th>What It Establishes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>مين إنت؟</td>
+<td><strong>Authentication</strong></td>
+<td>إثبات الهوية، عادةً عن طريق username وpassword أو credential تاني</td>
+</tr>
+<tr>
+<td>مسموحلك تعمل إيه؟</td>
+<td><strong>Authorization</strong></td>
+<td>تحديد أنهي موارد وactions الهوية دي المصرح لها بالوصول ليها</td>
+</tr>
+<tr>
+<td>إزاي نثبت ونتتبع ده؟</td>
+<td><strong>Auditing</strong></td>
+<td>تسجيل كل محاولة authentication وكل قرار access عشان يتراجع لاحقاً</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Identity requests access&quot;] --&gt; B{&quot;Authentication: who are you?&quot;}
+    B --&gt;|&quot;Verified&quot;| C{&quot;Authorization: what can you do?&quot;}
+    C --&gt;|&quot;Permitted&quot;| D[&quot;Access granted&quot;]
+    B --&gt; E[&quot;Auditing: log the attempt&quot;]
+    C --&gt; E
+    D --&gt; E
+</code></pre>
+<h3>The Business Reason It Exists</h3>
+<p>المؤسسات محتاجة إن كل شخص يكون عنده <strong>بالظبط الوصول اللي شغله محتاجه</strong>، ويقدر يثبت وقت الـ audit مين وصل لإيه، ويقدر يشيل الوصول ده <strong>فوراً</strong> لحظة ما حد يغير دوره أو يسيب الشركة.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Authentication answers &quot;who are you&quot;, authorization answers &quot;what can you do&quot;. These are two different problems solved by two different mechanisms. A system can correctly identify someone and still let them do something they should not, if authorization is misconfigured.</p>
+</blockquote>
+<h2>The IAM Lifecycle: Joiner, Mover, Leaver</h2>
+<h3>Joiner</h3>
+<p>لما موظف جديد ينضم، بيتعمله account بصلاحيات <strong>متطابقة تماماً مع دوره المحدد</strong>، مش أكتر.</p>
+<h3>Mover</h3>
+<p>لما موظف يغيّر دوره أو قسمه، الصلاحيات القديمة لازم تتشال والجديدة تتضاف. تخطي الخطوة دي بيسبب <strong>privilege creep</strong>: تراكم صلاحيات الموظف بمرور الوقت من غير ما يحتاجها فعلياً.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Employee moves to a new role&quot;] --&gt; B{&quot;Old permissions removed?&quot;}
+    B --&gt;|&quot;No&quot;| C[&quot;Privilege creep: excess access accumulates&quot;]
+    B --&gt;|&quot;Yes&quot;| D[&quot;New permissions granted correctly&quot;]
+</code></pre>
+<h3>Leaver</h3>
+<p>لما موظف يسيب المؤسسة، الوصول بتاعه لازم يتلغى <strong>فوراً</strong>. التأخير في الـ deprovisioning سبب شائع جداً لحوادث أمنية بتتعلق بموظفين سابقين.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Correct Action</th>
+<th>Risk of Getting It Wrong</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Joiner</td>
+<td>Grant access matching the role, nothing more</td>
+<td>Over-provisioning from day one</td>
+</tr>
+<tr>
+<td>Mover</td>
+<td>Remove old permissions, grant new ones</td>
+<td>Privilege creep</td>
+</tr>
+<tr>
+<td>Leaver</td>
+<td>Revoke access immediately</td>
+<td>Former employee retains access</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Delayed deprovisioning is one of the most common, and most preventable, causes of real-world security incidents. A former employee with lingering access is a risk that costs nothing to eliminate and everything to ignore.</p>
+</blockquote>
+<h2>Authenticating Users, Applications, and Services</h2>
+<h3>How Users Authenticate</h3>
+<p>الطريقة الأكثر شيوعاً: <strong>username وpassword</strong>. الـ IAM بيقرر أنهي أنظمة وapplications المستخدم ده مسموحله يفتحها، مثلاً موظف الـ HR بس هو اللي يقدر يفتح تطبيق الـ HR.</p>
+<h3>How Applications and Services Authenticate</h3>
+<p>الـ applications والـ services <strong>مبتكتبش username أو password أصلاً</strong>. بدل كده، application بيثبت هويته لـ application تانية باستخدام <strong>certificate أو token</strong>.</p>
+<p>مثال: تطبيق الـ HR بيطلب سجلات الموظفين من قاعدة بيانات الـ HR. التطبيق بيقدم هويته، وقاعدة البيانات بتفحصها مقابل سياسة الـ IAM قبل ما تفرج عن أي داتا، وبترفض أي تطبيق تاني مش مصرح له بالطلب ده.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;HR application&quot;] --&gt;|&quot;Presents identity certificate or token&quot;| B[&quot;HR database&quot;]
+    B --&gt; C{&quot;Check against IAM policy&quot;}
+    C --&gt;|&quot;Authorized&quot;| D[&quot;Data released&quot;]
+    C --&gt;|&quot;Not authorized&quot;| E[&quot;Request rejected&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This machine-to-machine authentication is exactly what makes microsegmentation and Zero Trust work at the application layer, covered in the Zero Trust Model file. Every service call is itself a request that gets evaluated, not just user logins.</p>
+</blockquote>
+<h2>Authentication Factors</h2>
+<h3>The Three Categories</h3>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Something you know</td>
+<td>Password, PIN, security question answer</td>
+</tr>
+<tr>
+<td>Something you have</td>
+<td>Phone with authenticator app, hardware security key, physical access card</td>
+</tr>
+<tr>
+<td>Something you are</td>
+<td>Biometric trait: fingerprint, face, iris scan</td>
+</tr>
+</tbody></table>
+<h3>What Makes MFA Genuine</h3>
+<p><strong>Multi-Factor Authentication (MFA)</strong> معناها الجمع بين <strong>فئتين مختلفتين على الأقل</strong> من الفئات دي.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Two passwords together is not MFA, because both belong to the same category (something you know). Genuine MFA requires crossing category boundaries, for example a password plus a hardware key, or a password plus a fingerprint.</p>
+</blockquote>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Password + PIN&quot;] --&gt; B[&quot;Not MFA: both are &#39;something you know&#39;&quot;]
+    C[&quot;Password + hardware key&quot;] --&gt; D[&quot;Genuine MFA: two different categories&quot;]
+    E[&quot;Password + fingerprint&quot;] --&gt; D
+</code></pre>
+<h2>Authenticator Assurance Levels (AAL)</h2>
+<p>معايير <strong>NIST</strong> بتحدد ثلاث مستويات لقوة الـ authentication:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Requirement</th>
+<th>Suitable For</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AAL1</td>
+<td>Single factor يكفي، عادةً username وpassword بس</td>
+<td>أنظمة منخفضة الخطورة والأهمية</td>
+</tr>
+<tr>
+<td>AAL2</td>
+<td>فئتين مختلفتين مطلوبتين: something you know (password) + something you have (OTP, authenticator app, hardware key)</td>
+<td>معظم الأنظمة التجارية المعتادة</td>
+</tr>
+<tr>
+<td>AAL3</td>
+<td>أقوى مستوى، بيتطلب authenticator مبني على hardware مع <strong>verifier impersonation resistance</strong>، يعني مينفعش يتخدع بصفحة login مزيفة بتتظاهر إنها الخدمة الحقيقية</td>
+<td>أنظمة بالغة الحساسية زي قواعد البيانات أو الأنظمة البنكية</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;AAL1: single factor&quot;] --&gt; B[&quot;AAL2: two factors, different categories&quot;]
+    B --&gt; C[&quot;AAL3: hardware-based, impersonation-resistant&quot;]
+</code></pre>
+<p>الاختيار بيتحدد حسب <strong>حساسية النظام</strong>: الأنظمة الحرجة جداً بتشتغل على AAL3، بينما أداة داخلية منخفضة الأهمية ممكن تكتفي بـ AAL1 بس.</p>
+<h2>NIST, GRC, and Compliance in Practice</h2>
+<h3>What NIST Is</h3>
+<p><strong>NIST (National Institute of Standards and Technology)</strong> منظمة أمريكية بتنشر guidelines، زي إزاي تبني password قوي بالظبط، أو إزاي تحدد مستوى AAL المناسب لكل نظام.</p>
+<p>الـ guidelines دي <strong>مش قوانين</strong>؛ المؤسسة حرة تتبعها أو لأ. لكن البنوك والحكومات والمؤسسات الكبيرة عادةً <strong>لازم تتبعها</strong> عشان تكون موثوقة عالمياً.</p>
+<h3>GRC&#39;s Job</h3>
+<p>موظف الـ <strong>Governance, Risk, and Compliance (GRC)</strong> بيقرا المعايير دي، بيراجع أنظمة المؤسسة الفعلية، وبيأكد هل المؤسسة متوافقة أو لأ، عن طريق تحديد مستوى AAL الصحيح لكل application وتوجيه الفرق تصلح أي فجوات.</p>
+<h3>Real-World Consequences</h3>
+<p>البنوك الدولية عادةً <strong>بتتعامل بس</strong> مع بنوك تانية متوافقة مع المعايير دي؛ بنك مش متوافق بالكامل ممكن <strong>يترفضله</strong> معاملات أو شراكات دولية معينة.</p>
+<p>شهادة ذات صلة ومعروفة عالمياً: <strong>ISO 27001</strong>، وهي شهادة إدارة أمن المعلومات اللي المؤسسات بتسعى ليها لنفس السبب: إثبات لباقي العالم إن ممارساتها الأمنية بتوافق معيار موثوق.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;NIST publishes guidelines&quot;] --&gt; B[&quot;GRC reviews organization systems&quot;]
+    B --&gt; C{&quot;Compliant?&quot;}
+    C --&gt;|&quot;Yes&quot;| D[&quot;Trusted internationally, ISO 27001 pursued as well&quot;]
+    C --&gt;|&quot;No&quot;| E[&quot;Partnerships or transactions may be refused&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+NIST guidelines are voluntary, but the practical consequences of non-compliance in regulated industries make them functionally mandatory for banks, governments, and large enterprises operating internationally.</p>
+</blockquote>
+<h2>Single Sign-On and Federation</h2>
+<h3>Single Sign-On (SSO)</h3>
+<p>الـ <strong>SSO</strong> بيسمح للمستخدم يتوثق <strong>مرة واحدة</strong> ويوصل لعدة applications بعد كده، من غير ما يعيد إدخال الـ credentials في كل مرة.</p>
+<p><strong>Active Directory</strong> هو التطبيق الأشهر لده: directory service مركزي بيتعمل فيه account مرة واحدة ويتستخدم للتوثق عبر خدمات داخلية كتير.</p>
+<p>الـ SSO بيحسّن <strong>الأمان</strong> (كلمات سر أقل تتسرق أو تنسرق) و<strong>تجربة المستخدم</strong> مع بعض.</p>
+<h3>Federation</h3>
+<p>الـ <strong>Federation</strong> بيسمح لمستخدم من مؤسسة معينة إنه يدخل نظام تابع لمؤسسة <strong>تانية تماماً</strong>، باستخدام الـ credentials الأصلية بتاعته، <strong>من غير</strong> ما المؤسسة التانية دي تخزن الـ password أبداً.</p>
+<p>ده بيخلي الـ SSO ممكن يشتغل <strong>عبر حدود المؤسسات</strong>، مش بس جوه تطبيقات شركة واحدة.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;User authenticates once at Organization A&#39;s identity provider&quot;] --&gt; B[&quot;Organization B&#39;s system trusts the assertion&quot;]
+    B --&gt; C[&quot;Access granted without Organization B ever storing the password&quot;]
+</code></pre>
+<h2>The Protocols Behind SSO</h2>
+<h3>SAML</h3>
+<p><strong>SAML</strong> بروتوكول قديم نسبياً، مبني على <strong>XML</strong>، بيتستخدم بشكل أساسي للدخول لتطبيقات الشركات عبر الـ browser.</p>
+<h3>OAuth 2.0</h3>
+<p><strong>OAuth 2.0</strong> <strong>مش بروتوكول authentication</strong> لوحده، هو بروتوكول <strong>authorization</strong>: بيسمح لـ application إنه يوصل لموارد محددة نيابة عن مستخدم، من غير ما يشوف password المستخدم أبداً.</p>
+<h3>OpenID Connect (OIDC)</h3>
+<p><strong>OIDC</strong> مبني فوق OAuth 2.0، وبيضيف طبقة identity، بحيث الـ application يقدر كمان يتأكد <strong>مين بالظبط المستخدم</strong>، مش بس إيه المسموحله يعمله.</p>
+<h3>The Key Distinction</h3>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Answers</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SAML</td>
+<td>من إنت، وأنهي تطبيقات مسموحلك تفتحها</td>
+<td>Authentication protocol, XML-based</td>
+</tr>
+<tr>
+<td>OAuth 2.0</td>
+<td>إيه اللي التطبيق ده مسموحله يعمله نيابة عني</td>
+<td>Authorization protocol</td>
+</tr>
+<tr>
+<td>OIDC</td>
+<td>مين بالظبط المستخدم ده</td>
+<td>Identity layer built on top of OAuth 2.0</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+OAuth answers &quot;what can this application do on my behalf&quot;, while OIDC answers &quot;who is this user&quot;. This distinction is commonly tested in interviews, and confusing the two is one of the most frequent mistakes in IAM discussions.</p>
+</blockquote>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;OAuth 2.0: authorization&quot;] --&gt; B[&quot;Grants scoped access to a resource&quot;]
+    C[&quot;OIDC: identity layer on top of OAuth&quot;] --&gt; D[&quot;Confirms exactly who the user is&quot;]
+</code></pre>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Investigates authentication anomalies and audit logs to detect compromised accounts</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests for privilege creep, weak MFA implementations, and misconfigured OAuth scopes</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Directly responsible for mapping AAL levels to systems and confirming NIST or ISO 27001 compliance</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Configures SSO, federation, and conditional access policies across cloud identity providers</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IAM</td>
+<td>Identity and Access Management, the framework ensuring the right entities have appropriate access to the right resources</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>Proving identity, typically through a credential such as a password</td>
+</tr>
+<tr>
+<td>Authorization</td>
+<td>Determining which resources and actions a verified identity is permitted to access</td>
+</tr>
+<tr>
+<td>Auditing</td>
+<td>Recording authentication attempts and access decisions for later review</td>
+</tr>
+<tr>
+<td>Joiner, Mover, Leaver</td>
+<td>The IAM lifecycle stages for onboarding, role change, and offboarding</td>
+</tr>
+<tr>
+<td>Privilege Creep</td>
+<td>The gradual accumulation of unnecessary access permissions over time</td>
+</tr>
+<tr>
+<td>Deprovisioning</td>
+<td>Removing a user&#39;s access, ideally immediately upon departure or role change</td>
+</tr>
+<tr>
+<td>MFA</td>
+<td>Multi-Factor Authentication, combining at least two different authentication factor categories</td>
+</tr>
+<tr>
+<td>AAL</td>
+<td>Authenticator Assurance Level, a NIST scale (AAL1 to AAL3) rating authentication strength</td>
+</tr>
+<tr>
+<td>Verifier Impersonation Resistance</td>
+<td>A property of AAL3 authenticators that resists being tricked by fake login pages</td>
+</tr>
+<tr>
+<td>NIST</td>
+<td>National Institute of Standards and Technology, publishes security guidelines</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Governance, Risk, and Compliance, the function that verifies an organization follows required standards</td>
+</tr>
+<tr>
+<td>ISO 27001</td>
+<td>An internationally recognized information security management certification</td>
+</tr>
+<tr>
+<td>SSO</td>
+<td>Single Sign-On, authenticate once, access multiple applications</td>
+</tr>
+<tr>
+<td>Federation</td>
+<td>Allowing a user to authenticate across organizational boundaries using their original credentials</td>
+</tr>
+<tr>
+<td>SAML</td>
+<td>An XML-based protocol mainly used for browser-based enterprise application login</td>
+</tr>
+<tr>
+<td>OAuth 2.0</td>
+<td>An authorization protocol letting an application access resources on a user&#39;s behalf</td>
+</tr>
+<tr>
+<td>OIDC</td>
+<td>OpenID Connect, an identity layer built on top of OAuth 2.0</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>IAM answers three questions:</strong> مين إنت (authentication)، إيه المسموحلك تعمله (authorization)، وإزاي نثبت ونتتبع ده (auditing).</li>
+<li><strong>The lifecycle has three stages:</strong> Joiner، Mover، Leaver، وتخطي أي خطوة بيسبب privilege creep أو تأخير في إلغاء الوصول.</li>
+<li><strong>Users and services authenticate differently:</strong> المستخدمين بـ username وpassword، لكن الـ applications بتثبت هويتها بـ certificates أو tokens.</li>
+<li><strong>Genuine MFA crosses categories:</strong> something you know, have, or are، والجمع بين اتنين من نفس الفئة مش MFA حقيقي.</li>
+<li><strong>AAL scales with sensitivity:</strong> AAL1 للأنظمة منخفضة الخطورة، AAL3 للأنظمة الحرجة زي البنوك وقواعد البيانات الحساسة.</li>
+<li><strong>NIST guides, GRC verifies:</strong> NIST بينشر معايير اختيارية، وGRC بيتأكد المؤسسة ملتزمة بيها، وعدم الالتزام له عواقب دولية حقيقية.</li>
+<li><strong>SSO simplifies access, Federation extends it across organizations:</strong> الاتنين مبنيين على بروتوكولات زي SAML وOAuth 2.0 وOIDC.</li>
+<li><strong>OAuth and OIDC solve different problems:</strong> OAuth بيدي صلاحية، OIDC بيثبت الهوية.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Identity and Access Management (IAM)</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Zero Trust Model, basic idea of authentication</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll understand the IAM framework that determines who a person is, what they&#39;re allowed to do, and how that is proven and tracked, and how it applies not just to employees but to applications and services as well.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>IAM</strong> and explain the three core questions it answers: authentication, authorization, and auditing.</li>
+<li>Describe the <strong>Joiner, Mover, Leaver</strong> lifecycle and explain how skipping a step causes <strong>privilege creep</strong> or delayed deprovisioning.</li>
+<li>Differentiate between how users authenticate and how applications and services authenticate to each other.</li>
+<li>List the three <strong>authentication factors</strong> and explain what makes something genuine <strong>Multi-Factor Authentication (MFA)</strong>.</li>
+<li>Explain the NIST <strong>Authenticator Assurance Levels (AAL1, AAL2, AAL3)</strong> and how sensitivity determines which level applies.</li>
+<li>Explain the role of <strong>NIST</strong> and <strong>GRC</strong> in compliance, and why standards like these matter for international business.</li>
+<li>Differentiate between <strong>SSO</strong>, <strong>Federation</strong>, and the protocols behind them: <strong>SAML</strong>, <strong>OAuth 2.0</strong>, and <strong>OpenID Connect</strong>.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#the-iam-lifecycle-joiner-mover-leaver">The IAM Lifecycle: Joiner, Mover, Leaver</a><ul>
+<li><a href="notes/essentials/identity-and-access-management-iam/#joiner">Joiner</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#mover">Mover</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#leaver">Leaver</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#authenticating-users-applications-and-services">Authenticating Users, Applications, and Services</a><ul>
+<li><a href="notes/essentials/identity-and-access-management-iam/#how-users-authenticate">How Users Authenticate</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#how-applications-and-services-authenticate">How Applications and Services Authenticate</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#authentication-factors">Authentication Factors</a><ul>
+<li><a href="notes/essentials/identity-and-access-management-iam/#the-three-categories">The Three Categories</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#what-makes-mfa-genuine">What Makes MFA Genuine</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#authenticator-assurance-levels-aal">Authenticator Assurance Levels (AAL)</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#nist-grc-and-compliance-in-practice">NIST, GRC, and Compliance in Practice</a><ul>
+<li><a href="notes/essentials/identity-and-access-management-iam/#what-nist-is">What NIST Is</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#grcs-job">GRC&#39;s Job</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#real-world-consequences">Real-World Consequences</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#single-sign-on-and-federation">Single Sign-On and Federation</a><ul>
+<li><a href="notes/essentials/identity-and-access-management-iam/#single-sign-on-sso">Single Sign-On (SSO)</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#federation">Federation</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#the-protocols-behind-sso">The Protocols Behind SSO</a><ul>
+<li><a href="notes/essentials/identity-and-access-management-iam/#saml">SAML</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#oauth-20">OAuth 2.0</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#openid-connect-oidc">OpenID Connect (OIDC)</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#the-key-distinction">The Key Distinction</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/identity-and-access-management-iam/#summary">Summary</a></li>
+</ul>
+<h2>IAM: Definition and Purpose</h2>
+<h3>The Three Core Questions</h3>
+<p><strong>Identity and Access Management (IAM)</strong> is the framework that ensures the right entities, whether <strong>people, applications, or services</strong>, have the appropriate access to the right resources at the right time.</p>
+<p>IAM answers three core questions:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Function</th>
+<th>What It Establishes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Who are you?</td>
+<td><strong>Authentication</strong></td>
+<td>Proving identity, usually through a username and password or another credential</td>
+</tr>
+<tr>
+<td>What are you allowed to do?</td>
+<td><strong>Authorization</strong></td>
+<td>Determining which resources and actions this identity is authorized to access</td>
+</tr>
+<tr>
+<td>How do we prove and track this?</td>
+<td><strong>Auditing</strong></td>
+<td>Recording every authentication attempt and every access decision so it can be reviewed later</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Identity requests access&quot;] --&gt; B{&quot;Authentication: who are you?&quot;}
+    B --&gt;|&quot;Verified&quot;| C{&quot;Authorization: what can you do?&quot;}
+    C --&gt;|&quot;Permitted&quot;| D[&quot;Access granted&quot;]
+    B --&gt; E[&quot;Auditing: log the attempt&quot;]
+    C --&gt; E
+    D --&gt; E
+</code></pre>
+<h3>The Business Reason It Exists</h3>
+<p>Organizations need every person to have <strong>exactly the access their job requires</strong>, to be able to prove during an audit who accessed what, and to be able to remove that access <strong>immediately</strong> the moment someone changes roles or leaves the company.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Authentication answers &quot;who are you&quot;, authorization answers &quot;what can you do&quot;. These are two different problems solved by two different mechanisms. A system can correctly identify someone and still let them do something they should not, if authorization is misconfigured.</p>
+</blockquote>
+<h2>The IAM Lifecycle: Joiner, Mover, Leaver</h2>
+<h3>Joiner</h3>
+<p>When a new employee joins, they get an account with permissions that <strong>exactly match their specific role</strong>, nothing more.</p>
+<h3>Mover</h3>
+<p>When an employee changes roles or departments, the old permissions must be removed and the new ones added. Skipping this step causes <strong>privilege creep</strong>: an employee accumulating permissions over time without actually needing them.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Employee moves to a new role&quot;] --&gt; B{&quot;Old permissions removed?&quot;}
+    B --&gt;|&quot;No&quot;| C[&quot;Privilege creep: excess access accumulates&quot;]
+    B --&gt;|&quot;Yes&quot;| D[&quot;New permissions granted correctly&quot;]
+</code></pre>
+<h3>Leaver</h3>
+<p>When an employee leaves the organization, their access must be revoked <strong>immediately</strong>. Delays in deprovisioning are a very common cause of security incidents involving former employees.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Correct Action</th>
+<th>Risk of Getting It Wrong</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Joiner</td>
+<td>Grant access matching the role, nothing more</td>
+<td>Over-provisioning from day one</td>
+</tr>
+<tr>
+<td>Mover</td>
+<td>Remove old permissions, grant new ones</td>
+<td>Privilege creep</td>
+</tr>
+<tr>
+<td>Leaver</td>
+<td>Revoke access immediately</td>
+<td>Former employee retains access</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Delayed deprovisioning is one of the most common, and most preventable, causes of real-world security incidents. A former employee with lingering access is a risk that costs nothing to eliminate and everything to ignore.</p>
+</blockquote>
+<h2>Authenticating Users, Applications, and Services</h2>
+<h3>How Users Authenticate</h3>
+<p>The most common method: <strong>username and password</strong>. IAM decides which systems and applications this user is allowed to open; for example, only HR staff can open the HR application.</p>
+<h3>How Applications and Services Authenticate</h3>
+<p>Applications and services <strong>don&#39;t type a username or password at all</strong>. Instead, an application proves its identity to another application using a <strong>certificate or token</strong>.</p>
+<p>Example: the HR application requests employee records from the HR database. The application presents its identity, and the database checks it against the IAM policy before releasing any data, rejecting any other application that isn&#39;t authorized to make this request.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;HR application&quot;] --&gt;|&quot;Presents identity certificate or token&quot;| B[&quot;HR database&quot;]
+    B --&gt; C{&quot;Check against IAM policy&quot;}
+    C --&gt;|&quot;Authorized&quot;| D[&quot;Data released&quot;]
+    C --&gt;|&quot;Not authorized&quot;| E[&quot;Request rejected&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This machine-to-machine authentication is exactly what makes microsegmentation and Zero Trust work at the application layer, covered in the Zero Trust Model file. Every service call is itself a request that gets evaluated, not just user logins.</p>
+</blockquote>
+<h2>Authentication Factors</h2>
+<h3>The Three Categories</h3>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Something you know</td>
+<td>Password, PIN, security question answer</td>
+</tr>
+<tr>
+<td>Something you have</td>
+<td>Phone with authenticator app, hardware security key, physical access card</td>
+</tr>
+<tr>
+<td>Something you are</td>
+<td>Biometric trait: fingerprint, face, iris scan</td>
+</tr>
+</tbody></table>
+<h3>What Makes MFA Genuine</h3>
+<p><strong>Multi-Factor Authentication (MFA)</strong> means combining <strong>at least two different categories</strong> of these factors.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Two passwords together is not MFA, because both belong to the same category (something you know). Genuine MFA requires crossing category boundaries, for example a password plus a hardware key, or a password plus a fingerprint.</p>
+</blockquote>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Password + PIN&quot;] --&gt; B[&quot;Not MFA: both are &#39;something you know&#39;&quot;]
+    C[&quot;Password + hardware key&quot;] --&gt; D[&quot;Genuine MFA: two different categories&quot;]
+    E[&quot;Password + fingerprint&quot;] --&gt; D
+</code></pre>
+<h2>Authenticator Assurance Levels (AAL)</h2>
+<p><strong>NIST</strong> standards define three levels of authentication strength:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Requirement</th>
+<th>Suitable For</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AAL1</td>
+<td>A single factor is enough, usually just a username and password</td>
+<td>Low-risk, low-importance systems</td>
+</tr>
+<tr>
+<td>AAL2</td>
+<td>Two different categories are required: something you know (password) + something you have (OTP, authenticator app, hardware key)</td>
+<td>Most typical business systems</td>
+</tr>
+<tr>
+<td>AAL3</td>
+<td>The strongest level, requiring a hardware-based authenticator with <strong>verifier impersonation resistance</strong>, meaning it can&#39;t be fooled by a fake login page pretending to be the real service</td>
+<td>Highly sensitive systems such as databases or banking systems</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;AAL1: single factor&quot;] --&gt; B[&quot;AAL2: two factors, different categories&quot;]
+    B --&gt; C[&quot;AAL3: hardware-based, impersonation-resistant&quot;]
+</code></pre>
+<p>The choice is determined by <strong>the system&#39;s sensitivity</strong>: highly critical systems run at AAL3, while a low-importance internal tool may only need AAL1.</p>
+<h2>NIST, GRC, and Compliance in Practice</h2>
+<h3>What NIST Is</h3>
+<p><strong>NIST (National Institute of Standards and Technology)</strong> is a US organization that publishes guidelines, such as exactly how to build a strong password, or how to determine the appropriate AAL for each system.</p>
+<p>These guidelines <strong>are not laws</strong>; an organization is free to follow them or not. But banks, governments, and large organizations usually <strong>must follow them</strong> to be trusted globally.</p>
+<h3>GRC&#39;s Job</h3>
+<p><strong>Governance, Risk, and Compliance (GRC)</strong> staff read these standards, review the organization&#39;s actual systems, and confirm whether the organization is compliant, by determining the correct AAL for each application and directing teams to fix any gaps.</p>
+<h3>Real-World Consequences</h3>
+<p>International banks usually <strong>only deal</strong> with other banks that comply with these standards; a bank that isn&#39;t fully compliant may <strong>be refused</strong> certain international transactions or partnerships.</p>
+<p>A related, globally recognized certification: <strong>ISO 27001</strong>, the information security management certification that organizations pursue for the same reason: proving to the rest of the world that their security practices meet a trusted standard.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;NIST publishes guidelines&quot;] --&gt; B[&quot;GRC reviews organization systems&quot;]
+    B --&gt; C{&quot;Compliant?&quot;}
+    C --&gt;|&quot;Yes&quot;| D[&quot;Trusted internationally, ISO 27001 pursued as well&quot;]
+    C --&gt;|&quot;No&quot;| E[&quot;Partnerships or transactions may be refused&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+NIST guidelines are voluntary, but the practical consequences of non-compliance in regulated industries make them functionally mandatory for banks, governments, and large enterprises operating internationally.</p>
+</blockquote>
+<h2>Single Sign-On and Federation</h2>
+<h3>Single Sign-On (SSO)</h3>
+<p><strong>SSO</strong> lets a user authenticate <strong>once</strong> and then access multiple applications, without re-entering their credentials each time.</p>
+<p><strong>Active Directory</strong> is the best-known implementation of this: a central directory service where an account is created once and used to authenticate across many internal services.</p>
+<p>SSO improves <strong>security</strong> (fewer passwords to be stolen or forgotten) and <strong>user experience</strong> at the same time.</p>
+<h3>Federation</h3>
+<p><strong>Federation</strong> lets a user from one organization log in to a system belonging to a <strong>completely different</strong> organization, using their original credentials, <strong>without</strong> that other organization ever storing the password.</p>
+<p>This makes it possible for SSO to work <strong>across organizational boundaries</strong>, not just within one company&#39;s applications.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;User authenticates once at Organization A&#39;s identity provider&quot;] --&gt; B[&quot;Organization B&#39;s system trusts the assertion&quot;]
+    B --&gt; C[&quot;Access granted without Organization B ever storing the password&quot;]
+</code></pre>
+<h2>The Protocols Behind SSO</h2>
+<h3>SAML</h3>
+<p><strong>SAML</strong> is a relatively old protocol, based on <strong>XML</strong>, used mainly for logging in to enterprise applications through the browser.</p>
+<h3>OAuth 2.0</h3>
+<p><strong>OAuth 2.0</strong> is <strong>not an authentication protocol</strong> on its own; it is an <strong>authorization</strong> protocol: it lets an application access specific resources on behalf of a user without ever seeing the user&#39;s password.</p>
+<h3>OpenID Connect (OIDC)</h3>
+<p><strong>OIDC</strong> is built on top of OAuth 2.0 and adds an identity layer, so the application can also confirm <strong>exactly who the user is</strong>, not just what they&#39;re allowed to do.</p>
+<h3>The Key Distinction</h3>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Answers</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SAML</td>
+<td>Who you are, and which applications you&#39;re allowed to open</td>
+<td>Authentication protocol, XML-based</td>
+</tr>
+<tr>
+<td>OAuth 2.0</td>
+<td>What this application is allowed to do on my behalf</td>
+<td>Authorization protocol</td>
+</tr>
+<tr>
+<td>OIDC</td>
+<td>Exactly who this user is</td>
+<td>Identity layer built on top of OAuth 2.0</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+OAuth answers &quot;what can this application do on my behalf&quot;, while OIDC answers &quot;who is this user&quot;. This distinction is commonly tested in interviews, and confusing the two is one of the most frequent mistakes in IAM discussions.</p>
+</blockquote>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;OAuth 2.0: authorization&quot;] --&gt; B[&quot;Grants scoped access to a resource&quot;]
+    C[&quot;OIDC: identity layer on top of OAuth&quot;] --&gt; D[&quot;Confirms exactly who the user is&quot;]
+</code></pre>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Investigates authentication anomalies and audit logs to detect compromised accounts</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests for privilege creep, weak MFA implementations, and misconfigured OAuth scopes</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Directly responsible for mapping AAL levels to systems and confirming NIST or ISO 27001 compliance</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Configures SSO, federation, and conditional access policies across cloud identity providers</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IAM</td>
+<td>Identity and Access Management, the framework ensuring the right entities have appropriate access to the right resources</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>Proving identity, typically through a credential such as a password</td>
+</tr>
+<tr>
+<td>Authorization</td>
+<td>Determining which resources and actions a verified identity is permitted to access</td>
+</tr>
+<tr>
+<td>Auditing</td>
+<td>Recording authentication attempts and access decisions for later review</td>
+</tr>
+<tr>
+<td>Joiner, Mover, Leaver</td>
+<td>The IAM lifecycle stages for onboarding, role change, and offboarding</td>
+</tr>
+<tr>
+<td>Privilege Creep</td>
+<td>The gradual accumulation of unnecessary access permissions over time</td>
+</tr>
+<tr>
+<td>Deprovisioning</td>
+<td>Removing a user&#39;s access, ideally immediately upon departure or role change</td>
+</tr>
+<tr>
+<td>MFA</td>
+<td>Multi-Factor Authentication, combining at least two different authentication factor categories</td>
+</tr>
+<tr>
+<td>AAL</td>
+<td>Authenticator Assurance Level, a NIST scale (AAL1 to AAL3) rating authentication strength</td>
+</tr>
+<tr>
+<td>Verifier Impersonation Resistance</td>
+<td>A property of AAL3 authenticators that resists being tricked by fake login pages</td>
+</tr>
+<tr>
+<td>NIST</td>
+<td>National Institute of Standards and Technology, publishes security guidelines</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Governance, Risk, and Compliance, the function that verifies an organization follows required standards</td>
+</tr>
+<tr>
+<td>ISO 27001</td>
+<td>An internationally recognized information security management certification</td>
+</tr>
+<tr>
+<td>SSO</td>
+<td>Single Sign-On, authenticate once, access multiple applications</td>
+</tr>
+<tr>
+<td>Federation</td>
+<td>Allowing a user to authenticate across organizational boundaries using their original credentials</td>
+</tr>
+<tr>
+<td>SAML</td>
+<td>An XML-based protocol mainly used for browser-based enterprise application login</td>
+</tr>
+<tr>
+<td>OAuth 2.0</td>
+<td>An authorization protocol letting an application access resources on a user&#39;s behalf</td>
+</tr>
+<tr>
+<td>OIDC</td>
+<td>OpenID Connect, an identity layer built on top of OAuth 2.0</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>IAM answers three questions:</strong> who you are (authentication), what you&#39;re allowed to do (authorization), and how we prove and track it (auditing).</li>
+<li><strong>The lifecycle has three stages:</strong> Joiner, Mover, Leaver, and skipping any step causes privilege creep or delays in revoking access.</li>
+<li><strong>Users and services authenticate differently:</strong> users with a username and password, while applications prove their identity with certificates or tokens.</li>
+<li><strong>Genuine MFA crosses categories:</strong> something you know, have, or are, and combining two factors from the same category isn&#39;t genuine MFA.</li>
+<li><strong>AAL scales with sensitivity:</strong> AAL1 for low-risk systems, AAL3 for critical systems such as banks and sensitive databases.</li>
+<li><strong>NIST guides, GRC verifies:</strong> NIST publishes optional standards, GRC confirms the organization complies with them, and non-compliance has real international consequences.</li>
+<li><strong>SSO simplifies access, Federation extends it across organizations:</strong> both are built on protocols such as SAML, OAuth 2.0, and OIDC.</li>
+<li><strong>OAuth and OIDC solve different problems:</strong> OAuth grants permission; OIDC proves identity.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/zero-trust-model/"><small>Previous</small>Zero Trust Model</a>
+        <a class="next" href="notes/essentials/access-control-models/"><small>Next</small>Access Control Models</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

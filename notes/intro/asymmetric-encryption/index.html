@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asymmetric Encryption | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how Asymmetric Encryption works with two different keys, which of the Security Properties (CIA + Non-repudiation + Key Exchange) it…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/asymmetric-encryption/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/asymmetric-encryption/">
+<meta property="og:title" content="Asymmetric Encryption | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how Asymmetric Encryption works with two different keys, which of the Security Properties (CIA + Non-repudiation + Key Exchange) it…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/asymmetric-encryption.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Asymmetric Encryption, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Asymmetric Encryption","description":"You'll understand how Asymmetric Encryption works with two different keys, which of the Security Properties (CIA + Non-repudiation + Key Exchange) it…","url":"https://ammaryasser28.github.io/notes/intro/asymmetric-encryption/","image":"https://ammaryasser28.github.io/og/intro/asymmetric-encryption.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-08-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Asymmetric Encryption","item":"https://ammaryasser28.github.io/notes/intro/asymmetric-encryption/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Asymmetric Encryption</li></ol></nav>
+      <header class="note-head"><h1>Asymmetric Encryption</h1>
+        <p class="meta">Introduction to Cybersecurity · Cryptography · Note 13 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم الـ Asymmetric Encryption بيشتغل إزاي بمفتاحين مختلفين، وإيه من الـ Security Properties (CIA + Non-repudiation + Key Exchange) اللي بيحققها، وليه بالرغم من إنه حل مشكلة كبيرة من مشاكل الـ Symmetric، لسه فيه مشكلة تانية محتاجة حل — وهي أساس الموضوع اللي جاي بعده.</p>
+</blockquote>
+
+<hr>
+<h2>What is Asymmetric Encryption?</h2>
+<p>الـ Asymmetric Encryption (وبيتسمى كمان Public Key Cryptography) جاء عشان يحل <strong>مشكلة نقل الـ Key</strong> اللي عانى منها الـ Symmetric Encryption (زي ما شفنا في الـ Section اللي فات).</p>
+<p>الفكرة الأساسية: بدل ما يكون فيه Key واحد مشترك بين الطرفين، كل طرف بقى عنده <strong>زوج مفاتيح مختلف ومرتبط رياضياً ببعضه</strong> (Mathematically Linked Key Pair).</p>
+<blockquote>
+<p>[!NOTE]
+ده أساس الـ Digital Signatures والـ Secure Web Browsing كله — يعني كل مرة تفتح فيها موقع بـ HTTPS، فيه Asymmetric Encryption شغالة في الخلفية.</p>
+</blockquote>
+<hr>
+<h2>The Two Keys</h2>
+<table>
+<thead>
+<tr>
+<th>المفتاح</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Public Key</strong></td>
+<td>معروف للجميع، مفيش أي مشكلة إن أي حد يشوفه أو يوصله. بيتستخدم بس في التشفير (Encrypt)</td>
+</tr>
+<tr>
+<td><strong>Private Key</strong></td>
+<td>سري جداً، ما يخرجش من جهازك أبداً تحت أي ظرف. بيتستخدم بس في فك التشفير (Decrypt) اللي اتشفّر بالـ Public Key المقابل له</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+لو الـ Private Key اتسرب ولو مرة واحدة، كل البيانات اللي اتشفرت بالـ Public Key المقابل له تبقى مكشوفة بالكامل، وكل عمليات التوقيع اللي هتتعمل باسمك تبقى قابلة للتزوير. حماية الـ Private Key دي أولوية أمنية قصوى.</p>
+</blockquote>
+<hr>
+<h2>The Four Golden Rules</h2>
+<p>القاعدة الذهبية اللي المفروض تحفظها بره عن ظهر قلب:</p>
+<table>
+<thead>
+<tr>
+<th>الهدف</th>
+<th>المفتاح المستخدم</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>إرسال رسالة مشفرة</td>
+<td><strong>Public Key</strong> بتاع المستقبِل</td>
+</tr>
+<tr>
+<td>فك تشفير رسالة وصلتلك</td>
+<td><strong>Private Key</strong> بتاعك إنت (المستقبِل)</td>
+</tr>
+<tr>
+<td>عمل Digital Signature على ملف</td>
+<td><strong>Private Key</strong> بتاع المُرسِل</td>
+</tr>
+<tr>
+<td>التحقق من صحة توقيع وصلك</td>
+<td><strong>Public Key</strong> بتاع المُرسِل</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+القاعدة الحاسمة اللي بتفرق بين الاستخدامين:</p>
+<ul>
+<li>لو شفّرت بـ <strong>Public Key</strong> → الهدف هو <strong>Confidentiality</strong> (السرية) — بس صاحب الـ Private Key المقابل يقدر يفك التشفير</li>
+<li>لو شفّرت (وقّعت) بـ <strong>Private Key</strong> → الهدف هو <strong>Authenticity</strong> (إثبات الهوية) — أي حد عنده الـ Public Key يقدر يتأكد إن صاحب الـ Private Key هو اللي وقّع</li>
+</ul>
+</blockquote>
+<hr>
+<h2>How Asymmetric Encryption Works</h2>
+<p>لو أليس عايزة تبعت سر لبوب، العملية بتمشي كده:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Generate Key Pair: Bob creates Public and Private key] --&gt; B[Publish Public Key: Bob shares his public key openly]
+    B --&gt; C[Encrypt Message: Alice uses Bob public key to encrypt HELLO]
+    C --&gt; D[Secure Transmission: Alice sends ciphertext, safe even if intercepted]
+    D --&gt; E[Decrypt Message: Bob uses his private key to reveal HELLO]
+</code></pre>
+<p><strong>بالتفصيل:</strong></p>
+<ol>
+<li><strong>Key Generation:</strong> بوب يعمل زوج مفاتيح فريد — Public (K_pub) و Private (K_priv)</li>
+<li><strong>Public Key Distribution:</strong> بوب يبعت الـ K_pub بتاعه لأليس (المفتاح ده ممكن يتبعت بشكل مفتوح تماماً، مفيش خطورة)</li>
+<li><strong>Message Encryption:</strong> أليس تشفّر &quot;HELLO&quot; باستخدام K_pub بتاع بوب، فتطلع Ciphertext غير مقروء</li>
+<li><strong>Secure Transmission:</strong> أليس تبعت الـ Ciphertext لبوب. حتى لو مهاجم اعترضها، هتفضل Gibberish (كلام مالوش معنى)</li>
+<li><strong>Message Decryption:</strong> بوب يستخدم K_priv السري بتاعه عشان يفك تشفير الرسالة ويرجعها &quot;HELLO&quot;</li>
+</ol>
+<blockquote>
+<p>[!IMPORTANT]
+حتى لو هاكر شاف الرسالة المشفرة بالكامل، بس بوب هو اللي عنده الـ Private Key اللازم لفك تشفيرها. المهاجم مش هيقدر يعمل حاجة حتى لو الرسالة قدامه.</p>
+</blockquote>
+<hr>
+<h2>Which Security Properties Does It Achieve?</h2>
+<p>زي ما سألنا في الـ Symmetric Encryption، خلينا نطبق نفس السؤال هنا: الـ Asymmetric Encryption بيحقق إيه من الـ 5 مبادئ (Confidentiality, Integrity, Authentication, Non-repudiation, Key Exchange)؟</p>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>بيحققه؟</th>
+<th>إزاي</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Confidentiality</strong></td>
+<td>نعم</td>
+<td>لما تشفّر بالـ Public Key بتاع المستقبِل</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>لأ (لوحده)</td>
+<td>التشفير نفسه مش بيثبت إن الرسالة ما اتغيرتش — محتاج Hashing/Signature</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>نعم (جزئياً)</td>
+<td>لما توقّع بالـ Private Key، أي حد عنده الـ Public Key يقدر يتأكد إن صاحب الـ Private Key هو اللي وقّع</td>
+</tr>
+<tr>
+<td><strong>Non-repudiation</strong></td>
+<td>نعم (جزئياً)</td>
+<td>بما إن الـ Private Key ملوش نسخة تانية عند حد، صاحبه مش هيقدر ينكر إنه وقّع</td>
+</tr>
+<tr>
+<td><strong>Key Exchange</strong></td>
+<td>نعم</td>
+<td>ده أساساً السبب اللي الـ Asymmetric Encryption اتعملت عشانه — حل مشكلة توصيل الـ Key بأمان</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+لاحظ إن الـ Authentication والـ Non-repudiation هنا بييجوا من عملية <strong>التوقيع (Signing بالـ Private Key)</strong> مش من عملية التشفير العادي (Encrypting بالـ Public Key). الموضوع الجاي (<strong>Digital Signatures</strong>) هيشرح الآلية دي بالتفصيل الكامل.</p>
+</blockquote>
+<p>مقارنة سريعة مع الـ Symmetric:</p>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>Symmetric</th>
+<th>Asymmetric</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Confidentiality</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>❌ (بدون AEAD)</td>
+<td>❌ (بدون Signature)</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>❌</td>
+<td>✅ (عبر التوقيع)</td>
+</tr>
+<tr>
+<td>Non-repudiation</td>
+<td>❌</td>
+<td>✅ (عبر التوقيع)</td>
+</tr>
+<tr>
+<td>Key Exchange</td>
+<td>❌ (مشكلته)</td>
+<td>✅ (حلّه)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Advantages &amp; Disadvantages</h2>
+<h3>Advantages</h3>
+<ul>
+<li><strong>Solves Key Distribution:</strong> الـ Public Keys ممكن تتشارك بشكل مفتوح وآمن، مفيش خطورة من توصيلها</li>
+<li><strong>Authentication:</strong> بتسمح بالتحقق من هوية المرسل عن طريق الـ Digital Signatures</li>
+<li><strong>Non-repudiation:</strong> بتوفر دليل إن رسالة معينة جت من مرسل محدد وبس</li>
+</ul>
+<h3>Disadvantages</h3>
+<ul>
+<li><strong>Slower:</strong> أبطأ بشكل ملحوظ جداً من الـ Symmetric Encryption</li>
+<li><strong>Computationally Expensive:</strong> محتاج قوة معالجة أكبر بكتير</li>
+<li><strong>Data Size:</strong> مش مناسب لتشفير كميات كبيرة من البيانات بشكل مباشر</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+عشان الـ Asymmetric Encryption بطيء وتكلفته الحسابية عالية، محدش بيستخدمه لتشفير بيانات ضخمة (زي ملفات أو Video streams) بشكل مباشر. بيتستخدم بس في المراحل الحرجة زي الـ Key Exchange والـ Authentication، وبعدها بيتسلّم الدور للـ Symmetric Encryption عشان ينقل البيانات الفعلية بسرعة.</p>
+</blockquote>
+<h3>Key Applications</h3>
+<ul>
+<li><strong>Key Exchange:</strong> توصيل الـ Symmetric Keys بأمان</li>
+<li><strong>Digital Signatures:</strong> ضمان الـ Integrity والـ Authenticity</li>
+<li><strong>TLS/HTTPS Handshakes:</strong> بدء الاتصالات الآمنة عبر الويب</li>
+<li><strong>Secure Email:</strong> تشفير وتوقيع الإيميلات (زي PGP)</li>
+</ul>
+<hr>
+<h2>Common Asymmetric Algorithms</h2>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>ملاحظة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>RSA</strong></td>
+<td>نسبة لـ Rivest, Shamir, Adleman — الأكثر شيوعاً، بيتستخدم في نقل البيانات الآمن والتوقيعات الرقمية</td>
+</tr>
+<tr>
+<td><strong>ECC (Elliptic Curve Cryptography)</strong></td>
+<td>بيوفر نفس مستوى الأمان زي RSA لكن بمفاتيح أصغر حجماً — أسرع وأكثر كفاءة، خصوصاً للأجهزة المحمولة والبيئات محدودة الطاقة</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Symmetric vs Asymmetric — Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>Symmetric</th>
+<th>Asymmetric</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>السرعة</td>
+<td>سريع جداً</td>
+<td>بطيء</td>
+</tr>
+<tr>
+<td>نقل الـ Key</td>
+<td>مشكلة كبيرة (Distribution Problem)</td>
+<td>آمن وسهل (Public Key قابل للمشاركة)</td>
+</tr>
+<tr>
+<td>الاستخدام المثالي</td>
+<td>كميات كبيرة من البيانات</td>
+<td>بيانات صغيرة، أو تبادل الـ Keys نفسها</td>
+</tr>
+<tr>
+<td>عدد المفاتيح</td>
+<td>مفتاح واحد مشترك</td>
+<td>زوج مفاتيح (Public + Private)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>The Problem That&#39;s Still Not Solved</h2>
+<p>الـ Asymmetric Encryption حل مشكلة الـ Key Distribution، بس فتح باب مشكلة جديدة تماماً.</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>المشكلة:</strong> لو بوب عمل زوج مفاتيح، وقال لأليس &quot;ده الـ Public Key بتاع أليس&quot; وهو بيكدب — أليس مش هتعرف، وأي رسالة تشفّرها بالـ Public Key ده هيقدر بوب يفك تشفيرها بدل أليس الحقيقية. المشكلة دي مش مشكلة رياضية في التشفير نفسه، دي مشكلة <strong>Identity Binding</strong> — إزاي أتأكد إن الـ Public Key ده فعلاً بتاع الشخص اللي بيدّعي إنه بتاعه؟</p>
+</blockquote>
+<p><strong>الجزء اللي هيحل المشكلة دي:</strong> موضوع <strong>Digital Certificates &amp; Certificate Authority (CA)</strong> اللي جاي بعد كده، واللي بيربط الـ Public Key بهوية حقيقية موثوقة عن طريق طرف ثالث موثوق (CA).</p>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ Asymmetric Encryption بيستخدم <strong>زوج مفاتيح مختلف</strong>: Public Key (للتشفير) و Private Key (لفك التشفير)</li>
+<li>القاعدة الذهبية: تشفير بالـ Public Key = Confidentiality | توقيع بالـ Private Key = Authenticity</li>
+<li>بيحقق <strong>Confidentiality, Authentication (جزئياً), Non-repudiation (جزئياً), و Key Exchange</strong></li>
+<li>عيبه الأساسي: <strong>بطيء ومكلف حسابياً</strong>، مش مناسب لتشفير بيانات ضخمة مباشرة</li>
+<li>أشهر الخوارزميات: <strong>RSA</strong> (الأكثر شيوعاً) و <strong>ECC</strong> (أسرع وأخف)</li>
+<li>حل مشكلة الـ Key Distribution، لكن فتح مشكلة جديدة: <strong>إزاي نثق إن الـ Public Key فعلاً بتاع صاحبه؟</strong> → هيتحل في موضوع الـ Digital Certificates &amp; CA</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>لما تحلل Traffic فيه TLS Handshake، هتلاقي الـ Asymmetric Encryption شغال في أول الاتصال بس (Key Exchange + Authentication)، وبعد كده الاتصال بيتحول لـ Symmetric — لو شفت Handshake غريب أو Certificate غير موثوق، ده أول مكان تدوّر فيه على مشاكل</li>
+<li>MITRE ATT&amp;CK: تقنيات زي <strong>T1573.002 (Asymmetric Cryptography)</strong> بتوصف استخدام مهاجمين للـ Asymmetric Encryption جوه قنوات الـ C2 عشان يأمّنوا الاتصال ويصعّبوا اكتشافه بالـ Deep Packet Inspection</li>
+<li>خطر شائع في البيئات الحقيقية: <strong>Self-Signed Certificates</strong> أو شهادات منتهية الصلاحية — دي علامة إن مفيش طرف ثالث موثوق (CA) بيأكد هوية السيرفر، وده بالظبط الـ Identity Binding Problem اللي اتكلمنا عنه، ولازم يتراجع فوراً كـ Suspicious Activity</li>
+<li>أدوات عملية: Wireshark وOpenSSL بيستخدموا لفحص تفاصيل الـ Certificate والـ Key Exchange Algorithm المستخدم في أي TLS Session أثناء الـ Incident Investigation</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how Asymmetric Encryption works with two different keys, which of the Security Properties (CIA + Non-repudiation + Key Exchange) it achieves, and why, even though it solved one of Symmetric&#39;s big problems, there&#39;s still another problem that needs a solution — which is the basis of the topic that comes after it.</p>
+</blockquote>
+
+<hr>
+<h2>What is Asymmetric Encryption?</h2>
+<p>Asymmetric Encryption (also called Public Key Cryptography) came along to solve the <strong>Key transfer problem</strong> that Symmetric Encryption suffered from (as we saw in the previous Section).</p>
+<p>The core idea: instead of one Key shared between the two parties, each party now has <strong>a different pair of keys that are mathematically linked to each other</strong> (a Mathematically Linked Key Pair).</p>
+<blockquote>
+<p>[!NOTE]
+This is the foundation of Digital Signatures and all Secure Web Browsing — every time you open a website over HTTPS, Asymmetric Encryption is working in the background.</p>
+</blockquote>
+<hr>
+<h2>The Two Keys</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Public Key</strong></td>
+<td>Known to everyone; there&#39;s no problem at all with anyone seeing it or getting it. It&#39;s used only for encryption</td>
+</tr>
+<tr>
+<td><strong>Private Key</strong></td>
+<td>Highly secret; it must never leave your device under any circumstances. It&#39;s used only to decrypt what was encrypted with its matching Public Key</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+If the Private Key leaks even once, all the data encrypted with its matching Public Key is fully exposed, and every signature made in your name can be forged. Protecting the Private Key is a top security priority.</p>
+</blockquote>
+<hr>
+<h2>The Four Golden Rules</h2>
+<p>The golden rule you should know by heart:</p>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Key used</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sending an encrypted message</td>
+<td>The recipient&#39;s <strong>Public Key</strong></td>
+</tr>
+<tr>
+<td>Decrypting a message you received</td>
+<td>Your own <strong>Private Key</strong> (the recipient&#39;s)</td>
+</tr>
+<tr>
+<td>Creating a Digital Signature on a file</td>
+<td>The sender&#39;s <strong>Private Key</strong></td>
+</tr>
+<tr>
+<td>Verifying a signature you received</td>
+<td>The sender&#39;s <strong>Public Key</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+The decisive rule that separates the two uses:</p>
+<ul>
+<li>If you encrypt with a <strong>Public Key</strong> → the goal is <strong>Confidentiality</strong> — only the owner of the matching Private Key can decrypt it</li>
+<li>If you encrypt (sign) with a <strong>Private Key</strong> → the goal is <strong>Authenticity</strong> (proof of identity) — anyone with the Public Key can confirm that the owner of the Private Key is the one who signed</li>
+</ul>
+</blockquote>
+<hr>
+<h2>How Asymmetric Encryption Works</h2>
+<p>If Alice wants to send a secret to Bob, the process goes like this:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Generate Key Pair: Bob creates Public and Private key] --&gt; B[Publish Public Key: Bob shares his public key openly]
+    B --&gt; C[Encrypt Message: Alice uses Bob public key to encrypt HELLO]
+    C --&gt; D[Secure Transmission: Alice sends ciphertext, safe even if intercepted]
+    D --&gt; E[Decrypt Message: Bob uses his private key to reveal HELLO]
+</code></pre>
+<p><strong>In detail:</strong></p>
+<ol>
+<li><strong>Key Generation:</strong> Bob creates a unique key pair — Public (K_pub) and Private (K_priv)</li>
+<li><strong>Public Key Distribution:</strong> Bob sends his K_pub to Alice (this key can be sent completely openly; there&#39;s no risk)</li>
+<li><strong>Message Encryption:</strong> Alice encrypts &quot;HELLO&quot; using Bob&#39;s K_pub, producing unreadable Ciphertext</li>
+<li><strong>Secure Transmission:</strong> Alice sends the Ciphertext to Bob. Even if an attacker intercepts it, it will remain Gibberish (meaningless text)</li>
+<li><strong>Message Decryption:</strong> Bob uses his secret K_priv to decrypt the message and turn it back into &quot;HELLO&quot;</li>
+</ol>
+<blockquote>
+<p>[!IMPORTANT]
+Even if a hacker sees the entire encrypted message, only Bob has the Private Key needed to decrypt it. The attacker can&#39;t do anything, even with the message right in front of them.</p>
+</blockquote>
+<hr>
+<h2>Which Security Properties Does It Achieve?</h2>
+<p>Just as we asked with Symmetric Encryption, let&#39;s apply the same question here: which of the 5 principles (Confidentiality, Integrity, Authentication, Non-repudiation, Key Exchange) does Asymmetric Encryption achieve?</p>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>Achieved?</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Confidentiality</strong></td>
+<td>Yes</td>
+<td>When you encrypt with the recipient&#39;s Public Key</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>No (on its own)</td>
+<td>Encryption itself doesn&#39;t prove the message wasn&#39;t changed — it needs Hashing/Signature</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Yes (partially)</td>
+<td>When you sign with the Private Key, anyone with the Public Key can confirm that the owner of the Private Key is the one who signed</td>
+</tr>
+<tr>
+<td><strong>Non-repudiation</strong></td>
+<td>Yes (partially)</td>
+<td>Since no one else holds a copy of the Private Key, its owner can&#39;t deny having signed</td>
+</tr>
+<tr>
+<td><strong>Key Exchange</strong></td>
+<td>Yes</td>
+<td>This is essentially the reason Asymmetric Encryption was created — to solve the problem of delivering the Key securely</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+Notice that Authentication and Non-repudiation here come from the <strong>signing</strong> process (Signing with the Private Key), not from ordinary encryption (Encrypting with the Public Key). The next topic (<strong>Digital Signatures</strong>) will explain this mechanism in full detail.</p>
+</blockquote>
+<p>A quick comparison with Symmetric:</p>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>Symmetric</th>
+<th>Asymmetric</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Confidentiality</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>❌ (without AEAD)</td>
+<td>❌ (without a Signature)</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>❌</td>
+<td>✅ (via signing)</td>
+</tr>
+<tr>
+<td>Non-repudiation</td>
+<td>❌</td>
+<td>✅ (via signing)</td>
+</tr>
+<tr>
+<td>Key Exchange</td>
+<td>❌ (its problem)</td>
+<td>✅ (its solution)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Advantages &amp; Disadvantages</h2>
+<h3>Advantages</h3>
+<ul>
+<li><strong>Solves Key Distribution:</strong> Public Keys can be shared openly and securely; there&#39;s no risk in delivering them</li>
+<li><strong>Authentication:</strong> Allows the sender&#39;s identity to be verified through Digital Signatures</li>
+<li><strong>Non-repudiation:</strong> Provides proof that a specific message came from one specific sender</li>
+</ul>
+<h3>Disadvantages</h3>
+<ul>
+<li><strong>Slower:</strong> Significantly slower than Symmetric Encryption</li>
+<li><strong>Computationally Expensive:</strong> Needs much more processing power</li>
+<li><strong>Data Size:</strong> Not suitable for encrypting large amounts of data directly</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+Because Asymmetric Encryption is slow and computationally expensive, no one uses it to encrypt huge data (such as files or Video streams) directly. It&#39;s used only in critical stages such as Key Exchange and Authentication, and then it hands the job over to Symmetric Encryption to transfer the actual data quickly.</p>
+</blockquote>
+<h3>Key Applications</h3>
+<ul>
+<li><strong>Key Exchange:</strong> Securely delivering Symmetric Keys</li>
+<li><strong>Digital Signatures:</strong> Ensuring Integrity and Authenticity</li>
+<li><strong>TLS/HTTPS Handshakes:</strong> Initiating secure connections over the web</li>
+<li><strong>Secure Email:</strong> Encrypting and signing emails (such as PGP)</li>
+</ul>
+<hr>
+<h2>Common Asymmetric Algorithms</h2>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>RSA</strong></td>
+<td>Named after Rivest, Shamir, Adleman — the most common, used for secure data transfer and digital signatures</td>
+</tr>
+<tr>
+<td><strong>ECC (Elliptic Curve Cryptography)</strong></td>
+<td>Provides the same level of security as RSA but with smaller keys — faster and more efficient, especially for mobile devices and power-constrained environments</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Symmetric vs Asymmetric — Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Symmetric</th>
+<th>Asymmetric</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Speed</td>
+<td>Very fast</td>
+<td>Slow</td>
+</tr>
+<tr>
+<td>Key transfer</td>
+<td>A big problem (Distribution Problem)</td>
+<td>Secure and easy (the Public Key can be shared)</td>
+</tr>
+<tr>
+<td>Ideal use</td>
+<td>Large amounts of data</td>
+<td>Small data, or exchanging the Keys themselves</td>
+</tr>
+<tr>
+<td>Number of keys</td>
+<td>One shared key</td>
+<td>A key pair (Public + Private)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>The Problem That&#39;s Still Not Solved</h2>
+<p>Asymmetric Encryption solved the Key Distribution problem, but it opened the door to a completely new problem.</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>The problem:</strong> If Bob creates a key pair and tells Alice &quot;this is Alice&#39;s Public Key&quot; while lying — Alice won&#39;t know, and any message she encrypts with that Public Key can be decrypted by Bob instead of the real Alice. This isn&#39;t a mathematical problem in the encryption itself; it&#39;s an <strong>Identity Binding</strong> problem — how do I make sure this Public Key really belongs to the person who claims it&#39;s theirs?</p>
+</blockquote>
+<p><strong>The part that will solve this problem:</strong> the <strong>Digital Certificates &amp; Certificate Authority (CA)</strong> topic that comes next, which binds the Public Key to a real, trusted identity through a trusted third party (CA).</p>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>Asymmetric Encryption uses <strong>a pair of different keys</strong>: a Public Key (for encryption) and a Private Key (for decryption)</li>
+<li>The golden rule: encrypting with the Public Key = Confidentiality | signing with the Private Key = Authenticity</li>
+<li>It achieves <strong>Confidentiality, Authentication (partially), Non-repudiation (partially), and Key Exchange</strong></li>
+<li>Its main drawback: <strong>slow and computationally expensive</strong>, not suitable for encrypting huge data directly</li>
+<li>The best-known algorithms: <strong>RSA</strong> (the most common) and <strong>ECC</strong> (faster and lighter)</li>
+<li>It solved the Key Distribution problem but opened a new one: <strong>how do we trust that the Public Key really belongs to its owner?</strong> → to be solved in the Digital Certificates &amp; CA topic</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>When you analyze Traffic containing a TLS Handshake, you&#39;ll find Asymmetric Encryption working only at the start of the connection (Key Exchange + Authentication), and after that the connection switches to Symmetric — if you see an unusual Handshake or an untrusted Certificate, that&#39;s the first place to look for problems</li>
+<li>MITRE ATT&amp;CK: Techniques such as <strong>T1573.002 (Asymmetric Cryptography)</strong> describe attackers using Asymmetric Encryption inside C2 channels to secure the connection and make it harder to detect with Deep Packet Inspection</li>
+<li>A common risk in real environments: <strong>Self-Signed Certificates</strong> or expired certificates — these are a sign that no trusted third party (CA) is vouching for the server&#39;s identity, which is exactly the Identity Binding Problem we talked about, and it must be reviewed immediately as Suspicious Activity</li>
+<li>Practical tools: Wireshark and OpenSSL are used to inspect Certificate details and the Key Exchange Algorithm used in any TLS Session during an Incident Investigation</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/symmetric-encryption/"><small>Previous</small>Symmetric Encryption</a>
+        <a class="next" href="notes/intro/hashing/"><small>Next</small>Hashing</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operating Systems | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what an operating system actually is and its three core roles, get to know the Kernel and why it&#39;s the most critical part of any system,…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/operating-systems/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/operating-systems/">
+<meta property="og:title" content="Operating Systems | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what an operating system actually is and its three core roles, get to know the Kernel and why it&#39;s the most critical part of any system,…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/operating-systems.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Operating Systems, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Operating Systems","description":"You'll understand what an operating system actually is and its three core roles, get to know the Kernel and why it's the most critical part of any system,…","url":"https://ammaryasser28.github.io/notes/intro/operating-systems/","image":"https://ammaryasser28.github.io/og/intro/operating-systems.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-09-23"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Operating Systems","item":"https://ammaryasser28.github.io/notes/intro/operating-systems/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Operating Systems</li></ol></nav>
+      <header class="note-head"><h1>Operating Systems</h1>
+        <p class="meta">Introduction to Cybersecurity · Operating Systems &amp; Platforms · Note 5 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Operating Systems</td>
+<td>Beginner</td>
+<td>~24 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إيه هو نظام التشغيل فعليًا وأدواره التلاتة الأساسية، هتتعرف على الـ Kernel وليه هو أخطر جزء في أي نظام، هتاخد لمحة على أنواع أنظمة التشغيل، وهتفهم الفرق بين الـ HDD والـ RAM وليه الفرق ده أساسي جدًا لأي محلل جنائي رقمي (forensic analyst).</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define an <strong>Operating System</strong> and explain its three core roles: Resource Manager, Interface Provider, and System Coordinator.</li>
+<li>Explain why every resource allocation the OS makes is also a security boundary.</li>
+<li>Compare <strong>GUI</strong> and <strong>CLI</strong> as two ways of interacting with an OS.</li>
+<li>Define the <strong>Kernel</strong> and explain why a kernel vulnerability means total control of the system.</li>
+<li>Compare <strong>Windows</strong>, <strong>Linux</strong>, and <strong>Mobile &amp; Embedded</strong> operating systems in terms of typical use and attack relevance.</li>
+<li>Distinguish between <strong>HDD/SSD</strong> (permanent storage) and <strong>RAM</strong> (temporary storage), and explain why this distinction matters for forensic analysis.</li>
+</ul>
+
+<h2>What Is an Operating System</h2>
+<p><strong>Operating System (OS)</strong> هو &quot;الجسر بين الهاردوير وكل مين بيستخدمه.&quot;</p>
+<p>هو اللي بيقرر إزاي البرامج بتشتغل، إزاي الذاكرة بتُستخدم، إزاي الأجهزة بتتواصل مع بعض، وإزاي البيانات بتتحرك عبر النظام. من غيره، الكمبيوتر مجرد دوائر وسليكون، الـ OS هو اللي بيدّي النظام ده ترتيب وقواعد.</p>
+<p>تقريبًا كل جهاز بتلمسه بيشغّل نظام تشغيل: اللابتوبات، الموبايلات، الراوترات، الكاميرات، وحتى العربيات.</p>
+<p>فيه ثلاث أدوار أساسية بيلعبها أي نظام تشغيل:</p>
+<h2>The OS as a Resource Manager</h2>
+<p>الـ OS بيدير موارد فيزيائية (CPU، RAM، أقراص، أجهزة) وموارد منطقية (زي الأقسام والذاكرة الافتراضية).</p>
+<table>
+<thead>
+<tr>
+<th>المورد</th>
+<th>الدور</th>
+<th>ملاحظة أمنية</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CPU</strong></td>
+<td>بيقرر أي process يشتغل، لأد إيه، وبأي ترتيب (<strong>scheduling</strong>)</td>
+<td>كل برنامج مقتنع إن المعالج ملكه لوحده، لكن مفيش برنامج فعليًا كده</td>
+</tr>
+<tr>
+<td><strong>Memory</strong></td>
+<td>بيخصص مساحة، بيحافظ على عزل الـ processes عن بعض، وبيبدلها دخول وخروج</td>
+<td>العزل ده ضابط أمني (<strong>security control</strong>): برنامج انهار أو ضار مايوصلش لذاكرة برنامج تاني</td>
+</tr>
+<tr>
+<td><strong>Storage</strong></td>
+<td>بينظّم الملفات، بيتتبع المساحة الفاضية، وبيتحكم في مين يفتح إيه</td>
+<td>هنا عايشة صلاحيات الملفات، وهنا بيبدأ الـ forensics بعد أي حادثة</td>
+</tr>
+<tr>
+<td><strong>Devices</strong></td>
+<td>بيدير الطابعات، الكيبوردات، كروت الشبكة من غير تعارض</td>
+<td>الـ drivers بتشتغل بصلاحية عالية جدًا، وده بالظبط سبب إن الـ drivers الضعيفة أمنيًا مفضّلة عند المهاجمين</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+كل عملية تخصيص (<strong>allocation</strong>) هي كمان حد أمني (<strong>security boundary</strong>)، وحاجة المهاجم بيحاول يكسرها.</p>
+</blockquote>
+<h2>The OS as an Interface Provider</h2>
+<p>فيه طريقتين أساسيتين للتفاعل مع نظام التشغيل:</p>
+<p><strong>GUI — Graphical User Interface</strong></p>
+<p>نوافذ، أيقونات، قوائم. سهل الاكتشاف ومتسامح، تقدر تلاقي إعداد معين من غير ما تعرف اسمه.</p>
+<p>ممتاز للشغل اليومي، لكن بطيء وغير قابل للتكرار لو عايز تعمل نفس الحاجة على 400 جهاز.</p>
+<p><strong>CLI — Command-Line Interface</strong></p>
+<p>نص بيدخل، نص بيطلع. دقيق، قابل للسكربتة، ومتاح عبر اتصال عن بعد بأقل استهلاك ممكن لعرض النطاق الترددي.</p>
+<p>بيئة العمل الأساسية لمتخصصي الـ IT والأمن، وكمان للمهاجمين، وده بالظبط السبب اللي بيخلي سطر الأوامر (<strong>command lines</strong>) بيتم تسجيله (<strong>logged</strong>) بشكل مكثف جدًا.</p>
+<blockquote>
+<p>[!TIP]
+<strong>سؤال للنقاش</strong>: ليه أي حد يختار سطر الأوامر بدل واجهة رسومية كويسة تمامًا؟ الإجابة غالبًا بترجع للحاجة إنك تكرر نفس العملية بدقة على عدد كبير من الأجهزة، أو تشتغل عن بعد بأقل استهلاك ممكن.</p>
+</blockquote>
+<h2>The OS as a System Coordinator</h2>
+<table>
+<thead>
+<tr>
+<th>الوظيفة</th>
+<th>الوصف</th>
+<th>ملاحظة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>File Management</strong></td>
+<td>بينشئ، يقرأ، يكتب، وينظّم الملفات، وبيتتبع مكان كل بلوك فعليًا على القرص</td>
+<td>الملف المحذوف نادرًا ما بيكون اختفى فعليًا، والفجوة دي هي اللي الـ forensics بتعيش فيها</td>
+</tr>
+<tr>
+<td><strong>Security Management</strong></td>
+<td>بيتحكم في وصول المستخدمين، الصلاحيات، والمصادقة، أي إطار الـ AAA اللي درسناه قبل كده لكن مُطبَّق في كود</td>
+<td>كل تسجيل دخول، كل فحص صلاحية، بيحصل هنا</td>
+</tr>
+<tr>
+<td><strong>Networking</strong></td>
+<td>بيخلي الجهاز يكلم أجهزة تانية، وبيقرر أي برامج تقدر تفتح أي اتصالات</td>
+<td>الفايروول المحلي (<strong>host firewall</strong>) جزء من الوظيفة دي</td>
+</tr>
+<tr>
+<td><strong>System Monitoring</strong></td>
+<td>بيتتبع الأداء، يسجّل النشاط، يكتشف الأخطاء، وبيكتب السجل اللي هتحقق فيه لاحقًا</td>
+<td>مفيش logs هنا معناها مفيش تحقيق ممكن هناك</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+ثلاثة من الأربع وظائف دي بتولّد التيليمتري (<strong>telemetry</strong>) اللي محلل الـ SOC بيعيش عليها في شغله اليومي.</p>
+</blockquote>
+<h2>The Kernel</h2>
+<p><strong>الـ Kernel</strong> هو &quot;نواة نظام التشغيل، أول حاجة بتحمّل وآخر حاجة بتقفل.&quot;</p>
+<p><strong>إيه هو</strong>: المكوّن المركزي. كل حاجة تانية في الـ OS، سطح المكتب، الخدمات، برامجك، بتقعد فوقه وبتطلب منه حاجات.</p>
+<p><strong>بيعمل إيه</strong>: هو الجسر للهاردوير. بيربط برامج المستخدم بالهاردوير الفيزيائي بأمان: البرنامج بيطلب، الـ kernel بيقرر هل ده مسموح ولا لأ، وبينفذ العملية.</p>
+<p><strong>ليه الأمان بيهتم</strong>: كود بيشتغل جوه الـ kernel يقدر يعمل أي حاجة على الجهاز ده. ثغرة في الـ kernel مش مجرد &quot;يوم سيء&quot;، هي <strong>سيطرة كاملة على النظام</strong>.</p>
+<blockquote>
+<p>[!WARNING]
+<strong>User space</strong> بيطلب، <strong>Kernel space</strong> بيقرر، والـ <strong>rootkits</strong> موجودة أصلًا عشان تعدي الخط ده.</p>
+</blockquote>
+<h2>Operating System Types</h2>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الاستخدام الغالب</th>
+<th>أمثلة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Windows</strong></td>
+<td>غالبًا أجهزة العملاء (<strong>clients</strong>)، سطح المكتب المهيمن في بيئات الشركات، وبالتالي أشهر نقطة بداية لأي هجوم لأن ده مكان المستخدمين</td>
+<td>Active Directory، سطح مكتب الشركة، معظم صفحات الهبوط لهجمات التصيد (<strong>phishing</strong>)</td>
+</tr>
+<tr>
+<td><strong>Linux</strong></td>
+<td>غالبًا سيرفرات، سيرفرات ويب، بنية تحتية، containers، وكل الطبقة العليا من الحوسبة الفائقة</td>
+<td>سيرفرات ويب، أحمال عمل الكلاود، أدوات الأمان، معامل Splunk</td>
+</tr>
+<tr>
+<td><strong>Mobile &amp; Embedded</strong></td>
+<td>في كل مكان تاني، Android وiOS في الموبايلات؛ أنظمة مبسّطة جوه الراوترات، الكاميرات، وأجهزة التحكم الصناعية</td>
+<td>أجهزة IoT اللي محدش بيحدّثها، والأجهزة اللي بتبني الـ botnets</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+ثغرة في Linux ممكن تكون كارثية، لأنه بيشغّل السيرفرات، الكلاود، والبنية التحتية، ثغرة واحدة بتوصل لعدد ضخم من الأنظمة في نفس الوقت.</p>
+</blockquote>
+<h2>Storage and Memory: Where Data Lives</h2>
+<p>بعد ما فهمنا إن الـ OS بيدير الذاكرة كمورد أساسي، بننتقل بالتفصيل لفهم إزاي البيانات فعليًا بتتخزن وبتعيش وقت التشغيل، ولإيه محلل الجنائي الرقمي (<strong>forensic analyst</strong>) بيهتم جدًا بالفرق ده.</p>
+<h2>Hard Drive vs. RAM</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Hard Disk Drive (HDD / SSD)</strong></th>
+<th><strong>Random Access Memory (RAM)</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>النوع</strong></td>
+<td>تخزين دائم (<strong>permanent storage</strong>)</td>
+<td>تخزين مؤقت (<strong>temporary storage</strong>)</td>
+</tr>
+<tr>
+<td><strong>الوصف</strong></td>
+<td>بيحافظ على محتوياته لما الطاقة تنقطع. كبير، بطيء نسبيًا، وهنا كل حاجة بتتثبت وتتحفظ</td>
+<td>بيفضى في اللحظة اللي الطاقة بتنقطع فيها. صغير، سريع جدًا، والمكان الوحيد اللي الكود فعليًا يقدر يتنفذ فيه</td>
+</tr>
+<tr>
+<td><strong>من منظور الـ Forensics</strong></td>
+<td>بينجو من إعادة التشغيل. بيديك البرامج المثبتة، الملفات المحفوظة، وآثار الملفات المحذوفة</td>
+<td>فيه الـ processes الشغالة، الاتصالات المفتوحة، بيانات وكلمات مرور مفكوكة التشفير، وكل ده بيروح لو الجهاز اتقفل</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+مفيش حاجة بتشتغل من على القرص مباشرة. لازم تتحمّل في الـ RAM الأول.</p>
+<p>وده بالظبط السبب اللي <strong>الـ Fileless Malware</strong> موجود عشانه: كود بيعيش بس في الذاكرة بيسيب أثر أقل بكتير على القرص. (فتكر شرحنا التفصيلي لموضوع الـ Fileless Malware قبل كده؟ دي بالظبط النقطة التقنية اللي بتخليه فعّال جدًا).</p>
+</blockquote>
+<h2>Example: What Happens When You Open Word</h2>
+<ol>
+<li><strong>Install</strong>: البرنامج بيتكتب على القرص الصلب. دلوقتي موجود بشكل دائم، وهيفضل موجود بعد عشر مرات إعادة تشغيل.</li>
+<li><strong>Execute</strong>: إنت بتدوس على الأيقونة مرتين. النظام بيقرأ البرنامج من القرص وبيبدأ يبني نسخة شغّالة (<strong>running copy</strong>) منه.</li>
+<li><strong>Run</strong>: نسخة بتتحمّل في الـ RAM. النسخة اللي إنت فعليًا بتكتب فيها عايشة في الذاكرة. نسخة القرص بس قاعدة موجودة.</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+<strong>سؤال</strong>: فين تدوّر على برنامج شغّال دلوقتي؟ <strong>الإجابة</strong>: في الذاكرة. القرص بيقولك إيه اللي اتثبت، الـ RAM بتقولك إيه اللي بيحصل فعليًا دلوقتي.</p>
+</blockquote>
+<h2>OS Architecture Diagram</h2>
+<p>المخطط التالي بيوضح ترتيب الطبقات من المستخدم لحد الهاردوير، وموقع الـ Kernel كنقطة حاسمة بينهم:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;User&lt;br/&gt;Admin, Developer, Regular User, Service&quot;] --&gt; B[&quot;Interface&lt;br/&gt;GUI or CLI&quot;]
+    B --&gt; C[&quot;Operating System&lt;br/&gt;Resource Manager, System Coordinator&quot;]
+    C --&gt; D[&quot;Kernel&lt;br/&gt;Decides What Is Allowed&quot;]
+    D --&gt; E[&quot;Hardware&lt;br/&gt;CPU, RAM, Storage, Devices&quot;]
+</code></pre>
+<p>والمخطط التالي بيوضح رحلة برنامج من التثبيت لحد التشغيل الفعلي:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Program Written to Disk&lt;br/&gt;Permanent, Survives Reboots&quot;] --&gt; B[&quot;User Double-Clicks Icon&quot;]
+    B --&gt; C[&quot;System Reads Program from Disk&quot;]
+    C --&gt; D[&quot;Running Copy Loaded into RAM&lt;br/&gt;Temporary, Lost on Power Off&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>فهم أساسيات نظام التشغيل والذاكرة له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>Digital Forensics</strong>، الفرق بين HDD وRAM أساسي جدًا، تحليل الذاكرة الحية (<strong>memory forensics</strong>) بيكشف عمليات وأنشطة مش موجودة على القرص خالص.</li>
+<li>في مجال <strong>SOC</strong>، فهم إن سطر الأوامر بيتم تسجيله بكثافة بيساعد في التحقيق في أنشطة مشبوهة عبر الـ CLI.</li>
+<li>في مجال <strong>Malware Analysis</strong>، فهم ليه الـ Fileless Malware فعّال جدًا (لأن مفيش ملف يتفحص على القرص) أساسي لتحليل التهديدات الحديثة.</li>
+<li>في مجال <strong>Vulnerability Management</strong>، معرفة إن أي ثغرة Linux ممكن تأثر على عدد ضخم من السيرفرات بيوجّه أولويات الـ patching.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Operating System (OS)</strong></td>
+<td>البرنامج الأساسي الذي يجعل الهاردوير قابلاً للاستخدام، ويدير الموارد والواجهات.</td>
+</tr>
+<tr>
+<td><strong>Kernel</strong></td>
+<td>النواة المركزية لنظام التشغيل، المسؤولة عن اتخاذ كل القرارات المتعلقة بالوصول للهاردوير.</td>
+</tr>
+<tr>
+<td><strong>GUI</strong></td>
+<td>واجهة مستخدم رسومية تعتمد على النوافذ والأيقونات.</td>
+</tr>
+<tr>
+<td><strong>CLI</strong></td>
+<td>واجهة سطر أوامر تعتمد على إدخال وإخراج نصي.</td>
+</tr>
+<tr>
+<td><strong>HDD/SSD</strong></td>
+<td>وسيط تخزين دائم يحتفظ بالبيانات حتى بعد انقطاع الطاقة.</td>
+</tr>
+<tr>
+<td><strong>RAM</strong></td>
+<td>ذاكرة مؤقتة تُفرّغ فور انقطاع الطاقة، وهي المكان الوحيد الذي ينفذ فيه الكود فعليًا.</td>
+</tr>
+<tr>
+<td><strong>Fileless Malware</strong></td>
+<td>برمجية خبيثة تعمل بالكامل في الذاكرة دون كتابة ملفات على القرص.</td>
+</tr>
+<tr>
+<td><strong>Telemetry</strong></td>
+<td>البيانات والسجلات التي يولّدها النظام وتُستخدم في المراقبة الأمنية.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Operating System</strong> هو الجسر بين الهاردوير ومستخدميه، وله ثلاثة أدوار أساسية: <strong>Resource Manager</strong>، <strong>Interface Provider</strong>، و <strong>System Coordinator</strong>.</li>
+<li>كل عملية تخصيص موارد من طرف الـ OS هي كمان حد أمني يحاول المهاجم كسره.</li>
+<li><strong>الـ Kernel</strong> هو المكوّن الأخطر في النظام، لأن أي كود بيشتغل جواه يقدر يتحكم في الجهاز بالكامل.</li>
+<li><strong>Windows</strong> غالبًا للعملاء (وأشهر نقطة بداية للهجمات)، <strong>Linux</strong> غالبًا للسيرفرات والبنية التحتية، و <strong>Mobile &amp; Embedded</strong> في كل مكان تاني.</li>
+<li><strong>HDD/SSD</strong> تخزين دائم يعكس ما تم تثبيته، بينما <strong>RAM</strong> تخزين مؤقت يعكس ما يحدث فعليًا الآن، وهذا الفرق أساسي في التحقيقات الجنائية الرقمية.</li>
+<li>الـ <strong>Fileless Malware</strong> بيستغل حقيقة إن الكود لازم يتحمّل في الذاكرة، وبيعيش هناك بس عشان يسيب أثر أقل على القرص.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Operating Systems</td>
+<td>Beginner</td>
+<td>~24 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand what an operating system actually is and its three core roles, get to know the Kernel and why it&#39;s the most critical part of any system, take a quick look at the types of operating systems, and understand the difference between the HDD and RAM and why that difference is so fundamental for any forensic analyst.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define an <strong>Operating System</strong> and explain its three core roles: Resource Manager, Interface Provider, and System Coordinator.</li>
+<li>Explain why every resource allocation the OS makes is also a security boundary.</li>
+<li>Compare <strong>GUI</strong> and <strong>CLI</strong> as two ways of interacting with an OS.</li>
+<li>Define the <strong>Kernel</strong> and explain why a kernel vulnerability means total control of the system.</li>
+<li>Compare <strong>Windows</strong>, <strong>Linux</strong>, and <strong>Mobile &amp; Embedded</strong> operating systems in terms of typical use and attack relevance.</li>
+<li>Distinguish between <strong>HDD/SSD</strong> (permanent storage) and <strong>RAM</strong> (temporary storage), and explain why this distinction matters for forensic analysis.</li>
+</ul>
+
+<h2>What Is an Operating System</h2>
+<p>An <strong>Operating System (OS)</strong> is &quot;the bridge between the hardware and everyone who uses it.&quot;</p>
+<p>It&#39;s what decides how programs run, how memory is used, how devices communicate with each other, and how data moves through the system. Without it, the computer is just circuits and silicon; the OS is what gives that system order and rules.</p>
+<p>Almost every device you touch runs an operating system: laptops, phones, routers, cameras, and even cars.</p>
+<p>There are three core roles that any operating system plays:</p>
+<h2>The OS as a Resource Manager</h2>
+<p>The OS manages physical resources (CPU, RAM, disks, devices) and logical resources (such as partitions and virtual memory).</p>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Role</th>
+<th>Security Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CPU</strong></td>
+<td>Decides which process runs, for how long, and in what order (<strong>scheduling</strong>)</td>
+<td>Every program believes the processor belongs to it alone, but no program actually has it that way</td>
+</tr>
+<tr>
+<td><strong>Memory</strong></td>
+<td>Allocates space, keeps processes isolated from each other, and swaps them in and out</td>
+<td>This isolation is a <strong>security control</strong>: a crashed or malicious program can&#39;t reach another program&#39;s memory</td>
+</tr>
+<tr>
+<td><strong>Storage</strong></td>
+<td>Organizes files, tracks free space, and controls who can open what</td>
+<td>This is where file permissions live, and where forensics begins after any incident</td>
+</tr>
+<tr>
+<td><strong>Devices</strong></td>
+<td>Manages printers, keyboards, and network cards without conflicts</td>
+<td>Drivers run with very high privileges, which is exactly why drivers with weak security are a favorite of attackers</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Every <strong>allocation</strong> is also a <strong>security boundary</strong>, and something an attacker tries to break.</p>
+</blockquote>
+<h2>The OS as an Interface Provider</h2>
+<p>There are two main ways to interact with an operating system:</p>
+<p><strong>GUI — Graphical User Interface</strong></p>
+<p>Windows, icons, menus. Easy to explore and forgiving; you can find a particular setting without knowing its name.</p>
+<p>Great for everyday work, but slow and not repeatable if you want to do the same thing on 400 machines.</p>
+<p><strong>CLI — Command-Line Interface</strong></p>
+<p>Text goes in, text comes out. Precise, scriptable, and available over a remote connection with the lowest possible bandwidth usage.</p>
+<p>The main working environment for IT and security professionals, and for attackers too, which is exactly why <strong>command lines</strong> are <strong>logged</strong> so heavily.</p>
+<blockquote>
+<p>[!TIP]
+<strong>Discussion question</strong>: why would anyone choose the command line over a perfectly good graphical interface? The answer usually comes down to needing to repeat the same operation precisely across a large number of machines, or working remotely with the lowest possible resource usage.</p>
+</blockquote>
+<h2>The OS as a System Coordinator</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>File Management</strong></td>
+<td>Creates, reads, writes, and organizes files, and tracks where each block physically sits on the disk</td>
+<td>A deleted file has rarely actually disappeared, and that gap is where forensics lives</td>
+</tr>
+<tr>
+<td><strong>Security Management</strong></td>
+<td>Controls user access, permissions, and authentication — the AAA framework we studied earlier, but implemented in code</td>
+<td>Every login and every permission check happens here</td>
+</tr>
+<tr>
+<td><strong>Networking</strong></td>
+<td>Lets the device talk to other devices, and decides which programs can open which connections</td>
+<td>The <strong>host firewall</strong> is part of this function</td>
+</tr>
+<tr>
+<td><strong>System Monitoring</strong></td>
+<td>Tracks performance, records activity, detects errors, and writes the log you&#39;ll investigate later</td>
+<td>No logs here means no investigation is possible there</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Three of these four functions generate the <strong>telemetry</strong> that a SOC analyst lives on in their daily work.</p>
+</blockquote>
+<h2>The Kernel</h2>
+<p><strong>The Kernel</strong> is &quot;the core of the operating system, the first thing to load and the last thing to shut down.&quot;</p>
+<p><strong>What it is</strong>: the central component. Everything else in the OS — the desktop, the services, your programs — sits on top of it and makes requests to it.</p>
+<p><strong>What it does</strong>: it&#39;s the bridge to the hardware. It connects user programs to the physical hardware safely: the program makes a request, the kernel decides whether it&#39;s allowed or not, and carries out the operation.</p>
+<p><strong>Why security cares</strong>: code running inside the kernel can do anything on that machine. A kernel vulnerability isn&#39;t just a &quot;bad day&quot;; it&#39;s <strong>total control of the system</strong>.</p>
+<blockquote>
+<p>[!WARNING]
+<strong>User space</strong> requests, <strong>Kernel space</strong> decides, and <strong>rootkits</strong> exist precisely to cross that line.</p>
+</blockquote>
+<h2>Operating System Types</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Typical Use</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Windows</strong></td>
+<td>Mostly <strong>clients</strong>, the dominant desktop in corporate environments, and therefore the most common starting point for any attack, because that&#39;s where the users are</td>
+<td>Active Directory, the corporate desktop, most <strong>phishing</strong> landing pages</td>
+</tr>
+<tr>
+<td><strong>Linux</strong></td>
+<td>Mostly servers, web servers, infrastructure, containers, and the entire top tier of supercomputing</td>
+<td>Web servers, cloud workloads, security tools, Splunk labs</td>
+</tr>
+<tr>
+<td><strong>Mobile &amp; Embedded</strong></td>
+<td>Everywhere else: Android and iOS on phones; stripped-down systems inside routers, cameras, and industrial control devices</td>
+<td>IoT devices that nobody updates, and the devices that make up botnets</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+A Linux vulnerability can be catastrophic, because Linux runs servers, the cloud, and infrastructure; a single vulnerability reaches a huge number of systems at the same time.</p>
+</blockquote>
+<h2>Storage and Memory: Where Data Lives</h2>
+<p>Now that we understand that the OS manages memory as a core resource, we&#39;ll move on to understand in detail how data is actually stored and lives at runtime, and why a <strong>forensic analyst</strong> cares so much about this difference.</p>
+<h2>Hard Drive vs. RAM</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Hard Disk Drive (HDD / SSD)</strong></th>
+<th><strong>Random Access Memory (RAM)</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Type</strong></td>
+<td><strong>permanent storage</strong></td>
+<td><strong>temporary storage</strong></td>
+</tr>
+<tr>
+<td><strong>Description</strong></td>
+<td>Keeps its contents when the power goes off. Large, relatively slow, and where everything gets installed and saved</td>
+<td>Empties the moment the power goes off. Small, very fast, and the only place where code can actually execute</td>
+</tr>
+<tr>
+<td><strong>From a Forensics perspective</strong></td>
+<td>Survives a reboot. Gives you installed programs, saved files, and traces of deleted files</td>
+<td>Holds running processes, open connections, decrypted data and passwords, and all of it is lost if the machine is shut down</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Nothing runs directly from the disk. It has to be loaded into RAM first.</p>
+<p>And that&#39;s exactly why <strong>Fileless Malware</strong> exists: code that lives only in memory leaves far less of a trace on the disk. (Remember our detailed explanation of Fileless Malware earlier? This is exactly the technical point that makes it so effective.)</p>
+</blockquote>
+<h2>Example: What Happens When You Open Word</h2>
+<ol>
+<li><strong>Install</strong>: the program is written to the hard disk. It now exists permanently and will still be there after ten reboots.</li>
+<li><strong>Execute</strong>: you double-click the icon. The system reads the program from the disk and starts building a <strong>running copy</strong> of it.</li>
+<li><strong>Run</strong>: a copy is loaded into RAM. The copy you&#39;re actually typing in lives in memory. The disk copy is just sitting there.</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+<strong>Question</strong>: where do you look for a program that&#39;s running right now? <strong>Answer</strong>: in memory. The disk tells you what was installed; RAM tells you what&#39;s actually happening right now.</p>
+</blockquote>
+<h2>OS Architecture Diagram</h2>
+<p>The following diagram shows the order of the layers from the user down to the hardware, and the Kernel&#39;s position as the critical point between them:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;User&lt;br/&gt;Admin, Developer, Regular User, Service&quot;] --&gt; B[&quot;Interface&lt;br/&gt;GUI or CLI&quot;]
+    B --&gt; C[&quot;Operating System&lt;br/&gt;Resource Manager, System Coordinator&quot;]
+    C --&gt; D[&quot;Kernel&lt;br/&gt;Decides What Is Allowed&quot;]
+    D --&gt; E[&quot;Hardware&lt;br/&gt;CPU, RAM, Storage, Devices&quot;]
+</code></pre>
+<p>And the following diagram shows a program&#39;s journey from installation to actual execution:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Program Written to Disk&lt;br/&gt;Permanent, Survives Reboots&quot;] --&gt; B[&quot;User Double-Clicks Icon&quot;]
+    B --&gt; C[&quot;System Reads Program from Disk&quot;]
+    C --&gt; D[&quot;Running Copy Loaded into RAM&lt;br/&gt;Temporary, Lost on Power Off&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>Understanding operating system and memory fundamentals has direct applications across several career paths:</p>
+<ul>
+<li>In <strong>Digital Forensics</strong>, the difference between HDD and RAM is fundamental; live <strong>memory forensics</strong> reveals processes and activity that don&#39;t exist on the disk at all.</li>
+<li>In <strong>SOC</strong>, understanding that the command line is heavily logged helps when investigating suspicious activity through the CLI.</li>
+<li>In <strong>Malware Analysis</strong>, understanding why Fileless Malware is so effective (because there&#39;s no file on the disk to scan) is essential for analyzing modern threats.</li>
+<li>In <strong>Vulnerability Management</strong>, knowing that any Linux vulnerability can affect a huge number of servers guides patching priorities.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Operating System (OS)</strong></td>
+<td>The core software that makes the hardware usable and manages resources and interfaces.</td>
+</tr>
+<tr>
+<td><strong>Kernel</strong></td>
+<td>The central core of the operating system, responsible for making every decision related to hardware access.</td>
+</tr>
+<tr>
+<td><strong>GUI</strong></td>
+<td>A graphical user interface based on windows and icons.</td>
+</tr>
+<tr>
+<td><strong>CLI</strong></td>
+<td>A command-line interface based on text input and output.</td>
+</tr>
+<tr>
+<td><strong>HDD/SSD</strong></td>
+<td>A permanent storage medium that keeps data even after the power goes off.</td>
+</tr>
+<tr>
+<td><strong>RAM</strong></td>
+<td>Temporary memory that is cleared as soon as the power goes off, and the only place where code actually executes.</td>
+</tr>
+<tr>
+<td><strong>Fileless Malware</strong></td>
+<td>Malicious software that runs entirely in memory without writing files to the disk.</td>
+</tr>
+<tr>
+<td><strong>Telemetry</strong></td>
+<td>The data and logs the system generates, used for security monitoring.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>An <strong>Operating System</strong> is the bridge between the hardware and its users, and it has three core roles: <strong>Resource Manager</strong>, <strong>Interface Provider</strong>, and <strong>System Coordinator</strong>.</li>
+<li>Every resource allocation the OS makes is also a security boundary that an attacker tries to break.</li>
+<li><strong>The Kernel</strong> is the most critical component in the system, because any code running inside it can control the entire machine.</li>
+<li><strong>Windows</strong> is mostly for clients (and the most common starting point for attacks), <strong>Linux</strong> is mostly for servers and infrastructure, and <strong>Mobile &amp; Embedded</strong> is everywhere else.</li>
+<li><strong>HDD/SSD</strong> is permanent storage that reflects what has been installed, while <strong>RAM</strong> is temporary storage that reflects what is actually happening now, and this difference is fundamental in digital forensic investigations.</li>
+<li><strong>Fileless Malware</strong> exploits the fact that code has to be loaded into memory, and lives only there to leave less of a trace on the disk.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/malware-and-antivirus/"><small>Previous</small>Malware &amp; Antivirus</a>
+        <a class="next" href="notes/intro/os-hardening-and-patch-management/"><small>Next</small>OS Hardening &amp; Patch Management</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

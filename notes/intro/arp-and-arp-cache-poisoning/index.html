@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARP &amp; ARP Cache Poisoning | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You will understand how the ARP protocol works normally, and how an attacker can exploit its lack of authentication to carry out ARP Cache Poisoning and…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/arp-and-arp-cache-poisoning/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/arp-and-arp-cache-poisoning/">
+<meta property="og:title" content="ARP &amp; ARP Cache Poisoning | Blue Team Notes">
+<meta property="og:description" content="You will understand how the ARP protocol works normally, and how an attacker can exploit its lack of authentication to carry out ARP Cache Poisoning and…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/arp-and-arp-cache-poisoning.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ARP &amp; ARP Cache Poisoning, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"ARP & ARP Cache Poisoning","description":"You will understand how the ARP protocol works normally, and how an attacker can exploit its lack of authentication to carry out ARP Cache Poisoning and…","url":"https://ammaryasser28.github.io/notes/intro/arp-and-arp-cache-poisoning/","image":"https://ammaryasser28.github.io/og/intro/arp-and-arp-cache-poisoning.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-08-31"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"ARP & ARP Cache Poisoning","item":"https://ammaryasser28.github.io/notes/intro/arp-and-arp-cache-poisoning/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">ARP &amp; ARP Cache Poisoning</li></ol></nav>
+      <header class="note-head"><h1>ARP &amp; ARP Cache Poisoning</h1>
+        <p class="meta">Introduction to Cybersecurity · Network Attacks · Note 37 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ARP and ARP Cache Poisoning</td>
+<td>Intermediate</td>
+<td>~18 min</td>
+<td>Basic understanding of IP addressing, MAC addresses, and local network communication</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم إزاي بروتوكول الـ ARP بيشتغل بشكل طبيعي، وإزاي المهاجم يقدر يستغل غياب الـ authentication فيه عشان ينفذ <strong>ARP Cache Poisoning</strong> ويحوّل نفسه لـ Man-in-the-Middle بين الضحية والـ gateway.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain how <strong>ARP (Address Resolution Protocol)</strong> works in its normal, legitimate flow.</li>
+<li>Describe what an <strong>unsolicited ARP</strong> message is and why it exists for legitimate purposes.</li>
+<li>Explain why the lack of <strong>authentication</strong> in ARP makes <strong>ARP Cache Poisoning</strong> possible.</li>
+<li>Trace the exact path traffic takes once an attacker poisons the ARP cache and becomes a <strong>Man-in-the-Middle (MITM)</strong>.</li>
+<li>Explain why ARP poisoning alone does not automatically expose encrypted application data.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#becoming-the-man-in-the-middle">Becoming the Man-in-the-Middle</a></li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#diagram-normal-arp-flow-vs-poisoned-arp-flow">Diagram: Normal ARP Flow vs. Poisoned ARP Flow</a></li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#diagram-traffic-path-after-poisoning">Diagram: Traffic Path After Poisoning</a></li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#limits-of-arp-poisoning">Limits of ARP Poisoning</a></li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#defenses-against-arp-cache-poisoning">Defenses Against ARP Cache Poisoning</a></li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#summary">Summary</a></li>
+</ul>
+<h2>What Is ARP</h2>
+<p><strong>ARP (Address Resolution Protocol)</strong> هو بروتوكول بيُستخدم عشان يكتشف الـ <strong>MAC Address</strong> المرتبط بعنوان IP معين لجهاز موجود على الشبكة المحلية (<strong>local network</strong>).</p>
+<p>المشكلة اللي ARP بيحلها بسيطة: أجهزة الشبكة المحلية بتتواصل مع بعضها فعليًا باستخدام عناوين MAC على مستوى الـ <strong>Data Link Layer</strong>، لكن التطبيقات والبروتوكولات بتتعامل غالبًا بعناوين IP. فـ ARP هو حلقة الوصل اللي بتربط بين العالمين دول.</p>
+<h2>The Normal ARP Process</h2>
+<p>لنفهم العملية بشكل عملي، نتخيل إن <strong>Device A</strong> عايز يتواصل مع <strong>Device B</strong>، لكنه مش عارف عنوان الـ MAC بتاع B.</p>
+<p>العملية بتحصل بالخطوات التالية:</p>
+<ol>
+<li><strong>Device A</strong> بيبعت <strong>ARP Request</strong> بيسأل فيه: &quot;مين عنده الـ IP Address ده؟&quot;</li>
+<li>الـ ARP Request بيتبعت كـ <strong>broadcast</strong>، يعني كل جهاز على الشبكة المحلية بيستقبله. عنوان الـ <strong>destination MAC address</strong> في الحالة دي بيكون <code>FF:FF:FF:FF:FF:FF</code>.</li>
+<li><strong>Device B</strong> بيلاحظ إن عنوان الـ IP ده هو بتاعه فعلًا، فبيرد بـ <strong>ARP Reply</strong> يحتوي على عنوان الـ MAC بتاعه.</li>
+<li><strong>Device A</strong> بيخزّن الـ <strong>IP-to-MAC mapping</strong> ده جوه شيء اسمه <strong>ARP Cache</strong>، وبيستخدمه بعد كده للتواصل المباشر مع Device B من غير ما يحتاج يكرر الطلب.</li>
+</ol>
+<p>العملية دي ممكن تتلخص في التسلسل التالي:</p>
+<blockquote>
+<p><strong>ARP Request → ARP Reply → ARP Cache Update → Communication</strong></p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+الـ ARP Cache هو أساسًا جدول بيربط بين عناوين IP وعناوين MAC المقابلة ليها، وبيتم تحديثه بشكل دوري ومؤقت (مش دائم) عشان يعكس التغييرات في الشبكة.</p>
+</blockquote>
+<h2>Unsolicited ARP: A Legitimate Feature</h2>
+<p><strong>Unsolicited ARP</strong> هي رسالة ARP بتتبعت من غير ما يكون فيه ARP Request سابق من جهاز تاني.</p>
+<p>السلوك ده له استخدامات شرعية ومقبولة، من ضمنها:</p>
+<ul>
+<li>الإعلان عن ربط IP-to-MAC جديد.</li>
+<li>تحديث الـ ARP caches على الشبكة.</li>
+<li>إخطار الأجهزة التانية إن عنوان MAC معين اتغيّر.</li>
+</ul>
+<p>مثال عملي: لما <strong>router</strong> يبدأ يشتغل، يقدر يعلن إن عنوان الـ IP بتاعه مرتبط بعنوان MAC معين، عشان الأجهزة التانية على الشبكة تحدّث الـ ARP caches بتاعتها من غير ما تحتاج تعمل ARP Request بنفسها.</p>
+<h2>The Root Problem: No Authentication in ARP</h2>
+<p>المشكلة الجوهرية إن بروتوكول ARP <strong>مبيوفرش أي آلية authentication مدمجة (built-in authentication)</strong>. ده معناه إن أي جهاز على الشبكة يقدر يستقبل ويقبل رسالة ARP حتى لو الرسالة دي مبعوتة من طرف مش المالك الشرعي لعنوان الـ IP المذكور فيها.</p>
+<blockquote>
+<p>[!IMPORTANT]
+غياب الـ authentication ده مش خطأ برمجي أو bug، ده جزء من التصميم الأصلي لبروتوكول ARP، لأنه اتصمم في وقت كانت فيه افتراضات الثقة داخل الشبكة المحلية مختلفة تمامًا عن بيئات الشبكات الحديثة.</p>
+</blockquote>
+<p>وبالتالي، الميزة الشرعية بتاعة الـ <strong>unsolicited ARP</strong> ممكن <strong>يُساء استخدامها (abused)</strong> من طرف مهاجم عشان يعلن عن <strong>false IP-to-MAC mapping</strong> (ربط مزيف بين IP وMAC)، وده اللي بيفتح الباب قدام هجوم <strong>ARP Cache Poisoning</strong>.</p>
+<h2>ARP Cache Poisoning</h2>
+<h3>Why the Default Gateway Is the Prime Target</h3>
+<p>في هجوم <strong>ARP Cache Poisoning</strong>، المهاجم بيبعت رسائل ARP مزوّرة (<strong>forged unsolicited ARP messages</strong>) وهو بيتظاهر إنه جهاز تاني على الشبكة.</p>
+<p>المهاجم يقدر يستهدف أي جهاز، لكن التظاهر بإنه <strong>الـ Default Gateway</strong> بيكون خطير بشكل خاص، لأن الـ gateway هو المسؤول عن التعامل مع أي حركة مرور خارجة من الشبكة المحلية للإنترنت أو لشبكات تانية.</p>
+<h3>How the Poisoning Happens</h3>
+<p>خطوات الهجوم بتحصل كالتالي:</p>
+<ol>
+<li>المهاجم بيبعت رسالة ARP مزوّرة، بيدّعي فيها إن عنوان الـ IP الخاص بالـ gateway مرتبط بعنوان الـ MAC بتاعه هو (المهاجم).</li>
+<li>الضحايا بيستقبلوا الرسالة دي، وبما إن ARP معندهوش authentication، ممكن يحدّثوا الـ ARP caches بتاعتهم بالـ mapping الكاذب ده.</li>
+<li>الضحايا دلوقتي بيصدّقوا إن عنوان الـ MAC بتاع المهاجم بيمثل الـ gateway الشرعي.</li>
+<li>نتيجة لده، لما أي ضحية يحاول يبعت حركة مرور برة الشبكة المحلية، هو بيحط عنوان الـ MAC بتاع المهاجم في الـ Ethernet frame بدل عنوان الـ MAC الحقيقي بتاع الـ gateway.</li>
+</ol>
+<p>بكده، الـ <strong>ARP cache</strong> بتاع الضحية بقى **مسموم (poisoned)**، وحركة المرور بقت بتتوجه فعليًا لجهاز المهاجم.</p>
+<blockquote>
+<p>[!WARNING]
+خطأ شائع إن الطلاب يفتكروا إن ARP Poisoning بيغيّر عنوان الـ IP بتاع الضحية أو الـ gateway. الحقيقة إن اللي بيتغيّر هو <strong>الربط بين IP وMAC</strong> جوه الـ ARP cache بتاع الضحية بس، والعناوين الأصلية نفسها مش بتتغيّر.</p>
+</blockquote>
+<h2>Becoming the Man-in-the-Middle</h2>
+<p>بمجرد ما الـ ARP cache يتسمم، مسار التواصل بيتغيّر من:</p>
+<p><strong>Victim → Gateway</strong></p>
+<p>لـ:</p>
+<p><strong>Victim → Attacker → Real Gateway</strong></p>
+<p>المهاجم يقدر يستخدم أدوات زي <strong>Ettercap</strong> عشان يعترض (<strong>intercept</strong>) حركة المرور دي ويعيد توجيهها (<strong>forward</strong>) للطرف الحقيقي، بحيث الاتصال يستمر بشكل طبيعي من وجهة نظر الضحية.</p>
+<p>العملية بتحصل بالتفصيل كالتالي:</p>
+<ul>
+<li>لما الضحية يبعت frame، الـ frame ده بيوصل لجهاز المهاجم، لأن الضحية بيعتقد إن المهاجم هو الـ gateway.</li>
+<li>المهاجم بعد كده بيوجّه (<strong>forward</strong>) حركة المرور دي للـ gateway الحقيقي، بحيث الطلب يكمل مساره لوجهته الأصلية بشكل طبيعي.</li>
+<li>رد الـ gateway بالمثل ممكن يتوجّه هو كمان من خلال المهاجم، اللي بيوجّهه بعد كده للضحية.</li>
+</ul>
+<p>المسار النهائي لحركة المرور بيبقى:</p>
+<p><strong>Victim → Attacker → Gateway → Attacker → Victim</strong></p>
+<p>بكده، المهاجم بقى متمركز رسميًا كـ <strong>Man-in-the-Middle (MITM)</strong> بين الضحية والـ gateway.</p>
+<h2>Diagram: Normal ARP Flow vs. Poisoned ARP Flow</h2>
+<p>المخطط التالي بيوضح تسلسل عملية الـ ARP الطبيعية:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Device A&lt;br/&gt;Sends ARP Request&lt;br/&gt;Who has this IP&quot;] --&gt; B[&quot;Broadcast to&lt;br/&gt;All Devices on LAN&quot;]
+    B --&gt; C[&quot;Device B&lt;br/&gt;Recognizes its own IP&quot;]
+    C --&gt; D[&quot;Device B Sends ARP Reply&lt;br/&gt;With its MAC Address&quot;]
+    D --&gt; E[&quot;Device A Updates&lt;br/&gt;ARP Cache&quot;]
+    E --&gt; F[&quot;Communication Begins&quot;]
+</code></pre>
+<p>والمخطط ده بيوضح إزاي المهاجم بيسمم الـ ARP cache بتاع الضحية:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker Sends Forged&lt;br/&gt;Unsolicited ARP Message&quot;] --&gt; B[&quot;Claims Gateway IP&lt;br/&gt;Belongs to Attacker MAC&quot;]
+    B --&gt; C[&quot;Victim Updates ARP Cache&lt;br/&gt;With False Mapping&quot;]
+    C --&gt; D[&quot;Victim Now Believes&lt;br/&gt;Attacker MAC is the Gateway&quot;]
+</code></pre>
+<h2>Diagram: Traffic Path After Poisoning</h2>
+<p>المخطط التالي بيوضح مسار حركة المرور الكامل بعد نجاح الهجوم، وإزاي المهاجم بيتمركز كـ Man-in-the-Middle:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Victim&quot;] --&gt;|&quot;Sends traffic believing&lt;br/&gt;Attacker MAC is the Gateway&quot;| B[&quot;Attacker&quot;]
+    B --&gt;|&quot;Forwards traffic to&lt;br/&gt;Real Gateway&quot;| C[&quot;Real Gateway&quot;]
+    C --&gt;|&quot;Sends response back&quot;| B
+    B --&gt;|&quot;Forwards response&lt;br/&gt;to Victim&quot;| A
+</code></pre>
+<h2>Limits of ARP Poisoning</h2>
+<p>على الرغم من خطورة ARP Cache Poisoning، <strong>الهجوم ده وحده مش معناه إن المهاجم أوتوماتيكيًا يقدر يقرأ بيانات التطبيق المشفّرة (encrypted application data)</strong>.</p>
+<p>بروتوكولات زي <strong>HTTPS</strong> و <strong>VPN</strong> بتوفر طبقة حماية إضافية على مستوى end-to-end، وده بيعني إن حتى لو المهاجم قدر يعترض حركة المرور، محتوى البيانات نفسه ممكن يفضل غير قابل للقراءة بدون كسر التشفير ده بشكل منفصل.</p>
+<blockquote>
+<p>[!TIP]
+ARP Poisoning بيوفر للمهاجم &quot;الموقع&quot; (<strong>position</strong>) في مسار حركة المرور، لكن ده مش بالضرورة معناه &quot;القدرة على القراءة&quot; (<strong>visibility into content</strong>). الاثنين مفهومين مختلفين ومهم نفرّق بينهم.</p>
+</blockquote>
+<h2>Defenses Against ARP Cache Poisoning</h2>
+<p>فيه عدة آليات بتُستخدم للحد من مخاطر ARP Cache Poisoning:</p>
+<table>
+<thead>
+<tr>
+<th>الآلية</th>
+<th>الدور في الحماية</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dynamic ARP Inspection (DAI)</strong></td>
+<td>ميزة على السويتشات بتتحقق من صحة رسائل ARP قبل قبولها</td>
+</tr>
+<tr>
+<td><strong>Static ARP Entries</strong></td>
+<td>تثبيت ربط IP-to-MAC يدويًا للأجهزة الحساسة زي الـ gateway</td>
+</tr>
+<tr>
+<td><strong>Port Security</strong></td>
+<td>تقييد عدد وأنواع عناوين MAC المسموح بيها على كل منفذ في السويتش</td>
+</tr>
+<tr>
+<td><strong>Network Monitoring Tools</strong></td>
+<td>اكتشاف تغييرات غير طبيعية أو متكررة في الـ ARP mappings</td>
+</tr>
+<tr>
+<td><strong>End-to-End Encryption (HTTPS/VPN)</strong></td>
+<td>حماية محتوى البيانات حتى لو المهاجم نجح في اعتراض حركة المرور</td>
+</tr>
+</tbody></table>
+<h2>Career Connection</h2>
+<p>فهم ARP وARP Cache Poisoning له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>Pentesting</strong>، تنفيذ ARP Poisoning بأدوات زي Ettercap بيُستخدم في اختبارات الاختراق الأخلاقية لتقييم مدى صمود الشبكة أمام هجمات MITM.</li>
+<li>في مجال <strong>SOC</strong>، مراقبة الشبكة لاكتشاف رسائل ARP مشبوهة أو تغييرات مفاجئة في الـ ARP mappings جزء أساسي من عملية الكشف عن التهديدات.</li>
+<li>في مجال <strong>Network Engineering</strong> المرتبط بالأمان، تفعيل ميزات زي <strong>Dynamic ARP Inspection</strong> على السويتشات جزء من التصميم الآمن للبنية التحتية للشبكة.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ARP (Address Resolution Protocol)</strong></td>
+<td>بروتوكول بيُستخدم لاكتشاف عنوان الـ MAC المرتبط بعنوان IP معين على الشبكة المحلية.</td>
+</tr>
+<tr>
+<td><strong>ARP Request</strong></td>
+<td>رسالة broadcast بيسأل فيها جهاز عن مين صاحب عنوان IP معين.</td>
+</tr>
+<tr>
+<td><strong>ARP Reply</strong></td>
+<td>رد بيحتوي على عنوان الـ MAC الخاص بصاحب عنوان الـ IP المطلوب.</td>
+</tr>
+<tr>
+<td><strong>ARP Cache</strong></td>
+<td>جدول مؤقت بيربط بين عناوين IP وعناوين MAC المقابلة ليها على جهاز معين.</td>
+</tr>
+<tr>
+<td><strong>Unsolicited ARP</strong></td>
+<td>رسالة ARP بتتبعت من غير ما يكون فيه ARP Request سابق، وليها استخدامات شرعية.</td>
+</tr>
+<tr>
+<td><strong>ARP Cache Poisoning</strong></td>
+<td>هجوم بيرسل فيه المهاجم رسائل ARP مزوّرة عشان يغيّر الـ ARP mappings عند الضحايا.</td>
+</tr>
+<tr>
+<td><strong>Default Gateway</strong></td>
+<td>الجهاز المسؤول عن توجيه حركة المرور الخارجة من الشبكة المحلية لشبكات أخرى.</td>
+</tr>
+<tr>
+<td><strong>Man-in-the-Middle (MITM)</strong></td>
+<td>هجوم يضع فيه المهاجم نفسه بين طرفي الاتصال لمراقبته أو التلاعب به.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>ARP</strong> بيُستخدم لاكتشاف عنوان الـ MAC المرتبط بعنوان IP معين على الشبكة المحلية، من خلال تسلسل: ARP Request → ARP Reply → ARP Cache Update → Communication.</li>
+<li><strong>Unsolicited ARP</strong> ميزة شرعية بتُستخدم لتحديث الـ ARP caches من غير طلب سابق، لكن غياب الـ <strong>authentication</strong> في ARP بيخليها قابلة للاستغلال.</li>
+<li>في <strong>ARP Cache Poisoning</strong>، المهاجم بيبعت رسائل ARP مزوّرة بيدّعي فيها إنه الـ default gateway، فيقنع الضحايا بربط IP-to-MAC كاذب.</li>
+<li>بمجرد نجاح التسميم، مسار حركة المرور بيتحول من Victim → Gateway إلى Victim → Attacker → Gateway → Attacker → Victim، وبكده المهاجم بيتمركز كـ <strong>Man-in-the-Middle</strong>.</li>
+<li>أدوات زي <strong>Ettercap</strong> بتُستخدم لاعتراض وإعادة توجيه حركة المرور بحيث الاتصال يستمر بشكل طبيعي من وجهة نظر الضحية.</li>
+<li>ARP Poisoning وحده <strong>مش معناه القدرة على قراءة بيانات مشفّرة</strong>؛ بروتوكولات زي HTTPS وVPN بتوفر حماية إضافية على مستوى المحتوى.</li>
+<li>الحماية الفعالة بتعتمد على آليات زي <strong>Dynamic ARP Inspection</strong>، <strong>Static ARP Entries</strong>، و <strong>Port Security</strong> جنبًا إلى جنب مع التشفير end-to-end.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ARP and ARP Cache Poisoning</td>
+<td>Intermediate</td>
+<td>~18 min</td>
+<td>Basic understanding of IP addressing, MAC addresses, and local network communication</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+ You will understand how the ARP protocol works normally, and how an attacker can exploit its lack of authentication to carry out <strong>ARP Cache Poisoning</strong> and turn themselves into a Man-in-the-Middle between the victim and the gateway.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain how <strong>ARP (Address Resolution Protocol)</strong> works in its normal, legitimate flow.</li>
+<li>Describe what an <strong>unsolicited ARP</strong> message is and why it exists for legitimate purposes.</li>
+<li>Explain why the lack of <strong>authentication</strong> in ARP makes <strong>ARP Cache Poisoning</strong> possible.</li>
+<li>Trace the exact path traffic takes once an attacker poisons the ARP cache and becomes a <strong>Man-in-the-Middle (MITM)</strong>.</li>
+<li>Explain why ARP poisoning alone does not automatically expose encrypted application data.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#becoming-the-man-in-the-middle">Becoming the Man-in-the-Middle</a></li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#diagram-normal-arp-flow-vs-poisoned-arp-flow">Diagram: Normal ARP Flow vs. Poisoned ARP Flow</a></li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#diagram-traffic-path-after-poisoning">Diagram: Traffic Path After Poisoning</a></li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#limits-of-arp-poisoning">Limits of ARP Poisoning</a></li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#defenses-against-arp-cache-poisoning">Defenses Against ARP Cache Poisoning</a></li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/arp-and-arp-cache-poisoning/#summary">Summary</a></li>
+</ul>
+<h2>What Is ARP</h2>
+<p><strong>ARP (Address Resolution Protocol)</strong> is a protocol used to discover the <strong>MAC Address</strong> associated with a specific IP address for a device on the <strong>local network</strong>.</p>
+<p>The problem ARP solves is simple: devices on the local network actually communicate with each other using MAC addresses at the <strong>Data Link Layer</strong>, but applications and protocols mostly work with IP addresses. ARP is the link that connects these two worlds.</p>
+<h2>The Normal ARP Process</h2>
+<p>To understand the process in practice, imagine that <strong>Device A</strong> wants to communicate with <strong>Device B</strong>, but it doesn&#39;t know B&#39;s MAC address.</p>
+<p>The process happens in the following steps:</p>
+<ol>
+<li><strong>Device A</strong> sends an <strong>ARP Request</strong> asking: &quot;Who has this IP Address?&quot;</li>
+<li>The ARP Request is sent as a <strong>broadcast</strong>, meaning every device on the local network receives it. The <strong>destination MAC address</strong> in this case is <code>FF:FF:FF:FF:FF:FF</code>.</li>
+<li><strong>Device B</strong> notices that this IP address is indeed its own, so it responds with an <strong>ARP Reply</strong> containing its MAC address.</li>
+<li><strong>Device A</strong> stores this <strong>IP-to-MAC mapping</strong> in something called the <strong>ARP Cache</strong>, and then uses it to communicate directly with Device B without needing to repeat the request.</li>
+</ol>
+<p>This process can be summarized in the following sequence:</p>
+<blockquote>
+<p><strong>ARP Request → ARP Reply → ARP Cache Update → Communication</strong></p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+The ARP Cache is essentially a table that maps IP addresses to their corresponding MAC addresses. It is updated periodically and temporarily (not permanently) to reflect changes in the network.</p>
+</blockquote>
+<h2>Unsolicited ARP: A Legitimate Feature</h2>
+<p><strong>Unsolicited ARP</strong> is an ARP message sent without any previous ARP Request from another device.</p>
+<p>This behavior has legitimate, accepted uses, including:</p>
+<ul>
+<li>Announcing a new IP-to-MAC mapping.</li>
+<li>Updating the ARP caches on the network.</li>
+<li>Notifying other devices that a specific MAC address has changed.</li>
+</ul>
+<p>A practical example: when a <strong>router</strong> starts up, it can announce that its IP address is associated with a specific MAC address, so the other devices on the network update their ARP caches without needing to send an ARP Request themselves.</p>
+<h2>The Root Problem: No Authentication in ARP</h2>
+<p>The fundamental problem is that the ARP protocol <strong>doesn&#39;t provide any built-in authentication mechanism</strong>. This means any device on the network can receive and accept an ARP message even if it was sent by someone other than the legitimate owner of the IP address it mentions.</p>
+<blockquote>
+<p>[!IMPORTANT]
+This lack of authentication isn&#39;t a programming error or a bug. It is part of the original design of the ARP protocol, because it was designed at a time when trust assumptions inside the local network were completely different from those of modern network environments.</p>
+</blockquote>
+<p>As a result, the legitimate <strong>unsolicited ARP</strong> feature can be <strong>abused</strong> by an attacker to announce a <strong>false IP-to-MAC mapping</strong>, and this is what opens the door to the <strong>ARP Cache Poisoning</strong> attack.</p>
+<h2>ARP Cache Poisoning</h2>
+<h3>Why the Default Gateway Is the Prime Target</h3>
+<p>In an <strong>ARP Cache Poisoning</strong> attack, the attacker sends <strong>forged unsolicited ARP messages</strong> while pretending to be another device on the network.</p>
+<p>The attacker can target any device, but impersonating <strong>the Default Gateway</strong> is especially dangerous, because the gateway is responsible for handling all traffic leaving the local network for the internet or other networks.</p>
+<h3>How the Poisoning Happens</h3>
+<p>The attack steps happen as follows:</p>
+<ol>
+<li>The attacker sends a forged ARP message claiming that the gateway&#39;s IP address is associated with their own (the attacker&#39;s) MAC address.</li>
+<li>The victims receive this message, and since ARP has no authentication, they may update their ARP caches with this false mapping.</li>
+<li>The victims now believe that the attacker&#39;s MAC address represents the legitimate gateway.</li>
+<li>As a result, when any victim tries to send traffic outside the local network, it puts the attacker&#39;s MAC address in the Ethernet frame instead of the gateway&#39;s real MAC address.</li>
+</ol>
+<p>With that, the victim&#39;s <strong>ARP cache</strong> has been <strong>poisoned</strong>, and the traffic is actually being directed to the attacker&#39;s machine.</p>
+<blockquote>
+<p>[!WARNING]
+A common mistake is for students to think that ARP Poisoning changes the IP address of the victim or the gateway. In reality, what changes is only the <strong>IP-to-MAC mapping</strong> inside the victim&#39;s ARP cache; the original addresses themselves don&#39;t change.</p>
+</blockquote>
+<h2>Becoming the Man-in-the-Middle</h2>
+<p>Once the ARP cache is poisoned, the communication path changes from:</p>
+<p><strong>Victim → Gateway</strong></p>
+<p>to:</p>
+<p><strong>Victim → Attacker → Real Gateway</strong></p>
+<p>The attacker can use tools such as <strong>Ettercap</strong> to <strong>intercept</strong> this traffic and <strong>forward</strong> it to the real destination, so the connection continues normally from the victim&#39;s point of view.</p>
+<p>The process happens in detail as follows:</p>
+<ul>
+<li>When the victim sends a frame, it reaches the attacker&#39;s machine, because the victim believes the attacker is the gateway.</li>
+<li>The attacker then <strong>forwards</strong> this traffic to the real gateway, so the request continues on its way to its original destination normally.</li>
+<li>Likewise, the gateway&#39;s response can also be routed through the attacker, who then forwards it to the victim.</li>
+</ul>
+<p>The final traffic path becomes:</p>
+<p><strong>Victim → Attacker → Gateway → Attacker → Victim</strong></p>
+<p>With that, the attacker is officially positioned as a <strong>Man-in-the-Middle (MITM)</strong> between the victim and the gateway.</p>
+<h2>Diagram: Normal ARP Flow vs. Poisoned ARP Flow</h2>
+<p>The following diagram shows the sequence of the normal ARP process:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Device A&lt;br/&gt;Sends ARP Request&lt;br/&gt;Who has this IP&quot;] --&gt; B[&quot;Broadcast to&lt;br/&gt;All Devices on LAN&quot;]
+    B --&gt; C[&quot;Device B&lt;br/&gt;Recognizes its own IP&quot;]
+    C --&gt; D[&quot;Device B Sends ARP Reply&lt;br/&gt;With its MAC Address&quot;]
+    D --&gt; E[&quot;Device A Updates&lt;br/&gt;ARP Cache&quot;]
+    E --&gt; F[&quot;Communication Begins&quot;]
+</code></pre>
+<p>And this diagram shows how the attacker poisons the victim&#39;s ARP cache:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker Sends Forged&lt;br/&gt;Unsolicited ARP Message&quot;] --&gt; B[&quot;Claims Gateway IP&lt;br/&gt;Belongs to Attacker MAC&quot;]
+    B --&gt; C[&quot;Victim Updates ARP Cache&lt;br/&gt;With False Mapping&quot;]
+    C --&gt; D[&quot;Victim Now Believes&lt;br/&gt;Attacker MAC is the Gateway&quot;]
+</code></pre>
+<h2>Diagram: Traffic Path After Poisoning</h2>
+<p>The following diagram shows the complete traffic path after the attack succeeds, and how the attacker positions themselves as a Man-in-the-Middle:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Victim&quot;] --&gt;|&quot;Sends traffic believing&lt;br/&gt;Attacker MAC is the Gateway&quot;| B[&quot;Attacker&quot;]
+    B --&gt;|&quot;Forwards traffic to&lt;br/&gt;Real Gateway&quot;| C[&quot;Real Gateway&quot;]
+    C --&gt;|&quot;Sends response back&quot;| B
+    B --&gt;|&quot;Forwards response&lt;br/&gt;to Victim&quot;| A
+</code></pre>
+<h2>Limits of ARP Poisoning</h2>
+<p>Despite how dangerous ARP Cache Poisoning is, <strong>this attack alone doesn&#39;t mean the attacker can automatically read encrypted application data</strong>.</p>
+<p>Protocols such as <strong>HTTPS</strong> and <strong>VPN</strong> provide an additional layer of end-to-end protection, which means that even if the attacker manages to intercept the traffic, the content of the data itself may remain unreadable unless that encryption is broken separately.</p>
+<blockquote>
+<p>[!TIP]
+ARP Poisoning gives the attacker a <strong>position</strong> in the traffic path, but that doesn&#39;t necessarily mean <strong>visibility into content</strong>. These are two different concepts, and it&#39;s important to distinguish between them.</p>
+</blockquote>
+<h2>Defenses Against ARP Cache Poisoning</h2>
+<p>Several mechanisms are used to reduce the risks of ARP Cache Poisoning:</p>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Protective Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dynamic ARP Inspection (DAI)</strong></td>
+<td>A switch feature that validates ARP messages before accepting them</td>
+</tr>
+<tr>
+<td><strong>Static ARP Entries</strong></td>
+<td>Manually fixing the IP-to-MAC mapping for sensitive devices such as the gateway</td>
+</tr>
+<tr>
+<td><strong>Port Security</strong></td>
+<td>Restricting the number and types of MAC addresses allowed on each switch port</td>
+</tr>
+<tr>
+<td><strong>Network Monitoring Tools</strong></td>
+<td>Detecting abnormal or repeated changes in the ARP mappings</td>
+</tr>
+<tr>
+<td><strong>End-to-End Encryption (HTTPS/VPN)</strong></td>
+<td>Protecting the content of the data even if the attacker succeeds in intercepting the traffic</td>
+</tr>
+</tbody></table>
+<h2>Career Connection</h2>
+<p>Understanding ARP and ARP Cache Poisoning has direct applications in several career paths:</p>
+<ul>
+<li>In <strong>Pentesting</strong>, performing ARP Poisoning with tools such as Ettercap is used in ethical penetration tests to assess how well the network withstands MITM attacks.</li>
+<li>In the <strong>SOC</strong>, monitoring the network to detect suspicious ARP messages or sudden changes in the ARP mappings is a core part of the threat detection process.</li>
+<li>In security-focused <strong>Network Engineering</strong>, enabling features such as <strong>Dynamic ARP Inspection</strong> on switches is part of the secure design of the network infrastructure.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ARP (Address Resolution Protocol)</strong></td>
+<td>A protocol used to discover the MAC address associated with a specific IP address on the local network.</td>
+</tr>
+<tr>
+<td><strong>ARP Request</strong></td>
+<td>A broadcast message in which a device asks who owns a specific IP address.</td>
+</tr>
+<tr>
+<td><strong>ARP Reply</strong></td>
+<td>A response containing the MAC address of the owner of the requested IP address.</td>
+</tr>
+<tr>
+<td><strong>ARP Cache</strong></td>
+<td>A temporary table on a device that maps IP addresses to their corresponding MAC addresses.</td>
+</tr>
+<tr>
+<td><strong>Unsolicited ARP</strong></td>
+<td>An ARP message sent without a previous ARP Request, which has legitimate uses.</td>
+</tr>
+<tr>
+<td><strong>ARP Cache Poisoning</strong></td>
+<td>An attack in which the attacker sends forged ARP messages to change the victims&#39; ARP mappings.</td>
+</tr>
+<tr>
+<td><strong>Default Gateway</strong></td>
+<td>The device responsible for routing traffic leaving the local network to other networks.</td>
+</tr>
+<tr>
+<td><strong>Man-in-the-Middle (MITM)</strong></td>
+<td>An attack in which the attacker places themselves between the two parties of a communication to monitor or manipulate it.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>ARP</strong> is used to discover the MAC address associated with a specific IP address on the local network, through the sequence: ARP Request → ARP Reply → ARP Cache Update → Communication.</li>
+<li><strong>Unsolicited ARP</strong> is a legitimate feature used to update ARP caches without a previous request, but the lack of <strong>authentication</strong> in ARP makes it exploitable.</li>
+<li>In <strong>ARP Cache Poisoning</strong>, the attacker sends forged ARP messages claiming to be the default gateway, convincing the victims to accept a false IP-to-MAC mapping.</li>
+<li>Once the poisoning succeeds, the traffic path changes from Victim → Gateway to Victim → Attacker → Gateway → Attacker → Victim, and the attacker is positioned as a <strong>Man-in-the-Middle</strong>.</li>
+<li>Tools such as <strong>Ettercap</strong> are used to intercept and forward traffic so that the connection continues normally from the victim&#39;s point of view.</li>
+<li>ARP Poisoning alone <strong>doesn&#39;t mean the ability to read encrypted data</strong>; protocols such as HTTPS and VPN provide additional protection at the content level.</li>
+<li>Effective protection relies on mechanisms such as <strong>Dynamic ARP Inspection</strong>, <strong>Static ARP Entries</strong>, and <strong>Port Security</strong>, alongside end-to-end encryption.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/spoofing/"><small>Previous</small>Spoofing</a>
+        <a class="next" href="notes/intro/dns-attacks/"><small>Next</small>DNS Attacks</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

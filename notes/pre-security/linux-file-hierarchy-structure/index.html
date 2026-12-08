@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux File Hierarchy Structure | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You will understand how Linux organizes all of its files under one main directory ( / ), memorize the function of each main directory, and be able to…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/linux-file-hierarchy-structure/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/linux-file-hierarchy-structure/">
+<meta property="og:title" content="Linux File Hierarchy Structure | Blue Team Notes">
+<meta property="og:description" content="You will understand how Linux organizes all of its files under one main directory ( / ), memorize the function of each main directory, and be able to…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/linux-file-hierarchy-structure.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Linux File Hierarchy Structure, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Linux File Hierarchy Structure","description":"You will understand how Linux organizes all of its files under one main directory ( / ), memorize the function of each main directory, and be able to…","url":"https://ammaryasser28.github.io/notes/pre-security/linux-file-hierarchy-structure/","image":"https://ammaryasser28.github.io/og/pre-security/linux-file-hierarchy-structure.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-08-11"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Linux File Hierarchy Structure","item":"https://ammaryasser28.github.io/notes/pre-security/linux-file-hierarchy-structure/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Linux File Hierarchy Structure</li></ol></nav>
+      <header class="note-head"><h1>Linux File Hierarchy Structure</h1>
+        <p class="meta">Pre-Security · Linux Fundamentals · Note 34 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي Linux بينظم كل ملفاته تحت مجلد واحد أساسي (<code>/</code>)، وهتحفظ وظيفة كل مجلد رئيسي، وهتقدر تربط ده بمعرفة أماكن الأدلة الجنائية (Forensic Artifacts) المهمة زي الـ Logs وملفات الإعدادات وقت أي تحقيق على جهاز Linux.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>الـ <strong>Linux File Hierarchy Structure (FHS)</strong> بتحدد الشكل القياسي (Standard Directory Layout) اللي Linux وأنظمة شبيهة بـ Unix بتستخدمه. بتوفر طريقة منظمة وثابتة لتخزين ملفات النظام، بيانات المستخدمين، ملفات الإعدادات، والتطبيقات.</p>
+<p>في Linux، كل حاجة بتبدأ من مجلد الـ <strong>Root</strong> <code>/</code>، وكل الملفات والمجلدات منظمة تحته، سواء كانت موجودة على أجهزة فيزيائية أو Virtual.</p>
+<pre><code class="language-mermaid">flowchart TB
+    Root[&quot;/ - Root Directory&quot;]
+    Root --&gt; Bin[&quot;/bin&quot;]
+    Root --&gt; Boot[&quot;/boot&quot;]
+    Root --&gt; Dev[&quot;/dev&quot;]
+    Root --&gt; Etc[&quot;/etc&quot;]
+    Root --&gt; Home[&quot;/home&quot;]
+    Root --&gt; Lib[&quot;/lib&quot;]
+    Root --&gt; Media[&quot;/media&quot;]
+    Root --&gt; Mnt[&quot;/mnt&quot;]
+    Root --&gt; Opt[&quot;/opt&quot;]
+    Root --&gt; Proc[&quot;/proc&quot;]
+    Root --&gt; Sbin[&quot;/sbin&quot;]
+    Root --&gt; Srv[&quot;/srv&quot;]
+    Root --&gt; Tmp[&quot;/tmp&quot;]
+    Root --&gt; Usr[&quot;/usr&quot;]
+    Root --&gt; Var[&quot;/var&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+فكر في <code>/</code> زي جذر شجرة - كل فرع (مجلد) طالع منه بشكل مباشر أو غير مباشر، ومفيش أي مجلد &quot;فوق&quot; الـ Root ده أبدًا.</p>
+</blockquote>
+<hr>
+<h2>/ — Root Directory</h2>
+<p>المجلد الرئيسي (Top-Level Directory) في Linux.</p>
+<ul>
+<li>All files and directories originate from <code>/</code></li>
+<li>No directory exists above it</li>
+<li>Only the <strong>root user</strong> can modify its contents</li>
+<li><code>/root</code> is the home directory of the root user and is different from <code>/</code></li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+متلخبطش بين <code>/</code> (Root Directory - جذر النظام كله) و <code>/root</code> (Home Directory بتاع مستخدم الـ root بس). الاتنين مختلفين تمامًا رغم تشابه الاسم.</p>
+</blockquote>
+<hr>
+<h2>/bin — Essential User Binaries</h2>
+<p>بيحتوي على الأوامر الأساسية (Essential Command Binaries) المطلوبة لكل المستخدمين.</p>
+<ul>
+<li>Available in single-user and recovery modes</li>
+<li>Includes commonly used commands</li>
+</ul>
+<p><strong>Examples</strong>: <code>ls</code>, <code>cp</code>, <code>ping</code>, <code>grep</code>, <code>ps</code></p>
+<hr>
+<h2>/boot — Boot Loader Files</h2>
+<p>بيخزن الملفات المطلوبة لتشغيل النظام (Boot the System).</p>
+<ul>
+<li>Kernel files</li>
+<li>Bootloader configuration (<strong>GRUB</strong>)</li>
+</ul>
+<p><strong>Examples</strong>: <code>vmlinuz</code>, <code>initrd.img</code></p>
+<hr>
+<h2>/dev — Device Files</h2>
+<p>بيمثل الأجهزة الفيزيائية على هيئة ملفات (Hardware Devices as Files).</p>
+<ul>
+<li>Block devices (disks)</li>
+<li>Character devices (keyboard, mouse, terminals)</li>
+</ul>
+<p><strong>Examples</strong>: <code>/dev/sda1</code>, <code>/dev/tty1</code></p>
+<blockquote>
+<p>[!NOTE]
+فلسفة Linux الشهيرة &quot;<strong>Everything is a file</strong>&quot; بتظهر بوضوح هنا - حتى الأجهزة الفيزيائية زي الهارد ديسك أو الكيبورد بيتم التعامل معاها كملفات عادية جوه <code>/dev</code>.</p>
+</blockquote>
+<hr>
+<h2>/etc — Configuration Files</h2>
+<p>بيحتوي على ملفات الإعدادات على مستوى النظام كله (System-wide Configuration).</p>
+<ul>
+<li>Application and service configurations</li>
+<li>Startup and shutdown scripts</li>
+</ul>
+<p><strong>Examples</strong>: <code>/etc/passwd</code>, <code>/etc/resolv.conf</code></p>
+<hr>
+<h2>/home — User Home Directories</h2>
+<p>بيخزن المجلدات الشخصية للمستخدمين غير الـ root.</p>
+<ul>
+<li>Each user has a private workspace</li>
+<li>Users can manage files only in their own directory</li>
+</ul>
+<p><strong>Examples</strong>: <code>/home/ahmed</code>, <code>/home/ali</code></p>
+<hr>
+<h2>/lib — System Libraries</h2>
+<p>بيحتوي على المكتبات المشتركة (Shared Libraries) المطلوبة للـ Binaries الأساسية.</p>
+<ul>
+<li>Needed by programs in <code>/bin</code> and <code>/sbin</code></li>
+</ul>
+<p><strong>Examples</strong>: <code>lib*.so</code>, <code>ld*.so</code></p>
+<hr>
+<h2>/media — Removable Media</h2>
+<p>نقطة تثبيت (Mount Point) للأجهزة القابلة للفصل.</p>
+<ul>
+<li>USB drives</li>
+<li>CDs and DVDs</li>
+</ul>
+<p><strong>Examples</strong>: <code>/media/usb</code>, <code>/media/cdrom</code></p>
+<hr>
+<h2>/mnt — Temporary Mount Point</h2>
+<p>بيستخدم لتثبيت أنظمة ملفات مؤقتة يدويًا.</p>
+<ul>
+<li>Commonly used by system administrators</li>
+</ul>
+<hr>
+<h2>/opt — Optional Software</h2>
+<p>بيخزن تطبيقات طرف ثالث أو إضافية.</p>
+<ul>
+<li>Software not included in the default system installation</li>
+</ul>
+<p><strong>Examples</strong>: <code>/opt/google</code>, <code>/opt/oracle</code></p>
+<hr>
+<h2>/sbin — System Binaries</h2>
+<p>بيحتوي على أوامر إدارية (Administrative Commands).</p>
+<ul>
+<li>Primarily used by the root user</li>
+<li>Used for system maintenance and repair</li>
+</ul>
+<p><strong>Examples</strong>: <code>iptables</code>, <code>fdisk</code>, <code>reboot</code>, <code>ifconfig</code></p>
+<hr>
+<h2>/srv — Service Data</h2>
+<p>بيخزن البيانات اللي بتقدمها خدمات النظام (Data Served by System Services).</p>
+<ul>
+<li>Web servers</li>
+<li>FTP servers</li>
+<li>Version control systems</li>
+</ul>
+<p><strong>Examples</strong>: <code>/srv/www</code>, <code>/srv/ftp</code></p>
+<hr>
+<h2>/tmp — Temporary Files</h2>
+<p>بيحمل الملفات المؤقتة اللي بتنشئها التطبيقات.</p>
+<ul>
+<li>Files are deleted automatically on reboot</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+<code>/tmp</code> من أكتر الأماكن استخدامًا من الـ Malware لتخزين ملفاته مؤقتًا أثناء التنفيذ، لأنه عادةً قابل للكتابة من كل المستخدمين ومحتواه بيتمسح تلقائي، وده بيصعب أحيانًا تتبع الأدلة لو الجهاز اتعمله Reboot قبل التحقيق.</p>
+</blockquote>
+<hr>
+<h2>/usr — User Utilities and Applications</h2>
+<p>بيحتوي على غالبية التطبيقات والأدوات على مستوى المستخدم.</p>
+<h3>Important subdirectories</h3>
+<ul>
+<li><code>/usr/bin</code> — User commands</li>
+<li><code>/usr/sbin</code> — Administrative commands</li>
+<li><code>/usr/lib</code> — Libraries</li>
+<li><code>/usr/local</code> — Locally installed software</li>
+<li><code>/usr/src</code> — Linux kernel source files</li>
+</ul>
+<hr>
+<h2>/var — Variable Data</h2>
+<p>بيخزن البيانات المتغيرة باستمرار أثناء تشغيل النظام (Variable Data).</p>
+<ul>
+<li>System logs</li>
+<li>Mail spools</li>
+<li>Print queues</li>
+<li>Cache files</li>
+</ul>
+<p><strong>Examples</strong>: <code>/var/log</code>, <code>/var/mail</code>, <code>/var/spool</code></p>
+<blockquote>
+<p>[!IMPORTANT]
+<code>/var/log</code> هو <strong>أهم مجلد بالنسبة لأي SOC Analyst</strong> في نظام Linux بالكامل، لأنه المكان اللي بتتخزن فيه أغلب الـ System Logs (زي <code>/var/log/auth.log</code> أو <code>/var/log/syslog</code>) اللي هتعتمد عليها في أي تحقيق.</p>
+</blockquote>
+<hr>
+<h2>/proc — Process Information</h2>
+<p>نظام ملفات افتراضي (Virtual Filesystem) بيوفر معلومات النظام Real-Time.</p>
+<ul>
+<li>Process details</li>
+<li>Memory usage</li>
+<li>System uptime</li>
+</ul>
+<p><strong>Examples</strong>: <code>/proc/meminfo</code>, <code>/proc/uptime</code>, <code>/proc/[pid]</code></p>
+<blockquote>
+<p>[!TIP]
+<code>/proc</code> مش موجود فعليًا على الهارد ديسك - هو بيتولد ديناميكيًا (Dynamically Generated) بواسطة الـ Kernel في الـ RAM، وبيدي &quot;لقطة حية&quot; (Live Snapshot) لحالة النظام في أي لحظة، وده اللي بيخليه أداة قوية جدًا في التحقيقات الحية (Live Forensics).</p>
+</blockquote>
+<hr>
+<h2>Full Directory Tree Overview</h2>
+<table>
+<thead>
+<tr>
+<th>Directory</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/</code></td>
+<td>Root of the entire filesystem</td>
+</tr>
+<tr>
+<td><code>/bin</code></td>
+<td>Essential user command binaries</td>
+</tr>
+<tr>
+<td><code>/boot</code></td>
+<td>Kernel and bootloader files</td>
+</tr>
+<tr>
+<td><code>/dev</code></td>
+<td>Device files</td>
+</tr>
+<tr>
+<td><code>/etc</code></td>
+<td>System-wide configuration files</td>
+</tr>
+<tr>
+<td><code>/home</code></td>
+<td>User home directories</td>
+</tr>
+<tr>
+<td><code>/lib</code></td>
+<td>Shared libraries</td>
+</tr>
+<tr>
+<td><code>/media</code></td>
+<td>Removable media mount points</td>
+</tr>
+<tr>
+<td><code>/mnt</code></td>
+<td>Temporary manual mount points</td>
+</tr>
+<tr>
+<td><code>/opt</code></td>
+<td>Optional/third-party software</td>
+</tr>
+<tr>
+<td><code>/proc</code></td>
+<td>Virtual filesystem - live process/system info</td>
+</tr>
+<tr>
+<td><code>/sbin</code></td>
+<td>Administrative/system binaries</td>
+</tr>
+<tr>
+<td><code>/srv</code></td>
+<td>Service-related data</td>
+</tr>
+<tr>
+<td><code>/tmp</code></td>
+<td>Temporary files (cleared on reboot)</td>
+</tr>
+<tr>
+<td><code>/usr</code></td>
+<td>User-level applications and utilities</td>
+</tr>
+<tr>
+<td><code>/var</code></td>
+<td>Variable data (logs, mail, cache)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+فهم الـ FHS مش مجرد معلومة نظرية - ده <strong>خريطة أساسية</strong> لأي تحقيق على جهاز Linux، لأن كل نوع دليل (Evidence) ليه مكان متوقع تقدر تلاقيه فيه بسرعة.</p>
+</blockquote>
+<h3>Key Directories for Forensics &amp; Incident Response</h3>
+<table>
+<thead>
+<tr>
+<th>Directory</th>
+<th>Investigative Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/var/log</code></td>
+<td>المصدر الأساسي لكل الـ System Logs (Authentication, Kernel, Application Logs)</td>
+</tr>
+<tr>
+<td><code>/etc/passwd</code> &amp; <code>/etc/shadow</code></td>
+<td>معلومات المستخدمين وكلمات السر المشفرة - هدف شائع لمحاولات سرقة بيانات الدخول</td>
+</tr>
+<tr>
+<td><code>/tmp</code></td>
+<td>مكان شائع لتخزين ملفات الـ Malware المؤقتة أثناء التنفيذ</td>
+</tr>
+<tr>
+<td><code>/proc/[pid]</code></td>
+<td>فحص العمليات الشغالة حاليًا Live، مفيد جدًا لاكتشاف عمليات ضارة مخفية</td>
+</tr>
+<tr>
+<td><code>/home/[user]</code></td>
+<td>ملفات المستخدم الشخصية، تاريخ الأوامر (<code>.bash_history</code>)، ومفاتيح SSH</td>
+</tr>
+<tr>
+<td><code>/etc/cron*</code> و <code>/etc/init.d</code></td>
+<td>أماكن شائعة لتحقيق <strong>Persistence</strong> بواسطة المهاجمين</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+ملف <code>.bash_history</code> جوه مجلد المستخدم في <code>/home</code> بيسجل كل الأوامر اللي اتنفذت، وده مصدر دليل قوي جدًا في أي تحقيق - لكن انتبه إن المهاجمين المتمرسين غالبًا بيمسحوا أو يعدلوا الملف ده لإخفاء آثارهم (<strong>Anti-Forensics Technique</strong>).</p>
+</blockquote>
+<p>من ناحية الـ MITRE ATT&amp;CK:</p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Relevant Directory</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T1074.001 - Local Data Staging</td>
+<td><code>/tmp</code> أو أي مجلد قابل للكتابة يستخدم لتجميع بيانات مسروقة قبل الـ Exfiltration</td>
+</tr>
+<tr>
+<td>T1053.003 - Scheduled Task/Job: Cron</td>
+<td><code>/etc/cron.d</code>, <code>/etc/crontab</code> لتحقيق Persistence</td>
+</tr>
+<tr>
+<td>T1552.001 - Unsecured Credentials: Credentials In Files</td>
+<td><code>/etc/passwd</code>, <code>/home/*/.bash_history</code>, ملفات إعدادات فيها بيانات دخول مكشوفة</td>
+</tr>
+<tr>
+<td>T1070.003 - Indicator Removal: Clear Command History</td>
+<td>تعديل أو مسح <code>.bash_history</code> لإخفاء آثار النشاط</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+لما تحقق في جهاز Linux مشتبه فيه، ابدأ دايمًا بالترتيب ده: <code>/var/log</code> للـ Logs، بعدين <code>/tmp</code> لأي ملفات مشبوهة متروكة، بعدين <code>/etc/cron*</code> للتأكد من عدم وجود Persistence، وأخيرًا <code>/proc</code> لو الجهاز لسه شغال عشان تشوف العمليات الحية.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>Linux File Hierarchy Structure (FHS)</strong> بتنظم كل ملفات النظام تحت مجلد <strong>Root</strong> <code>/</code> واحد</li>
+<li>كل مجلد رئيسي له وظيفة محددة: <code>/bin</code> و <code>/sbin</code> للأوامر، <code>/etc</code> للإعدادات، <code>/home</code> لبيانات المستخدمين، <code>/var</code> للبيانات المتغيرة زي الـ Logs، و <code>/proc</code> لمعلومات النظام الحية</li>
+<li><code>/tmp</code> مكان مؤقت بيتمسح عند الـ Reboot، وشائع الاستخدام من الـ Malware</li>
+<li>من ناحية الـ SOC: أهم المجلدات في أي تحقيق هي <strong><code>/var/log</code></strong> (للـ Logs)، <strong><code>/etc/passwd</code></strong> (لبيانات المستخدمين)، <strong><code>/tmp</code></strong> (لآثار Malware)، و <strong><code>/proc</code></strong> (للفحص الحي للعمليات)</li>
+<li>فهم الخريطة دي بيسرّع أي عملية Incident Response على جهاز Linux بشكل كبير، لأنك بتعرف بالظبط فين تدور على كل نوع دليل</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You will understand how Linux organizes all of its files under one main directory (<code>/</code>), memorize the function of each main directory, and be able to connect this to knowing where important Forensic Artifacts such as logs and configuration files are located during any investigation on a Linux machine.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>The <strong>Linux File Hierarchy Structure (FHS)</strong> defines the Standard Directory Layout used by Linux and Unix-like systems. It provides an organized, consistent way to store system files, user data, configuration files, and applications.</p>
+<p>In Linux, everything starts from the <strong>Root</strong> directory <code>/</code>, and all files and directories are organized under it, whether they live on physical or virtual devices.</p>
+<pre><code class="language-mermaid">flowchart TB
+    Root[&quot;/ - Root Directory&quot;]
+    Root --&gt; Bin[&quot;/bin&quot;]
+    Root --&gt; Boot[&quot;/boot&quot;]
+    Root --&gt; Dev[&quot;/dev&quot;]
+    Root --&gt; Etc[&quot;/etc&quot;]
+    Root --&gt; Home[&quot;/home&quot;]
+    Root --&gt; Lib[&quot;/lib&quot;]
+    Root --&gt; Media[&quot;/media&quot;]
+    Root --&gt; Mnt[&quot;/mnt&quot;]
+    Root --&gt; Opt[&quot;/opt&quot;]
+    Root --&gt; Proc[&quot;/proc&quot;]
+    Root --&gt; Sbin[&quot;/sbin&quot;]
+    Root --&gt; Srv[&quot;/srv&quot;]
+    Root --&gt; Tmp[&quot;/tmp&quot;]
+    Root --&gt; Usr[&quot;/usr&quot;]
+    Root --&gt; Var[&quot;/var&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Think of <code>/</code> as the root of a tree: every branch (directory) grows out of it directly or indirectly, and there is never any directory &quot;above&quot; this root.</p>
+</blockquote>
+<hr>
+<h2>/ — Root Directory</h2>
+<p>The Top-Level Directory in Linux.</p>
+<ul>
+<li>All files and directories originate from <code>/</code></li>
+<li>No directory exists above it</li>
+<li>Only the <strong>root user</strong> can modify its contents</li>
+<li><code>/root</code> is the home directory of the root user and is different from <code>/</code></li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+Don&#39;t confuse <code>/</code> (the Root Directory, the root of the entire system) with <code>/root</code> (the Home Directory of the root user only). The two are completely different despite their similar names.</p>
+</blockquote>
+<hr>
+<h2>/bin — Essential User Binaries</h2>
+<p>Contains the Essential Command Binaries required by all users.</p>
+<ul>
+<li>Available in single-user and recovery modes</li>
+<li>Includes commonly used commands</li>
+</ul>
+<p><strong>Examples</strong>: <code>ls</code>, <code>cp</code>, <code>ping</code>, <code>grep</code>, <code>ps</code></p>
+<hr>
+<h2>/boot — Boot Loader Files</h2>
+<p>Stores the files required to boot the system.</p>
+<ul>
+<li>Kernel files</li>
+<li>Bootloader configuration (<strong>GRUB</strong>)</li>
+</ul>
+<p><strong>Examples</strong>: <code>vmlinuz</code>, <code>initrd.img</code></p>
+<hr>
+<h2>/dev — Device Files</h2>
+<p>Represents hardware devices as files.</p>
+<ul>
+<li>Block devices (disks)</li>
+<li>Character devices (keyboard, mouse, terminals)</li>
+</ul>
+<p><strong>Examples</strong>: <code>/dev/sda1</code>, <code>/dev/tty1</code></p>
+<blockquote>
+<p>[!NOTE]
+The famous Linux philosophy &quot;<strong>Everything is a file</strong>&quot; shows up clearly here: even physical devices such as the hard disk or the keyboard are treated as regular files inside <code>/dev</code>.</p>
+</blockquote>
+<hr>
+<h2>/etc — Configuration Files</h2>
+<p>Contains system-wide configuration files.</p>
+<ul>
+<li>Application and service configurations</li>
+<li>Startup and shutdown scripts</li>
+</ul>
+<p><strong>Examples</strong>: <code>/etc/passwd</code>, <code>/etc/resolv.conf</code></p>
+<hr>
+<h2>/home — User Home Directories</h2>
+<p>Stores the personal directories of non-root users.</p>
+<ul>
+<li>Each user has a private workspace</li>
+<li>Users can manage files only in their own directory</li>
+</ul>
+<p><strong>Examples</strong>: <code>/home/ahmed</code>, <code>/home/ali</code></p>
+<hr>
+<h2>/lib — System Libraries</h2>
+<p>Contains the Shared Libraries required by the essential binaries.</p>
+<ul>
+<li>Needed by programs in <code>/bin</code> and <code>/sbin</code></li>
+</ul>
+<p><strong>Examples</strong>: <code>lib*.so</code>, <code>ld*.so</code></p>
+<hr>
+<h2>/media — Removable Media</h2>
+<p>A Mount Point for removable devices.</p>
+<ul>
+<li>USB drives</li>
+<li>CDs and DVDs</li>
+</ul>
+<p><strong>Examples</strong>: <code>/media/usb</code>, <code>/media/cdrom</code></p>
+<hr>
+<h2>/mnt — Temporary Mount Point</h2>
+<p>Used to mount temporary filesystems manually.</p>
+<ul>
+<li>Commonly used by system administrators</li>
+</ul>
+<hr>
+<h2>/opt — Optional Software</h2>
+<p>Stores third-party or additional applications.</p>
+<ul>
+<li>Software not included in the default system installation</li>
+</ul>
+<p><strong>Examples</strong>: <code>/opt/google</code>, <code>/opt/oracle</code></p>
+<hr>
+<h2>/sbin — System Binaries</h2>
+<p>Contains Administrative Commands.</p>
+<ul>
+<li>Primarily used by the root user</li>
+<li>Used for system maintenance and repair</li>
+</ul>
+<p><strong>Examples</strong>: <code>iptables</code>, <code>fdisk</code>, <code>reboot</code>, <code>ifconfig</code></p>
+<hr>
+<h2>/srv — Service Data</h2>
+<p>Stores the data served by system services.</p>
+<ul>
+<li>Web servers</li>
+<li>FTP servers</li>
+<li>Version control systems</li>
+</ul>
+<p><strong>Examples</strong>: <code>/srv/www</code>, <code>/srv/ftp</code></p>
+<hr>
+<h2>/tmp — Temporary Files</h2>
+<p>Holds temporary files created by applications.</p>
+<ul>
+<li>Files are deleted automatically on reboot</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+<code>/tmp</code> is one of the locations most commonly used by malware to store its files temporarily during execution, because it is usually writable by all users and its contents are deleted automatically, which can sometimes make it hard to trace evidence if the machine was rebooted before the investigation.</p>
+</blockquote>
+<hr>
+<h2>/usr — User Utilities and Applications</h2>
+<p>Contains most of the user-level applications and tools.</p>
+<h3>Important subdirectories</h3>
+<ul>
+<li><code>/usr/bin</code> — User commands</li>
+<li><code>/usr/sbin</code> — Administrative commands</li>
+<li><code>/usr/lib</code> — Libraries</li>
+<li><code>/usr/local</code> — Locally installed software</li>
+<li><code>/usr/src</code> — Linux kernel source files</li>
+</ul>
+<hr>
+<h2>/var — Variable Data</h2>
+<p>Stores data that changes constantly while the system is running (Variable Data).</p>
+<ul>
+<li>System logs</li>
+<li>Mail spools</li>
+<li>Print queues</li>
+<li>Cache files</li>
+</ul>
+<p><strong>Examples</strong>: <code>/var/log</code>, <code>/var/mail</code>, <code>/var/spool</code></p>
+<blockquote>
+<p>[!IMPORTANT]
+<code>/var/log</code> is <strong>the most important directory for any SOC Analyst</strong> in the entire Linux system, because it is where most of the System Logs are stored (such as <code>/var/log/auth.log</code> or <code>/var/log/syslog</code>) that you will rely on in any investigation.</p>
+</blockquote>
+<hr>
+<h2>/proc — Process Information</h2>
+<p>A Virtual Filesystem that provides real-time system information.</p>
+<ul>
+<li>Process details</li>
+<li>Memory usage</li>
+<li>System uptime</li>
+</ul>
+<p><strong>Examples</strong>: <code>/proc/meminfo</code>, <code>/proc/uptime</code>, <code>/proc/[pid]</code></p>
+<blockquote>
+<p>[!TIP]
+<code>/proc</code> doesn&#39;t actually exist on the hard disk. It is Dynamically Generated by the Kernel in RAM and gives a &quot;Live Snapshot&quot; of the system&#39;s state at any moment, which makes it a very powerful tool in Live Forensics.</p>
+</blockquote>
+<hr>
+<h2>Full Directory Tree Overview</h2>
+<table>
+<thead>
+<tr>
+<th>Directory</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/</code></td>
+<td>Root of the entire filesystem</td>
+</tr>
+<tr>
+<td><code>/bin</code></td>
+<td>Essential user command binaries</td>
+</tr>
+<tr>
+<td><code>/boot</code></td>
+<td>Kernel and bootloader files</td>
+</tr>
+<tr>
+<td><code>/dev</code></td>
+<td>Device files</td>
+</tr>
+<tr>
+<td><code>/etc</code></td>
+<td>System-wide configuration files</td>
+</tr>
+<tr>
+<td><code>/home</code></td>
+<td>User home directories</td>
+</tr>
+<tr>
+<td><code>/lib</code></td>
+<td>Shared libraries</td>
+</tr>
+<tr>
+<td><code>/media</code></td>
+<td>Removable media mount points</td>
+</tr>
+<tr>
+<td><code>/mnt</code></td>
+<td>Temporary manual mount points</td>
+</tr>
+<tr>
+<td><code>/opt</code></td>
+<td>Optional/third-party software</td>
+</tr>
+<tr>
+<td><code>/proc</code></td>
+<td>Virtual filesystem - live process/system info</td>
+</tr>
+<tr>
+<td><code>/sbin</code></td>
+<td>Administrative/system binaries</td>
+</tr>
+<tr>
+<td><code>/srv</code></td>
+<td>Service-related data</td>
+</tr>
+<tr>
+<td><code>/tmp</code></td>
+<td>Temporary files (cleared on reboot)</td>
+</tr>
+<tr>
+<td><code>/usr</code></td>
+<td>User-level applications and utilities</td>
+</tr>
+<tr>
+<td><code>/var</code></td>
+<td>Variable data (logs, mail, cache)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+Understanding the FHS isn&#39;t just theoretical knowledge. It is a <strong>fundamental map</strong> for any investigation on a Linux machine, because every type of evidence has an expected location where you can find it quickly.</p>
+</blockquote>
+<h3>Key Directories for Forensics &amp; Incident Response</h3>
+<table>
+<thead>
+<tr>
+<th>Directory</th>
+<th>Investigative Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/var/log</code></td>
+<td>The primary source of all System Logs (Authentication, Kernel, Application Logs)</td>
+</tr>
+<tr>
+<td><code>/etc/passwd</code> &amp; <code>/etc/shadow</code></td>
+<td>User information and encrypted passwords, a common target for credential theft attempts</td>
+</tr>
+<tr>
+<td><code>/tmp</code></td>
+<td>A common location for storing temporary malware files during execution</td>
+</tr>
+<tr>
+<td><code>/proc/[pid]</code></td>
+<td>Live inspection of currently running processes, very useful for discovering hidden malicious processes</td>
+</tr>
+<tr>
+<td><code>/home/[user]</code></td>
+<td>The user&#39;s personal files, command history (<code>.bash_history</code>), and SSH keys</td>
+</tr>
+<tr>
+<td><code>/etc/cron*</code> and <code>/etc/init.d</code></td>
+<td>Common locations attackers use to achieve <strong>Persistence</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+The <code>.bash_history</code> file inside the user&#39;s directory in <code>/home</code> records every command that was executed, which makes it a very strong source of evidence in any investigation. But be aware that experienced attackers often delete or modify this file to hide their tracks (<strong>Anti-Forensics Technique</strong>).</p>
+</blockquote>
+<p>From a MITRE ATT&amp;CK standpoint:</p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Relevant Directory</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T1074.001 - Local Data Staging</td>
+<td><code>/tmp</code> or any writable directory used to gather stolen data before Exfiltration</td>
+</tr>
+<tr>
+<td>T1053.003 - Scheduled Task/Job: Cron</td>
+<td><code>/etc/cron.d</code>, <code>/etc/crontab</code> for achieving Persistence</td>
+</tr>
+<tr>
+<td>T1552.001 - Unsecured Credentials: Credentials In Files</td>
+<td><code>/etc/passwd</code>, <code>/home/*/.bash_history</code>, configuration files containing exposed credentials</td>
+</tr>
+<tr>
+<td>T1070.003 - Indicator Removal: Clear Command History</td>
+<td>Modifying or deleting <code>.bash_history</code> to hide traces of activity</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+When investigating a suspicious Linux machine, always start in this order: <code>/var/log</code> for the logs, then <code>/tmp</code> for any suspicious leftover files, then <code>/etc/cron*</code> to make sure there&#39;s no Persistence, and finally <code>/proc</code> if the machine is still running so you can see the live processes.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>The <strong>Linux File Hierarchy Structure (FHS)</strong> organizes all system files under a single <strong>Root</strong> directory <code>/</code></li>
+<li>Each main directory has a specific function: <code>/bin</code> and <code>/sbin</code> for commands, <code>/etc</code> for configuration, <code>/home</code> for user data, <code>/var</code> for variable data such as logs, and <code>/proc</code> for live system information</li>
+<li><code>/tmp</code> is a temporary location that is cleared on reboot and is commonly used by malware</li>
+<li>From the SOC&#39;s perspective: the most important directories in any investigation are <strong><code>/var/log</code></strong> (for logs), <strong><code>/etc/passwd</code></strong> (for user data), <strong><code>/tmp</code></strong> (for malware traces), and <strong><code>/proc</code></strong> (for live process inspection)</li>
+<li>Understanding this map greatly speeds up any Incident Response on a Linux machine, because you know exactly where to look for each type of evidence</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/linux-overview/"><small>Previous</small>Linux Overview</a>
+        <a class="next" href="notes/pre-security/file-system-navigation/"><small>Next</small>File System Navigation</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

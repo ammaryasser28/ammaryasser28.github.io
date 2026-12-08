@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYN Flood Attacks | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You will understand how the TCP 3-Way Handshake works normally, and how an attacker can exploit this exact step to launch a SYN Flood and deny real users…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/syn-flood-attacks/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/syn-flood-attacks/">
+<meta property="og:title" content="SYN Flood Attacks | Blue Team Notes">
+<meta property="og:description" content="You will understand how the TCP 3-Way Handshake works normally, and how an attacker can exploit this exact step to launch a SYN Flood and deny real users…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/syn-flood-attacks.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SYN Flood Attacks, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"SYN Flood Attacks","description":"You will understand how the TCP 3-Way Handshake works normally, and how an attacker can exploit this exact step to launch a SYN Flood and deny real users…","url":"https://ammaryasser28.github.io/notes/intro/syn-flood-attacks/","image":"https://ammaryasser28.github.io/og/intro/syn-flood-attacks.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-08-31"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"SYN Flood Attacks","item":"https://ammaryasser28.github.io/notes/intro/syn-flood-attacks/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">SYN Flood Attacks</li></ol></nav>
+      <header class="note-head"><h1>SYN Flood Attacks</h1>
+        <p class="meta">Introduction to Cybersecurity · Network Attacks · Note 39 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SYN Flood Attacks</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Basic understanding of TCP/IP and how network connections are established</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم إزاي الـ TCP 3-Way Handshake بيشتغل بشكل طبيعي، وإزاي المهاجم يقدر يستغل الخطوة دي بالظبط عشان يعمل <strong>SYN Flood</strong> ويحرم المستخدمين الحقيقيين من الوصول للسيرفر.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the normal <strong>3-Way Handshake</strong> process used to establish a TCP connection.</li>
+<li>Describe the resource burden a server carries while waiting for a handshake to complete.</li>
+<li>Explain how a <strong>SYN Flood</strong> attack abuses this burden to cause a <strong>Denial of Service (DoS)</strong>.</li>
+<li>Explain why an attacker does not need millions of real machines to overwhelm a server.</li>
+<li>Explain the role of <strong>spoofed source IP addresses</strong> in guaranteeing the handshake never completes.</li>
+<li>Compare <strong>timeout reduction</strong> and <strong>SYN Proxying</strong> as defenses, and evaluate their limitations.</li>
+</ul>
+
+<h2>Quick Refresher: The 3-Way Handshake</h2>
+<p>قبل ما أي جهازين يقدروا يتواصلوا عن طريق <strong>TCP</strong> (زي المتصفح بتاعك وهو بيكلم موقع إلكتروني)، لازم يعدّوا على <strong>3-Way Handshake</strong> بالخطوات التالية:</p>
+<ol>
+<li><strong>SYN</strong>: الـ Client بيقول: &quot;عايز أبدأ اتصال.&quot;</li>
+<li><strong>SYN-ACK</strong>: السيرفر بيرد: &quot;تمام، سامعك، يلا نبدأ.&quot;</li>
+<li><strong>ACK</strong>: الـ Client بيأكّد: &quot;تمام، اتأكد، يلا نبدأ فعليًا.&quot;</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+فكّر في العملية دي زي بداية مكالمة تليفون: إنت بتتصل (SYN)، الطرف التاني بيرفع السماعة ويقول &quot;ألو؟&quot; (SYN-ACK)، وإنت بترد &quot;أهلًا، أنا فلان&quot; (ACK) قبل ما المحادثة الفعلية تبدأ.</p>
+</blockquote>
+<p>بمجرد ما الخطوات التلاتة دي تكتمل، الاتصال بيبقى رسميًا مُنشأ (<strong>established</strong>)، والبيانات الفعلية تقدر تتبادل.</p>
+<blockquote>
+<p>[!IMPORTANT]
+المشكلة الأساسية إن هجوم <strong>SYN Flood</strong> بيستغل الخطوتين الأولى والتانية بالظبط، ويتأكد إن الخطوة التالتة (ACK) أبدًا ما بتحصلش.</p>
+</blockquote>
+<h2>Why This Attack Works: The Server&#39;s Burden</h2>
+<p>السيرفر مش بيتعامل مع مستخدم واحد بس، هو محتاج يخدم عدد كبير من المستخدمين في نفس الوقت، بشكل متوازي (<strong>in parallel</strong>).</p>
+<p>عشان يقدر يعمل كده، لازم السيرفر يتتبع <strong>كل جلسة (session) على حدة</strong>، زي موظف استقبال (<strong>receptionist</strong>) بيمسك دفتر ملاحظات منفصل لكل زائر مستني.</p>
+<p>في اللحظة اللي فيها SYN packet بيوصل، السيرفر بيعمل التالي:</p>
+<ol>
+<li>بيحجز (<strong>reserve</strong>) ذاكرة للاتصال المحتمل ده.</li>
+<li>بيرد بـ SYN-ACK.</li>
+<li>بيستنى الـ ACK النهائي عشان يأكّد الـ handshake، عادةً لمدة حوالي <strong>30 ثانية</strong> قبل ما يستسلم ويلغي المحاولة.</li>
+</ol>
+<p>السلوك ده، الانتظار وحجز الذاكرة &quot;احتياطًا&quot;، طبيعي وضروري تمامًا لحركة المرور الشرعية، لكنه <strong>بالظبط اللي المهاجم هيستغله</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+فكّر في موظف استقبال، لما حد يجيله ويقول &quot;أهلًا&quot; بس، هو فورًا بياخد دفتر ملاحظات، بيكتب سطر مبدئي (placeholder)، وبيفضل ماسك الدفتر ده مفتوح لمدة 30 ثانية مستني الزائر يقول اسمه، حتى لو الزائر أبدًا ما قالش كلمة تانية.</p>
+</blockquote>
+<h2>The Basic Attack Concept</h2>
+<p>المهاجم بيبعت عدد ضخم جدًا من الـ SYN packets، لكنه عن قصد <strong>أبدًا ما بيكمّلش الـ handshake</strong> (أبدًا ما بيبعتش الـ ACK النهائي).</p>
+<p>بما إن السيرفر لازم يحجز ذاكرة ويستنى حوالي 30 ثانية لكل SYN بيستقبله، المهاجم فعليًا بيجبر السيرفر إنه يفتح آلاف &quot;الدفاتر&quot; اللي أبدًا مش هتتملى.</p>
+<p>في النهاية، السيرفر بيخلّص الذاكرة (<strong>available connection slots</strong>) المخصصة لاستقبال مستخدمين جدد شرعيين.</p>
+<p><strong>النتيجة</strong>: المستخدمين الحقيقيين اللي بيحاولوا يتصلوا (زي عملاء بيحاولوا يحمّلوا موقع إلكتروني) بيترفضوا أو بيواجهوا تأخير شديد جدًا، وده شكل من أشكال <strong>Denial of Service (DoS)</strong>.</p>
+<blockquote>
+<p>[!WARNING]
+تخيل 10,000 شخص واقفين قدام موظف استقبال، كل واحد بيقول &quot;أهلًا&quot; بس وبيمشي من غير ما يكمّل جملته. الموظف دلوقتي عالق ماسك 10,000 دفتر مفتوح، مفيش وقت أو قدرة له إنه يساعد أي زائر حقيقي فعلًا محتاج مساعدة.</p>
+</blockquote>
+<h2>Common Misconception: Do You Need a Million Computers</h2>
+<p>سؤال طبيعي ممكن يخطر في بالك: لو السيرفر ممكن ينتهي به الحال ماسك ملايين الجلسات النصف-مفتوحة (<strong>half-open sessions</strong>)، ده معناه إن المهاجم محتاج ملايين الأجهزة المنفصلة (<strong>bots</strong>)، كل واحد بيبعت packet واحد بس؟</p>
+<p><strong>الإجابة: لا، ده مش إزاي الموضوع بيشتغل.</strong></p>
+<p>صحيح إن المهاجم عادةً بيتحكم في عدة أجهزة (<strong>botnet</strong>، مجموعة &quot;zombie machines&quot; تحت سيطرته)، لكن كل zombie machine <strong>مش بيبعت SYN packet واحد بس ويوقف</strong>.</p>
+<p>بدل كده، كل zombie بياخد أمر إنه يطلق أكبر عدد ممكن من الـ SYN packets المصممة خصيصًا، بحسب قوة معالجته، ممكن يكون آلاف أو ملايين الـ packets من جهاز واحد بس.</p>
+<blockquote>
+<p>[!TIP]
+بدل ما تحتاج مليون شخص مختلف كل واحد يدق جرس الباب مرة واحدة، المهاجم محتاج بس عدد صغير من الأشخاص، لكن كل واحد معاه جهاز بيدق الجرس بشكل مستمر، آلاف المرات في الثانية.</p>
+</blockquote>
+<p>يعني الحجم الضخم من الجلسات الوهمية جاي من **سرعة صناعة الـ packets (packet-crafting speed)**، مش من الحاجة لجهاز حقيقي منفصل لكل جلسة.</p>
+<h2>The Trick: Fake Source IP Addresses</h2>
+<p>هنا الحيلة الأساسية اللي بتخلي الهجوم ده يشتغل فعليًا: كل SYN packet المهاجم بيبعته بيحتوي على **عنوان IP مصدر مزيف (fake source IP address)**، تحديدًا عنوان IP مش مخصص لأي جهاز حقيقي موجود في العالم.</p>
+<blockquote>
+<p>[!NOTE]
+ده زي إنك تطلب آلاف من البيتزا يتوصلك، لكن بدل ما تدّي عنوانك الحقيقي، إنت بتدّي عنوان شارع مش موجود أصلًا. محل البيتزا لسه بيجهّز البيتزا وبيبعت السائق، لكن السائق أبدًا مش هيقدر يوصّلها فعليًا، فهي بس بتضيع وقت وموارد.</p>
+</blockquote>
+<p>لما السيرفر يستقبل الـ SYN المزيف، هو بيعمل بالظبط اللي اتصمم عشانه: بيرد بـ <strong>SYN-ACK</strong> مبعوت للعنوان المزيف ده.</p>
+<p>وبما إن الـ IP ده مش بتاع أي جهاز حقيقي، محدش أبدًا هيستقبل الـ SYN-ACK ده، وبالتالي محدش هيقدر يبعت الـ ACK النهائي.</p>
+<p>ده بيضمن إن الـ handshake <strong>أبدًا مش هيكتمل</strong>، والاتصال هيفضل عالق بشكل دائم في حالة <strong>half-open</strong>، وده بيشغل موارد السيرفر لمدة الـ timeout الكاملة (~30 ثانية) في كل مرة.</p>
+<h2>Attack Flow Diagram</h2>
+<p>المخطط التالي بيوضح إزاي هجوم الـ SYN Flood بيحصل، من إرسال الـ packets المزيفة وحتى استهلاك موارد السيرفر بالكامل:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker Controls Botnet&lt;br/&gt;Multiple Zombie Machines&quot;] --&gt; B[&quot;Each Zombie Sends&lt;br/&gt;Massive Volume of SYN Packets&quot;]
+    B --&gt; C[&quot;Each Packet Uses&lt;br/&gt;a Spoofed Source IP&quot;]
+    C --&gt; D[&quot;Server Reserves Memory&lt;br/&gt;and Replies With SYN-ACK&quot;]
+    D --&gt; E[&quot;SYN-ACK Sent to&lt;br/&gt;Nonexistent IP Address&quot;]
+    E --&gt; F[&quot;No ACK Ever Returns&lt;br/&gt;Connection Stuck Half-Open&quot;]
+    F --&gt; G[&quot;Server Memory Exhausted&lt;br/&gt;by Thousands of Half-Open Sessions&quot;]
+    G --&gt; H[&quot;Legitimate Users&lt;br/&gt;Rejected or Delayed&quot;]
+</code></pre>
+<p>والمخطط التالي بيقارن بين مسار الـ Handshake الطبيعي ومسار الهجوم:</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Normal[&quot;Normal 3-Way Handshake&quot;]
+        direction LR
+        N1[&quot;Client Sends SYN&quot;] --&gt; N2[&quot;Server Sends SYN-ACK&quot;] --&gt; N3[&quot;Client Sends ACK&quot;] --&gt; N4[&quot;Connection Established&quot;]
+    end
+    subgraph Attack[&quot;SYN Flood Attack&quot;]
+        direction LR
+        A1[&quot;Attacker Sends SYN&lt;br/&gt;With Spoofed Source IP&quot;] --&gt; A2[&quot;Server Sends SYN-ACK&lt;br/&gt;To Fake Address&quot;] --&gt; A3[&quot;No ACK Ever Arrives&quot;] --&gt; A4[&quot;Connection Remains&lt;br/&gt;Half-Open Until Timeout&quot;]
+    end
+</code></pre>
+<h2>Defenses and Their Limitations</h2>
+<p>فيه طريقتين أساسيتين بيتم استخدامهم للدفاع ضد هجمات الـ SYN Flood:</p>
+<h3>Option 1: Shorten the Timeout Window</h3>
+<p>بدل ما السيرفر يستنى 30 ثانية للـ ACK، ممكن يتم ضبطه إنه يستسلم بشكل أسرع بكتير (مثلًا 5-10 ثواني).</p>
+<p>ده بيقلل من المدة اللي كل جلسة وهمية بتشغل بيها الذاكرة.</p>
+<blockquote>
+<p>[!WARNING]
+<strong>الحد من فعالية الحل ده</strong>: لو الهجوم قوي بما فيه الكفاية (معدل packets مرتفع جدًا)، حتى الـ timeout القصير مش هيساعد، لأن المهاجم لسه هيقدر يُغرق السيرفر أسرع من انتهاء صلاحية الجلسات القديمة.</p>
+</blockquote>
+<h3>Option 2: SYN Proxying (Handshake Proxy)</h3>
+<p>بعض الـ firewalls والـ load balancers المتقدمة تقدر تعترض الـ handshake نيابة عن السيرفر.</p>
+<p>الـ firewall نفسه بيكمّل الـ 3-way handshake مع الـ client الأول، وبيتحقق إن الاتصال حقيقي وشرعي. بعد ما الـ handshake يتأكد بس، الـ firewall بيقيم الاتصال الفعلي مع السيرفر الحقيقي.</p>
+<p>ده معناه إن الـ SYNs المزيفة بيتم فلترتها <strong>قبل</strong> ما توصل أو تشكّل عبء على السيرفر الحقيقي أصلًا.</p>
+<blockquote>
+<p>[!TIP]
+فكّر في الحل ده زي تعيين حارس أمن بيوقف كل زائر عند البوابة الرئيسية، بيتأكد من هويته، وبعد كده بس بيسمحله يمشي لموظف الاستقبال الحقيقي، فموظف الاستقبال أبدًا مش هيضطر يتعامل مع أي زائر مزيف من الأساس.</p>
+</blockquote>
+<p>الجدول التالي بيلخّص الفرق بين الحلين:</p>
+<table>
+<thead>
+<tr>
+<th>الحل</th>
+<th>الميزة</th>
+<th>القيود</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Shortening Timeout</strong></td>
+<td>سهل التطبيق ومنخفض التكلفة</td>
+<td>فعاليته محدودة ضد هجمات قوية جدًا (معدل packets مرتفع)</td>
+</tr>
+<tr>
+<td><strong>SYN Proxying</strong></td>
+<td>فعال جدًا، بيمنع وصول الهجوم للسيرفر الحقيقي أصلًا</td>
+<td>يحتاج بنية تحتية متقدمة (firewalls/load balancers) وتكلفة أعلى</td>
+</tr>
+</tbody></table>
+<h2>Career Connection</h2>
+<p>فهم SYN Flood له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>SOC</strong>، مراقبة معدلات الـ SYN packets والجلسات half-open بتساعد في اكتشاف هجمات DoS مبكرًا.</li>
+<li>في مجال <strong>Network Security Engineering</strong>، ضبط إعدادات الـ firewalls وتفعيل SYN Proxying جزء أساسي من تصميم بنية شبكة مقاومة للهجمات.</li>
+<li>في مجال <strong>Incident Response</strong>، التعامل مع هجوم SYN Flood فعلي بيتطلب فهم دقيق لآلية الهجوم عشان يتم تخفيف تأثيره بسرعة.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>3-Way Handshake</strong></td>
+<td>عملية تأسيس اتصال TCP عبر ثلاث خطوات: SYN، SYN-ACK، وACK.</td>
+</tr>
+<tr>
+<td><strong>SYN Flood</strong></td>
+<td>هجوم يستغل الـ handshake عن طريق إرسال كم هائل من طلبات SYN بدون إتمام الاتصال، بهدف استنزاف موارد السيرفر.</td>
+</tr>
+<tr>
+<td><strong>Half-Open Session</strong></td>
+<td>جلسة اتصال TCP توقفت عند مرحلة SYN-ACK ولم يصلها ACK نهائي لإتمامها.</td>
+</tr>
+<tr>
+<td><strong>Denial of Service (DoS)</strong></td>
+<td>هجوم يهدف إلى منع المستخدمين الشرعيين من الوصول لخدمة معينة.</td>
+</tr>
+<tr>
+<td><strong>Botnet</strong></td>
+<td>مجموعة من الأجهزة المخترقة (zombie machines) التي يتحكم بها المهاجم لتنفيذ هجمات بشكل جماعي.</td>
+</tr>
+<tr>
+<td><strong>Spoofed Source IP</strong></td>
+<td>عنوان IP مزيف يوضع كمصدر في الحزمة، غالبًا لا يخص أي جهاز حقيقي.</td>
+</tr>
+<tr>
+<td><strong>SYN Proxying</strong></td>
+<td>آلية دفاعية يتولى فيها جهاز وسيط (مثل firewall) إتمام الـ handshake نيابة عن السيرفر قبل تمرير الاتصال.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>3-Way Handshake</strong> هو الطريقة الطبيعية لتأسيس اتصال TCP، عبر خطوات SYN، SYN-ACK، وACK.</li>
+<li>السيرفر بيحجز ذاكرة وبيستنى حوالي 30 ثانية بعد كل SYN عشان يدعم مستخدمين شرعيين متعددين في نفس الوقت، وده السلوك اللي المهاجم بيستغله.</li>
+<li>في <strong>SYN Flood</strong>، المهاجم بيبعت عدد ضخم من SYN packets من غير ما يكمّل الـ handshake أبدًا، وده بيستنزف ذاكرة السيرفر ويمنع المستخدمين الحقيقيين من الوصول (<strong>Denial of Service</strong>).</li>
+<li>المهاجم مش محتاج ملايين الأجهزة الحقيقية؛ <strong>botnet</strong> صغير نسبيًا يقدر يولّد حجم ضخم من الـ SYN packets المزيفة بسرعة عالية.</li>
+<li>كل packet بيحتوي على <strong>spoofed source IP</strong> عشان يضمن إن الـ SYN-ACK رد السيرفر ميوصلش لحد، وبالتالي الـ handshake أبدًا مش هيكتمل.</li>
+<li>الدفاعات بتشمل <strong>تقصير مدة الـ timeout</strong> (فعاليته محدودة ضد الهجمات القوية) و <strong>SYN Proxying</strong> (أكتر فعالية، لكنه أعلى تكلفة).</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SYN Flood Attacks</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Basic understanding of TCP/IP and how network connections are established</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+ You will understand how the TCP 3-Way Handshake works normally, and how an attacker can exploit this exact step to launch a <strong>SYN Flood</strong> and deny real users access to the server.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the normal <strong>3-Way Handshake</strong> process used to establish a TCP connection.</li>
+<li>Describe the resource burden a server carries while waiting for a handshake to complete.</li>
+<li>Explain how a <strong>SYN Flood</strong> attack abuses this burden to cause a <strong>Denial of Service (DoS)</strong>.</li>
+<li>Explain why an attacker does not need millions of real machines to overwhelm a server.</li>
+<li>Explain the role of <strong>spoofed source IP addresses</strong> in guaranteeing the handshake never completes.</li>
+<li>Compare <strong>timeout reduction</strong> and <strong>SYN Proxying</strong> as defenses, and evaluate their limitations.</li>
+</ul>
+
+<h2>Quick Refresher: The 3-Way Handshake</h2>
+<p>Before any two devices can communicate over <strong>TCP</strong> (such as your browser talking to a website), they have to go through a <strong>3-Way Handshake</strong> with the following steps:</p>
+<ol>
+<li><strong>SYN</strong>: The client says: &quot;I want to start a connection.&quot;</li>
+<li><strong>SYN-ACK</strong>: The server replies: &quot;Okay, I hear you, let&#39;s begin.&quot;</li>
+<li><strong>ACK</strong>: The client confirms: &quot;Great, confirmed, let&#39;s actually begin.&quot;</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+Think of this process like the start of a phone call: you dial (SYN), the other person picks up and says &quot;Hello?&quot; (SYN-ACK), and you reply &quot;Hi, it&#39;s so-and-so&quot; (ACK) before the actual conversation begins.</p>
+</blockquote>
+<p>Once these three steps are complete, the connection is officially <strong>established</strong>, and actual data can be exchanged.</p>
+<blockquote>
+<p>[!IMPORTANT]
+The core problem is that a <strong>SYN Flood</strong> attack exploits exactly the first and second steps, and makes sure the third step (ACK) never happens.</p>
+</blockquote>
+<h2>Why This Attack Works: The Server&#39;s Burden</h2>
+<p>A server doesn&#39;t deal with just one user. It needs to serve a large number of users at the same time, <strong>in parallel</strong>.</p>
+<p>To do this, the server has to track <strong>each session separately</strong>, like a <strong>receptionist</strong> keeping a separate notebook for every waiting visitor.</p>
+<p>The moment a SYN packet arrives, the server does the following:</p>
+<ol>
+<li>It <strong>reserves</strong> memory for this potential connection.</li>
+<li>It replies with a SYN-ACK.</li>
+<li>It waits for the final ACK to confirm the handshake, usually for about <strong>30 seconds</strong>, before giving up and canceling the attempt.</li>
+</ol>
+<p>This behavior, waiting and reserving memory &quot;just in case,&quot; is completely normal and necessary for legitimate traffic, but it is <strong>exactly what the attacker will exploit</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+Think of a receptionist: when someone comes up and just says &quot;Hi,&quot; they immediately grab a notebook, write an initial placeholder line, and keep that notebook open for 30 seconds waiting for the visitor to say their name, even if the visitor never says another word.</p>
+</blockquote>
+<h2>The Basic Attack Concept</h2>
+<p>The attacker sends a huge number of SYN packets, but deliberately <strong>never completes the handshake</strong> (never sends the final ACK).</p>
+<p>Since the server has to reserve memory and wait about 30 seconds for every SYN it receives, the attacker effectively forces the server to open thousands of &quot;notebooks&quot; that will never be filled in.</p>
+<p>Eventually, the server runs out of the memory (<strong>available connection slots</strong>) reserved for accepting new legitimate users.</p>
+<p><strong>The result</strong>: real users trying to connect (such as customers trying to load a website) are rejected or face very severe delays, which is a form of <strong>Denial of Service (DoS)</strong>.</p>
+<blockquote>
+<p>[!WARNING]
+Imagine 10,000 people standing in front of a receptionist, each one just saying &quot;Hi&quot; and walking away without finishing their sentence. The receptionist is now stuck holding 10,000 open notebooks, with no time or capacity left to help any real visitor who actually needs help.</p>
+</blockquote>
+<h2>Common Misconception: Do You Need a Million Computers</h2>
+<p>A natural question may come to mind: if the server can end up holding millions of <strong>half-open sessions</strong>, does that mean the attacker needs millions of separate machines (<strong>bots</strong>), each sending just one packet?</p>
+<p><strong>The answer: No, that&#39;s not how it works.</strong></p>
+<p>It&#39;s true that the attacker usually controls multiple machines (a <strong>botnet</strong>, a group of &quot;zombie machines&quot; under their control), but each zombie machine <strong>doesn&#39;t just send one SYN packet and stop</strong>.</p>
+<p>Instead, each zombie is ordered to fire off as many specially crafted SYN packets as possible, depending on its processing power, which could be thousands or millions of packets from a single machine.</p>
+<blockquote>
+<p>[!TIP]
+Instead of needing a million different people each ringing the doorbell once, the attacker only needs a small number of people, each with a device that rings the bell continuously, thousands of times per second.</p>
+</blockquote>
+<p>In other words, the huge volume of fake sessions comes from <strong>packet-crafting speed</strong>, not from needing a separate real machine for each session.</p>
+<h2>The Trick: Fake Source IP Addresses</h2>
+<p>Here is the key trick that makes this attack actually work: every SYN packet the attacker sends contains a <strong>fake source IP address</strong>, specifically an IP address that isn&#39;t assigned to any real device in the world.</p>
+<blockquote>
+<p>[!NOTE]
+It&#39;s like ordering thousands of pizzas for delivery, but instead of giving your real address, you give a street address that doesn&#39;t even exist. The pizza shop still makes the pizzas and sends the driver out, but the driver will never actually be able to deliver them, so they just waste time and resources.</p>
+</blockquote>
+<p>When the server receives the fake SYN, it does exactly what it was designed to do: it replies with a <strong>SYN-ACK</strong> sent to that fake address.</p>
+<p>And since that IP doesn&#39;t belong to any real device, nobody will ever receive that SYN-ACK, and therefore nobody can send the final ACK.</p>
+<p>This guarantees that the handshake will <strong>never complete</strong>, and the connection stays permanently stuck in a <strong>half-open</strong> state, tying up the server&#39;s resources for the full timeout period (~30 seconds) every time.</p>
+<h2>Attack Flow Diagram</h2>
+<p>The following diagram shows how a SYN Flood attack happens, from sending the fake packets to completely exhausting the server&#39;s resources:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker Controls Botnet&lt;br/&gt;Multiple Zombie Machines&quot;] --&gt; B[&quot;Each Zombie Sends&lt;br/&gt;Massive Volume of SYN Packets&quot;]
+    B --&gt; C[&quot;Each Packet Uses&lt;br/&gt;a Spoofed Source IP&quot;]
+    C --&gt; D[&quot;Server Reserves Memory&lt;br/&gt;and Replies With SYN-ACK&quot;]
+    D --&gt; E[&quot;SYN-ACK Sent to&lt;br/&gt;Nonexistent IP Address&quot;]
+    E --&gt; F[&quot;No ACK Ever Returns&lt;br/&gt;Connection Stuck Half-Open&quot;]
+    F --&gt; G[&quot;Server Memory Exhausted&lt;br/&gt;by Thousands of Half-Open Sessions&quot;]
+    G --&gt; H[&quot;Legitimate Users&lt;br/&gt;Rejected or Delayed&quot;]
+</code></pre>
+<p>The following diagram compares the normal handshake path with the attack path:</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Normal[&quot;Normal 3-Way Handshake&quot;]
+        direction LR
+        N1[&quot;Client Sends SYN&quot;] --&gt; N2[&quot;Server Sends SYN-ACK&quot;] --&gt; N3[&quot;Client Sends ACK&quot;] --&gt; N4[&quot;Connection Established&quot;]
+    end
+    subgraph Attack[&quot;SYN Flood Attack&quot;]
+        direction LR
+        A1[&quot;Attacker Sends SYN&lt;br/&gt;With Spoofed Source IP&quot;] --&gt; A2[&quot;Server Sends SYN-ACK&lt;br/&gt;To Fake Address&quot;] --&gt; A3[&quot;No ACK Ever Arrives&quot;] --&gt; A4[&quot;Connection Remains&lt;br/&gt;Half-Open Until Timeout&quot;]
+    end
+</code></pre>
+<h2>Defenses and Their Limitations</h2>
+<p>There are two main approaches used to defend against SYN Flood attacks:</p>
+<h3>Option 1: Shorten the Timeout Window</h3>
+<p>Instead of having the server wait 30 seconds for the ACK, it can be configured to give up much faster (for example, 5-10 seconds).</p>
+<p>This reduces how long each fake session ties up memory.</p>
+<blockquote>
+<p>[!WARNING]
+<strong>The limitation of this solution</strong>: if the attack is strong enough (a very high packet rate), even a short timeout won&#39;t help, because the attacker can still flood the server faster than the old sessions expire.</p>
+</blockquote>
+<h3>Option 2: SYN Proxying (Handshake Proxy)</h3>
+<p>Some advanced firewalls and load balancers can intercept the handshake on behalf of the server.</p>
+<p>The firewall itself completes the 3-way handshake with the client first and verifies that the connection is real and legitimate. Only after the handshake is confirmed does the firewall establish the actual connection with the real server.</p>
+<p>This means the fake SYNs are filtered out <strong>before</strong> they ever reach the real server or become a burden on it.</p>
+<blockquote>
+<p>[!TIP]
+Think of this solution like assigning a security guard who stops every visitor at the main gate, verifies their identity, and only then lets them walk to the real receptionist, so the receptionist never has to deal with a fake visitor in the first place.</p>
+</blockquote>
+<p>The following table summarizes the difference between the two solutions:</p>
+<table>
+<thead>
+<tr>
+<th>Solution</th>
+<th>Advantage</th>
+<th>Limitations</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Shortening Timeout</strong></td>
+<td>Easy to implement and low cost</td>
+<td>Limited effectiveness against very strong attacks (high packet rate)</td>
+</tr>
+<tr>
+<td><strong>SYN Proxying</strong></td>
+<td>Very effective; it stops the attack from reaching the real server at all</td>
+<td>Requires advanced infrastructure (firewalls/load balancers) and a higher cost</td>
+</tr>
+</tbody></table>
+<h2>Career Connection</h2>
+<p>Understanding SYN Flood has direct applications in several career paths:</p>
+<ul>
+<li>In the <strong>SOC</strong>, monitoring SYN packet rates and half-open sessions helps detect DoS attacks early.</li>
+<li>In <strong>Network Security Engineering</strong>, configuring firewalls and enabling SYN Proxying is a core part of designing an attack-resistant network infrastructure.</li>
+<li>In <strong>Incident Response</strong>, handling a real SYN Flood attack requires a precise understanding of how the attack works in order to mitigate its impact quickly.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>3-Way Handshake</strong></td>
+<td>The process of establishing a TCP connection in three steps: SYN, SYN-ACK, and ACK.</td>
+</tr>
+<tr>
+<td><strong>SYN Flood</strong></td>
+<td>An attack that abuses the handshake by sending a huge number of SYN requests without completing the connection, with the aim of exhausting the server&#39;s resources.</td>
+</tr>
+<tr>
+<td><strong>Half-Open Session</strong></td>
+<td>A TCP connection session that stopped at the SYN-ACK stage and never received a final ACK to complete it.</td>
+</tr>
+<tr>
+<td><strong>Denial of Service (DoS)</strong></td>
+<td>An attack that aims to prevent legitimate users from accessing a specific service.</td>
+</tr>
+<tr>
+<td><strong>Botnet</strong></td>
+<td>A group of compromised devices (zombie machines) controlled by the attacker to carry out attacks collectively.</td>
+</tr>
+<tr>
+<td><strong>Spoofed Source IP</strong></td>
+<td>A fake IP address placed as the source in a packet, usually not belonging to any real device.</td>
+</tr>
+<tr>
+<td><strong>SYN Proxying</strong></td>
+<td>A defensive mechanism in which an intermediary device (such as a firewall) completes the handshake on behalf of the server before passing the connection on.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>The <strong>3-Way Handshake</strong> is the normal way to establish a TCP connection, through the SYN, SYN-ACK, and ACK steps.</li>
+<li>The server reserves memory and waits about 30 seconds after every SYN to support multiple legitimate users at the same time, and this is the behavior the attacker exploits.</li>
+<li>In a <strong>SYN Flood</strong>, the attacker sends a huge number of SYN packets without ever completing the handshake, which exhausts the server&#39;s memory and prevents real users from accessing it (<strong>Denial of Service</strong>).</li>
+<li>The attacker doesn&#39;t need millions of real machines; a relatively small <strong>botnet</strong> can generate a huge volume of fake SYN packets at high speed.</li>
+<li>Each packet contains a <strong>spoofed source IP</strong> to make sure the server&#39;s SYN-ACK reply doesn&#39;t reach anyone, so the handshake will never complete.</li>
+<li>Defenses include <strong>shortening the timeout</strong> (limited effectiveness against strong attacks) and <strong>SYN Proxying</strong> (more effective, but more expensive).</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/dns-attacks/"><small>Previous</small>DNS Attacks</a>
+        <a class="next" href="notes/intro/watering-hole-attack/"><small>Next</small>Watering Hole Attack</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

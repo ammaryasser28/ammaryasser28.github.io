@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Password Cracking Techniques | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand the four main techniques attackers use to crack passwords, what makes each one faster or slower than the others, and why GPUs and…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/password-cracking-techniques/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/password-cracking-techniques/">
+<meta property="og:title" content="Password Cracking Techniques | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand the four main techniques attackers use to crack passwords, what makes each one faster or slower than the others, and why GPUs and…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/password-cracking-techniques.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Password Cracking Techniques, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Password Cracking Techniques","description":"You'll understand the four main techniques attackers use to crack passwords, what makes each one faster or slower than the others, and why GPUs and…","url":"https://ammaryasser28.github.io/notes/essentials/password-cracking-techniques/","image":"https://ammaryasser28.github.io/og/essentials/password-cracking-techniques.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-10-11"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Password Cracking Techniques","item":"https://ammaryasser28.github.io/notes/essentials/password-cracking-techniques/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Password Cracking Techniques</li></ol></nav>
+      <header class="note-head"><h1>Password Cracking Techniques</h1>
+        <p class="meta">Cybersecurity Essentials · Password Security &amp; Authentication · Note 23 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Password Cracking Techniques</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Password Hashing, Salting, and Peppering</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم الأربع تقنيات الأساسية اللي المهاجمين بيستخدموها لكسر الـ passwords، وإيه اللي بيخلي كل واحدة فيهم أسرع أو أبطأ من التانية، وليه الـ GPU وquantum computing بيتذكروا دايماً في السياق ده.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain how <strong>brute force attacks</strong> work, and why they are mathematically guaranteed to succeed given unlimited time.</li>
+<li>Explain why <strong>GPU acceleration</strong> matters so much for password cracking, and how it differs structurally from CPU computation.</li>
+<li>Explain how <strong>dictionary attacks</strong> trade completeness for speed, and why wordlists like <code>rockyou.txt</code> remain relevant today.</li>
+<li>Explain how <strong>hybrid attacks</strong> combine dictionary words with rule-based mutations, and why they defeat the common &quot;swap letters for symbols&quot; habit.</li>
+<li>Explain how <strong>rainbow tables</strong> turn cracking into a lookup instead of a computation, and why salting defeats them completely.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/password-cracking-techniques/#dictionary-attack">Dictionary Attack</a><ul>
+<li><a href="notes/essentials/password-cracking-techniques/#the-core-idea">The Core Idea</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#popular-wordlists">Popular Wordlists</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#the-weak-point">The Weak Point</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#the-real-vulnerability-is-human-behavior">The Real Vulnerability Is Human Behavior</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-cracking-techniques/#hybrid-attack">Hybrid Attack</a><ul>
+<li><a href="notes/essentials/password-cracking-techniques/#how-it-works">How It Works</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#why-character-substitution-does-not-help">Why Character Substitution Does Not Help</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#rule-files-in-practice">Rule Files in Practice</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-cracking-techniques/#pre-computed-attack-rainbow-tables">Pre-Computed Attack: Rainbow Tables</a><ul>
+<li><a href="notes/essentials/password-cracking-techniques/#the-time-memory-trade-off">The Time-Memory Trade-Off</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#the-lookup-process">The Lookup Process</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#why-salting-defeats-this-completely">Why Salting Defeats This Completely</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-cracking-techniques/#comparing-the-four-techniques">Comparing the Four Techniques</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#summary">Summary</a></li>
+</ul>
+<h2>Brute Force Attack</h2>
+<h3>The Core Guarantee</h3>
+<p><strong>Brute force</strong> بيولّد ويجرّب <strong>كل تركيبة ممكنة من الحروف بشكل منهجي</strong>، لحد ما الـ password الصحيح يتلقى.</p>
+<p><strong>نظراً لوقت غير محدود</strong>، الـ brute force <strong>مضمون رياضياً إنه ينجح</strong>، مش مسألة &quot;لو&quot;، دي مسألة &quot;إمتى بس&quot;.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Try: a&quot;] --&gt; B[&quot;Try: b&quot;]
+    B --&gt; C[&quot;...&quot;]
+    C --&gt; D[&quot;Try: aa&quot;]
+    D --&gt; E[&quot;...&quot;]
+    E --&gt; F[&quot;Eventually: the correct password&quot;]
+</code></pre>
+<h3>Why GPUs Change Everything</h3>
+<p>السرعة هنا هي <strong>دالة مباشرة في قوة الحوسبة</strong>. ده السبب في إن <strong>GPU acceleration</strong> مهم جداً: الـ GPUs فيها <strong>آلاف من الـ cores الصغيرة</strong> مصممة أصلاً للعمليات الحسابية المتوازية (originally لعرض الجرافيكس)، وده بيتطابق تماماً مع حساب الـ hash.</p>
+<p>النتيجة: تقدر تحسب <strong>مليارات من محاولات الـ hash في الثانية</strong>، عن طريق <strong>تقسيم الشغل عبر الـ cores</strong> بدل ما تجرب password واحد في المرة بشكل تسلسلي على CPU.</p>
+<table>
+<thead>
+<tr>
+<th>Hardware</th>
+<th>Approach</th>
+<th>Relative Speed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU</td>
+<td>محاولة واحدة في المرة، تسلسلياً</td>
+<td>أبطأ بكتير</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>آلاف المحاولات بالتوازي</td>
+<td>أسرع بمراحل</td>
+</tr>
+</tbody></table>
+<p>أدوات شائعة: <strong>Hashcat</strong>، <strong>John the Ripper</strong> (الاتنين بيدعموا GPU acceleration).</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;CPU: sequential, one attempt at a time&quot;] --&gt; B[&quot;Billions of hashes per second not feasible&quot;]
+    C[&quot;GPU: thousands of cores in parallel&quot;] --&gt; D[&quot;Billions of hashes per second achievable&quot;]
+</code></pre>
+<h3>The Quantum Computing Threat</h3>
+<p>خوارزميات زي <strong>Grover&#39;s algorithm</strong> ممكن نظرياً تدي <strong>تسريع تربيعي (quadratic speedup)</strong> لعملية الـ brute-forcing للـ symmetric keys والـ hashes، يعني مساحة بحث كانت هتاخد سنين تقليدياً، ممكن <strong>تنكمش بشكل كبير</strong>.</p>
+<p>مع ذلك، <strong>أجهزة quantum computing ذات علاقة حقيقية بالتشفير وبحجم كافٍ لسه مش موجودة عملياً</strong> حتى الآن.</p>
+<blockquote>
+<p>[!NOTE]
+This is a forward-looking consideration, not a current practical threat. It is worth knowing the concept exists in security discussions, but it does not change today&#39;s password policy recommendations.</p>
+</blockquote>
+<h3>The Trade-Off</h3>
+<p>الـ brute force هو <strong>الطريقة الأبطأ لكل وحدة إضافية من قوة الـ password</strong>. كل حرف إضافي **بيزود الـ keyspace (مساحة البحث) أسياً (exponentially)**، فرغم إنه مضمون، هو <strong>غالباً غير عملي</strong> ضد passwords معقدة من غير موارد حوسبة ضخمة.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Password length: 6&quot;] --&gt; B[&quot;Keyspace: small&quot;]
+    C[&quot;Password length: 12&quot;] --&gt; D[&quot;Keyspace: exponentially larger&quot;]
+    D --&gt; E[&quot;Brute force becomes impractical without massive compute&quot;]
+</code></pre>
+<h2>Dictionary Attack</h2>
+<h3>The Core Idea</h3>
+<p>بيستخدم <strong>wordlist جاهز</strong> (ملف نصي) فيه passwords شائعة، أو credentials مسربة، أو مرشّحات محتملة، وبيجرّب كل واحد <strong>مباشرة</strong> ضد الهدف.</p>
+<p>ده <strong>أسرع بكتير من الـ brute force</strong>، لأنه <strong>مش بيجرب الـ keyspace كامل</strong>، بيجرب <strong>المرشّحين الواقعيين بس</strong>.</p>
+<h3>Popular Wordlists</h3>
+<table>
+<thead>
+<tr>
+<th>Wordlist</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>rockyou.txt</code></td>
+<td>من <strong>data breach حقيقي سنة 2009</strong>، شائع جداً في الـ labs والـ CTFs</td>
+</tr>
+<tr>
+<td><strong>SecLists</strong></td>
+<td>مستودع GitHub ضخم فيه wordlists لأغراض كتير: passwords, usernames, fuzzing payloads، وغيرها</td>
+</tr>
+</tbody></table>
+<h3>The Weak Point</h3>
+<p>الفعالية <strong>كلها بتعتمد على جودة الـ wordlist</strong>؛ مفيدة بس ضد passwords <strong>موجودة فعلاً في القايمة</strong>. عديم الفايدة ضد passwords <strong>فريدة، عشوائية، أو طويلة بما يكفي</strong> ومش موجودة في أي قايمة.</p>
+<h3>The Real Vulnerability Is Human Behavior</h3>
+<p>الثغرة الحقيقية المستغلة هنا هي <strong>سلوك البشر</strong>. الناس بتعيد استخدام أنماط شائعة (<code>password123</code>، <code>qwerty</code>، أسماء الحيوانات الأليفة، فرق كرة القدم)، والـ wordlists دي <strong>مبنية فعلياً من داتا اختراقات حقيقية</strong> بتوضح إيه اللي الناس فعلاً بتختاره.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Real-world data breaches&quot;] --&gt; B[&quot;Reveal actual password choices people make&quot;]
+    B --&gt; C[&quot;Compiled into wordlists like rockyou.txt&quot;]
+    C --&gt; D[&quot;Dictionary attack exploits predictable human behavior&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+A dictionary attack is not guessing in the mathematical sense; it is pattern-matching against documented human behavior. This is why password policies focused purely on complexity rules (one uppercase, one symbol) are less effective than they appear: predictable patterns still end up in these lists.</p>
+</blockquote>
+<h2>Hybrid Attack</h2>
+<h3>How It Works</h3>
+<p>بيبدأ من <strong>كلمة أساسية من dictionary</strong> (مثلاً <code>catlover</code>)، وبيطبق <strong>قواعد تحويل (transformation rules)</strong>:</p>
+<ul>
+<li>استبدال الحروف (character substitution): <code>a→@</code>, <code>o→0</code></li>
+<li>إضافة أرقام وسنوات: <code>catlover2024</code></li>
+<li>تغييرات في حالة الحروف (capitalization): <code>Catlover</code></li>
+<li>إضافة رموز: <code>catlover!</code></li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Base word: catlover&quot;] --&gt; B[&quot;Substitution: c@tlover&quot;]
+    A --&gt; C[&quot;Append year: catlover2024&quot;]
+    A --&gt; D[&quot;Capitalize: Catlover&quot;]
+    A --&gt; E[&quot;Append symbol: catlover!&quot;]
+</code></pre>
+<h3>Why Character Substitution Does Not Help</h3>
+<p>الهجوم ده بيستهدف <strong>الاعتقاد الشائع (والخاطئ)</strong> إن استبدال الحروف بأرقام ورموز <strong>بيقوّي الـ password بشكل معنوي</strong>.</p>
+<p>المهاجمين <strong>أصلاً أتمتوا بالظبط أنماط الاستبدال دي</strong>، لأنها <strong>متوقعة جداً</strong>.</p>
+<blockquote>
+<p>[!WARNING]
+Replacing &quot;a&quot; with &quot;@&quot; or &quot;o&quot; with &quot;0&quot; feels clever, but it follows a predictable pattern attackers have automated for years. A truly stronger password comes from length and genuine randomness, not from substitution patterns that are already well-known.</p>
+</blockquote>
+<h3>Rule Files in Practice</h3>
+<p>أدوات زي <strong>Hashcat</strong> بتنفذ ده عن طريق <strong>rule files</strong> (<code>.rule</code>)، وهي ملفات بتحدد أنماط التحويل دي وتطبقها على <strong>كل كلمة في الـ dictionary الأساسي</strong>، وده بيوسّع التغطية الفعلية <strong>بشكل هائل من غير الحاجة لـ wordlist خام أكبر</strong>.</p>
+<p>الهجوم ده <strong>نقطة وسط</strong>: أسرع من الـ brute force، وأشمل من الـ dictionary attack العادي.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Base dictionary&quot;] --&gt; B[&quot;Rule file applies mutations to every word&quot;]
+    B --&gt; C[&quot;Effective coverage massively expanded, no bigger raw wordlist needed&quot;]
+</code></pre>
+<h2>Pre-Computed Attack: Rainbow Tables</h2>
+<h3>The Time-Memory Trade-Off</h3>
+<p>بدل حساب الـ hashes أثناء الهجوم نفسه، hashes لمجموعات ضخمة من الـ passwords المحتملة <strong>بتتحسب مسبقاً وتتخزن</strong> في بنية بحث (lookup structure) اسمها <strong>Rainbow Table</strong>.</p>
+<p>ده <strong>time-memory trade-off</strong>: الحساب الثقيل بيتم <strong>مرة واحدة، مقدماً</strong>، ومخزّن. النتيجة: الهجوم الفعلي بيبقى <strong>lookup شبه فوري</strong>، مش حساب حي.</p>
+<h3>The Lookup Process</h3>
+<ul>
+<li>المهاجم بيلتقط hash الـ password بتاع الهدف.</li>
+<li>بيدور في الـ rainbow table عن hash مطابق.</li>
+<li>لو لقى تطابق، الجدول <strong>بيديه مباشرة النص الصريح</strong> اللي أنتج الـ hash ده.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Capture target&#39;s password hash&quot;] --&gt; B[&quot;Search rainbow table for matching hash&quot;]
+    B --&gt; C{&quot;Match found?&quot;}
+    C --&gt;|&quot;Yes&quot;| D[&quot;Table directly gives the plaintext&quot;]
+    C --&gt;|&quot;No&quot;| E[&quot;No result from this table&quot;]
+</code></pre>
+<h3>Why Salting Defeats This Completely</h3>
+<p><strong>Salting بيلغي الهجوم ده تماماً</strong>.</p>
+<p>الـ <strong>salt</strong> هو داتا عشوائية بتتضاف للـ password <strong>قبل الـ hashing</strong>، فريدة لكل مستخدم. بما إن الـ rainbow table <strong>اتحسبت مسبقاً لـ hashes من غير salt</strong> (أو بـ salt مختلف)، الـ hash المخزّن <strong>مش هيتطابق</strong>.</p>
+<p>المهاجم هيحتاج <strong>يبني rainbow table منفصل تماماً لكل قيمة salt ممكنة</strong>، وده <strong>بيلغي الغرض الكامل من الحساب المسبق</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Rainbow table precomputed for: hash(password)&quot;] --&gt; B{&quot;System stores: hash(password + unique_salt)?&quot;}
+    B --&gt;|&quot;No salting&quot;| C[&quot;Table lookup works instantly&quot;]
+    B --&gt;|&quot;Unique salt per user&quot;| D[&quot;Need a separate table per salt value&quot;]
+    D --&gt; E[&quot;Computationally impractical, precomputation defeated&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+This is precisely why modern systems store <code>hash(password + unique_salt)</code> rather than <code>hash(password)</code> alone, a point covered in depth in the Password Hashing, Salting, and Peppering file. Rainbow tables and salting are the direct attack-and-defense pair that explains why salting became standard practice.</p>
+</blockquote>
+<h2>Comparing the Four Techniques</h2>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Coverage</th>
+<th>Speed</th>
+<th>Key Weakness It Exploits</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Brute Force</td>
+<td>كل تركيبة ممكنة</td>
+<td>الأبطأ نسبياً</td>
+<td>ضمان رياضي، لكن غير عملي ضد passwords معقدة</td>
+</tr>
+<tr>
+<td>Dictionary</td>
+<td>مرشّحات واقعية بس</td>
+<td>أسرع من brute force</td>
+<td>سلوك البشر المتوقع</td>
+</tr>
+<tr>
+<td>Hybrid</td>
+<td>dictionary + تحويلات</td>
+<td>وسط</td>
+<td>اعتقاد خاطئ إن substitution بيقوّي الـ password</td>
+</tr>
+<tr>
+<td>Rainbow Table</td>
+<td>hashes محسوبة مسبقاً</td>
+<td>شبه فوري، لو الجدول موجود</td>
+<td>غياب الـ salting</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Brute Force: guaranteed, slowest&quot;] --&gt; B[&quot;Dictionary: realistic candidates only&quot;]
+    B --&gt; C[&quot;Hybrid: dictionary + mutation rules&quot;]
+    C --&gt; D[&quot;Rainbow Table: precomputed, near-instant lookup&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Notice the progression: each technique trades completeness for speed, except the rainbow table, which trades storage space for speed instead. Understanding which trade-off each defense targets (longer passwords defeat brute force and dictionary attacks, salting defeats rainbow tables) is more useful than memorizing the techniques in isolation.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Recognizes signs of offline cracking attempts and advises on password policy effectiveness against each technique</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Directly applies these four techniques, using tools like Hashcat and John the Ripper, during authorized assessments</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Password complexity and salting requirements in policy documents map directly to which attacks they actually mitigate</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud identity providers apply salting and rate limiting natively, reducing exposure to all four techniques by default</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Brute Force Attack</td>
+<td>Systematically trying every possible character combination until the correct password is found</td>
+</tr>
+<tr>
+<td>Keyspace</td>
+<td>The total search space of possible password combinations</td>
+</tr>
+<tr>
+<td>GPU Acceleration</td>
+<td>Using a graphics processing unit&#39;s parallel cores to compute hashes far faster than a CPU</td>
+</tr>
+<tr>
+<td>Dictionary Attack</td>
+<td>Testing a prebuilt wordlist of likely passwords directly against a target</td>
+</tr>
+<tr>
+<td>Hybrid Attack</td>
+<td>Combining dictionary words with rule-based mutations such as substitutions and appended numbers</td>
+</tr>
+<tr>
+<td>Rule File</td>
+<td>A file defining mutation patterns applied to a base wordlist, used by tools like Hashcat</td>
+</tr>
+<tr>
+<td>Rainbow Table</td>
+<td>A precomputed lookup structure mapping hashes to the plaintext passwords that produced them</td>
+</tr>
+<tr>
+<td>Time-Memory Trade-Off</td>
+<td>Doing heavy computation once in advance and storing the result, to make the actual attack a fast lookup</td>
+</tr>
+<tr>
+<td>Salt</td>
+<td>A random value added to a password before hashing, unique per user, defeating rainbow tables</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Brute force is guaranteed but slow:</strong> هيحقق النجاح أكيد مع وقت غير محدود، لكن كل حرف إضافي بيزود مساحة البحث أسياً.</li>
+<li><strong>GPUs transform cracking speed:</strong> آلاف الـ cores المتوازية بتخلي حساب مليارات الـ hashes في الثانية ممكناً.</li>
+<li><strong>Dictionary attacks exploit human predictability:</strong> مش بتجرب الـ keyspace كامل، بتجرب أنماط واقعية مبنية من اختراقات حقيقية زي rockyou.txt.</li>
+<li><strong>Hybrid attacks defeat the &quot;swap letters for symbols&quot; myth:</strong> المهاجمين أتمتوا بالظبط أنماط الاستبدال دي.</li>
+<li><strong>Rainbow tables turn cracking into a lookup:</strong> حساب ثقيل مرة واحدة مقدماً، وبعدين استرجاع شبه فوري.</li>
+<li><strong>Salting is the direct counter to rainbow tables:</strong> قيمة فريدة لكل مستخدم بتلغي فايدة الجدول المحسوب مسبقاً بالكامل.</li>
+<li><strong>Each technique trades a different resource:</strong> الوقت، الدقة، أو التخزين، وفهم المقايضة دي أهم من حفظ التقنيات الأربعة لوحدها.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Password Cracking Techniques</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Password Hashing, Salting, and Peppering</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand the four main techniques attackers use to crack passwords, what makes each one faster or slower than the others, and why GPUs and quantum computing always come up in this context.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain how <strong>brute force attacks</strong> work, and why they are mathematically guaranteed to succeed given unlimited time.</li>
+<li>Explain why <strong>GPU acceleration</strong> matters so much for password cracking, and how it differs structurally from CPU computation.</li>
+<li>Explain how <strong>dictionary attacks</strong> trade completeness for speed, and why wordlists like <code>rockyou.txt</code> remain relevant today.</li>
+<li>Explain how <strong>hybrid attacks</strong> combine dictionary words with rule-based mutations, and why they defeat the common &quot;swap letters for symbols&quot; habit.</li>
+<li>Explain how <strong>rainbow tables</strong> turn cracking into a lookup instead of a computation, and why salting defeats them completely.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/password-cracking-techniques/#dictionary-attack">Dictionary Attack</a><ul>
+<li><a href="notes/essentials/password-cracking-techniques/#the-core-idea">The Core Idea</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#popular-wordlists">Popular Wordlists</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#the-weak-point">The Weak Point</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#the-real-vulnerability-is-human-behavior">The Real Vulnerability Is Human Behavior</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-cracking-techniques/#hybrid-attack">Hybrid Attack</a><ul>
+<li><a href="notes/essentials/password-cracking-techniques/#how-it-works">How It Works</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#why-character-substitution-does-not-help">Why Character Substitution Does Not Help</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#rule-files-in-practice">Rule Files in Practice</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-cracking-techniques/#pre-computed-attack-rainbow-tables">Pre-Computed Attack: Rainbow Tables</a><ul>
+<li><a href="notes/essentials/password-cracking-techniques/#the-time-memory-trade-off">The Time-Memory Trade-Off</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#the-lookup-process">The Lookup Process</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#why-salting-defeats-this-completely">Why Salting Defeats This Completely</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-cracking-techniques/#comparing-the-four-techniques">Comparing the Four Techniques</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/password-cracking-techniques/#summary">Summary</a></li>
+</ul>
+<h2>Brute Force Attack</h2>
+<h3>The Core Guarantee</h3>
+<p><strong>Brute force</strong> <strong>systematically generates and tries every possible combination of characters</strong> until the correct password is found.</p>
+<p><strong>Given unlimited time</strong>, brute force is <strong>mathematically guaranteed to succeed</strong>. It&#39;s not a question of &quot;if,&quot; only of &quot;when.&quot;</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Try: a&quot;] --&gt; B[&quot;Try: b&quot;]
+    B --&gt; C[&quot;...&quot;]
+    C --&gt; D[&quot;Try: aa&quot;]
+    D --&gt; E[&quot;...&quot;]
+    E --&gt; F[&quot;Eventually: the correct password&quot;]
+</code></pre>
+<h3>Why GPUs Change Everything</h3>
+<p>Speed here is a <strong>direct function of computing power</strong>. That&#39;s why <strong>GPU acceleration</strong> matters so much: GPUs contain <strong>thousands of small cores</strong> designed for parallel computation (originally for rendering graphics), which maps perfectly onto hash computation.</p>
+<p>The result: you can compute <strong>billions of hash attempts per second</strong> by <strong>splitting the work across the cores</strong>, instead of trying one password at a time sequentially on a CPU.</p>
+<table>
+<thead>
+<tr>
+<th>Hardware</th>
+<th>Approach</th>
+<th>Relative Speed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU</td>
+<td>One attempt at a time, sequentially</td>
+<td>Much slower</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>Thousands of attempts in parallel</td>
+<td>Dramatically faster</td>
+</tr>
+</tbody></table>
+<p>Common tools: <strong>Hashcat</strong> and <strong>John the Ripper</strong> (both support GPU acceleration).</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;CPU: sequential, one attempt at a time&quot;] --&gt; B[&quot;Billions of hashes per second not feasible&quot;]
+    C[&quot;GPU: thousands of cores in parallel&quot;] --&gt; D[&quot;Billions of hashes per second achievable&quot;]
+</code></pre>
+<h3>The Quantum Computing Threat</h3>
+<p>Algorithms such as <strong>Grover&#39;s algorithm</strong> could theoretically provide a <strong>quadratic speedup</strong> for brute-forcing symmetric keys and hashes, meaning a search space that would traditionally take years could <strong>shrink significantly</strong>.</p>
+<p>However, <strong>cryptographically relevant quantum computers of sufficient size don&#39;t yet exist in practice</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+This is a forward-looking consideration, not a current practical threat. It is worth knowing the concept exists in security discussions, but it does not change today&#39;s password policy recommendations.</p>
+</blockquote>
+<h3>The Trade-Off</h3>
+<p>Brute force is the <strong>slowest method per additional unit of password strength</strong>. Every additional character <strong>increases the keyspace (the search space) exponentially</strong>, so although it&#39;s guaranteed, it&#39;s <strong>often impractical</strong> against complex passwords without massive computing resources.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Password length: 6&quot;] --&gt; B[&quot;Keyspace: small&quot;]
+    C[&quot;Password length: 12&quot;] --&gt; D[&quot;Keyspace: exponentially larger&quot;]
+    D --&gt; E[&quot;Brute force becomes impractical without massive compute&quot;]
+</code></pre>
+<h2>Dictionary Attack</h2>
+<h3>The Core Idea</h3>
+<p>It uses a <strong>ready-made wordlist</strong> (a text file) containing common passwords, leaked credentials, or likely candidates, and tries each one <strong>directly</strong> against the target.</p>
+<p>This is <strong>much faster than brute force</strong>, because it <strong>doesn&#39;t try the entire keyspace</strong>; it tries <strong>only the realistic candidates</strong>.</p>
+<h3>Popular Wordlists</h3>
+<table>
+<thead>
+<tr>
+<th>Wordlist</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>rockyou.txt</code></td>
+<td>From a <strong>real data breach in 2009</strong>; very common in labs and CTFs</td>
+</tr>
+<tr>
+<td><strong>SecLists</strong></td>
+<td>A huge GitHub repository with wordlists for many purposes: passwords, usernames, fuzzing payloads, and more</td>
+</tr>
+</tbody></table>
+<h3>The Weak Point</h3>
+<p>Its effectiveness <strong>depends entirely on the quality of the wordlist</strong>; it&#39;s only useful against passwords <strong>that are actually on the list</strong>. It&#39;s useless against passwords that are <strong>unique, random, or long enough</strong> and don&#39;t appear on any list.</p>
+<h3>The Real Vulnerability Is Human Behavior</h3>
+<p>The real vulnerability being exploited here is <strong>human behavior</strong>. People reuse common patterns (<code>password123</code>, <code>qwerty</code>, pet names, football teams), and these wordlists are <strong>actually built from real breach data</strong> that shows what people really choose.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Real-world data breaches&quot;] --&gt; B[&quot;Reveal actual password choices people make&quot;]
+    B --&gt; C[&quot;Compiled into wordlists like rockyou.txt&quot;]
+    C --&gt; D[&quot;Dictionary attack exploits predictable human behavior&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+A dictionary attack is not guessing in the mathematical sense; it is pattern-matching against documented human behavior. This is why password policies focused purely on complexity rules (one uppercase, one symbol) are less effective than they appear: predictable patterns still end up in these lists.</p>
+</blockquote>
+<h2>Hybrid Attack</h2>
+<h3>How It Works</h3>
+<p>It starts from a <strong>base word from a dictionary</strong> (for example, <code>catlover</code>) and applies <strong>transformation rules</strong>:</p>
+<ul>
+<li>Character substitution: <code>a→@</code>, <code>o→0</code></li>
+<li>Appending numbers and years: <code>catlover2024</code></li>
+<li>Capitalization changes: <code>Catlover</code></li>
+<li>Appending symbols: <code>catlover!</code></li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Base word: catlover&quot;] --&gt; B[&quot;Substitution: c@tlover&quot;]
+    A --&gt; C[&quot;Append year: catlover2024&quot;]
+    A --&gt; D[&quot;Capitalize: Catlover&quot;]
+    A --&gt; E[&quot;Append symbol: catlover!&quot;]
+</code></pre>
+<h3>Why Character Substitution Does Not Help</h3>
+<p>This attack targets the <strong>common (and mistaken) belief</strong> that replacing letters with numbers and symbols <strong>meaningfully strengthens the password</strong>.</p>
+<p>Attackers <strong>have already automated exactly these substitution patterns</strong>, because they&#39;re <strong>highly predictable</strong>.</p>
+<blockquote>
+<p>[!WARNING]
+Replacing &quot;a&quot; with &quot;@&quot; or &quot;o&quot; with &quot;0&quot; feels clever, but it follows a predictable pattern attackers have automated for years. A truly stronger password comes from length and genuine randomness, not from substitution patterns that are already well-known.</p>
+</blockquote>
+<h3>Rule Files in Practice</h3>
+<p>Tools such as <strong>Hashcat</strong> implement this through <strong>rule files</strong> (<code>.rule</code>), which define these transformation patterns and apply them to <strong>every word in the base dictionary</strong>, expanding the effective coverage <strong>enormously without needing a bigger raw wordlist</strong>.</p>
+<p>This attack is a <strong>middle ground</strong>: faster than brute force, and more comprehensive than a plain dictionary attack.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Base dictionary&quot;] --&gt; B[&quot;Rule file applies mutations to every word&quot;]
+    B --&gt; C[&quot;Effective coverage massively expanded, no bigger raw wordlist needed&quot;]
+</code></pre>
+<h2>Pre-Computed Attack: Rainbow Tables</h2>
+<h3>The Time-Memory Trade-Off</h3>
+<p>Instead of computing hashes during the attack itself, hashes for huge sets of likely passwords are <strong>computed in advance and stored</strong> in a lookup structure called a <strong>Rainbow Table</strong>.</p>
+<p>This is a <strong>time-memory trade-off</strong>: the heavy computation is done <strong>once, in advance</strong>, and stored. The result: the actual attack becomes a <strong>near-instant lookup</strong>, not a live computation.</p>
+<h3>The Lookup Process</h3>
+<ul>
+<li>The attacker captures the target&#39;s password hash.</li>
+<li>They search the rainbow table for a matching hash.</li>
+<li>If a match is found, the table <strong>directly gives them the plaintext</strong> that produced that hash.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Capture target&#39;s password hash&quot;] --&gt; B[&quot;Search rainbow table for matching hash&quot;]
+    B --&gt; C{&quot;Match found?&quot;}
+    C --&gt;|&quot;Yes&quot;| D[&quot;Table directly gives the plaintext&quot;]
+    C --&gt;|&quot;No&quot;| E[&quot;No result from this table&quot;]
+</code></pre>
+<h3>Why Salting Defeats This Completely</h3>
+<p><strong>Salting defeats this attack completely</strong>.</p>
+<p>A <strong>salt</strong> is random data added to the password <strong>before hashing</strong>, unique to each user. Since the rainbow table <strong>was precomputed for unsalted hashes</strong> (or with a different salt), the stored hash <strong>won&#39;t match</strong>.</p>
+<p>The attacker would need to <strong>build a completely separate rainbow table for every possible salt value</strong>, which <strong>defeats the entire purpose of precomputation</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Rainbow table precomputed for: hash(password)&quot;] --&gt; B{&quot;System stores: hash(password + unique_salt)?&quot;}
+    B --&gt;|&quot;No salting&quot;| C[&quot;Table lookup works instantly&quot;]
+    B --&gt;|&quot;Unique salt per user&quot;| D[&quot;Need a separate table per salt value&quot;]
+    D --&gt; E[&quot;Computationally impractical, precomputation defeated&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+This is precisely why modern systems store <code>hash(password + unique_salt)</code> rather than <code>hash(password)</code> alone, a point covered in depth in the Password Hashing, Salting, and Peppering file. Rainbow tables and salting are the direct attack-and-defense pair that explains why salting became standard practice.</p>
+</blockquote>
+<h2>Comparing the Four Techniques</h2>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Coverage</th>
+<th>Speed</th>
+<th>Key Weakness It Exploits</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Brute Force</td>
+<td>Every possible combination</td>
+<td>Relatively the slowest</td>
+<td>A mathematical guarantee, but impractical against complex passwords</td>
+</tr>
+<tr>
+<td>Dictionary</td>
+<td>Realistic candidates only</td>
+<td>Faster than brute force</td>
+<td>Predictable human behavior</td>
+</tr>
+<tr>
+<td>Hybrid</td>
+<td>Dictionary + transformations</td>
+<td>Medium</td>
+<td>The mistaken belief that substitution strengthens the password</td>
+</tr>
+<tr>
+<td>Rainbow Table</td>
+<td>Precomputed hashes</td>
+<td>Near-instant, if the table exists</td>
+<td>The absence of salting</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Brute Force: guaranteed, slowest&quot;] --&gt; B[&quot;Dictionary: realistic candidates only&quot;]
+    B --&gt; C[&quot;Hybrid: dictionary + mutation rules&quot;]
+    C --&gt; D[&quot;Rainbow Table: precomputed, near-instant lookup&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Notice the progression: each technique trades completeness for speed, except the rainbow table, which trades storage space for speed instead. Understanding which trade-off each defense targets (longer passwords defeat brute force and dictionary attacks, salting defeats rainbow tables) is more useful than memorizing the techniques in isolation.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Recognizes signs of offline cracking attempts and advises on password policy effectiveness against each technique</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Directly applies these four techniques, using tools like Hashcat and John the Ripper, during authorized assessments</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Password complexity and salting requirements in policy documents map directly to which attacks they actually mitigate</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud identity providers apply salting and rate limiting natively, reducing exposure to all four techniques by default</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Brute Force Attack</td>
+<td>Systematically trying every possible character combination until the correct password is found</td>
+</tr>
+<tr>
+<td>Keyspace</td>
+<td>The total search space of possible password combinations</td>
+</tr>
+<tr>
+<td>GPU Acceleration</td>
+<td>Using a graphics processing unit&#39;s parallel cores to compute hashes far faster than a CPU</td>
+</tr>
+<tr>
+<td>Dictionary Attack</td>
+<td>Testing a prebuilt wordlist of likely passwords directly against a target</td>
+</tr>
+<tr>
+<td>Hybrid Attack</td>
+<td>Combining dictionary words with rule-based mutations such as substitutions and appended numbers</td>
+</tr>
+<tr>
+<td>Rule File</td>
+<td>A file defining mutation patterns applied to a base wordlist, used by tools like Hashcat</td>
+</tr>
+<tr>
+<td>Rainbow Table</td>
+<td>A precomputed lookup structure mapping hashes to the plaintext passwords that produced them</td>
+</tr>
+<tr>
+<td>Time-Memory Trade-Off</td>
+<td>Doing heavy computation once in advance and storing the result, to make the actual attack a fast lookup</td>
+</tr>
+<tr>
+<td>Salt</td>
+<td>A random value added to a password before hashing, unique per user, defeating rainbow tables</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Brute force is guaranteed but slow:</strong> It will definitely succeed given unlimited time, but every additional character increases the search space exponentially.</li>
+<li><strong>GPUs transform cracking speed:</strong> Thousands of parallel cores make computing billions of hashes per second possible.</li>
+<li><strong>Dictionary attacks exploit human predictability:</strong> They don&#39;t try the entire keyspace; they try realistic patterns built from real breaches such as rockyou.txt.</li>
+<li><strong>Hybrid attacks defeat the &quot;swap letters for symbols&quot; myth:</strong> Attackers have automated exactly these substitution patterns.</li>
+<li><strong>Rainbow tables turn cracking into a lookup:</strong> Heavy computation once, in advance, then near-instant retrieval.</li>
+<li><strong>Salting is the direct counter to rainbow tables:</strong> A unique value per user completely eliminates the usefulness of the precomputed table.</li>
+<li><strong>Each technique trades a different resource:</strong> Time, accuracy, or storage, and understanding that trade-off matters more than memorizing the four techniques in isolation.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/password-hashing-salting-and-peppering/"><small>Previous</small>Password Hashing, Salting &amp; Peppering</a>
+        <a class="next" href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/"><small>Next</small>Windows Authentication Hashes — LM, NTLM &amp; NTLMv2</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FTP &amp; SFTP | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how FTP transfers files using two separate connections (Control and Data), why using it has become a real security risk because of its…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/ftp-and-sftp/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/ftp-and-sftp/">
+<meta property="og:title" content="FTP &amp; SFTP | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how FTP transfers files using two separate connections (Control and Data), why using it has become a real security risk because of its…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/ftp-and-sftp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FTP &amp; SFTP, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"FTP & SFTP","description":"You'll understand how FTP transfers files using two separate connections (Control and Data), why using it has become a real security risk because of its…","url":"https://ammaryasser28.github.io/notes/pre-security/ftp-and-sftp/","image":"https://ammaryasser28.github.io/og/pre-security/ftp-and-sftp.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-08-07"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"FTP & SFTP","item":"https://ammaryasser28.github.io/notes/pre-security/ftp-and-sftp/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">FTP &amp; SFTP</li></ol></nav>
+      <header class="note-head"><h1>FTP &amp; SFTP</h1>
+        <p class="meta">Pre-Security · Network Protocols &amp; Services · Note 30 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي FTP بينقل الملفات باستخدام اتصالين منفصلين (Control وData)، وليه استخدامه أصبح خطر أمني حقيقي بسبب غياب التشفير بالكامل، وإزاي SFTP بيحل المشكلة دي عن طريق نفق SSH مشفر بالكامل.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p><strong>FTP (File Transfer Protocol)</strong> هو بروتوكول شبكة بيستخدم لنقل الملفات بين نظامين:</p>
+<ul>
+<li><strong>Client</strong> (جهاز المستخدم)</li>
+<li><strong>FTP Server</strong></li>
+</ul>
+<p>باستخدام FTP، تقدر:</p>
+<ul>
+<li>Upload files</li>
+<li>Download files</li>
+<li>Browse server directories</li>
+<li>Delete or modify files</li>
+</ul>
+<p>ببساطة: <strong>FTP هي طريقة لنقل الملفات بين جهازك وسيرفر بعيد</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    Client[&quot;Client&quot;] --&gt;|Upload/Download/Browse/Delete| Server[&quot;FTP Server&quot;]
+</code></pre>
+<hr>
+<h2>Basic Information</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Application Layer (Layer 7)</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>Ports</td>
+<td>Port 21 – Control connection (commands) / Port 20 – Data connection (file transfer)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>How FTP Works</h2>
+<p>FTP بيستخدم <strong>اتصالين منفصلين</strong>:</p>
+<h3>Control Connection (Port 21)</h3>
+<p>بيستخدم للأوامر زي:</p>
+<ul>
+<li>Login</li>
+<li>List files</li>
+<li>Upload/Delete</li>
+</ul>
+<h3>Data Connection (Port 20)</h3>
+<p>بيستخدم لنقل الملفات الفعلي.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant Server as FTP Server
+
+    Client-&gt;&gt;Server: Control Connection (Port 21) - Login
+    Server-&gt;&gt;Client: Authenticated
+    Client-&gt;&gt;Server: Control Connection - List / Upload / Delete Commands
+    Client-&gt;&gt;Server: Data Connection (Port 20) - Actual File Transfer
+    Server-&gt;&gt;Client: File Data Transferred
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+فكرة فصل الأوامر عن نقل البيانات في اتصالين منفصلين قديمة نسبيًا في تصميمها، وده جزء من السبب في تعقيد إعداد FTP خلف Firewalls (خصوصًا في وضع Active Mode) مقارنة بالبروتوكولات الحديثة.</p>
+</blockquote>
+<hr>
+<h2>Security Risk</h2>
+<p>المشكلة الأساسية في FTP:</p>
+<ul>
+<li><strong>No encryption</strong></li>
+<li>All data is sent as <strong>plaintext</strong>, including:<ul>
+<li>Username</li>
+<li>Password</li>
+<li>File contents</li>
+</ul>
+</li>
+</ul>
+<p>أي حد على نفس الشبكة باستخدام أدوات Packet Sniffing (زي Network Analyzers) يقدر:</p>
+<ul>
+<li>Capture login credentials</li>
+<li>Read transferred files</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    Client2[&quot;Client&quot;] --&gt;|Plaintext: Username, Password, Files| Server2[&quot;FTP Server&quot;]
+    Attacker[&quot;Attacker with Sniffer&quot;] -.-&gt;|Captures Everything| Client2
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+<strong>FTP over the internet = High security risk</strong>. أي استخدام لـ FTP عبر شبكة عامة أو الإنترنت مباشرة بيعرض بيانات الدخول ومحتوى الملفات بالكامل للخطر.</p>
+</blockquote>
+<hr>
+<h2>Secure Alternative – SFTP</h2>
+<p><strong>SFTP (SSH File Transfer Protocol)</strong> هو البديل الآمن لـ FTP.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Port</td>
+<td>22</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td>SSH</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td>Yes</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>How SFTP Works</h2>
+<p>بيتعمل <strong>Encrypted SSH Tunnel</strong> بين الـ Client والـ Server.</p>
+<p>جوه النفق ده:</p>
+<ul>
+<li>Commands are protected</li>
+<li>Files are encrypted</li>
+<li>Credentials are secure</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Tunnel[&quot;Encrypted SSH Tunnel (Port 22)&quot;]
+        direction LR
+        C[&quot;Client&quot;] --&gt; S[&quot;SFTP Server&quot;]
+    end
+</code></pre>
+<p>حتى لو الـ Traffic اتقفل (Intercepted)، البيانات مش هتتقدر تتقرا.</p>
+<blockquote>
+<p>[!IMPORTANT]
+على عكس FTP اللي بيستخدم اتصالين منفصلين (Control وData)، SFTP بيستخدم <strong>اتصال واحد فقط مشفر بالكامل</strong> على Port 22، وده بيخليه أبسط وأأمن في نفس الوقت.</p>
+</blockquote>
+<hr>
+<h2>FTP vs SFTP</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>FTP</th>
+<th>SFTP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Encryption</td>
+<td>None (Plaintext)</td>
+<td>Full Encryption (via SSH)</td>
+</tr>
+<tr>
+<td>Port(s)</td>
+<td>21 (Control) + 20 (Data)</td>
+<td>22 (Single Connection)</td>
+</tr>
+<tr>
+<td>Underlying Protocol</td>
+<td>TCP (direct)</td>
+<td>SSH</td>
+</tr>
+<tr>
+<td>Credential Security</td>
+<td>Exposed</td>
+<td>Protected</td>
+</tr>
+<tr>
+<td>File Content Security</td>
+<td>Readable if intercepted</td>
+<td>Unreadable if intercepted</td>
+</tr>
+<tr>
+<td>Firewall Configuration</td>
+<td>Complex (multiple ports/modes)</td>
+<td>Simple (single port)</td>
+</tr>
+<tr>
+<td>Recommended for Internet Use</td>
+<td>❌ No</td>
+<td>✅ Yes</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Security Note (SOC / Blue Team)</h2>
+<p>وجود FTP على أي نظام ممكن يشير لـ:</p>
+<ul>
+<li>Exposed credentials</li>
+<li>Risk of data leakage</li>
+<li>Weak security configuration</li>
+</ul>
+<hr>
+<h2>Best Practices</h2>
+<ul>
+<li>Disable FTP if not required</li>
+<li>Use SFTP or FTPS instead</li>
+<li>Monitor for plaintext credential transmission</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+اكتشاف <strong>Port 21 مفتوح</strong> على أي جهاز أثناء الـ Asset Discovery أو Vulnerability Scanning لازم يترفع كـ <strong>Finding</strong> أساسي، لأنه بيمثل نقطة ضعف واضحة ومباشرة حتى لو الـ Server نفسه محدث.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Credential Sniffing over FTP</td>
+<td>التقاط بيانات الدخول مباشرة من الـ Traffic غير المشفر</td>
+<td>T1040 - Network Sniffing</td>
+</tr>
+<tr>
+<td>Anonymous FTP Access</td>
+<td>بعض سيرفرات FTP بتكون معدة بإعدادات Anonymous Login، وده بيسمح لأي حد بالوصول من غير Authentication</td>
+<td>T1078 - Valid Accounts</td>
+</tr>
+<tr>
+<td>FTP Brute Force</td>
+<td>محاولات تخمين بيانات الدخول بشكل متكرر لأن FTP مش دايمًا بيدعم Rate Limiting قوي</td>
+<td>T1110 - Brute Force</td>
+</tr>
+<tr>
+<td>Data Exfiltration via FTP</td>
+<td>استخدام FTP كقناة لتهريب بيانات مسروقة، خصوصًا لأنه بروتوكول شائع ومش دايمًا بيتراقب بعمق</td>
+<td>T1048.003 - Exfiltration Over Unencrypted/Obfuscated Non-C2 Protocol</td>
+</tr>
+</tbody></table>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>عمل <strong>Port Scanning</strong> دوري على الشبكة لاكتشاف أي سيرفرات FTP نشطة غير موثقة</li>
+<li>مراقبة أي <strong>Traffic على Port 21</strong> والتأكد من عدم وجود بيانات دخول أو ملفات حساسة بتتنقل من غيرها تشفير</li>
+<li>تعطيل <strong>Anonymous FTP Login</strong> بالكامل لو FTP لازم يفضل شغال لسبب معين</li>
+<li>استبدال أي استخدام FTP فعلي بـ <strong>SFTP</strong> أو <strong>FTPS (FTP over SSL/TLS)</strong> فورًا</li>
+<li>مراقبة أي حجم كبير من البيانات بيتنقل عبر FTP لجهة خارجية، لأنه ممكن يكون مؤشر <strong>Data Exfiltration</strong></li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لو لاحظت في الـ Logs اتصال FTP (Port 21) من جهاز داخلي لسيرفر خارجي مجهول، وده مصحوب بحجم بيانات كبير غير معتاد، ده يستاهل تحقيق فوري - ممكن يكون محاولة تهريب بيانات (<strong>Data Exfiltration</strong>) باستخدام بروتوكول قديم ومهمل عن قصد عشان يتفادى أدوات المراقبة الحديثة.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>FTP</strong> بروتوكول قديم لنقل الملفات، بيستخدم اتصالين منفصلين: <strong>Control (Port 21)</strong> و <strong>Data (Port 20)</strong></li>
+<li>المشكلة الأساسية: <strong>من غير أي تشفير</strong> - كل حاجة (Username, Password, File Contents) بتتبعت Plaintext</li>
+<li><strong>SFTP</strong> هو البديل الآمن، بيستخدم <strong>SSH على Port 22</strong> واتصال واحد مشفر بالكامل</li>
+<li><strong>الفرق الجوهري</strong>: FTP بيعرض بيانات الدخول والملفات للخطر، SFTP بيحميهم بالكامل حتى لو الـ Traffic اتقفل</li>
+<li>من ناحية الـ SOC: وجود FTP على أي نظام مؤشر خطر أمني، ومرتبط بـ <strong>Credential Sniffing (T1040)</strong>, <strong>Anonymous Access (T1078)</strong>, <strong>Brute Force (T1110)</strong>, و <strong>Data Exfiltration (T1048.003)</strong></li>
+<li><strong>القاعدة الذهبية</strong>: متستخدمش FTP أبدًا عبر الإنترنت - استخدم SFTP دايمًا</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how FTP transfers files using two separate connections (Control and Data), why using it has become a real security risk because of its complete lack of encryption, and how SFTP solves this problem through a fully encrypted SSH tunnel.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p><strong>FTP (File Transfer Protocol)</strong> is a network protocol used to transfer files between two systems:</p>
+<ul>
+<li><strong>Client</strong> (the user&#39;s device)</li>
+<li><strong>FTP Server</strong></li>
+</ul>
+<p>Using FTP, you can:</p>
+<ul>
+<li>Upload files</li>
+<li>Download files</li>
+<li>Browse server directories</li>
+<li>Delete or modify files</li>
+</ul>
+<p>Simply put: <strong>FTP is a way to transfer files between your device and a remote server</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    Client[&quot;Client&quot;] --&gt;|Upload/Download/Browse/Delete| Server[&quot;FTP Server&quot;]
+</code></pre>
+<hr>
+<h2>Basic Information</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Application Layer (Layer 7)</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>Ports</td>
+<td>Port 21 – Control connection (commands) / Port 20 – Data connection (file transfer)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>How FTP Works</h2>
+<p>FTP uses <strong>two separate connections</strong>:</p>
+<h3>Control Connection (Port 21)</h3>
+<p>Used for commands such as:</p>
+<ul>
+<li>Login</li>
+<li>List files</li>
+<li>Upload/Delete</li>
+</ul>
+<h3>Data Connection (Port 20)</h3>
+<p>Used for the actual file transfer.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant Server as FTP Server
+
+    Client-&gt;&gt;Server: Control Connection (Port 21) - Login
+    Server-&gt;&gt;Client: Authenticated
+    Client-&gt;&gt;Server: Control Connection - List / Upload / Delete Commands
+    Client-&gt;&gt;Server: Data Connection (Port 20) - Actual File Transfer
+    Server-&gt;&gt;Client: File Data Transferred
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+The idea of separating commands from data transfer into two separate connections is a relatively old design, and it&#39;s part of the reason FTP is complicated to set up behind firewalls (especially in Active Mode) compared to modern protocols.</p>
+</blockquote>
+<hr>
+<h2>Security Risk</h2>
+<p>The core problem with FTP:</p>
+<ul>
+<li><strong>No encryption</strong></li>
+<li>All data is sent as <strong>plaintext</strong>, including:<ul>
+<li>Username</li>
+<li>Password</li>
+<li>File contents</li>
+</ul>
+</li>
+</ul>
+<p>Anyone on the same network using packet sniffing tools (such as network analyzers) can:</p>
+<ul>
+<li>Capture login credentials</li>
+<li>Read transferred files</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    Client2[&quot;Client&quot;] --&gt;|Plaintext: Username, Password, Files| Server2[&quot;FTP Server&quot;]
+    Attacker[&quot;Attacker with Sniffer&quot;] -.-&gt;|Captures Everything| Client2
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+<strong>FTP over the internet = High security risk</strong>. Any use of FTP over a public network or directly over the internet puts the login credentials and the file contents completely at risk.</p>
+</blockquote>
+<hr>
+<h2>Secure Alternative – SFTP</h2>
+<p><strong>SFTP (SSH File Transfer Protocol)</strong> is the secure alternative to FTP.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Port</td>
+<td>22</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td>SSH</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td>Yes</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>How SFTP Works</h2>
+<p>An <strong>Encrypted SSH Tunnel</strong> is created between the client and the server.</p>
+<p>Inside this tunnel:</p>
+<ul>
+<li>Commands are protected</li>
+<li>Files are encrypted</li>
+<li>Credentials are secure</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Tunnel[&quot;Encrypted SSH Tunnel (Port 22)&quot;]
+        direction LR
+        C[&quot;Client&quot;] --&gt; S[&quot;SFTP Server&quot;]
+    end
+</code></pre>
+<p>Even if the traffic is intercepted, the data can&#39;t be read.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Unlike FTP, which uses two separate connections (Control and Data), SFTP uses <strong>just one fully encrypted connection</strong> on Port 22, which makes it simpler and more secure at the same time.</p>
+</blockquote>
+<hr>
+<h2>FTP vs SFTP</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>FTP</th>
+<th>SFTP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Encryption</td>
+<td>None (Plaintext)</td>
+<td>Full Encryption (via SSH)</td>
+</tr>
+<tr>
+<td>Port(s)</td>
+<td>21 (Control) + 20 (Data)</td>
+<td>22 (Single Connection)</td>
+</tr>
+<tr>
+<td>Underlying Protocol</td>
+<td>TCP (direct)</td>
+<td>SSH</td>
+</tr>
+<tr>
+<td>Credential Security</td>
+<td>Exposed</td>
+<td>Protected</td>
+</tr>
+<tr>
+<td>File Content Security</td>
+<td>Readable if intercepted</td>
+<td>Unreadable if intercepted</td>
+</tr>
+<tr>
+<td>Firewall Configuration</td>
+<td>Complex (multiple ports/modes)</td>
+<td>Simple (single port)</td>
+</tr>
+<tr>
+<td>Recommended for Internet Use</td>
+<td>❌ No</td>
+<td>✅ Yes</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Security Note (SOC / Blue Team)</h2>
+<p>The presence of FTP on any system may indicate:</p>
+<ul>
+<li>Exposed credentials</li>
+<li>Risk of data leakage</li>
+<li>Weak security configuration</li>
+</ul>
+<hr>
+<h2>Best Practices</h2>
+<ul>
+<li>Disable FTP if not required</li>
+<li>Use SFTP or FTPS instead</li>
+<li>Monitor for plaintext credential transmission</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+Discovering <strong>Port 21 open</strong> on any device during Asset Discovery or Vulnerability Scanning must be raised as a key <strong>Finding</strong>, because it represents a clear and direct weakness even if the server itself is up to date.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Credential Sniffing over FTP</td>
+<td>Capturing login credentials directly from unencrypted traffic</td>
+<td>T1040 - Network Sniffing</td>
+</tr>
+<tr>
+<td>Anonymous FTP Access</td>
+<td>Some FTP servers are configured with Anonymous Login, which allows anyone to access them without authentication</td>
+<td>T1078 - Valid Accounts</td>
+</tr>
+<tr>
+<td>FTP Brute Force</td>
+<td>Repeated credential-guessing attempts, because FTP doesn&#39;t always support strong rate limiting</td>
+<td>T1110 - Brute Force</td>
+</tr>
+<tr>
+<td>Data Exfiltration via FTP</td>
+<td>Using FTP as a channel to smuggle out stolen data, especially because it&#39;s a common protocol that isn&#39;t always monitored in depth</td>
+<td>T1048.003 - Exfiltration Over Unencrypted/Obfuscated Non-C2 Protocol</td>
+</tr>
+</tbody></table>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>Run periodic <strong>Port Scanning</strong> on the network to discover any active, undocumented FTP servers</li>
+<li>Monitor any <strong>traffic on Port 21</strong> and make sure no credentials or sensitive files are being transferred without encryption</li>
+<li>Disable <strong>Anonymous FTP Login</strong> completely if FTP must stay running for a specific reason</li>
+<li>Replace any actual use of FTP with <strong>SFTP</strong> or <strong>FTPS (FTP over SSL/TLS)</strong> immediately</li>
+<li>Monitor any large volume of data being transferred over FTP to an external party, because it may be an indicator of <strong>Data Exfiltration</strong></li>
+</ul>
+<blockquote>
+<p>[!TIP]
+If you notice in the logs an FTP connection (Port 21) from an internal device to an unknown external server, accompanied by an unusually large volume of data, it deserves immediate investigation — it could be a <strong>Data Exfiltration</strong> attempt deliberately using an old, neglected protocol to evade modern monitoring tools.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>FTP</strong> is an old file transfer protocol that uses two separate connections: <strong>Control (Port 21)</strong> and <strong>Data (Port 20)</strong></li>
+<li>The core problem: <strong>no encryption at all</strong> - everything (Username, Password, File Contents) is sent in plaintext</li>
+<li><strong>SFTP</strong> is the secure alternative; it uses <strong>SSH on Port 22</strong> and a single, fully encrypted connection</li>
+<li><strong>The key difference</strong>: FTP puts credentials and files at risk, while SFTP fully protects them even if the traffic is intercepted</li>
+<li>From the SOC perspective: the presence of FTP on any system is a security risk indicator, linked to <strong>Credential Sniffing (T1040)</strong>, <strong>Anonymous Access (T1078)</strong>, <strong>Brute Force (T1110)</strong>, and <strong>Data Exfiltration (T1048.003)</strong></li>
+<li><strong>The golden rule</strong>: never use FTP over the internet - always use SFTP</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/http-and-https/"><small>Previous</small>HTTP &amp; HTTPS</a>
+        <a class="next" href="notes/pre-security/management-protocols-icmp-snmp-pop3-imap-telnet-and-ssh/"><small>Next</small>Management Protocols — ICMP, SNMP, POP3, IMAP, Telnet &amp; SSH</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

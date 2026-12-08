@@ -1,0 +1,1399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understanding HTTP | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We&#39;ll understand how the HTTP protocol works from the ground up, what the methods, headers, and response codes are, and how a SOC analyst reads HTTP…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/understanding-http/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/understanding-http/">
+<meta property="og:title" content="Understanding HTTP | Blue Team Notes">
+<meta property="og:description" content="We&#39;ll understand how the HTTP protocol works from the ground up, what the methods, headers, and response codes are, and how a SOC analyst reads HTTP…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/understanding-http.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Understanding HTTP, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Understanding HTTP","description":"We'll understand how the HTTP protocol works from the ground up, what the methods, headers, and response codes are, and how a SOC analyst reads HTTP…","url":"https://ammaryasser28.github.io/notes/sec450/understanding-http/","image":"https://ammaryasser28.github.io/og/sec450/understanding-http.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-04-21","datePublished":"2026-04-20"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Understanding HTTP","item":"https://ammaryasser28.github.io/notes/sec450/understanding-http/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Understanding HTTP</li></ol></nav>
+      <header class="note-head"><h1>Understanding HTTP</h1>
+        <p class="meta">SANS SEC450 · 450.2 - Understanding Your Network · Note 15 of 23 · Updated <time datetime="2026-04-21">21 Apr 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong>
+هنفهم إزاي الـ HTTP Protocol بيشتغل من الأساس، إيه الـ Methods والـ Headers والـ Response Codes، وإزاي محلل الـ SOC يقرأ الـ HTTP Traffic ويكتشف الـ Malicious Activity فيه.</p>
+</blockquote>
+<hr>
+
+</li>
+<li><a href="notes/sec450/understanding-http/#http-request-headers">HTTP Request Headers</a><ul>
+<li><a href="notes/sec450/understanding-http/#%D8%A3%D9%87%D9%85-%D8%A7%D9%84%D9%80-request-headers">أهم الـ Request Headers</a></li>
+<li><a href="notes/sec450/understanding-http/#%D9%83%D9%8A%D9%81-%D8%AA%D9%82%D9%8A%D9%91%D9%85-request-header-%D9%85%D8%B4%D8%A8%D9%88%D9%87">كيف تقيّم Request Header مشبوه</a></li>
+</ul>
+</li>
+<li><a href="notes/sec450/understanding-http/#http-response-headers">HTTP Response Headers</a></li>
+<li><a href="notes/sec450/understanding-http/#http-response-codes">HTTP Response Codes</a></li>
+<li><a href="notes/sec450/understanding-http/#http2-%D9%88-http3">HTTP/2 و HTTP/3</a></li>
+<li><a href="notes/sec450/understanding-http/#diagrams">Diagrams</a></li>
+<li><a href="notes/sec450/understanding-http/#%D9%85%D9%82%D8%A7%D8%B1%D9%86%D8%A7%D8%AA-%D8%B3%D8%B1%D9%8A%D8%B9%D8%A9">مقارنات سريعة</a></li>
+<li><a href="notes/sec450/understanding-http/#key-notes">Key Notes</a></li>
+<li><a href="notes/sec450/understanding-http/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>Introduction</h2>
+<p>الـ HTTP (HyperText Transfer Protocol) هو العمود الفقري للإنترنت، وكـ SOC Analyst هتشوفه في كل حاجة تقريباً — من التصفح العادي لحد الـ Malware Command and Control.</p>
+<p>المشكلة إن تقريباً <strong>كل مرحلة في الهجوم</strong> ممكن تتعمل على الـ HTTP:</p>
+<ul>
+<li>الـ Exploit Delivery</li>
+<li>الـ Malware Installation</li>
+<li>الـ Command &amp; Control (C2)</li>
+<li>الـ Data Exfiltration</li>
+</ul>
+<p>عشان كده فهم الـ HTTP بعمق مش رفاهية — ده <strong>ضرورة</strong> لأي محلل في الـ Blue Team.</p>
+<hr>
+<h2>ما هو الـ Webserver</h2>
+<p>الـ Webserver في جوهره هو <strong>مشاركة ملفات</strong> باستخدام الـ HTTP Protocol. لما تطلب موقع، الـ Webserver بيبعتلك الملف اللي في الـ URL Path.</p>
+<pre><code>/var/www/html/mysite/index.html
+     ^                ^
+ المسار على السيرفر   الملف المطلوب
+</code></pre>
+<h3>أشهر الـ Webservers</h3>
+<table>
+<thead>
+<tr>
+<th>Webserver</th>
+<th>المزود</th>
+<th>الاستخدام الشائع</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Apache</td>
+<td>Apache Foundation</td>
+<td>Linux Servers</td>
+</tr>
+<tr>
+<td>NGINX</td>
+<td>NGINX Inc.</td>
+<td>High-Performance Sites</td>
+</tr>
+<tr>
+<td>IIS</td>
+<td>Microsoft</td>
+<td>Windows Servers</td>
+</tr>
+</tbody></table>
+<h3>إزاي بيشتغل</h3>
+<ol>
+<li>الـ Browser بيبعت <strong>HTTP Request</strong> للـ Webserver</li>
+<li>الـ Webserver بيقرأ الـ URL Path</li>
+<li>بيرجع الـ File المطلوب في <strong>HTTP Response</strong></li>
+<li>الـ Browser بيفسّر الـ HTML/CSS/JavaScript ويعرضهم</li>
+</ol>
+<hr>
+<h2>تشريح الـ URI</h2>
+<p>الـ URI (Uniform Resource Identifier) هو العنوان الكامل لأي Resource على الإنترنت.</p>
+<pre><code>http://this.is.a.site.com:8000/mysite/index.html?key1=val&amp;key2=val
+  ^         ^        ^     ^      ^        ^          ^
+Protocol  Subdomain Domain Port  Folder  Filename  GET Parameters
+</code></pre>
+<h3>كل جزء وشرحه</h3>
+<table>
+<thead>
+<tr>
+<th>الجزء</th>
+<th>المثال</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Protocol</strong></td>
+<td><code>http://</code> أو <code>https://</code></td>
+<td>نوع الاتصال</td>
+</tr>
+<tr>
+<td><strong>Subdomain</strong></td>
+<td><code>this.is.a</code></td>
+<td>تقسيم داخلي للـ Domain</td>
+</tr>
+<tr>
+<td><strong>Domain</strong></td>
+<td><code>site.com</code></td>
+<td>اسم الموقع</td>
+</tr>
+<tr>
+<td><strong>Port</strong></td>
+<td><code>:8000</code></td>
+<td>رقم الـ Port (80 افتراضي لـ HTTP، 443 لـ HTTPS)</td>
+</tr>
+<tr>
+<td><strong>Path</strong></td>
+<td><code>/mysite/index.html</code></td>
+<td>مسار الملف على السيرفر</td>
+</tr>
+<tr>
+<td><strong>GET Parameters</strong></td>
+<td><code>?key1=val&amp;key2=val</code></td>
+<td>بيانات مرسلة مع الطلب</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+لو مفيش Port مكتوب، افتراضياً الـ Browser بيستخدم Port 80 لـ HTTP وPort 443 لـ HTTPS. الـ Ports غير الاعتيادية زي 8080 أو 8000 مش شائعة على المواقع الشرعية، فهي ممكن تكون علامة تحتاج تحقيق.</p>
+</blockquote>
+<hr>
+<h2>HTTP Methods</h2>
+<h3>GET Method</h3>
+<p>الـ GET هو <strong>أكثر Method استخداماً</strong> في الـ HTTP. بيُستخدم لـ &quot;جلب&quot; ملف من السيرفر.</p>
+<p><strong>خصائصه:</strong></p>
+<ul>
+<li>البيانات المرسلة بتظهر في الـ URL كـ Parameters</li>
+<li>يُستخدم لكميات صغيرة من البيانات (Search Terms مثلاً)</li>
+<li><strong>يُظهر</strong> البيانات في الـ Webserver Logs والـ Proxy Logs</li>
+</ul>
+<p><strong>ليه ده مهم أمنياً؟</strong></p>
+<p>لو Developer استخدم GET لإرسال Username وPassword، هتبقى البيانات دي مسجّلة في الـ Logs بالكامل — وده خطر أمني كبير.</p>
+<pre><code>http://example.com/login?username=admin&amp;password=1234
+                           ^                ^
+                    مكشوف في الـ Logs     مكشوف في الـ Logs
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+<strong>ابدأ تشك</strong> لو شفت Credentials بتتبعت عبر GET Parameters في الـ Logs — ده خطأ أمني أو ممكن يكون Malware بيحاول يخبّي تواصله.</p>
+</blockquote>
+<hr>
+<h3>POST Method</h3>
+<p>الـ POST بيُستخدم لإرسال بيانات للسيرفر — زي نماذج التسجيل، تسجيل الدخول، أو أي بيانات كبيرة.</p>
+<p><strong>خصائصه:</strong></p>
+<ul>
+<li>البيانات بتتبعت في <strong>Body</strong> الطلب مش في الـ URL</li>
+<li><strong>مش بتظهر</strong> في الـ Proxy Logs أو الـ Webserver Access Logs</li>
+<li>بيقدر يحمل كميات كبيرة من البيانات</li>
+</ul>
+<p><strong>ليه بيحبه الـ Malware؟</strong></p>
+<p>الـ Malware بيستخدم POST علشان:</p>
+<ol>
+<li>البيانات المرسلة مش واضحة في الـ Logs</li>
+<li>ممكن يعمل Encode أو Encrypt للمحتوى</li>
+<li>بيمشي على أي Firewall بيسمح بـ HTTP</li>
+</ol>
+<pre><code>POST /submit HTTP/1.1
+Host: evil-c2-server.com
+Content-Type: application/x-www-form-urlencoded
+
+data=base64EncodedMalwareData==
+     ^
+البيانات مخفية في الـ Body مش في الـ URL
+</code></pre>
+<hr>
+<h3>HTTP/1.1 Additional Methods</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>الاستخدام</th>
+<th>الأهمية الأمنية</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CONNECT</strong></td>
+<td>إنشاء TLS Tunnel عبر Proxy</td>
+<td>مهم لفهم HTTPS Traffic</td>
+</tr>
+<tr>
+<td><strong>HEAD</strong></td>
+<td>نفس GET لكن بدون Body</td>
+<td>للتحقق من تاريخ الملف</td>
+</tr>
+<tr>
+<td><strong>OPTIONS</strong></td>
+<td>استفسار عن Methods المتاحة</td>
+<td>ممكن يكشف معلومات عن السيرفر</td>
+</tr>
+<tr>
+<td><strong>PUT</strong></td>
+<td>رفع ملف للسيرفر</td>
+<td><strong>خطر!</strong> الـ Attackers بيستخدمونه لرفع Web Shells</td>
+</tr>
+<tr>
+<td><strong>DELETE</strong></td>
+<td>حذف Resource</td>
+<td>نادر لكن ممكن يكون ضار</td>
+</tr>
+<tr>
+<td><strong>TRACE</strong></td>
+<td>Loopback للطلب</td>
+<td>مستخدم للـ Diagnostics</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+الـ PUT Method هو أخطرهم من ناحية الأمان — لو السيرفر بيسمح بيه بدون تحقق، الـ Attacker ممكن يرفع Malicious Files أو Web Shell عليه.</p>
+</blockquote>
+<hr>
+<h2>HTTP Request Headers</h2>
+<p>الـ HTTP Headers هي <strong>Metadata</strong> بتوضح معلومات إضافية عن الطلب. هي Key:Value Pairs موجودة في كل Request وResponse.</p>
+<h3>أهم الـ Request Headers</h3>
+<pre><code>GET /page.html HTTP/1.1
+Host: example.com
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)
+Referer: https://google.com/
+Accept: text/html,application/xhtml+xml
+Cookie: sessionid=abc123xyz
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>الوظيفة</th>
+<th>الأهمية الأمنية</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Host</strong></td>
+<td>الـ Domain المقصود</td>
+<td>مهم جداً — أكتر من موقع على نفس الـ IP</td>
+</tr>
+<tr>
+<td><strong>User-Agent</strong></td>
+<td>المتصفح أو البرنامج المستخدم</td>
+<td>بيكشف نوع الـ Client</td>
+</tr>
+<tr>
+<td><strong>Referer</strong></td>
+<td>الصفحة السابقة</td>
+<td>ممكن يكشف سلسلة الـ Redirect</td>
+</tr>
+<tr>
+<td><strong>Cookie</strong></td>
+<td>معرّف الجلسة</td>
+<td>بيُستخدم للـ Authentication وممكن يخبّي بيانات</td>
+</tr>
+<tr>
+<td><strong>Accept</strong></td>
+<td>أنواع الملفات المقبولة</td>
+<td>يكشف نوع الـ Client</td>
+</tr>
+<tr>
+<td><strong>X-Forwarded-For</strong></td>
+<td>الـ IP الأصلي لو في Proxy</td>
+<td>يكشف الـ Real Source IP</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>كيف تقيّم Request Header مشبوه</h3>
+<p>لما بتشوف HTTP Request مشبوه، اسأل نفسك:</p>
+<pre><code>1. Host  --&gt; هل الـ Domain شرعي؟ هل هو قديم أو حديث؟
+2. User-Agent --&gt; هل البرنامج معروف؟ هل الـ OS منطقي على شبكتك؟
+3. Path --&gt; هل مسار الملف منطقي؟ فيه Encoding مش ضروري؟
+4. Content --&gt; فيه Base64 في مكان غلط؟ فيه بيانات مشفّرة؟
+</code></pre>
+<p><strong>مثال حقيقي — Angler Exploit Kit:</strong></p>
+<pre><code>GET /PVfXBbR9WReNMmbQzLqrbDvNmen2ConnpC4tVP6U4RFI4HnE HTTP/1.1
+Host: k615o5ij7f.skwosh.eu
+Referer: http://k615o5ij7f.skwosh.eu/38104p5h2c
+User-Agent: Mozilla/4.0 (compatible; MSIE 10.0; Windows NT 6.1)
+</code></pre>
+<p><strong>ليه ده مشبوه؟</strong></p>
+<ul>
+<li>الـ URL عشوائي ومش بيعكس اسم ملف حقيقي</li>
+<li>الـ Domain فيه Random Subdomain</li>
+<li>الـ Referer من نفس الـ Domain المشبوه</li>
+</ul>
+<hr>
+<h2>HTTP Response Headers</h2>
+<p>الـ Server بيرجعلك Response Headers كمان — وهي بتكشف معلومات مهمة عن السيرفر وطبيعة الملف المُرجَع.</p>
+<pre><code>HTTP/1.1 200 OK
+Server: Apache/2.4.41 (Ubuntu)
+Date: Mon, 08 Feb 2021 12:00:00 GMT
+Content-Type: text/html; charset=UTF-8
+Content-Length: 2182
+Set-Cookie: sessionid=xyz789; HttpOnly
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>المعنى</th>
+<th>الاستخدام الأمني</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Server</strong></td>
+<td>نوع وإصدار الـ Webserver</td>
+<td>لو كتب nginx/0.7.67 — إصدار قديم وممكن فيه ثغرات</td>
+</tr>
+<tr>
+<td><strong>Content-Type</strong></td>
+<td>نوع الملف المُرجَع (MIME Type)</td>
+<td>ابحث عن EXE أو ZIP بتنزل من أماكن غريبة</td>
+</tr>
+<tr>
+<td><strong>Content-Length</strong></td>
+<td>حجم الملف بالـ Bytes</td>
+<td>تنزيلات كبيرة مش متوقعة = مشبوهة</td>
+</tr>
+<tr>
+<td><strong>Set-Cookie</strong></td>
+<td>تعيين Cookie للـ Client</td>
+<td>الـ Malware ممكن يخبّي بيانات هنا</td>
+</tr>
+<tr>
+<td><strong>Date</strong></td>
+<td>وقت الـ Response</td>
+<td>مفيد في الـ Forensics لتحديد التسلسل الزمني</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+الـ <strong>Content-Type</strong> هو من أهم الـ Headers للـ Analyst — لو السيرفر بيدّعي إنه بيرجع <code>text/html</code> بس الـ Content فيه Magic Bytes لملف EXE، ده دليل واضح على تلاعب.</p>
+</blockquote>
+<hr>
+<h2>HTTP Response Codes</h2>
+<p>الـ Response Codes بتقولك <strong>ماذا حدث</strong> بعد إرسالك الطلب.</p>
+<h3>تصنيف الـ Codes</h3>
+<pre><code>1xx  Informational    --&gt; الطلب وصل، استنّى
+2xx  Success          --&gt; تمّ بنجاح
+3xx  Redirection      --&gt; روح مكان تاني
+4xx  Client Error     --&gt; انت عملت حاجة غلط
+5xx  Server Error     --&gt; السيرفر عنده مشكلة
+</code></pre>
+<h3>أهم الـ Codes وتفسيرها أمنياً</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>المعنى</th>
+<th>الأهمية الأمنية</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>200</strong></td>
+<td>OK — نجح الطلب</td>
+<td>الطبيعي</td>
+</tr>
+<tr>
+<td><strong>301</strong></td>
+<td>Moved Permanently</td>
+<td>تحقق من الـ Redirect Destination</td>
+</tr>
+<tr>
+<td><strong>302</strong></td>
+<td>Found — Redirect مؤقت</td>
+<td>Exploit Kits بتستخدمه كتير للـ Redirect Chain</td>
+</tr>
+<tr>
+<td><strong>401</strong></td>
+<td>Unauthorized</td>
+<td>الـ User محتاج يسجّل دخول — Brute Force؟</td>
+</tr>
+<tr>
+<td><strong>403</strong></td>
+<td>Forbidden</td>
+<td>الـ User متسجّل لكن محظور عليه — Access Control</td>
+</tr>
+<tr>
+<td><strong>404</strong></td>
+<td>Not Found</td>
+<td>ممكن Attacker بيحاول يلاقي مسارات مخفية</td>
+</tr>
+<tr>
+<td><strong>407</strong></td>
+<td>Proxy Auth Required</td>
+<td>لو Malware مش بيكمل Auth بعدها = مشبوه</td>
+</tr>
+<tr>
+<td><strong>500</strong></td>
+<td>Internal Server Error</td>
+<td>ممكن يكشف SQL Injection أو Buffer Overflow محاولة</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+لو شفت طلبات كتير بتاخد <strong>404</strong> من نفس الـ IP — ده غالباً Directory Bruteforcing أو Scanner بيحاول يلاقي ملفات مخفية.</p>
+</blockquote>
+<hr>
+<h2>HTTP/2 و HTTP/3</h2>
+<h3>HTTP/2 — التحدي الجديد للـ Blue Team</h3>
+<p>الـ HTTP/2 جاء بتحسينات كبيرة في الأداء، لكنه عقّد حياة الـ Analyst.</p>
+<p><strong>الفروق الجوهرية:</strong></p>
+<table>
+<thead>
+<tr>
+<th>الخاصية</th>
+<th>HTTP/1.1</th>
+<th>HTTP/2</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الاتصالات</td>
+<td>TCP Connection لكل Request</td>
+<td>TCP Connection واحد لكل الـ Requests</td>
+</tr>
+<tr>
+<td>شكل الـ Headers</td>
+<td>نص عادي (Plain Text)</td>
+<td>Binary Frames</td>
+</tr>
+<tr>
+<td>التتبع</td>
+<td>سهل</td>
+<td>يحتاج Stream ID</td>
+</tr>
+<tr>
+<td>التشفير</td>
+<td>اختياري</td>
+<td>إجباري للـ Browsers</td>
+</tr>
+<tr>
+<td>الـ Server Push</td>
+<td>غير موجود</td>
+<td>السيرفر يبعت ملفات قبل ما تطلبها</td>
+</tr>
+</tbody></table>
+<p><strong>في Wireshark مع HTTP/2:</strong></p>
+<ul>
+<li>ابحث عن الـ Packets المسمّاة <code>HEADERS</code> و <code>DATA</code></li>
+<li>اتبع الـ <strong>Stream ID</strong> لربط الـ Request بالـ Response</li>
+<li>الـ Headers الآن مضغوطة بـ HPACK — مش بتقدر تقرأها مباشرة</li>
+</ul>
+<h3>HTTP/3 — QUIC Protocol</h3>
+<p>الـ HTTP/3 يعمل على الـ <strong>UDP</strong> بدلاً من الـ TCP — وده بيعني:</p>
+<ul>
+<li>أسرع في الأداء (مش محتاج TCP Handshake)</li>
+<li>أصعب في التحليل</li>
+<li>Wireshark 3.6 مش قادر يـ Decode محتواه بشكل كامل</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+مع انتشار الـ HTTP/2 وHTTP/3، الـ Blue Team هيبقى أعمى كتير لو مش عنده TLS Decryption. ابدأ تخطط لـ TLS Inspection الآن قبل ما يبقى الوضع أصعب.</p>
+</blockquote>
+<hr>
+<h2>Diagrams</h2>
+<h3>مسار الـ HTTP Request والـ Response</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Browser
+    participant DNS Server
+    participant Web Server
+
+    Browser-&gt;&gt;DNS Server: What is the IP of example.com?
+    DNS Server--&gt;&gt;Browser: IP = 1.2.3.4
+    Browser-&gt;&gt;Web Server: GET /index.html HTTP/1.1 (Host: example.com)
+    Web Server--&gt;&gt;Browser: HTTP/1.1 200 OK (Content-Type: text/html)
+</code></pre>
+<hr>
+<h3>تدفق تحليل HTTP Request مشبوه</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[HTTP Request وصل] --&gt; B{فحص الـ Host Header}
+    B --&gt; C{الـ Domain معروف؟}
+    C --&gt;|لأ| D[افحص عمر الـ Domain وسمعته]
+    C --&gt;|أيوه| E{فحص الـ User-Agent}
+    E --&gt; F{البرنامج منطقي على الشبكة؟}
+    F --&gt;|لأ| G[تحقيق - ممكن Malware]
+    F --&gt;|أيوه| H{فحص الـ URL Path}
+    H --&gt; I{فيه Random Strings أو Encoding؟}
+    I --&gt;|أيوه| J[ابحث عن Exploit Kit أو C2]
+    I --&gt;|لأ| K{فحص Content}
+    K --&gt; L{فيه Base64 في مكان غير متوقع؟}
+    L --&gt;|أيوه| M[تحليل البيانات المشفرة]
+    L --&gt;|لأ| N[الطلب يبدو طبيعي]
+</code></pre>
+<hr>
+<h3>الـ HTTP Methods وتدفق البيانات</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[Browser] --&gt;|GET /page.html| B[Web Server]
+    B --&gt;|200 OK + HTML Content| A
+    
+    A --&gt;|POST /login username+password in Body| C[Web Server]
+    C --&gt;|200 OK + Session Cookie| A
+    
+    A --&gt;|PUT /upload malicious.php| D[Attacker Web Server]
+    D --&gt;|201 Created| A
+</code></pre>
+<hr>
+<h3>مقارنة HTTP/1.1 vs HTTP/2</h3>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph HTTP1 [HTTP/1.1]
+        R1[Request 1] --&gt; C1[TCP Connection 1]
+        R2[Request 2] --&gt; C2[TCP Connection 2]
+        R3[Request 3] --&gt; C3[TCP Connection 3]
+    end
+
+    subgraph HTTP2 [HTTP/2]
+        R4[Request 1 Stream 1] --&gt; C4[Single TCP Connection]
+        R5[Request 2 Stream 3] --&gt; C4
+        R6[Request 3 Stream 5] --&gt; C4
+    end
+</code></pre>
+<hr>
+<h2>مقارنات سريعة</h2>
+<h3>GET vs POST</h3>
+<table>
+<thead>
+<tr>
+<th>الخاصية</th>
+<th>GET</th>
+<th>POST</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>مكان البيانات</td>
+<td>في الـ URL</td>
+<td>في الـ Request Body</td>
+</tr>
+<tr>
+<td>يظهر في الـ Logs</td>
+<td>نعم</td>
+<td>لا</td>
+</tr>
+<tr>
+<td>حد البيانات</td>
+<td>صغير</td>
+<td>غير محدود</td>
+</tr>
+<tr>
+<td>الاستخدام</td>
+<td>جلب ملفات، بحث</td>
+<td>نماذج، تسجيل دخول</td>
+</tr>
+<tr>
+<td>الأمان</td>
+<td>بيانات مكشوفة</td>
+<td>بيانات مخفية نسبياً</td>
+</tr>
+<tr>
+<td>يُستخدم في الـ Malware</td>
+<td>للـ C2 Check-ins</td>
+<td>لإرسال Stolen Data</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>أهم Request Headers للـ SOC Analyst</h3>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>ليه مهم؟</th>
+<th>علامة الخطر</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Host</strong></td>
+<td>يعرفك الـ Domain المطلوب</td>
+<td>Domain عشوائي أو حديث جداً</td>
+</tr>
+<tr>
+<td><strong>User-Agent</strong></td>
+<td>يعرفك نوع الـ Client</td>
+<td>User-Agent غريب أو مش موجود</td>
+</tr>
+<tr>
+<td><strong>Referer</strong></td>
+<td>يبيّن سلسلة الـ Redirect</td>
+<td>Redirect غير منطقي</td>
+</tr>
+<tr>
+<td><strong>Cookie</strong></td>
+<td>Session Management</td>
+<td>بيانات Base64 مشبوهة</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Response Codes من منظور أمني</h3>
+<table>
+<thead>
+<tr>
+<th>Code Range</th>
+<th>المعنى</th>
+<th>ما يعنيه للـ Analyst</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2xx</td>
+<td>نجاح</td>
+<td>الطلب تم — راجع نوع الـ Content المُرجَع</td>
+</tr>
+<tr>
+<td>3xx</td>
+<td>Redirect</td>
+<td>تتبع سلسلة الـ Redirect</td>
+</tr>
+<tr>
+<td>4xx</td>
+<td>خطأ Client</td>
+<td>كتير منه = Scanning أو Brute Force</td>
+</tr>
+<tr>
+<td>5xx</td>
+<td>خطأ Server</td>
+<td>ممكن يدل على Exploitation محاولة</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Notes</h2>
+<blockquote>
+<p>[!NOTE]
+الـ <strong>Host Header</strong> هو من أهم Headers — لأن أكتر من موقع ممكن يكون على نفس الـ IP Address، فلو ما اتحققتش من الـ Host Header، ممكن تفتكر إنك بتتكلم مع موقع شرعي وانت في الحقيقة بتتكلم مع موقع تاني.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+الـ <strong>User-Agent</strong> ممكن يتزوّر — الـ Malware غالباً بيستخدم User-Agent ثابت مبرمج فيه. لو لقيت كل الأجهزة بتستخدم نفس User-Agent القديم أو الغريب، ده علامة تحقيق.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+الـ <strong>Content-Type Header</strong> في الـ Response ممكن يكون كاذب. السيرفر الضار ممكن يقول إن الملف <code>text/html</code> وهو في الحقيقة <code>application/exe</code>. <strong>دايماً</strong> تحقق من الـ Magic Bytes الفعلية للملف مش بس الـ Header.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+لو شفت POST Request بتروح لـ IP مباشر (بدون Domain في الـ Host Header)، ده علامة قوية على Malware C2 Communication — المواقع الشرعية دايماً بتستخدم Domain Name.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+مع انتشار الـ <strong>HTTP/2 وHTTP/3</strong>، الرؤية على الـ Network هتقل بشكل كبير. لازم تعمل TLS Inspection وتتعلم كيف تحلل HTTP/2 Traffic في Wireshark باستخدام Stream IDs.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>النقاط الرئيسية</h3>
+<ul>
+<li>الـ <strong>Webserver</strong> هو في جوهره نظام مشاركة ملفات يستخدم HTTP Protocol</li>
+<li>الـ <strong>URI</strong> بيتكوّن من: Protocol + Subdomain + Domain + Port + Path + Parameters</li>
+<li>الـ <strong>GET Method</strong> بيُظهر البيانات في الـ URL وفي الـ Logs — خطر لو فيه بيانات حساسة</li>
+<li>الـ <strong>POST Method</strong> بيخبّي البيانات في الـ Body — الـ Malware بيفضله لذلك</li>
+<li>الـ <strong>PUT Method</strong> خطير لو مسموح للـ Unauthenticated Users بيه — ممكن يُستخدم لرفع Web Shells</li>
+<li>الـ <strong>Host Header</strong> هو المصدر الموثوق لمعرفة الـ Domain المطلوب</li>
+<li>الـ <strong>User-Agent</strong> ممكن يكشف Malware لو كان غريب أو ثابت بشكل غير طبيعي</li>
+<li>الـ <strong>Content-Type</strong> في الـ Response ممكن يكون مزيّف — تحقق من Magic Bytes</li>
+<li>الـ <strong>Response Codes</strong> بتساعدك تفهم ماذا حدث — كتير من 404 = Scanning</li>
+<li>الـ <strong>HTTP/2 وHTTP/3</strong> عقّدوا التحليل — محتاج TLS Decryption وفهم Stream IDs</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+We&#39;ll understand how the HTTP protocol works from the ground up, what the methods, headers, and response codes are, and how a SOC analyst reads HTTP traffic and detects malicious activity in it.</p>
+</blockquote>
+<hr>
+
+</li>
+<li><a href="notes/sec450/understanding-http/#http-request-headers">HTTP Request Headers</a><ul>
+<li><a href="notes/sec450/understanding-http/#the-most-important-request-headers">The Most Important Request Headers</a></li>
+<li><a href="notes/sec450/understanding-http/#how-to-evaluate-a-suspicious-request-header">How to Evaluate a Suspicious Request Header</a></li>
+</ul>
+</li>
+<li><a href="notes/sec450/understanding-http/#http-response-headers">HTTP Response Headers</a></li>
+<li><a href="notes/sec450/understanding-http/#http-response-codes">HTTP Response Codes</a></li>
+<li><a href="notes/sec450/understanding-http/#http2-and-http3">HTTP/2 and HTTP/3</a></li>
+<li><a href="notes/sec450/understanding-http/#diagrams">Diagrams</a></li>
+<li><a href="notes/sec450/understanding-http/#quick-comparisons">Quick Comparisons</a></li>
+<li><a href="notes/sec450/understanding-http/#key-notes">Key Notes</a></li>
+<li><a href="notes/sec450/understanding-http/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>Introduction</h2>
+<p>HTTP (HyperText Transfer Protocol) is the backbone of the internet, and as a SOC analyst you&#39;ll see it in almost everything — from ordinary browsing all the way to malware Command and Control.</p>
+<p>The problem is that almost <strong>every stage of an attack</strong> can be carried out over HTTP:</p>
+<ul>
+<li>Exploit Delivery</li>
+<li>Malware Installation</li>
+<li>Command &amp; Control (C2)</li>
+<li>Data Exfiltration</li>
+</ul>
+<p>That&#39;s why understanding HTTP in depth isn&#39;t a luxury — it&#39;s a <strong>necessity</strong> for any Blue Team analyst.</p>
+<hr>
+<h2>What Is a Webserver</h2>
+<p>At its core, a webserver is <strong>file sharing</strong> using the HTTP protocol. When you request a site, the webserver sends you the file in the URL path.</p>
+<pre><code>/var/www/html/mysite/index.html
+     ^                ^
+ Path on the server   Requested file
+</code></pre>
+<h3>The Most Popular Webservers</h3>
+<table>
+<thead>
+<tr>
+<th>Webserver</th>
+<th>Vendor</th>
+<th>Common Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Apache</td>
+<td>Apache Foundation</td>
+<td>Linux Servers</td>
+</tr>
+<tr>
+<td>NGINX</td>
+<td>NGINX Inc.</td>
+<td>High-Performance Sites</td>
+</tr>
+<tr>
+<td>IIS</td>
+<td>Microsoft</td>
+<td>Windows Servers</td>
+</tr>
+</tbody></table>
+<h3>How It Works</h3>
+<ol>
+<li>The browser sends an <strong>HTTP Request</strong> to the webserver</li>
+<li>The webserver reads the URL path</li>
+<li>It returns the requested file in an <strong>HTTP Response</strong></li>
+<li>The browser interprets the HTML/CSS/JavaScript and renders it</li>
+</ol>
+<hr>
+<h2>Anatomy of a URI</h2>
+<p>A URI (Uniform Resource Identifier) is the full address of any resource on the internet.</p>
+<pre><code>http://this.is.a.site.com:8000/mysite/index.html?key1=val&amp;key2=val
+  ^         ^        ^     ^      ^        ^          ^
+Protocol  Subdomain Domain Port  Folder  Filename  GET Parameters
+</code></pre>
+<h3>Each Part Explained</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Example</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Protocol</strong></td>
+<td><code>http://</code> or <code>https://</code></td>
+<td>The connection type</td>
+</tr>
+<tr>
+<td><strong>Subdomain</strong></td>
+<td><code>this.is.a</code></td>
+<td>An internal division of the domain</td>
+</tr>
+<tr>
+<td><strong>Domain</strong></td>
+<td><code>site.com</code></td>
+<td>The site&#39;s name</td>
+</tr>
+<tr>
+<td><strong>Port</strong></td>
+<td><code>:8000</code></td>
+<td>The port number (80 by default for HTTP, 443 for HTTPS)</td>
+</tr>
+<tr>
+<td><strong>Path</strong></td>
+<td><code>/mysite/index.html</code></td>
+<td>The file&#39;s path on the server</td>
+</tr>
+<tr>
+<td><strong>GET Parameters</strong></td>
+<td><code>?key1=val&amp;key2=val</code></td>
+<td>Data sent with the request</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+If no port is specified, the browser uses port 80 for HTTP and port 443 for HTTPS by default. Unusual ports such as 8080 or 8000 aren&#39;t common on legitimate sites, so they may be a sign that needs investigating.</p>
+</blockquote>
+<hr>
+<h2>HTTP Methods</h2>
+<h3>GET Method</h3>
+<p>GET is the <strong>most commonly used method</strong> in HTTP. It&#39;s used to &quot;fetch&quot; a file from the server.</p>
+<p><strong>Its characteristics:</strong></p>
+<ul>
+<li>The data sent appears in the URL as parameters</li>
+<li>Used for small amounts of data (search terms, for example)</li>
+<li><strong>Exposes</strong> the data in webserver logs and proxy logs</li>
+</ul>
+<p><strong>Why does this matter for security?</strong></p>
+<p>If a developer used GET to send a username and password, that data would be fully recorded in the logs — and that&#39;s a major security risk.</p>
+<pre><code>http://example.com/login?username=admin&amp;password=1234
+                           ^                ^
+                    Exposed in the logs     Exposed in the logs
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+<strong>Get suspicious</strong> if you see credentials being sent via GET parameters in the logs — that&#39;s a security mistake, or it could be malware trying to hide its communication.</p>
+</blockquote>
+<hr>
+<h3>POST Method</h3>
+<p>POST is used to send data to the server — such as registration forms, logins, or any large data.</p>
+<p><strong>Its characteristics:</strong></p>
+<ul>
+<li>The data is sent in the request <strong>Body</strong>, not in the URL</li>
+<li><strong>Doesn&#39;t appear</strong> in proxy logs or webserver access logs</li>
+<li>Can carry large amounts of data</li>
+</ul>
+<p><strong>Why does malware love it?</strong></p>
+<p>Malware uses POST because:</p>
+<ol>
+<li>The data sent isn&#39;t visible in the logs</li>
+<li>It can encode or encrypt the content</li>
+<li>It passes through any firewall that allows HTTP</li>
+</ol>
+<pre><code>POST /submit HTTP/1.1
+Host: evil-c2-server.com
+Content-Type: application/x-www-form-urlencoded
+
+data=base64EncodedMalwareData==
+     ^
+The data is hidden in the Body, not in the URL
+</code></pre>
+<hr>
+<h3>HTTP/1.1 Additional Methods</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Use</th>
+<th>Security Relevance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CONNECT</strong></td>
+<td>Creates a TLS tunnel through a proxy</td>
+<td>Important for understanding HTTPS traffic</td>
+</tr>
+<tr>
+<td><strong>HEAD</strong></td>
+<td>Same as GET but without a body</td>
+<td>Used to check a file&#39;s date</td>
+</tr>
+<tr>
+<td><strong>OPTIONS</strong></td>
+<td>Asks which methods are available</td>
+<td>Can reveal information about the server</td>
+</tr>
+<tr>
+<td><strong>PUT</strong></td>
+<td>Uploads a file to the server</td>
+<td><strong>Dangerous!</strong> Attackers use it to upload web shells</td>
+</tr>
+<tr>
+<td><strong>DELETE</strong></td>
+<td>Deletes a resource</td>
+<td>Rare, but can be harmful</td>
+</tr>
+<tr>
+<td><strong>TRACE</strong></td>
+<td>A loopback of the request</td>
+<td>Used for diagnostics</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+The PUT method is the most dangerous of them from a security standpoint — if the server allows it without verification, the attacker can upload malicious files or a web shell to it.</p>
+</blockquote>
+<hr>
+<h2>HTTP Request Headers</h2>
+<p>HTTP headers are <strong>metadata</strong> that provide additional information about the request. They&#39;re key:value pairs present in every request and response.</p>
+<h3>The Most Important Request Headers</h3>
+<pre><code>GET /page.html HTTP/1.1
+Host: example.com
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)
+Referer: https://google.com/
+Accept: text/html,application/xhtml+xml
+Cookie: sessionid=abc123xyz
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Function</th>
+<th>Security Relevance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Host</strong></td>
+<td>The intended domain</td>
+<td>Very important — multiple sites can share the same IP</td>
+</tr>
+<tr>
+<td><strong>User-Agent</strong></td>
+<td>The browser or program being used</td>
+<td>Reveals the type of client</td>
+</tr>
+<tr>
+<td><strong>Referer</strong></td>
+<td>The previous page</td>
+<td>Can reveal the redirect chain</td>
+</tr>
+<tr>
+<td><strong>Cookie</strong></td>
+<td>The session identifier</td>
+<td>Used for authentication and can hide data</td>
+</tr>
+<tr>
+<td><strong>Accept</strong></td>
+<td>The accepted file types</td>
+<td>Reveals the type of client</td>
+</tr>
+<tr>
+<td><strong>X-Forwarded-For</strong></td>
+<td>The original IP if there&#39;s a proxy</td>
+<td>Reveals the real source IP</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>How to Evaluate a Suspicious Request Header</h3>
+<p>When you see a suspicious HTTP request, ask yourself:</p>
+<pre><code>1. Host  --&gt; Is the domain legitimate? Is it old or new?
+2. User-Agent --&gt; Is the program known? Does the OS make sense on your network?
+3. Path --&gt; Does the file path make sense? Is there unnecessary encoding?
+4. Content --&gt; Is there Base64 in the wrong place? Is there encrypted data?
+</code></pre>
+<p><strong>A real example — Angler Exploit Kit:</strong></p>
+<pre><code>GET /PVfXBbR9WReNMmbQzLqrbDvNmen2ConnpC4tVP6U4RFI4HnE HTTP/1.1
+Host: k615o5ij7f.skwosh.eu
+Referer: http://k615o5ij7f.skwosh.eu/38104p5h2c
+User-Agent: Mozilla/4.0 (compatible; MSIE 10.0; Windows NT 6.1)
+</code></pre>
+<p><strong>Why is this suspicious?</strong></p>
+<ul>
+<li>The URL is random and doesn&#39;t reflect a real file name</li>
+<li>The domain has a random subdomain</li>
+<li>The Referer is from the same suspicious domain</li>
+</ul>
+<hr>
+<h2>HTTP Response Headers</h2>
+<p>The server also returns response headers — and they reveal important information about the server and the nature of the returned file.</p>
+<pre><code>HTTP/1.1 200 OK
+Server: Apache/2.4.41 (Ubuntu)
+Date: Mon, 08 Feb 2021 12:00:00 GMT
+Content-Type: text/html; charset=UTF-8
+Content-Length: 2182
+Set-Cookie: sessionid=xyz789; HttpOnly
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Meaning</th>
+<th>Security Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Server</strong></td>
+<td>The webserver&#39;s type and version</td>
+<td>If it says nginx/0.7.67 — an old version that may have vulnerabilities</td>
+</tr>
+<tr>
+<td><strong>Content-Type</strong></td>
+<td>The type of the returned file (MIME Type)</td>
+<td>Look for EXE or ZIP files downloaded from strange places</td>
+</tr>
+<tr>
+<td><strong>Content-Length</strong></td>
+<td>The file size in bytes</td>
+<td>Unexpectedly large downloads = suspicious</td>
+</tr>
+<tr>
+<td><strong>Set-Cookie</strong></td>
+<td>Sets a cookie for the client</td>
+<td>Malware can hide data here</td>
+</tr>
+<tr>
+<td><strong>Date</strong></td>
+<td>The time of the response</td>
+<td>Useful in forensics for establishing the timeline</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+<strong>Content-Type</strong> is one of the most important headers for the analyst — if the server claims it&#39;s returning <code>text/html</code> but the content has the magic bytes of an EXE file, that&#39;s clear evidence of tampering.</p>
+</blockquote>
+<hr>
+<h2>HTTP Response Codes</h2>
+<p>Response codes tell you <strong>what happened</strong> after you sent the request.</p>
+<h3>Code Categories</h3>
+<pre><code>1xx  Informational    --&gt; The request arrived, wait
+2xx  Success          --&gt; Completed successfully
+3xx  Redirection      --&gt; Go somewhere else
+4xx  Client Error     --&gt; You did something wrong
+5xx  Server Error     --&gt; The server has a problem
+</code></pre>
+<h3>The Most Important Codes and Their Security Interpretation</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>Security Relevance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>200</strong></td>
+<td>OK — the request succeeded</td>
+<td>Normal</td>
+</tr>
+<tr>
+<td><strong>301</strong></td>
+<td>Moved Permanently</td>
+<td>Check the redirect destination</td>
+</tr>
+<tr>
+<td><strong>302</strong></td>
+<td>Found — a temporary redirect</td>
+<td>Exploit kits use it a lot for redirect chains</td>
+</tr>
+<tr>
+<td><strong>401</strong></td>
+<td>Unauthorized</td>
+<td>The user needs to log in — brute force?</td>
+</tr>
+<tr>
+<td><strong>403</strong></td>
+<td>Forbidden</td>
+<td>The user is logged in but not allowed — access control</td>
+</tr>
+<tr>
+<td><strong>404</strong></td>
+<td>Not Found</td>
+<td>Could be an attacker trying to find hidden paths</td>
+</tr>
+<tr>
+<td><strong>407</strong></td>
+<td>Proxy Auth Required</td>
+<td>If malware doesn&#39;t complete auth afterward = suspicious</td>
+</tr>
+<tr>
+<td><strong>500</strong></td>
+<td>Internal Server Error</td>
+<td>Can reveal a SQL injection or buffer overflow attempt</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+If you see many requests getting <strong>404</strong> from the same IP — that&#39;s usually directory brute-forcing or a scanner trying to find hidden files.</p>
+</blockquote>
+<hr>
+<h2>HTTP/2 and HTTP/3</h2>
+<h3>HTTP/2 — The New Challenge for the Blue Team</h3>
+<p>HTTP/2 brought major performance improvements, but it complicated the analyst&#39;s life.</p>
+<p><strong>The key differences:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>HTTP/1.1</th>
+<th>HTTP/2</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Connections</td>
+<td>A TCP connection per request</td>
+<td>One TCP connection for all requests</td>
+</tr>
+<tr>
+<td>Header format</td>
+<td>Plain text</td>
+<td>Binary frames</td>
+</tr>
+<tr>
+<td>Tracking</td>
+<td>Easy</td>
+<td>Requires the Stream ID</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td>Optional</td>
+<td>Mandatory for browsers</td>
+</tr>
+<tr>
+<td>Server Push</td>
+<td>Doesn&#39;t exist</td>
+<td>The server sends files before you request them</td>
+</tr>
+</tbody></table>
+<p><strong>In Wireshark with HTTP/2:</strong></p>
+<ul>
+<li>Look for the packets labeled <code>HEADERS</code> and <code>DATA</code></li>
+<li>Follow the <strong>Stream ID</strong> to link the request to the response</li>
+<li>Headers are now compressed with HPACK — you can&#39;t read them directly</li>
+</ul>
+<h3>HTTP/3 — QUIC Protocol</h3>
+<p>HTTP/3 runs over <strong>UDP</strong> instead of TCP — which means:</p>
+<ul>
+<li>Faster performance (no TCP handshake needed)</li>
+<li>Harder to analyze</li>
+<li>Wireshark 3.6 can&#39;t fully decode its content</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+As HTTP/2 and HTTP/3 spread, the Blue Team will be largely blind without TLS decryption. Start planning for TLS Inspection now, before things get harder.</p>
+</blockquote>
+<hr>
+<h2>Diagrams</h2>
+<h3>The HTTP Request and Response Path</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Browser
+    participant DNS Server
+    participant Web Server
+
+    Browser-&gt;&gt;DNS Server: What is the IP of example.com?
+    DNS Server--&gt;&gt;Browser: IP = 1.2.3.4
+    Browser-&gt;&gt;Web Server: GET /index.html HTTP/1.1 (Host: example.com)
+    Web Server--&gt;&gt;Browser: HTTP/1.1 200 OK (Content-Type: text/html)
+</code></pre>
+<hr>
+<h3>Analysis Flow for a Suspicious HTTP Request</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[HTTP Request arrives] --&gt; B{Check the Host header}
+    B --&gt; C{Is the domain known?}
+    C --&gt;|No| D[Check the domain&#39;s age and reputation]
+    C --&gt;|Yes| E{Check the User-Agent}
+    E --&gt; F{Does the program make sense on the network?}
+    F --&gt;|No| G[Investigate - possibly malware]
+    F --&gt;|Yes| H{Check the URL path}
+    H --&gt; I{Any random strings or encoding?}
+    I --&gt;|Yes| J[Look for an exploit kit or C2]
+    I --&gt;|No| K{Check the content}
+    K --&gt; L{Any Base64 in an unexpected place?}
+    L --&gt;|Yes| M[Analyze the encoded data]
+    L --&gt;|No| N[The request looks normal]
+</code></pre>
+<hr>
+<h3>HTTP Methods and Data Flow</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[Browser] --&gt;|GET /page.html| B[Web Server]
+    B --&gt;|200 OK + HTML Content| A
+    
+    A --&gt;|POST /login username+password in Body| C[Web Server]
+    C --&gt;|200 OK + Session Cookie| A
+    
+    A --&gt;|PUT /upload malicious.php| D[Attacker Web Server]
+    D --&gt;|201 Created| A
+</code></pre>
+<hr>
+<h3>HTTP/1.1 vs HTTP/2 Comparison</h3>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph HTTP1 [HTTP/1.1]
+        R1[Request 1] --&gt; C1[TCP Connection 1]
+        R2[Request 2] --&gt; C2[TCP Connection 2]
+        R3[Request 3] --&gt; C3[TCP Connection 3]
+    end
+
+    subgraph HTTP2 [HTTP/2]
+        R4[Request 1 Stream 1] --&gt; C4[Single TCP Connection]
+        R5[Request 2 Stream 3] --&gt; C4
+        R6[Request 3 Stream 5] --&gt; C4
+    end
+</code></pre>
+<hr>
+<h2>Quick Comparisons</h2>
+<h3>GET vs POST</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>GET</th>
+<th>POST</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Data location</td>
+<td>In the URL</td>
+<td>In the request body</td>
+</tr>
+<tr>
+<td>Appears in logs</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Data limit</td>
+<td>Small</td>
+<td>Unlimited</td>
+</tr>
+<tr>
+<td>Use</td>
+<td>Fetching files, searching</td>
+<td>Forms, logins</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Data exposed</td>
+<td>Data relatively hidden</td>
+</tr>
+<tr>
+<td>Used in malware</td>
+<td>For C2 check-ins</td>
+<td>For sending stolen data</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>The Most Important Request Headers for a SOC Analyst</h3>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Why It Matters</th>
+<th>Red Flag</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Host</strong></td>
+<td>Tells you the requested domain</td>
+<td>A random or very new domain</td>
+</tr>
+<tr>
+<td><strong>User-Agent</strong></td>
+<td>Tells you the client type</td>
+<td>A strange or missing User-Agent</td>
+</tr>
+<tr>
+<td><strong>Referer</strong></td>
+<td>Shows the redirect chain</td>
+<td>An illogical redirect</td>
+</tr>
+<tr>
+<td><strong>Cookie</strong></td>
+<td>Session management</td>
+<td>Suspicious Base64 data</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Response Codes from a Security Perspective</h3>
+<table>
+<thead>
+<tr>
+<th>Code Range</th>
+<th>Meaning</th>
+<th>What It Means for the Analyst</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2xx</td>
+<td>Success</td>
+<td>The request went through — check the type of content returned</td>
+</tr>
+<tr>
+<td>3xx</td>
+<td>Redirect</td>
+<td>Follow the redirect chain</td>
+</tr>
+<tr>
+<td>4xx</td>
+<td>Client error</td>
+<td>Lots of them = scanning or brute force</td>
+</tr>
+<tr>
+<td>5xx</td>
+<td>Server error</td>
+<td>May indicate an exploitation attempt</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Notes</h2>
+<blockquote>
+<p>[!NOTE]
+The <strong>Host Header</strong> is one of the most important headers — because multiple sites can be on the same IP address, so if you don&#39;t check the Host header, you might think you&#39;re talking to a legitimate site when you&#39;re actually talking to a different one.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+The <strong>User-Agent</strong> can be spoofed — malware often uses a fixed, hardcoded User-Agent. If you find all the devices using the same old or strange User-Agent, that&#39;s a reason to investigate.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+The <strong>Content-Type Header</strong> in the response can be false. A malicious server can say the file is <code>text/html</code> when it&#39;s actually <code>application/exe</code>. <strong>Always</strong> check the file&#39;s actual magic bytes, not just the header.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+If you see a POST request going directly to an IP (with no domain in the Host header), that&#39;s a strong sign of malware C2 communication — legitimate sites always use a domain name.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+As <strong>HTTP/2 and HTTP/3</strong> spread, network visibility will drop significantly. You need to do TLS Inspection and learn how to analyze HTTP/2 traffic in Wireshark using Stream IDs.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>Key Points</h3>
+<ul>
+<li>A <strong>Webserver</strong> is, at its core, a file-sharing system that uses the HTTP protocol</li>
+<li>A <strong>URI</strong> consists of: Protocol + Subdomain + Domain + Port + Path + Parameters</li>
+<li>The <strong>GET Method</strong> exposes data in the URL and in the logs — risky if it contains sensitive data</li>
+<li>The <strong>POST Method</strong> hides data in the body — which is why malware prefers it</li>
+<li>The <strong>PUT Method</strong> is dangerous if it&#39;s allowed for unauthenticated users — it can be used to upload web shells</li>
+<li>The <strong>Host Header</strong> is the reliable source for knowing the requested domain</li>
+<li>The <strong>User-Agent</strong> can reveal malware if it&#39;s strange or abnormally fixed</li>
+<li>The <strong>Content-Type</strong> in the response can be fake — check the magic bytes</li>
+<li><strong>Response Codes</strong> help you understand what happened — lots of 404s = scanning</li>
+<li><strong>HTTP/2 and HTTP/3</strong> have complicated analysis — you need TLS decryption and an understanding of Stream IDs</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/http-s-analysis-and-attacks/"><small>Previous</small>HTTP(S) Analysis and Attacks</a>
+        <a class="next" href="notes/sec450/endpoint-attack-tactics/"><small>Next</small>Endpoint Attack Tactics</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

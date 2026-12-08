@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP Requests, Responses &amp; Headers | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how the web works from the connection to the response, why HTTP is stateless, the main methods and which of them are dangerous when…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/http-requests-responses-and-headers/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/http-requests-responses-and-headers/">
+<meta property="og:title" content="HTTP Requests, Responses &amp; Headers | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how the web works from the connection to the response, why HTTP is stateless, the main methods and which of them are dangerous when…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/http-requests-responses-and-headers.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HTTP Requests, Responses &amp; Headers, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"HTTP Requests, Responses & Headers","description":"You'll understand how the web works from the connection to the response, why HTTP is stateless, the main methods and which of them are dangerous when…","url":"https://ammaryasser28.github.io/notes/essentials/http-requests-responses-and-headers/","image":"https://ammaryasser28.github.io/og/essentials/http-requests-responses-and-headers.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-11-19"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"HTTP Requests, Responses & Headers","item":"https://ammaryasser28.github.io/notes/essentials/http-requests-responses-and-headers/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">HTTP Requests, Responses &amp; Headers</li></ol></nav>
+      <header class="note-head"><h1>HTTP Requests, Responses &amp; Headers</h1>
+        <p class="meta">Cybersecurity Essentials · Web Communication &amp; Sessions · Note 30 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP Requests, Responses, and Headers</td>
+<td>Beginner</td>
+<td>~25 min</td>
+<td>Core Log Types and Web Server Logs</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي الويب بيشتغل من أول الاتصال لحد الرد، وليه الـ HTTP stateless، وإيه الـ methods الأساسية وأيهم خطر لو الـ access control ضعيف، وأهم الـ request headers والـ security headers، وإزاي تقرا status codes كـ SOC analyst وتحوّل أنماطها لمعنى أمني.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why web application security matters and why a SOC analyst must understand how the web works.</li>
+<li>Walk through the three steps of web communication: <strong>connect</strong>, <strong>request</strong>, <strong>response</strong>.</li>
+<li>Explain that <strong>HTTP is stateless</strong> and what <strong>virtual hosting</strong> adds.</li>
+<li>Compare the HTTP methods <strong>GET</strong>, <strong>POST</strong>, <strong>PUT</strong>, <strong>PATCH</strong>, <strong>DELETE</strong>, <strong>HEAD</strong>, and <strong>OPTIONS</strong>, with their security implications.</li>
+<li>Describe the important <strong>request headers</strong> and the <strong>response security headers</strong>.</li>
+<li>Read the five <strong>status code classes</strong> and the specific 4xx and 5xx codes.</li>
+<li>Map <strong>patterns of status codes</strong> in logs to likely attacks.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#http-request-methods">HTTP Request Methods</a><ul>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#get-and-post">GET and POST</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#put-patch-and-delete">PUT, PATCH, and DELETE</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#head-and-options">HEAD and OPTIONS</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#a-soc-tip-know-what-is-normal">A SOC Tip: Know What Is Normal</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#important-http-request-headers">Important HTTP Request Headers</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#response-security-headers">Response Security Headers</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#responses-and-status-code-classes">Responses and Status Code Classes</a><ul>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#response-structure">Response Structure</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#4xx-client-errors">4xx Client Errors</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#5xx-server-errors">5xx Server Errors</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#what-patterns-mean-to-a-soc-analyst">What Patterns Mean to a SOC Analyst</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#summary">Summary</a></li>
+</ul>
+<h2>Why Web Application Security Matters</h2>
+<p>ده من <strong>أهم المواضيع اللي لازم تفهمها كويس.</strong> <strong>قبل ما تأمّن حاجة، لازم تفهم هي بتشتغل إزاي وفين نقط ضعفها.</strong></p>
+<p>كـ <strong>SOC analyst</strong> هتراقب هجمات ويب، فلازم يكون عندك فهم قوي للتكنولوجيا اللي بتراقبها.</p>
+<p>تطبيقات الويب <strong>معرّضة للإنترنت 24 ساعة، وبتتعامل مع داتا حساسة</strong> (credentials ومدفوعات ومعلومات شخصية)، وهي <strong>أكتر طبقة بتتهاجم.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Web applications&quot;] --&gt; B[&quot;Exposed to the internet around the clock&quot;]
+    A --&gt; C[&quot;Handle credentials, payments, personal information&quot;]
+    A --&gt; D[&quot;The most frequently attacked layer&quot;]
+    B --&gt; E[&quot;SOC analysts must understand the technology they monitor&quot;]
+    C --&gt; E
+    D --&gt; E
+</code></pre>
+<h2>How Web Communication Works</h2>
+<h3>Three Steps</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Connect</strong></td>
+<td>اتصال TCP بالسيرفر: <strong>port 80 لـ HTTP، port 443 لـ HTTPS</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Request</strong></td>
+<td>العميل بيبعت <code>GET /help/index.html HTTP/1.1</code> مع headers (Host وUser-Agent وCookie)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Response</strong></td>
+<td>السيرفر بيرجّع status line وHTTP headers ومحتوى الـ HTML (الـ body)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;1. Connect: TCP, port 80 or 443&quot;] --&gt; B[&quot;2. Request: GET /help/index.html HTTP/1.1 plus headers&quot;]
+    B --&gt; C[&quot;3. Response: status line, headers, body&quot;]
+</code></pre>
+<h3>HTTP Is Stateless</h3>
+<p>كل request <strong>مستقل</strong>، والسيرفر <strong>مابيفتكرش الطلبات السابقة.</strong> من غير آلية إضافية زي الـ <strong>cookies</strong>، السيرفر <strong>مايقدرش يعرف إن طلبين جايين من نفس المستخدم.</strong> المواقع لازم <strong>تفتكر المستخدمين المسجلين وسلات الشراء والـ sessions.</strong></p>
+<h3>Virtual Hosting</h3>
+<p><strong>سيرفر ويب واحد بـ IP واحد ممكن يستضيف دومينات كتير.</strong> الـ <strong>Host header</strong> بيقول أنهي موقع مطلوب.</p>
+<blockquote>
+<p>[!NOTE]
+Statelessness is the reason cookies and sessions exist, covered in Cookies and Session Security, and the Host header is the same mechanism that makes a direct-IP bypass unreliable, as explained in the DNS Sinkhole file. Both come straight from the three-step model above.</p>
+</blockquote>
+<h2>HTTP Request Methods</h2>
+<blockquote>
+<p>[!TIP]
+الفرق الأساسي بين GET وPOST وأشهر الـ Status Codes اتشرحوا في <a href="https://ammaryasser28.github.io/?t=intro&n=05%20-%20How%20the%20Web%20%26%20Email%20Work%2F02%20-%20How%20Browsers%20Talk%20to%20Servers.md">How Browsers Talk to Servers</a>. هنا هنكمّل بكل الـ methods والـ headers بعين الـ defender.</p>
+</blockquote>
+<h3>GET and POST</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>GET</strong></td>
+<td>استرجاع داتا</td>
+<td>بيتستخدم لفتح صفحة وجلب صور وبيانات API. <strong>الـ parameters ظاهرة في الـ URL</strong>، فبتتحفظ في <strong>history المتصفح وproxy logs وserver logs</strong>، وسهل المهاجم يعدّل فيها. <strong>متبعتش passwords أو tokens في GET parameters أبداً</strong></td>
+</tr>
+<tr>
+<td><strong>POST</strong></td>
+<td>إرسال داتا للسيرفر</td>
+<td>login forms وuploads. <strong>الداتا في الـ body، مش الـ URL</strong>، وده مناسب للداتا الحساسة، <strong>لكنه مش security control</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-text">GET /account?id=123 HTTP/1.1
+Host: example.com
+</code></pre>
+<pre><code class="language-text">POST /login HTTP/1.1
+Host: example.com
+Content-Type: application/x-www-form-urlencoded
+
+username=admin&amp;password=1234
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Security note: POST bodies are where SQL injection and command injection payloads are commonly sent. Moving data from the URL to the body hides it from browser history and many logs, but it does nothing to make the data safe, because the attacker controls the body just as much as the URL.</p>
+</blockquote>
+<h3>PUT, PATCH, and DELETE</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>PUT</strong></td>
+<td><strong>ينشئ أو يستبدل مورد بالكامل.</strong> لو user 10 موجود وعايزين نحدّث كل معلوماته، <code>/api/users/10</code> هو المورد اللي بيتستبدل</td>
+</tr>
+<tr>
+<td><strong>PATCH</strong></td>
+<td><strong>يحدّث جزء</strong> من المورد. <strong>PUT بيستبدل كل حاجة، PATCH بيغيّر الحقول اللي بتبعتها بس</strong></td>
+</tr>
+<tr>
+<td><strong>DELETE</strong></td>
+<td><strong>يحذف مورد</strong>، مثلاً <code>DELETE /users/10</code>. <strong>خطير جداً لو الـ access control ضعيف</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-text">PUT /api/users/10 HTTP/1.1
+Host: example.com
+Content-Type: application/json
+
+{&quot;name&quot;: &quot;Ahmed Hassan&quot;,
+ &quot;email&quot;: &quot;ahmed@example.com&quot;,
+ &quot;role&quot;: &quot;analyst&quot;}
+</code></pre>
+<h3>HEAD and OPTIONS</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>HEAD</strong></td>
+<td>زي GET، لكنه <strong>بيرجّع الـ headers بس، من غير الـ body.</strong> بيتستخدم لفحص وجود مورد وفحص الـ metadata</td>
+</tr>
+<tr>
+<td><strong>OPTIONS</strong></td>
+<td><strong>بيسأل السيرفر أنهي methods مسموحة.</strong> الرد شكله <code>Allow: GET, POST, PUT</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;HTTP methods&quot;] --&gt; B[&quot;GET: retrieve, parameters visible in URL&quot;]
+    A --&gt; C[&quot;POST: send data in the body&quot;]
+    A --&gt; D[&quot;PUT: create or fully replace&quot;]
+    A --&gt; E[&quot;PATCH: update part of a resource&quot;]
+    A --&gt; F[&quot;DELETE: remove, dangerous with weak access control&quot;]
+    A --&gt; G[&quot;HEAD: headers only&quot;]
+    A --&gt; H[&quot;OPTIONS: which methods are allowed&quot;]
+</code></pre>
+<h3>A SOC Tip: Know What Is Normal</h3>
+<p><strong>افهم تشريح موقع مؤسستك</strong> وراقب الـ requests العادية والسلوك المتوقع. <strong>ابني detection use cases للنشاط الشاذ.</strong></p>
+<p><strong>مثال:</strong> لو الموقع <strong>مايسمحش للمستخدمين يحدّثوا معلوماتهم أونلاين ويتطلب زيارة المكتب</strong>، فمراقبة <strong>PUT requests</strong> بتساعد تكتشف سلوك غير طبيعي.</p>
+<blockquote>
+<p>[!TIP]
+This is the same baselining idea from Asset Awareness and Traffic Flow, applied at the HTTP-method level. A method the site never legitimately uses is a near-perfect detection rule: any PUT or DELETE against a read-only site is worth looking at, with almost no false positives.</p>
+</blockquote>
+<h2>Important HTTP Request Headers</h2>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Host</strong></td>
+<td>الدومين المستهدف. مع virtual hosting <strong>بيحدد أنهي موقع على السيرفر</strong></td>
+</tr>
+<tr>
+<td><strong>User-Agent</strong></td>
+<td>برنامج العميل. <strong>بيتزوّر كتير، وأدوات الهجوم ليها قيم معروفة</strong></td>
+</tr>
+<tr>
+<td><strong>Cookie</strong></td>
+<td><strong>معرّفات الـ session</strong>، بتتبعت أوتوماتيك مع كل request للموقع</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td><strong>credentials أو tokens</strong> (Bearer وBasic) لتوثيق الـ request</td>
+</tr>
+<tr>
+<td><strong>Referer and Origin</strong></td>
+<td><strong>الـ request جاي منين.</strong> بيتستخدموا في فحوصات CSRF</td>
+</tr>
+<tr>
+<td><strong>Content-Type and Content-Length</strong></td>
+<td><strong>صيغة وحجم</strong> الـ request body</td>
+</tr>
+<tr>
+<td><strong>X-Forwarded-For</strong></td>
+<td><strong>الـ IP الأصلي للعميل</strong> ورا الـ proxies والـ load balancers. <strong>ممكن يتزوّر، فمتثقش فيه بشكل أعمى</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Request headers&quot;] --&gt; B[&quot;Host: which site&quot;]
+    A --&gt; C[&quot;User-Agent: client software, often spoofed&quot;]
+    A --&gt; D[&quot;Cookie: session identifiers&quot;]
+    A --&gt; E[&quot;Authorization: credentials or tokens&quot;]
+    A --&gt; F[&quot;Referer and Origin: where it came from&quot;]
+    A --&gt; G[&quot;Content-Type and Content-Length: body format and size&quot;]
+    A --&gt; H[&quot;X-Forwarded-For: original client IP, can be forged&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Every header is attacker-controlled input. User-Agent and X-Forwarded-For can be forged freely, and they flow into logs and databases, which is why they appear as injection points throughout the Web Attacks &amp; Injection module. X-Forwarded-For is also how the real client IP is recovered behind a load balancer, as covered in Proxies and Load Balancers, so it must be trusted only when it is set by your own infrastructure.</p>
+</blockquote>
+<h2>Response Security Headers</h2>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Strict-Transport-Security (HSTS)</strong></td>
+<td><strong>يجبر المتصفحات تستخدم HTTPS</strong> وبيهزم SSL stripping</td>
+</tr>
+<tr>
+<td><strong>Content-Security-Policy</strong></td>
+<td><strong>يحدد أنهي أماكن السكربتات تتحمّل منها</strong> (ضد XSS)</td>
+</tr>
+<tr>
+<td><strong>X-Content-Type-Options: nosniff</strong></td>
+<td><strong>يمنع المتصفح من تخمين (sniffing) نوع المحتوى</strong></td>
+</tr>
+<tr>
+<td><strong>X-Frame-Options / frame-ancestors</strong></td>
+<td><strong>يمنع الصفحة من إنها تتحط في frame من مواقع تانية</strong> (clickjacking)</td>
+</tr>
+<tr>
+<td><strong>Set-Cookie</strong></td>
+<td>بيضبط الـ cookies <strong>وflags الأمان بتاعتها</strong> (<code>HttpOnly</code> وSecure وSameSite)</td>
+</tr>
+</tbody></table>
+<p><strong>ليه مهم:</strong> <strong>غياب الـ security headers من أشهر الـ findings تحت Security Misconfiguration.</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Response security headers&quot;] --&gt; B[&quot;HSTS: force HTTPS, defeats SSL stripping&quot;]
+    A --&gt; C[&quot;CSP: limit script sources, anti-XSS&quot;]
+    A --&gt; D[&quot;nosniff: stop content-type guessing&quot;]
+    A --&gt; E[&quot;X-Frame-Options / frame-ancestors: stop clickjacking&quot;]
+    A --&gt; F[&quot;Set-Cookie: HttpOnly, Secure, SameSite flags&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Each header here is the delivery mechanism for a defence covered elsewhere: CSP is one of the XSS damage limiters in Cross-Site Scripting (XSS), the cookie flags are covered in Cookies and Session Security, and HSTS is covered with the attacks on TLS in TLS &amp; HTTPS Handshake (Introduction). Missing headers are an easy-to-check, easy-to-fix finding, which is why they appear so often in assessments.</p>
+</blockquote>
+<h2>Responses and Status Code Classes</h2>
+<h3>Response Structure</h3>
+<pre><code class="language-text">HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 1024
+
+&lt;html&gt;...&lt;/html&gt;
+</code></pre>
+<p>بعد استلام الـ request، السيرفر بيرجّع response مكوّن من <strong>status code وheaders وbody.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Meaning</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1xx</strong></td>
+<td>Informational</td>
+<td>نادراً الاستخدام</td>
+</tr>
+<tr>
+<td><strong>2xx</strong></td>
+<td>Success</td>
+<td><code>200 OK</code>، <code>201 Created</code>، <code>204 No Content</code> (نجاح من غير body)</td>
+</tr>
+<tr>
+<td><strong>3xx</strong></td>
+<td>Redirection</td>
+<td><code>301 Moved Permanently</code>، <code>302 Found</code> (مؤقت)، <code>304 Not Modified</code></td>
+</tr>
+<tr>
+<td><strong>4xx</strong></td>
+<td>Client errors</td>
+<td><strong>الـ request هو المشكلة</strong></td>
+</tr>
+<tr>
+<td><strong>5xx</strong></td>
+<td>Server errors</td>
+<td><strong>السيرفر هو المشكلة</strong></td>
+</tr>
+</tbody></table>
+<h3>4xx Client Errors</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>400 Bad Request</strong></td>
+<td>السيرفر <strong>مايقدرش يعالج الـ request</strong> لأنه مشوّه أو غير صالح</td>
+</tr>
+<tr>
+<td><strong>401 Unauthorized</strong></td>
+<td><strong>الـ authentication مطلوب</strong> لكن المستخدم ماقدمش credentials صالحة</td>
+</tr>
+<tr>
+<td><strong>403 Forbidden</strong></td>
+<td>السيرفر <strong>فاهم الـ request</strong> لكن المستخدم <strong>مالوش صلاحية</strong> للوصول للمورد</td>
+</tr>
+<tr>
+<td><strong>404 Not Found</strong></td>
+<td>المورد المطلوب <strong>مش موجود</strong></td>
+</tr>
+<tr>
+<td><strong>405 Method Not Allowed</strong></td>
+<td>المورد موجود لكنه <strong>مابيقبلش الـ HTTP method ده</strong></td>
+</tr>
+<tr>
+<td><strong>429 Too Many Requests</strong></td>
+<td><strong>Rate limiting</strong>: العميل بعت طلبات كتير في وقت معين</td>
+</tr>
+</tbody></table>
+<p><strong>401 مقابل 403:</strong> 401 معناها <strong>الـ authentication ناقص أو غير صالح.</strong> 403 معناها <strong>الـ request اتفهم لكن الوصول غير مسموح.</strong></p>
+<h3>5xx Server Errors</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>500 Internal Server Error</strong></td>
+<td>حصل خطأ والسيرفر <strong>مايقدرش يقول إيه هو</strong>: خطأ في كود التطبيق أو فشل قاعدة بيانات</td>
+</tr>
+<tr>
+<td><strong>502 Bad Gateway</strong></td>
+<td>gateway أو proxy <strong>استلم رد غير صالح من سيرفر upstream</strong></td>
+</tr>
+<tr>
+<td><strong>503 Service Unavailable</strong></td>
+<td><strong>مؤقتاً مايقدرش يعالج requests</strong>: ضغط أو صيانة أو استنزاف موارد. ممكن يبعت <code>Retry-After: 120</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Status code classes&quot;] --&gt; B[&quot;2xx: success&quot;]
+    A --&gt; C[&quot;3xx: redirection&quot;]
+    A --&gt; D[&quot;4xx: the request is the problem: 400, 401, 403, 404, 405, 429&quot;]
+    A --&gt; E[&quot;5xx: the server is the problem: 500, 502, 503&quot;]
+</code></pre>
+<h3>What Patterns Mean to a SOC Analyst</h3>
+<table>
+<thead>
+<tr>
+<th>Pattern in the Logs</th>
+<th>What It May Mean</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Frequent 500 errors</strong></td>
+<td><strong>Injection أو fuzzing</strong>: مدخل غير متوقع اتبعت عشان يكسر التطبيق</td>
+</tr>
+<tr>
+<td><strong>Many 401 / 403</strong></td>
+<td><strong>Brute force أو credential stuffing أو access-control probing</strong></td>
+</tr>
+<tr>
+<td><strong>Many 404 from one IP</strong></td>
+<td><strong>Directory and file scanning</strong> (forced browsing)</td>
+</tr>
+<tr>
+<td><strong>Many 405</strong></td>
+<td>حد <strong>بيختبر أنهي methods مسموحة</strong></td>
+</tr>
+<tr>
+<td><strong>Spike of 503</strong></td>
+<td><strong>DoS أو DDoS</strong> محتمل</td>
+</tr>
+<tr>
+<td><strong>A 200 on a suspicious request</strong></td>
+<td><strong>الخطير:</strong> <strong>الهجوم ممكن يكون نجح</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Many 404 from one IP&quot;] --&gt; B[&quot;Directory scanning&quot;]
+    C[&quot;Many 401/403&quot;] --&gt; D[&quot;Brute force, credential stuffing, access-control probing&quot;]
+    E[&quot;Frequent 500&quot;] --&gt; F[&quot;Injection or fuzzing&quot;]
+    G[&quot;Many 405&quot;] --&gt; H[&quot;Testing allowed methods&quot;]
+    I[&quot;503 spike&quot;] --&gt; J[&quot;Possible DoS or DDoS&quot;]
+    K[&quot;200 on a suspicious request&quot;] --&gt; L[&quot;The attack may have worked&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The last row is the most important one to remember. Errors mean an attack was blocked or failed; a 200 on a request that looks malicious means the application accepted it. This is the same attempt-versus-success reasoning applied to the SQL injection and brute-force examples in Core Log Types and Web Server Logs, where a 200 with an unusual response size was the warning sign.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Builds detection use cases from normal method and status-code patterns, and reads status-code patterns as attack indicators</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Enumerates allowed methods with OPTIONS, tests weak access control on PUT and DELETE, and checks for missing security headers</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Security headers and HTTPS enforcement are common, easy-to-audit web application requirements</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>API gateways and CDNs set many of these headers, so verifying them at the edge is part of cloud web hardening</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP</td>
+<td>The protocol used to request and deliver web content</td>
+</tr>
+<tr>
+<td>Stateless</td>
+<td>A property where each request is independent and the server remembers nothing between requests</td>
+</tr>
+<tr>
+<td>Virtual Hosting</td>
+<td>One web server and IP address hosting many domains, distinguished by the Host header</td>
+</tr>
+<tr>
+<td>GET / POST</td>
+<td>Methods to retrieve data and to send data in the request body</td>
+</tr>
+<tr>
+<td>PUT / PATCH / DELETE</td>
+<td>Methods to replace, partially update, and remove a resource</td>
+</tr>
+<tr>
+<td>HEAD / OPTIONS</td>
+<td>Methods returning only headers, and listing which methods are allowed</td>
+</tr>
+<tr>
+<td>Referer / Origin</td>
+<td>Headers showing where a request came from, used in CSRF checks</td>
+</tr>
+<tr>
+<td>HSTS</td>
+<td>HTTP Strict Transport Security, forcing browsers to use HTTPS</td>
+</tr>
+<tr>
+<td>Clickjacking</td>
+<td>Tricking a user into clicking something by framing a page inside another site</td>
+</tr>
+<tr>
+<td>Status Code</td>
+<td>A three-digit code in a response indicating the result of the request</td>
+</tr>
+<tr>
+<td>Forced Browsing</td>
+<td>Requesting many guessed paths to find hidden files and directories</td>
+</tr>
+<tr>
+<td>Credential Stuffing</td>
+<td>Trying leaked username and password pairs against other sites</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Web applications are the most attacked layer:</strong> معرّضة 24 ساعة وبتتعامل مع داتا حساسة.</li>
+<li><strong>Web communication has three steps:</strong> connect وrequest وresponse.</li>
+<li><strong>HTTP is stateless:</strong> ولهذا الـ cookies والـ sessions موجودين.</li>
+<li><strong>Methods have different security implications:</strong> GET بيعرض parameters في الـ URL، POST في الـ body (مش security control)، وDELETE خطر لو الـ access control ضعيف.</li>
+<li><strong>Know your site&#39;s normal methods:</strong> PUT على موقع read-only هو detection use case ممتاز.</li>
+<li><strong>Headers are attacker-controlled input:</strong> User-Agent وX-Forwarded-For ممكن يتزوّروا.</li>
+<li><strong>Response security headers deliver defences:</strong> HSTS وCSP وnosniff وframe protection وflags الـ cookies.</li>
+<li><strong>Status codes classify as 1xx to 5xx:</strong> و401 مقابل 403 فرق مهم.</li>
+<li><strong>Patterns map to attacks:</strong> 500 = injection/fuzzing، 401/403 = brute force، 404 = scanning، 405 = testing methods، 503 = DoS، و200 على request مشبوه = الهجوم ممكن نجح.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP Requests, Responses, and Headers</td>
+<td>Beginner</td>
+<td>~25 min</td>
+<td>Core Log Types and Web Server Logs</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand how the web works from the connection to the response, why HTTP is stateless, the main methods and which of them are dangerous when access control is weak, the most important request headers and security headers, and how to read status codes as a SOC analyst and turn their patterns into security meaning.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why web application security matters and why a SOC analyst must understand how the web works.</li>
+<li>Walk through the three steps of web communication: <strong>connect</strong>, <strong>request</strong>, <strong>response</strong>.</li>
+<li>Explain that <strong>HTTP is stateless</strong> and what <strong>virtual hosting</strong> adds.</li>
+<li>Compare the HTTP methods <strong>GET</strong>, <strong>POST</strong>, <strong>PUT</strong>, <strong>PATCH</strong>, <strong>DELETE</strong>, <strong>HEAD</strong>, and <strong>OPTIONS</strong>, with their security implications.</li>
+<li>Describe the important <strong>request headers</strong> and the <strong>response security headers</strong>.</li>
+<li>Read the five <strong>status code classes</strong> and the specific 4xx and 5xx codes.</li>
+<li>Map <strong>patterns of status codes</strong> in logs to likely attacks.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#http-request-methods">HTTP Request Methods</a><ul>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#get-and-post">GET and POST</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#put-patch-and-delete">PUT, PATCH, and DELETE</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#head-and-options">HEAD and OPTIONS</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#a-soc-tip-know-what-is-normal">A SOC Tip: Know What Is Normal</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#important-http-request-headers">Important HTTP Request Headers</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#response-security-headers">Response Security Headers</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#responses-and-status-code-classes">Responses and Status Code Classes</a><ul>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#response-structure">Response Structure</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#4xx-client-errors">4xx Client Errors</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#5xx-server-errors">5xx Server Errors</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#what-patterns-mean-to-a-soc-analyst">What Patterns Mean to a SOC Analyst</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/http-requests-responses-and-headers/#summary">Summary</a></li>
+</ul>
+<h2>Why Web Application Security Matters</h2>
+<p>This is one of <strong>the most important topics to understand well.</strong> <strong>Before you secure something, you have to understand how it works and where its weak points are.</strong></p>
+<p>As a <strong>SOC analyst</strong> you&#39;ll be monitoring web attacks, so you need a strong understanding of the technology you&#39;re monitoring.</p>
+<p>Web applications are <strong>exposed to the internet 24 hours a day and handle sensitive data</strong> (credentials, payments, and personal information), and they are <strong>the most frequently attacked layer.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Web applications&quot;] --&gt; B[&quot;Exposed to the internet around the clock&quot;]
+    A --&gt; C[&quot;Handle credentials, payments, personal information&quot;]
+    A --&gt; D[&quot;The most frequently attacked layer&quot;]
+    B --&gt; E[&quot;SOC analysts must understand the technology they monitor&quot;]
+    C --&gt; E
+    D --&gt; E
+</code></pre>
+<h2>How Web Communication Works</h2>
+<h3>Three Steps</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Connect</strong></td>
+<td>A TCP connection to the server: <strong>port 80 for HTTP, port 443 for HTTPS</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Request</strong></td>
+<td>The client sends <code>GET /help/index.html HTTP/1.1</code> along with headers (Host, User-Agent, and Cookie)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Response</strong></td>
+<td>The server returns a status line, HTTP headers, and the HTML content (the body)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;1. Connect: TCP, port 80 or 443&quot;] --&gt; B[&quot;2. Request: GET /help/index.html HTTP/1.1 plus headers&quot;]
+    B --&gt; C[&quot;3. Response: status line, headers, body&quot;]
+</code></pre>
+<h3>HTTP Is Stateless</h3>
+<p>Every request is <strong>independent</strong>, and the server <strong>doesn&#39;t remember previous requests.</strong> Without an extra mechanism such as <strong>cookies</strong>, the server <strong>can&#39;t tell that two requests come from the same user.</strong> Websites have to <strong>remember logged-in users, shopping carts, and sessions.</strong></p>
+<h3>Virtual Hosting</h3>
+<p><strong>A single web server with a single IP can host many domains.</strong> The <strong>Host header</strong> says which site is being requested.</p>
+<blockquote>
+<p>[!NOTE]
+Statelessness is the reason cookies and sessions exist, covered in Cookies and Session Security, and the Host header is the same mechanism that makes a direct-IP bypass unreliable, as explained in the DNS Sinkhole file. Both come straight from the three-step model above.</p>
+</blockquote>
+<h2>HTTP Request Methods</h2>
+<blockquote>
+<p>[!TIP]
+The basic difference between GET and POST and the most common status codes were explained in <a href="https://ammaryasser28.github.io/?t=intro&n=05%20-%20How%20the%20Web%20%26%20Email%20Work%2F02%20-%20How%20Browsers%20Talk%20to%20Servers.md&lang=en">How Browsers Talk to Servers</a>. Here we continue with all the methods and headers through a defender&#39;s eyes.</p>
+</blockquote>
+<h3>GET and POST</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>GET</strong></td>
+<td>Retrieve data</td>
+<td>Used to open a page and fetch images and API data. <strong>The parameters are visible in the URL</strong>, so they get saved in <strong>browser history, proxy logs, and server logs</strong>, and they&#39;re easy for an attacker to modify. <strong>Never send passwords or tokens in GET parameters</strong></td>
+</tr>
+<tr>
+<td><strong>POST</strong></td>
+<td>Send data to the server</td>
+<td>Login forms and uploads. <strong>The data is in the body, not the URL</strong>, which suits sensitive data, <strong>but it is not a security control</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-text">GET /account?id=123 HTTP/1.1
+Host: example.com
+</code></pre>
+<pre><code class="language-text">POST /login HTTP/1.1
+Host: example.com
+Content-Type: application/x-www-form-urlencoded
+
+username=admin&amp;password=1234
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Security note: POST bodies are where SQL injection and command injection payloads are commonly sent. Moving data from the URL to the body hides it from browser history and many logs, but it does nothing to make the data safe, because the attacker controls the body just as much as the URL.</p>
+</blockquote>
+<h3>PUT, PATCH, and DELETE</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>PUT</strong></td>
+<td><strong>Creates or fully replaces a resource.</strong> If user 10 exists and we want to update all of their information, <code>/api/users/10</code> is the resource being replaced</td>
+</tr>
+<tr>
+<td><strong>PATCH</strong></td>
+<td><strong>Updates part</strong> of a resource. <strong>PUT replaces everything, PATCH changes only the fields you send</strong></td>
+</tr>
+<tr>
+<td><strong>DELETE</strong></td>
+<td><strong>Deletes a resource</strong>, for example <code>DELETE /users/10</code>. <strong>Very dangerous if access control is weak</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-text">PUT /api/users/10 HTTP/1.1
+Host: example.com
+Content-Type: application/json
+
+{&quot;name&quot;: &quot;Ahmed Hassan&quot;,
+ &quot;email&quot;: &quot;ahmed@example.com&quot;,
+ &quot;role&quot;: &quot;analyst&quot;}
+</code></pre>
+<h3>HEAD and OPTIONS</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>HEAD</strong></td>
+<td>Like GET, but it <strong>returns only the headers, without the body.</strong> Used to check whether a resource exists and to inspect metadata</td>
+</tr>
+<tr>
+<td><strong>OPTIONS</strong></td>
+<td><strong>Asks the server which methods are allowed.</strong> The response looks like <code>Allow: GET, POST, PUT</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;HTTP methods&quot;] --&gt; B[&quot;GET: retrieve, parameters visible in URL&quot;]
+    A --&gt; C[&quot;POST: send data in the body&quot;]
+    A --&gt; D[&quot;PUT: create or fully replace&quot;]
+    A --&gt; E[&quot;PATCH: update part of a resource&quot;]
+    A --&gt; F[&quot;DELETE: remove, dangerous with weak access control&quot;]
+    A --&gt; G[&quot;HEAD: headers only&quot;]
+    A --&gt; H[&quot;OPTIONS: which methods are allowed&quot;]
+</code></pre>
+<h3>A SOC Tip: Know What Is Normal</h3>
+<p><strong>Understand the anatomy of your organization&#39;s website</strong> and monitor the normal requests and expected behavior. <strong>Build detection use cases for anomalous activity.</strong></p>
+<p><strong>Example:</strong> if the site <strong>doesn&#39;t let users update their information online and requires an office visit instead</strong>, monitoring <strong>PUT requests</strong> helps you detect abnormal behavior.</p>
+<blockquote>
+<p>[!TIP]
+This is the same baselining idea from Asset Awareness and Traffic Flow, applied at the HTTP-method level. A method the site never legitimately uses is a near-perfect detection rule: any PUT or DELETE against a read-only site is worth looking at, with almost no false positives.</p>
+</blockquote>
+<h2>Important HTTP Request Headers</h2>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Host</strong></td>
+<td>The target domain. With virtual hosting, <strong>it decides which site on the server</strong></td>
+</tr>
+<tr>
+<td><strong>User-Agent</strong></td>
+<td>The client software. <strong>Often spoofed, and attack tools have well-known values</strong></td>
+</tr>
+<tr>
+<td><strong>Cookie</strong></td>
+<td><strong>Session identifiers</strong>, sent automatically with every request to the site</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td><strong>Credentials or tokens</strong> (Bearer and Basic) that authenticate the request</td>
+</tr>
+<tr>
+<td><strong>Referer and Origin</strong></td>
+<td><strong>Where the request came from.</strong> Used in CSRF checks</td>
+</tr>
+<tr>
+<td><strong>Content-Type and Content-Length</strong></td>
+<td><strong>The format and size</strong> of the request body</td>
+</tr>
+<tr>
+<td><strong>X-Forwarded-For</strong></td>
+<td><strong>The client&#39;s original IP</strong> behind proxies and load balancers. <strong>It can be forged, so don&#39;t trust it blindly</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Request headers&quot;] --&gt; B[&quot;Host: which site&quot;]
+    A --&gt; C[&quot;User-Agent: client software, often spoofed&quot;]
+    A --&gt; D[&quot;Cookie: session identifiers&quot;]
+    A --&gt; E[&quot;Authorization: credentials or tokens&quot;]
+    A --&gt; F[&quot;Referer and Origin: where it came from&quot;]
+    A --&gt; G[&quot;Content-Type and Content-Length: body format and size&quot;]
+    A --&gt; H[&quot;X-Forwarded-For: original client IP, can be forged&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Every header is attacker-controlled input. User-Agent and X-Forwarded-For can be forged freely, and they flow into logs and databases, which is why they appear as injection points throughout the Web Attacks &amp; Injection module. X-Forwarded-For is also how the real client IP is recovered behind a load balancer, as covered in Proxies and Load Balancers, so it must be trusted only when it is set by your own infrastructure.</p>
+</blockquote>
+<h2>Response Security Headers</h2>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Strict-Transport-Security (HSTS)</strong></td>
+<td><strong>Forces browsers to use HTTPS</strong> and defeats SSL stripping</td>
+</tr>
+<tr>
+<td><strong>Content-Security-Policy</strong></td>
+<td><strong>Sets which sources scripts can be loaded from</strong> (against XSS)</td>
+</tr>
+<tr>
+<td><strong>X-Content-Type-Options: nosniff</strong></td>
+<td><strong>Stops the browser from guessing (sniffing) the content type</strong></td>
+</tr>
+<tr>
+<td><strong>X-Frame-Options / frame-ancestors</strong></td>
+<td><strong>Stops the page from being framed by other sites</strong> (clickjacking)</td>
+</tr>
+<tr>
+<td><strong>Set-Cookie</strong></td>
+<td>Sets cookies <strong>and their security flags</strong> (<code>HttpOnly</code>, Secure, and SameSite)</td>
+</tr>
+</tbody></table>
+<p><strong>Why it matters:</strong> <strong>missing security headers are one of the most common findings under Security Misconfiguration.</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Response security headers&quot;] --&gt; B[&quot;HSTS: force HTTPS, defeats SSL stripping&quot;]
+    A --&gt; C[&quot;CSP: limit script sources, anti-XSS&quot;]
+    A --&gt; D[&quot;nosniff: stop content-type guessing&quot;]
+    A --&gt; E[&quot;X-Frame-Options / frame-ancestors: stop clickjacking&quot;]
+    A --&gt; F[&quot;Set-Cookie: HttpOnly, Secure, SameSite flags&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Each header here is the delivery mechanism for a defence covered elsewhere: CSP is one of the XSS damage limiters in Cross-Site Scripting (XSS), the cookie flags are covered in Cookies and Session Security, and HSTS is covered with the attacks on TLS in TLS &amp; HTTPS Handshake (Introduction). Missing headers are an easy-to-check, easy-to-fix finding, which is why they appear so often in assessments.</p>
+</blockquote>
+<h2>Responses and Status Code Classes</h2>
+<h3>Response Structure</h3>
+<pre><code class="language-text">HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 1024
+
+&lt;html&gt;...&lt;/html&gt;
+</code></pre>
+<p>After receiving the request, the server returns a response made up of a <strong>status code, headers, and a body.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Meaning</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1xx</strong></td>
+<td>Informational</td>
+<td>Rarely used</td>
+</tr>
+<tr>
+<td><strong>2xx</strong></td>
+<td>Success</td>
+<td><code>200 OK</code>, <code>201 Created</code>, <code>204 No Content</code> (success with no body)</td>
+</tr>
+<tr>
+<td><strong>3xx</strong></td>
+<td>Redirection</td>
+<td><code>301 Moved Permanently</code>, <code>302 Found</code> (temporary), <code>304 Not Modified</code></td>
+</tr>
+<tr>
+<td><strong>4xx</strong></td>
+<td>Client errors</td>
+<td><strong>The request is the problem</strong></td>
+</tr>
+<tr>
+<td><strong>5xx</strong></td>
+<td>Server errors</td>
+<td><strong>The server is the problem</strong></td>
+</tr>
+</tbody></table>
+<h3>4xx Client Errors</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>400 Bad Request</strong></td>
+<td>The server <strong>can&#39;t process the request</strong> because it&#39;s malformed or invalid</td>
+</tr>
+<tr>
+<td><strong>401 Unauthorized</strong></td>
+<td><strong>Authentication is required</strong>, but the user didn&#39;t provide valid credentials</td>
+</tr>
+<tr>
+<td><strong>403 Forbidden</strong></td>
+<td>The server <strong>understands the request</strong>, but the user <strong>doesn&#39;t have permission</strong> to access the resource</td>
+</tr>
+<tr>
+<td><strong>404 Not Found</strong></td>
+<td>The requested resource <strong>doesn&#39;t exist</strong></td>
+</tr>
+<tr>
+<td><strong>405 Method Not Allowed</strong></td>
+<td>The resource exists, but it <strong>doesn&#39;t accept this HTTP method</strong></td>
+</tr>
+<tr>
+<td><strong>429 Too Many Requests</strong></td>
+<td><strong>Rate limiting</strong>: the client sent too many requests in a given time</td>
+</tr>
+</tbody></table>
+<p><strong>401 versus 403:</strong> 401 means <strong>authentication is missing or invalid.</strong> 403 means <strong>the request was understood, but access isn&#39;t allowed.</strong></p>
+<h3>5xx Server Errors</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>500 Internal Server Error</strong></td>
+<td>An error happened and the server <strong>can&#39;t say what it was</strong>: an application code error or a database failure</td>
+</tr>
+<tr>
+<td><strong>502 Bad Gateway</strong></td>
+<td>A gateway or proxy <strong>received an invalid response from an upstream server</strong></td>
+</tr>
+<tr>
+<td><strong>503 Service Unavailable</strong></td>
+<td><strong>Temporarily unable to process requests</strong>: overload, maintenance, or resource exhaustion. It may send <code>Retry-After: 120</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Status code classes&quot;] --&gt; B[&quot;2xx: success&quot;]
+    A --&gt; C[&quot;3xx: redirection&quot;]
+    A --&gt; D[&quot;4xx: the request is the problem: 400, 401, 403, 404, 405, 429&quot;]
+    A --&gt; E[&quot;5xx: the server is the problem: 500, 502, 503&quot;]
+</code></pre>
+<h3>What Patterns Mean to a SOC Analyst</h3>
+<table>
+<thead>
+<tr>
+<th>Pattern in the Logs</th>
+<th>What It May Mean</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Frequent 500 errors</strong></td>
+<td><strong>Injection or fuzzing</strong>: unexpected input was sent to break the application</td>
+</tr>
+<tr>
+<td><strong>Many 401 / 403</strong></td>
+<td><strong>Brute force, credential stuffing, or access-control probing</strong></td>
+</tr>
+<tr>
+<td><strong>Many 404 from one IP</strong></td>
+<td><strong>Directory and file scanning</strong> (forced browsing)</td>
+</tr>
+<tr>
+<td><strong>Many 405</strong></td>
+<td>Someone <strong>testing which methods are allowed</strong></td>
+</tr>
+<tr>
+<td><strong>Spike of 503</strong></td>
+<td>A possible <strong>DoS or DDoS</strong></td>
+</tr>
+<tr>
+<td><strong>A 200 on a suspicious request</strong></td>
+<td><strong>The dangerous one:</strong> <strong>the attack may have succeeded</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Many 404 from one IP&quot;] --&gt; B[&quot;Directory scanning&quot;]
+    C[&quot;Many 401/403&quot;] --&gt; D[&quot;Brute force, credential stuffing, access-control probing&quot;]
+    E[&quot;Frequent 500&quot;] --&gt; F[&quot;Injection or fuzzing&quot;]
+    G[&quot;Many 405&quot;] --&gt; H[&quot;Testing allowed methods&quot;]
+    I[&quot;503 spike&quot;] --&gt; J[&quot;Possible DoS or DDoS&quot;]
+    K[&quot;200 on a suspicious request&quot;] --&gt; L[&quot;The attack may have worked&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The last row is the most important one to remember. Errors mean an attack was blocked or failed; a 200 on a request that looks malicious means the application accepted it. This is the same attempt-versus-success reasoning applied to the SQL injection and brute-force examples in Core Log Types and Web Server Logs, where a 200 with an unusual response size was the warning sign.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Builds detection use cases from normal method and status-code patterns, and reads status-code patterns as attack indicators</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Enumerates allowed methods with OPTIONS, tests weak access control on PUT and DELETE, and checks for missing security headers</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Security headers and HTTPS enforcement are common, easy-to-audit web application requirements</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>API gateways and CDNs set many of these headers, so verifying them at the edge is part of cloud web hardening</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP</td>
+<td>The protocol used to request and deliver web content</td>
+</tr>
+<tr>
+<td>Stateless</td>
+<td>A property where each request is independent and the server remembers nothing between requests</td>
+</tr>
+<tr>
+<td>Virtual Hosting</td>
+<td>One web server and IP address hosting many domains, distinguished by the Host header</td>
+</tr>
+<tr>
+<td>GET / POST</td>
+<td>Methods to retrieve data and to send data in the request body</td>
+</tr>
+<tr>
+<td>PUT / PATCH / DELETE</td>
+<td>Methods to replace, partially update, and remove a resource</td>
+</tr>
+<tr>
+<td>HEAD / OPTIONS</td>
+<td>Methods returning only headers, and listing which methods are allowed</td>
+</tr>
+<tr>
+<td>Referer / Origin</td>
+<td>Headers showing where a request came from, used in CSRF checks</td>
+</tr>
+<tr>
+<td>HSTS</td>
+<td>HTTP Strict Transport Security, forcing browsers to use HTTPS</td>
+</tr>
+<tr>
+<td>Clickjacking</td>
+<td>Tricking a user into clicking something by framing a page inside another site</td>
+</tr>
+<tr>
+<td>Status Code</td>
+<td>A three-digit code in a response indicating the result of the request</td>
+</tr>
+<tr>
+<td>Forced Browsing</td>
+<td>Requesting many guessed paths to find hidden files and directories</td>
+</tr>
+<tr>
+<td>Credential Stuffing</td>
+<td>Trying leaked username and password pairs against other sites</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Web applications are the most attacked layer:</strong> exposed 24 hours a day and handling sensitive data.</li>
+<li><strong>Web communication has three steps:</strong> connect, request, and response.</li>
+<li><strong>HTTP is stateless:</strong> which is why cookies and sessions exist.</li>
+<li><strong>Methods have different security implications:</strong> GET shows parameters in the URL, POST puts them in the body (not a security control), and DELETE is dangerous when access control is weak.</li>
+<li><strong>Know your site&#39;s normal methods:</strong> a PUT on a read-only site is an excellent detection use case.</li>
+<li><strong>Headers are attacker-controlled input:</strong> User-Agent and X-Forwarded-For can be forged.</li>
+<li><strong>Response security headers deliver defences:</strong> HSTS, CSP, nosniff, frame protection, and cookie flags.</li>
+<li><strong>Status codes classify as 1xx to 5xx:</strong> and 401 versus 403 is an important difference.</li>
+<li><strong>Patterns map to attacks:</strong> 500 = injection/fuzzing, 401/403 = brute force, 404 = scanning, 405 = testing methods, 503 = DoS, and a 200 on a suspicious request = the attack may have succeeded.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/deleted-data-forensics-and-secure-deletion/"><small>Previous</small>Deleted Data, Forensics &amp; Secure Deletion</a>
+        <a class="next" href="notes/essentials/cookies-and-session-security/"><small>Next</small>Cookies &amp; Session Security</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Architecture | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="You will understand how a network is built and which devices control its traffic, and how, as a Defender, you can see what&#39;s happening on the network and…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/network-architecture/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/network-architecture/">
+<meta property="og:title" content="Network Architecture | Blue Team Notes">
+<meta property="og:description" content="You will understand how a network is built and which devices control its traffic, and how, as a Defender, you can see what&#39;s happening on the network and…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/network-architecture.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Network Architecture, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Network Architecture","description":"You will understand how a network is built and which devices control its traffic, and how, as a Defender, you can see what's happening on the network and…","url":"https://ammaryasser28.github.io/notes/sec450/network-architecture/","image":"https://ammaryasser28.github.io/og/sec450/network-architecture.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-05-06","datePublished":"2026-04-16"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Network Architecture","item":"https://ammaryasser28.github.io/notes/sec450/network-architecture/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Network Architecture</li></ol></nav>
+      <header class="note-head"><h1>Network Architecture</h1>
+        <p class="meta">SANS SEC450 · 450.2 - Understanding Your Network · Note 9 of 23 · Updated <time datetime="2026-05-06">6 May 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي الـ Network بتتبنى وإيه الأجهزة اللي بتتحكم في الـ Traffic، وإزاي تقدر كـ Defender تشوف اللي بيحصل على الشبكة وتوقف الـ Attackers.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>كـ Defender، لازم تفهم الشبكة اللي بتحميها زي ما الجراح بيفهم جسم الإنسان قبل ما يعمل عملية. لو مش عارف الـ Network Architecture، لما يجي Attacker مش هتعرف تمسك اللي بيحصل ولا تعرف تلاقي الـ Evidence.</p>
+<p>الـ Network مش مجرد كابلات وأجهزة — ده نظام متكامل من الـ Zones والـ Segments والـ Firewalls اللي كل واحد فيهم بيلعب دور في الـ Defense.</p>
+<hr>
+<h2>Network Architecture Overview</h2>
+<h3>ليه محتاجين نفهم الـ Architecture؟</h3>
+<p>لما يحصل Incident، أول سؤال بتسأله هو:</p>
+<blockquote>
+<p>&quot;هل عندي بيانات عن اللي حصل ده؟&quot;</p>
+</blockquote>
+<p>لو مش عارف شبكتك كويس، ممكن تقول &quot;مفيش Evidence&quot; وهو في الحقيقة في Evidence بس مش عارف تلاقيها. ده بيخلي الـ Analyst يوصل لاستنتاجات غلط.</p>
+<h3>المكونات الأساسية اللي لازم تفهمها:</h3>
+<ul>
+<li><strong>Network Segments and Subnets</strong> — مين ساكن فين على الشبكة؟</li>
+<li><strong>Traffic Flow</strong> — التريفيك بيروح فين؟</li>
+<li><strong>Points of Visibility</strong> — فين أقدر أشوف التريفيك ده؟</li>
+</ul>
+<hr>
+<h2>Enterprise Routers</h2>
+<h3>الـ Router في البيت vs الـ Router في الشركة</h3>
+<p>الـ Router في البيت بسيط جداً:</p>
+<ul>
+<li>جهة واحدة للـ Internet (WAN)</li>
+<li>جهة واحدة للبيت (LAN)</li>
+</ul>
+<p>أما الـ Router في الشركة (Enterprise Router):</p>
+<ul>
+<li>بيقسم الشبكة لـ Subnets متعددة</li>
+<li>بيشغل Routing بين كل الـ Segments</li>
+<li>ممكن يكون في أكتر من Router واحد (Border Routers + Internal Routers)</li>
+</ul>
+<h3>إيه اللي يهمك كـ Blue Teamer في الـ Router؟</h3>
+<table>
+<thead>
+<tr>
+<th>الميزة</th>
+<th>الفايدة الأمنية</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>NetFlow</strong></td>
+<td>بيديك معلومات عن التريفيك اللي بيعدي (مين اتكلم مع مين، قد إيه data اتنقلت)</td>
+</tr>
+<tr>
+<td><strong>ACLs (Access Control Lists)</strong></td>
+<td>بتقدر تحجب تريفيك معين بناءً على Source/Destination IP أو Port</td>
+</tr>
+<tr>
+<td><strong>802.1X</strong></td>
+<td>بيمنع الأجهزة غير المصرح ليها من الاتصال بالشبكة</td>
+</tr>
+<tr>
+<td><strong>VPN and IPSec</strong></td>
+<td>Encrypted connections للمستخدمين البعيدين</td>
+</tr>
+<tr>
+<td><strong>IPS</strong></td>
+<td>Intrusion Prevention مدمج</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+لو مش بتجمع الـ NetFlow logs من الـ Routers، اطلب من الـ Networking Team نسخة منها. دي بيانات ذهبية للـ Security Team.</p>
+</blockquote>
+<hr>
+<h2>Network Zones</h2>
+<h3>الـ Zone هو إيه؟</h3>
+<p>تخيل الشركة زي مبنى فيه غرف:</p>
+<ul>
+<li>كل غرفة ليها ناس معينين مسموح يدخلوها</li>
+<li>في حراسة على الأبواب بتتحقق من الهوية</li>
+<li>مش كل الناس يقدروا يدخلوا كل مكان</li>
+</ul>
+<p>الـ Zone هو نفس الفكرة على الشبكة — مجموعة من الـ Devices بنفس طبيعة الاستخدام، والـ Firewall بيحرس التريفيك بينهم.</p>
+<h3>أنواع الـ Zones الشائعة</h3>
+<table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>المحتوى</th>
+<th>مستوى الخطورة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>External / Internet</strong></td>
+<td>كل حاجة برا الشبكة</td>
+<td>عالي جداً</td>
+</tr>
+<tr>
+<td><strong>Perimeter Network (DMZ)</strong></td>
+<td>الـ Servers اللي بيتكلموا مع الإنترنت (Web Servers, Mail Servers)</td>
+<td>عالي</td>
+</tr>
+<tr>
+<td><strong>Internal Servers</strong></td>
+<td>Servers داخلية (Database, File Servers)</td>
+<td>متوسط</td>
+</tr>
+<tr>
+<td><strong>User Devices (Desktops)</strong></td>
+<td>اللاب توبات والكمبيوترات بتاعت الموظفين</td>
+<td>متوسط</td>
+</tr>
+<tr>
+<td><strong>IoT</strong></td>
+<td>الكاميرات، الطابعات، أجهزة المصنع</td>
+<td>عالي (غالباً ضعيفة)</td>
+</tr>
+<tr>
+<td><strong>Guest Network</strong></td>
+<td>الضيوف والزوار</td>
+<td>عالي (Untrusted)</td>
+</tr>
+<tr>
+<td><strong>Cloud</strong></td>
+<td>AWS, Azure, GCP</td>
+<td>متغير</td>
+</tr>
+<tr>
+<td><strong>Restricted / Air-Gapped</strong></td>
+<td>بيانات سرية جداً، مفصولة عن الإنترنت</td>
+<td>أهم حاجة تحميها</td>
+</tr>
+</tbody></table>
+<h3>ليه الـ Segmentation مهمة جداً؟</h3>
+<p>الـ Micro-Segmentation هو الحل المثالي — كل Device ليه Rules خاصة بيه. بس ده صعب التطبيق، فمعظم الشركات بتعمل Zone-based Segmentation.</p>
+<hr>
+<h2>Enterprise Switches</h2>
+<h3>الـ Switch في الـ Security</h3>
+<p>الـ Switch بيشتغل على Layer 2 (Data Link Layer) وبيوصل الأجهزة اللي في نفس الـ Segment ببعض. اللي بيهم فيه من ناحية الـ Security:</p>
+<table>
+<thead>
+<tr>
+<th>الميزة</th>
+<th>الاستخدام الأمني</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Traffic Mirror / SPAN Port</strong></td>
+<td>بتبعت نسخة من كل التريفيك لـ Sensor عشان يحللها</td>
+</tr>
+<tr>
+<td><strong>NetFlow</strong></td>
+<td>نفس فكرة الـ Router لكن على مستوى الـ Segment الداخلي</td>
+</tr>
+<tr>
+<td><strong>802.1X</strong></td>
+<td>بيمنع الأجهزة اللي مش Authenticated من الاتصال</td>
+</tr>
+<tr>
+<td><strong>ACLs</strong></td>
+<td>بتعزل الأجهزة عن بعض داخل نفس الـ Switch</td>
+</tr>
+<tr>
+<td><strong>VLANs</strong></td>
+<td>بتقسم الشبكة بشكل منطقي حتى لو على نفس الـ Physical Infrastructure</td>
+</tr>
+</tbody></table>
+<h3>الـ Switch vs الـ Router في الـ Visibility</h3>
+<p>الـ Router والـ Firewall شايفين التريفيك اللي بيعدي بينهم (Inter-Zone Traffic). لكن لو كمبيوترين في نفس الـ Zone اتكلموا مع بعض، الـ Router مش شايفهم — بس الـ Switch شايفهم!</p>
+<hr>
+<h2>Visibility Points: SPAN vs Network Tap</h2>
+<h3>إيه الـ Visibility Point؟</h3>
+<p>عشان تشوف التريفيك، محتاج تعمل نسخة منه وتبعتها لـ Sensor. في طريقتين:</p>
+<h3>1. SPAN Port (Switch Port Analyzer) / Mirror Port</h3>
+<ul>
+<li>الـ Switch بيعمل نسخة من التريفيك ويبعتها لـ Port معين</li>
+<li><strong>المميزات:</strong> أرخص، مش محتاج Hardware إضافي</li>
+<li><strong>العيوب:</strong><ul>
+<li>بياخد من CPU الـ Switch</li>
+<li>ممكن يحصل Packet Loss لو التريفيك كتير</li>
+<li>بيشوف التريفيك اللي بيعدي على الـ Switch (بما فيه بين Devices في نفس الـ Segment)</li>
+</ul>
+</li>
+</ul>
+<h3>2. Network Tap</h3>
+<ul>
+<li>جهاز مادي بيتحط على الكابل ويعمل نسخة من التريفيك</li>
+<li><strong>المميزات:</strong> Passive — مش بيأثر على الـ Network أبداً، بيشتغل على Layer 1/2</li>
+<li><strong>العيوب:</strong> أغلى، محتاج Aggregation لو بيجمع الـ Traffic من الاتجاهين</li>
+</ul>
+<h3>متى كل واحد يفضل؟</h3>
+<table>
+<thead>
+<tr>
+<th>الموقف</th>
+<th>الأفضل</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>التريفيك بين كمبيوترين في نفس الـ Segment</td>
+<td>SPAN Port (لأن الـ Tap مش هيشوفهم)</td>
+</tr>
+<tr>
+<td>التريفيك عالي السرعة والشبكة مشغولة</td>
+<td>Network Tap</td>
+</tr>
+<tr>
+<td>الميزانية محدودة</td>
+<td>SPAN Port</td>
+</tr>
+<tr>
+<td>محتاج دقة عالية وما تفوتش Packets</td>
+<td>Network Tap</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+لو عندك Lateral Movement Attack (Attacker بيتحرك بين Devices في نفس الـ Segment)، الـ Network Tap اللي فوق الـ Switch مش هيشوفه! محتاج SPAN Port على الـ Switch نفسه.</p>
+</blockquote>
+<hr>
+<h2>Enterprise Firewalls</h2>
+<h3>الـ Firewall في البيت vs الـ Enterprise</h3>
+<p><strong>Firewall البيت:</strong></p>
+<ul>
+<li>2 Ports فقط (Inside + Outside)</li>
+<li>بيحجب التريفيك القادم من الـ Internet</li>
+<li>مش عارف يفرق بين Users أو Applications</li>
+</ul>
+<p><strong>Enterprise Next-Gen Firewall (NGFW):</strong></p>
+<ul>
+<li>بيتحكم في التريفيك بين كل الـ Zones</li>
+<li>بيشتغل من Layer 2 لـ Layer 7</li>
+<li>بيفهم هوية المستخدم مش بس الـ IP</li>
+<li>بيفهم الـ Application مش بس الـ Port</li>
+</ul>
+<h3>الـ NGFW والـ Deep Packet Inspection (DPI)</h3>
+<p>الـ NGFW بيفحص جوه الـ Packet (مش بس الـ Header) عشان يفهم:</p>
+<ul>
+<li>إيه الـ Application اللي بيستخدم الـ Connection ده</li>
+<li>إيه المستخدم اللي بيعمل ده</li>
+<li>إيه الـ Feature في الـ Application (مثلاً: Upload vs Download)</li>
+</ul>
+<hr>
+<h2>Next-Gen Firewalls (NGFW)</h2>
+<h3>الفكرة المحورية: &quot;Everything is an Application&quot;</h3>
+<p>بدل ما تقول &quot;حجب Port 22&quot;، بتقول &quot;حجب SSH إلا للـ IT Admins على الـ Servers المعتمدة.&quot;</p>
+<h3>أمثلة على Rules في الـ NGFW</h3>
+<pre><code>Rule 1: IT Admins فقط يقدروا يستخدموا SSH لـ Approved Locations
+Rule 2: Gmail مسموح بيه لكن Upload و Download ممنوع
+Rule 3: SMB ممنوع بين الـ User Devices
+Rule 4: HR Department فقط يقدر يوصل لـ HR Database
+</code></pre>
+<h3>ليه NGFW هو أول خطوة نحو Zero-Trust؟</h3>
+<p>لأنه بيربط الـ Rules بالـ Identity مش بالـ IP Address. لو مستخدم اتنقل من مكان لتاني، الـ Rules بتتطبق عليه في أي مكان.</p>
+<hr>
+<h2>Zero-Trust Architecture</h2>
+<h3>الفلسفة الأساسية</h3>
+<blockquote>
+<p>&quot;لا تثق في حاجة، اتحقق من كل حاجة&quot;</p>
+</blockquote>
+<h3>المبادئ الخمسة للـ Zero-Trust</h3>
+<table>
+<thead>
+<tr>
+<th>المبدأ</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>الشبكة دايماً Hostile</strong></td>
+<td>حتى الـ Internal Traffic ممكن يكون Malicious</td>
+</tr>
+<tr>
+<td><strong>External و Internal Threats موجودين</strong></td>
+<td>الـ Attacker ممكن يكون جوا الشبكة بالفعل</td>
+</tr>
+<tr>
+<td><strong>الموقع مش كافي للثقة</strong></td>
+<td>مجرد إن الـ Request جاي من Inside مش معناه إنه Safe</td>
+</tr>
+<tr>
+<td><strong>كل حاجة بتتـ Authenticate</strong></td>
+<td>كل User، كل Device، كل Connection</td>
+</tr>
+<tr>
+<td><strong>Policies ديناميكية</strong></td>
+<td>بتتحسب بناءً على أكبر قدر من البيانات المتاحة</td>
+</tr>
+</tbody></table>
+<h3>معظم الشبكات مش Zero-Trust</h3>
+<p>اللي المهم تعرفه إنك مش لازم تطبق Zero-Trust بشكل كامل — حتى لو طبقت 50% من المبادئ، شبكتك هتبقى أأمن بكتير.</p>
+<hr>
+<h2>Why Network Architecture Matters</h2>
+<h3>الـ Flat Network كارثة</h3>
+<p>الـ Flat Network هو شبكة مفيهاش Segmentation — كل الأجهزة بتكلم بعض بحرية.</p>
+<p><strong>السيناريو الكارثي:</strong></p>
+<ol>
+<li>Attacker يخترق Laptop واحد عن طريق Phishing</li>
+<li>في الـ Flat Network: يقدر يتحرك لأي جهاز تاني فوراً</li>
+<li>يسرق Credentials من Domain Controller</li>
+<li>يضرب الشبكة كلها في ساعات</li>
+</ol>
+<p><strong>السيناريو المسيطر عليه (مع Segmentation):</strong></p>
+<ol>
+<li>Attacker يخترق Laptop واحد</li>
+<li>Firewall بيمنعه يتحرك لـ Segments تانية</li>
+<li>الـ Blue Team عندها وقت تلاقيه وتوقفه</li>
+</ol>
+<h3>مثال حقيقي: WannaCry و NotPetya (2017)</h3>
+<p>هجومين من أشهر التاريخ استغلوا بالظبط الـ Flat Networks:</p>
+<ul>
+<li><strong>الـ Exploit المستخدم:</strong> MS17-010 ETERNALBLUE (من أدوات NSA المسربة)</li>
+<li><strong>الانتشار:</strong> ثانية ما جهاز يتصاب بيجرب يصيب كل الأجهزة التانية على الشبكة</li>
+<li><strong>النتيجة في الـ Flat Networks:</strong> شركات كاملة اتشالت خلال ساعات</li>
+<li><strong>النتيجة في الـ Segmented Networks:</strong> الضرر اتحصر في Segments معينة</li>
+</ul>
+<hr>
+<h2>Defending a Flat Network</h2>
+<h3>لو شبكتك Flat، مش بتموت — بس لازم تعوّض</h3>
+<p>لو مش عندك Segmentation، لازم تعوّض بـ:</p>
+<table>
+<thead>
+<tr>
+<th>الحل البديل</th>
+<th>الفايدة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Host-Based Firewalls</strong></td>
+<td>كل جهاز بيحمي نفسه</td>
+</tr>
+<tr>
+<td><strong>EDR (Endpoint Detection and Response)</strong></td>
+<td>كشف مبكر على كل Endpoint</td>
+</tr>
+<tr>
+<td><strong>Antivirus</strong></td>
+<td>حماية أساسية لكل جهاز</td>
+</tr>
+<tr>
+<td><strong>Anti-Exploitation (EMET / Exploit Guard)</strong></td>
+<td>منع الـ Exploits من الاشتغال</td>
+</tr>
+<tr>
+<td><strong>Better Monitoring</strong></td>
+<td>لازم تشوف كل حاجة بسرعة أكبر</td>
+</tr>
+<tr>
+<td><strong>Faster Response</strong></td>
+<td>لو الـ Attack بيتسع بسرعة، ردك لازم أسرع</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+في الـ Flat Network، الـ Blue Team لازم تتحرك بسرعة أكبر من الـ Attacker. لو الـ Attacker بيتحرك بسرعة 100 في الـ Flat Network، انت لازم تتحرك بسرعة 101.</p>
+</blockquote>
+<hr>
+<h2>Diagrams</h2>
+<h3>هيكل الـ Network Zones</h3>
+<pre><code class="language-mermaid">flowchart TD
+    Internet[Internet / WAN] --&gt; FW[Main Firewall / NGFW]
+    FW --&gt; DMZ[Perimeter Network / DMZ]
+    FW --&gt; INT[Internal Servers]
+    FW --&gt; USR[User Devices]
+    FW --&gt; IOT[IoT Devices]
+    FW --&gt; RST[Restricted Servers]
+    FW --&gt; CLD[Cloud]
+    DMZ --&gt; WebServer[Web Servers]
+    DMZ --&gt; Mail[Mail Servers]
+    INT --&gt; DB[Database Servers]
+    INT --&gt; FS[File Servers]
+</code></pre>
+<h3>رحلة التريفيك عبر الـ Network</h3>
+<pre><code class="language-mermaid">flowchart LR
+    Device[User Device] --&gt; Switch[Enterprise Switch]
+    Switch --&gt; Router[Enterprise Router]
+    Router --&gt; FW[Firewall]
+    FW --&gt; Internet[Internet]
+    Switch -- SPAN Port --&gt; Sensor[Network Sensor / IDS]
+    Router -- NetFlow --&gt; SIEM[SIEM]
+    FW -- Logs --&gt; SIEM
+</code></pre>
+<h3>SPAN Port vs Network Tap</h3>
+<pre><code class="language-mermaid">flowchart TD
+    SW[Switch]
+    A[Device A] --&gt; SW
+    B[Device B] --&gt; SW
+    SW --&gt; UP[Upstream Router]
+    SW -- SPAN Port copy --&gt; Sensor1[SPAN Sensor - sees A-B traffic]
+    UP -- Network Tap --&gt; Sensor2[Tap Sensor - misses A-B traffic]
+</code></pre>
+<h3>Zero-Trust Flow</h3>
+<pre><code class="language-mermaid">flowchart TD
+    REQ[User Request] --&gt; AUTH[Authentication Check]
+    AUTH --&gt; DEVICE[Device Posture Check]
+    DEVICE --&gt; POLICY[Policy Evaluation]
+    POLICY --&gt; ALLOW[Allow Access]
+    POLICY --&gt; DENY[Deny Access]
+    ALLOW --&gt; LOG[Log Everything]
+    DENY --&gt; LOG
+</code></pre>
+<hr>
+<h2>Comparison Tables</h2>
+<h3>مقارنة أجهزة الشبكة من منظور الـ Blue Team</h3>
+<table>
+<thead>
+<tr>
+<th>الجهاز</th>
+<th>الوظيفة الأساسية</th>
+<th>فايدة الـ Security</th>
+<th>نقطة الضعف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Router</strong></td>
+<td>ربط الـ Subnets ببعض</td>
+<td>NetFlow, ACLs</td>
+<td>مش شايف داخل الـ Segment</td>
+</tr>
+<tr>
+<td><strong>Switch</strong></td>
+<td>ربط الأجهزة في الـ Segment</td>
+<td>SPAN, VLANs, 802.1X</td>
+<td>محتاج Config صح</td>
+</tr>
+<tr>
+<td><strong>NGFW</strong></td>
+<td>تحكم متقدم في التريفيك</td>
+<td>Layer 7 Inspection, Identity</td>
+<td>غالي، معقد</td>
+</tr>
+<tr>
+<td><strong>Traditional Firewall</strong></td>
+<td>حجب الـ Ports والـ IPs</td>
+<td>سهل</td>
+<td>مش بيفهم الـ Applications</td>
+</tr>
+</tbody></table>
+<h3>مقارنة أنواع الـ Firewalls</h3>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>Traditional Firewall</th>
+<th>NGFW</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Layers</strong></td>
+<td>Layer 3-4</td>
+<td>Layer 2-7</td>
+</tr>
+<tr>
+<td><strong>يفهم الـ Application</strong></td>
+<td>لا</td>
+<td>نعم</td>
+</tr>
+<tr>
+<td><strong>يفهم هوية المستخدم</strong></td>
+<td>لا</td>
+<td>نعم</td>
+</tr>
+<tr>
+<td><strong>Deep Packet Inspection</strong></td>
+<td>محدود</td>
+<td>متقدم</td>
+</tr>
+<tr>
+<td><strong>الثمن</strong></td>
+<td>أرخص</td>
+<td>أغلى</td>
+</tr>
+<tr>
+<td><strong>الخطوة نحو Zero-Trust</strong></td>
+<td>لا</td>
+<td>نعم</td>
+</tr>
+</tbody></table>
+<h3>SPAN Port vs Network Tap</h3>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>SPAN Port</th>
+<th>Network Tap</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>التكلفة</strong></td>
+<td>رخيص (مدمج في الـ Switch)</td>
+<td>أغلى (Hardware منفصل)</td>
+</tr>
+<tr>
+<td><strong>التأثير على الشبكة</strong></td>
+<td>بياخد CPU من الـ Switch</td>
+<td>Passive، مفيش تأثير</td>
+</tr>
+<tr>
+<td><strong>يشوف Traffic داخل الـ Segment</strong></td>
+<td>نعم</td>
+<td>لا</td>
+</tr>
+<tr>
+<td><strong>Packet Loss</strong></td>
+<td>ممكن لو مزدحم</td>
+<td>نادر</td>
+</tr>
+<tr>
+<td><strong>Bandwidth Limitations</strong></td>
+<td>ممكن يحصل Overflow</td>
+<td>بيعمل نسخة كاملة</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Notes</h2>
+<blockquote>
+<p>[!NOTE]
+الـ Router والـ Firewall بيشوفوا التريفيك اللي بيتنقل بين الـ Zones فقط. التريفيك الداخلي في نفس الـ Zone مش بيمر عليهم — بيمر على الـ Switch بس.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+لو جهازين في نفس الـ Segment (نفس الـ VLAN) اتكلموا مع بعض وانت عندك Network Tap فوق الـ Switch، مش هتشوف التريفيك ده! دي نقطة عمياء مهمة جداً لما بتحقق في Lateral Movement.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Flat Network مش مجرد ضعف تقني — ده خطر وجودي على الشركة. WannaCry أثبت إن شركات كاملة ممكن تتشال في ساعات بسبب مفيش Segmentation.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+كـ SOC Analyst، لازم يكون عندك Diagram يوضح:</p>
+<ol>
+<li>الـ Network Zones وإزاي التريفيك بيتدفق بينهم</li>
+<li>مكان كل SPAN Port و Network Tap</li>
+<li>مين بيبعت NetFlow ومين لأ
+هتحتاج ده كل ما يجي Incident وتحتاج تعرف من فين تجيب الـ Evidence.</li>
+</ol>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+الـ NGFW هو أول خطوة عملية نحو Zero-Trust لأنه بيربط الـ Rules بالهوية (Identity) مش بالـ IP Address — ومستخدم ممكن يغير مكانه، لكن هويته بتفضل نفسها.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>المفاهيم الأساسية</h3>
+<ul>
+<li><strong>Network Architecture</strong> = فهم شكل الشبكة وإزاي التريفيك بيتدفق فيها</li>
+<li><strong>Network Zones</strong> = تقسيم الشبكة لـ Segments بناءً على طبيعة الأجهزة وحساسيتها</li>
+<li><strong>Segmentation</strong> = سلاح الـ Defender الأقوى لإبطاء الـ Attacker</li>
+<li><strong>SPAN Port</strong> = Mirror للتريفيك على مستوى الـ Switch</li>
+<li><strong>Network Tap</strong> = نسخة Passive للتريفيك على مستوى الـ Wire</li>
+<li><strong>NGFW</strong> = Firewall بيفهم Layer 7 والـ Identity</li>
+<li><strong>Zero-Trust</strong> = &quot;لا تثق، اتحقق&quot; — كل حاجة بتتـ Authenticate</li>
+<li><strong>Flat Network</strong> = شبكة بدون Segmentation = خطر عالٍ جداً</li>
+<li><strong>NetFlow</strong> = بيانات عن التريفيك (مين كلم مين، قد إيه) من الـ Routers والـ Switches</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You will understand how a network is built and which devices control its traffic, and how, as a Defender, you can see what&#39;s happening on the network and stop attackers.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>As a Defender, you need to understand the network you protect the way a surgeon understands the human body before operating. If you don&#39;t know the Network Architecture, when an attacker shows up you won&#39;t be able to grasp what&#39;s happening or find the evidence.</p>
+<p>A network isn&#39;t just cables and devices. It is a complete system of zones, segments, and firewalls, each of which plays a role in the defense.</p>
+<hr>
+<h2>Network Architecture Overview</h2>
+<h3>Why Do We Need to Understand the Architecture?</h3>
+<p>When an incident happens, the first question you ask is:</p>
+<blockquote>
+<p>&quot;Do I have data about what happened?&quot;</p>
+</blockquote>
+<p>If you don&#39;t know your network well, you might say &quot;there&#39;s no evidence&quot; when in fact the evidence exists and you just don&#39;t know where to find it. This leads the analyst to wrong conclusions.</p>
+<h3>The Core Components You Need to Understand:</h3>
+<ul>
+<li><strong>Network Segments and Subnets</strong> — Who lives where on the network?</li>
+<li><strong>Traffic Flow</strong> — Where does the traffic go?</li>
+<li><strong>Points of Visibility</strong> — Where can I see that traffic?</li>
+</ul>
+<hr>
+<h2>Enterprise Routers</h2>
+<h3>The Home Router vs the Enterprise Router</h3>
+<p>The home router is very simple:</p>
+<ul>
+<li>One side for the Internet (WAN)</li>
+<li>One side for the home (LAN)</li>
+</ul>
+<p>The Enterprise Router, on the other hand:</p>
+<ul>
+<li>Divides the network into multiple subnets</li>
+<li>Handles routing between all the segments</li>
+<li>There may be more than one router (Border Routers + Internal Routers)</li>
+</ul>
+<h3>What Matters to You as a Blue Teamer in the Router?</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Security Benefit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>NetFlow</strong></td>
+<td>Gives you information about the traffic passing through (who talked to whom, and how much data was transferred)</td>
+</tr>
+<tr>
+<td><strong>ACLs (Access Control Lists)</strong></td>
+<td>Let you block specific traffic based on Source/Destination IP or Port</td>
+</tr>
+<tr>
+<td><strong>802.1X</strong></td>
+<td>Prevents unauthorized devices from connecting to the network</td>
+</tr>
+<tr>
+<td><strong>VPN and IPSec</strong></td>
+<td>Encrypted connections for remote users</td>
+</tr>
+<tr>
+<td><strong>IPS</strong></td>
+<td>Built-in Intrusion Prevention</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+If you aren&#39;t collecting NetFlow logs from the routers, ask the Networking Team for a copy. This is golden data for the Security Team.</p>
+</blockquote>
+<hr>
+<h2>Network Zones</h2>
+<h3>What Is a Zone?</h3>
+<p>Imagine the company as a building with rooms:</p>
+<ul>
+<li>Each room has specific people who are allowed to enter it</li>
+<li>There are guards at the doors who check identities</li>
+<li>Not everyone can enter every place</li>
+</ul>
+<p>A zone is the same idea on the network: a group of devices with the same type of use, with the firewall guarding the traffic between them.</p>
+<h3>Common Types of Zones</h3>
+<table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Contents</th>
+<th>Risk Level</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>External / Internet</strong></td>
+<td>Everything outside the network</td>
+<td>Very high</td>
+</tr>
+<tr>
+<td><strong>Perimeter Network (DMZ)</strong></td>
+<td>The servers that talk to the internet (Web Servers, Mail Servers)</td>
+<td>High</td>
+</tr>
+<tr>
+<td><strong>Internal Servers</strong></td>
+<td>Internal servers (Database, File Servers)</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>User Devices (Desktops)</strong></td>
+<td>Employees&#39; laptops and computers</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>IoT</strong></td>
+<td>Cameras, printers, factory devices</td>
+<td>High (often weak)</td>
+</tr>
+<tr>
+<td><strong>Guest Network</strong></td>
+<td>Guests and visitors</td>
+<td>High (Untrusted)</td>
+</tr>
+<tr>
+<td><strong>Cloud</strong></td>
+<td>AWS, Azure, GCP</td>
+<td>Variable</td>
+</tr>
+<tr>
+<td><strong>Restricted / Air-Gapped</strong></td>
+<td>Highly confidential data, isolated from the internet</td>
+<td>The most important thing to protect</td>
+</tr>
+</tbody></table>
+<h3>Why Is Segmentation So Important?</h3>
+<p>Micro-Segmentation is the ideal solution: every device has its own rules. But it is hard to implement, so most companies use Zone-based Segmentation.</p>
+<hr>
+<h2>Enterprise Switches</h2>
+<h3>The Switch in Security</h3>
+<p>The switch works at Layer 2 (Data Link Layer) and connects devices in the same segment to each other. What matters about it from a security standpoint:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Security Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Traffic Mirror / SPAN Port</strong></td>
+<td>Sends a copy of all the traffic to a sensor for analysis</td>
+</tr>
+<tr>
+<td><strong>NetFlow</strong></td>
+<td>Same idea as on the router, but at the level of the internal segment</td>
+</tr>
+<tr>
+<td><strong>802.1X</strong></td>
+<td>Prevents unauthenticated devices from connecting</td>
+</tr>
+<tr>
+<td><strong>ACLs</strong></td>
+<td>Isolate devices from each other within the same switch</td>
+</tr>
+<tr>
+<td><strong>VLANs</strong></td>
+<td>Divide the network logically even on the same physical infrastructure</td>
+</tr>
+</tbody></table>
+<h3>The Switch vs the Router in Visibility</h3>
+<p>The router and the firewall see the traffic that passes between them (Inter-Zone Traffic). But if two computers in the same zone talk to each other, the router doesn&#39;t see them. Only the switch does!</p>
+<hr>
+<h2>Visibility Points: SPAN vs Network Tap</h2>
+<h3>What Is a Visibility Point?</h3>
+<p>To see the traffic, you need to make a copy of it and send it to a sensor. There are two ways:</p>
+<h3>1. SPAN Port (Switch Port Analyzer) / Mirror Port</h3>
+<ul>
+<li>The switch makes a copy of the traffic and sends it to a specific port</li>
+<li><strong>Advantages:</strong> Cheaper, no extra hardware needed</li>
+<li><strong>Disadvantages:</strong><ul>
+<li>It uses the switch&#39;s CPU</li>
+<li>Packet loss can occur if there is a lot of traffic</li>
+<li>It sees the traffic that passes through the switch (including between devices in the same segment)</li>
+</ul>
+</li>
+</ul>
+<h3>2. Network Tap</h3>
+<ul>
+<li>A physical device placed on the cable that makes a copy of the traffic</li>
+<li><strong>Advantages:</strong> Passive, it never affects the network, and it works at Layer 1/2</li>
+<li><strong>Disadvantages:</strong> More expensive, needs aggregation if it collects traffic from both directions</li>
+</ul>
+<h3>When Is Each One Preferred?</h3>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Best Choice</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Traffic between two computers in the same segment</td>
+<td>SPAN Port (because the tap won&#39;t see them)</td>
+</tr>
+<tr>
+<td>High-speed traffic on a busy network</td>
+<td>Network Tap</td>
+</tr>
+<tr>
+<td>Limited budget</td>
+<td>SPAN Port</td>
+</tr>
+<tr>
+<td>You need high accuracy and can&#39;t miss packets</td>
+<td>Network Tap</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+If you have a Lateral Movement Attack (an attacker moving between devices in the same segment), a Network Tap above the switch won&#39;t see it! You need a SPAN Port on the switch itself.</p>
+</blockquote>
+<hr>
+<h2>Enterprise Firewalls</h2>
+<h3>The Home Firewall vs the Enterprise Firewall</h3>
+<p><strong>The home firewall:</strong></p>
+<ul>
+<li>Only 2 ports (Inside + Outside)</li>
+<li>Blocks traffic coming from the Internet</li>
+<li>Can&#39;t tell users or applications apart</li>
+</ul>
+<p><strong>Enterprise Next-Gen Firewall (NGFW):</strong></p>
+<ul>
+<li>Controls traffic between all the zones</li>
+<li>Works from Layer 2 to Layer 7</li>
+<li>Understands the user&#39;s identity, not just the IP</li>
+<li>Understands the application, not just the port</li>
+</ul>
+<h3>The NGFW and Deep Packet Inspection (DPI)</h3>
+<p>The NGFW inspects the inside of the packet (not just the header) to understand:</p>
+<ul>
+<li>Which application is using this connection</li>
+<li>Which user is doing this</li>
+<li>Which feature of the application is being used (for example: Upload vs Download)</li>
+</ul>
+<hr>
+<h2>Next-Gen Firewalls (NGFW)</h2>
+<h3>The Core Idea: &quot;Everything is an Application&quot;</h3>
+<p>Instead of saying &quot;block Port 22,&quot; you say &quot;block SSH except for IT Admins on approved servers.&quot;</p>
+<h3>Examples of NGFW Rules</h3>
+<pre><code>Rule 1: Only IT Admins can use SSH to Approved Locations
+Rule 2: Gmail is allowed, but Upload and Download are blocked
+Rule 3: SMB is blocked between User Devices
+Rule 4: Only the HR Department can access the HR Database
+</code></pre>
+<h3>Why Is the NGFW the First Step Toward Zero-Trust?</h3>
+<p>Because it ties rules to identity, not to the IP address. If a user moves from one place to another, the rules apply to them wherever they are.</p>
+<hr>
+<h2>Zero-Trust Architecture</h2>
+<h3>The Core Philosophy</h3>
+<blockquote>
+<p>&quot;Trust nothing, verify everything&quot;</p>
+</blockquote>
+<h3>The Five Principles of Zero-Trust</h3>
+<table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>The network is always hostile</strong></td>
+<td>Even internal traffic can be malicious</td>
+</tr>
+<tr>
+<td><strong>External and internal threats exist</strong></td>
+<td>The attacker may already be inside the network</td>
+</tr>
+<tr>
+<td><strong>Location is not enough for trust</strong></td>
+<td>Just because a request comes from inside doesn&#39;t mean it&#39;s safe</td>
+</tr>
+<tr>
+<td><strong>Everything is authenticated</strong></td>
+<td>Every user, every device, every connection</td>
+</tr>
+<tr>
+<td><strong>Policies are dynamic</strong></td>
+<td>They are calculated based on as much available data as possible</td>
+</tr>
+</tbody></table>
+<h3>Most Networks Aren&#39;t Zero-Trust</h3>
+<p>The important thing to know is that you don&#39;t have to implement Zero-Trust fully. Even if you apply 50% of the principles, your network will be much more secure.</p>
+<hr>
+<h2>Why Network Architecture Matters</h2>
+<h3>The Flat Network Is a Disaster</h3>
+<p>A flat network is a network without segmentation, where all devices talk to each other freely.</p>
+<p><strong>The disaster scenario:</strong></p>
+<ol>
+<li>An attacker compromises a single laptop through phishing</li>
+<li>In a flat network, they can move to any other device immediately</li>
+<li>They steal credentials from the Domain Controller</li>
+<li>They take down the entire network within hours</li>
+</ol>
+<p><strong>The contained scenario (with segmentation):</strong></p>
+<ol>
+<li>An attacker compromises a single laptop</li>
+<li>The firewall prevents them from moving to other segments</li>
+<li>The Blue Team has time to find and stop them</li>
+</ol>
+<h3>A Real Example: WannaCry and NotPetya (2017)</h3>
+<p>Two of the most famous attacks in history exploited exactly this kind of flat network:</p>
+<ul>
+<li><strong>The exploit used:</strong> MS17-010 ETERNALBLUE (from leaked NSA tools)</li>
+<li><strong>Spread:</strong> The moment a device was infected, it tried to infect every other device on the network</li>
+<li><strong>The result in flat networks:</strong> Entire companies were taken down within hours</li>
+<li><strong>The result in segmented networks:</strong> The damage was contained to specific segments</li>
+</ul>
+<hr>
+<h2>Defending a Flat Network</h2>
+<h3>If Your Network Is Flat, It&#39;s Not Over, but You Have to Compensate</h3>
+<p>If you don&#39;t have segmentation, you have to compensate with:</p>
+<table>
+<thead>
+<tr>
+<th>Alternative Solution</th>
+<th>Benefit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Host-Based Firewalls</strong></td>
+<td>Every device protects itself</td>
+</tr>
+<tr>
+<td><strong>EDR (Endpoint Detection and Response)</strong></td>
+<td>Early detection on every endpoint</td>
+</tr>
+<tr>
+<td><strong>Antivirus</strong></td>
+<td>Basic protection for every device</td>
+</tr>
+<tr>
+<td><strong>Anti-Exploitation (EMET / Exploit Guard)</strong></td>
+<td>Prevents exploits from running</td>
+</tr>
+<tr>
+<td><strong>Better Monitoring</strong></td>
+<td>You need to see everything faster</td>
+</tr>
+<tr>
+<td><strong>Faster Response</strong></td>
+<td>If the attack spreads quickly, your response has to be faster</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+In a flat network, the Blue Team has to move faster than the attacker. If the attacker moves at speed 100 in a flat network, you have to move at speed 101.</p>
+</blockquote>
+<hr>
+<h2>Diagrams</h2>
+<h3>The Structure of Network Zones</h3>
+<pre><code class="language-mermaid">flowchart TD
+    Internet[Internet / WAN] --&gt; FW[Main Firewall / NGFW]
+    FW --&gt; DMZ[Perimeter Network / DMZ]
+    FW --&gt; INT[Internal Servers]
+    FW --&gt; USR[User Devices]
+    FW --&gt; IOT[IoT Devices]
+    FW --&gt; RST[Restricted Servers]
+    FW --&gt; CLD[Cloud]
+    DMZ --&gt; WebServer[Web Servers]
+    DMZ --&gt; Mail[Mail Servers]
+    INT --&gt; DB[Database Servers]
+    INT --&gt; FS[File Servers]
+</code></pre>
+<h3>The Traffic&#39;s Journey Across the Network</h3>
+<pre><code class="language-mermaid">flowchart LR
+    Device[User Device] --&gt; Switch[Enterprise Switch]
+    Switch --&gt; Router[Enterprise Router]
+    Router --&gt; FW[Firewall]
+    FW --&gt; Internet[Internet]
+    Switch -- SPAN Port --&gt; Sensor[Network Sensor / IDS]
+    Router -- NetFlow --&gt; SIEM[SIEM]
+    FW -- Logs --&gt; SIEM
+</code></pre>
+<h3>SPAN Port vs Network Tap</h3>
+<pre><code class="language-mermaid">flowchart TD
+    SW[Switch]
+    A[Device A] --&gt; SW
+    B[Device B] --&gt; SW
+    SW --&gt; UP[Upstream Router]
+    SW -- SPAN Port copy --&gt; Sensor1[SPAN Sensor - sees A-B traffic]
+    UP -- Network Tap --&gt; Sensor2[Tap Sensor - misses A-B traffic]
+</code></pre>
+<h3>Zero-Trust Flow</h3>
+<pre><code class="language-mermaid">flowchart TD
+    REQ[User Request] --&gt; AUTH[Authentication Check]
+    AUTH --&gt; DEVICE[Device Posture Check]
+    DEVICE --&gt; POLICY[Policy Evaluation]
+    POLICY --&gt; ALLOW[Allow Access]
+    POLICY --&gt; DENY[Deny Access]
+    ALLOW --&gt; LOG[Log Everything]
+    DENY --&gt; LOG
+</code></pre>
+<hr>
+<h2>Comparison Tables</h2>
+<h3>Comparing Network Devices from the Blue Team&#39;s Perspective</h3>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Main Function</th>
+<th>Security Benefit</th>
+<th>Weakness</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Router</strong></td>
+<td>Connects subnets to each other</td>
+<td>NetFlow, ACLs</td>
+<td>Can&#39;t see inside the segment</td>
+</tr>
+<tr>
+<td><strong>Switch</strong></td>
+<td>Connects devices within the segment</td>
+<td>SPAN, VLANs, 802.1X</td>
+<td>Needs correct configuration</td>
+</tr>
+<tr>
+<td><strong>NGFW</strong></td>
+<td>Advanced traffic control</td>
+<td>Layer 7 Inspection, Identity</td>
+<td>Expensive, complex</td>
+</tr>
+<tr>
+<td><strong>Traditional Firewall</strong></td>
+<td>Blocks ports and IPs</td>
+<td>Simple</td>
+<td>Doesn&#39;t understand applications</td>
+</tr>
+</tbody></table>
+<h3>Comparing Firewall Types</h3>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Traditional Firewall</th>
+<th>NGFW</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Layers</strong></td>
+<td>Layer 3-4</td>
+<td>Layer 2-7</td>
+</tr>
+<tr>
+<td><strong>Understands the application</strong></td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Understands user identity</strong></td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Deep Packet Inspection</strong></td>
+<td>Limited</td>
+<td>Advanced</td>
+</tr>
+<tr>
+<td><strong>Price</strong></td>
+<td>Cheaper</td>
+<td>More expensive</td>
+</tr>
+<tr>
+<td><strong>A step toward Zero-Trust</strong></td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody></table>
+<h3>SPAN Port vs Network Tap</h3>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>SPAN Port</th>
+<th>Network Tap</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Cost</strong></td>
+<td>Cheap (built into the switch)</td>
+<td>More expensive (separate hardware)</td>
+</tr>
+<tr>
+<td><strong>Impact on the network</strong></td>
+<td>Uses the switch&#39;s CPU</td>
+<td>Passive, no impact</td>
+</tr>
+<tr>
+<td><strong>Sees traffic inside the segment</strong></td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Packet Loss</strong></td>
+<td>Possible when congested</td>
+<td>Rare</td>
+</tr>
+<tr>
+<td><strong>Bandwidth Limitations</strong></td>
+<td>Overflow can occur</td>
+<td>Makes a complete copy</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Notes</h2>
+<blockquote>
+<p>[!NOTE]
+The router and the firewall only see the traffic that moves between zones. Internal traffic within the same zone doesn&#39;t pass through them; it only passes through the switch.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+If two devices in the same segment (the same VLAN) talk to each other and you have a Network Tap above the switch, you won&#39;t see that traffic! This is a very important blind spot when investigating Lateral Movement.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+A flat network isn&#39;t just a technical weakness; it&#39;s an existential risk to the company. WannaCry proved that entire companies can be taken down within hours because there was no segmentation.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+As a SOC Analyst, you should have a diagram that shows:</p>
+<ol>
+<li>The network zones and how traffic flows between them</li>
+<li>The location of every SPAN Port and Network Tap</li>
+<li>Which devices send NetFlow and which don&#39;t
+You&#39;ll need this every time an incident comes in and you need to know where to get the evidence from.</li>
+</ol>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+The NGFW is the first practical step toward Zero-Trust because it ties rules to identity rather than to the IP address. A user can change location, but their identity stays the same.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>Key Concepts</h3>
+<ul>
+<li><strong>Network Architecture</strong> = Understanding the shape of the network and how traffic flows through it</li>
+<li><strong>Network Zones</strong> = Dividing the network into segments based on the type of devices and their sensitivity</li>
+<li><strong>Segmentation</strong> = The Defender&#39;s strongest weapon for slowing down the attacker</li>
+<li><strong>SPAN Port</strong> = A mirror of the traffic at the switch level</li>
+<li><strong>Network Tap</strong> = A passive copy of the traffic at the wire level</li>
+<li><strong>NGFW</strong> = A firewall that understands Layer 7 and identity</li>
+<li><strong>Zero-Trust</strong> = &quot;Don&#39;t trust, verify&quot;: everything is authenticated</li>
+<li><strong>Flat Network</strong> = A network without segmentation = very high risk</li>
+<li><strong>NetFlow</strong> = Data about the traffic (who talked to whom, and how much) from routers and switches</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/additional-network-protocols/"><small>Previous</small>Additional Network Protocols</a>
+        <a class="next" href="notes/sec450/traffic-capture-and-analysis/"><small>Next</small>Traffic Capture and Analysis</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

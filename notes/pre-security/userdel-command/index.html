@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>userdel Command | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll be able to delete users from Linux safely and the right way, tell the difference between a regular deletion and a full deletion ( -r ), and know…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/userdel-command/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/userdel-command/">
+<meta property="og:title" content="userdel Command | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll be able to delete users from Linux safely and the right way, tell the difference between a regular deletion and a full deletion ( -r ), and know…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/userdel-command.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="userdel Command, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"userdel Command","description":"You'll be able to delete users from Linux safely and the right way, tell the difference between a regular deletion and a full deletion ( -r ), and know…","url":"https://ammaryasser28.github.io/notes/pre-security/userdel-command/","image":"https://ammaryasser28.github.io/og/pre-security/userdel-command.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-08-12"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"userdel Command","item":"https://ammaryasser28.github.io/notes/pre-security/userdel-command/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">userdel Command</li></ol></nav>
+      <header class="note-head"><h1>userdel Command</h1>
+        <p class="meta">Pre-Security · Linux Fundamentals · Note 38 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>تقدر تحذف مستخدمين من Linux بأمان وبالطريقة الصح، تفرق بين الحذف العادي والحذف الكامل (<code>-r</code>)، وتعرف امتى تستخدم <code>-f</code> بحذر شديد.</p>
+</blockquote>
+
+<hr>
+<h2>Pre-Flight Checklist</h2>
+<ul>
+<li><input disabled="" type="checkbox"> عندك صلاحيات <code>root</code> أو <code>sudo</code> على الجهاز</li>
+<li><input disabled="" type="checkbox"> الجهاز اللي هتجرب عليه بيئة اختبار (VM/Lab)، مش سيرفر Production</li>
+<li><input disabled="" type="checkbox"> متأكد 100% من اسم المستخدم اللي هتحذفه (مفيش رجوع بعد الحذف!)</li>
+<li><input disabled="" type="checkbox"> عملت <strong>Backup</strong> لأي ملفات مهمة جوه الـ Home Directory بتاع المستخدم لو محتاجها</li>
+<li><input disabled="" type="checkbox"> تأكدت إن المستخدم مش عليه Processes أو Services حساسة شغالة حاليًا</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+عملية الحذف بـ <code>userdel</code> <strong>غير قابلة للتراجع (Irreversible)</strong> خصوصًا مع <code>-r</code>. اتأكد من اسم المستخدم مرتين قبل التنفيذ.</p>
+</blockquote>
+<hr>
+<h2>What is userdel?</h2>
+<ul>
+<li>Deletes a user account from the system</li>
+<li>Removes references to the username in system files like <code>/etc/passwd</code>, <code>/etc/shadow</code>, <code>/etc/group</code>, <code>/etc/gshadow</code></li>
+<li>Can remove home directories and mail spools associated with the user</li>
+<li>Offers various options for force deletion, SELinux cleanup, or working in chroot environments</li>
+</ul>
+<hr>
+<h2>Syntax</h2>
+<pre><code class="language-bash">userdel [options] username
+</code></pre>
+<ul>
+<li><code>options</code>: Modify the behavior of deletion</li>
+<li><code>username</code>: Name of the user to delete</li>
+<li>Must be run as <strong>root</strong> or with <strong>sudo</strong></li>
+</ul>
+<hr>
+<h2>Common Options</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>(none)</td>
+<td>حذف حساب المستخدم فقط، من غير المساس بالـ Home Directory أو Mail Spool</td>
+</tr>
+<tr>
+<td><code>-f</code></td>
+<td>Forcefully delete a user, حتى لو كان عامل Login حاليًا</td>
+</tr>
+<tr>
+<td><code>-r</code></td>
+<td>Delete user along with their home directory and mail spool</td>
+</tr>
+<tr>
+<td><code>-h</code></td>
+<td>Display quick help message</td>
+</tr>
+<tr>
+<td><code>-R /path/to/chroot</code></td>
+<td>Apply changes within a specific chroot directory</td>
+</tr>
+<tr>
+<td><code>-Z</code></td>
+<td>Remove SELinux user mapping</td>
+</tr>
+<tr>
+<td><code>--help</code></td>
+<td>Show general syntax and all options</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Step-by-Step Usage</h2>
+<h3>Step 1: Delete a User</h3>
+<pre><code class="language-bash">sudo userdel username
+</code></pre>
+<ul>
+<li>Deletes the user account from the system</li>
+<li>Replace <code>username</code> with the actual account name</li>
+<li>User cannot be deleted without administrative privileges (<code>sudo</code> required)</li>
+</ul>
+<blockquote>
+<p>[!CHECKPOINT]
+تحقق: نفذ <code>getent passwd username</code> بعد الحذف - المفروض ميرجعش أي نتيجة، وده يأكد إن الحساب اتشال من <code>/etc/passwd</code>.</p>
+</blockquote>
+<h3>Step 2: Forcefully Delete a User</h3>
+<pre><code class="language-bash">sudo userdel -f neuser
+</code></pre>
+<ul>
+<li>Forces deletion even if the user is logged in</li>
+<li>Removes home directory and mail spool regardless of ownership</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+استخدام <code>-f</code> بيقدر يسبب <strong>حالة نظام غير مستقرة (Inconsistent State)</strong> لو المستخدم كان عنده Processes شغالة وقت الحذف. استخدمه بحذر شديد وبس لما يكون فعلاً ضروري.</p>
+</blockquote>
+<h3>Step 3: Delete User with Home Directory and Mail Spool</h3>
+<pre><code class="language-bash">sudo userdel -r newuser2
+</code></pre>
+<ul>
+<li>Deletes user account and all files in their home directory</li>
+<li>Mail spool is also deleted</li>
+<li>Files on other file systems must be removed manually</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<code>-r</code> بتحذف بس الملفات اللي جوه الـ <strong>Home Directory</strong> والـ <strong>Mail Spool</strong>. أي ملفات للمستخدم موجودة على أماكن تانية في النظام (زي <code>/opt</code> أو مجلدات مشاريع خارج الـ Home) لازم تتحذف يدويًا بنفسك.</p>
+</blockquote>
+<h3>Step 4: Display Help Message</h3>
+<pre><code class="language-bash">userdel -h
+</code></pre>
+<p>بيوريك مرجع سريع للـ Syntax والخيارات المتاحة.</p>
+<h3>Step 5: Apply Changes in a CHROOT_DIR</h3>
+<pre><code class="language-bash">sudo userdel -R /path/to/chroot username
+</code></pre>
+<ul>
+<li>Uses configuration files from the specified chroot directory</li>
+<li>Useful in containers, recovery environments, or isolated systems</li>
+</ul>
+<h3>Step 6: Remove SELinux User Mapping</h3>
+<pre><code class="language-bash">sudo userdel -Z newuser2
+</code></pre>
+<ul>
+<li>Deletes SELinux mappings associated with the user account</li>
+<li>Ensures complete removal from SELinux-enabled systems</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+لو النظام بيستخدم <strong>SELinux</strong>، لازم تستخدم <code>-Z</code> عشان تضمن إن الـ Mapping بتاع المستخدم اتشال بالكامل. لو نسيتها، ممكن يفضل أثر (Residual Mapping) للمستخدم في إعدادات SELinux حتى بعد حذف الحساب نفسه.</p>
+</blockquote>
+<h3>Step 7: General Help Option</h3>
+<pre><code class="language-bash">userdel --help
+</code></pre>
+<p>بيوريك الـ Syntax العام وكل الخيارات المتاحة - مفيد لو نسيت أي Flag أو طريقة استخدام.</p>
+<hr>
+<h2>Notes for System Administrators</h2>
+<ul>
+<li>Deleting user accounts is critical for security and system cleanup</li>
+<li>Use <code>-r</code> for full cleanup to remove home directories and mail spools</li>
+<li>Use <code>-f</code> cautiously to remove users who may be logged in</li>
+<li>SELinux users should also use <code>-Z</code> to remove security mappings</li>
+</ul>
+<hr>
+<h2>Quick Reference</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>sudo userdel username</code></td>
+<td>Delete user account only</td>
+</tr>
+<tr>
+<td><code>sudo userdel -f username</code></td>
+<td>Force delete (even if logged in)</td>
+</tr>
+<tr>
+<td><code>sudo userdel -r username</code></td>
+<td>Delete user + home directory + mail spool</td>
+</tr>
+<tr>
+<td><code>sudo userdel -R /path username</code></td>
+<td>Apply deletion within a chroot directory</td>
+</tr>
+<tr>
+<td><code>sudo userdel -Z username</code></td>
+<td>Remove SELinux user mapping</td>
+</tr>
+<tr>
+<td><code>userdel -h</code> / <code>userdel --help</code></td>
+<td>Show help</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Post-Lab Checklist</h2>
+<ul>
+<li><input disabled="" type="checkbox"> المستخدم اختفى من <code>getent passwd username</code></li>
+<li><input disabled="" type="checkbox"> الـ Home Directory اتشال لو استخدمت <code>-r</code> (تأكد بـ <code>ls /home/</code>)</li>
+<li><input disabled="" type="checkbox"> لو استخدمت <code>-Z</code>، تأكد إن SELinux Mapping اتشال (لو النظام بيدعم SELinux)</li>
+<li><input disabled="" type="checkbox"> راجعت باقي النظام للتأكد من عدم وجود ملفات متبقية للمستخدم على File Systems تانية غير الـ Home</li>
+<li><input disabled="" type="checkbox"> لو المستخدم كان جزء من مجموعات (Groups) مشتركة، تأكد إن باقي الأعضاء متأثروش</li>
+</ul>
+<hr>
+<h2>Security Notes (SOC / Blue Team)</h2>
+<blockquote>
+<p>[!IMPORTANT]
+<code>userdel</code> مش بس أداة إدارية عادية - في سياق الأمن، حذف المستخدمين (أو <strong>عدم</strong> حذفهم في الوقت الصح) بيمثل جزء أساسي من دورة حياة إدارة الحسابات (Account Lifecycle Management)، وأي تقصير فيه بيسيب أبواب مفتوحة.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Orphaned/Stale Accounts</td>
+<td>عدم حذف حسابات الموظفين اللي سابوا الشركة أو المقاولين المؤقتين بيسيب حسابات صالحة (Valid Accounts) ممكن تُستغل</td>
+<td>T1078 - Valid Accounts</td>
+</tr>
+<tr>
+<td>Anti-Forensics via userdel</td>
+<td>مهاجم بعد ما يستخدم حساب مؤقت في الهجوم، يقدر يحذفه بـ <code>userdel -r</code> عشان يمسح آثاره ويصعب التتبع</td>
+<td>T1070 - Indicator Removal</td>
+</tr>
+<tr>
+<td>Incomplete Cleanup (Missing -Z)</td>
+<td>نسيان <code>-Z</code> في بيئات SELinux بيسيب Mappings متبقية ممكن تستغل أو تسبب Confusion في السياسات الأمنية</td>
+<td>T1548 - Abuse Elevation Control Mechanism</td>
+</tr>
+<tr>
+<td>Force Deletion of Active Sessions</td>
+<td>استخدام <code>-f</code> بشكل غير مبرر ممكن يقطع Session شرعي فجأة، وده ممكن يستخدم كنوع من الـ Denial of Service الداخلي لو تم بسوء نية</td>
+<td>T1531 - Account Access Removal</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+<strong>Account Access Removal (T1531)</strong> هي تقنية معروفة بيستخدمها المهاجمين مش بس لتغطية آثارهم، لكن كمان كتكتيك تخريبي - زي حذف حسابات المستخدمين الشرعيين عشان يمنعهم من الوصول أثناء هجوم Ransomware مثلاً. أي استخدام غير متوقع لـ <code>userdel</code> على حسابات نشطة لازم يترفع فورًا كـ Alert حرج.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>مراقبة أي تنفيذ لـ <code>userdel</code> على السيرفرات عن طريق <strong>Audit Logs</strong> (<code>auditd</code>, <code>/var/log/auth.log</code>)، خصوصًا استخدام <code>-f</code> أو <code>-r</code></li>
+<li>ربط عملية حذف المستخدمين بعملية رسمية موثقة (Offboarding Process) مرتبطة بالموارد البشرية، مش أوامر يدوية عشوائية</li>
+<li>مراجعة <code>/etc/passwd</code> و <code>/etc/group</code> بشكل دوري لاكتشاف أي حسابات قديمة (Stale Accounts) كان المفروض تتحذف من زمان</li>
+<li>التأكد من تطبيق <code>-Z</code> في كل عمليات الحذف على أنظمة بتستخدم SELinux كجزء من الإجراء القياسي</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لو لاحظت في الـ Logs إن حساب معين اتعمله <code>useradd</code> وبعدها بوقت قصير جدًا (دقائق أو ساعات) اتعمله <code>userdel -r</code>، ده نمط مثير للشك جدًا - ممكن يكون مهاجم استخدم حساب مؤقت للتنفيذ وبعدين حذفه لمحو آثاره. راجع الـ Logs المرتبطة بنشاط الحساب ده في الفترة القصيرة دي فورًا.</p>
+</blockquote>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong><br>You&#39;ll be able to delete users from Linux safely and the right way, tell the difference between a regular deletion and a full deletion (<code>-r</code>), and know when to use <code>-f</code> with extreme caution.</p>
+</blockquote>
+
+<hr>
+<h2>Pre-Flight Checklist</h2>
+<ul>
+<li><input disabled="" type="checkbox"> You have <code>root</code> or <code>sudo</code> privileges on the machine</li>
+<li><input disabled="" type="checkbox"> The machine you&#39;ll practice on is a test environment (VM/Lab), not a production server</li>
+<li><input disabled="" type="checkbox"> You&#39;re 100% sure of the username you&#39;re deleting (there&#39;s no going back after deletion!)</li>
+<li><input disabled="" type="checkbox"> You&#39;ve made a <strong>Backup</strong> of any important files inside the user&#39;s home directory if you need them</li>
+<li><input disabled="" type="checkbox"> You&#39;ve confirmed the user has no sensitive processes or services currently running</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+Deletion with <code>userdel</code> is <strong>irreversible</strong>, especially with <code>-r</code>. Double-check the username before executing.</p>
+</blockquote>
+<hr>
+<h2>What is userdel?</h2>
+<ul>
+<li>Deletes a user account from the system</li>
+<li>Removes references to the username in system files like <code>/etc/passwd</code>, <code>/etc/shadow</code>, <code>/etc/group</code>, <code>/etc/gshadow</code></li>
+<li>Can remove home directories and mail spools associated with the user</li>
+<li>Offers various options for force deletion, SELinux cleanup, or working in chroot environments</li>
+</ul>
+<hr>
+<h2>Syntax</h2>
+<pre><code class="language-bash">userdel [options] username
+</code></pre>
+<ul>
+<li><code>options</code>: Modify the behavior of deletion</li>
+<li><code>username</code>: Name of the user to delete</li>
+<li>Must be run as <strong>root</strong> or with <strong>sudo</strong></li>
+</ul>
+<hr>
+<h2>Common Options</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>(none)</td>
+<td>Delete only the user account, without touching the home directory or mail spool</td>
+</tr>
+<tr>
+<td><code>-f</code></td>
+<td>Forcefully delete a user, even if they are currently logged in</td>
+</tr>
+<tr>
+<td><code>-r</code></td>
+<td>Delete user along with their home directory and mail spool</td>
+</tr>
+<tr>
+<td><code>-h</code></td>
+<td>Display quick help message</td>
+</tr>
+<tr>
+<td><code>-R /path/to/chroot</code></td>
+<td>Apply changes within a specific chroot directory</td>
+</tr>
+<tr>
+<td><code>-Z</code></td>
+<td>Remove SELinux user mapping</td>
+</tr>
+<tr>
+<td><code>--help</code></td>
+<td>Show general syntax and all options</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Step-by-Step Usage</h2>
+<h3>Step 1: Delete a User</h3>
+<pre><code class="language-bash">sudo userdel username
+</code></pre>
+<ul>
+<li>Deletes the user account from the system</li>
+<li>Replace <code>username</code> with the actual account name</li>
+<li>User cannot be deleted without administrative privileges (<code>sudo</code> required)</li>
+</ul>
+<blockquote>
+<p>[!CHECKPOINT]
+Verify: run <code>getent passwd username</code> after the deletion - it should return nothing, which confirms the account was removed from <code>/etc/passwd</code>.</p>
+</blockquote>
+<h3>Step 2: Forcefully Delete a User</h3>
+<pre><code class="language-bash">sudo userdel -f neuser
+</code></pre>
+<ul>
+<li>Forces deletion even if the user is logged in</li>
+<li>Removes home directory and mail spool regardless of ownership</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+Using <code>-f</code> can cause an <strong>inconsistent system state</strong> if the user had running processes at the time of deletion. Use it with extreme caution and only when it&#39;s truly necessary.</p>
+</blockquote>
+<h3>Step 3: Delete User with Home Directory and Mail Spool</h3>
+<pre><code class="language-bash">sudo userdel -r newuser2
+</code></pre>
+<ul>
+<li>Deletes user account and all files in their home directory</li>
+<li>Mail spool is also deleted</li>
+<li>Files on other file systems must be removed manually</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<code>-r</code> deletes only the files inside the <strong>Home Directory</strong> and the <strong>Mail Spool</strong>. Any of the user&#39;s files located elsewhere on the system (such as <code>/opt</code> or project folders outside the home) must be deleted manually by you.</p>
+</blockquote>
+<h3>Step 4: Display Help Message</h3>
+<pre><code class="language-bash">userdel -h
+</code></pre>
+<p>It shows you a quick reference for the syntax and the available options.</p>
+<h3>Step 5: Apply Changes in a CHROOT_DIR</h3>
+<pre><code class="language-bash">sudo userdel -R /path/to/chroot username
+</code></pre>
+<ul>
+<li>Uses configuration files from the specified chroot directory</li>
+<li>Useful in containers, recovery environments, or isolated systems</li>
+</ul>
+<h3>Step 6: Remove SELinux User Mapping</h3>
+<pre><code class="language-bash">sudo userdel -Z newuser2
+</code></pre>
+<ul>
+<li>Deletes SELinux mappings associated with the user account</li>
+<li>Ensures complete removal from SELinux-enabled systems</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+If the system uses <strong>SELinux</strong>, you must use <code>-Z</code> to ensure the user&#39;s mapping is removed completely. If you forget it, a residual mapping for the user may remain in the SELinux configuration even after the account itself is deleted.</p>
+</blockquote>
+<h3>Step 7: General Help Option</h3>
+<pre><code class="language-bash">userdel --help
+</code></pre>
+<p>It shows you the general syntax and all the available options - useful if you forget any flag or usage.</p>
+<hr>
+<h2>Notes for System Administrators</h2>
+<ul>
+<li>Deleting user accounts is critical for security and system cleanup</li>
+<li>Use <code>-r</code> for full cleanup to remove home directories and mail spools</li>
+<li>Use <code>-f</code> cautiously to remove users who may be logged in</li>
+<li>SELinux users should also use <code>-Z</code> to remove security mappings</li>
+</ul>
+<hr>
+<h2>Quick Reference</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>sudo userdel username</code></td>
+<td>Delete user account only</td>
+</tr>
+<tr>
+<td><code>sudo userdel -f username</code></td>
+<td>Force delete (even if logged in)</td>
+</tr>
+<tr>
+<td><code>sudo userdel -r username</code></td>
+<td>Delete user + home directory + mail spool</td>
+</tr>
+<tr>
+<td><code>sudo userdel -R /path username</code></td>
+<td>Apply deletion within a chroot directory</td>
+</tr>
+<tr>
+<td><code>sudo userdel -Z username</code></td>
+<td>Remove SELinux user mapping</td>
+</tr>
+<tr>
+<td><code>userdel -h</code> / <code>userdel --help</code></td>
+<td>Show help</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Post-Lab Checklist</h2>
+<ul>
+<li><input disabled="" type="checkbox"> The user has disappeared from <code>getent passwd username</code></li>
+<li><input disabled="" type="checkbox"> The home directory was removed if you used <code>-r</code> (confirm with <code>ls /home/</code>)</li>
+<li><input disabled="" type="checkbox"> If you used <code>-Z</code>, confirm the SELinux mapping was removed (if the system supports SELinux)</li>
+<li><input disabled="" type="checkbox"> You&#39;ve reviewed the rest of the system to make sure there are no leftover files for the user on file systems other than the home</li>
+<li><input disabled="" type="checkbox"> If the user was part of shared groups, confirm the remaining members aren&#39;t affected</li>
+</ul>
+<hr>
+<h2>Security Notes (SOC / Blue Team)</h2>
+<blockquote>
+<p>[!IMPORTANT]
+<code>userdel</code> isn&#39;t just an ordinary administrative tool - in a security context, deleting users (or <strong>not</strong> deleting them at the right time) is a core part of the account lifecycle management cycle, and any failing there leaves open doors.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Orphaned/Stale Accounts</td>
+<td>Failing to delete the accounts of employees who left the company or temporary contractors leaves valid accounts that can be exploited</td>
+<td>T1078 - Valid Accounts</td>
+</tr>
+<tr>
+<td>Anti-Forensics via userdel</td>
+<td>After using a temporary account in an attack, an attacker can delete it with <code>userdel -r</code> to wipe their traces and make tracking harder</td>
+<td>T1070 - Indicator Removal</td>
+</tr>
+<tr>
+<td>Incomplete Cleanup (Missing -Z)</td>
+<td>Forgetting <code>-Z</code> in SELinux environments leaves residual mappings that can be exploited or cause confusion in security policies</td>
+<td>T1548 - Abuse Elevation Control Mechanism</td>
+</tr>
+<tr>
+<td>Force Deletion of Active Sessions</td>
+<td>Using <code>-f</code> without justification can suddenly cut off a legitimate session, which can be used as a form of internal denial of service if done maliciously</td>
+<td>T1531 - Account Access Removal</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+<strong>Account Access Removal (T1531)</strong> is a known technique that attackers use not just to cover their traces, but also as a destructive tactic - such as deleting legitimate users&#39; accounts to block their access during a ransomware attack, for example. Any unexpected use of <code>userdel</code> on active accounts should be raised immediately as a critical alert.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>Monitor any execution of <code>userdel</code> on servers through <strong>Audit Logs</strong> (<code>auditd</code>, <code>/var/log/auth.log</code>), especially the use of <code>-f</code> or <code>-r</code></li>
+<li>Tie user deletion to a formal, documented offboarding process linked to Human Resources, not random manual commands</li>
+<li>Review <code>/etc/passwd</code> and <code>/etc/group</code> periodically to detect any stale accounts that should have been deleted long ago</li>
+<li>Make sure <code>-Z</code> is applied in every deletion on systems that use SELinux, as part of the standard procedure</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+If you notice in the logs that a certain account was created with <code>useradd</code> and then, a very short time later (minutes or hours), deleted with <code>userdel -r</code>, that&#39;s a highly suspicious pattern - it could be an attacker who used a temporary account to execute something and then deleted it to erase their traces. Review the logs related to this account&#39;s activity during that short period immediately.</p>
+</blockquote>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/useradd-command/"><small>Previous</small>useradd Command</a>
+        <a class="next" href="notes/pre-security/switch-users-su/"><small>Next</small>Switch Users (su)</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

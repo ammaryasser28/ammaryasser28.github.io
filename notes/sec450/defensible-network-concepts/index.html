@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defensible Network Concepts | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We&#39;ll learn what makes a network defensible, and how to monitor everything that happens in it — whether at the level of the network itself or at the level…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/defensible-network-concepts/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/defensible-network-concepts/">
+<meta property="og:title" content="Defensible Network Concepts | Blue Team Notes">
+<meta property="og:description" content="We&#39;ll learn what makes a network defensible, and how to monitor everything that happens in it — whether at the level of the network itself or at the level…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/defensible-network-concepts.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Defensible Network Concepts, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Defensible Network Concepts","description":"We'll learn what makes a network defensible, and how to monitor everything that happens in it — whether at the level of the network itself or at the level…","url":"https://ammaryasser28.github.io/notes/sec450/defensible-network-concepts/","image":"https://ammaryasser28.github.io/og/sec450/defensible-network-concepts.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-05-07","datePublished":"2026-05-07"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Defensible Network Concepts","item":"https://ammaryasser28.github.io/notes/sec450/defensible-network-concepts/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Defensible Network Concepts</li></ol></nav>
+      <header class="note-head"><h1>Defensible Network Concepts</h1>
+        <p class="meta">SANS SEC450 · 450.1 - Blue Team Tools and Operation · Note 1 of 23 · Updated <time datetime="2026-05-07">7 May 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هنتعلم إيه اللي بيخلي الـ Network قابلة للدفاع عنها، وإزاي نراقب كل حاجة بتحصل فيها — سواء على مستوى الـ Network نفسها أو على مستوى الـ Endpoints والـ Cloud. في الآخر هتعرف إيه البيانات اللي محتاج تجمعها وإزاي توصّلها لمكان واحد في الـ SIEM.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>لما بنتكلم عن الـ Cybersecurity، أول سؤال بيتطرح دايمًا هو: <strong>&quot;هل نتورك الشركة دي قابلة للدفاع عنها أصلًا؟&quot;</strong></p>
+<p>مش كل الـ Networks زي بعض. في Networks بتخلي المهاجم يعمل اللي هو عايزه من غير ما حد يحس بيه. وفي Networks مبنية بشكل صح، ممكن نكتشف أي هجوم بسرعة ونتصرف.</p>
+<p>الـ Section ده بيجاوب على سؤال مهم جدًا:</p>
+<blockquote>
+<p><strong>&quot;إيه اللي محتاج يبقى موجود في الـ Network عشان أقدر أدافع عنها فعلًا؟&quot;</strong></p>
+</blockquote>
+<hr>
+<h2>What is a Defensible Network</h2>
+<p>الـ <strong>Defensible Network</strong> هي الـ Network اللي بتتيح لفريق الأمان إنه يشوف اللي بيحصل، يفهمه، ويتصرف عليه في الوقت المناسب.</p>
+<p>المفهوم ده اتعرّفه الـ Expert <strong>Richard Bejtlich</strong> في مقاله الشهير عام 2008، وللعجب المحتوى لسه شغال تمامًا لحد دلوقتي.</p>
+<p>الفكرة الأساسية هي إن الـ Network اللي ملهاش <strong>Visibility</strong> ملهاش <strong>Defense</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+لو مش شايف اللي بيحصل في الـ Network، مش هتقدر تدافع عنها. الـ Visibility هي الأساس.</p>
+</blockquote>
+<hr>
+<h2>The 8 Properties of a Defensible Network</h2>
+<p>Richard Bejtlich حدد <strong>8 خصائص</strong> لازم تكون موجودة في أي Network عشان تبقى Defensible. خليني أشرحهم بالترتيب:</p>
+<h3>1. Monitored (المراقبة)</h3>
+<p>الخاصية الأولى والأهم. لازم تبقى شايف الـ Traffic اللي بيعدي في الـ Network، وتجمع اللوجز من كل حتة.</p>
+<ul>
+<li>ابدأ بأبسط حاجة: <strong>Session Data</strong> (مين اتكلم مع مين)</li>
+<li>لو عندك إمكانية: اجمع <strong>Full Content Data</strong></li>
+<li>كمان: <strong>Statistical Data</strong> زي الـ NetFlow</li>
+</ul>
+<h3>2. Inventoried (الجرد)</h3>
+<p>لازم تعرف كل device موجودة في الـ Network:</p>
+<ul>
+<li>إيه أسماء الأجهزة؟</li>
+<li>إيه الـ Software اللي عليها؟</li>
+<li>إيه الـ Services اللي بتشتغل؟</li>
+</ul>
+<p>مش هتقدر تحمي حاجة مش عارفها.</p>
+<h3>3. Controlled (التحكم)</h3>
+<p>بعد ما عرفت الـ Network، تبدأ تحكم في الـ Traffic:</p>
+<ul>
+<li><strong>Ingress Filtering</strong>: التحكم في اللي بيدخل</li>
+<li><strong>Egress Filtering</strong>: التحكم في اللي بيطلع</li>
+<li><strong>Network Access Control</strong>: مين يقدر يوصل لإيه</li>
+</ul>
+<h3>4. Claimed (الملكية)</h3>
+<p>كل Asset لازم يكون ليه صاحب. لازم تعرف:</p>
+<ul>
+<li>مين المسؤول عن كل Server؟</li>
+<li>مين بيدير كل Service؟</li>
+<li>ده ضروري جدًا وقت الـ Incident Response</li>
+</ul>
+<h3>5. Minimized (التقليل)</h3>
+<p>قلل الـ Attack Surface قدر الإمكان:</p>
+<ul>
+<li>وقف الـ Services اللي مش محتاجها</li>
+<li>امسح الـ Software الزيادة</li>
+<li>اقفل الـ Ports اللي مش بتستخدمها</li>
+</ul>
+<h3>6. Assessed (التقييم)</h3>
+<p>اعمل <strong>Vulnerability Assessment</strong> بانتظام:</p>
+<ul>
+<li>اكتشف الضعف قبل المهاجم</li>
+<li>اعمل <strong>Adversary Simulation</strong> (Pen Testing)</li>
+<li>قيّم الـ Defenses بشكل مستمر</li>
+</ul>
+<h3>7. Current (التحديث)</h3>
+<p>خلي كل حاجة محدّثة:</p>
+<ul>
+<li>الـ Operating Systems</li>
+<li>الـ Applications</li>
+<li>الـ Firmware للأجهزة</li>
+</ul>
+<h3>8. Measured (القياس)</h3>
+<p>قيس تقدمك:</p>
+<ul>
+<li>هل الـ Security بتتحسن؟</li>
+<li>هل الـ Controls بتشتغل؟</li>
+<li>عمل Feedback Loop مستمر</li>
+</ul>
+<hr>
+<h3>Diagram: خصائص الـ Defensible Network</h3>
+<pre><code class="language-mermaid">flowchart TD
+    M[Monitored] --&gt; I[Inventoried]
+    I --&gt; C[Controlled]
+    C --&gt; CL[Claimed]
+    CL --&gt; MIN[Minimized]
+    MIN --&gt; A[Assessed]
+    A --&gt; CUR[Current]
+    CUR --&gt; ME[Measured]
+    ME --&gt; DN[Defensible Network]
+</code></pre>
+<hr>
+<h2>Two Sides of Monitoring</h2>
+<p>الـ Monitoring بتتقسم لقسمين رئيسيين:</p>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الاسم</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الأول</td>
+<td>Network Monitoring (NSM)</td>
+<td>مراقبة الـ Traffic اللي بيعدي على الـ Network</td>
+</tr>
+<tr>
+<td>الثاني</td>
+<td>Endpoint/App Monitoring (CSM)</td>
+<td>مراقبة اللي بيحصل جوه الأجهزة والتطبيقات</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+الفرق مش دايمًا واضح 100%. مثلًا الـ DNS اللي شغال على السحابة هو Application ولكن بيعمل Network Protocol. المهم إنك تجمع اللوج مش إنك تصنّفه صح.</p>
+</blockquote>
+<hr>
+<h2>Network Security Monitoring NSM</h2>
+<p>الـ <strong>NSM</strong> هو مراقبة وتحليل الـ Network Traffic عشان تكتشف أي نشاط مشبوه.</p>
+<h3>إيه اللي بنراقبه؟</h3>
+<ul>
+<li><strong>Data in Motion</strong>: البيانات اللي بتتنقل على الـ Network</li>
+<li>الـ Services زي: DNS, HTTP/HTTPS, SMB, RDP, FTP, SSH</li>
+<li>سلوك المهاجمين زي:<ul>
+<li><strong>Exploit Delivery</strong>: إرسال استغلالات</li>
+<li><strong>Suspicious File Transfers</strong>: ملفات مشبوهة</li>
+<li><strong>Internal Recon and Pivoting</strong>: استكشاف داخلي</li>
+<li><strong>C2 Traffic</strong>: اتصالات Command and Control</li>
+<li><strong>Data Exfiltration</strong>: سرقة البيانات</li>
+</ul>
+</li>
+</ul>
+<h3>ليه الـ NSM مهم؟</h3>
+<p>لو مش شايف الـ Network Traffic، المهاجم ممكن يعمل كل ده من غير ما حد يحس بيه.</p>
+<blockquote>
+<p>[!WARNING]
+بدون الـ NSM، الـ Attacker ممكن يكون موجود في الـ Network لأشهر قبل ما حد يلاقيه.</p>
+</blockquote>
+<hr>
+<h2>Where Are We Monitoring</h2>
+<h3>الصورة الكاملة للـ Network</h3>
+<pre><code class="language-mermaid">flowchart TD
+    INT[Internet] --&gt; BF[Border Firewall/Router]
+    BF --&gt; PER[Perimeter Network Servers]
+    BF --&gt; INT_SRV[Internal Servers]
+    BF --&gt; USER[User Devices Subnet]
+    BF --&gt; CLOUD[Cloud Services]
+    BF --&gt; REMOTE[Remote Workers]
+</code></pre>
+<h3>نراقب فين بالظبط؟</h3>
+<table>
+<thead>
+<tr>
+<th>المنطقة</th>
+<th>كيفية المراقبة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Perimeter Network</td>
+<td>Firewall Logs, IDS/IPS</td>
+</tr>
+<tr>
+<td>Internal Servers</td>
+<td>Host Logs, EDR, Application Logs</td>
+</tr>
+<tr>
+<td>User Subnets</td>
+<td>Network Taps, Mirror Ports, Host Firewalls</td>
+</tr>
+<tr>
+<td>Cloud Services</td>
+<td>VPC Flow Logs, Cloud Provider Logs</td>
+</tr>
+<tr>
+<td>Remote Workers</td>
+<td>VPN Logs, EDR Agents, Cloud Proxies</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+الـ EDR زي Sysmon مجاني وبيسجل معلومات شبكية على الـ Endpoint نفسه — ده مفيد جدًا للـ Remote Workers.</p>
+</blockquote>
+<hr>
+<h2>Endpoint and Application Monitoring CSM</h2>
+<p>الـ <strong>CSM</strong> (Continuous Security Monitoring) هو مراقبة الـ Endpoints والتطبيقات بشكل مستمر.</p>
+<h3>إيه اللي بنراقبه في الـ Endpoint؟</h3>
+<ul>
+<li><strong>Running Processes</strong>: إيه البروسيسات الشغالة؟</li>
+<li><strong>Command Line Arguments</strong>: إيه الأوامر اللي اتنفذت؟</li>
+<li><strong>Autorun Items</strong>: إيه اللي بيشتغل تلقائيًا؟</li>
+<li><strong>Installed Programs</strong>: إيه البرامج المثبتة؟</li>
+<li><strong>File/Registry Changes</strong>: هل في تعديلات غير متوقعة؟</li>
+<li><strong>Login Activity</strong>: مين دخل إمتى وإزاي؟</li>
+<li><strong>Running Scripts</strong>: إيه السكريبتات اللي اتشغّلت؟</li>
+</ul>
+<h3>مصادر بيانات الـ Endpoint</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[EDR / XDR] --&gt; SIEM
+    B[Antivirus / HIDS] --&gt; SIEM
+    C[OS Logs - Windows / Linux] --&gt; SIEM
+    D[Authentication Logs] --&gt; SIEM
+    E[Application Logs] --&gt; SIEM
+    F[Vulnerability Scanner] --&gt; SIEM
+    G[DLP - Data Loss Prevention] --&gt; SIEM
+</code></pre>
+<h3>CSM vs NSM</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>NSM</th>
+<th>CSM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>البيانات</td>
+<td>Data in Motion</td>
+<td>Data at Rest</td>
+</tr>
+<tr>
+<td>مين بيجمعها</td>
+<td>Network Sensors</td>
+<td>Host Agents</td>
+</tr>
+<tr>
+<td>الأمثلة</td>
+<td>Zeek, NetFlow, PCAP</td>
+<td>EDR, Sysmon, Windows Logs</td>
+</tr>
+<tr>
+<td>الميزة</td>
+<td>شايف الـ Traffic</td>
+<td>شايف تفاصيل أعمق</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Cloud Monitoring</h2>
+<p>الـ Cloud جزء مهم من الـ Network الحديثة، ومراقبته بتختلف حسب نوع الخدمة.</p>
+<h3>أنواع الـ Cloud Services وطريقة مراقبتها</h3>
+<pre><code class="language-mermaid">flowchart TD
+    IaaS[IaaS - Infrastructure as a Service] --&gt; IaaS_L[Host Logs - زي أي Server عادي]
+    PaaS[PaaS - Platform as a Service] --&gt; PaaS_L[Platform Logs - App Level]
+    SaaS[SaaS - Software as a Service] --&gt; SaaS_L[App Logs - Access and Audit]
+    FaaS[FaaS - Function as a Service] --&gt; FaaS_L[Invocation Metrics - Custom Logs]
+    MGMT[Management Plane] --&gt; MGMT_L[Who logged in - What was changed]
+</code></pre>
+<h3>تفاصيل كل نوع</h3>
+<h4>IaaS (مثال: AWS EC2, Azure VM)</h4>
+<ul>
+<li>زي ما عندك Server عادي</li>
+<li>تقدر تثبت EDR Agent عليه</li>
+<li>AWS بتقدم <strong>CloudWatch</strong> لجمع اللوجز تلقائيًا</li>
+</ul>
+<h4>PaaS (مثال: AWS RDS, Azure SQL)</h4>
+<ul>
+<li>مش بتقدر توصل للـ OS</li>
+<li>بتراقب على مستوى الـ Application فقط</li>
+<li>جمع Database Logs و Access Logs</li>
+</ul>
+<h4>SaaS (مثال: Microsoft 365, Salesforce)</h4>
+<ul>
+<li>مش بتتحكم في الـ Infrastructure خالص</li>
+<li>بتراقب: مين بيدخل؟ بيعمل إيه؟</li>
+<li><strong>المشكلة</strong>: الـ Vendor هو اللي بيقرر يديك اللوجز دي ولا لأ</li>
+</ul>
+<h4>FaaS (مثال: AWS Lambda)</h4>
+<ul>
+<li><strong>Serverless</strong> — مش عندك Server أصلًا</li>
+<li>بتراقب: عدد الاستدعاءات (Invocations) والـ Output</li>
+</ul>
+<h4>Management Plane</h4>
+<ul>
+<li>دايمًا راقب مين بيعمل Login على حساب الـ Cloud</li>
+<li>مين بيعمل New Instances؟</li>
+<li>مين بيعمل Delete؟</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+لو Credentials اتسرقت وحد دخل على حسابك في الـ Cloud من غير ما تراقب الـ Management Plane، ممكن يعمل GPU Instances غالية للـ Crypto Mining وأنت مش عارف!</p>
+</blockquote>
+<hr>
+<h2>Network vs Endpoint Data - Do You Need Both</h2>
+<h3>السؤال الشائع</h3>
+<blockquote>
+<p>&quot;لو عندي NSM كويس، محتاج CSM؟ والعكس؟&quot;</p>
+</blockquote>
+<p>الإجابة القصيرة: <strong>محتاج الاتنين</strong>.</p>
+<h3>سيناريو 1 — اتاجهت بـ Malware File</h3>
+<ul>
+<li>عندك Network Data بس</li>
+<li>شفت إن الجهاز نزّل ملف اسمه <code>calc.exe</code></li>
+<li>مش عارف إيه اللي الملف ده عمله</li>
+<li>محتاج تعمل Sandbox Analysis — بياخد وقت!</li>
+</ul>
+<p>لو عندك <strong>Endpoint Data</strong>:</p>
+<ul>
+<li>تشوف الـ Process Creation Logs على طول</li>
+<li>تشوف <code>calc.exe</code> عمل Service جديد، عدّل Registry، اتصل بـ IP معين</li>
+<li><strong>أسرع بكتير</strong></li>
+</ul>
+<h3>سيناريو 2 — الـ EDR اتعطّل</h3>
+<ul>
+<li>المهاجم عمل Phishing ووصل للجهاز</li>
+<li>عطّل الـ EDR و Logging</li>
+<li><strong>الـ Endpoint Data مش موثوق فيها بعد كده!</strong></li>
+</ul>
+<p>لو عندك <strong>Network Data من Network Tap</strong>:</p>
+<ul>
+<li>الـ Tap ده hardware لا يمكن إطفاؤه بـ Software</li>
+<li>لسه شايف الـ Traffic اللي بيدخل ويطلع من الجهاز</li>
+<li><strong>Backup Method للكشف</strong></li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    ATK[Attacker] --&gt; EP[Endpoint]
+    EP --&gt; EDR_OFF[EDR Disabled]
+    EDR_OFF --&gt; BLIND[Endpoint Blind]
+    ATK --&gt; NET[Network Traffic]
+    NET --&gt; TAP[Network Tap - Always On]
+    TAP --&gt; NSM_DETECT[NSM Still Detects]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Endpoints مش موثوق فيها دايمًا لأنها ممكن تتاخد. الـ Network Tap جهاز Hardware مش ممكن يتعطّل بـ Software.</p>
+</blockquote>
+<hr>
+<h2>Monitoring Data Sources Overview</h2>
+<h3>مصادر الـ NSM Data</h3>
+<table>
+<thead>
+<tr>
+<th>المصدر</th>
+<th>إيه بيقدمه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network Extraction (Zeek)</td>
+<td>Application Layer Metadata</td>
+</tr>
+<tr>
+<td>NetFlow (من Routers/Switches)</td>
+<td>Session Data, IP, Port, Volume</td>
+</tr>
+<tr>
+<td>Firewall Logs</td>
+<td>Allow/Block Actions, Layer 7 Info</td>
+</tr>
+<tr>
+<td>IDS/IPS/NDR Logs</td>
+<td>Alert Names, Matched Rules</td>
+</tr>
+<tr>
+<td>Proxy Logs</td>
+<td>URLs, HTTP Methods, User</td>
+</tr>
+<tr>
+<td>Service Logs (DNS, DHCP, SMTP)</td>
+<td>Application Specific Data</td>
+</tr>
+</tbody></table>
+<h3>مصادر الـ Endpoint Data</h3>
+<table>
+<thead>
+<tr>
+<th>المصدر</th>
+<th>إيه بيقدمه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Authentication Logs</td>
+<td>Login Success/Fail, User, Source IP</td>
+</tr>
+<tr>
+<td>Antivirus / EDR</td>
+<td>Malware Detection, Process Trees</td>
+</tr>
+<tr>
+<td>Process Creation Logs</td>
+<td>Command Lines, Parent Process</td>
+</tr>
+<tr>
+<td>Host Firewall Logs</td>
+<td>Per-Process Network Connections</td>
+</tr>
+<tr>
+<td>Application Logs</td>
+<td>Access, Errors, Audit Trails</td>
+</tr>
+<tr>
+<td>DLP Logs</td>
+<td>File Movement, Data Access</td>
+</tr>
+<tr>
+<td>Vulnerability Scanner</td>
+<td>Known CVEs per Host</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Data Centralization and the SIEM</h2>
+<h3>المشكلة بدون مركزة البيانات</h3>
+<p>تخيل إن عندك Alert على IP مشبوه. محتاج تفتح:</p>
+<ul>
+<li>IDS Console</li>
+<li>Firewall Console</li>
+<li>DNS Logs</li>
+<li>EDR Dashboard</li>
+<li>Proxy Logs</li>
+<li>...</li>
+</ul>
+<p>ده بياخد وقت ومجهود وممكن تفوت حاجة مهمة.</p>
+<h3>الحل: الـ SIEM</h3>
+<p>الـ <strong>SIEM</strong> بيجمع كل البيانات دي في مكان واحد وبيديك:</p>
+<ul>
+<li><strong>Single Search Interface</strong>: دور في كل البيانات بـ Query واحدة</li>
+<li><strong>Correlation Rules</strong>: لو IP ظهر في الـ IDS والـ DNS مع بعض، عمل Alert</li>
+<li><strong>Visualizations</strong>: Dashboards ومخططات</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    EP_DATA[Endpoint Logs] --&gt; SIEM
+    NET_DATA[Network Data] --&gt; CONV[Conversion Tool - Zeek, etc.]
+    CONV --&gt; SIEM
+    CLOUD_DATA[Cloud Logs] --&gt; SIEM
+    SIEM --&gt; SEARCH[Single Search]
+    SIEM --&gt; ALERTS[Alerts]
+    SIEM --&gt; DASH[Dashboards]
+    SIEM --&gt; REPORTS[Reports]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+الـ SIEM مش بيجمع بس — بيعمل <strong>Correlation</strong> يعني لو شاف نفس الـ IP في 3 مصادر مختلفة بيربطهم مع بعض ويطلع Alert أقوى.</p>
+</blockquote>
+<hr>
+<h2>How Data Gets to the SIEM</h2>
+<h3>المشكلة</h3>
+<p>الـ SIEM بياخد <strong>Logs</strong> فقط (نصوص).<br>لكن في أنواع بيانات مش نصية:</p>
+<ul>
+<li><strong>NetFlow</strong>: بروتوكول شبكي ليه صيغته الخاصة</li>
+<li><strong>PCAP</strong>: ملفات Packet Capture ثنائية (Binary)</li>
+</ul>
+<h3>الحل</h3>
+<pre><code class="language-mermaid">flowchart LR
+    PCAP[Network Traffic - PCAP] --&gt; ZEEK[Zeek Tool]
+    ZEEK --&gt; LOGS[Text Logs - DNS, HTTP, etc.]
+    
+    NETFLOW[NetFlow Protocol] --&gt; COLLECTOR[NetFlow Collector]
+    COLLECTOR --&gt; LOGS2[Flow Logs]
+    
+    EP_LOGS[Endpoint Text Logs] --&gt; AGENT[Log Agent]
+    
+    LOGS --&gt; SIEM
+    LOGS2 --&gt; SIEM
+    AGENT --&gt; SIEM
+</code></pre>
+<h3>طريقة وصول كل نوع بيانات للـ SIEM</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الطريقة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows Event Logs</td>
+<td>Log Agent (Winlogbeat, NXLog, etc.)</td>
+</tr>
+<tr>
+<td>Linux Syslog</td>
+<td>Rsyslog/Syslog-ng يبعت للـ SIEM</td>
+</tr>
+<tr>
+<td>Network Traffic</td>
+<td>Zeek يحوّله لـ Logs</td>
+</tr>
+<tr>
+<td>NetFlow</td>
+<td>NetFlow Collector يحوّله</td>
+</tr>
+<tr>
+<td>Cloud Logs</td>
+<td>API Integration</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+الـ Zeek هو &quot;مفك&quot; الـ Network Traffic — بياخد الـ PCAP الخام ويطلع لك Logs منظمة لكل Protocol زي DNS.log, HTTP.log, SSL.log إلخ.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>أهم النقط</h3>
+<ul>
+<li>الـ <strong>Defensible Network</strong> محتاجة 8 خصائص: Monitored, Inventoried, Controlled, Claimed, Minimized, Assessed, Current, Measured</li>
+<li>الـ <strong>Monitoring</strong> بتتقسم لـ NSM (Network) و CSM (Endpoint)</li>
+<li>الـ <strong>NSM</strong> بيراقب البيانات &quot;في الحركة&quot; — Data in Motion</li>
+<li>الـ <strong>CSM</strong> بيراقب البيانات &quot;في السكون&quot; — Data at Rest</li>
+<li>الـ <strong>Cloud</strong> عندها أنواع مختلفة: IaaS, PaaS, SaaS, FaaS, Management Plane</li>
+<li>محتاج <strong>الاتنين</strong> NSM و CSM — كل واحد بيكمّل التاني</li>
+<li>الـ <strong>SIEM</strong> هو مكان التجميع المركزي لكل البيانات</li>
+<li>الـ <strong>Network Tap</strong> أوثق من الـ Endpoint لأنه Hardware مش ممكن يتعطّل بـ Software</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong><br>We&#39;ll learn what makes a network defensible, and how to monitor everything that happens in it — whether at the level of the network itself or at the level of endpoints and the cloud. By the end, you&#39;ll know what data you need to collect and how to bring it into one place in the SIEM.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>When we talk about cybersecurity, the first question that always comes up is: <strong>&quot;Is this company&#39;s network even defensible?&quot;</strong></p>
+<p>Not all networks are alike. Some networks let an attacker do whatever they want without anyone noticing. In networks that are built correctly, we can detect any attack quickly and respond.</p>
+<p>This section answers a very important question:</p>
+<blockquote>
+<p><strong>&quot;What needs to be in place in the network so I can actually defend it?&quot;</strong></p>
+</blockquote>
+<hr>
+<h2>What is a Defensible Network</h2>
+<p>A <strong>Defensible Network</strong> is a network that lets the security team see what&#39;s happening, understand it, and act on it in time.</p>
+<p>This concept was defined by the expert <strong>Richard Bejtlich</strong> in his well-known 2008 article, and remarkably, its content still holds up completely today.</p>
+<p>The core idea is that a network without <strong>Visibility</strong> has no <strong>Defense</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+If you can&#39;t see what&#39;s happening in the network, you can&#39;t defend it. Visibility is the foundation.</p>
+</blockquote>
+<hr>
+<h2>The 8 Properties of a Defensible Network</h2>
+<p>Richard Bejtlich defined <strong>8 properties</strong> that must be present in any network for it to be defensible. Let me explain them in order:</p>
+<h3>1. Monitored</h3>
+<p>The first and most important property. You need to see the traffic passing through the network and collect logs from everywhere.</p>
+<ul>
+<li>Start with the simplest thing: <strong>Session Data</strong> (who talked to whom)</li>
+<li>If you have the capability: collect <strong>Full Content Data</strong></li>
+<li>Also: <strong>Statistical Data</strong> such as NetFlow</li>
+</ul>
+<h3>2. Inventoried</h3>
+<p>You need to know every device on the network:</p>
+<ul>
+<li>What are the devices&#39; names?</li>
+<li>What software is on them?</li>
+<li>What services are running?</li>
+</ul>
+<p>You can&#39;t protect something you don&#39;t know about.</p>
+<h3>3. Controlled</h3>
+<p>Once you know the network, you start controlling the traffic:</p>
+<ul>
+<li><strong>Ingress Filtering</strong>: controlling what comes in</li>
+<li><strong>Egress Filtering</strong>: controlling what goes out</li>
+<li><strong>Network Access Control</strong>: who can reach what</li>
+</ul>
+<h3>4. Claimed</h3>
+<p>Every asset must have an owner. You need to know:</p>
+<ul>
+<li>Who is responsible for each server?</li>
+<li>Who manages each service?</li>
+<li>This is essential during Incident Response</li>
+</ul>
+<h3>5. Minimized</h3>
+<p>Reduce the attack surface as much as possible:</p>
+<ul>
+<li>Stop the services you don&#39;t need</li>
+<li>Remove unnecessary software</li>
+<li>Close the ports you don&#39;t use</li>
+</ul>
+<h3>6. Assessed</h3>
+<p>Run <strong>Vulnerability Assessments</strong> regularly:</p>
+<ul>
+<li>Find weaknesses before the attacker does</li>
+<li>Perform <strong>Adversary Simulation</strong> (Pen Testing)</li>
+<li>Evaluate your defenses continuously</li>
+</ul>
+<h3>7. Current</h3>
+<p>Keep everything up to date:</p>
+<ul>
+<li>Operating systems</li>
+<li>Applications</li>
+<li>Device firmware</li>
+</ul>
+<h3>8. Measured</h3>
+<p>Measure your progress:</p>
+<ul>
+<li>Is security improving?</li>
+<li>Are the controls working?</li>
+<li>Maintain a continuous feedback loop</li>
+</ul>
+<hr>
+<h3>Diagram: Properties of a Defensible Network</h3>
+<pre><code class="language-mermaid">flowchart TD
+    M[Monitored] --&gt; I[Inventoried]
+    I --&gt; C[Controlled]
+    C --&gt; CL[Claimed]
+    CL --&gt; MIN[Minimized]
+    MIN --&gt; A[Assessed]
+    A --&gt; CUR[Current]
+    CUR --&gt; ME[Measured]
+    ME --&gt; DN[Defensible Network]
+</code></pre>
+<hr>
+<h2>Two Sides of Monitoring</h2>
+<p>Monitoring is divided into two main parts:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Name</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>First</td>
+<td>Network Monitoring (NSM)</td>
+<td>Monitoring the traffic passing over the network</td>
+</tr>
+<tr>
+<td>Second</td>
+<td>Endpoint/App Monitoring (CSM)</td>
+<td>Monitoring what happens inside devices and applications</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+The distinction isn&#39;t always 100% clear. For example, DNS running in the cloud is an application, but it runs a network protocol. What matters is that you collect the log, not that you classify it correctly.</p>
+</blockquote>
+<hr>
+<h2>Network Security Monitoring NSM</h2>
+<p><strong>NSM</strong> is monitoring and analyzing network traffic to detect any suspicious activity.</p>
+<h3>What Do We Monitor?</h3>
+<ul>
+<li><strong>Data in Motion</strong>: data moving across the network</li>
+<li>Services such as: DNS, HTTP/HTTPS, SMB, RDP, FTP, SSH</li>
+<li>Attacker behavior such as:<ul>
+<li><strong>Exploit Delivery</strong>: sending exploits</li>
+<li><strong>Suspicious File Transfers</strong>: suspicious files</li>
+<li><strong>Internal Recon and Pivoting</strong>: internal reconnaissance</li>
+<li><strong>C2 Traffic</strong>: Command and Control communications</li>
+<li><strong>Data Exfiltration</strong>: data theft</li>
+</ul>
+</li>
+</ul>
+<h3>Why Does NSM Matter?</h3>
+<p>If you can&#39;t see network traffic, an attacker can do all of this without anyone noticing.</p>
+<blockquote>
+<p>[!WARNING]
+Without NSM, an attacker can be in the network for months before anyone finds them.</p>
+</blockquote>
+<hr>
+<h2>Where Are We Monitoring</h2>
+<h3>The Full Picture of the Network</h3>
+<pre><code class="language-mermaid">flowchart TD
+    INT[Internet] --&gt; BF[Border Firewall/Router]
+    BF --&gt; PER[Perimeter Network Servers]
+    BF --&gt; INT_SRV[Internal Servers]
+    BF --&gt; USER[User Devices Subnet]
+    BF --&gt; CLOUD[Cloud Services]
+    BF --&gt; REMOTE[Remote Workers]
+</code></pre>
+<h3>Where Exactly Do We Monitor?</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>How to Monitor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Perimeter Network</td>
+<td>Firewall Logs, IDS/IPS</td>
+</tr>
+<tr>
+<td>Internal Servers</td>
+<td>Host Logs, EDR, Application Logs</td>
+</tr>
+<tr>
+<td>User Subnets</td>
+<td>Network Taps, Mirror Ports, Host Firewalls</td>
+</tr>
+<tr>
+<td>Cloud Services</td>
+<td>VPC Flow Logs, Cloud Provider Logs</td>
+</tr>
+<tr>
+<td>Remote Workers</td>
+<td>VPN Logs, EDR Agents, Cloud Proxies</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+An EDR-like tool such as Sysmon is free and records network information on the endpoint itself — that&#39;s very useful for remote workers.</p>
+</blockquote>
+<hr>
+<h2>Endpoint and Application Monitoring CSM</h2>
+<p><strong>CSM</strong> (Continuous Security Monitoring) is the continuous monitoring of endpoints and applications.</p>
+<h3>What Do We Monitor on the Endpoint?</h3>
+<ul>
+<li><strong>Running Processes</strong>: which processes are running?</li>
+<li><strong>Command Line Arguments</strong>: which commands were executed?</li>
+<li><strong>Autorun Items</strong>: what runs automatically?</li>
+<li><strong>Installed Programs</strong>: which programs are installed?</li>
+<li><strong>File/Registry Changes</strong>: are there any unexpected changes?</li>
+<li><strong>Login Activity</strong>: who logged in, when, and how?</li>
+<li><strong>Running Scripts</strong>: which scripts were run?</li>
+</ul>
+<h3>Endpoint Data Sources</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[EDR / XDR] --&gt; SIEM
+    B[Antivirus / HIDS] --&gt; SIEM
+    C[OS Logs - Windows / Linux] --&gt; SIEM
+    D[Authentication Logs] --&gt; SIEM
+    E[Application Logs] --&gt; SIEM
+    F[Vulnerability Scanner] --&gt; SIEM
+    G[DLP - Data Loss Prevention] --&gt; SIEM
+</code></pre>
+<h3>CSM vs NSM</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>NSM</th>
+<th>CSM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Data</td>
+<td>Data in Motion</td>
+<td>Data at Rest</td>
+</tr>
+<tr>
+<td>Collected by</td>
+<td>Network Sensors</td>
+<td>Host Agents</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>Zeek, NetFlow, PCAP</td>
+<td>EDR, Sysmon, Windows Logs</td>
+</tr>
+<tr>
+<td>Advantage</td>
+<td>Sees the traffic</td>
+<td>Sees deeper details</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Cloud Monitoring</h2>
+<p>The cloud is an important part of the modern network, and how you monitor it depends on the type of service.</p>
+<h3>Cloud Service Types and How to Monitor Them</h3>
+<pre><code class="language-mermaid">flowchart TD
+    IaaS[IaaS - Infrastructure as a Service] --&gt; IaaS_L[Host Logs - Like Any Regular Server]
+    PaaS[PaaS - Platform as a Service] --&gt; PaaS_L[Platform Logs - App Level]
+    SaaS[SaaS - Software as a Service] --&gt; SaaS_L[App Logs - Access and Audit]
+    FaaS[FaaS - Function as a Service] --&gt; FaaS_L[Invocation Metrics - Custom Logs]
+    MGMT[Management Plane] --&gt; MGMT_L[Who logged in - What was changed]
+</code></pre>
+<h3>Details of Each Type</h3>
+<h4>IaaS (Example: AWS EC2, Azure VM)</h4>
+<ul>
+<li>Just like having a regular server</li>
+<li>You can install an EDR agent on it</li>
+<li>AWS offers <strong>CloudWatch</strong> to collect logs automatically</li>
+</ul>
+<h4>PaaS (Example: AWS RDS, Azure SQL)</h4>
+<ul>
+<li>You can&#39;t access the OS</li>
+<li>You monitor at the application level only</li>
+<li>Collect database logs and access logs</li>
+</ul>
+<h4>SaaS (Example: Microsoft 365, Salesforce)</h4>
+<ul>
+<li>You don&#39;t control the infrastructure at all</li>
+<li>You monitor: who&#39;s logging in? What are they doing?</li>
+<li><strong>The problem</strong>: the vendor is the one who decides whether to give you these logs or not</li>
+</ul>
+<h4>FaaS (Example: AWS Lambda)</h4>
+<ul>
+<li><strong>Serverless</strong> — you don&#39;t even have a server</li>
+<li>You monitor: the number of invocations and the output</li>
+</ul>
+<h4>Management Plane</h4>
+<ul>
+<li>Always monitor who logs in to the cloud account</li>
+<li>Who is creating new instances?</li>
+<li>Who is deleting things?</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+If credentials are stolen and someone logs in to your cloud account while you&#39;re not monitoring the Management Plane, they could spin up expensive GPU instances for crypto mining without you knowing!</p>
+</blockquote>
+<hr>
+<h2>Network vs Endpoint Data - Do You Need Both</h2>
+<h3>The Common Question</h3>
+<blockquote>
+<p>&quot;If I have good NSM, do I need CSM? And vice versa?&quot;</p>
+</blockquote>
+<p>The short answer: <strong>you need both</strong>.</p>
+<h3>Scenario 1 — Hit by a Malware File</h3>
+<ul>
+<li>You only have network data</li>
+<li>You saw that the machine downloaded a file called <code>calc.exe</code></li>
+<li>You don&#39;t know what that file did</li>
+<li>You need to do sandbox analysis — and that takes time!</li>
+</ul>
+<p>If you have <strong>Endpoint Data</strong>:</p>
+<ul>
+<li>You see the Process Creation Logs right away</li>
+<li>You see that <code>calc.exe</code> created a new service, modified the Registry, and connected to a specific IP</li>
+<li><strong>Much faster</strong></li>
+</ul>
+<h3>Scenario 2 — The EDR Was Disabled</h3>
+<ul>
+<li>The attacker used phishing and got onto the machine</li>
+<li>They disabled the EDR and logging</li>
+<li><strong>The endpoint data can no longer be trusted!</strong></li>
+</ul>
+<p>If you have <strong>Network Data from a Network Tap</strong>:</p>
+<ul>
+<li>The tap is hardware that can&#39;t be turned off by software</li>
+<li>You can still see the traffic going in and out of the machine</li>
+<li><strong>A backup method for detection</strong></li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    ATK[Attacker] --&gt; EP[Endpoint]
+    EP --&gt; EDR_OFF[EDR Disabled]
+    EDR_OFF --&gt; BLIND[Endpoint Blind]
+    ATK --&gt; NET[Network Traffic]
+    NET --&gt; TAP[Network Tap - Always On]
+    TAP --&gt; NSM_DETECT[NSM Still Detects]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Endpoints can&#39;t always be trusted, because they can be taken over. A network tap is a hardware device that can&#39;t be disabled by software.</p>
+</blockquote>
+<hr>
+<h2>Monitoring Data Sources Overview</h2>
+<h3>NSM Data Sources</h3>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>What It Provides</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network Extraction (Zeek)</td>
+<td>Application Layer Metadata</td>
+</tr>
+<tr>
+<td>NetFlow (from Routers/Switches)</td>
+<td>Session Data, IP, Port, Volume</td>
+</tr>
+<tr>
+<td>Firewall Logs</td>
+<td>Allow/Block Actions, Layer 7 Info</td>
+</tr>
+<tr>
+<td>IDS/IPS/NDR Logs</td>
+<td>Alert Names, Matched Rules</td>
+</tr>
+<tr>
+<td>Proxy Logs</td>
+<td>URLs, HTTP Methods, User</td>
+</tr>
+<tr>
+<td>Service Logs (DNS, DHCP, SMTP)</td>
+<td>Application Specific Data</td>
+</tr>
+</tbody></table>
+<h3>Endpoint Data Sources</h3>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>What It Provides</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Authentication Logs</td>
+<td>Login Success/Fail, User, Source IP</td>
+</tr>
+<tr>
+<td>Antivirus / EDR</td>
+<td>Malware Detection, Process Trees</td>
+</tr>
+<tr>
+<td>Process Creation Logs</td>
+<td>Command Lines, Parent Process</td>
+</tr>
+<tr>
+<td>Host Firewall Logs</td>
+<td>Per-Process Network Connections</td>
+</tr>
+<tr>
+<td>Application Logs</td>
+<td>Access, Errors, Audit Trails</td>
+</tr>
+<tr>
+<td>DLP Logs</td>
+<td>File Movement, Data Access</td>
+</tr>
+<tr>
+<td>Vulnerability Scanner</td>
+<td>Known CVEs per Host</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Data Centralization and the SIEM</h2>
+<h3>The Problem Without Data Centralization</h3>
+<p>Imagine you have an alert on a suspicious IP. You need to open:</p>
+<ul>
+<li>IDS Console</li>
+<li>Firewall Console</li>
+<li>DNS Logs</li>
+<li>EDR Dashboard</li>
+<li>Proxy Logs</li>
+<li>...</li>
+</ul>
+<p>That takes time and effort, and you might miss something important.</p>
+<h3>The Solution: The SIEM</h3>
+<p>The <strong>SIEM</strong> collects all this data in one place and gives you:</p>
+<ul>
+<li><strong>Single Search Interface</strong>: search all the data with a single query</li>
+<li><strong>Correlation Rules</strong>: if an IP shows up in both the IDS and DNS, raise an alert</li>
+<li><strong>Visualizations</strong>: dashboards and charts</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    EP_DATA[Endpoint Logs] --&gt; SIEM
+    NET_DATA[Network Data] --&gt; CONV[Conversion Tool - Zeek, etc.]
+    CONV --&gt; SIEM
+    CLOUD_DATA[Cloud Logs] --&gt; SIEM
+    SIEM --&gt; SEARCH[Single Search]
+    SIEM --&gt; ALERTS[Alerts]
+    SIEM --&gt; DASH[Dashboards]
+    SIEM --&gt; REPORTS[Reports]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+The SIEM doesn&#39;t just collect — it performs <strong>Correlation</strong>, meaning that if it sees the same IP in 3 different sources, it links them together and produces a stronger alert.</p>
+</blockquote>
+<hr>
+<h2>How Data Gets to the SIEM</h2>
+<h3>The Problem</h3>
+<p>The SIEM only accepts <strong>logs</strong> (text).<br>But some types of data aren&#39;t text:</p>
+<ul>
+<li><strong>NetFlow</strong>: a network protocol with its own format</li>
+<li><strong>PCAP</strong>: binary packet capture files</li>
+</ul>
+<h3>The Solution</h3>
+<pre><code class="language-mermaid">flowchart LR
+    PCAP[Network Traffic - PCAP] --&gt; ZEEK[Zeek Tool]
+    ZEEK --&gt; LOGS[Text Logs - DNS, HTTP, etc.]
+    
+    NETFLOW[NetFlow Protocol] --&gt; COLLECTOR[NetFlow Collector]
+    COLLECTOR --&gt; LOGS2[Flow Logs]
+    
+    EP_LOGS[Endpoint Text Logs] --&gt; AGENT[Log Agent]
+    
+    LOGS --&gt; SIEM
+    LOGS2 --&gt; SIEM
+    AGENT --&gt; SIEM
+</code></pre>
+<h3>How Each Type of Data Reaches the SIEM</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Method</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows Event Logs</td>
+<td>Log Agent (Winlogbeat, NXLog, etc.)</td>
+</tr>
+<tr>
+<td>Linux Syslog</td>
+<td>Rsyslog/Syslog-ng sends it to the SIEM</td>
+</tr>
+<tr>
+<td>Network Traffic</td>
+<td>Zeek converts it into logs</td>
+</tr>
+<tr>
+<td>NetFlow</td>
+<td>A NetFlow Collector converts it</td>
+</tr>
+<tr>
+<td>Cloud Logs</td>
+<td>API Integration</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+Zeek is the &quot;decoder&quot; for network traffic — it takes raw PCAP and gives you organized logs for each protocol, such as DNS.log, HTTP.log, SSL.log, etc.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>Key Points</h3>
+<ul>
+<li>A <strong>Defensible Network</strong> needs 8 properties: Monitored, Inventoried, Controlled, Claimed, Minimized, Assessed, Current, Measured</li>
+<li><strong>Monitoring</strong> is divided into NSM (network) and CSM (endpoint)</li>
+<li><strong>NSM</strong> monitors data &quot;in motion&quot; — Data in Motion</li>
+<li><strong>CSM</strong> monitors data &quot;at rest&quot; — Data at Rest</li>
+<li>The <strong>Cloud</strong> has different types: IaaS, PaaS, SaaS, FaaS, Management Plane</li>
+<li>You need <strong>both</strong> NSM and CSM — each one complements the other</li>
+<li>The <strong>SIEM</strong> is the central collection point for all data</li>
+<li>A <strong>Network Tap</strong> is more reliable than the endpoint, because it&#39;s hardware that can&#39;t be disabled by software</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <span></span>
+        <a class="next" href="notes/sec450/events-alerts-anomalies-and-incidents/"><small>Next</small>Events, Alerts, Anomalies, and Incidents</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core Log Types &amp; Web Server Logs | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what a log is and why a SOC analyst spends most of the day working with logs, learn the golden rules for reading any log regardless of…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/core-log-types-and-web-server-logs/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/core-log-types-and-web-server-logs/">
+<meta property="og:title" content="Core Log Types &amp; Web Server Logs | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what a log is and why a SOC analyst spends most of the day working with logs, learn the golden rules for reading any log regardless of…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/core-log-types-and-web-server-logs.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Core Log Types &amp; Web Server Logs, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Core Log Types & Web Server Logs","description":"You'll understand what a log is and why a SOC analyst spends most of the day working with logs, learn the golden rules for reading any log regardless of…","url":"https://ammaryasser28.github.io/notes/essentials/core-log-types-and-web-server-logs/","image":"https://ammaryasser28.github.io/og/essentials/core-log-types-and-web-server-logs.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-10-30"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Core Log Types & Web Server Logs","item":"https://ammaryasser28.github.io/notes/essentials/core-log-types-and-web-server-logs/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Core Log Types &amp; Web Server Logs</li></ol></nav>
+      <header class="note-head"><h1>Core Log Types &amp; Web Server Logs</h1>
+        <p class="meta">Cybersecurity Essentials · Log Analysis &amp; Digital Forensics · Note 26 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Core Log Types and Web Server Logs</td>
+<td>Beginner</td>
+<td>~20 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إيه هو الـ log ولماذا الـ SOC analyst بيقضي معظم يومه معاه، وهتتعلم القواعد الذهبية لقراءة أي log بغض النظر عن مصدره، وهتشوف بالتفصيل إزاي تقرا web server logs وتكتشف فيها هجمات حقيقية زي الـ scanning وSQL injection وbrute force.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define a <strong>log</strong> and explain the five questions every investigation needs it to answer.</li>
+<li>Explain why no single log tells the whole story, and the role of the <strong>SIEM</strong> in correlation.</li>
+<li>Apply the <strong>six golden rules</strong> for reading any log, regardless of its format.</li>
+<li>Identify the six core log types and the main question each one answers.</li>
+<li>Read an <strong>Apache web server log</strong> line field by field, including the HTTP status code cheat sheet.</li>
+<li>Recognize three common web attacks in raw log lines: <strong>directory scanning</strong>, <strong>SQL injection</strong>, and <strong>brute force</strong>.</li>
+<li>Explain why a load balancer or reverse proxy can hide the real client IP, and how to recover it.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#golden-rules-when-reading-any-log">Golden Rules When Reading Any Log</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#overview-of-log-types-and-where-they-sit">Overview of Log Types and Where They Sit</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#web-server-logs-apache">Web Server Logs (Apache)</a><ul>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#anatomy-of-a-log-line">Anatomy of a Log Line</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#http-status-code-cheat-sheet">HTTP Status Code Cheat Sheet</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#attack-examples-in-a-web-server-log">Attack Examples in a Web Server Log</a><ul>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#directory-and-file-scanning">Directory and File Scanning</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#sql-injection-attempt">SQL Injection Attempt</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#brute-force-on-a-login-page">Brute Force on a Login Page</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#other-patterns-to-recognize">Other Patterns to Recognize</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#load-balancers-and-the-real-client-ip">Load Balancers and the Real Client IP</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#summary">Summary</a></li>
+</ul>
+<h2>What Is a Log, and Why Do We Care</h2>
+<h3>Core Definition</h3>
+<p><strong>Log</strong> هو سجل <strong>مرتب زمنياً (time-ordered)</strong> لحاجة حصلت على نظام: حد عمل login، اتصال اتسمح بيه، صفحة اتطلبت، ملف اتغيّر.</p>
+<p><strong>SOC analyst بيشتغل مع الـ logs تقريباً طول اليوم.</strong></p>
+<h3>The Five Investigation Questions</h3>
+<p>الـ logs بتجاوب على أسئلة التحقيق الأساسية:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answered By</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Who?</strong></td>
+<td>المستخدم، الـ source IP</td>
+</tr>
+<tr>
+<td><strong>What?</strong></td>
+<td>الـ action، الـ request، الـ event</td>
+</tr>
+<tr>
+<td><strong>Where?</strong></td>
+<td>الوجهة، النظام، الـ URL</td>
+</tr>
+<tr>
+<td><strong>When?</strong></td>
+<td>الـ timestamp</td>
+</tr>
+<tr>
+<td><strong>Result?</strong></td>
+<td>نجاح، فشل، blocked، allowed</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Log entry&quot;] --&gt; B[&quot;Who? user / source IP&quot;]
+    A --&gt; C[&quot;What? action / request&quot;]
+    A --&gt; D[&quot;Where? destination / URL&quot;]
+    A --&gt; E[&quot;When? timestamp&quot;]
+    A --&gt; F[&quot;Result? success / failure / blocked&quot;]
+</code></pre>
+<h3>No Single Log Tells the Whole Story</h3>
+<p><strong>بنربط (correlate) بين الـ logs</strong>: الـ firewall log بيوريك الاتصال، الـ proxy log بيوريك الـ URL، الـ authentication log بيوريك المستخدم، والـ endpoint log بيوريك الـ process.</p>
+<p>الـ <strong>SIEM</strong> (زي Splunk، QRadar، Sentinel، Elastic) بيجمع ويربط كل دول مع بعض.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Firewall log: the connection&quot;] --&gt; E[&quot;SIEM correlates all sources&quot;]
+    B[&quot;Proxy log: the URL&quot;] --&gt; E
+    C[&quot;Authentication log: the user&quot;] --&gt; E
+    D[&quot;Endpoint log: the process&quot;] --&gt; E
+    E --&gt; F[&quot;Complete investigation picture&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This connects directly to the SIEM centralization principles covered in the DLP Tools and SIEM Integration file: a single search across correlated sources is far more powerful than checking each source individually.</p>
+</blockquote>
+<h2>Golden Rules When Reading Any Log</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Rule</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>دوّر على الـ timestamp والـ time zone بتاعته</strong></td>
+<td>استنتاجات غلط كتير بتيجي من خلط UTC بالـ local time، فلازم توحّد الوقت دايماً</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>حدد الـ source والـ destination</strong></td>
+<td>مين بدأ الاتصال، ومين استقبله</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>حدد الـ action أو النتيجة</strong></td>
+<td>allowed, denied, success, failure, status code</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>حدد الـ identity</strong></td>
+<td>المستخدم، hostname، الجهاز</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>دوّر على الحجم (volume)</strong></td>
+<td>زي bytes sent وreceived؛ رفعات كبيرة ممكن تعني exfiltration</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>اتعلم ترتيب حقول الـ log</strong></td>
+<td>كل منتج مختلف عن التاني</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Golden Rules&quot;] --&gt; B[&quot;1. Timestamp and time zone&quot;]
+    A --&gt; C[&quot;2. Source and destination&quot;]
+    A --&gt; D[&quot;3. Action or result&quot;]
+    A --&gt; E[&quot;4. Identity&quot;]
+    A --&gt; F[&quot;5. Volume&quot;]
+    A --&gt; G[&quot;6. Field order per product&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Mixing UTC and local time is one of the most common causes of wrong conclusions in log analysis. Always normalize the timezone before comparing timestamps across different log sources, especially when correlating logs from systems in different regions.</p>
+</blockquote>
+<h2>Overview of Log Types and Where They Sit</h2>
+<table>
+<thead>
+<tr>
+<th>Log</th>
+<th>Where It Sits</th>
+<th>Main Question It Answers</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Load balancer</strong></td>
+<td>قدام الـ web servers</td>
+<td>مين اتصل بالـ app بتاعي وإزاي استجاب؟</td>
+</tr>
+<tr>
+<td><strong>Web server</strong></td>
+<td>على الـ web server نفسه</td>
+<td>إيه اللي اتطلب من موقعي؟</td>
+</tr>
+<tr>
+<td><strong>Proxy</strong></td>
+<td>بين المستخدمين والإنترنت</td>
+<td>الموظفين بيتصفحوا وينزلوا إيه؟</td>
+</tr>
+<tr>
+<td><strong>Firewall</strong></td>
+<td>حدود الشبكة أو الـ segments</td>
+<td>أنهي اتصالات اتسمح بيها أو اتمنعت؟</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>servers, domain controllers, IdPs, VPN</td>
+<td>مين عمل login، من فين، ونجح ولا لأ؟</td>
+</tr>
+<tr>
+<td><strong>DNS</strong></td>
+<td>DNS server</td>
+<td>أنهي أسماء بتتترجم؟</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Load Balancer&quot;] --&gt; B[&quot;Web Server&quot;]
+    C[&quot;Proxy&quot;] --&gt; D[&quot;Firewall&quot;]
+    E[&quot;Authentication&quot;] --&gt; F[&quot;DNS&quot;]
+</code></pre>
+<h2>Web Server Logs (Apache)</h2>
+<h3>Anatomy of a Log Line</h3>
+<p>الـ web server log بيسجّل <strong>كل طلب وصل للـ application</strong>.</p>
+<pre><code class="language-text">203.0.113.45 - - [03/Oct/2026:09:14:22 +0000] &quot;GET /login HTTP/1.1&quot; 200 5120
+&quot;https://shop.example.com/&quot; &quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64)&quot;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>203.0.113.45</code></td>
+<td>عنوان IP العميل</td>
+</tr>
+<tr>
+<td><code>[03/Oct/2026:09:14:22 +0000]</code></td>
+<td>الـ timestamp والـ offset</td>
+</tr>
+<tr>
+<td><code>GET /login HTTP/1.1</code></td>
+<td>الـ method، المسار المطلوب، الـ protocol</td>
+</tr>
+<tr>
+<td><code>200</code></td>
+<td>HTTP status code</td>
+</tr>
+<tr>
+<td><code>5120</code></td>
+<td>حجم الاستجابة بالـ bytes</td>
+</tr>
+<tr>
+<td><code>&quot;https://shop.example.com/&quot;</code></td>
+<td>الـ referrer (الصفحة اللي وصل منها اللينك)</td>
+</tr>
+<tr>
+<td><code>&quot;Mozilla/5.0 ...&quot;</code></td>
+<td>الـ user agent</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Client IP&quot;] --&gt; G[&quot;Full log line&quot;]
+    B[&quot;Timestamp + offset&quot;] --&gt; G
+    C[&quot;Method + path + protocol&quot;] --&gt; G
+    D[&quot;Status code&quot;] --&gt; G
+    E[&quot;Response size&quot;] --&gt; G
+    F[&quot;Referrer + User agent&quot;] --&gt; G
+</code></pre>
+<h3>HTTP Status Code Cheat Sheet</h3>
+<table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>2xx</strong></td>
+<td>نجاح</td>
+</tr>
+<tr>
+<td><strong>3xx</strong></td>
+<td>إعادة توجيه (redirect)</td>
+</tr>
+<tr>
+<td><strong>4xx</strong></td>
+<td>أخطاء من جانب الـ client: <code>400</code> bad request، <code>401</code> unauthorized، <code>403</code> forbidden، <code>404</code> not found</td>
+</tr>
+<tr>
+<td><strong>5xx</strong></td>
+<td>أخطاء من جانب الـ server: <code>500</code> internal error، <code>502</code> bad gateway، <code>503</code> unavailable</td>
+</tr>
+</tbody></table>
+<h2>Attack Examples in a Web Server Log</h2>
+<h3>Directory and File Scanning</h3>
+<pre><code class="language-text">198.51.100.77 - - [03/Oct/2026:09:20:01 +0000] &quot;GET /admin HTTP/1.1&quot; 404 196 &quot;-&quot; &quot;Nikto/2.1.6&quot;
+198.51.100.77 - - [03/Oct/2026:09:20:01 +0000] &quot;GET /phpmyadmin/ HTTP/1.1&quot; 404 196 &quot;-&quot; &quot;Nikto/2.1.6&quot;
+198.51.100.77 - - [03/Oct/2026:09:20:02 +0000] &quot;GET /.env HTTP/1.1&quot; 404 196 &quot;-&quot; &quot;Nikto/2.1.6&quot;
+</code></pre>
+<p><strong>المؤشر:</strong> عدد كبير من <code>404</code>s من IP واحد، غالباً بـ user agent أداة scanning معروفة (زي <code>Nikto</code>).</p>
+<h3>SQL Injection Attempt</h3>
+<pre><code class="language-text">198.51.100.77 - - [03/Oct/2026:09:22:40 +0000] &quot;GET /products?id=1%27%20OR%20%271%27=%271 HTTP/1.1&quot;
+200 8450 &quot;-&quot; &quot;sqlmap/1.7&quot;
+</code></pre>
+<p>لو فككت الـ URL encoding: <code>id=1&#39; OR &#39;1&#39;=&#39;1</code>.</p>
+<blockquote>
+<p>[!WARNING]
+A 200 status code with an unusual response size on an SQL injection attempt can mean it worked. A normal failed request would usually look very different in size from a successful injection that returned extra database content.</p>
+</blockquote>
+<h3>Brute Force on a Login Page</h3>
+<pre><code class="language-text">203.0.113.99 - - [03/Oct/2026:09:25:11 +0000] &quot;POST /wp-login.php HTTP/1.1&quot; 200 4012 &quot;-&quot; &quot;Mozilla/5.0&quot;
+203.0.113.99 - - [03/Oct/2026:09:25:12 +0000] &quot;POST /wp-login.php HTTP/1.1&quot; 200 4012 &quot;-&quot; &quot;Mozilla/5.0&quot;
+(... 500 times, then ...)
+203.0.113.99 - - [03/Oct/2026:09:27:30 +0000] &quot;POST /wp-login.php HTTP/1.1&quot; 302 0 &quot;-&quot; &quot;Mozilla/5.0&quot;
+</code></pre>
+<p><strong>القراءة:</strong> عدد كبير من POSTs متطابقة متبوعة بـ redirect (<code>302</code>) بيوحي إن الـ login نجح في النهاية. WordPress بيرجّع <code>200</code> مع نموذج الـ login عند الفشل، ويعمل redirect عند النجاح.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Repeated 200 POST requests&quot;] --&gt; B[&quot;...hundreds of attempts...&quot;]
+    B --&gt; C[&quot;302 redirect appears&quot;]
+    C --&gt; D[&quot;Login finally succeeded&quot;]
+</code></pre>
+<h3>Other Patterns to Recognize</h3>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Path traversal</strong></td>
+<td><code>GET /download?file=../../../../etc/passwd</code></td>
+</tr>
+<tr>
+<td><strong>Web shell access</strong></td>
+<td><code>POST /uploads/images/shell.php 200</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+A web shell is a malicious script, usually written in PHP, ASP, or JSP, that an attacker uploads to a compromised web server to execute commands remotely. It lets the attacker interact with the server through a web browser, run OS commands, browse files, upload or download data, and potentially maintain access to the compromised system.</p>
+</blockquote>
+<h2>Load Balancers and the Real Client IP</h2>
+<p>لما <strong>load balancer</strong> أو <strong>reverse proxy</strong> يكون قدام السيرفر، الـ web server log ممكن <strong>يوري IP الـ load balancer نفسه كـ client</strong>، مش الزائر الحقيقي.</p>
+<p><strong>الحل:</strong> الـ IP الحقيقي موجود في header اسمه <strong><code>X-Forwarded-For</code></strong>. لازم تتأكد إن الـ server متظبط إنه يسجّله.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Real visitor&quot;] --&gt; B[&quot;Load balancer&quot;]
+    B --&gt; C[&quot;Web server&quot;]
+    C --&gt; D[&quot;Log might show load balancer&#39;s IP&quot;]
+    D --&gt; E{&quot;X-Forwarded-For header configured?&quot;}
+    E --&gt;|&quot;Yes&quot;| F[&quot;Real visitor IP recoverable&quot;]
+    E --&gt;|&quot;No&quot;| G[&quot;Real visitor IP lost&quot;]
+</code></pre>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Reading web server and correlated logs is core, daily Tier 1 and Tier 2 investigative work</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Understanding what shows up in logs helps design engagements that avoid or deliberately trigger specific detection patterns</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Log retention and the ability to answer who/what/where/when/result are direct audit requirements</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud-native load balancers and web application logs follow the same fields and the same X-Forwarded-For consideration</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Log</td>
+<td>A time-ordered record of something that happened on a system</td>
+</tr>
+<tr>
+<td>SIEM</td>
+<td>A tool that collects and correlates logs from multiple sources</td>
+</tr>
+<tr>
+<td>Correlation</td>
+<td>Combining evidence from several logs to reconstruct a full event</td>
+</tr>
+<tr>
+<td>HTTP Status Code</td>
+<td>A three-digit code indicating the result of an HTTP request</td>
+</tr>
+<tr>
+<td>User Agent</td>
+<td>A string identifying the client software making a request</td>
+</tr>
+<tr>
+<td>Referrer</td>
+<td>The page that linked to the current request</td>
+</tr>
+<tr>
+<td>Web Shell</td>
+<td>A malicious script uploaded to a server to allow remote command execution</td>
+</tr>
+<tr>
+<td>X-Forwarded-For</td>
+<td>An HTTP header carrying the original client IP when a proxy or load balancer sits in front</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A log is a time-ordered record answering who, what, where, when, and result.</strong></li>
+<li><strong>No single log source tells the whole story:</strong> الـ SIEM بيربط بين firewall وproxy وauthentication وendpoint logs.</li>
+<li><strong>Six golden rules apply to any log:</strong> timestamp/timezone، source/destination، action/result، identity، volume، وترتيب الحقول.</li>
+<li><strong>Six core log types cover most investigations:</strong> load balancer، web server، proxy، firewall، authentication، وDNS.</li>
+<li><strong>Apache web server logs follow a predictable field order:</strong> IP، timestamp، request line، status، size، referrer، user agent.</li>
+<li><strong>Three attack patterns are recognizable directly in raw logs:</strong> directory scanning (404s مع scanning tool)، SQL injection (encoded payloads)، وbrute force (محاولات متكررة ثم redirect).</li>
+<li><strong>Load balancers can hide the real client IP:</strong> الحل هو الـ X-Forwarded-For header.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Core Log Types and Web Server Logs</td>
+<td>Beginner</td>
+<td>~20 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand what a log is and why a SOC analyst spends most of the day working with logs, learn the golden rules for reading any log regardless of its source, and see in detail how to read web server logs and spot real attacks in them, such as scanning, SQL injection, and brute force.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define a <strong>log</strong> and explain the five questions every investigation needs it to answer.</li>
+<li>Explain why no single log tells the whole story, and the role of the <strong>SIEM</strong> in correlation.</li>
+<li>Apply the <strong>six golden rules</strong> for reading any log, regardless of its format.</li>
+<li>Identify the six core log types and the main question each one answers.</li>
+<li>Read an <strong>Apache web server log</strong> line field by field, including the HTTP status code cheat sheet.</li>
+<li>Recognize three common web attacks in raw log lines: <strong>directory scanning</strong>, <strong>SQL injection</strong>, and <strong>brute force</strong>.</li>
+<li>Explain why a load balancer or reverse proxy can hide the real client IP, and how to recover it.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#golden-rules-when-reading-any-log">Golden Rules When Reading Any Log</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#overview-of-log-types-and-where-they-sit">Overview of Log Types and Where They Sit</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#web-server-logs-apache">Web Server Logs (Apache)</a><ul>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#anatomy-of-a-log-line">Anatomy of a Log Line</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#http-status-code-cheat-sheet">HTTP Status Code Cheat Sheet</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#attack-examples-in-a-web-server-log">Attack Examples in a Web Server Log</a><ul>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#directory-and-file-scanning">Directory and File Scanning</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#sql-injection-attempt">SQL Injection Attempt</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#brute-force-on-a-login-page">Brute Force on a Login Page</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#other-patterns-to-recognize">Other Patterns to Recognize</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#load-balancers-and-the-real-client-ip">Load Balancers and the Real Client IP</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/core-log-types-and-web-server-logs/#summary">Summary</a></li>
+</ul>
+<h2>What Is a Log, and Why Do We Care</h2>
+<h3>Core Definition</h3>
+<p>A <strong>Log</strong> is a <strong>time-ordered</strong> record of something that happened on a system: someone logged in, a connection was allowed, a page was requested, a file was changed.</p>
+<p><strong>A SOC analyst works with logs almost all day long.</strong></p>
+<h3>The Five Investigation Questions</h3>
+<p>Logs answer the core investigation questions:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answered By</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Who?</strong></td>
+<td>The user, the source IP</td>
+</tr>
+<tr>
+<td><strong>What?</strong></td>
+<td>The action, the request, the event</td>
+</tr>
+<tr>
+<td><strong>Where?</strong></td>
+<td>The destination, the system, the URL</td>
+</tr>
+<tr>
+<td><strong>When?</strong></td>
+<td>The timestamp</td>
+</tr>
+<tr>
+<td><strong>Result?</strong></td>
+<td>Success, failure, blocked, allowed</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Log entry&quot;] --&gt; B[&quot;Who? user / source IP&quot;]
+    A --&gt; C[&quot;What? action / request&quot;]
+    A --&gt; D[&quot;Where? destination / URL&quot;]
+    A --&gt; E[&quot;When? timestamp&quot;]
+    A --&gt; F[&quot;Result? success / failure / blocked&quot;]
+</code></pre>
+<h3>No Single Log Tells the Whole Story</h3>
+<p><strong>We correlate logs</strong>: the firewall log shows you the connection, the proxy log shows you the URL, the authentication log shows you the user, and the endpoint log shows you the process.</p>
+<p>The <strong>SIEM</strong> (such as Splunk, QRadar, Sentinel, Elastic) collects and correlates all of these together.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Firewall log: the connection&quot;] --&gt; E[&quot;SIEM correlates all sources&quot;]
+    B[&quot;Proxy log: the URL&quot;] --&gt; E
+    C[&quot;Authentication log: the user&quot;] --&gt; E
+    D[&quot;Endpoint log: the process&quot;] --&gt; E
+    E --&gt; F[&quot;Complete investigation picture&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This connects directly to the SIEM centralization principles covered in the DLP Tools and SIEM Integration file: a single search across correlated sources is far more powerful than checking each source individually.</p>
+</blockquote>
+<h2>Golden Rules When Reading Any Log</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Rule</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Find the timestamp and its time zone</strong></td>
+<td>Many wrong conclusions come from mixing up UTC and local time, so always normalize the time</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Identify the source and destination</strong></td>
+<td>Who initiated the connection, and who received it</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Identify the action or result</strong></td>
+<td>allowed, denied, success, failure, status code</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Identify the identity</strong></td>
+<td>The user, hostname, device</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Look at the volume</strong></td>
+<td>Such as bytes sent and received; large uploads may mean exfiltration</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Learn the order of the log&#39;s fields</strong></td>
+<td>Every product is different from the next</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Golden Rules&quot;] --&gt; B[&quot;1. Timestamp and time zone&quot;]
+    A --&gt; C[&quot;2. Source and destination&quot;]
+    A --&gt; D[&quot;3. Action or result&quot;]
+    A --&gt; E[&quot;4. Identity&quot;]
+    A --&gt; F[&quot;5. Volume&quot;]
+    A --&gt; G[&quot;6. Field order per product&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Mixing UTC and local time is one of the most common causes of wrong conclusions in log analysis. Always normalize the timezone before comparing timestamps across different log sources, especially when correlating logs from systems in different regions.</p>
+</blockquote>
+<h2>Overview of Log Types and Where They Sit</h2>
+<table>
+<thead>
+<tr>
+<th>Log</th>
+<th>Where It Sits</th>
+<th>Main Question It Answers</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Load balancer</strong></td>
+<td>In front of the web servers</td>
+<td>Who connected to my app, and how did it respond?</td>
+</tr>
+<tr>
+<td><strong>Web server</strong></td>
+<td>On the web server itself</td>
+<td>What was requested from my site?</td>
+</tr>
+<tr>
+<td><strong>Proxy</strong></td>
+<td>Between users and the internet</td>
+<td>What are employees browsing and downloading?</td>
+</tr>
+<tr>
+<td><strong>Firewall</strong></td>
+<td>The network perimeter or between segments</td>
+<td>Which connections were allowed or blocked?</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>servers, domain controllers, IdPs, VPN</td>
+<td>Who logged in, from where, and did it succeed or not?</td>
+</tr>
+<tr>
+<td><strong>DNS</strong></td>
+<td>DNS server</td>
+<td>Which names are being resolved?</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Load Balancer&quot;] --&gt; B[&quot;Web Server&quot;]
+    C[&quot;Proxy&quot;] --&gt; D[&quot;Firewall&quot;]
+    E[&quot;Authentication&quot;] --&gt; F[&quot;DNS&quot;]
+</code></pre>
+<h2>Web Server Logs (Apache)</h2>
+<h3>Anatomy of a Log Line</h3>
+<p>The web server log records <strong>every request that reached the application</strong>.</p>
+<pre><code class="language-text">203.0.113.45 - - [03/Oct/2026:09:14:22 +0000] &quot;GET /login HTTP/1.1&quot; 200 5120
+&quot;https://shop.example.com/&quot; &quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64)&quot;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>203.0.113.45</code></td>
+<td>The client&#39;s IP address</td>
+</tr>
+<tr>
+<td><code>[03/Oct/2026:09:14:22 +0000]</code></td>
+<td>The timestamp and the offset</td>
+</tr>
+<tr>
+<td><code>GET /login HTTP/1.1</code></td>
+<td>The method, the requested path, the protocol</td>
+</tr>
+<tr>
+<td><code>200</code></td>
+<td>HTTP status code</td>
+</tr>
+<tr>
+<td><code>5120</code></td>
+<td>The response size in bytes</td>
+</tr>
+<tr>
+<td><code>&quot;https://shop.example.com/&quot;</code></td>
+<td>The referrer (the page the link was followed from)</td>
+</tr>
+<tr>
+<td><code>&quot;Mozilla/5.0 ...&quot;</code></td>
+<td>The user agent</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Client IP&quot;] --&gt; G[&quot;Full log line&quot;]
+    B[&quot;Timestamp + offset&quot;] --&gt; G
+    C[&quot;Method + path + protocol&quot;] --&gt; G
+    D[&quot;Status code&quot;] --&gt; G
+    E[&quot;Response size&quot;] --&gt; G
+    F[&quot;Referrer + User agent&quot;] --&gt; G
+</code></pre>
+<h3>HTTP Status Code Cheat Sheet</h3>
+<table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>2xx</strong></td>
+<td>Success</td>
+</tr>
+<tr>
+<td><strong>3xx</strong></td>
+<td>Redirect</td>
+</tr>
+<tr>
+<td><strong>4xx</strong></td>
+<td>Client-side errors: <code>400</code> bad request, <code>401</code> unauthorized, <code>403</code> forbidden, <code>404</code> not found</td>
+</tr>
+<tr>
+<td><strong>5xx</strong></td>
+<td>Server-side errors: <code>500</code> internal error, <code>502</code> bad gateway, <code>503</code> unavailable</td>
+</tr>
+</tbody></table>
+<h2>Attack Examples in a Web Server Log</h2>
+<h3>Directory and File Scanning</h3>
+<pre><code class="language-text">198.51.100.77 - - [03/Oct/2026:09:20:01 +0000] &quot;GET /admin HTTP/1.1&quot; 404 196 &quot;-&quot; &quot;Nikto/2.1.6&quot;
+198.51.100.77 - - [03/Oct/2026:09:20:01 +0000] &quot;GET /phpmyadmin/ HTTP/1.1&quot; 404 196 &quot;-&quot; &quot;Nikto/2.1.6&quot;
+198.51.100.77 - - [03/Oct/2026:09:20:02 +0000] &quot;GET /.env HTTP/1.1&quot; 404 196 &quot;-&quot; &quot;Nikto/2.1.6&quot;
+</code></pre>
+<p><strong>The indicator:</strong> a large number of <code>404</code>s from one IP, often with the user agent of a well-known scanning tool (such as <code>Nikto</code>).</p>
+<h3>SQL Injection Attempt</h3>
+<pre><code class="language-text">198.51.100.77 - - [03/Oct/2026:09:22:40 +0000] &quot;GET /products?id=1%27%20OR%20%271%27=%271 HTTP/1.1&quot;
+200 8450 &quot;-&quot; &quot;sqlmap/1.7&quot;
+</code></pre>
+<p>If you decode the URL encoding: <code>id=1&#39; OR &#39;1&#39;=&#39;1</code>.</p>
+<blockquote>
+<p>[!WARNING]
+A 200 status code with an unusual response size on an SQL injection attempt can mean it worked. A normal failed request would usually look very different in size from a successful injection that returned extra database content.</p>
+</blockquote>
+<h3>Brute Force on a Login Page</h3>
+<pre><code class="language-text">203.0.113.99 - - [03/Oct/2026:09:25:11 +0000] &quot;POST /wp-login.php HTTP/1.1&quot; 200 4012 &quot;-&quot; &quot;Mozilla/5.0&quot;
+203.0.113.99 - - [03/Oct/2026:09:25:12 +0000] &quot;POST /wp-login.php HTTP/1.1&quot; 200 4012 &quot;-&quot; &quot;Mozilla/5.0&quot;
+(... 500 times, then ...)
+203.0.113.99 - - [03/Oct/2026:09:27:30 +0000] &quot;POST /wp-login.php HTTP/1.1&quot; 302 0 &quot;-&quot; &quot;Mozilla/5.0&quot;
+</code></pre>
+<p><strong>Reading it:</strong> a large number of identical POSTs followed by a redirect (<code>302</code>) suggests the login eventually succeeded. WordPress returns <code>200</code> with the login form on failure and redirects on success.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Repeated 200 POST requests&quot;] --&gt; B[&quot;...hundreds of attempts...&quot;]
+    B --&gt; C[&quot;302 redirect appears&quot;]
+    C --&gt; D[&quot;Login finally succeeded&quot;]
+</code></pre>
+<h3>Other Patterns to Recognize</h3>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Path traversal</strong></td>
+<td><code>GET /download?file=../../../../etc/passwd</code></td>
+</tr>
+<tr>
+<td><strong>Web shell access</strong></td>
+<td><code>POST /uploads/images/shell.php 200</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+A web shell is a malicious script, usually written in PHP, ASP, or JSP, that an attacker uploads to a compromised web server to execute commands remotely. It lets the attacker interact with the server through a web browser, run OS commands, browse files, upload or download data, and potentially maintain access to the compromised system.</p>
+</blockquote>
+<h2>Load Balancers and the Real Client IP</h2>
+<p>When a <strong>load balancer</strong> or <strong>reverse proxy</strong> sits in front of the server, the web server log may <strong>show the load balancer&#39;s own IP as the client</strong>, not the real visitor.</p>
+<p><strong>The fix:</strong> the real IP is in a header called <strong><code>X-Forwarded-For</code></strong>. You need to make sure the server is configured to log it.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Real visitor&quot;] --&gt; B[&quot;Load balancer&quot;]
+    B --&gt; C[&quot;Web server&quot;]
+    C --&gt; D[&quot;Log might show load balancer&#39;s IP&quot;]
+    D --&gt; E{&quot;X-Forwarded-For header configured?&quot;}
+    E --&gt;|&quot;Yes&quot;| F[&quot;Real visitor IP recoverable&quot;]
+    E --&gt;|&quot;No&quot;| G[&quot;Real visitor IP lost&quot;]
+</code></pre>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Reading web server and correlated logs is core, daily Tier 1 and Tier 2 investigative work</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Understanding what shows up in logs helps design engagements that avoid or deliberately trigger specific detection patterns</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Log retention and the ability to answer who/what/where/when/result are direct audit requirements</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud-native load balancers and web application logs follow the same fields and the same X-Forwarded-For consideration</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Log</td>
+<td>A time-ordered record of something that happened on a system</td>
+</tr>
+<tr>
+<td>SIEM</td>
+<td>A tool that collects and correlates logs from multiple sources</td>
+</tr>
+<tr>
+<td>Correlation</td>
+<td>Combining evidence from several logs to reconstruct a full event</td>
+</tr>
+<tr>
+<td>HTTP Status Code</td>
+<td>A three-digit code indicating the result of an HTTP request</td>
+</tr>
+<tr>
+<td>User Agent</td>
+<td>A string identifying the client software making a request</td>
+</tr>
+<tr>
+<td>Referrer</td>
+<td>The page that linked to the current request</td>
+</tr>
+<tr>
+<td>Web Shell</td>
+<td>A malicious script uploaded to a server to allow remote command execution</td>
+</tr>
+<tr>
+<td>X-Forwarded-For</td>
+<td>An HTTP header carrying the original client IP when a proxy or load balancer sits in front</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A log is a time-ordered record answering who, what, where, when, and result.</strong></li>
+<li><strong>No single log source tells the whole story:</strong> the SIEM correlates firewall, proxy, authentication, and endpoint logs.</li>
+<li><strong>Six golden rules apply to any log:</strong> timestamp/timezone, source/destination, action/result, identity, volume, and field order.</li>
+<li><strong>Six core log types cover most investigations:</strong> load balancer, web server, proxy, firewall, authentication, and DNS.</li>
+<li><strong>Apache web server logs follow a predictable field order:</strong> IP, timestamp, request line, status, size, referrer, user agent.</li>
+<li><strong>Three attack patterns are recognizable directly in raw logs:</strong> directory scanning (404s with a scanning tool), SQL injection (encoded payloads), and brute force (repeated attempts followed by a redirect).</li>
+<li><strong>Load balancers can hide the real client IP:</strong> the fix is the X-Forwarded-For header.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/ssh-key-authentication-and-privilege-escalation/"><small>Previous</small>SSH Key Authentication &amp; Privilege Escalation</a>
+        <a class="next" href="notes/essentials/network-and-authentication-logs/"><small>Next</small>Network &amp; Authentication Logs</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

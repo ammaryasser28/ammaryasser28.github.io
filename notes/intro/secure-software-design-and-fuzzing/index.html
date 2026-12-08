@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure Software Design &amp; Fuzzing | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand why security must be a core part of a program&#39;s design from day one rather than something added at the end, and you&#39;ll get to know a…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/secure-software-design-and-fuzzing/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/secure-software-design-and-fuzzing/">
+<meta property="og:title" content="Secure Software Design &amp; Fuzzing | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand why security must be a core part of a program&#39;s design from day one rather than something added at the end, and you&#39;ll get to know a…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/secure-software-design-and-fuzzing.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Secure Software Design &amp; Fuzzing, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Secure Software Design & Fuzzing","description":"You'll understand why security must be a core part of a program's design from day one rather than something added at the end, and you'll get to know a…","url":"https://ammaryasser28.github.io/notes/intro/secure-software-design-and-fuzzing/","image":"https://ammaryasser28.github.io/og/intro/secure-software-design-and-fuzzing.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-09-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Secure Software Design & Fuzzing","item":"https://ammaryasser28.github.io/notes/intro/secure-software-design-and-fuzzing/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Secure Software Design &amp; Fuzzing</li></ol></nav>
+      <header class="note-head"><h1>Secure Software Design &amp; Fuzzing</h1>
+        <p class="meta">Introduction to Cybersecurity · Secure Development &amp; Testing · Note 43 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Secure Software Design and Fuzzing</td>
+<td>Intermediate</td>
+<td>~18 min</td>
+<td>Basic understanding of software development concepts and general security terminology</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم ليه الأمان لازم يكون جزء أساسي من تصميم البرنامج من أول يوم مش حاجة بتتضاف في الآخر، وهتتعرف على تقنية اسمها Fuzzing بتساعد المطورين يكتشفوا الثغرات قبل ما البرنامج يوصل للمستخدمين.</p>
+</blockquote>
+<h1>Secure Software Design &amp; Fuzzing</h1>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why treating security as an <strong>afterthought</strong> is a common and costly mistake in the software industry.</li>
+<li>Describe the <strong>mindset shift</strong> from a reactive to a proactive approach to security.</li>
+<li>Explain why fixing a security flaw during the design phase is dramatically cheaper than fixing it after release.</li>
+<li>List the key practices developers must consider from the very beginning: <strong>Input Validation</strong>, <strong>Authentication</strong>, and <strong>Logging and Monitoring</strong>.</li>
+<li>Define <strong>Fuzzing</strong> and explain what kinds of problems it is designed to trigger.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/secure-software-design-and-fuzzing/#other-secure-design-practices">Other Secure Design Practices</a></li>
+<li><a href="notes/intro/secure-software-design-and-fuzzing/#fuzzing-automated-testing-through-chaos">Fuzzing: Automated Testing Through Chaos</a></li>
+<li><a href="notes/intro/secure-software-design-and-fuzzing/#what-fuzzing-is-looking-to-trigger">What Fuzzing Is Looking to Trigger</a></li>
+<li><a href="notes/intro/secure-software-design-and-fuzzing/#secure-design-vs-reactive-patching-diagram">Secure Design vs. Reactive Patching Diagram</a></li>
+<li><a href="notes/intro/secure-software-design-and-fuzzing/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/secure-software-design-and-fuzzing/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/secure-software-design-and-fuzzing/#summary">Summary</a></li>
+</ul>
+<h2>Why Secure Software Design Matters</h2>
+<p>فيه مشكلة شائعة جدًا في صناعة البرمجيات: الأمان بيتم التعامل معاه كـ <strong>أفكار لاحقة (afterthought)</strong> بدل ما يكون جزء أساسي من عملية التطوير.</p>
+<p>المطورين غالبًا بيركّزوا الأول على إن البرنامج <strong>يشتغل</strong>، وبيفكروا في الأمان بس لما حاجة تتكسر أو تتستغل.</p>
+<blockquote>
+<p>[!NOTE]
+في المثالية، كل مطور ومهندس برمجيات المفروض يدرس تصميم البرمجيات الآمن كجزء من تدريبه الأساسي، لكن في الواقع، كتير من المطورين بياخدوا تعليم أمني رسمي قليل جدًا أو معدوم خالص.</p>
+</blockquote>
+<h2>The Mindset Shift</h2>
+<p><strong>تصميم البرمجيات الآمن</strong> معناه تحديد ومعالجة المخاطر الأمنية أثناء <strong>مرحلة التصميم</strong>، قبل ما حتى يتكتب سطر كود واحد، مش مجرد مسح الكود النهائي بحثًا عن bugs بعد ما يخلص.</p>
+<blockquote>
+<p>[!IMPORTANT]
+بدل ما تبني منتج الأول وترقّع الثغرات بعد كده (نهج تفاعلي/<strong>reactive</strong>)، الأمان بيتبني جوه الـ architecture، تدفق البيانات (<strong>data flow</strong>)، ومنطق التطبيق من أول يوم (نهج استباقي/<strong>proactive</strong>).</p>
+</blockquote>
+<h2>Why Security Must Start at the Design Phase</h2>
+<h2>The Cost Difference: Design Phase vs. Production</h2>
+<p>إصلاح عيب أمني وقت مرحلة التصميم ممكن يكلّف تقريبًا مفيش حاجة، مجرد تغيير في التصميم على الورق.</p>
+<p>إصلاح نفس العيب ده بعد ما البرنامج يبقى فعليًا في الإنتاج (<strong>production</strong>) ممكن يكلّف <strong>100 ضعف أكتر</strong>، لأنه ممكن يتطلب إعادة كتابة مكونات أساسية، إعادة نشر أنظمة كاملة (<strong>redeploying systems</strong>)، إخطار المستخدمين المتأثرين، والتعامل مع اختراقات محتملة.</p>
+<blockquote>
+<p>[!WARNING]
+الفرق بين &quot;تعديل على الورق&quot; و&quot;إعادة كتابة النظام كامل&quot; مش مجرد فرق تكلفة بسيط، هو فرق جوهري في المخاطر وسمعة الشركة ونتايج فعلية على المستخدمين الحقيقيين.</p>
+</blockquote>
+<h2>Key Things Developers Must Consider From the Beginning</h2>
+<h3>Input Validation</h3>
+<p>التأكد إن أي بيانات يدخلها المستخدم (في فورم، URL، رفع ملف، إلخ) بتتفحص وتُنظّف (<strong>sanitized</strong>) قبل ما تتعالج. ده بيمنع هجمات زي <strong>buffer overflows</strong> (اللي درسناها بالتفصيل في موضوع منفصل).</p>
+<h3>Authentication</h3>
+<p>التحقق الصحيح من إن المستخدمين هما فعلًا اللي بيدّعوا إنهم هما، باستخدام آليات قوية (مش مجرد كلمات مرور بسيطة).</p>
+<h3>Logging and Monitoring</h3>
+<p>بناء القدرة على تتبع إيه اللي بيحصل جوه التطبيق، بحيث النشاط الغير طبيعي أو الضار يقدر يتكتشف ويتحقق فيه لاحقًا.</p>
+<h2>Other Secure Design Practices</h2>
+<p>ممارسات إضافية مهمة للتصميم الآمن:</p>
+<ul>
+<li><strong>فرض سياسات كلمة مرور قوية</strong> (حد أدنى للطول، متطلبات تعقيد، عدم إعادة استخدام كلمات مرور قديمة).</li>
+<li><strong>استخدام اتصال مشفر زي HTTPS</strong> بدل HTTP العادي، بحيث البيانات المنتقلة بين الـ client والـ server ما يسهلش اعتراضها وقراءتها.</li>
+</ul>
+<h2>Fuzzing: Automated Testing Through Chaos</h2>
+<p><strong>Fuzzing</strong> هي تقنية اختبار برمجيات آلية (<strong>automated software testing technique</strong>)، بيتم فيها قصف البرنامج بمدخلات (<strong>inputs</strong>) غير متوقعة، مشوّهة، أو عشوائية تمامًا، عشان نشوف هو هيتصرف إزاي.</p>
+<p>الهدف هو المحاولة عن قصد إن البرنامج &quot;ينكسر&quot; عن طريق إيجاد مدخلات المطورين أبدًا معطّطوش ليها.</p>
+<blockquote>
+<p>[!TIP]
+فكّر في أداة الـ fuzzing زي أداة <strong>brute-force</strong>، لكن بدل ما تجرّب كلمات مرور، هي بتفضل تغذّي البرنامج ببيانات عشوائية أو مشوّهة عبر حقول الإدخال بتاعته، محاولة تلاقي حالة تخلي التعامل مع الإدخال ينهار.</p>
+</blockquote>
+<p>الـ Fuzzing بيساعد المطورين يكتشفوا الثغرات <strong>قبل</strong> ما البرنامج يتصدر، بدل ما المهاجمين يكتشفوها <strong>بعد</strong> ما البرنامج يوصل للمستخدمين.</p>
+<h2>What Fuzzing Is Looking to Trigger</h2>
+<p>الجدول التالي بيلخّص أنواع المشاكل اللي الـ fuzzing بيحاول يستفزها:</p>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Crashes</strong></td>
+<td>البرنامج بيتوقف عن العمل بشكل غير متوقع</td>
+</tr>
+<tr>
+<td><strong>Memory Corruption</strong></td>
+<td>بيانات بتتكتب فوق في الذاكرة بطريقة مش المفروض تحصل، وده ممكن المهاجمين يستغلوه أحيانًا عشان ينفذوا كود خاص بيهم</td>
+</tr>
+<tr>
+<td><strong>Unhandled Exceptions</strong></td>
+<td>أخطاء البرنامج مش عارف يتعامل معاها، وده ممكن يكشف معلومات داخلية حساسة أو يسبب عدم استقرار</td>
+</tr>
+<tr>
+<td><strong>Security Vulnerabilities</strong></td>
+<td>أي حاجة من اللي فوق دي ممكن يستغلها مهاجم لو اتسابت من غير إصلاح</td>
+</tr>
+</tbody></table>
+<h2>Secure Design vs. Reactive Patching Diagram</h2>
+<p>المخطط التالي بيقارن بين النهج الاستباقي (تصميم آمن من البداية) والنهج التفاعلي (ترقيع بعد الاكتشاف):</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Proactive[&quot;Proactive Approach: Secure by Design&quot;]
+        direction LR
+        P1[&quot;Design Phase&lt;br/&gt;Identify Security Risks&quot;] --&gt; P2[&quot;Build Input Validation,&lt;br/&gt;Authentication, Logging&quot;] --&gt; P3[&quot;Write Code&quot;] --&gt; P4[&quot;Test with Fuzzing&quot;] --&gt; P5[&quot;Release Secure Product&quot;]
+    end
+    subgraph Reactive[&quot;Reactive Approach: Patch Later&quot;]
+        direction LR
+        R1[&quot;Write Code&lt;br/&gt;No Security Consideration&quot;] --&gt; R2[&quot;Release Product&quot;] --&gt; R3[&quot;Vulnerability Discovered&lt;br/&gt;By Attacker or Incident&quot;] --&gt; R4[&quot;Emergency Rewrite&lt;br/&gt;and Redeployment&quot;] --&gt; R5[&quot;Notify Affected Users&quot;]
+    end
+</code></pre>
+<h2>Career Connection</h2>
+<p>فهم تصميم البرمجيات الآمن والـ Fuzzing له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>Application Security</strong>، دمج ممارسات التصميم الآمن من مرحلة التخطيط جزء أساسي من تقليل الثغرات قبل حتى ما تتكتب.</li>
+<li>في مجال <strong>Malware Analysis والـ Exploit Development</strong>، أدوات الـ fuzzing بتُستخدم بشكل أساسي لاكتشاف ثغرات جديدة (زي buffer overflows) في برامج حقيقية.</li>
+<li>في مجال <strong>DevSecOps</strong>، دمج الـ fuzzing كجزء من خطوط الـ CI/CD (<strong>continuous integration/deployment</strong>) بيسمح باكتشاف الثغرات آليًا مع كل تحديث للكود.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Secure Software Design</strong></td>
+<td>تحديد ومعالجة المخاطر الأمنية في مرحلة التصميم، قبل كتابة الكود.</td>
+</tr>
+<tr>
+<td><strong>Proactive Approach</strong></td>
+<td>بناء الأمان في بنية التطبيق ومنطقه من البداية.</td>
+</tr>
+<tr>
+<td><strong>Reactive Approach</strong></td>
+<td>معالجة المشاكل الأمنية بعد اكتشافها أو استغلالها، بعد إصدار المنتج.</td>
+</tr>
+<tr>
+<td><strong>Input Validation</strong></td>
+<td>التحقق من صحة وتنظيف أي بيانات يدخلها المستخدم قبل معالجتها.</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>التحقق من هوية المستخدم باستخدام آليات موثوقة.</td>
+</tr>
+<tr>
+<td><strong>Logging and Monitoring</strong></td>
+<td>تتبع الأحداث داخل التطبيق لاكتشاف النشاط المشبوه لاحقًا.</td>
+</tr>
+<tr>
+<td><strong>Fuzzing (Fuzz Testing)</strong></td>
+<td>تقنية اختبار آلية تغذي البرنامج بمدخلات عشوائية أو مشوهة لاكتشاف الثغرات.</td>
+</tr>
+<tr>
+<td><strong>Memory Corruption</strong></td>
+<td>كتابة بيانات في مناطق ذاكرة بطريقة غير مقصودة، قد تُستغل من المهاجمين.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>الأمان غالبًا بيتعامل معاه كـ <strong>أفكار لاحقة</strong> في صناعة البرمجيات، لكن المفروض يكون جزء أساسي من التصميم من أول يوم.</li>
+<li><strong>التصميم الآمن الاستباقي (proactive)</strong> معناه تحديد ومعالجة المخاطر أثناء مرحلة التصميم، مش الاعتماد على النهج التفاعلي (<strong>reactive</strong>) بعد الإصدار.</li>
+<li>إصلاح ثغرة أمنية في مرحلة التصميم يكلّف تقريبًا لا شيء، بينما إصلاحها بعد الإنتاج ممكن يكلّف <strong>100 ضعف</strong> أكتر.</li>
+<li>ثلاث عناصر أساسية لازم تُبنى من البداية: <strong>Input Validation</strong>، <strong>Authentication</strong>، و <strong>Logging and Monitoring</strong>.</li>
+<li>ممارسات إضافية مهمة: فرض سياسات كلمة مرور قوية، واستخدام HTTPS بدل HTTP.</li>
+<li><strong>Fuzzing</strong> هي تقنية اختبار آلية بتقصف البرنامج بمدخلات عشوائية أو مشوّهة، بهدف اكتشاف الثغرات قبل ما المهاجمين يكتشفوها.</li>
+<li>الـ Fuzzing بتحاول تستفز أربع أنواع من المشاكل: <strong>Crashes</strong>، <strong>Memory Corruption</strong>، <strong>Unhandled Exceptions</strong>، و <strong>Security Vulnerabilities</strong>.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Secure Software Design and Fuzzing</td>
+<td>Intermediate</td>
+<td>~18 min</td>
+<td>Basic understanding of software development concepts and general security terminology</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand why security must be a core part of a program&#39;s design from day one rather than something added at the end, and you&#39;ll get to know a technique called Fuzzing that helps developers discover vulnerabilities before the program reaches users.</p>
+</blockquote>
+<h1>Secure Software Design &amp; Fuzzing</h1>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why treating security as an <strong>afterthought</strong> is a common and costly mistake in the software industry.</li>
+<li>Describe the <strong>mindset shift</strong> from a reactive to a proactive approach to security.</li>
+<li>Explain why fixing a security flaw during the design phase is dramatically cheaper than fixing it after release.</li>
+<li>List the key practices developers must consider from the very beginning: <strong>Input Validation</strong>, <strong>Authentication</strong>, and <strong>Logging and Monitoring</strong>.</li>
+<li>Define <strong>Fuzzing</strong> and explain what kinds of problems it is designed to trigger.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/secure-software-design-and-fuzzing/#other-secure-design-practices">Other Secure Design Practices</a></li>
+<li><a href="notes/intro/secure-software-design-and-fuzzing/#fuzzing-automated-testing-through-chaos">Fuzzing: Automated Testing Through Chaos</a></li>
+<li><a href="notes/intro/secure-software-design-and-fuzzing/#what-fuzzing-is-looking-to-trigger">What Fuzzing Is Looking to Trigger</a></li>
+<li><a href="notes/intro/secure-software-design-and-fuzzing/#secure-design-vs-reactive-patching-diagram">Secure Design vs. Reactive Patching Diagram</a></li>
+<li><a href="notes/intro/secure-software-design-and-fuzzing/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/secure-software-design-and-fuzzing/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/secure-software-design-and-fuzzing/#summary">Summary</a></li>
+</ul>
+<h2>Why Secure Software Design Matters</h2>
+<p>There&#39;s a very common problem in the software industry: security is treated as an <strong>afterthought</strong> instead of being a core part of the development process.</p>
+<p>Developers often focus first on making the program <strong>work</strong>, and only think about security when something breaks or gets exploited.</p>
+<blockquote>
+<p>[!NOTE]
+Ideally, every developer and software engineer should study secure software design as part of their basic training, but in reality, many developers receive very little or no formal security education at all.</p>
+</blockquote>
+<h2>The Mindset Shift</h2>
+<p><strong>Secure software design</strong> means identifying and addressing security risks during the <strong>design phase</strong>, before a single line of code is even written — not just scanning the final code for bugs after it&#39;s finished.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Instead of building a product first and patching vulnerabilities afterward (a <strong>reactive</strong> approach), security is built into the architecture, the <strong>data flow</strong>, and the application logic from day one (a <strong>proactive</strong> approach).</p>
+</blockquote>
+<h2>Why Security Must Start at the Design Phase</h2>
+<h2>The Cost Difference: Design Phase vs. Production</h2>
+<p>Fixing a security flaw during the design phase can cost almost nothing — just a change to the design on paper.</p>
+<p>Fixing the same flaw after the program is actually in <strong>production</strong> can cost <strong>100 times more</strong>, because it may require rewriting core components, <strong>redeploying systems</strong>, notifying affected users, and dealing with potential breaches.</p>
+<blockquote>
+<p>[!WARNING]
+The difference between &quot;a change on paper&quot; and &quot;rewriting the entire system&quot; isn&#39;t just a small cost difference; it&#39;s a fundamental difference in risk, in the company&#39;s reputation, and in real consequences for real users.</p>
+</blockquote>
+<h2>Key Things Developers Must Consider From the Beginning</h2>
+<h3>Input Validation</h3>
+<p>Making sure any data the user enters (in a form, a URL, a file upload, etc.) is checked and <strong>sanitized</strong> before it&#39;s processed. This prevents attacks such as <strong>buffer overflows</strong> (which we studied in detail in a separate topic).</p>
+<h3>Authentication</h3>
+<p>Properly verifying that users really are who they claim to be, using strong mechanisms (not just simple passwords).</p>
+<h3>Logging and Monitoring</h3>
+<p>Building the ability to track what&#39;s happening inside the application, so that abnormal or malicious activity can be detected and investigated later.</p>
+<h2>Other Secure Design Practices</h2>
+<p>Additional important practices for secure design:</p>
+<ul>
+<li><strong>Enforcing strong password policies</strong> (minimum length, complexity requirements, no reuse of old passwords).</li>
+<li><strong>Using an encrypted connection such as HTTPS</strong> instead of plain HTTP, so the data moving between the client and the server isn&#39;t easy to intercept and read.</li>
+</ul>
+<h2>Fuzzing: Automated Testing Through Chaos</h2>
+<p><strong>Fuzzing</strong> is an <strong>automated software testing technique</strong> in which the program is bombarded with unexpected, malformed, or completely random <strong>inputs</strong> to see how it behaves.</p>
+<p>The goal is to deliberately try to make the program &quot;break&quot; by finding inputs the developers never planned for.</p>
+<blockquote>
+<p>[!TIP]
+Think of a fuzzing tool as a <strong>brute-force</strong> tool, but instead of trying passwords, it keeps feeding the program random or malformed data through its input fields, trying to find a case that makes the input handling collapse.</p>
+</blockquote>
+<p>Fuzzing helps developers discover vulnerabilities <strong>before</strong> the program is released, instead of attackers discovering them <strong>after</strong> the program reaches users.</p>
+<h2>What Fuzzing Is Looking to Trigger</h2>
+<p>The following table summarizes the types of problems fuzzing tries to provoke:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Crashes</strong></td>
+<td>The program stops working unexpectedly</td>
+</tr>
+<tr>
+<td><strong>Memory Corruption</strong></td>
+<td>Data gets written in memory in a way that shouldn&#39;t happen, which attackers can sometimes exploit to run their own code</td>
+</tr>
+<tr>
+<td><strong>Unhandled Exceptions</strong></td>
+<td>Errors the program doesn&#39;t know how to handle, which can reveal sensitive internal information or cause instability</td>
+</tr>
+<tr>
+<td><strong>Security Vulnerabilities</strong></td>
+<td>Any of the above that an attacker could exploit if left unfixed</td>
+</tr>
+</tbody></table>
+<h2>Secure Design vs. Reactive Patching Diagram</h2>
+<p>The following diagram compares the proactive approach (secure design from the start) with the reactive approach (patching after discovery):</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Proactive[&quot;Proactive Approach: Secure by Design&quot;]
+        direction LR
+        P1[&quot;Design Phase&lt;br/&gt;Identify Security Risks&quot;] --&gt; P2[&quot;Build Input Validation,&lt;br/&gt;Authentication, Logging&quot;] --&gt; P3[&quot;Write Code&quot;] --&gt; P4[&quot;Test with Fuzzing&quot;] --&gt; P5[&quot;Release Secure Product&quot;]
+    end
+    subgraph Reactive[&quot;Reactive Approach: Patch Later&quot;]
+        direction LR
+        R1[&quot;Write Code&lt;br/&gt;No Security Consideration&quot;] --&gt; R2[&quot;Release Product&quot;] --&gt; R3[&quot;Vulnerability Discovered&lt;br/&gt;By Attacker or Incident&quot;] --&gt; R4[&quot;Emergency Rewrite&lt;br/&gt;and Redeployment&quot;] --&gt; R5[&quot;Notify Affected Users&quot;]
+    end
+</code></pre>
+<h2>Career Connection</h2>
+<p>Understanding secure software design and Fuzzing has direct applications across several career paths:</p>
+<ul>
+<li>In <strong>Application Security</strong>, integrating secure design practices from the planning phase is an essential part of reducing vulnerabilities before they&#39;re even written.</li>
+<li>In <strong>Malware Analysis and Exploit Development</strong>, fuzzing tools are used extensively to discover new vulnerabilities (such as buffer overflows) in real programs.</li>
+<li>In <strong>DevSecOps</strong>, integrating fuzzing into CI/CD (<strong>continuous integration/deployment</strong>) pipelines allows vulnerabilities to be discovered automatically with every code update.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Secure Software Design</strong></td>
+<td>Identifying and addressing security risks in the design phase, before the code is written.</td>
+</tr>
+<tr>
+<td><strong>Proactive Approach</strong></td>
+<td>Building security into the application&#39;s architecture and logic from the start.</td>
+</tr>
+<tr>
+<td><strong>Reactive Approach</strong></td>
+<td>Addressing security problems after they&#39;re discovered or exploited, after the product is released.</td>
+</tr>
+<tr>
+<td><strong>Input Validation</strong></td>
+<td>Validating and sanitizing any data the user enters before processing it.</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Verifying the user&#39;s identity using reliable mechanisms.</td>
+</tr>
+<tr>
+<td><strong>Logging and Monitoring</strong></td>
+<td>Tracking events inside the application to detect suspicious activity later.</td>
+</tr>
+<tr>
+<td><strong>Fuzzing (Fuzz Testing)</strong></td>
+<td>An automated testing technique that feeds the program random or malformed inputs to discover vulnerabilities.</td>
+</tr>
+<tr>
+<td><strong>Memory Corruption</strong></td>
+<td>Writing data to memory regions in an unintended way, which may be exploited by attackers.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>Security is often treated as an <strong>afterthought</strong> in the software industry, but it should be a core part of the design from day one.</li>
+<li><strong>Proactive secure design</strong> means identifying and addressing risks during the design phase, not relying on the <strong>reactive</strong> approach after release.</li>
+<li>Fixing a security vulnerability in the design phase costs almost nothing, while fixing it after production can cost <strong>100 times</strong> more.</li>
+<li>Three core elements must be built in from the start: <strong>Input Validation</strong>, <strong>Authentication</strong>, and <strong>Logging and Monitoring</strong>.</li>
+<li>Additional important practices: enforcing strong password policies, and using HTTPS instead of HTTP.</li>
+<li><strong>Fuzzing</strong> is an automated testing technique that bombards the program with random or malformed inputs, with the goal of discovering vulnerabilities before attackers do.</li>
+<li>Fuzzing tries to provoke four types of problems: <strong>Crashes</strong>, <strong>Memory Corruption</strong>, <strong>Unhandled Exceptions</strong>, and <strong>Security Vulnerabilities</strong>.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/iot-devices/"><small>Previous</small>IoT Devices</a>
+        <a class="next" href="notes/intro/vulnerability-scanning-and-sandboxes/"><small>Next</small>Vulnerability Scanning &amp; Sandboxes</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

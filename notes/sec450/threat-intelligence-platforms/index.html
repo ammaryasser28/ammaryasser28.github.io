@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threat Intelligence Platforms | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We&#39;ll understand what Cyber Threat Intelligence (CTI) is and how it helps the Blue Team get ahead of attackers, and we&#39;ll learn how to use Threat…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/threat-intelligence-platforms/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/threat-intelligence-platforms/">
+<meta property="og:title" content="Threat Intelligence Platforms | Blue Team Notes">
+<meta property="og:description" content="We&#39;ll understand what Cyber Threat Intelligence (CTI) is and how it helps the Blue Team get ahead of attackers, and we&#39;ll learn how to use Threat…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/threat-intelligence-platforms.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Threat Intelligence Platforms, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Threat Intelligence Platforms","description":"We'll understand what Cyber Threat Intelligence (CTI) is and how it helps the Blue Team get ahead of attackers, and we'll learn how to use Threat…","url":"https://ammaryasser28.github.io/notes/sec450/threat-intelligence-platforms/","image":"https://ammaryasser28.github.io/og/sec450/threat-intelligence-platforms.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-05-13","datePublished":"2026-05-13"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Threat Intelligence Platforms","item":"https://ammaryasser28.github.io/notes/sec450/threat-intelligence-platforms/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Threat Intelligence Platforms</li></ol></nav>
+      <header class="note-head"><h1>Threat Intelligence Platforms</h1>
+        <p class="meta">SANS SEC450 · 450.1 - Blue Team Tools and Operation · Note 7 of 23 · Updated <time datetime="2026-05-13">13 May 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هنفهم إيه هو الـ Cyber Threat Intelligence (CTI) وإزاي بيساعد الـ Blue Team إنهم يتفوقوا على المهاجمين، وهنتعلم إزاي نستخدم الـ Threat Intelligence Platforms (TIPs) زي MISP عشان نخزن ونشارك المعلومات دي بشكل فعّال.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>الـ Cyber Threat Intelligence موضوع بيتكلم عنه كتير، بس كتير منا مش عارف تعريفه الصح. كتير ناس بتعتقد إن الـ CTI هو مجرد &quot;قائمة بالـ IPs والـ Domains الخطرة&quot;، بس ده تعريف ناقص جداً.</p>
+<p>الـ CTI الحقيقي هو <strong>معلومات محللة</strong> بتديك ميزة استراتيجية وتكتيكية على المهاجمين. الهدف منه إنك تفهم:</p>
+<ul>
+<li><strong>مين</strong> هو المهاجم؟</li>
+<li><strong>إزاي</strong> بيهاجم؟</li>
+<li><strong>ليه</strong> بيهاجم؟</li>
+<li><strong>إمتى</strong> ممكن يهاجم؟</li>
+</ul>
+<p>الفكرة الأساسية هي <strong>&quot;Offense informs defense&quot;</strong> — يعني اللي تعرفه عن طريقة هجوم الخصم بتستخدمه عشان تتحصن.</p>
+<hr>
+<h2>What Is Intelligence</h2>
+<h3>التعريف الأساسي</h3>
+<blockquote>
+<p>&quot;Taking in external information from a variety of sources and analyzing it against existing requirements in order to provide an assessment that will affect decision making.&quot;
+— Scott J. Roberts &amp; Rebekah Brown, <em>Intelligence-Driven Incident Response</em></p>
+</blockquote>
+<p>الـ Intelligence مش مجرد &quot;جمع معلومات&quot; — لازم يكون فيه:</p>
+<ol>
+<li><strong>جمع المعلومات</strong> من مصادر متعددة</li>
+<li><strong>تحليل</strong> المعلومات دي</li>
+<li><strong>مقارنتها</strong> باحتياجات محددة مسبقاً</li>
+<li><strong>إنتاج تقييم</strong> بيأثر على القرارات</li>
+</ol>
+<h3>أمثلة من الحياة اليومية</h3>
+<table>
+<thead>
+<tr>
+<th>مثال</th>
+<th>الـ Input</th>
+<th>الـ Analysis</th>
+<th>الـ Decision</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>تقرير الطقس</td>
+<td>بيانات الجو</td>
+<td>هل هتمطر؟</td>
+<td>هاخد شمسية؟</td>
+</tr>
+<tr>
+<td>تقرير المرور</td>
+<td>كثافة السيارات</td>
+<td>كام وقت في الطريق؟</td>
+<td>هخرج امتى؟</td>
+</tr>
+<tr>
+<td>CTI</td>
+<td>بيانات المهاجمين</td>
+<td>هل هيهاجموا؟</td>
+<td>هتحمي إيه؟</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>What Is a Threat</h2>
+<h3>تعريف الـ Threat</h3>
+<p>Rob M. Lee من SANS بيقول إن الـ Threat هو <strong>تركيبة من 3 عناصر</strong>:</p>
+<pre><code>Threat = Intent + Capability + Opportunity
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>العنصر</th>
+<th>المعنى</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Intent</strong></td>
+<td>رغبة المهاجم في استهدافك</td>
+<td>مجموعة APT بتستهدف قطاع البنوك</td>
+</tr>
+<tr>
+<td><strong>Capability</strong></td>
+<td>قدرتهم على تنفيذ الهجوم</td>
+<td>عندهم Malware متقدم وخبرة عالية</td>
+</tr>
+<tr>
+<td><strong>Opportunity</strong></td>
+<td>الفرصة المتاحة ليهم</td>
+<td>عندك Vulnerability غير محدثة</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+لو أي عنصر من الـ 3 ده غايب، مفيش تهديد حقيقي. لو المهاجم عنده Intent وCapability بس مفيش Opportunity (يعني شبكتك محمية)، مش هيقدر يهاجمك.</p>
+</blockquote>
+<hr>
+<h2>What Is Cyber Threat Intelligence CTI</h2>
+<h3>التعريف الكامل</h3>
+<blockquote>
+<p>&quot;Threat intelligence is the analysis of adversaries — their capabilities, motivations, and goals; and cyber threat intelligence (CTI) is the analysis of how adversaries use the cyber domain to accomplish their goals.&quot;
+— Scott J. Roberts &amp; Rebekah Brown</p>
+</blockquote>
+<h3>العلاقة بين المفاهيم الثلاثة</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Intelligence] --&gt; B[Threat Intelligence]
+    B --&gt; C[Cyber Threat Intelligence CTI]
+    A --&gt; |Analysis plus Decision Making| A
+    B --&gt; |Intent plus Capability plus Opportunity| B
+    C --&gt; |TTPs plus Adversary Goals in Cyber Domain| C
+</code></pre>
+<h3>خصائص الـ CTI الجيد</h3>
+<ul>
+<li><strong>لازم يكون محلَّل</strong> — مش مجرد raw data</li>
+<li><strong>لازم يحدد الـ TTPs</strong> (Tactics, Techniques, and Procedures) للمهاجم</li>
+<li><strong>لازم يأثر على القرارات</strong> — يعني actionable</li>
+<li><strong>لازم فيه human analysis</strong> — الـ automation لوحده مش كفاية</li>
+</ul>
+<hr>
+<h2>Good vs Bad CTI</h2>
+<h3>المشكلة الشائعة</h3>
+<p>كتير من الـ SOCs بتستلم Threat Intel مش كاملة، زي:</p>
+<p><strong>CTI ضعيف (بدون Context):</strong></p>
+<pre><code>The IOC &quot;hxxp://malwareC2[.]net&quot; was associated with 
+a Trojan.SuperMalware campaign in June 2020.
+</code></pre>
+<p>السؤال اللي بيطرحه المحلل: &quot;طب أنا هعمل إيه بالمعلومة دي؟&quot;</p>
+<h3>الصيغة الصح</h3>
+<p><strong>CTI قوي (مع Context):</strong></p>
+<pre><code>On 6/10/2020 spoofed &quot;email[@]spoofedomain[.]com&quot; sent &quot;Invoice&quot; themed emails 
+that included the malicious URL &quot;hxxp://totallynotlegit[.]com/probablymalware[.]exe&quot; 
+[MD5: 32 characters] (T1566.002), which is detected as Trojan.SuperMalware.
+
+When executed, &quot;probablymalware[.]exe&quot; creates a Scheduled Task named &quot;DoingBadStuff&quot; 
+(T1053.005) and begins C2 over port 443 to &quot;hxxp://malwareC2[.]net&quot; (T1071.001).
+</code></pre>
+<h3>المعادلة الذهبية</h3>
+<pre><code>IOC = Observable + Context
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>المكوّن</th>
+<th>المعنى</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Observable</strong></td>
+<td>المؤشر الخام</td>
+<td>IP عنوان: 1.2.3.4</td>
+</tr>
+<tr>
+<td><strong>Context</strong></td>
+<td>السياق اللي بيشرحه</td>
+<td>&quot;ده كان C2 Server لـ APT28 في هجوم على قطاع الطاقة في مارس 2024&quot;</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+لو الـ TIP بتاعك مش بيخزن Context مع كل IOC، أنت مش عندك TIP — أنت عندك <strong>Observable Aggregator</strong> بس. ده مش كافي ويضيّع وقت المحللين.</p>
+</blockquote>
+<hr>
+<h2>Threat Intelligence Platforms TIP</h2>
+<h3>إيه هو الـ TIP؟</h3>
+<p>الـ Threat Intelligence Platform هو نظام متخصص لـ:</p>
+<ul>
+<li><strong>تخزين</strong> معلومات التهديدات والـ Indicators</li>
+<li><strong>البحث</strong> السريع في البيانات</li>
+<li><strong>الربط</strong> بين الأحداث المختلفة</li>
+<li><strong>المشاركة</strong> مع منظمات تانية</li>
+<li><strong>التكامل</strong> مع أدوات الـ SOC الأخرى</li>
+</ul>
+<h3>Producers vs Consumers</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[Threat Intel Group] --&gt; |Produces CTI| B[TIP Platform]
+    B --&gt; |Consumes CTI| C[SOC Analysts]
+    C --&gt; |Feeds back findings| A
+    D[External Feeds] --&gt; B
+    E[Incident Investigations] --&gt; B
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+الـ TIP <strong>مش بينتج</strong> الـ Intelligence لوحده. هو بس بيخزنه وبيتيحه. الـ Intelligence بييجي من تحليل البشر أو من External Feeds.</p>
+</blockquote>
+<hr>
+<h2>TIP Features and Requirements</h2>
+<h3>الـ Features الأساسية</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>الوصف</th>
+<th>الأهمية</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IOC Storage</strong></td>
+<td>تخزين IPs, Domains, Hashes, URLs</td>
+<td>ضرورية</td>
+</tr>
+<tr>
+<td><strong>Context Recording</strong></td>
+<td>تخزين التفاصيل مع كل IOC</td>
+<td>ضرورية جداً</td>
+</tr>
+<tr>
+<td><strong>API Integration</strong></td>
+<td>الربط مع SIEM, IMS, SOAR</td>
+<td>ضرورية</td>
+</tr>
+<tr>
+<td><strong>Bulk Import/Export</strong></td>
+<td>استيراد وتصدير كميات كبيرة</td>
+<td>مهمة</td>
+</tr>
+<tr>
+<td><strong>Correlation Engine</strong></td>
+<td>الربط التلقائي بين الأحداث</td>
+<td>مهمة جداً</td>
+</tr>
+<tr>
+<td><strong>Sharing Capability</strong></td>
+<td>مشاركة المعلومات مع منظمات أخرى</td>
+<td>مفيدة</td>
+</tr>
+</tbody></table>
+<h3>أسئلة قبل اختيار الـ TIP</h3>
+<p>قبل ما تختار الـ TIP المناسب، اسأل نفسك:</p>
+<ol>
+<li>هل محتاج تخزن <strong>Malware Configurations</strong> وحقول غير تقليدية؟</li>
+<li>إزاي هتربط بين الـ Events المخزنة؟</li>
+<li>هل المشاركة مع منظمات خارجية مطلوبة؟</li>
+<li>كام <strong>حجم الـ Indicators</strong> اللي هتخزنها؟</li>
+</ol>
+<hr>
+<h2>De-fanged Indicators</h2>
+<h3>المشكلة</h3>
+<p>لما بتكتب URLs أو IPs في Reports أو Slack أو Excel، ممكن يتحولوا لـ <strong>Links قابلة للضغط</strong>، وده خطير جداً لو غلطاً حد ضغط عليهم.</p>
+<h3>الحل: De-fanging</h3>
+<p>بدل ما تكتب الـ Indicator العادي، بتعمل تعديلات بسيطة عشان يبطل يكون clickable:</p>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الأصلي</th>
+<th>De-fanged</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>URL</strong></td>
+<td><code>http://evil.com/malware</code></td>
+<td><code>hxxp://evil[.]com/malware</code></td>
+</tr>
+<tr>
+<td><strong>IP Address</strong></td>
+<td><code>1.2.3.4</code></td>
+<td><code>1[.]2[.]3[.]4</code></td>
+</tr>
+<tr>
+<td><strong>Domain</strong></td>
+<td><code>evilsite.com</code></td>
+<td><code>evilsite[.]com</code></td>
+</tr>
+<tr>
+<td><strong>Email</strong></td>
+<td><code>attacker@evil.com</code></td>
+<td><code>attacker[@]evil[.]com</code></td>
+</tr>
+</tbody></table>
+<h3>أمثلة من Incidents حقيقية</h3>
+<pre><code>hxxp://satkas.waw[.]pl/rainloop/forecast    -&gt; TrailBlazer C2
+vm-srv-1.gel.ulaval[.]ca                   -&gt; GoldMax C2
+156[.]96[.]46[.]116                         -&gt; Threat Actor Infrastructure
+188[.]34[.]185[.]85                         -&gt; Threat Actor Infrastructure
+</code></pre>
+<blockquote>
+<p>[!TIP]
+دايماً استخدم الـ De-fanging لما بتشارك IOCs في أي مكان — Reports, Tickets, Chat, Email. ده Standard متعارف عليه في الـ Security Community.</p>
+</blockquote>
+<hr>
+<h2>TIP Workflow</h2>
+<h3>كيف يندمج الـ TIP مع بقية أدوات الـ SOC</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[External Threat Feeds] --&gt; B[TIP - Threat Intelligence Platform]
+    C[Internal Incident Investigations] --&gt; B
+    D[Analyst Reports] --&gt; B
+    B --&gt; E[SIEM - Automated IOC Matching]
+    B --&gt; F[IMS - Incident Management System]
+    B --&gt; G[SOAR - Automated Response]
+    E --&gt; |Alert Fires| H[SOC Analyst]
+    F --&gt; |Context Enrichment| H
+    H --&gt; |New Findings| B
+</code></pre>
+<h3>الـ Data Flow في الـ TIP</h3>
+<p><strong>الـ Input:</strong></p>
+<ul>
+<li>External Feeds (مجانية وتجارية)</li>
+<li>نتائج التحقيقات الداخلية</li>
+<li>تقارير المحللين</li>
+<li>مشاركة من منظمات تانية</li>
+</ul>
+<p><strong>الـ Output:</strong></p>
+<ul>
+<li>IOC Lists للـ SIEM</li>
+<li>Context للـ IMS عند فتح Tickets</li>
+<li>Automated Actions عبر الـ SOAR</li>
+<li>Shared Events مع منظمات تانية</li>
+</ul>
+<hr>
+<h2>Threat Intel Feeds and ISACs</h2>
+<h3>أنواع الـ Threat Feeds</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>المزايا</th>
+<th>العيوب</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Open Source / Free</strong></td>
+<td>مجانية، متاحة للكل</td>
+<td>أقل دقة، تحتاج فلترة</td>
+</tr>
+<tr>
+<td><strong>Commercial</strong></td>
+<td>دقة عالية، Support</td>
+<td>تكلفة عالية</td>
+</tr>
+<tr>
+<td><strong>Industry-Specific (ISACs)</strong></td>
+<td>ملائمة لقطاعك</td>
+<td>محدودة بالأعضاء</td>
+</tr>
+</tbody></table>
+<h3>معايير تقييم الـ Feed</h3>
+<p><strong>1. Relevance (الملاءمة)</strong>
+هل الـ Feed ده بيغطي التهديدات اللي بتواجهها في قطاعك؟</p>
+<p><strong>2. Speed (السرعة)</strong>
+كام وقت بين ما يحصل الهجوم وما يظهر في الـ Feed؟</p>
+<p><strong>3. Accuracy vs Completeness (الدقة مقابل الشمولية)</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[High Accuracy] --&gt; |قليل False Positives| B[قد يفوتك بعض التهديدات]
+    C[High Completeness] --&gt; |بيغطي كل حاجة| D[فيه False Positives كتير]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+مفيش Feed مثالي. محتاج توازن بين الدقة والشمولية حسب احتياجات منظمتك.</p>
+</blockquote>
+<h3>الـ ISACs (Information Sharing and Analysis Centers)</h3>
+<p>الـ ISACs هي منظمات متخصصة بتجمع الشركات في نفس القطاع عشان يشاركوا معلومات التهديدات. الانضمام ليهم <strong>مهم جداً</strong> عشان تاخد intel ملائمة لقطاعك.</p>
+<table>
+<thead>
+<tr>
+<th>الـ ISAC</th>
+<th>القطاع</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>H-ISAC</strong></td>
+<td>الصحة (Health)</td>
+</tr>
+<tr>
+<td><strong>FS-ISAC</strong></td>
+<td>الخدمات المالية</td>
+</tr>
+<tr>
+<td><strong>IT-ISAC</strong></td>
+<td>تكنولوجيا المعلومات</td>
+</tr>
+<tr>
+<td><strong>E-ISAC</strong></td>
+<td>الطاقة</td>
+</tr>
+<tr>
+<td><strong>MS-ISAC</strong></td>
+<td>الحكومات المتعددة</td>
+</tr>
+<tr>
+<td><strong>A-ISAC</strong></td>
+<td>الطيران</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>MISP Platform</h2>
+<h3>إيه هو MISP؟</h3>
+<p>الـ <strong>MISP (Malware Information Sharing Platform)</strong> هو أشهر TIP مجاني ومفتوح المصدر. بيستخدمه منظمات كبيرة جداً وهو الـ de-facto standard في الـ Open Source Threat Intelligence.</p>
+<h3>مميزاته الرئيسية</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[MISP Features] --&gt; B[High-Volume IOC Storage]
+    A --&gt; C[REST API Interface]
+    A --&gt; D[Sharing Between Organizations]
+    A --&gt; E[Correlation Engine]
+    A --&gt; F[TheHive Integration]
+    A --&gt; G[STIX Support]
+    A --&gt; H[Multiple Import/Export Formats]
+</code></pre>
+<h3>الـ Products التانية في السوق</h3>
+<p><strong>مجانية (Open Source):</strong></p>
+<ul>
+<li><strong>MISP</strong> — الأكثر شيوعاً</li>
+<li><strong>OpenCTI</strong> — خيار حديث ومتطور</li>
+</ul>
+<p><strong>تجارية (Commercial):</strong></p>
+<ul>
+<li><strong>Palo Alto XSOAR TIM</strong></li>
+<li><strong>ThreatConnect</strong></li>
+<li><strong>CrowdStrike Falcon X</strong></li>
+<li><strong>Recorded Future</strong></li>
+<li><strong>IBM X-Force Exchange</strong></li>
+<li><strong>Anomali ThreatStream</strong></li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+الـ TIP التجاري مش بيعمل Intelligence لك. هو بس بيخزن ويعرض اللي أنت بتجمعه. لو عايز Threat Intelligence vendor بيعمل تحليل، ده منتج تاني تماماً.</p>
+</blockquote>
+<hr>
+<h2>MISP Terminology</h2>
+<h3>المصطلحات الأساسية في MISP</h3>
+<h4>Events (الأحداث)</h4>
+<p>الـ <strong>Event</strong> هو الكيان الأساسي في MISP. كل تحقيق، malware sample، أو حادثة بتخلق ليها Event منفصل. كل Event بيحتوي على:</p>
+<ul>
+<li><strong>ID</strong> فريد</li>
+<li><strong>Title</strong> وصفي</li>
+<li><strong>Date</strong> تاريخ الحادثة</li>
+<li><strong>Tags</strong> تصنيفات</li>
+<li><strong>Attributes</strong> التفاصيل</li>
+</ul>
+<h4>Attributes (السمات)</h4>
+<p>الـ <strong>Attributes</strong> هي البيانات الفعلية المرتبطة بالـ Event. ممكن تكون:</p>
+<table>
+<thead>
+<tr>
+<th>نوع الـ Attribute</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IP Address</strong></td>
+<td>192.168.1.100</td>
+</tr>
+<tr>
+<td><strong>Domain</strong></td>
+<td>evilsite[.]com</td>
+</tr>
+<tr>
+<td><strong>MD5 Hash</strong></td>
+<td>d41d8cd98f00b204e9800998ecf8427e</td>
+</tr>
+<tr>
+<td><strong>SHA256 Hash</strong></td>
+<td>e3b0c44298fc1c149...</td>
+</tr>
+<tr>
+<td><strong>URL</strong></td>
+<td>hxxp://evil[.]com/payload</td>
+</tr>
+<tr>
+<td><strong>Email Subject</strong></td>
+<td>&quot;Your Invoice is Ready&quot;</td>
+</tr>
+<tr>
+<td><strong>Filename</strong></td>
+<td>invoice.doc</td>
+</tr>
+<tr>
+<td><strong>User-Agent</strong></td>
+<td>Mozilla/5.0 (compatible malware)</td>
+</tr>
+</tbody></table>
+<h4>Classification Features</h4>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>الوظيفة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Sightings</strong></td>
+<td>بيعدّ كام مرة شُفت الـ IOC ده (True/False Positives)</td>
+</tr>
+<tr>
+<td><strong>Tags</strong></td>
+<td>labels إضافية على الـ Events</td>
+</tr>
+<tr>
+<td><strong>Taxonomies</strong></td>
+<td>مجموعات جاهزة من الـ Tags (زي TLP, Kill Chain)</td>
+</tr>
+<tr>
+<td><strong>Galaxies</strong></td>
+<td>تصنيفات معقدة (Threat Actors, Malware Families, MITRE ATT&amp;CK)</td>
+</tr>
+</tbody></table>
+<h3>الـ TLP (Traffic Light Protocol)</h3>
+<p>الـ TLP هو نظام تصنيف لمشاركة المعلومات:</p>
+<table>
+<thead>
+<tr>
+<th>التصنيف</th>
+<th>اللون</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>TLP:WHITE</strong></td>
+<td>أبيض</td>
+<td>ممكن تشاركه مع أي حد</td>
+</tr>
+<tr>
+<td><strong>TLP:GREEN</strong></td>
+<td>أخضر</td>
+<td>تشاركه داخل المجتمع المهني</td>
+</tr>
+<tr>
+<td><strong>TLP:AMBER</strong></td>
+<td>برتقالي</td>
+<td>محدود على المنظمة والعملاء</td>
+</tr>
+<tr>
+<td><strong>TLP:RED</strong></td>
+<td>أحمر</td>
+<td>سري جداً، للمستلم بس</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>MISP Workflow</h2>
+<h3>الاستخدام اليدوي (Manual Usage)</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Analyst
+    participant M as MISP
+    participant T as TheHive
+    participant S as SIEM
+
+    A-&gt;&gt;M: Creates New Event
+    A-&gt;&gt;M: Adds Attributes (IPs, Hashes, URLs)
+    A-&gt;&gt;M: Applies Tags and Galaxies
+    M-&gt;&gt;M: Auto-Correlates with Existing Events
+    A-&gt;&gt;M: Publishes Event
+    M-&gt;&gt;S: Pushes IOCs for Alerting
+    S-&gt;&gt;A: Fires Alert when IOC Seen in Traffic
+    A-&gt;&gt;T: Creates Case in TheHive
+    T-&gt;&gt;M: Auto-Creates/Links MISP Event
+</code></pre>
+<h3>الاستخدام التلقائي (Automated Usage)</h3>
+<ul>
+<li>الـ <strong>SIEM</strong> بيعمل API calls للـ MISP عشان يتحقق من الـ IOCs</li>
+<li>الـ <strong>SOAR</strong> بيسحب Context من الـ MISP أوتوماتيك لما Alert بيطلع</li>
+<li>الـ <strong>Subscribed Feeds</strong> بتنزل Events جديدة تلقائياً</li>
+<li>الـ <strong>TheHive</strong> بيعمل MISP Events تلقائياً من الـ Cases</li>
+</ul>
+<hr>
+<h2>MISP Events and Correlation</h2>
+<h3>قوة الـ Correlation في MISP</h3>
+<p>فكرة الـ Correlation هي إن لما بتضيف IOC جديد، الـ MISP بيدور تلقائياً في كل الـ Events اللوقتها ويشوف لو نفس الـ IOC اتشاف قبل كده.</p>
+<p><strong>مثال عملي:</strong></p>
+<pre><code>Event 1 (هجوم يناير):
+  source_ip: 12.34.56.78
+  domain: evilsite[.]com
+  filename: shipment_received.xls
+  hash: 298a736489bdfe869      &lt;-- نفس الـ Hash!
+  Tags: kill-chain:delivery, trojan
+  Galaxy: APT99
+
+Event 2 (هجوم مارس):
+  source_ip: 100.200.55.66    &lt;-- IP مختلف
+  domain: goooogle[.]com      &lt;-- Domain مختلف
+  filename: invoice.doc        &lt;-- اسم ملف مختلف
+  hash: 298a736489bdfe869      &lt;-- نفس الـ Hash!
+  Tags: kill-chain:delivery
+</code></pre>
+<p>لما المحلل بيضيف الـ Event 2، الـ MISP بيلاحظ تلقائياً إن الـ Hash موجود في الـ Event 1، وبيربطهم ببعض.</p>
+<p><strong>النتيجة:</strong> المحلل بيعرف فوراً إن:</p>
+<ul>
+<li>الهجومين من نفس المجموعة (APT99)</li>
+<li>الاسنة المستخدمة هي نفسها</li>
+<li>domain الـ goooogle[.]com ده infrastructure جديد لـ APT99</li>
+</ul>
+<h3>الـ Sharing بين المنظمات</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[Org-1 MISP Instance] --&gt; |Shared Events| B[Org-2 MISP Instance]
+    B --&gt; |Shared Events| A
+    C[Org-3 MISP Instance] --&gt; |Shared Events| A
+    A --&gt; |Shared Events| C
+</code></pre>
+<p>كل منظمة بتحدد إيه الـ Events اللي هتشاركها، والـ MISP بيعمل Sync تلقائي.</p>
+<hr>
+<h2>Summary</h2>
+<h3>النقاط الأساسية</h3>
+<ul>
+<li><strong>الـ CTI</strong> هو معلومات محللة (مش مجرد قائمة IOCs) بتديك ميزة على المهاجم</li>
+<li><strong>الـ Threat</strong> = Intent + Capability + Opportunity — لو واحد غايب مفيش تهديد</li>
+<li><strong>الـ IOC الجيد</strong> = Observable + Context — بدون Context الـ IOC بيضيع وقت المحللين</li>
+<li><strong>الـ TIP</strong> هو أداة تخزين وإدارة، مش بيعمل Intelligence لوحده</li>
+<li><strong>الـ De-fanging</strong> ضروري لأي IOC بتشاركه في أي وثيقة أو تطبيق</li>
+<li><strong>الـ MISP</strong> هو أشهر TIP مجاني وبيدعم Correlation وSharing بين المنظمات</li>
+<li><strong>الـ ISACs</strong> هي مصادر مهمة للـ Industry-Specific Threat Intel</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+We&#39;ll understand what Cyber Threat Intelligence (CTI) is and how it helps the Blue Team get ahead of attackers, and we&#39;ll learn how to use Threat Intelligence Platforms (TIPs) such as MISP to store and share this information effectively.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>Cyber Threat Intelligence is a topic people talk about a lot, but many of us don&#39;t know its correct definition. Many people believe CTI is just &quot;a list of dangerous IPs and domains,&quot; but that&#39;s a very incomplete definition.</p>
+<p>Real CTI is <strong>analyzed information</strong> that gives you a strategic and tactical advantage over attackers. Its purpose is to help you understand:</p>
+<ul>
+<li><strong>Who</strong> the attacker is</li>
+<li><strong>How</strong> they attack</li>
+<li><strong>Why</strong> they attack</li>
+<li><strong>When</strong> they might attack</li>
+</ul>
+<p>The core idea is <strong>&quot;Offense informs defense&quot;</strong> — what you know about how the adversary attacks is what you use to harden your defenses.</p>
+<hr>
+<h2>What Is Intelligence</h2>
+<h3>The Basic Definition</h3>
+<blockquote>
+<p>&quot;Taking in external information from a variety of sources and analyzing it against existing requirements in order to provide an assessment that will affect decision making.&quot;
+— Scott J. Roberts &amp; Rebekah Brown, <em>Intelligence-Driven Incident Response</em></p>
+</blockquote>
+<p>Intelligence isn&#39;t just &quot;gathering information&quot; — it has to include:</p>
+<ol>
+<li><strong>Collecting information</strong> from multiple sources</li>
+<li><strong>Analyzing</strong> that information</li>
+<li><strong>Comparing it</strong> against predefined requirements</li>
+<li><strong>Producing an assessment</strong> that affects decisions</li>
+</ol>
+<h3>Everyday Examples</h3>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Input</th>
+<th>Analysis</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Weather report</td>
+<td>Weather data</td>
+<td>Will it rain?</td>
+<td>Should I take an umbrella?</td>
+</tr>
+<tr>
+<td>Traffic report</td>
+<td>Traffic density</td>
+<td>How long will the drive take?</td>
+<td>When should I leave?</td>
+</tr>
+<tr>
+<td>CTI</td>
+<td>Attacker data</td>
+<td>Will they attack?</td>
+<td>What will you protect?</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>What Is a Threat</h2>
+<h3>Defining a Threat</h3>
+<p>Rob M. Lee of SANS says that a threat is <strong>a combination of 3 elements</strong>:</p>
+<pre><code>Threat = Intent + Capability + Opportunity
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Intent</strong></td>
+<td>The attacker&#39;s desire to target you</td>
+<td>An APT group targeting the banking sector</td>
+</tr>
+<tr>
+<td><strong>Capability</strong></td>
+<td>Their ability to carry out the attack</td>
+<td>They have advanced malware and deep expertise</td>
+</tr>
+<tr>
+<td><strong>Opportunity</strong></td>
+<td>The opening available to them</td>
+<td>You have an unpatched vulnerability</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+If any one of these 3 elements is missing, there is no real threat. If the attacker has intent and capability but no opportunity (meaning your network is protected), they won&#39;t be able to attack you.</p>
+</blockquote>
+<hr>
+<h2>What Is Cyber Threat Intelligence CTI</h2>
+<h3>The Full Definition</h3>
+<blockquote>
+<p>&quot;Threat intelligence is the analysis of adversaries — their capabilities, motivations, and goals; and cyber threat intelligence (CTI) is the analysis of how adversaries use the cyber domain to accomplish their goals.&quot;
+— Scott J. Roberts &amp; Rebekah Brown</p>
+</blockquote>
+<h3>The Relationship Between the Three Concepts</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Intelligence] --&gt; B[Threat Intelligence]
+    B --&gt; C[Cyber Threat Intelligence CTI]
+    A --&gt; |Analysis plus Decision Making| A
+    B --&gt; |Intent plus Capability plus Opportunity| B
+    C --&gt; |TTPs plus Adversary Goals in Cyber Domain| C
+</code></pre>
+<h3>Characteristics of Good CTI</h3>
+<ul>
+<li><strong>It must be analyzed</strong> — not just raw data</li>
+<li><strong>It must identify the attacker&#39;s TTPs</strong> (Tactics, Techniques, and Procedures)</li>
+<li><strong>It must influence decisions</strong> — meaning it is actionable</li>
+<li><strong>It must include human analysis</strong> — automation alone isn&#39;t enough</li>
+</ul>
+<hr>
+<h2>Good vs Bad CTI</h2>
+<h3>The Common Problem</h3>
+<p>Many SOCs receive incomplete threat intel, such as:</p>
+<p><strong>Weak CTI (without context):</strong></p>
+<pre><code>The IOC &quot;hxxp://malwareC2[.]net&quot; was associated with 
+a Trojan.SuperMalware campaign in June 2020.
+</code></pre>
+<p>The question the analyst asks: &quot;So what am I supposed to do with this information?&quot;</p>
+<h3>The Right Format</h3>
+<p><strong>Strong CTI (with context):</strong></p>
+<pre><code>On 6/10/2020 spoofed &quot;email[@]spoofedomain[.]com&quot; sent &quot;Invoice&quot; themed emails 
+that included the malicious URL &quot;hxxp://totallynotlegit[.]com/probablymalware[.]exe&quot; 
+[MD5: 32 characters] (T1566.002), which is detected as Trojan.SuperMalware.
+
+When executed, &quot;probablymalware[.]exe&quot; creates a Scheduled Task named &quot;DoingBadStuff&quot; 
+(T1053.005) and begins C2 over port 443 to &quot;hxxp://malwareC2[.]net&quot; (T1071.001).
+</code></pre>
+<h3>The Golden Formula</h3>
+<pre><code>IOC = Observable + Context
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Observable</strong></td>
+<td>The raw indicator</td>
+<td>IP address: 1.2.3.4</td>
+</tr>
+<tr>
+<td><strong>Context</strong></td>
+<td>The context that explains it</td>
+<td>&quot;This was a C2 server for APT28 in an attack on the energy sector in March 2024&quot;</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+If your TIP doesn&#39;t store context with every IOC, you don&#39;t have a TIP — you just have an <strong>Observable Aggregator</strong>. That isn&#39;t enough, and it wastes analysts&#39; time.</p>
+</blockquote>
+<hr>
+<h2>Threat Intelligence Platforms TIP</h2>
+<h3>What Is a TIP?</h3>
+<p>A Threat Intelligence Platform is a specialized system for:</p>
+<ul>
+<li><strong>Storing</strong> threat information and indicators</li>
+<li><strong>Searching</strong> the data quickly</li>
+<li><strong>Correlating</strong> different events</li>
+<li><strong>Sharing</strong> with other organizations</li>
+<li><strong>Integrating</strong> with other SOC tools</li>
+</ul>
+<h3>Producers vs Consumers</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[Threat Intel Group] --&gt; |Produces CTI| B[TIP Platform]
+    B --&gt; |Consumes CTI| C[SOC Analysts]
+    C --&gt; |Feeds back findings| A
+    D[External Feeds] --&gt; B
+    E[Incident Investigations] --&gt; B
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+A TIP <strong>doesn&#39;t produce</strong> intelligence on its own. It just stores it and makes it available. The intelligence comes from human analysis or from external feeds.</p>
+</blockquote>
+<hr>
+<h2>TIP Features and Requirements</h2>
+<h3>Core Features</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Description</th>
+<th>Importance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IOC Storage</strong></td>
+<td>Storing IPs, domains, hashes, URLs</td>
+<td>Essential</td>
+</tr>
+<tr>
+<td><strong>Context Recording</strong></td>
+<td>Storing the details with every IOC</td>
+<td>Absolutely essential</td>
+</tr>
+<tr>
+<td><strong>API Integration</strong></td>
+<td>Connecting with SIEM, IMS, SOAR</td>
+<td>Essential</td>
+</tr>
+<tr>
+<td><strong>Bulk Import/Export</strong></td>
+<td>Importing and exporting large volumes</td>
+<td>Important</td>
+</tr>
+<tr>
+<td><strong>Correlation Engine</strong></td>
+<td>Automatically correlating events</td>
+<td>Very important</td>
+</tr>
+<tr>
+<td><strong>Sharing Capability</strong></td>
+<td>Sharing information with other organizations</td>
+<td>Useful</td>
+</tr>
+</tbody></table>
+<h3>Questions to Ask Before Choosing a TIP</h3>
+<p>Before you choose the right TIP, ask yourself:</p>
+<ol>
+<li>Do you need to store <strong>Malware Configurations</strong> and non-traditional fields?</li>
+<li>How will you correlate the stored events?</li>
+<li>Is sharing with external organizations required?</li>
+<li>What <strong>volume of indicators</strong> will you be storing?</li>
+</ol>
+<hr>
+<h2>De-fanged Indicators</h2>
+<h3>The Problem</h3>
+<p>When you write URLs or IPs in reports, Slack, or Excel, they can turn into <strong>clickable links</strong>, which is very dangerous if someone clicks on them by mistake.</p>
+<h3>The Solution: De-fanging</h3>
+<p>Instead of writing the indicator as-is, you make small modifications so it&#39;s no longer clickable:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Original</th>
+<th>De-fanged</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>URL</strong></td>
+<td><code>http://evil.com/malware</code></td>
+<td><code>hxxp://evil[.]com/malware</code></td>
+</tr>
+<tr>
+<td><strong>IP Address</strong></td>
+<td><code>1.2.3.4</code></td>
+<td><code>1[.]2[.]3[.]4</code></td>
+</tr>
+<tr>
+<td><strong>Domain</strong></td>
+<td><code>evilsite.com</code></td>
+<td><code>evilsite[.]com</code></td>
+</tr>
+<tr>
+<td><strong>Email</strong></td>
+<td><code>attacker@evil.com</code></td>
+<td><code>attacker[@]evil[.]com</code></td>
+</tr>
+</tbody></table>
+<h3>Examples from Real Incidents</h3>
+<pre><code>hxxp://satkas.waw[.]pl/rainloop/forecast    -&gt; TrailBlazer C2
+vm-srv-1.gel.ulaval[.]ca                   -&gt; GoldMax C2
+156[.]96[.]46[.]116                         -&gt; Threat Actor Infrastructure
+188[.]34[.]185[.]85                         -&gt; Threat Actor Infrastructure
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Always use de-fanging when you share IOCs anywhere — reports, tickets, chat, email. It&#39;s a well-established standard in the security community.</p>
+</blockquote>
+<hr>
+<h2>TIP Workflow</h2>
+<h3>How a TIP Integrates with the Rest of the SOC Tools</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[External Threat Feeds] --&gt; B[TIP - Threat Intelligence Platform]
+    C[Internal Incident Investigations] --&gt; B
+    D[Analyst Reports] --&gt; B
+    B --&gt; E[SIEM - Automated IOC Matching]
+    B --&gt; F[IMS - Incident Management System]
+    B --&gt; G[SOAR - Automated Response]
+    E --&gt; |Alert Fires| H[SOC Analyst]
+    F --&gt; |Context Enrichment| H
+    H --&gt; |New Findings| B
+</code></pre>
+<h3>Data Flow in a TIP</h3>
+<p><strong>Input:</strong></p>
+<ul>
+<li>External feeds (free and commercial)</li>
+<li>Results of internal investigations</li>
+<li>Analyst reports</li>
+<li>Sharing from other organizations</li>
+</ul>
+<p><strong>Output:</strong></p>
+<ul>
+<li>IOC lists for the SIEM</li>
+<li>Context for the IMS when tickets are opened</li>
+<li>Automated actions through SOAR</li>
+<li>Shared events with other organizations</li>
+</ul>
+<hr>
+<h2>Threat Intel Feeds and ISACs</h2>
+<h3>Types of Threat Feeds</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Advantages</th>
+<th>Disadvantages</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Open Source / Free</strong></td>
+<td>Free and available to everyone</td>
+<td>Less accurate, needs filtering</td>
+</tr>
+<tr>
+<td><strong>Commercial</strong></td>
+<td>High accuracy, support</td>
+<td>High cost</td>
+</tr>
+<tr>
+<td><strong>Industry-Specific (ISACs)</strong></td>
+<td>Relevant to your sector</td>
+<td>Limited to members</td>
+</tr>
+</tbody></table>
+<h3>Criteria for Evaluating a Feed</h3>
+<p><strong>1. Relevance</strong>
+Does this feed cover the threats you face in your sector?</p>
+<p><strong>2. Speed</strong>
+How much time passes between an attack happening and it showing up in the feed?</p>
+<p><strong>3. Accuracy vs. Completeness</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[High Accuracy] --&gt; |Fewer False Positives| B[You may miss some threats]
+    C[High Completeness] --&gt; |Covers everything| D[Lots of False Positives]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+There&#39;s no perfect feed. You need to balance accuracy and completeness according to your organization&#39;s needs.</p>
+</blockquote>
+<h3>ISACs (Information Sharing and Analysis Centers)</h3>
+<p>ISACs are specialized organizations that bring together companies in the same sector so they can share threat information. Joining them is <strong>very important</strong> to get intel that&#39;s relevant to your sector.</p>
+<table>
+<thead>
+<tr>
+<th>ISAC</th>
+<th>Sector</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>H-ISAC</strong></td>
+<td>Health</td>
+</tr>
+<tr>
+<td><strong>FS-ISAC</strong></td>
+<td>Financial services</td>
+</tr>
+<tr>
+<td><strong>IT-ISAC</strong></td>
+<td>Information technology</td>
+</tr>
+<tr>
+<td><strong>E-ISAC</strong></td>
+<td>Energy</td>
+</tr>
+<tr>
+<td><strong>MS-ISAC</strong></td>
+<td>Multi-state governments</td>
+</tr>
+<tr>
+<td><strong>A-ISAC</strong></td>
+<td>Aviation</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>MISP Platform</h2>
+<h3>What Is MISP?</h3>
+<p><strong>MISP (Malware Information Sharing Platform)</strong> is the best-known free and open-source TIP. It&#39;s used by very large organizations, and it&#39;s the de facto standard in open-source threat intelligence.</p>
+<h3>Its Main Features</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[MISP Features] --&gt; B[High-Volume IOC Storage]
+    A --&gt; C[REST API Interface]
+    A --&gt; D[Sharing Between Organizations]
+    A --&gt; E[Correlation Engine]
+    A --&gt; F[TheHive Integration]
+    A --&gt; G[STIX Support]
+    A --&gt; H[Multiple Import/Export Formats]
+</code></pre>
+<h3>Other Products on the Market</h3>
+<p><strong>Free (Open Source):</strong></p>
+<ul>
+<li><strong>MISP</strong> — the most common</li>
+<li><strong>OpenCTI</strong> — a modern, advanced option</li>
+</ul>
+<p><strong>Commercial:</strong></p>
+<ul>
+<li><strong>Palo Alto XSOAR TIM</strong></li>
+<li><strong>ThreatConnect</strong></li>
+<li><strong>CrowdStrike Falcon X</strong></li>
+<li><strong>Recorded Future</strong></li>
+<li><strong>IBM X-Force Exchange</strong></li>
+<li><strong>Anomali ThreatStream</strong></li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+A commercial TIP doesn&#39;t produce intelligence for you. It just stores and displays what you collect. If you want a threat intelligence vendor that performs analysis, that&#39;s a completely different product.</p>
+</blockquote>
+<hr>
+<h2>MISP Terminology</h2>
+<h3>Core MISP Terminology</h3>
+<h4>Events</h4>
+<p>An <strong>Event</strong> is the core entity in MISP. Every investigation, malware sample, or incident gets its own separate event. Each event contains:</p>
+<ul>
+<li>A unique <strong>ID</strong></li>
+<li>A descriptive <strong>Title</strong></li>
+<li>The <strong>Date</strong> of the incident</li>
+<li><strong>Tags</strong> for classification</li>
+<li><strong>Attributes</strong> with the details</li>
+</ul>
+<h4>Attributes</h4>
+<p><strong>Attributes</strong> are the actual data associated with the event. They can be:</p>
+<table>
+<thead>
+<tr>
+<th>Attribute Type</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IP Address</strong></td>
+<td>192.168.1.100</td>
+</tr>
+<tr>
+<td><strong>Domain</strong></td>
+<td>evilsite[.]com</td>
+</tr>
+<tr>
+<td><strong>MD5 Hash</strong></td>
+<td>d41d8cd98f00b204e9800998ecf8427e</td>
+</tr>
+<tr>
+<td><strong>SHA256 Hash</strong></td>
+<td>e3b0c44298fc1c149...</td>
+</tr>
+<tr>
+<td><strong>URL</strong></td>
+<td>hxxp://evil[.]com/payload</td>
+</tr>
+<tr>
+<td><strong>Email Subject</strong></td>
+<td>&quot;Your Invoice is Ready&quot;</td>
+</tr>
+<tr>
+<td><strong>Filename</strong></td>
+<td>invoice.doc</td>
+</tr>
+<tr>
+<td><strong>User-Agent</strong></td>
+<td>Mozilla/5.0 (compatible malware)</td>
+</tr>
+</tbody></table>
+<h4>Classification Features</h4>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Sightings</strong></td>
+<td>Counts how many times you&#39;ve seen this IOC (true/false positives)</td>
+</tr>
+<tr>
+<td><strong>Tags</strong></td>
+<td>Additional labels on events</td>
+</tr>
+<tr>
+<td><strong>Taxonomies</strong></td>
+<td>Ready-made sets of tags (such as TLP, Kill Chain)</td>
+</tr>
+<tr>
+<td><strong>Galaxies</strong></td>
+<td>Complex classifications (Threat Actors, Malware Families, MITRE ATT&amp;CK)</td>
+</tr>
+</tbody></table>
+<h3>TLP (Traffic Light Protocol)</h3>
+<p>TLP is a classification system for sharing information:</p>
+<table>
+<thead>
+<tr>
+<th>Classification</th>
+<th>Color</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>TLP:WHITE</strong></td>
+<td>White</td>
+<td>Can be shared with anyone</td>
+</tr>
+<tr>
+<td><strong>TLP:GREEN</strong></td>
+<td>Green</td>
+<td>Shared within the professional community</td>
+</tr>
+<tr>
+<td><strong>TLP:AMBER</strong></td>
+<td>Amber</td>
+<td>Limited to the organization and its clients</td>
+</tr>
+<tr>
+<td><strong>TLP:RED</strong></td>
+<td>Red</td>
+<td>Highly confidential, for the recipient only</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>MISP Workflow</h2>
+<h3>Manual Usage</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Analyst
+    participant M as MISP
+    participant T as TheHive
+    participant S as SIEM
+
+    A-&gt;&gt;M: Creates New Event
+    A-&gt;&gt;M: Adds Attributes (IPs, Hashes, URLs)
+    A-&gt;&gt;M: Applies Tags and Galaxies
+    M-&gt;&gt;M: Auto-Correlates with Existing Events
+    A-&gt;&gt;M: Publishes Event
+    M-&gt;&gt;S: Pushes IOCs for Alerting
+    S-&gt;&gt;A: Fires Alert when IOC Seen in Traffic
+    A-&gt;&gt;T: Creates Case in TheHive
+    T-&gt;&gt;M: Auto-Creates/Links MISP Event
+</code></pre>
+<h3>Automated Usage</h3>
+<ul>
+<li>The <strong>SIEM</strong> makes API calls to MISP to check IOCs</li>
+<li><strong>SOAR</strong> automatically pulls context from MISP when an alert fires</li>
+<li><strong>Subscribed Feeds</strong> automatically download new events</li>
+<li><strong>TheHive</strong> automatically creates MISP events from cases</li>
+</ul>
+<hr>
+<h2>MISP Events and Correlation</h2>
+<h3>The Power of Correlation in MISP</h3>
+<p>The idea behind correlation is that when you add a new IOC, MISP automatically searches all existing events to see whether the same IOC has been seen before.</p>
+<p><strong>A practical example:</strong></p>
+<pre><code>Event 1 (January attack):
+  source_ip: 12.34.56.78
+  domain: evilsite[.]com
+  filename: shipment_received.xls
+  hash: 298a736489bdfe869      &lt;-- Same hash!
+  Tags: kill-chain:delivery, trojan
+  Galaxy: APT99
+
+Event 2 (March attack):
+  source_ip: 100.200.55.66    &lt;-- Different IP
+  domain: goooogle[.]com      &lt;-- Different domain
+  filename: invoice.doc        &lt;-- Different filename
+  hash: 298a736489bdfe869      &lt;-- Same hash!
+  Tags: kill-chain:delivery
+</code></pre>
+<p>When the analyst adds Event 2, MISP automatically notices that the hash exists in Event 1 and links them together.</p>
+<p><strong>The result:</strong> the analyst immediately knows that:</p>
+<ul>
+<li>Both attacks came from the same group (APT99)</li>
+<li>The same tooling was used in both</li>
+<li>The goooogle[.]com domain is new infrastructure for APT99</li>
+</ul>
+<h3>Sharing Between Organizations</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[Org-1 MISP Instance] --&gt; |Shared Events| B[Org-2 MISP Instance]
+    B --&gt; |Shared Events| A
+    C[Org-3 MISP Instance] --&gt; |Shared Events| A
+    A --&gt; |Shared Events| C
+</code></pre>
+<p>Each organization decides which events it will share, and MISP syncs them automatically.</p>
+<hr>
+<h2>Summary</h2>
+<h3>Key Points</h3>
+<ul>
+<li><strong>CTI</strong> is analyzed information (not just a list of IOCs) that gives you an advantage over the attacker</li>
+<li><strong>A Threat</strong> = Intent + Capability + Opportunity — if one is missing, there&#39;s no threat</li>
+<li><strong>A good IOC</strong> = Observable + Context — without context, an IOC wastes analysts&#39; time</li>
+<li><strong>A TIP</strong> is a storage and management tool; it doesn&#39;t produce intelligence on its own</li>
+<li><strong>De-fanging</strong> is essential for any IOC you share in any document or application</li>
+<li><strong>MISP</strong> is the best-known free TIP, and it supports correlation and sharing between organizations</li>
+<li><strong>ISACs</strong> are important sources of industry-specific threat intel</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/soc-overview/"><small>Previous</small>SOC Overview</a>
+        <a class="next" href="notes/sec450/additional-network-protocols/"><small>Next</small>Additional Network Protocols</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

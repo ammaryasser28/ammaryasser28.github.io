@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Contents and Identification | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We&#39;ll understand that any file is fundamentally just a sequence of bytes, and we&#39;ll learn how to identify a file&#39;s type without relying on its extension,…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/file-contents-and-identification/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/file-contents-and-identification/">
+<meta property="og:title" content="File Contents and Identification | Blue Team Notes">
+<meta property="og:description" content="We&#39;ll understand that any file is fundamentally just a sequence of bytes, and we&#39;ll learn how to identify a file&#39;s type without relying on its extension,…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/file-contents-and-identification.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="File Contents and Identification, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"File Contents and Identification","description":"We'll understand that any file is fundamentally just a sequence of bytes, and we'll learn how to identify a file's type without relying on its extension,…","url":"https://ammaryasser28.github.io/notes/sec450/file-contents-and-identification/","image":"https://ammaryasser28.github.io/og/sec450/file-contents-and-identification.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-07-15","datePublished":"2026-07-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"File Contents and Identification","item":"https://ammaryasser28.github.io/notes/sec450/file-contents-and-identification/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">File Contents and Identification</li></ol></nav>
+      <header class="note-head"><h1>File Contents and Identification</h1>
+        <p class="meta">SANS SEC450 · 450.3 - Understanding Hosts, Logs, and Files · Note 18 of 23 · Updated <time datetime="2026-07-15">15 Jul 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هنفهم إن أي ملف في الأساس هو مجرد سلسلة من الـ Bytes، وهنتعلم إزاي نتعرف على نوع الملف من غير ما نعتمد على الامتداد (Extension)، عن طريق أدوات زي <strong>file command</strong> و <strong>hexdump</strong> و <strong>magic bytes</strong> و <strong>strings</strong>. كمان هنفهم مفهوم الـ Unicode والـ Encoding وإزاي ده بيأثر على استخراج الـ Strings من أي ملف.</p>
+</blockquote>
+
+<h2>Introduction</h2>
+<p>في الـ Section ده هنغوص في طبيعة الملفات على مستوى الـ Bytes، وهنتعلم إزاي نحللها عشان نعرف نوعها ومحتواها ونستخرج منها معلومات إضافية. فهم الملفات على المستوى ده مهارة أساسية، لأن فيه مواقف كتير هتحتاجها فيها. مثلًا، لو جالك ملف PCAP فيه جهاز مصاب عمل طلب GET لرابط معين، الجهاز استقبل ملف معين... إيه هو الملف ده؟ وإزاي نعرف لو خطير ولا لا؟</p>
+<h2>محتوى الملف: إيه هو الملف فعلاً؟</h2>
+<p>على أبسط مستوى، <strong>الملف هو مجرد سلسلة من الـ Bytes</strong>. السلسلة دي ممكن تمثل أي حاجة:</p>
+<ul>
+<li>ممكن تكون نص عادي زي PowerShell Script.</li>
+<li>ممكن تكون برنامج مُترجم (Compiled) زي Executable.</li>
+</ul>
+<p>كل نوع ملف (PDF, DOCX, TXT) له خصائص فريدة، والبرنامج اللي بيفتحه لازم يفسّر تسلسل الـ Bytes بطريقته الخاصة عشان يعرضها على الشاشة. لكل نوع طريقة مختلفة تمامًا، وله انعكاسات أمنية مختلفة.</p>
+<h3>أداة hexdump</h3>
+<p>لو عايز تشوف الـ Bytes الخام لأي ملف، تقدر تستخدم أداة زي <strong>hexdump</strong>. المخرجات بتتكون من 3 أعمدة:</p>
+<table>
+<thead>
+<tr>
+<th>العمود</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>العمود الأيسر</td>
+<td>الـ Offset من بداية الملف</td>
+</tr>
+<tr>
+<td>العمود الأوسط</td>
+<td>الـ Bytes ممثلة بصيغة Hex</td>
+</tr>
+<tr>
+<td>العمود الأيمن</td>
+<td>نفس الـ Bytes ممثلة بأحرف ASCII (لو ممكن)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+لو شغّلت hexdump على ملف PDF عشوائي، هتلاقي أول شوية Bytes فيهم الحروف &quot;PDF&quot; — ده تلميح سهل إننا قدام صيغة PDF حتى لو ماكناش عارفين ده من الأساس.</p>
+</blockquote>
+<h2>التعرف على نوع الملف</h2>
+<h3>السيناريو</h3>
+<p>جهاز نزّل ملف من <code>http://mystery.com/x</code>. إيه نوع الملف؟ هل هو خطير؟</p>
+<p>بعد ما تستخرج الملف بأداة زي <strong>Wireshark</strong>، فيه عدة طرق تقدر تستخدمها:</p>
+<ol>
+<li>تشغّل أمر <strong>file</strong> في Linux لمحاولة التعرف الأوتوماتيكي على النوع.</li>
+<li>تعمل hexdump وتدور على <strong>Magic Bytes</strong>.</li>
+<li>تفحص الـ <strong>Strings</strong> بحثًا عن أدلة أو محتوى متداخل.</li>
+<li>تعمل تحليل أوتوماتيكي في <strong>Sandbox</strong> أو <strong>Virtual Machine</strong> (Dynamic Analysis).</li>
+</ol>
+<h2>استخدام أمر file</h2>
+<p>أمر <strong>file</strong> في Linux هو أول محاولة سريعة للتعرف على أي ملف. الأداة دي عندها مكتبة كبيرة من الصيغ المعروفة، وبتقدر تحدد نوع الملف بناءً على الـ Bytes بتاعته.</p>
+<h3>مثال</h3>
+<p>لو عندك 6 ملفات من غير امتداد، وشغّلت الأمر:</p>
+<pre><code class="language-bash">file *
+</code></pre>
+<p>النتيجة ممكن تكون:</p>
+<table>
+<thead>
+<tr>
+<th>الملف</th>
+<th>النوع</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A, F</td>
+<td>Windows Executable</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Linux Executable</td>
+</tr>
+<tr>
+<td>C</td>
+<td>PNG Image</td>
+</tr>
+<tr>
+<td>D</td>
+<td>SVG Image</td>
+</tr>
+<tr>
+<td>E</td>
+<td>PDF File</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+لو الملف مجرد نص عادي، الأمر file غالبًا هيقوله &quot;ASCII text&quot;. الاستثناء بيحصل لما النص يكون لغة سكريبتنج معروفة، زي bash script اللي ممكن يظهر كـ &quot;Bourne-Again shell script, ASCII text executable&quot;.</p>
+</blockquote>
+<h2>الـ Magic Bytes</h2>
+<h3>إزاي أمر file بيشتغل؟</h3>
+<p>عن طريق التعرف على <strong>Magic Bytes</strong>، وهي معروفة كمان بـ <strong>File Signature</strong>. تقريبًا كل صيغة ملف عندها معيار (Standard) بيحدد إزاي الـ Bytes بتاعتها لازم تكون منظمة، ومن أهم ملامح الهيكل ده وجود <strong>Signifier</strong> في أول شوية Bytes من الملف بيأكد نوعه.</p>
+<h3>أشهر الـ Magic Bytes</h3>
+<table>
+<thead>
+<tr>
+<th>نوع الملف</th>
+<th>الـ Bytes الأولى (Hex)</th>
+<th>ASCII</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EXE</td>
+<td>4D 5A</td>
+<td>MZ</td>
+</tr>
+<tr>
+<td>ZIP, DOCX, XLSX, PPTX</td>
+<td>50 4B 03 04</td>
+<td>PK..</td>
+</tr>
+<tr>
+<td>GZ</td>
+<td>1F 8B</td>
+<td>..</td>
+</tr>
+<tr>
+<td>PDF</td>
+<td>25 50 44 46 2D</td>
+<td>%PDF-</td>
+</tr>
+<tr>
+<td>RTF</td>
+<td>7B 5C 72 74 66 31</td>
+<td>{\rtf1</td>
+</tr>
+<tr>
+<td>PNG</td>
+<td>89 50 4E 47 0D 0A 1A 0A</td>
+<td>.PNG...</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+لاحظ حاجة غريبة: ملفات الـ <strong>ZIP</strong> لها نفس الـ Magic Bytes بتاعة مستندات <strong>Microsoft Office</strong> (DOCX, XLSX, PPTX). ده لأن مستندات الـ Office في الحقيقة هي <strong>ملفات ZIP</strong>! تقدر تغيّر الامتداد، تفك الضغط، وتشوف المكونات الداخلية اللي بنيت بيها الملف.</p>
+</blockquote>
+<p>مش كل الـ Magic Bytes ليها تمثيل ASCII مقروء (الحروف القابلة للطباعة اتحطت Bold في الجدول)، وفي الحالة دي هتحتاج تستخدم <strong>hexdump</strong> عشان تتعرف عليها يدويًا.</p>
+<h2>الملفات المتداخلة (Nested Files)</h2>
+<h3>ليه مانعتمدش على أمر file بس؟</h3>
+<p>أمر file بيشتغل كويس لما الملف يكون منفصل بالفعل، لكن لو بتشوف تدفق خام (Raw Stream) من الـ Bytes جاي من PCAP، أو ملف متضمّن (Embedded) جوه ملف تاني، أمر file <strong>مش هيقدر يتعرف عليه</strong>. هنا لازم تعتمد على معرفتك بالـ Magic Bytes.</p>
+<h3>تقنية الملفات المتداخلة</h3>
+<p>بعض أنواع الملفات (زي Word doc أو PDF) بتسمح بتضمين ملفات إضافية جواها، وده أسلوب شائع في الـ Phishing. الأدوات زي <strong>foremost</strong>, <strong>binwalk</strong>, و <strong>scalpel</strong> مصممة عشان تدور على الـ Magic Bytes في <strong>أي نقطة</strong> جوه الملف مش بس في البداية، وتقدر تستخرج الملفات المتداخلة أوتوماتيكيًا.</p>
+<h3>مثال</h3>
+<p>في ملف .doc خبيث، ممكن نلاقي Magic Bytes لملف ZIP مضغوط متضمّن جواه. حرفين <strong>PK</strong> بيكونوا أسهل حاجة تلاحظها، متبوعين بـ Bytes غير قابلة للطباعة زي <code>0x03</code> و <code>0x04</code>.</p>
+<blockquote>
+<p>[!TIP]
+لو مهتم بالتعمق في الموضوع ده لأغراض تحليل الـ Malware، كورس <strong>FOR610: Reverse Engineering Malware</strong> من SANS بيغطيه بالتفصيل.</p>
+</blockquote>
+<h2>الـ Polyglots</h2>
+<h3>إيه اللي بيخلي ملف صالح (Valid)؟</h3>
+<p>الإجابة <strong>مش الاسم أو الامتداد</strong>، لكن <strong>100% بتعتمد على الـ Bytes نفسها</strong>. لو الـ Magic Bytes بتشير إن الملف PDF، والمحتوى بيتبع مواصفات الـ PDF، وبيفتح في PDF Reader، فبكل المقاييس ده ملف PDF.</p>
+<h3>لكن ممكن يكون حاجة تانية كمان؟</h3>
+<p>نعم! ده اللي بيتسمى <strong>Polyglot File</strong> — ملف صالح بأكتر من صيغة في نفس الوقت. مثال طريف: صورة اتنشرت على Twitter، وهي فعليًا صورة شغالة، لكن لو فككتها كملف مضغوط، هتلاقي أرشيف <strong>RAR متعدد الأجزاء</strong> فيه نص لشكسبير جواه!</p>
+<blockquote>
+<p>[!WARNING]
+رغم إن استخدام الـ Polyglots في سياق أمني مش شائع، إلا إنه ممكن يكون طريقة ذكية جدًا لإخفاء ملف خبيث لو المهاجم قرر يستخدمها. المعايير ممكن تتخلط بحيث نفس تسلسل الـ Bytes يتقرأ بشكل صحيح بأكتر من برنامج في نفس الوقت.</p>
+</blockquote>
+<h2>الـ Unicode والـ Encoding</h2>
+<h3>الفكرة الأساسية</h3>
+<p>بما إن أغلب العالم مايستخدمش حروف ASCII الإنجليزية بس، لازم يكون فيه Mapping أوسع للحروف. <strong>Unicode</strong> هو النظام اللي فاز في النهاية، وبيعرّف أكتر من <strong>1.1 مليون حرف</strong> كـ <strong>Code Points</strong>، وكل حرف بيتكتب كـ <code>U+</code> متبوع برقم (مثال: A = U+41).</p>
+<h3>الفرق بين Code Point والـ Encoding</h3>
+<p>الـ Code Point هو رقم الحرف نفسه، أما <strong>الـ Encoding</strong> فهو الطريقة اللي بيتحول بيها الـ Code Point لـ Bytes فعلية جوه الملف. من أشهر الـ Encodings:</p>
+<table>
+<thead>
+<tr>
+<th>Encoding</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ASCII</td>
+<td>حرف واحد = Byte واحدة، بيغطي الحروف الإنجليزية بس</td>
+</tr>
+<tr>
+<td>UTF-8</td>
+<td>طول متغير (Variable Length)، أقل استهلاك للمساحة</td>
+</tr>
+<tr>
+<td>UTF-16</td>
+<td>طول متغير، بيستخدم غالبًا 2 Byte لكل حرف</td>
+</tr>
+<tr>
+<td>UTF-32</td>
+<td>طول ثابت (Constant Length)، 4 Bytes لكل حرف دايمًا</td>
+</tr>
+</tbody></table>
+<h3>مثال عملي</h3>
+<p>جملة &quot;学SEC450&quot; (学 معناها &quot;دراسة&quot; بالكانجي)، ممكن تتكتب بـ 3 طرق مختلفة تمامًا من الـ Bytes:</p>
+<pre><code>UTF-8  = e5ada6 53 45 43 34 35 30
+UTF-16 = 5b66 0053 0045 0043 0034 0035 0030
+UTF-32 = 00005b66 00000053 00000045 00000043 00000034 00000035 00000030
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Encoding</th>
+<th>طول التمثيل</th>
+<th>ملاحظة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UTF-8</td>
+<td>متغير</td>
+<td>الحروف الإنجليزية بنفس قيم ASCII، لكن الكانجي محتاج أكتر من Byte</td>
+</tr>
+<tr>
+<td>UTF-16</td>
+<td>ثابت في المثال ده (2 Byte لكل حرف)</td>
+<td>كل الحروف اتمثلت بنفس الطول</td>
+</tr>
+<tr>
+<td>UTF-32</td>
+<td>ثابت دايمًا (4 Bytes)</td>
+<td>أقل كفاءة لكن أسهل تفسير</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+لو حاولت تفك تشفير نص مكتوب بـ UTF-8 باستخدام جدول ASCII أو UTF-16 أو UTF-32 غلط، هتحصل على حروف مشوّهة وغير قابلة للقراءة. لازم تعرف الـ Encoding الصحيح عشان تقرأ النص صح.</p>
+</blockquote>
+<h2>إيه هي الـ Strings</h2>
+<p>بما إن الملفات مجرد تسلسل Bytes من 0 لـ 255 (0x0 لـ 0xFF بالـ Hex)، معايير الترميز زي <strong>ASCII</strong> بتربط بعض الـ Bytes بحروف قابلة للطباعة.</p>
+<h3>التعريف</h3>
+<p><strong>String</strong> هي سلسلة متصلة من الحروف القابلة للطباعة، وبتنتهي أول ما تقابل Byte غير قابلة للطباعة.</p>
+<h3>مثال</h3>
+<p>لو الملف فيه الـ Bytes: <code>[00 01 02 03 74 65 73 74 04 05 06]</code>، الـ String الوحيدة هتكون &quot;test&quot; لأنها المجموعة الوحيدة من الحروف المتتالية القابلة للطباعة.</p>
+<h3>التصنيف: Plaintext مقابل Binary</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الوصف</th>
+<th>أمثلة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Plaintext</td>
+<td>كل الملف حروف قابلة للطباعة، فالملف كله &quot;String واحدة طويلة&quot;</td>
+<td>txt, vbs, ps1, js</td>
+</tr>
+<tr>
+<td>Binary</td>
+<td>فيه Bytes قابلة للطباعة وفيه Bytes مش قابلة</td>
+<td>zip, docx, exe, jpg</td>
+</tr>
+</tbody></table>
+<h3>أمر strings في Linux</h3>
+<p>بيطبع كل التسلسلات المتصلة من الحروف القابلة للطباعة في ملف معين، عن طريق محاولة فك التشفير بمعايير مختلفة. تشغيله على ملف Plaintext مش هيديك حاجة مفيدة (لأن الملف كله String واحدة)، لكن تشغيله على ملف Binary زي Executable ممكن يكشف Metadata أو URLs أو معلومات مهمة تانية.</p>
+<h2>مثال عملي على الـ Strings</h2>
+<p>لو شغّلت <code>strings -n 10</code> (يعني أقل طول للـ String هو 10 حروف) على ملف Windows Executable، هتلاقي مخرجات زي:</p>
+<table>
+<thead>
+<tr>
+<th>الـ String المكتشفة</th>
+<th>الدلالة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>&quot;This program cannot be run in DOS mode&quot;</td>
+<td>جملة موجودة في كل ملفات EXE، دليل واضح إن الملف executable</td>
+</tr>
+<tr>
+<td>MSVBVM60.DLL</td>
+<td>مكتبة مرتبطة بـ Microsoft Visual Basic Virtual Machine، معناها البرنامج اتعمل بـ Visual Basic</td>
+</tr>
+<tr>
+<td>&quot;REATTACKED&quot;</td>
+<td>String غريبة ممكن تكون فريدة لعائلة Malware معينة، مفيدة للتعرف على ملفات مشابهة لاحقًا</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+جزء كبير من الـ Bytes في أي Executable بيكون غير قابل للطباعة، فمفيش Strings تظهر منه. الأجزاء القابلة للطباعة بس (زي &quot;MZ&quot; في البداية) لو أقل من الحد الأدنى المحدد (10 حروف هنا) مش هتظهر في المخرجات.</p>
+</blockquote>
+<h2>الـ Strings بترتيب Bytes وEncodings مختلفة</h2>
+<h3>تذكير مهم</h3>
+<p>مش كل الـ Encodings هي ASCII، ومش كل حرف بياخد Byte واحدة بالظبط! لو استخدمت أمر strings العادي بس، ممكن تفوّت Strings مهمة جدًا مكتوبة بترميز تاني.</p>
+<h3>خيار -e في أمر strings</h3>
+<table>
+<thead>
+<tr>
+<th>الرمز</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>s</td>
+<td>حروف 7-bit مفردة (ASCII، الافتراضي)</td>
+</tr>
+<tr>
+<td>S</td>
+<td>حروف 8-bit مفردة</td>
+</tr>
+<tr>
+<td>b</td>
+<td>16-bit Big Endian</td>
+</tr>
+<tr>
+<td>l</td>
+<td>16-bit Little Endian</td>
+</tr>
+<tr>
+<td>B</td>
+<td>32-bit Big Endian</td>
+</tr>
+<tr>
+<td>L</td>
+<td>32-bit Little Endian</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+<strong>Little Endian</strong> معناها إن الـ Byte الأقل أهمية (Least Significant Byte) بييجي أولًا. لو استخدمت وضع ASCII بس، ومفيش Strings ظهرت، جرّب الـ Encodings التانية زي <code>-e l</code> (16-bit little endian) قبل ما تستسلم — لأن النص ممكن يكون UTF-16، ومع ASCII هتفسّره غلط كأنه مجموعة حروف مفردة مفصولة بـ Null Bytes.</p>
+</blockquote>
+<h2>إزاي الـ Strings بتساعدنا</h2>
+<h3>أهميتها للـ Static Analysis</h3>
+<p>كتير من الـ <strong>IOCs (Indicators of Compromise)</strong> بتكون Strings عادية قابلة للطباعة. النظر في Strings بتاعة Executable طريقة ممتازة للتعرف على:</p>
+<ul>
+<li>الملفات اللي ممكن الـ Malware يُنزّلها.</li>
+<li>الـ Domains أو IP Addresses اللي هيتواصل معاها.</li>
+<li>الـ Registry Keys المتأثرة.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+تحليل الـ Strings من غير ما تشغّل البرنامج بيتسمى <strong>Static Analysis</strong> وهو آمن تمامًا. البديل هو <strong>Dynamic Analysis</strong>، وده لما تسيب البرنامج يشتغل فعليًا في Sandbox أو Virtual Machine.</p>
+</blockquote>
+<h3>مميزات إضافية</h3>
+<ul>
+<li>بتشتغل كويس على <strong>PCAP files, PDFs, Pictures</strong> وأنواع تانية كتير، مش بس على Executables.</li>
+<li>بتساعدك تكتشف Domains, User-Agents, Cookies, URLs بسهولة من داخل الملفات.</li>
+</ul>
+<h3>القيود</h3>
+<ul>
+<li>**مش هتشتغل على الملفات المضغوطة (Compressed)**، لأن الضغط بيغيّر البنية الداخلية للملف خالص.</li>
+</ul>
+<h3>Strings من الذاكرة (Memory)</h3>
+<p>فيه طريقة أكتر تقدمًا بتستخرج الـ Strings من الذاكرة (Memory Bytes) لبرنامج شغّال فعليًا. الطريقة دي هي <strong>Dynamic Analysis</strong> لأن البرنامج لازم يكون شغّال.</p>
+<blockquote>
+<p>[!NOTE]
+لو الـ Malware مُشفّر أو &quot;Packed&quot;، ممكن يظهر Strings في الذاكرة ماكانتش تظهر في الـ Static Analysis العادي. لو شفت Strings في Sandbox معينة (زي hybrid-analysis) ومالقتهاش لما شغّلت أمر strings بنفسك، ده غالبًا لأنها اتستخرجت من الذاكرة أثناء التشغيل الفعلي.</p>
+</blockquote>
+<h2>Summary</h2>
+<ul>
+<li>أي ملف هو مجرد <strong>سلسلة من الـ Bytes</strong>؛ الامتداد (Extension) مالوش معنى حقيقي في تحديد النوع.</li>
+<li>بعض الملفات &quot;Plaintext&quot; (كل الحروف قابلة للطباعة) وبعضها &quot;Binary&quot; (فيها Bytes غير قابلة للطباعة).</li>
+<li>أمر <strong>file</strong> في Linux هو أول أداة سريعة للتعرف على نوع الملف.</li>
+<li><strong>Magic Bytes</strong> (أو File Signature) هي أول شوية Bytes بتحدد نوع الملف، وممكن تشوفها بأداة زي hexdump.</li>
+<li>الملفات المتداخلة (Nested Files) محتاجة أدوات زي <strong>foremost, binwalk, scalpel</strong> عشان تُكتشف.</li>
+<li><strong>Polyglot Files</strong> هي ملفات صالحة بأكتر من صيغة واحدة في نفس الوقت.</li>
+<li><strong>Unicode</strong> بيعرّف الحروف كـ Code Points، والـ <strong>Encoding</strong> (ASCII, UTF-8, UTF-16, UTF-32) بيحدد إزاي بتتحول لـ Bytes فعلية.</li>
+<li><strong>Strings</strong> هي سلاسل متصلة من الحروف القابلة للطباعة، وأداة <strong>strings</strong> في Linux بتستخرجها.</li>
+<li>لازم تجرب Encodings مختلفة مع أمر strings (باستخدام <code>-e</code>) عشان ماتفوّتش أدلة مهمة.</li>
+<li>تحليل الـ Strings هو <strong>Static Analysis</strong> آمن، ومفيد جدًا للتعرف على IOCs بدون تشغيل الملف.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+We&#39;ll understand that any file is fundamentally just a sequence of bytes, and we&#39;ll learn how to identify a file&#39;s type without relying on its extension, using tools such as the <strong>file command</strong>, <strong>hexdump</strong>, <strong>magic bytes</strong>, and <strong>strings</strong>. We&#39;ll also cover the concepts of Unicode and encoding and how they affect extracting strings from any file.</p>
+</blockquote>
+
+<h2>Introduction</h2>
+<p>In this section, we&#39;ll dive into the nature of files at the byte level and learn how to analyze them to determine their type and content and extract additional information from them. Understanding files at this level is a core skill, because there are many situations where you&#39;ll need it. For example, if you get a PCAP in which an infected machine made a GET request to a certain URL and received a certain file... what is that file? And how do we know whether it&#39;s dangerous or not?</p>
+<h2>File Content: What Is a File, Really?</h2>
+<p>At the most basic level, <strong>a file is just a sequence of bytes</strong>. That sequence can represent anything:</p>
+<ul>
+<li>It could be plain text, such as a PowerShell script.</li>
+<li>It could be a compiled program, such as an executable.</li>
+</ul>
+<p>Each file type (PDF, DOCX, TXT) has unique characteristics, and the program that opens it has to interpret the byte sequence in its own way to display it on screen. Each type works in a completely different way and has different security implications.</p>
+<h3>The hexdump Tool</h3>
+<p>If you want to see the raw bytes of any file, you can use a tool like <strong>hexdump</strong>. The output consists of 3 columns:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Left column</td>
+<td>The offset from the beginning of the file</td>
+</tr>
+<tr>
+<td>Middle column</td>
+<td>The bytes represented in hex</td>
+</tr>
+<tr>
+<td>Right column</td>
+<td>The same bytes represented as ASCII characters (where possible)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+If you run hexdump on a random PDF file, you&#39;ll find the letters &quot;PDF&quot; in the first few bytes — an easy hint that we&#39;re looking at the PDF format, even if we didn&#39;t know that to begin with.</p>
+</blockquote>
+<h2>Identifying the File Type</h2>
+<h3>The Scenario</h3>
+<p>A machine downloaded a file from <code>http://mystery.com/x</code>. What type of file is it? Is it dangerous?</p>
+<p>After extracting the file with a tool like <strong>Wireshark</strong>, there are several methods you can use:</p>
+<ol>
+<li>Run the <strong>file</strong> command in Linux to try to identify the type automatically.</li>
+<li>Run a hexdump and look for <strong>Magic Bytes</strong>.</li>
+<li>Examine the <strong>Strings</strong> for clues or nested content.</li>
+<li>Run automated analysis in a <strong>Sandbox</strong> or <strong>Virtual Machine</strong> (Dynamic Analysis).</li>
+</ol>
+<h2>Using the file Command</h2>
+<p>The Linux <strong>file</strong> command is the first quick attempt at identifying any file. This tool has a large library of known formats and can determine a file&#39;s type based on its bytes.</p>
+<h3>Example</h3>
+<p>If you have 6 files with no extension and you run the command:</p>
+<pre><code class="language-bash">file *
+</code></pre>
+<p>The result might be:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A, F</td>
+<td>Windows Executable</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Linux Executable</td>
+</tr>
+<tr>
+<td>C</td>
+<td>PNG Image</td>
+</tr>
+<tr>
+<td>D</td>
+<td>SVG Image</td>
+</tr>
+<tr>
+<td>E</td>
+<td>PDF File</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+If the file is just plain text, the file command will usually report it as &quot;ASCII text&quot;. The exception is when the text is a known scripting language, such as a bash script, which may show up as &quot;Bourne-Again shell script, ASCII text executable&quot;.</p>
+</blockquote>
+<h2>Magic Bytes</h2>
+<h3>How Does the file Command Work?</h3>
+<p>By recognizing <strong>Magic Bytes</strong>, also known as the <strong>File Signature</strong>. Almost every file format has a standard that defines how its bytes must be organized, and one of the most important features of that structure is a <strong>Signifier</strong> in the first few bytes of the file that confirms its type.</p>
+<h3>The Most Common Magic Bytes</h3>
+<table>
+<thead>
+<tr>
+<th>File Type</th>
+<th>First Bytes (Hex)</th>
+<th>ASCII</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EXE</td>
+<td>4D 5A</td>
+<td>MZ</td>
+</tr>
+<tr>
+<td>ZIP, DOCX, XLSX, PPTX</td>
+<td>50 4B 03 04</td>
+<td>PK..</td>
+</tr>
+<tr>
+<td>GZ</td>
+<td>1F 8B</td>
+<td>..</td>
+</tr>
+<tr>
+<td>PDF</td>
+<td>25 50 44 46 2D</td>
+<td>%PDF-</td>
+</tr>
+<tr>
+<td>RTF</td>
+<td>7B 5C 72 74 66 31</td>
+<td>{\rtf1</td>
+</tr>
+<tr>
+<td>PNG</td>
+<td>89 50 4E 47 0D 0A 1A 0A</td>
+<td>.PNG...</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Notice something odd: <strong>ZIP</strong> files have the same magic bytes as <strong>Microsoft Office</strong> documents (DOCX, XLSX, PPTX). That&#39;s because Office documents are actually <strong>ZIP files</strong>! You can change the extension, unzip it, and see the internal components the file was built from.</p>
+</blockquote>
+<p>Not all magic bytes have a readable ASCII representation (the printable characters are in bold in the table), and in that case you&#39;ll need to use <strong>hexdump</strong> to identify them manually.</p>
+<h2>Nested Files</h2>
+<h3>Why Not Rely on the file Command Alone?</h3>
+<p>The file command works well when the file is already separate, but if you&#39;re looking at a raw stream of bytes coming from a PCAP, or a file embedded inside another file, the file command <strong>won&#39;t be able to identify it</strong>. This is where you have to rely on your knowledge of magic bytes.</p>
+<h3>The Nested Files Technique</h3>
+<p>Some file types (such as a Word doc or a PDF) allow additional files to be embedded inside them, and this is a common phishing technique. Tools such as <strong>foremost</strong>, <strong>binwalk</strong>, and <strong>scalpel</strong> are designed to search for magic bytes at <strong>any point</strong> inside the file, not just at the beginning, and can extract nested files automatically.</p>
+<h3>Example</h3>
+<p>In a malicious .doc file, we might find the magic bytes of a compressed ZIP file embedded inside it. The two letters <strong>PK</strong> are the easiest thing to spot, followed by non-printable bytes such as <code>0x03</code> and <code>0x04</code>.</p>
+<blockquote>
+<p>[!TIP]
+If you&#39;re interested in going deeper into this topic for malware analysis, the SANS <strong>FOR610: Reverse Engineering Malware</strong> course covers it in detail.</p>
+</blockquote>
+<h2>Polyglots</h2>
+<h3>What Makes a File Valid?</h3>
+<p>The answer is <strong>not the name or the extension</strong>; it <strong>depends 100% on the bytes themselves</strong>. If the magic bytes indicate the file is a PDF, the content follows the PDF specification, and it opens in a PDF reader, then by every measure it is a PDF file.</p>
+<h3>But Could It Be Something Else Too?</h3>
+<p>Yes! This is what&#39;s called a <strong>Polyglot File</strong> — a file that is valid in more than one format at the same time. A fun example: an image posted on Twitter that is a fully working image, but if you extract it as an archive, you&#39;ll find a <strong>multi-part RAR</strong> archive containing Shakespeare&#39;s text inside!</p>
+<blockquote>
+<p>[!WARNING]
+Although using polyglots in a security context isn&#39;t common, it can be a very clever way to hide a malicious file if an attacker decides to use it. Standards can be combined so that the same byte sequence is read correctly by more than one program at the same time.</p>
+</blockquote>
+<h2>Unicode and Encoding</h2>
+<h3>The Core Idea</h3>
+<p>Since most of the world doesn&#39;t use English ASCII characters alone, there has to be a broader character mapping. <strong>Unicode</strong> is the system that ultimately won, and it defines more than <strong>1.1 million characters</strong> as <strong>Code Points</strong>, with each character written as <code>U+</code> followed by a number (for example, A = U+41).</p>
+<h3>Code Point vs. Encoding</h3>
+<p>The code point is the character&#39;s number itself, while <strong>the encoding</strong> is the way the code point is converted into actual bytes inside the file. Some of the most common encodings:</p>
+<table>
+<thead>
+<tr>
+<th>Encoding</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ASCII</td>
+<td>One character = one byte; covers English characters only</td>
+</tr>
+<tr>
+<td>UTF-8</td>
+<td>Variable length; uses the least space</td>
+</tr>
+<tr>
+<td>UTF-16</td>
+<td>Variable length; usually uses 2 bytes per character</td>
+</tr>
+<tr>
+<td>UTF-32</td>
+<td>Constant length; always 4 bytes per character</td>
+</tr>
+</tbody></table>
+<h3>A Practical Example</h3>
+<p>The phrase &quot;学SEC450&quot; (学 means &quot;study&quot; in Kanji) can be written as 3 completely different byte sequences:</p>
+<pre><code>UTF-8  = e5ada6 53 45 43 34 35 30
+UTF-16 = 5b66 0053 0045 0043 0034 0035 0030
+UTF-32 = 00005b66 00000053 00000045 00000043 00000034 00000035 00000030
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Encoding</th>
+<th>Representation Length</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UTF-8</td>
+<td>Variable</td>
+<td>English characters have the same values as ASCII, but the Kanji needs more than one byte</td>
+</tr>
+<tr>
+<td>UTF-16</td>
+<td>Fixed in this example (2 bytes per character)</td>
+<td>All characters are represented with the same length</td>
+</tr>
+<tr>
+<td>UTF-32</td>
+<td>Always fixed (4 bytes)</td>
+<td>Less efficient, but easier to interpret</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+If you try to decode text written in UTF-8 using the wrong table, such as ASCII, UTF-16, or UTF-32, you&#39;ll get garbled, unreadable characters. You need to know the correct encoding to read the text properly.</p>
+</blockquote>
+<h2>What Are Strings?</h2>
+<p>Since files are just sequences of bytes from 0 to 255 (0x0 to 0xFF in hex), encoding standards such as <strong>ASCII</strong> map some of those bytes to printable characters.</p>
+<h3>Definition</h3>
+<p>A <strong>String</strong> is a contiguous sequence of printable characters that ends as soon as it hits a non-printable byte.</p>
+<h3>Example</h3>
+<p>If the file contains the bytes <code>[00 01 02 03 74 65 73 74 04 05 06]</code>, the only string will be &quot;test&quot;, because it&#39;s the only group of consecutive printable characters.</p>
+<h3>Classification: Plaintext vs. Binary</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Plaintext</td>
+<td>The entire file is printable characters, so the whole file is &quot;one long string&quot;</td>
+<td>txt, vbs, ps1, js</td>
+</tr>
+<tr>
+<td>Binary</td>
+<td>Contains both printable and non-printable bytes</td>
+<td>zip, docx, exe, jpg</td>
+</tr>
+</tbody></table>
+<h3>The strings Command in Linux</h3>
+<p>It prints every contiguous sequence of printable characters in a given file by trying to decode it with different standards. Running it on a plaintext file won&#39;t give you anything useful (since the whole file is a single string), but running it on a binary file such as an executable can reveal metadata, URLs, or other important information.</p>
+<h2>A Practical Strings Example</h2>
+<p>If you run <code>strings -n 10</code> (meaning the minimum string length is 10 characters) on a Windows executable, you&#39;ll find output like:</p>
+<table>
+<thead>
+<tr>
+<th>Discovered String</th>
+<th>What It Indicates</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>&quot;This program cannot be run in DOS mode&quot;</td>
+<td>A phrase found in every EXE file; clear evidence that the file is an executable</td>
+</tr>
+<tr>
+<td>MSVBVM60.DLL</td>
+<td>A library associated with the Microsoft Visual Basic Virtual Machine, meaning the program was built with Visual Basic</td>
+</tr>
+<tr>
+<td>&quot;REATTACKED&quot;</td>
+<td>An unusual string that may be unique to a specific malware family; useful for identifying similar files later</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+A large portion of the bytes in any executable is non-printable, so no strings come out of it. Printable parts (like &quot;MZ&quot; at the beginning) won&#39;t appear in the output if they are shorter than the specified minimum (10 characters here).</p>
+</blockquote>
+<h2>Strings in Different Byte Orders and Encodings</h2>
+<h3>An Important Reminder</h3>
+<p>Not all encodings are ASCII, and not every character takes exactly one byte! If you only use the default strings command, you might miss very important strings written in a different encoding.</p>
+<h3>The -e Option of the strings Command</h3>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>s</td>
+<td>Single 7-bit characters (ASCII, the default)</td>
+</tr>
+<tr>
+<td>S</td>
+<td>Single 8-bit characters</td>
+</tr>
+<tr>
+<td>b</td>
+<td>16-bit Big Endian</td>
+</tr>
+<tr>
+<td>l</td>
+<td>16-bit Little Endian</td>
+</tr>
+<tr>
+<td>B</td>
+<td>32-bit Big Endian</td>
+</tr>
+<tr>
+<td>L</td>
+<td>32-bit Little Endian</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+<strong>Little Endian</strong> means the least significant byte comes first. If you only use ASCII mode and no strings show up, try the other encodings such as <code>-e l</code> (16-bit little endian) before giving up — the text might be UTF-16, and with ASCII you&#39;d misinterpret it as a set of single characters separated by null bytes.</p>
+</blockquote>
+<h2>How Strings Help Us</h2>
+<h3>Their Value for Static Analysis</h3>
+<p>Many <strong>IOCs (Indicators of Compromise)</strong> are ordinary printable strings. Looking at an executable&#39;s strings is an excellent way to identify:</p>
+<ul>
+<li>Files the malware might download.</li>
+<li>Domains or IP addresses it will communicate with.</li>
+<li>Affected registry keys.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+Analyzing strings without running the program is called <strong>Static Analysis</strong>, and it is completely safe. The alternative is <strong>Dynamic Analysis</strong>, which is when you actually let the program run in a sandbox or virtual machine.</p>
+</blockquote>
+<h3>Additional Advantages</h3>
+<ul>
+<li>It works well on <strong>PCAP files, PDFs, Pictures</strong>, and many other types, not just executables.</li>
+<li>It helps you easily find domains, user-agents, cookies, and URLs inside files.</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+<li><strong>It won&#39;t work on compressed files</strong>, because compression completely changes the file&#39;s internal structure.</li>
+</ul>
+<h3>Strings from Memory</h3>
+<p>There&#39;s a more advanced method that extracts strings from the memory bytes of a program that is actually running. This method is <strong>Dynamic Analysis</strong>, because the program has to be running.</p>
+<blockquote>
+<p>[!NOTE]
+If the malware is encrypted or &quot;packed,&quot; strings may appear in memory that didn&#39;t show up in normal static analysis. If you see strings in a particular sandbox (such as hybrid-analysis) but didn&#39;t find them when you ran the strings command yourself, it&#39;s most likely because they were extracted from memory during actual execution.</p>
+</blockquote>
+<h2>Summary</h2>
+<ul>
+<li>Any file is just a <strong>sequence of bytes</strong>; the extension has no real meaning in determining the type.</li>
+<li>Some files are &quot;Plaintext&quot; (all characters are printable) and some are &quot;Binary&quot; (they contain non-printable bytes).</li>
+<li>The Linux <strong>file</strong> command is the first quick tool for identifying a file&#39;s type.</li>
+<li><strong>Magic Bytes</strong> (or the File Signature) are the first few bytes that determine a file&#39;s type, and you can view them with a tool like hexdump.</li>
+<li>Nested files require tools such as <strong>foremost, binwalk, scalpel</strong> to be discovered.</li>
+<li><strong>Polyglot Files</strong> are files that are valid in more than one format at the same time.</li>
+<li><strong>Unicode</strong> defines characters as code points, and the <strong>Encoding</strong> (ASCII, UTF-8, UTF-16, UTF-32) determines how they are converted into actual bytes.</li>
+<li><strong>Strings</strong> are contiguous sequences of printable characters, and the Linux <strong>strings</strong> tool extracts them.</li>
+<li>You should try different encodings with the strings command (using <code>-e</code>) so you don&#39;t miss important evidence.</li>
+<li>Analyzing strings is safe <strong>Static Analysis</strong>, and it&#39;s very useful for identifying IOCs without running the file.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/endpoint-defense-in-depth/"><small>Previous</small>Endpoint Defense In Depth</a>
+        <a class="next" href="notes/sec450/how-linux-logging-works/"><small>Next</small>How Linux Logging Works</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

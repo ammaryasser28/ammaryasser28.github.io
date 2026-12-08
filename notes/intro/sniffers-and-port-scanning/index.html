@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sniffers &amp; Port Scanning | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how Sniffing tools capture raw traffic on the network and how Port Scanning tools discover the open doors on a given system, whether…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/sniffers-and-port-scanning/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/sniffers-and-port-scanning/">
+<meta property="og:title" content="Sniffers &amp; Port Scanning | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how Sniffing tools capture raw traffic on the network and how Port Scanning tools discover the open doors on a given system, whether…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/sniffers-and-port-scanning.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sniffers &amp; Port Scanning, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Sniffers & Port Scanning","description":"You'll understand how Sniffing tools capture raw traffic on the network and how Port Scanning tools discover the open doors on a given system, whether…","url":"https://ammaryasser28.github.io/notes/intro/sniffers-and-port-scanning/","image":"https://ammaryasser28.github.io/og/intro/sniffers-and-port-scanning.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-09-07"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Sniffers & Port Scanning","item":"https://ammaryasser28.github.io/notes/intro/sniffers-and-port-scanning/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Sniffers &amp; Port Scanning</li></ol></nav>
+      <header class="note-head"><h1>Sniffers &amp; Port Scanning</h1>
+        <p class="meta">Introduction to Cybersecurity · Network Attacks · Note 35 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sniffers and Port Scanning</td>
+<td>Intermediate</td>
+<td>~26 min</td>
+<td>Basic understanding of TCP/IP, the 3-Way Handshake, and common port numbers</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>الهدف من الـ Section ده: هتفهم إزاي أدوات الـ Sniffing بتلتقط حركة المرور الخام على الشبكة، وإزاي أدوات الـ Port Scanning بتكتشف الأبواب المفتوحة على نظام معين، سواء عن طريق TCP أو UDP، وهتشوف ليه أداة زي <strong>Nmap</strong> أهم بكتير من مجرد اكتشاف بورت مفتوح.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what a <strong>Sniffer</strong> does and why the placement of the network interface determines what traffic it can capture.</li>
+<li>Distinguish between a sniffer and a <strong>protocol analyzer</strong>, and explain why Wireshark is both.</li>
+<li>Compare <strong>Wireshark</strong> and <strong>TCPdump</strong> in terms of interface and typical use cases.</li>
+<li>Explain what a <strong>Port Scanner</strong> does and why it is one of the first steps in reconnaissance.</li>
+<li>Explain how TCP port scanning uses the 3-Way Handshake to determine if a port is open or closed.</li>
+<li>Explain how UDP port scanning works around the lack of a handshake using <strong>ICMP</strong>.</li>
+<li>Explain why identifying the exact service version (not just the port) is critical for an attacker, using a real CVE example.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#port-scanners-finding-open-doors">Port Scanners: Finding Open Doors</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#the-attack-process-step-by-step">The Attack Process, Step by Step</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#tcp-port-scanning-the-3-way-handshake-trick">TCP Port Scanning: The 3-Way Handshake Trick</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#udp-port-scanning-using-icmp-as-a-workaround">UDP Port Scanning: Using ICMP as a Workaround</a><ul>
+<li><a href="notes/intro/sniffers-and-port-scanning/#special-case-dns">Special Case: DNS</a></li>
+</ul>
+</li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#nmap-beyond-just-finding-open-ports">Nmap: Beyond Just Finding Open Ports</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#why-the-version-matters-so-much">Why the Version Matters So Much</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#real-world-example-apache-path-traversal">Real-World Example: Apache Path Traversal</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#port-scanning-flow-diagram">Port Scanning Flow Diagram</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#summary">Summary</a></li>
+</ul>
+<h2>Sniffers: Listening to Network Traffic</h2>
+<p><strong>Sniffer</strong> هو أداة سوفتوير بتلتقط (<strong>captures</strong>) حزم الشبكة (<strong>packets</strong>) اللي بتعدي من خلال واجهة الشبكة (<strong>network interface</strong>) اللي هو متصل بيها.</p>
+<h2>Why Placement Matters</h2>
+<p>مهم جدًا نفهم <strong>فين بالظبط (أي interface)</strong> إنت بتحط الـ sniffer، لأن ده اللي بيحدد بالظبط إيه حركة المرور اللي إنت فعليًا تقدر تشوفها.</p>
+<p>إنت تقدر تلتقط بس اللي بيعدي من خلال النقطة دي.</p>
+<p><strong>مثال</strong>: لو حطيت sniffer على واجهة (<strong>interface</strong>) فايروول الحدود (<strong>perimeter firewall</strong>، اللي مواجه للإنترنت)، هو هيلتقط بس حركة المرور الرايحة والجاية من وللإنترنت، هو مش هيشوف حركة المرور الداخلية بين جهازين على شبكتك المحلية، لأن حركة المرور دي أبدًا معتلمسش واجهة الفايروول أصلًا.</p>
+<blockquote>
+<p>[!TIP]
+فكّر في الـ sniffer زي كاميرا مراقبة موجهة على ممر واحد محدد، هي بس بتسجّل اللي بيعدي في الممر ده، مش اللي بيحصل في غرف تانية في المبنى.</p>
+</blockquote>
+<h2>Sniffer vs. Protocol Analyzer</h2>
+<p>فيه فرق مهم لازم نميّزه: الـ Sniffer بس بيلتقط الـ <strong>raw packets</strong>، أساسًا أصفار وواحدات في صيغة تقنية.</p>
+<p>عشان تفهم فعليًا إيه اللي جوه الـ packets دي (أي موقع اتزار، أي بيانات اتبعتت)، إنت محتاج <strong>protocol analyzer</strong> عشان يترجم البيانات الخام دي لصيغة مفهومة للبشر (<strong>human-readable format</strong>).</p>
+<h2>Popular Sniffing Tools</h2>
+<h3>Wireshark</h3>
+<p><strong>Wireshark</strong> هي أشهر أداة في المجال ده، وهي فعليًا sniffer و protocol analyzer في نفس الوقت مدمجين في تطبيق واحد.</p>
+<p>هي بتلتقط الحزم الخام (وظيفة الـ sniffer) <strong>و</strong> بتترجمها لتفاصيل منظمة ومقروءة، بتوريك عناوين الـ IP المصدر والوجهة، البروتوكولات، الـ headers، وحتى البيانات الفعلية جوه الحزمة، كل ده في واجهة بصرية جميلة (وظيفة الـ protocol analyzer).</p>
+<h3>TCPdump</h3>
+<p><strong>TCPdump</strong> أداة تانية شائعة، لكنها <strong>CLI-based</strong> (سطر أوامر، من غير واجهة رسومية).</p>
+<p>بما إنها معندهاش واجهة رسومية لازم ترندرها، هي أخف وأسرع، بتُستخدم عادةً على السيرفرات أو في المواقف اللي محتاجة التقاط سريع وخفيف (<strong>low-overhead</strong>) من غير بيئة desktop كاملة.</p>
+<p>مثال أمر:</p>
+<pre><code class="language-bash">tcpdump -n tcp
+</code></pre>
+<p>الأمر ده بيقول لنظامك: &quot;التقط واعرض packets الشبكة، وفلتر بالتحديد حركة مرور TCP، مع تعطيل ترجمة الأسماء (<strong>name resolutions</strong>) عشان تسرّع المخرجات.&quot;</p>
+<h2>Port Scanners: Finding Open Doors</h2>
+<p><strong>Port Scanner</strong> هي أداة بتُستخدم لاكتشاف أي بورتات مفتوحة على نظام مستهدف، بمعنى تاني، أي خدمات شغالة وقابلة إنها تستقبل اتصالات.</p>
+<p>دي واحدة من أول خطوات المهاجم بيعملها وهو بيخطط لهجوم عن بعد، إنت متقدرش تهاجم باب إنت مش عارف أصلًا إنه موجود.</p>
+<h2>The Attack Process, Step by Step</h2>
+<ol>
+<li>المهاجم الأول محتاج عنوان الـ IP بتاع الهدف (بيتلاقى من خلال تقنيات استطلاع مختلفة).</li>
+<li>بمجرد ما عنده الـ IP، هو بيمسحه عشان يلاقي أي بورتات مفتوحة.</li>
+<li>كل بورت مفتوح بيلمّح لنوع الخدمة الشغالة عليه، مثلًا، بورت 80 عادةً معناه سيرفر ويب HTTP شغال، بورت 22 معناه SSH، بورت 3389 معناه Remote Desktop.</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+تخيل لص ماشي حوالين بيت بيتحقق من كل باب وشباك عشان يشوف أنهي واحد مفتوح، الـ port scanner بيعمل النسخة الرقمية من كده، بيتحقق من كل باب (بورت) على نظام معين عشان يشوف أنهي واحد هيرد.</p>
+</blockquote>
+<h2>TCP Port Scanning: The 3-Way Handshake Trick</h2>
+<p>الـ port scanners بتعتمد على إزاي الـ TCP طبيعيًا بيتصرف وهو بيحاول يأسس اتصال (نفس عملية الـ handshake اللي أي اتصال عادي بيعديها).</p>
+<p>العملية:</p>
+<ol>
+<li>الـ scanner بيبعت <strong>TCP SYN packet</strong> للبورت المستهدف.</li>
+<li>لو البورت <strong>مفتوح</strong>، النظام بيرد بـ <strong>SYN-ACK packet</strong>.</li>
+<li>لو البورت <strong>مقفول</strong>، النظام بيرد بـ <strong>RST packet</strong> (reset)، معناه &quot;مفيش خدمة سامعة هنا، الاتصال مرفوض.&quot;</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+ده زي دق باب، لو حد فتحه وقال &quot;أهلًا&quot; (SYN-ACK)، الباب ده مفتوح (مستخدم). لو صوت صاح &quot;محدش عايش هنا، امشي&quot; (RST)، الباب ده مقفول.</p>
+</blockquote>
+<p>الطريقة دي شغالة كويس جدًا مع الـ TCP لأنه عنده عملية handshake رسمية مبنية فيه. لكن ده بيثير سؤال: إيه بخصوص الـ <strong>UDP</strong>؟ الـ UDP معندوش handshake، مفيش SYN، مفيش RST، فإزاي الـ scanner يعرف هل بورت UDP مفتوح؟</p>
+<h2>UDP Port Scanning: Using ICMP as a Workaround</h2>
+<p>بما إن الـ UDP معندوش عملية handshake، الـ scanners لازم يستخدموا حل بديل ذكي (<strong>clever workaround</strong>) بيتضمن الـ <strong>ICMP</strong> (البروتوكول المستخدم عادةً للتشخيصات ورسائل الأخطاء في الشبكة، زي الـ ping).</p>
+<p>العملية:</p>
+<ol>
+<li>الـ scanner بيبعت <strong>UDP packet</strong> مباشرة للـ IP والبورت المستهدف.</li>
+<li>نظام تشغيل الهدف بيتحقق: &quot;فيه حاجة سامعة على البورت ده؟&quot;</li>
+<li>لو البورت <strong>مقفول</strong>: نظام التشغيل بيرد برسالة <strong>ICMP Destination Unreachable</strong>، بتقول تحديدًا للـ scanner: &quot;الـ packet بتاعك وصل، لكن مفيش حاجة سامعة على البورت ده.&quot;</li>
+<li>لو البورت <strong>مفتوح</strong>: في معظم الحالات، إنت هتاخد <strong>مفيش رد خالص</strong>، صمت.</li>
+</ol>
+<p>الـ scanner لازم يفسّر عدم وجود رد كعلامة محتملة على إن البورت مفتوح (رغم إن ده مش مؤكد 100%، بما إن الـ packets ممكن كمان تتفقد أو تتفلتر ببساطة).</p>
+<blockquote>
+<p>[!NOTE]
+الـ <strong>ICMP</strong> اتصمم خصيصًا من طرف مجموعة بروتوكولات الإنترنت (<strong>Internet Protocol suite</strong>) عشان يبلّغ عن أخطاء ومشاكل توصيل لبروتوكولات تانية زي UDP وTCP، بما إن الـ UDP نفسه معندوش طريقة مدمجة يقول بيها &quot;البورت مقفول&quot;، هو بيستعير الـ ICMP عشان يوصّل الرسالة دي بدل كده.</p>
+</blockquote>
+<h3>Special Case: DNS</h3>
+<p>بعض الخدمات المبنية على UDP، زي <strong>DNS</strong> (بورت 53)، فعليًا بترد حتى وهي بتتفحص، لأن خدمة الـ DNS نفسها بتبعت رد كجزء من التشغيل العادي بتاعها.</p>
+<p>فالـ scanners أحيانًا بتاخد إجابة أوضح وخاصة بالبروتوكول لبعض خدمات UDP المعروفة.</p>
+<h2>Nmap: Beyond Just Finding Open Ports</h2>
+<p><strong>Nmap</strong> هي أكتر أداة استخدامًا لعمل port scanning، بيستخدمها المهاجمين ومتخصصي الأمن على حد سواء (هي أداة شرعية وأساسية للمدافعين كمان، مش بس أداة اختراق).</p>
+<p>الـ Nmap كمان يقدر يكتشف:</p>
+<ul>
+<li>نظام التشغيل بتاع الهدف.</li>
+<li>الخدمة بالتحديد الشغالة على بورت معين.</li>
+<li>نسخة الخدمة دي (مثلًا، مش بس &quot;سيرفر ويب&quot;، لكن تحديدًا &quot;Apache 2.4.49&quot;).</li>
+</ul>
+<h2>Why the Version Matters So Much</h2>
+<p>بمجرد ما المهاجم يعرف السوفتوير والنسخة بالتحديد، هو يقدر يدوّر في قواعد بيانات الثغرات العامة (<strong>public vulnerability databases</strong>) على نقاط ضعف معروفة وموثقة في النسخة دي بالتحديد، وبعدين يستخدم exploit موجود بالفعل ضدها.</p>
+<blockquote>
+<p>[!IMPORTANT]
+معرفة إنه &quot;سيرفر ويب&quot; مش مفيدة قوي، لكن معرفة إنه تحديدًا &quot;Apache 2.4.49&quot; ممكن توصّل مباشرة لهجوم فعلي شغال.</p>
+</blockquote>
+<p>ده بالظبط السبب اللي بيخلي مفهوم <strong>الصلاحية الأقل (least privilege)</strong> مهم بالنسبة للبورتات كمان: افتح بس البورتات اللي نظامك فعليًا محتاجها، ومفيش غيرها.</p>
+<blockquote>
+<p>[!WARNING]
+كل بورت مفتوح غير ضروري هو باب محتمل ممكن المهاجم يكتشفه ويستغله، كل ما البواب المفتوحة تقل، كل ما سطح الهجوم (<strong>attack surface</strong>) بيصغر.</p>
+</blockquote>
+<h2>Real-World Example: Apache Path Traversal</h2>
+<p>مثال واقعي: <strong>Apache Path Traversal (CVE-2021-41773)</strong> هي ثغرة شهيرة من سنة 2021 أثّرت بالتحديد على نسخة Apache 2.4.49 بس.</p>
+<p>المهاجم اللي بيشغّل Nmap كان يقدر يعرف فورًا لو الهدف عرضة للاستغلال بمجرد ما يشوف رقم النسخة ده بالتحديد في نتائج المسح.</p>
+<h2>Port Scanning Flow Diagram</h2>
+<p>المخطط التالي بيوضح الفرق بين مسار فحص TCP باستخدام الـ handshake ومسار فحص UDP باستخدام ICMP كحل بديل:</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph TCPScan[&quot;TCP Port Scanning&quot;]
+        direction LR
+        T1[&quot;Scanner Sends SYN Packet&quot;] --&gt; T2{&quot;Port State&quot;}
+        T2 --&gt;|&quot;Open&quot;| T3[&quot;Target Responds SYN-ACK&quot;]
+        T2 --&gt;|&quot;Closed&quot;| T4[&quot;Target Responds RST&quot;]
+    end
+    subgraph UDPScan[&quot;UDP Port Scanning&quot;]
+        direction LR
+        U1[&quot;Scanner Sends UDP Packet&quot;] --&gt; U2{&quot;Port State&quot;}
+        U2 --&gt;|&quot;Closed&quot;| U3[&quot;Target Responds&lt;br/&gt;ICMP Destination Unreachable&quot;]
+        U2 --&gt;|&quot;Open&quot;| U4[&quot;No Response&lt;br/&gt;Silence Interpreted as Possibly Open&quot;]
+    end
+</code></pre>
+<h2>Career Connection</h2>
+<p>فهم أدوات الـ Sniffing والـ Port Scanning له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>Pentesting</strong>، استخدام Nmap وWireshark جزء أساسي جدًا من مرحلة الاستطلاع (<strong>reconnaissance</strong>) في أي اختبار اختراق.</li>
+<li>في مجال <strong>SOC</strong>، تحليل حركة مرور ملتقطة بأدوات زي Wireshark بيساعد في التحقيق في حوادث أمنية وفهم طبيعة الهجوم.</li>
+<li>في مجال <strong>Vulnerability Management</strong>، فهم إزاي المهاجمين بيستخدموا معلومات النسخة (زي Apache 2.4.49) بيساعد في تحديد أولوية إصلاح الثغرات المرتبطة بخدمات محددة.</li>
+<li>في مجال <strong>Network Security Engineering</strong>، تطبيق مبدأ الصلاحية الأقل على البورتات المفتوحة جزء أساسي من تقليل سطح الهجوم.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Sniffer</strong></td>
+<td>أداة تلتقط حزم الشبكة الخام المارة عبر واجهة شبكة معينة.</td>
+</tr>
+<tr>
+<td><strong>Protocol Analyzer</strong></td>
+<td>أداة تترجم البيانات الخام الملتقطة إلى صيغة مفهومة للبشر.</td>
+</tr>
+<tr>
+<td><strong>Wireshark</strong></td>
+<td>أداة تجمع بين وظيفتي الـ sniffer والـ protocol analyzer في واجهة رسومية واحدة.</td>
+</tr>
+<tr>
+<td><strong>TCPdump</strong></td>
+<td>أداة التقاط حزم خفيفة تعمل عبر سطر الأوامر (CLI).</td>
+</tr>
+<tr>
+<td><strong>Port Scanner</strong></td>
+<td>أداة تكتشف البورتات المفتوحة والخدمات الشغالة على نظام مستهدف.</td>
+</tr>
+<tr>
+<td><strong>ICMP</strong></td>
+<td>بروتوكول يُستخدم للإبلاغ عن الأخطاء وتشخيص الشبكة، يُستعار لأغراض فحص بورتات UDP.</td>
+</tr>
+<tr>
+<td><strong>Nmap</strong></td>
+<td>أداة مسح شبكات شائعة الاستخدام تكشف البورتات المفتوحة، نظام التشغيل، والخدمات ونسخها.</td>
+</tr>
+<tr>
+<td><strong>Least Privilege (for Ports)</strong></td>
+<td>مبدأ فتح البورتات الضرورية فقط لتقليل سطح الهجوم.</td>
+</tr>
+<tr>
+<td><strong>Attack Surface</strong></td>
+<td>مجموع النقاط المحتملة التي يمكن للمهاجم استغلالها للوصول إلى نظام أو شبكة.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Sniffer</strong> بيلتقط حركة مرور الشبكة الخام، لكنه بيشوف بس اللي بيعدي من خلال الـ interface اللي هو متصل بيها بالتحديد، فمكان وضعه بيحدد بالظبط إيه اللي هيقدر يشوفه.</li>
+<li><strong>Wireshark</strong> هي sniffer وprotocol analyzer في نفس الوقت (واجهة رسومية)، بينما <strong>TCPdump</strong> أداة أخف وأسرع تعمل عبر سطر الأوامر.</li>
+<li><strong>Port Scanner</strong> بيكتشف أي بورتات مفتوحة على هدف معين، وده من أول خطوات المهاجم في أي هجوم عن بعد.</li>
+<li>فحص بورتات <strong>TCP</strong> بيعتمد على الـ 3-Way Handshake: SYN-ACK معناه البورت مفتوح، RST معناه البورت مقفول.</li>
+<li>فحص بورتات <strong>UDP</strong> أصعب لأنه معندوش handshake، فبيعتمد على <strong>ICMP</strong>: رسالة &quot;Destination Unreachable&quot; معناها البورت مقفول، بينما الصمت ممكن يعني إن البورت مفتوح (مش مؤكد 100%).</li>
+<li><strong>Nmap</strong> أداة قوية جدًا بتقدر تكتشف مش بس البورتات المفتوحة، لكن كمان نظام التشغيل، الخدمة، ونسختها بالتحديد.</li>
+<li>معرفة النسخة بالتحديد (زي Apache 2.4.49) بتوصّل المهاجم مباشرة لثغرات موثقة معروفة، زي ثغرة <strong>Apache Path Traversal (CVE-2021-41773)</strong> الحقيقية من 2021.</li>
+<li>مبدأ <strong>least privilege</strong> على البورتات، افتح بس اللي محتاجه فعليًا، جزء أساسي من تقليل سطح الهجوم.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sniffers and Port Scanning</td>
+<td>Intermediate</td>
+<td>~26 min</td>
+<td>Basic understanding of TCP/IP, the 3-Way Handshake, and common port numbers</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how Sniffing tools capture raw traffic on the network and how Port Scanning tools discover the open doors on a given system, whether over TCP or UDP, and you&#39;ll see why a tool like <strong>Nmap</strong> is much more important than just finding an open port.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what a <strong>Sniffer</strong> does and why the placement of the network interface determines what traffic it can capture.</li>
+<li>Distinguish between a sniffer and a <strong>protocol analyzer</strong>, and explain why Wireshark is both.</li>
+<li>Compare <strong>Wireshark</strong> and <strong>TCPdump</strong> in terms of interface and typical use cases.</li>
+<li>Explain what a <strong>Port Scanner</strong> does and why it is one of the first steps in reconnaissance.</li>
+<li>Explain how TCP port scanning uses the 3-Way Handshake to determine if a port is open or closed.</li>
+<li>Explain how UDP port scanning works around the lack of a handshake using <strong>ICMP</strong>.</li>
+<li>Explain why identifying the exact service version (not just the port) is critical for an attacker, using a real CVE example.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#port-scanners-finding-open-doors">Port Scanners: Finding Open Doors</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#the-attack-process-step-by-step">The Attack Process, Step by Step</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#tcp-port-scanning-the-3-way-handshake-trick">TCP Port Scanning: The 3-Way Handshake Trick</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#udp-port-scanning-using-icmp-as-a-workaround">UDP Port Scanning: Using ICMP as a Workaround</a><ul>
+<li><a href="notes/intro/sniffers-and-port-scanning/#special-case-dns">Special Case: DNS</a></li>
+</ul>
+</li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#nmap-beyond-just-finding-open-ports">Nmap: Beyond Just Finding Open Ports</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#why-the-version-matters-so-much">Why the Version Matters So Much</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#real-world-example-apache-path-traversal">Real-World Example: Apache Path Traversal</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#port-scanning-flow-diagram">Port Scanning Flow Diagram</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/sniffers-and-port-scanning/#summary">Summary</a></li>
+</ul>
+<h2>Sniffers: Listening to Network Traffic</h2>
+<p>A <strong>Sniffer</strong> is a software tool that <strong>captures</strong> network <strong>packets</strong> passing through the <strong>network interface</strong> it&#39;s connected to.</p>
+<h2>Why Placement Matters</h2>
+<p>It&#39;s very important to understand <strong>exactly where (on which interface)</strong> you place the sniffer, because that determines exactly what traffic you can actually see.</p>
+<p>You can only capture what passes through that point.</p>
+<p><strong>Example</strong>: if you place a sniffer on the <strong>interface</strong> of the <strong>perimeter firewall</strong> (the one facing the internet), it will only capture traffic going to and coming from the internet. It won&#39;t see internal traffic between two devices on your local network, because that traffic never touches the firewall&#39;s interface at all.</p>
+<blockquote>
+<p>[!TIP]
+Think of the sniffer as a security camera pointed at one specific hallway: it only records what passes through that hallway, not what happens in other rooms in the building.</p>
+</blockquote>
+<h2>Sniffer vs. Protocol Analyzer</h2>
+<p>There&#39;s an important distinction to make: a Sniffer only captures <strong>raw packets</strong>, which are basically ones and zeros in a technical format.</p>
+<p>To actually understand what&#39;s inside those packets (which website was visited, what data was sent), you need a <strong>protocol analyzer</strong> to translate that raw data into a <strong>human-readable format</strong>.</p>
+<h2>Popular Sniffing Tools</h2>
+<h3>Wireshark</h3>
+<p><strong>Wireshark</strong> is the best-known tool in this field, and it&#39;s actually a sniffer and a protocol analyzer at the same time, combined in a single application.</p>
+<p>It captures the raw packets (the sniffer&#39;s job) <strong>and</strong> translates them into organized, readable details, showing you the source and destination IP addresses, the protocols, the headers, and even the actual data inside the packet, all in a nice visual interface (the protocol analyzer&#39;s job).</p>
+<h3>TCPdump</h3>
+<p><strong>TCPdump</strong> is another common tool, but it&#39;s <strong>CLI-based</strong> (command line, with no graphical interface).</p>
+<p>Since it has no graphical interface to render, it&#39;s lighter and faster, and it&#39;s usually used on servers or in situations that call for quick, <strong>low-overhead</strong> capture without a full desktop environment.</p>
+<p>Example command:</p>
+<pre><code class="language-bash">tcpdump -n tcp
+</code></pre>
+<p>This command tells your system: &quot;Capture and display network packets, filtering specifically for TCP traffic, and disable <strong>name resolutions</strong> to speed up the output.&quot;</p>
+<h2>Port Scanners: Finding Open Doors</h2>
+<p>A <strong>Port Scanner</strong> is a tool used to discover any open ports on a target system — in other words, any services that are running and able to accept connections.</p>
+<p>This is one of the first steps an attacker takes when planning a remote attack: you can&#39;t attack a door you don&#39;t even know exists.</p>
+<h2>The Attack Process, Step by Step</h2>
+<ol>
+<li>The attacker first needs the target&#39;s IP address (found through various reconnaissance techniques).</li>
+<li>Once they have the IP, they scan it to find any open ports.</li>
+<li>Each open port hints at the type of service running on it. For example, port 80 usually means an HTTP web server is running, port 22 means SSH, and port 3389 means Remote Desktop.</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+Imagine a burglar walking around a house checking every door and window to see which one is open. A port scanner does the digital version of that, checking every door (port) on a system to see which one answers.</p>
+</blockquote>
+<h2>TCP Port Scanning: The 3-Way Handshake Trick</h2>
+<p>Port scanners rely on how TCP naturally behaves when it tries to establish a connection (the same handshake process that any normal connection goes through).</p>
+<p>The process:</p>
+<ol>
+<li>The scanner sends a <strong>TCP SYN packet</strong> to the target port.</li>
+<li>If the port is <strong>open</strong>, the system responds with a <strong>SYN-ACK packet</strong>.</li>
+<li>If the port is <strong>closed</strong>, the system responds with an <strong>RST packet</strong> (reset), which means &quot;No service is listening here; connection refused.&quot;</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+It&#39;s like knocking on a door: if someone opens it and says &quot;Hello&quot; (SYN-ACK), that door is open (in use). If a voice shouts &quot;Nobody lives here, go away&quot; (RST), that door is closed.</p>
+</blockquote>
+<p>This method works very well with TCP because it has a formal handshake process built in. But that raises a question: what about <strong>UDP</strong>? UDP has no handshake — no SYN, no RST — so how does the scanner know whether a UDP port is open?</p>
+<h2>UDP Port Scanning: Using ICMP as a Workaround</h2>
+<p>Since UDP has no handshake process, scanners have to use a <strong>clever workaround</strong> involving <strong>ICMP</strong> (the protocol normally used for diagnostics and error messages on the network, such as ping).</p>
+<p>The process:</p>
+<ol>
+<li>The scanner sends a <strong>UDP packet</strong> directly to the target IP and port.</li>
+<li>The target&#39;s operating system checks: &quot;Is anything listening on this port?&quot;</li>
+<li>If the port is <strong>closed</strong>: the operating system replies with an <strong>ICMP Destination Unreachable</strong> message, telling the scanner specifically: &quot;Your packet arrived, but nothing is listening on this port.&quot;</li>
+<li>If the port is <strong>open</strong>: in most cases, you&#39;ll get <strong>no response at all</strong> — silence.</li>
+</ol>
+<p>The scanner has to interpret the absence of a response as a possible sign that the port is open (although this isn&#39;t 100% certain, since packets can also simply be lost or filtered).</p>
+<blockquote>
+<p>[!NOTE]
+<strong>ICMP</strong> was designed specifically as part of the <strong>Internet Protocol suite</strong> to report errors and delivery problems for other protocols such as UDP and TCP. Since UDP itself has no built-in way to say &quot;the port is closed,&quot; it borrows ICMP to deliver that message instead.</p>
+</blockquote>
+<h3>Special Case: DNS</h3>
+<p>Some UDP-based services, such as <strong>DNS</strong> (port 53), actually do respond even while being scanned, because the DNS service itself sends a reply as part of its normal operation.</p>
+<p>So scanners sometimes get a clearer, protocol-specific answer for certain well-known UDP services.</p>
+<h2>Nmap: Beyond Just Finding Open Ports</h2>
+<p><strong>Nmap</strong> is the most widely used tool for port scanning, used by attackers and security professionals alike (it&#39;s a legitimate and essential tool for defenders too, not just a hacking tool).</p>
+<p>Nmap can also detect:</p>
+<ul>
+<li>The target&#39;s operating system.</li>
+<li>The specific service running on a given port.</li>
+<li>The version of that service (for example, not just &quot;a web server,&quot; but specifically &quot;Apache 2.4.49&quot;).</li>
+</ul>
+<h2>Why the Version Matters So Much</h2>
+<p>Once the attacker knows the exact software and version, they can search <strong>public vulnerability databases</strong> for known, documented weaknesses in that specific version, and then use an existing exploit against it.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Knowing that it&#39;s &quot;a web server&quot; isn&#39;t very useful, but knowing that it&#39;s specifically &quot;Apache 2.4.49&quot; can lead directly to a real, working attack.</p>
+</blockquote>
+<p>This is exactly why the concept of <strong>least privilege</strong> matters for ports too: open only the ports your system actually needs, and nothing else.</p>
+<blockquote>
+<p>[!WARNING]
+Every unnecessary open port is a potential door the attacker can discover and exploit. The fewer open doors there are, the smaller the <strong>attack surface</strong> becomes.</p>
+</blockquote>
+<h2>Real-World Example: Apache Path Traversal</h2>
+<p>A real-world example: <strong>Apache Path Traversal (CVE-2021-41773)</strong> is a well-known vulnerability from 2021 that affected only Apache version 2.4.49 specifically.</p>
+<p>An attacker running Nmap could immediately tell whether the target was vulnerable as soon as they saw that specific version number in the scan results.</p>
+<h2>Port Scanning Flow Diagram</h2>
+<p>The following diagram shows the difference between the TCP scanning path using the handshake and the UDP scanning path using ICMP as a workaround:</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph TCPScan[&quot;TCP Port Scanning&quot;]
+        direction LR
+        T1[&quot;Scanner Sends SYN Packet&quot;] --&gt; T2{&quot;Port State&quot;}
+        T2 --&gt;|&quot;Open&quot;| T3[&quot;Target Responds SYN-ACK&quot;]
+        T2 --&gt;|&quot;Closed&quot;| T4[&quot;Target Responds RST&quot;]
+    end
+    subgraph UDPScan[&quot;UDP Port Scanning&quot;]
+        direction LR
+        U1[&quot;Scanner Sends UDP Packet&quot;] --&gt; U2{&quot;Port State&quot;}
+        U2 --&gt;|&quot;Closed&quot;| U3[&quot;Target Responds&lt;br/&gt;ICMP Destination Unreachable&quot;]
+        U2 --&gt;|&quot;Open&quot;| U4[&quot;No Response&lt;br/&gt;Silence Interpreted as Possibly Open&quot;]
+    end
+</code></pre>
+<h2>Career Connection</h2>
+<p>Understanding Sniffing and Port Scanning tools has direct applications in several career paths:</p>
+<ul>
+<li>In <strong>Pentesting</strong>, using Nmap and Wireshark is a very essential part of the <strong>reconnaissance</strong> phase in any penetration test.</li>
+<li>In <strong>SOC</strong> work, analyzing traffic captured with tools like Wireshark helps in investigating security incidents and understanding the nature of an attack.</li>
+<li>In <strong>Vulnerability Management</strong>, understanding how attackers use version information (such as Apache 2.4.49) helps prioritize fixing vulnerabilities tied to specific services.</li>
+<li>In <strong>Network Security Engineering</strong>, applying the principle of least privilege to open ports is an essential part of reducing the attack surface.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Sniffer</strong></td>
+<td>A tool that captures raw network packets passing through a specific network interface.</td>
+</tr>
+<tr>
+<td><strong>Protocol Analyzer</strong></td>
+<td>A tool that translates captured raw data into a human-readable format.</td>
+</tr>
+<tr>
+<td><strong>Wireshark</strong></td>
+<td>A tool that combines the functions of a sniffer and a protocol analyzer in a single graphical interface.</td>
+</tr>
+<tr>
+<td><strong>TCPdump</strong></td>
+<td>A lightweight packet capture tool that runs from the command line (CLI).</td>
+</tr>
+<tr>
+<td><strong>Port Scanner</strong></td>
+<td>A tool that discovers the open ports and running services on a target system.</td>
+</tr>
+<tr>
+<td><strong>ICMP</strong></td>
+<td>A protocol used for error reporting and network diagnostics, borrowed for UDP port scanning purposes.</td>
+</tr>
+<tr>
+<td><strong>Nmap</strong></td>
+<td>A widely used network scanning tool that reveals open ports, the operating system, and services and their versions.</td>
+</tr>
+<tr>
+<td><strong>Least Privilege (for Ports)</strong></td>
+<td>The principle of opening only the necessary ports to reduce the attack surface.</td>
+</tr>
+<tr>
+<td><strong>Attack Surface</strong></td>
+<td>The total set of potential points an attacker could exploit to gain access to a system or network.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>A <strong>Sniffer</strong> captures raw network traffic, but it only sees what passes through the specific interface it&#39;s connected to, so where you place it determines exactly what it can see.</li>
+<li><strong>Wireshark</strong> is a sniffer and a protocol analyzer at the same time (with a graphical interface), while <strong>TCPdump</strong> is a lighter, faster tool that runs from the command line.</li>
+<li>A <strong>Port Scanner</strong> discovers any open ports on a given target, and it&#39;s one of the attacker&#39;s first steps in any remote attack.</li>
+<li><strong>TCP</strong> port scanning relies on the 3-Way Handshake: SYN-ACK means the port is open, RST means the port is closed.</li>
+<li><strong>UDP</strong> port scanning is harder because UDP has no handshake, so it relies on <strong>ICMP</strong>: a &quot;Destination Unreachable&quot; message means the port is closed, while silence may mean the port is open (not 100% certain).</li>
+<li><strong>Nmap</strong> is a very powerful tool that can detect not only open ports, but also the operating system, the service, and its exact version.</li>
+<li>Knowing the exact version (such as Apache 2.4.49) leads the attacker straight to known, documented vulnerabilities, such as the real <strong>Apache Path Traversal (CVE-2021-41773)</strong> vulnerability from 2021.</li>
+<li>The principle of <strong>least privilege</strong> for ports — open only what you actually need — is an essential part of reducing the attack surface.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/network-attacks-introduction/"><small>Previous</small>Network Attacks — Introduction</a>
+        <a class="next" href="notes/intro/spoofing/"><small>Next</small>Spoofing</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

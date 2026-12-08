@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physical Layer | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how the first layer of the OSI Model (the Physical Layer) works, how data is converted into physical signals and back into data again,…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/physical-layer/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/physical-layer/">
+<meta property="og:title" content="Physical Layer | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how the first layer of the OSI Model (the Physical Layer) works, how data is converted into physical signals and back into data again,…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/physical-layer.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Physical Layer, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Physical Layer","description":"You'll understand how the first layer of the OSI Model (the Physical Layer) works, how data is converted into physical signals and back into data again,…","url":"https://ammaryasser28.github.io/notes/pre-security/physical-layer/","image":"https://ammaryasser28.github.io/og/pre-security/physical-layer.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-12"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Physical Layer","item":"https://ammaryasser28.github.io/notes/pre-security/physical-layer/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Physical Layer</li></ol></nav>
+      <header class="note-head"><h1>Physical Layer</h1>
+        <p class="meta">Pre-Security · The OSI Model — Lower Layers · Note 7 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم إزاي أول طبقة في الـ OSI Model (Physical Layer) بتشتغل، إزاي البيانات بتتحول لإشارات فيزيائية وترجع تاني بيانات، وليه الأمان الفيزيائي (Physical Security) في الطبقة دي أساس مهم جدًا مهما كانت الشبكة محمية Software-wise.</p>
+</blockquote>
+
+</li>
+<li><a href="notes/pre-security/physical-layer/#characteristics">Characteristics</a></li>
+<li><a href="notes/pre-security/physical-layer/#soc-analyst-perspective">SOC Analyst Perspective</a></li>
+<li><a href="notes/pre-security/physical-layer/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>Overview</h2>
+<p>الـ <strong>Physical Layer</strong> هي أول وأقل طبقة في الـ OSI Model. هي المسؤولة عن إنشاء الاتصال الفيزيائي (Physical Connection) بين الأجهزة، ونقل البيانات على هيئة <strong>Raw Bits</strong> (0 و 1).</p>
+<p>الطبقة دي بتركز بس على الـ Hardware والإشارات (Signals)، من غير أي فهم لمعنى البيانات نفسها، ولا MAC Addresses، ولا IP Addresses.</p>
+<blockquote>
+<p>[!NOTE]
+فكر في الطبقة دي زي &quot;السلك&quot; أو &quot;الهوا&quot; اللي بينقل الصوت في المكالمة - هي مش فاهمة إنت بتقول إيه، هي بس ناقلة الإشارة من مكان لمكان.</p>
+</blockquote>
+<hr>
+<h2>How the Physical Layer Works</h2>
+<h3>Sending Data</h3>
+<ul>
+<li>Converts binary data (0s and 1s) into physical signals</li>
+<li>Signals may be <strong>electrical, optical, or wireless</strong></li>
+<li>Transmits signals through cables or wireless media</li>
+</ul>
+<h3>Receiving Data</h3>
+<ul>
+<li>Detects incoming signals</li>
+<li>Converts signals back into binary form</li>
+<li>Passes bits to the <strong>Data Link Layer</strong></li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    Bits1[&quot;Binary Data (0s and 1s)&quot;] --&gt; Signal[&quot;Physical Signal (Electrical/Optical/Wireless)&quot;]
+    Signal --&gt; Medium[&quot;Transmission Medium (Cable/Air)&quot;]
+    Medium --&gt; Signal2[&quot;Detected Signal at Receiver&quot;]
+    Signal2 --&gt; Bits2[&quot;Converted back to Binary&quot;]
+    Bits2 --&gt; DataLink[&quot;Passed to Data Link Layer&quot;]
+</code></pre>
+<hr>
+<h2>Key Responsibilities</h2>
+<ul>
+<li>Transmitting raw bits between devices</li>
+<li>Handling physical connections and media</li>
+<li>Defining signal types and hardware specifications</li>
+<li>Supporting higher OSI layers</li>
+</ul>
+<hr>
+<h2>Physical Layer Devices</h2>
+<h3>Hub</h3>
+<ul>
+<li>Broadcasts data to all connected ports</li>
+<li>Causes collisions and security risks</li>
+<li>Considered obsolete today</li>
+</ul>
+<h3>Repeater</h3>
+<ul>
+<li>Regenerates weak signals</li>
+<li>Extends network distance</li>
+</ul>
+<h3>Modem</h3>
+<ul>
+<li>Converts digital signals to analog and vice versa</li>
+<li>Connects local networks to ISPs</li>
+</ul>
+<h3>Cables and Media</h3>
+<ul>
+<li>Ethernet cables</li>
+<li>Fiber optic cables</li>
+<li>Wireless radio signals</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+الـ Hub اتناقشنا عليه قبل كده في درس الـ Network Devices، وبرضو هنا بنأكد إنه <strong>Obsolete</strong> لأنه بيسبب Collisions ومشاكل أمنية بسبب الـ Broadcasting لكل الأجهزة.</p>
+</blockquote>
+<hr>
+<h2>Functions of the Physical Layer</h2>
+<h3>Bit Synchronization</h3>
+<p>بتوفر التوقيت (Clocking) عشان تخلي المرسل والمستقبل متزامنين على مستوى الـ Bit، يعني الاتنين فاهمين إمتى يبدأ الـ Bit وإمتى يخلص بالظبط.</p>
+<h3>Bit Rate Control</h3>
+<p>بتحدد سرعة نقل البيانات (Bits per Second)، يعني كام Bit بيتنقل في الثانية الواحدة.</p>
+<h3>Physical Topology</h3>
+<p>بتحدد إزاي الأجهزة متوزعة فيزيائيًا في الشبكة:</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Bus[&quot;Bus Topology&quot;]
+        direction LR
+        B1[&quot;Device 1&quot;] --- BLine[&quot;Shared Cable&quot;] --- B2[&quot;Device 2&quot;]
+        BLine --- B3[&quot;Device 3&quot;]
+    end
+</code></pre>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Star[&quot;Star Topology&quot;]
+        Center[&quot;Central Hub/Switch&quot;]
+        Center --- S1[&quot;Device 1&quot;]
+        Center --- S2[&quot;Device 2&quot;]
+        Center --- S3[&quot;Device 3&quot;]
+    end
+</code></pre>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Mesh[&quot;Mesh Topology&quot;]
+        M1[&quot;Device 1&quot;] --- M2[&quot;Device 2&quot;]
+        M1 --- M3[&quot;Device 3&quot;]
+        M1 --- M4[&quot;Device 4&quot;]
+        M2 --- M3
+        M2 --- M4
+        M3 --- M4
+    end
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Topology</th>
+<th>Description</th>
+<th>Fault Tolerance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bus</td>
+<td>كل الأجهزة متوصلة بكابل واحد مشترك</td>
+<td>ضعيف - لو الكابل الرئيسي اتقطع، الشبكة كلها بتقع</td>
+</tr>
+<tr>
+<td>Star</td>
+<td>كل الأجهزة متوصلة بجهاز مركزي (Hub/Switch)</td>
+<td>متوسط - عطل جهاز واحد ملوش تأثير، بس عطل المركز بيوقف الكل</td>
+</tr>
+<tr>
+<td>Mesh</td>
+<td>كل جهاز متوصل بكل الأجهزة التانية مباشرة</td>
+<td>قوي جدًا - فيه مسارات بديلة كتير لو مسار وقع</td>
+</tr>
+</tbody></table>
+<h3>Transmission Mode</h3>
+<p>بتحدد إزاي البيانات بتتدفق بين الأجهزة:</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Simplex[&quot;Simplex - One Way Only&quot;]
+        SA[&quot;Sender&quot;] --&gt; SB[&quot;Receiver&quot;]
+    end
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph HalfDuplex[&quot;Half-Duplex - Two Way, Not Simultaneous&quot;]
+        HA[&quot;Device A&quot;] -.-&gt; HB[&quot;Device B&quot;]
+        HB -.-&gt; HA
+    end
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph FullDuplex[&quot;Full-Duplex - Two Way, Simultaneous&quot;]
+        FA[&quot;Device A&quot;] --&gt; FB[&quot;Device B&quot;]
+        FB --&gt; FA
+    end
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Description</th>
+<th>Real-World Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Simplex</td>
+<td>اتجاه واحد بس</td>
+<td>Keyboard to Computer</td>
+</tr>
+<tr>
+<td>Half-Duplex</td>
+<td>اتجاهين لكن مش في نفس الوقت</td>
+<td>Walkie-Talkie</td>
+</tr>
+<tr>
+<td>Full-Duplex</td>
+<td>اتجاهين في نفس الوقت</td>
+<td>Phone Call</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Characteristics</h2>
+<ul>
+<li>No error detection or correction</li>
+<li>No addressing or data interpretation</li>
+<li>Works only with signals and hardware</li>
+<li>Relies on higher layers for intelligence</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+بما إن الطبقة دي <strong>مفهاش أي Error Detection أو Correction</strong>، فأي مشكلة في الإشارة (زي Noise أو Attenuation) لازم تتصلح في طبقات أعلى (زي الـ Data Link Layer اللي بتستخدم آليات زي CRC للتأكد من سلامة البيانات).</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+الأمان في الـ Physical Layer غالبًا بيتم إهماله لأن التركيز الأكبر بيكون على الـ Software Security، لكن لو حد قدر يوصل فيزيائيًا لـ Cable أو Switch، ممكن يعمل ضرر كبير جدًا حتى لو كل الـ Software Defenses شغالة تمام.</p>
+</blockquote>
+<p>من أهم مخاطر الـ Physical Layer اللي الـ SOC Analyst لازم يكون واعي بيها:</p>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cable Tapping / Wiretapping</td>
+<td>توصيل جهاز غير مصرح بيه بالكابل لسرقة البيانات (خصوصًا في الكابلات النحاسية القديمة)</td>
+</tr>
+<tr>
+<td>Rogue Device Connection</td>
+<td>توصيل جهاز غريب (زي Laptop أو Switch) في Port فاضي من غير علم الـ IT Team</td>
+</tr>
+<tr>
+<td>Signal Jamming</td>
+<td>التشويش على الإشارات اللاسلكية لمنع الاتصال (Denial of Service على مستوى الإشارة)</td>
+</tr>
+<tr>
+<td>Physical Theft / Tampering</td>
+<td>سرقة أو العبث بالـ Hardware نفسه (Servers, Switches, Cables)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+من أهم وسائل الحماية على مستوى الـ Physical Layer:</p>
+<ul>
+<li><strong>Network Access Control (NAC)</strong>: يمنع أي جهاز غير مصرح بيه من الاتصال حتى لو وصل فيزيائيًا للـ Port</li>
+<li><strong>Port Security على الـ Switches</strong>: يقفل أو ينبه لو جهاز بـ MAC Address غريب اتوصل</li>
+<li><strong>Physical Security Controls</strong>: زي غرف السيرفرات المقفولة، وكاميرات المراقبة، وسجلات الدخول</li>
+</ul>
+</blockquote>
+<p>من ناحية الـ MITRE ATT&amp;CK، محاولات الوصول الفيزيائي غالبًا بترتبط بـ:</p>
+<ul>
+<li><strong>T1200 - Hardware Additions</strong>: إضافة جهاز Hardware غير مصرح بيه للشبكة (زي USB Rogue Device أو Network Implant) عشان يستخدم كنقطة دخول للهجوم</li>
+</ul>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>Physical Layer</strong> هي أساس الـ OSI Model، وبتنقل البيانات على هيئة Raw Bits عبر إشارات كهربائية أو ضوئية أو لاسلكية</li>
+<li>بتشمل أجهزة زي <strong>Hub, Repeater, Modem</strong> ووسائط زي الكابلات النحاسية والفايبر والإشارات اللاسلكية</li>
+<li>بتحدد وظائف أساسية زي <strong>Bit Synchronization, Bit Rate Control, Physical Topology (Bus/Star/Mesh), Transmission Mode (Simplex/Half-Duplex/Full-Duplex)</strong></li>
+<li><strong>مفيهاش Error Detection ولا Addressing</strong> - كل ده بيتم في طبقات أعلى</li>
+<li>من ناحية الـ SOC: الأمان الفيزيائي (Physical Security) لازم ياخد اهتمام حقيقي، لأن أي وصول فيزيائي غير مصرح بيه (زي Rogue Devices أو Cable Tapping) ممكن يتخطى كل طبقات الحماية الـ Software (مرتبط بـ MITRE T1200 - Hardware Additions)</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll understand how the first layer of the OSI Model (the Physical Layer) works, how data is converted into physical signals and back into data again, and why physical security at this layer is a very important foundation, no matter how well the network is protected software-wise.</p>
+</blockquote>
+
+</li>
+<li><a href="notes/pre-security/physical-layer/#characteristics">Characteristics</a></li>
+<li><a href="notes/pre-security/physical-layer/#soc-analyst-perspective">SOC Analyst Perspective</a></li>
+<li><a href="notes/pre-security/physical-layer/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>Overview</h2>
+<p>The <strong>Physical Layer</strong> is the first and lowest layer of the OSI Model. It&#39;s responsible for establishing the physical connection between devices and transmitting data in the form of <strong>Raw Bits</strong> (0s and 1s).</p>
+<p>This layer focuses only on hardware and signals, without any understanding of what the data itself means, and with no MAC addresses or IP addresses.</p>
+<blockquote>
+<p>[!NOTE]
+Think of this layer like the &quot;wire&quot; or the &quot;air&quot; that carries the sound in a phone call: it doesn&#39;t understand what you&#39;re saying; it just carries the signal from one place to another.</p>
+</blockquote>
+<hr>
+<h2>How the Physical Layer Works</h2>
+<h3>Sending Data</h3>
+<ul>
+<li>Converts binary data (0s and 1s) into physical signals</li>
+<li>Signals may be <strong>electrical, optical, or wireless</strong></li>
+<li>Transmits signals through cables or wireless media</li>
+</ul>
+<h3>Receiving Data</h3>
+<ul>
+<li>Detects incoming signals</li>
+<li>Converts signals back into binary form</li>
+<li>Passes bits to the <strong>Data Link Layer</strong></li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    Bits1[&quot;Binary Data (0s and 1s)&quot;] --&gt; Signal[&quot;Physical Signal (Electrical/Optical/Wireless)&quot;]
+    Signal --&gt; Medium[&quot;Transmission Medium (Cable/Air)&quot;]
+    Medium --&gt; Signal2[&quot;Detected Signal at Receiver&quot;]
+    Signal2 --&gt; Bits2[&quot;Converted back to Binary&quot;]
+    Bits2 --&gt; DataLink[&quot;Passed to Data Link Layer&quot;]
+</code></pre>
+<hr>
+<h2>Key Responsibilities</h2>
+<ul>
+<li>Transmitting raw bits between devices</li>
+<li>Handling physical connections and media</li>
+<li>Defining signal types and hardware specifications</li>
+<li>Supporting higher OSI layers</li>
+</ul>
+<hr>
+<h2>Physical Layer Devices</h2>
+<h3>Hub</h3>
+<ul>
+<li>Broadcasts data to all connected ports</li>
+<li>Causes collisions and security risks</li>
+<li>Considered obsolete today</li>
+</ul>
+<h3>Repeater</h3>
+<ul>
+<li>Regenerates weak signals</li>
+<li>Extends network distance</li>
+</ul>
+<h3>Modem</h3>
+<ul>
+<li>Converts digital signals to analog and vice versa</li>
+<li>Connects local networks to ISPs</li>
+</ul>
+<h3>Cables and Media</h3>
+<ul>
+<li>Ethernet cables</li>
+<li>Fiber optic cables</li>
+<li>Wireless radio signals</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+We discussed the Hub earlier in the Network Devices lesson, and here we&#39;re emphasizing again that it&#39;s <strong>Obsolete</strong>, because it causes collisions and security problems by broadcasting to every device.</p>
+</blockquote>
+<hr>
+<h2>Functions of the Physical Layer</h2>
+<h3>Bit Synchronization</h3>
+<p>It provides timing (clocking) to keep the sender and receiver synchronized at the bit level, so both know exactly when each bit starts and ends.</p>
+<h3>Bit Rate Control</h3>
+<p>It defines the data transmission rate (bits per second), that is, how many bits are transferred each second.</p>
+<h3>Physical Topology</h3>
+<p>It defines how devices are physically arranged in the network:</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Bus[&quot;Bus Topology&quot;]
+        direction LR
+        B1[&quot;Device 1&quot;] --- BLine[&quot;Shared Cable&quot;] --- B2[&quot;Device 2&quot;]
+        BLine --- B3[&quot;Device 3&quot;]
+    end
+</code></pre>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Star[&quot;Star Topology&quot;]
+        Center[&quot;Central Hub/Switch&quot;]
+        Center --- S1[&quot;Device 1&quot;]
+        Center --- S2[&quot;Device 2&quot;]
+        Center --- S3[&quot;Device 3&quot;]
+    end
+</code></pre>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Mesh[&quot;Mesh Topology&quot;]
+        M1[&quot;Device 1&quot;] --- M2[&quot;Device 2&quot;]
+        M1 --- M3[&quot;Device 3&quot;]
+        M1 --- M4[&quot;Device 4&quot;]
+        M2 --- M3
+        M2 --- M4
+        M3 --- M4
+    end
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Topology</th>
+<th>Description</th>
+<th>Fault Tolerance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bus</td>
+<td>All devices are connected to a single shared cable</td>
+<td>Weak: if the main cable is cut, the whole network goes down</td>
+</tr>
+<tr>
+<td>Star</td>
+<td>All devices are connected to a central device (Hub/Switch)</td>
+<td>Medium: a single device failure has no effect, but a failure of the center stops everything</td>
+</tr>
+<tr>
+<td>Mesh</td>
+<td>Every device is connected directly to every other device</td>
+<td>Very strong: there are many alternative paths if one path goes down</td>
+</tr>
+</tbody></table>
+<h3>Transmission Mode</h3>
+<p>It defines how data flows between devices:</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Simplex[&quot;Simplex - One Way Only&quot;]
+        SA[&quot;Sender&quot;] --&gt; SB[&quot;Receiver&quot;]
+    end
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph HalfDuplex[&quot;Half-Duplex - Two Way, Not Simultaneous&quot;]
+        HA[&quot;Device A&quot;] -.-&gt; HB[&quot;Device B&quot;]
+        HB -.-&gt; HA
+    end
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph FullDuplex[&quot;Full-Duplex - Two Way, Simultaneous&quot;]
+        FA[&quot;Device A&quot;] --&gt; FB[&quot;Device B&quot;]
+        FB --&gt; FA
+    end
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Description</th>
+<th>Real-World Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Simplex</td>
+<td>One direction only</td>
+<td>Keyboard to Computer</td>
+</tr>
+<tr>
+<td>Half-Duplex</td>
+<td>Two directions, but not at the same time</td>
+<td>Walkie-Talkie</td>
+</tr>
+<tr>
+<td>Full-Duplex</td>
+<td>Two directions at the same time</td>
+<td>Phone Call</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Characteristics</h2>
+<ul>
+<li>No error detection or correction</li>
+<li>No addressing or data interpretation</li>
+<li>Works only with signals and hardware</li>
+<li>Relies on higher layers for intelligence</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+Since this layer <strong>has no error detection or correction</strong>, any signal problem (such as noise or attenuation) has to be handled at higher layers (such as the Data Link Layer, which uses mechanisms like CRC to verify data integrity).</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+Security at the Physical Layer is often neglected because the main focus is on software security, but if someone manages to physically reach a cable or a switch, they can do very serious damage even if all the software defenses are working perfectly.</p>
+</blockquote>
+<p>Some of the most important Physical Layer risks a SOC analyst should be aware of:</p>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cable Tapping / Wiretapping</td>
+<td>Connecting an unauthorized device to the cable to steal data (especially on older copper cables)</td>
+</tr>
+<tr>
+<td>Rogue Device Connection</td>
+<td>Plugging an unknown device (such as a laptop or a switch) into an empty port without the IT team&#39;s knowledge</td>
+</tr>
+<tr>
+<td>Signal Jamming</td>
+<td>Jamming wireless signals to prevent communication (Denial of Service at the signal level)</td>
+</tr>
+<tr>
+<td>Physical Theft / Tampering</td>
+<td>Stealing or tampering with the hardware itself (servers, switches, cables)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Some of the most important protections at the Physical Layer:</p>
+<ul>
+<li><strong>Network Access Control (NAC)</strong>: Prevents any unauthorized device from connecting, even if it physically reaches the port</li>
+<li><strong>Port Security on switches</strong>: Shuts down the port or raises an alert if a device with an unknown MAC address is connected</li>
+<li><strong>Physical Security Controls</strong>: Such as locked server rooms, surveillance cameras, and access logs</li>
+</ul>
+</blockquote>
+<p>From the MITRE ATT&amp;CK perspective, physical access attempts are often associated with:</p>
+<ul>
+<li><strong>T1200 - Hardware Additions</strong>: Adding an unauthorized hardware device to the network (such as a rogue USB device or a network implant) to use as an entry point for the attack</li>
+</ul>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>The <strong>Physical Layer</strong> is the foundation of the OSI Model, and it transmits data as raw bits through electrical, optical, or wireless signals</li>
+<li>It includes devices such as <strong>Hub, Repeater, Modem</strong> and media such as copper cables, fiber, and wireless signals</li>
+<li>It defines core functions such as <strong>Bit Synchronization, Bit Rate Control, Physical Topology (Bus/Star/Mesh), Transmission Mode (Simplex/Half-Duplex/Full-Duplex)</strong></li>
+<li><strong>It has no error detection and no addressing</strong>; all of that happens at higher layers</li>
+<li>From the SOC perspective: physical security deserves real attention, because any unauthorized physical access (such as rogue devices or cable tapping) can bypass all the software layers of protection (related to MITRE T1200 - Hardware Additions)</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/osi-model-overview/"><small>Previous</small>OSI Model — Overview</a>
+        <a class="next" href="notes/pre-security/data-link-layer/"><small>Next</small>Data Link Layer</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

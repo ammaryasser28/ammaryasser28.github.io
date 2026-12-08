@@ -1,0 +1,1267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interpreting Important Events | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We&#39;ll go through the most important events every SOC analyst must know by heart: logins on Windows and Linux, Process Creation, Firewall logs, Object…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/interpreting-important-events/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/interpreting-important-events/">
+<meta property="og:title" content="Interpreting Important Events | Blue Team Notes">
+<meta property="og:description" content="We&#39;ll go through the most important events every SOC analyst must know by heart: logins on Windows and Linux, Process Creation, Firewall logs, Object…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/interpreting-important-events.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interpreting Important Events, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Interpreting Important Events","description":"We'll go through the most important events every SOC analyst must know by heart: logins on Windows and Linux, Process Creation, Firewall logs, Object…","url":"https://ammaryasser28.github.io/notes/sec450/interpreting-important-events/","image":"https://ammaryasser28.github.io/og/sec450/interpreting-important-events.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-07-12","datePublished":"2026-07-12"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Interpreting Important Events","item":"https://ammaryasser28.github.io/notes/sec450/interpreting-important-events/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Interpreting Important Events</li></ol></nav>
+      <header class="note-head"><h1>Interpreting Important Events</h1>
+        <p class="meta">SANS SEC450 · 450.3 - Understanding Hosts, Logs, and Files · Note 22 of 23 · Updated <time datetime="2026-07-12">12 Jul 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هنعدي على أهم الـ Events اللي أي SOC Analyst لازم يعرفها بقلب إيده، من تسجيلات الدخول في Windows و Linux، لغاية الـ Process Creation, Firewall logs, Object Access, Services, Scheduled Tasks, USB events, User/Group management, Windows Defender, PowerShell logging، وأخيرًا بروتوكول Kerberos وكل الـ Event IDs المرتبطة بيه.</p>
+</blockquote>
+
+<h2>Introduction</h2>
+<p>في الـ Section ده هنتعرف على أهم الـ Events اللي بتظهر باستمرار في شغل الـ SOC، وهنفهم إزاي نفسّرها صح. المعرفة دي أساسية جدًا لأن نصف المعركة إنك تفهم إزاي الهجمات بتشتغل، والنص التاني إنك تعرف إيه هي الـ Logs اللي الهجمات دي بتسيبها وراها. الموضوع مش بسيط ومحتاج وقت ومجهود، لكن ده أساس شغل أي Analyst محترف.</p>
+<h2>تسجيلات الدخول في Windows: Event ID 4624/4625</h2>
+<p>تسجيلات الدخول (Logins) من أكتر الأحداث اللي هتقابلها باستمرار. الأحداث دي بتتسجل في <strong>Security log channel</strong> تحت:</p>
+<ul>
+<li><strong>Event ID 4624</strong> — تسجيل دخول ناجح.</li>
+<li><strong>Event ID 4625</strong> — تسجيل دخول فاشل.</li>
+</ul>
+<h3>الحقول الأهم في الـ Event</h3>
+<table>
+<thead>
+<tr>
+<th>الحقل</th>
+<th>الشرح</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Account Name</td>
+<td>الحساب اللي تم تسجيل الدخول بيه</td>
+</tr>
+<tr>
+<td>Account Domain</td>
+<td>لو حساب Active Directory، هيكون اسم الـ Domain. لو حساب Local، هيكون اسم الجهاز نفسه</td>
+</tr>
+<tr>
+<td>Logon Type</td>
+<td>نوع تسجيل الدخول (هنشرحه بالتفصيل تحت)</td>
+</tr>
+<tr>
+<td>Network Info</td>
+<td>معلومات عن الجهاز البعيد (لو تسجيل الدخول جه من الشبكة)</td>
+</tr>
+</tbody></table>
+<h3>أنواع الـ Logon Type</h3>
+<p>مش كل عمليات تسجيل الدخول في Windows متشابهة، والفرق ده مهم جدًا وقت التحقيق:</p>
+<table>
+<thead>
+<tr>
+<th>Logon Type</th>
+<th>الرقم</th>
+<th>الشرح</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Interactive (حساب Local)</td>
+<td>2</td>
+<td>المستخدم قاعد فعليًا قدام الجهاز</td>
+</tr>
+<tr>
+<td>Interactive (حساب Domain)</td>
+<td>11</td>
+<td>نفس الفكرة بس بحساب Domain</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>3</td>
+<td>زي الاتصال بـ File Share أو SMB Connection</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>5</td>
+<td>تسجيل دخول Service بحسابه الخاص</td>
+</tr>
+<tr>
+<td>RDP</td>
+<td>10</td>
+<td>تسجيل دخول عن بُعد عبر Remote Desktop</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+لو شفت Logon Type رقم 2، ده معناه غالبًا إن الشخص عنده وصول فعلي (Physical Access) للجهاز. أما Logon Type رقم 10 فمعناه إن الدخول تم عبر الشبكة بس، وده فرق كبير وقت تحديد حجم الاختراق.</p>
+</blockquote>
+<h3>الضجيج (Noise) في Event ID 4624</h3>
+<p>الـ Event ID 4624 من أكتر الأحداث اللي <strong>لازم تعرفها كويس</strong>، لكن فيها ضجيج كبير لأن مش بس الـ User Accounts بتظهر فيها، لكن كمان <strong>Computer Accounts</strong> بتسجل دخول للـ Domain Controllers.</p>
+<blockquote>
+<p>[!TIP]
+أول خطوة شائعة لتصفية الضجيج هي إنك تستبعد كل الـ 4624 events اللي فيها **Account Name بينتهي بعلامة $**، لأن دي طريقة الـ Active Directory في الإشارة للـ Computer Accounts، ونشاطها نادرًا ما يكون مهم أمنيًا رغم إنها ممكن تمثل أكبر حجم من الـ Logs.</p>
+</blockquote>
+<h2>تسجيلات RunAs: Event ID 4648</h2>
+<p>الـ Event ID 4648 بيوثّق حاجة مختلفة تمامًا: أي حد استخدم أمر <strong>runas</strong> عشان يشغّل عملية بحساب مستخدم تاني.</p>
+<h3>التشبيه</h3>
+<p>الفكرة دي زي أمر <strong>sudo</strong> في Linux، لكنها أقل شيوعًا في Windows، وده اللي بيخليها مؤشر قوي على إن حساب معين اتخرق.</p>
+<h3>إيه اللي بيوضحه الـ Log</h3>
+<ul>
+<li><strong>Subject</strong> — مين اللي نفّذ العملية.</li>
+<li><strong>Account Whose Credentials Were Used</strong> — الحساب اللي اتحول له.</li>
+<li><strong>Target</strong> — فين تم استخدام الحساب ده.</li>
+</ul>
+<h3>مثال عملي</h3>
+<p>لو مهاجم عنده باسورد &quot;student&quot; و&quot;bob&quot;، لكن الوصول بتاعه متاح بس من لابتوب &quot;student&quot;، وعايز يوصل لبيانات &quot;bob&quot; بس، هيستخدم أمر runas عشان &quot;يبقى&quot; bob. كـ Defender، لو تعرف إن مفيش سبب منطقي إن حساب bob يُستخدم من لابتوب student، بقيت عندك <strong>حالة شاذة (Anomalous Condition)</strong> تقدر تكتشفها عن طريق الـ Event ID 4648.</p>
+<h2>تسجيلات الدخول في Linux</h2>
+<p>على عكس Windows، تسجيلات الدخول في Linux <strong>بسيطة نظريًا</strong> لكنها:</p>
+<ul>
+<li>غير متسقة (Inconsistent).</li>
+<li>بتتوزع على أكتر من سطر (Multi-line).</li>
+<li>غالبًا بتشير لـ <strong>pam</strong> (Pluggable Authentication Module).</li>
+</ul>
+<h3>مثال SSH login بمفتاح</h3>
+<pre><code>ubuntu sshd[459]: Connection from 123.45.67.89 port 57356 on 99.99.99.99 port 22
+ubuntu sshd[459]: Postponed publickey for root from 123.45.67.89 port 57356 ssh2 [preauth]
+ubuntu sshd[459]: Accepted publickey for root from 123.45.67.89 port 57356 ssh2: RSA SHA256:ao98RFOF9sdffaf09vijw877afsdlMfMFKLEe
+ubuntu sshd[459]: pam_unix(sshd:session): session opened for user root by (uid=0)
+ubuntu sshd[459]: Starting session: shell on pts/0 for root from 123.45.67.89 port 57356 id 0
+</code></pre>
+<p>المشكلة إن الرسائل بتتكتب بصيغة <strong>Syslog</strong> من غير أي Structure ثابت، وده بيصعّب الـ Parsing على الـ SIEM. عملية تسجيل الدخول نفسها بتتقسم على أكتر من سطر جزئي (Partial Info)، فلو عايز تفاصيل كاملة، لازم تقرأ كل الأسطر المرتبطة ببعض. الملف اللي بيسجل فيه ده غالبًا <code>/var/log/auth.log</code> أو <code>/var/log/secure</code>.</p>
+<h2>فشل تسجيل الدخول في Linux</h2>
+<p>للأسف مفيش حاجة زي <code>Event ID = 4625</code> في Linux تجمع كل حالات الفشل في مكان واحد. لازم تدور على أكتر من نمط.</p>
+<h3>أمثلة على أشكال الفشل المختلفة</h3>
+<table>
+<thead>
+<tr>
+<th>الحالة</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>اسم مستخدم غلط</td>
+<td><code>Dec 29 17:15:36 ubuntu sshd[14771]: Invalid user pi from 174.194.132.127</code></td>
+</tr>
+<tr>
+<td>باسورد غلط عبر SSH</td>
+<td><code>Dec 29 09:13:23 ubuntu sshd[54117]: Failed password for root from 174.194.132.127 port 55646 ssh2</code></td>
+</tr>
+<tr>
+<td>باسورد غلط على الـ Desktop</td>
+<td><code>Dec 29 09:19:19 ubuntu lightdm: pam_unix(lightdm:auth): authentication failure; ... user=student</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+الفشل عن بُعد بييجي معاه IP المصدر واسم المستخدم اللي اتحاول، لكن الباسورد المستخدم <strong>مايتكتبش أبدًا</strong> في الـ Log لأن ده هيكون مخاطرة أمنية.</p>
+</blockquote>
+<h2>لوجات إنشاء الـ Processes</h2>
+<p><strong>Process Creation Logs</strong> من أهم الـ Logs اللي ممكن تجمعها في أي بيئة. لازم تسجل:</p>
+<ul>
+<li>مسار واسم الملف القابل للتنفيذ (Executable).</li>
+<li>الـ Arguments اللي استخدمها البرنامج وقت التشغيل.</li>
+<li>الـ Parent Process.</li>
+<li>الـ Metadata: الـ Hash، حالة التوقيع (Signature)، إلخ.</li>
+</ul>
+<h3>المصادر</h3>
+<table>
+<thead>
+<tr>
+<th>النظام</th>
+<th>المصادر</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows</td>
+<td>Audit Policy, Sysmon, EDR</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>auditd, Snoopy, Sysdig, Auditbeat</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+تقريبًا كل الـ Malware هتسيب أثر في اللوج ده. الـ Arguments بتفرّق بين استخدام سليم لأداة زي PowerShell واستخدام خبيث بنفس الأداة، وده بيخلي هذا اللوج أداة قوية جدًا لكشف محاولات تجاوز الـ Application Control.</p>
+</blockquote>
+<pre><code class="language-mermaid">flowchart TD
+    A[Process Creation Log] --&gt; B[Executable path and name]
+    A --&gt; C[Command line arguments]
+    A --&gt; D[Parent process info]
+    A --&gt; E[Hash and signature status]
+</code></pre>
+<h2>لوجات الـ Process Creation في Windows</h2>
+<p>المصدرين الأساسيين:</p>
+<h3>Event ID 4688 (Security Channel)</h3>
+<p>جزء من الـ Built-in Auditing، ميزته الأساسية إنه <strong>مش محتاج أي Agent إضافي</strong> وغالبًا شغال فورًا لأن أغلب المؤسسات أصلًا بتجمع الـ Security log.</p>
+<h3>Sysmon Event ID 1 (Microsoft-Windows-Sysmon/Operational)</h3>
+<p>خيار أكتر تفصيلًا، محتاج تثبيت Driver و Service منفصلين. بيديك تفاصيل زيادة زي:</p>
+<ul>
+<li>وصف البرنامج، اسم المنتج، اسم الشركة (لو موقّع Digital signature).</li>
+<li>أكتر من نوع Hash داخل نفس الـ Log مباشرة.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+بفضل توفر الـ Hashes مباشرة في الـ Log، تقدر تبدأ فحص الـ Hash-based checks من غير ما تتفاعل مع الـ Endpoint أو الملف نفسه على الإطلاق. Sysmon في الحقيقة بيشتغل تقريبًا زي <strong>EDR مصغّر</strong>، لكن من غير قدرة على الاستجابة (Response).</p>
+</blockquote>
+<h2>لوجات الـ Process Creation في Linux: Auditd</h2>
+<p><strong>auditd</strong> هي الـ Linux Auditing Subsystem الأساسية، وهي موجودة تقريبًا في كل توزيعة.</p>
+<ul>
+<li>بتسجل: قراءة/كتابة الملفات، الـ System Calls، الأوامر المُنفّذة، محاولات تسجيل الدخول، وحركة الشبكة.</li>
+<li>أداة <strong>aureport</strong> بتولّد تقارير على كل الأحداث.</li>
+<li><strong>auditd مش بيمنع أي حاجة</strong>، هو بس بيسجل المعلومة.</li>
+</ul>
+<h3>قاعدة لمراقبة إنشاء الـ Processes</h3>
+<pre><code class="language-bash">auditctl -a exit,always -F arch=b64 -S execve -k proc_create
+</code></pre>
+<p>القاعدة دي بتضيف Rule اسمها <code>proc_create</code> بتسجل دايمًا (always) عند خروج (exit) الـ System Call بتاعت <code>execve</code> للبرامج 64-bit.</p>
+<h3>مثال Output من auditd</h3>
+<pre><code>type=SYSCALL msg=audit(1546105134.866:8332): arch=c000003e syscall=59 success=yes exit=0 ... comm=&quot;whoami&quot; exe=&quot;/usr/bin/whoami&quot; key=&quot;procmon&quot;
+type=EXECVE msg=audit(1546105134.866:8332): argc=1 a0=&quot;whoami&quot;
+type=CWD msg=audit(1546105134.866:8332): cwd=&quot;/var/log&quot;
+type=PATH msg=audit(1546105134.866:8332): item=0 name=&quot;/usr/bin/whoami&quot; ...
+type=PROCTITLE msg=audit(1546105134.866:8332): proctitle=&quot;whoami&quot;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>نوع السطر</th>
+<th>الوظيفة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SYSCALL</td>
+<td>معلومات المستخدم والأمر المُنفّذ</td>
+</tr>
+<tr>
+<td>EXECVE</td>
+<td>سطر الأوامر والـ Arguments</td>
+</tr>
+<tr>
+<td>CWD</td>
+<td>مجلد العمل الحالي (Current Working Directory)</td>
+</tr>
+<tr>
+<td>PATH</td>
+<td>مسار الملف القابل للتنفيذ</td>
+</tr>
+<tr>
+<td>PROCTITLE</td>
+<td>عنوان الـ Process اللي اتعمل</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+auditd قوي جدًا لدرجة إنه أحيانًا صعب تفهم منه إيه اللي حصل بالظبط، بسبب كثرة الأسطر والحقول لكل حدث واحد.</p>
+</blockquote>
+<h2>لوجات الـ Process Creation في Linux: Snoopy</h2>
+<p><strong>Snoopy Logger</strong> طريقة أسهل لتسجيل سطور الأوامر (Command Lines) في Linux.</p>
+<ul>
+<li>التثبيت سهل جدًا: <code>sudo apt install snoopy</code></li>
+<li>افتراضيًا بيكتب في <code>/var/log/auth.log</code>.</li>
+<li>الـ Format بتاعه أبسط بكتير من auditd.</li>
+</ul>
+<h3>مثال</h3>
+<pre><code>Dec 20 10:05:33 ubuntu snoopy[4550]: [login:student ssh:(123.45.67.89 53123 10.0.0.1 22) sid:3907 tty:/dev/pts/1 (1000/student) uid:student(1000)/student(1000) cwd:/tmp]: git clone https://github.com/rebootuser/LinEnum.git
+</code></pre>
+<p>المثال ده بيوضح مهاجم بينزل أداة <strong>LinEnum</strong> المستخدمة عادةً لاستكشاف ثغرات الـ Privilege Escalation، وده مؤشر خطر واضح لازم يرفع Alert فورًا.</p>
+<blockquote>
+<p>[!NOTE]
+الأداة مش مضمونة 100%، وممكن يتم تجاوزها (Bypass)، لكن ده مايلغيش فايدتها. تذكّر &quot;مبدأ الحل الكامل&quot;: مش لازم الأداة تكون مثالية عشان تكون مفيدة.</p>
+</blockquote>
+<h2>Windows Firewall with Advanced Security</h2>
+<p>الـ <strong>WFAS</strong> ليها خياران للتسجيل:</p>
+<ol>
+<li><strong>ملفات نصية (pfirewall.log)</strong> — ملف منفصل لكل Profile، بحد أقصى 32MB.</li>
+<li><strong>Windows Event Channel</strong> — بيسجل معلومات الـ Process كمان، وده أسهل للتجميع.</li>
+</ol>
+<h3>أهم الـ Event IDs</h3>
+<table>
+<thead>
+<tr>
+<th>Event ID</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>5156</td>
+<td>Allowed (سُمح بالاتصال)</td>
+</tr>
+<tr>
+<td>5157</td>
+<td>Connection Block (تم منع الاتصال)</td>
+</tr>
+<tr>
+<td>5152</td>
+<td>Packet Block (تم منع الحزمة)</td>
+</tr>
+<tr>
+<td>5154</td>
+<td>Listening (استماع على منفذ)</td>
+</tr>
+</tbody></table>
+<h3>حقول ملف pfirewall.log</h3>
+<pre><code>[date] [time] [action] [protocol] [src-ip] [dst-ip] [src-port] [dst-port] [size] [tcpflags] [tcpsyn] [tcpack] [tcpwin] [icmptype] [icmpcode] [info] [path]
+</code></pre>
+<h2>تفسير لوجات Linux iptables Firewall</h2>
+<h3>مثال</h3>
+<pre><code>Dec 20 07:32:33 ubuntu kernel: [ 945.682935] [UFW ALLOW] IN= OUT=ens33 SRC=192.168.42.155 DST=192.168.42.2 LEN=76 TOS=0x00 PREC=0x00 TTL=64 ID=61739 DF PROTO=UDP SPT=45469 DPT=53 LEN=56
+</code></pre>
+<p>الشكل بيتكون من <strong>Syslog Header</strong> في البداية، متبوع تقريبًا بالكامل بصيغة <strong>Key=Value pairs</strong>. بعض الحقول (زي <code>DF</code> أو <code>IN=</code>) مش Key=Value منظمة تمامًا، وده بيصعّب الـ Parsing.</p>
+<table>
+<thead>
+<tr>
+<th>الحقل</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Timestamp/Hostname</td>
+<td>من الـ Syslog Header</td>
+</tr>
+<tr>
+<td>Action (ALLOW/DENY)</td>
+<td>القرار اللي اتخذه الـ Firewall</td>
+</tr>
+<tr>
+<td>IN/OUT</td>
+<td>الـ Interface الفيزيائي</td>
+</tr>
+<tr>
+<td>SRC/DST</td>
+<td>عنوان الـ IP المصدر والوجهة</td>
+</tr>
+<tr>
+<td>PROTO</td>
+<td>البروتوكول (TCP, UDP, ICMP)</td>
+</tr>
+<tr>
+<td>SPT/DPT</td>
+<td>منفذ المصدر والوجهة</td>
+</tr>
+</tbody></table>
+<h2>Windows Object Access Auditing</h2>
+<p>بتغطي مراقبة الملفات والـ Registry، وتحديدًا:</p>
+<ul>
+<li><strong>Event ID 4657</strong> — تم تعديل قيمة في الـ Registry.</li>
+<li><strong>Event ID 4663</strong> — تمت محاولة الوصول لـ Object معين.</li>
+<li><strong>Event ID 4660</strong> — تم حذف Object.</li>
+</ul>
+<h3>أقسام الـ Log</h3>
+<table>
+<thead>
+<tr>
+<th>القسم</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Subject</td>
+<td>مين اللي لمس الملف/المفتاح</td>
+</tr>
+<tr>
+<td>Object</td>
+<td>إيه اللي اتلمس بالظبط</td>
+</tr>
+<tr>
+<td>Process Info</td>
+<td>البرنامج المسؤول عن الوصول</td>
+</tr>
+<tr>
+<td>Access Request Info</td>
+<td>نوع الوصول (قراءة/كتابة)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+تفعيل الـ Object Access Auditing في الـ Security Policy بس <strong>مش كافي</strong>؛ لازم تحدد بالتحديد أي ملفات أو Registry Keys عايز تراقبها، وإلا مش هتوصلك أي Logs.</p>
+</blockquote>
+<h2>إنشاء الـ Services: Event ID 7045/4697</h2>
+<p>الـ <strong>Services</strong> هي Processes بتشتغل بشكل صامت في الخلفية، والمهاجمين بيستخدموها كوسيلة <strong>Persistence</strong> شائعة.</p>
+<table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>Event ID</th>
+<th>ملاحظات</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>System</td>
+<td>7045</td>
+<td>مسجّل دايمًا عند إنشاء Service جديدة</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>4697</td>
+<td>متاح في Windows 10+ لو مفعّل &quot;Audit Security System Extension&quot;</td>
+</tr>
+</tbody></table>
+<h3>علامات خطر (Red Flags)</h3>
+<ul>
+<li><strong>Service File Name</strong> — هل موجود في مكان غريب زي Temp Folder؟</li>
+<li><strong>Service Name</strong> — اسم بريء زي &quot;Google Updater&quot; أو اسم عشوائي؟</li>
+<li><strong>Service Account</strong> — أي حساب هيشغل بيه الـ Process؟</li>
+</ul>
+<h2>الـ Scheduled Tasks الجديدة: Event ID 4698</h2>
+<p>الـ <strong>Scheduled Task</strong> بيسمح بتشغيل أمر في وقت مؤجل أو متكرر، محليًا أو على جهاز بعيد.</p>
+<ul>
+<li>بيُستخدم للـ <strong>Persistence</strong> و <strong>Lateral Movement</strong>.</li>
+<li>الـ Event ID المسؤول: <strong>4698</strong> في الـ Security Channel.</li>
+<li>لازم تفعيل <strong>&quot;Audit Other Object Access Events&quot;</strong> عشان تسجل الأحداث دي.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+بيانات الـ Command الفعلية داخل الـ 4698 بتكون مسجلة في XML متداخل (Nested XML)، وده بيخلي الـ Parsing الأوتوماتيكي شوية أصعب.</p>
+</blockquote>
+<h2>أحداث USB Plug and Play</h2>
+<p>الـ <strong>Event ID 6416</strong> في الـ Security Channel بيسجّل أي جهاز USB بيتوصل، ومحتاج تفعيل <strong>&quot;Audit PNP Activity&quot;</strong>.</p>
+<h3>الحقول المهمة</h3>
+<table>
+<thead>
+<tr>
+<th>الحقل</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Class</td>
+<td>نوع الجهاز (Hub, Audio, Storage)</td>
+</tr>
+<tr>
+<td>Vendor ID (VID)</td>
+<td>شبه OUI بتاع MAC Address، بيحدد الشركة المصنّعة</td>
+</tr>
+<tr>
+<td>Product ID (PID)</td>
+<td>نوع المنتج</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+هجمات USB الفعلية موجودة في الواقع، زي حادثة <strong>DarkVishnya</strong> اللي وثّقتها Kaspersky سنة 2018، واللي فيها مهاجمين ركّبوا أجهزة زي Bash Bunny جوه بنوك فعلية.</p>
+</blockquote>
+<h2>إنشاء مستخدمين جدد وإدارة المجموعات</h2>
+<h3>إنشاء مستخدم جديد</h3>
+<p><strong>Event ID 4720</strong> — بيوثّق إنشاء أي حساب مستخدم جديد.</p>
+<h3>تعديل المجموعات (Group Membership)</h3>
+<table>
+<thead>
+<tr>
+<th>Event ID</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4732</td>
+<td>إضافة مستخدم لمجموعة محلية (Local Group) زي Administrators</td>
+</tr>
+<tr>
+<td>4728</td>
+<td>إضافة مستخدم لمجموعة عامة (Global Group) على مستوى Active Directory</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+إضافة مستخدم غير شرعي لمجموعة الـ Administrators معناها إن المهاجم غالبًا وصل بالفعل لمستوى صلاحيات إداري (Administrative-level Privilege).</p>
+</blockquote>
+<h2>Windows Defender</h2>
+<p>اللوجات موجودة في Channel اسمها <strong>Windows Defender/Operational</strong>، وأهم الـ Event IDs:</p>
+<table>
+<thead>
+<tr>
+<th>Event ID</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1116</td>
+<td>تم اكتشاف Malware</td>
+</tr>
+<tr>
+<td>1006</td>
+<td>تم اكتشاف Malware (بصيغة تانية)</td>
+</tr>
+</tbody></table>
+<p>الحدث بيحتوي على اسم الفيروس المكتشف ومسار الملف المصاب.</p>
+<h2>PowerShell Logs</h2>
+<p><strong>Event ID 4104 — Script Block Logging</strong> في الـ PowerShell/Operational Channel.</p>
+<ul>
+<li>بيسجّل كل الأوامر المكتوبة في PowerShell (لو مفعّل في الـ Audit Policy).</li>
+<li><strong>ضجيج عالي جدًا (Noisy)</strong>.</li>
+<li>ميزته الكبرى: بيسجل <strong>النص الفعلي</strong> اللي بينفذه الـ PowerShell Engine، فحتى لو الأمر كان مُشفّر بشكل معقّد (Obfuscated)، الـ Event هيديك النسخة المُفكّكة (Decoded).</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+الـ Output بتاع الأمر (النتيجة) <strong>مش متسجل</strong> في الـ Event ID 4104، وعشان تحصل عليه محتاج تستخدم حاجة زي <strong>Transcription Logging</strong>.</p>
+</blockquote>
+<h2>بروتوكول Kerberos</h2>
+<h3>الفكرة العامة</h3>
+<p><strong>Kerberos</strong> هو البروتوكول الأساسي للـ Authentication في Windows، وبيُستخدم افتراضيًا كل ما يكون متاح (وده الحال في أغلب بيئات Active Directory). النظام بيعتمد على <strong>Tickets</strong> مشفّرة بتتبادل بين 3 أطراف:</p>
+<ul>
+<li><strong>Client</strong> — الجهاز اللي عايز يدخل على Service.</li>
+<li><strong>Server/Service</strong> — الخدمة المطلوب الوصول ليها.</li>
+<li><strong>KDC (Key Distribution Center)</strong> — وهو الـ Domain Controller.</li>
+</ul>
+<h3>خطوات المصادقة</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant AS as Authentication Service
+    participant TGS as Ticket Granting Service
+    participant Service
+
+    Client-&gt;&gt;AS: 1. Authenticate with client master key
+    AS--&gt;&gt;Client: 2. Receives TGT
+    Client-&gt;&gt;TGS: 3. Uses TGT to ask for service access
+    TGS--&gt;&gt;Client: 4. Receives service ticket
+    Client-&gt;&gt;Service: 5. Sends service ticket
+    Service--&gt;&gt;Client: 6. Service ticket verified, login complete
+</code></pre>
+<ol>
+<li>المستخدم بيطلب <strong>Ticket Granting Ticket (TGT)</strong> من الـ <strong>Authentication Service (AS)</strong> باستخدام الـ Client Master Key (Hash مشتق من الباسورد).</li>
+<li>الـ KDC بيتحقق ويرجّع الـ TGT.</li>
+<li>لما المستخدم يحتاج يوصل لخدمة، بيستخدم الـ TGT عشان يطلب <strong>Service Ticket</strong> من الـ <strong>Ticket Granting Service (TGS)</strong>.</li>
+<li>الـ TGS بيديه الـ Service Ticket.</li>
+<li>المستخدم بيبعت الـ Service Ticket للخدمة المطلوبة.</li>
+<li>لو كل حاجة تمام، المستخدم بياخد الوصول للخدمة.</li>
+</ol>
+<h3>أحداث Kerberos في الـ Security Channel</h3>
+<table>
+<thead>
+<tr>
+<th>Event ID</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4768</td>
+<td>تم طلب Kerberos Authentication Ticket (TGT)</td>
+</tr>
+<tr>
+<td>4769</td>
+<td>تم طلب Kerberos Service Ticket</td>
+</tr>
+<tr>
+<td>4770</td>
+<td>تم تجديد Kerberos Service Ticket</td>
+</tr>
+</tbody></table>
+<h3>تفاصيل Event ID 4768</h3>
+<p>الحدث بيوضح: Account Name, Supplied Realm Name, User ID (SID), Client Address, و Result Code. اسم الـ Service بيكون <strong>krbtgt</strong> لأنها الخدمة المسؤولة عن إصدار الـ TGTs.</p>
+<blockquote>
+<p>[!TIP]
+لو شفت طلبات TGT جاية من جهاز مش المفروض إن المستخدم بيستخدمه، ده مؤشر قوي على إن الحساب اتخرق. الـ Result Code = 0x0 معناها نجاح، أي قيمة تانية معناها فشل ولازم تراجع كودها.</p>
+</blockquote>
+<h3>تفاصيل Event ID 4769/4770</h3>
+<p>بتحتوي على نفس معلومات TGT لكن مع إضافة <strong>Service Name</strong> و <strong>Service ID</strong> — الخدمة اللي المستخدم طالب يوصلها (زي FILESHARE01).</p>
+<blockquote>
+<p>[!NOTE]
+Failure Code = <code>0x20</code> معناها إن التذكرة (Ticket) انتهت صلاحيتها بس، وده حدث معلوماتي عادي بدون قيمة أمنية كبيرة.</p>
+</blockquote>
+<h3>إزاي تعرف لو الدخول كان عبر Kerberos أو لا</h3>
+<p>الحقل <strong>Authentication Package</strong> جوه الـ Event ID 4624 (على الجهاز المضيف مش على الـ Domain Controller) بيوضح:</p>
+<table>
+<thead>
+<tr>
+<th>القيمة</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kerberos</td>
+<td>تم استخدام Kerberos</td>
+</tr>
+<tr>
+<td>NTLM</td>
+<td>تم استخدام NTLM (وممكن يوضح نسخة v1/v2 أو LM)</td>
+</tr>
+<tr>
+<td>Negotiate</td>
+<td>يفضّل Kerberos، لكن بيرجع لـ NTLM لو مش متاح</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+لما تشوف Authentication Package = NTLM، خصوصًا بنسخة NTLM v1 أو LM القديمة، ده مؤشر يستاهل التحقيق لأن أغلب الأجهزة الحديثة المفروض متعتمدش على البروتوكولات القديمة دي.</p>
+</blockquote>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>Event ID 4624/4625</strong> هما أهم أحداث تسجيل الدخول في Windows، ولازم تفهم الـ Logon Types زي 2, 3, 10, 11.</li>
+<li>الـ <strong>Event ID 4648</strong> بيوضح استخدام RunAs، وهو مؤشر قوي على تنقل المهاجم (Lateral Movement) بين الحسابات.</li>
+<li>تسجيلات الدخول في Linux أقل تنظيمًا وبتتوزع على أسطر متعددة، ومفيش Event ID موحّد للفشل.</li>
+<li><strong>Process Creation Logs</strong> (4688, Sysmon Event 1, auditd, Snoopy) من أقوى الأدوات لكشف الـ Malware.</li>
+<li><strong>Firewall Logs</strong> (WFAS و iptables) بتديك رؤية على مستوى الجهاز نفسه، مش بس الشبكة.</li>
+<li><strong>Object Access Auditing</strong> (4657/4663/4660) محتاج تفعيل يدوي لكل ملف أو Registry key عايز تراقبه.</li>
+<li><strong>Service Creation (7045/4697)</strong> و <strong>Scheduled Tasks (4698)</strong> من أشهر تقنيات الـ Persistence.</li>
+<li><strong>USB Events (6416)</strong> بتديك تفاصيل عن أي جهاز اتوصل بالجهاز.</li>
+<li><strong>New User/Group Management (4720/4732/4728)</strong> بتكشف محاولات إنشاء Backdoor Accounts.</li>
+<li><strong>PowerShell Script Block Logging (4104)</strong> بيفك تشفير الأوامر المُعقّدة تلقائيًا.</li>
+<li><strong>Kerberos</strong> بيعتمد على 3 أطراف (Client, KDC, Service) وأحداثه الأساسية هي 4768, 4769, 4770.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong><br>We&#39;ll go through the most important events every SOC analyst must know by heart: logins on Windows and Linux, Process Creation, Firewall logs, Object Access, Services, Scheduled Tasks, USB events, User/Group management, Windows Defender, PowerShell logging, and finally the Kerberos protocol and all the Event IDs related to it.</p>
+</blockquote>
+
+<h2>Introduction</h2>
+<p>In this section we&#39;ll get to know the most important events that show up constantly in SOC work, and learn how to interpret them correctly. This knowledge is essential, because half the battle is understanding how attacks work, and the other half is knowing which logs those attacks leave behind. It isn&#39;t simple and it takes time and effort, but it&#39;s the foundation of any professional analyst&#39;s work.</p>
+<h2>Windows Logins: Event ID 4624/4625</h2>
+<p>Logins are among the events you&#39;ll run into most often. They&#39;re recorded in the <strong>Security log channel</strong> under:</p>
+<ul>
+<li><strong>Event ID 4624</strong> — successful login.</li>
+<li><strong>Event ID 4625</strong> — failed login.</li>
+</ul>
+<h3>The Most Important Fields in the Event</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Account Name</td>
+<td>The account used to log in</td>
+</tr>
+<tr>
+<td>Account Domain</td>
+<td>For an Active Directory account, this is the domain name. For a local account, it&#39;s the name of the machine itself</td>
+</tr>
+<tr>
+<td>Logon Type</td>
+<td>The type of login (explained in detail below)</td>
+</tr>
+<tr>
+<td>Network Info</td>
+<td>Information about the remote machine (if the login came over the network)</td>
+</tr>
+</tbody></table>
+<h3>Logon Types</h3>
+<p>Not all logins in Windows are alike, and this difference matters a lot during an investigation:</p>
+<table>
+<thead>
+<tr>
+<th>Logon Type</th>
+<th>Number</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Interactive (local account)</td>
+<td>2</td>
+<td>The user is physically sitting in front of the machine</td>
+</tr>
+<tr>
+<td>Interactive (domain account)</td>
+<td>11</td>
+<td>Same idea, but with a domain account</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>3</td>
+<td>Such as connecting to a File Share or an SMB Connection</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>5</td>
+<td>A service logging in with its own account</td>
+</tr>
+<tr>
+<td>RDP</td>
+<td>10</td>
+<td>A remote login via Remote Desktop</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+If you see Logon Type 2, it usually means the person has physical access to the machine. Logon Type 10, on the other hand, means the login happened over the network only, and that&#39;s a big difference when determining the scope of a compromise.</p>
+</blockquote>
+<h3>Noise in Event ID 4624</h3>
+<p>Event ID 4624 is one of the events you <strong>must know well</strong>, but it&#39;s very noisy, because it doesn&#39;t only show User Accounts; <strong>Computer Accounts</strong> also log in to the Domain Controllers.</p>
+<blockquote>
+<p>[!TIP]
+A common first step to filter out the noise is to exclude all 4624 events where the <strong>Account Name ends with a $</strong>, because that&#39;s how Active Directory denotes Computer Accounts, and their activity is rarely security-relevant even though it can make up the largest volume of logs.</p>
+</blockquote>
+<h2>RunAs Logins: Event ID 4648</h2>
+<p>Event ID 4648 documents something completely different: anyone who used the <strong>runas</strong> command to run a process as another user account.</p>
+<h3>Analogy</h3>
+<p>It&#39;s like the <strong>sudo</strong> command in Linux, but it&#39;s less common in Windows, which is what makes it a strong indicator that a particular account has been compromised.</p>
+<h3>What the Log Shows</h3>
+<ul>
+<li><strong>Subject</strong> — who performed the action.</li>
+<li><strong>Account Whose Credentials Were Used</strong> — the account that was switched to.</li>
+<li><strong>Target</strong> — where that account was used.</li>
+</ul>
+<h3>Practical Example</h3>
+<p>Suppose an attacker has the passwords for &quot;student&quot; and &quot;bob&quot;, but their access is only available from the &quot;student&quot; laptop, and they want to reach data only &quot;bob&quot; can access. They&#39;ll use the runas command to &quot;become&quot; bob. As a defender, if you know there&#39;s no logical reason for bob&#39;s account to be used from student&#39;s laptop, you now have an <strong>anomalous condition</strong> you can detect through Event ID 4648.</p>
+<h2>Linux Logins</h2>
+<p>Unlike Windows, Linux logins are <strong>simple in theory</strong>, but they are:</p>
+<ul>
+<li>Inconsistent.</li>
+<li>Spread across multiple lines (multi-line).</li>
+<li>Often reference <strong>pam</strong> (Pluggable Authentication Module).</li>
+</ul>
+<h3>Example of an SSH Login with a Key</h3>
+<pre><code>ubuntu sshd[459]: Connection from 123.45.67.89 port 57356 on 99.99.99.99 port 22
+ubuntu sshd[459]: Postponed publickey for root from 123.45.67.89 port 57356 ssh2 [preauth]
+ubuntu sshd[459]: Accepted publickey for root from 123.45.67.89 port 57356 ssh2: RSA SHA256:ao98RFOF9sdffaf09vijw877afsdlMfMFKLEe
+ubuntu sshd[459]: pam_unix(sshd:session): session opened for user root by (uid=0)
+ubuntu sshd[459]: Starting session: shell on pts/0 for root from 123.45.67.89 port 57356 id 0
+</code></pre>
+<p>The problem is that the messages are written in <strong>Syslog</strong> format without any fixed structure, which makes parsing hard for the SIEM. The login itself is split across several lines, each with partial info, so if you want the full details you have to read all the related lines together. The file this is recorded in is usually <code>/var/log/auth.log</code> or <code>/var/log/secure</code>.</p>
+<h2>Linux Login Failures</h2>
+<p>Unfortunately, there&#39;s nothing like <code>Event ID = 4625</code> in Linux that gathers all failures in one place. You have to look for several patterns.</p>
+<h3>Examples of Different Kinds of Failure</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Wrong username</td>
+<td><code>Dec 29 17:15:36 ubuntu sshd[14771]: Invalid user pi from 174.194.132.127</code></td>
+</tr>
+<tr>
+<td>Wrong password over SSH</td>
+<td><code>Dec 29 09:13:23 ubuntu sshd[54117]: Failed password for root from 174.194.132.127 port 55646 ssh2</code></td>
+</tr>
+<tr>
+<td>Wrong password on the desktop</td>
+<td><code>Dec 29 09:19:19 ubuntu lightdm: pam_unix(lightdm:auth): authentication failure; ... user=student</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+Remote failures come with the source IP and the username that was attempted, but the password used is <strong>never written</strong> to the log, because that would be a security risk.</p>
+</blockquote>
+<h2>Process Creation Logs</h2>
+<p><strong>Process Creation Logs</strong> are among the most important logs you can collect in any environment. They should record:</p>
+<ul>
+<li>The path and name of the executable.</li>
+<li>The arguments the program was run with.</li>
+<li>The parent process.</li>
+<li>The metadata: the hash, signature status, etc.</li>
+</ul>
+<h3>Sources</h3>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Sources</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows</td>
+<td>Audit Policy, Sysmon, EDR</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>auditd, Snoopy, Sysdig, Auditbeat</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Almost all malware will leave a trace in this log. The arguments distinguish legitimate use of a tool like PowerShell from malicious use of the same tool, which makes this log a very powerful tool for detecting attempts to bypass Application Control.</p>
+</blockquote>
+<pre><code class="language-mermaid">flowchart TD
+    A[Process Creation Log] --&gt; B[Executable path and name]
+    A --&gt; C[Command line arguments]
+    A --&gt; D[Parent process info]
+    A --&gt; E[Hash and signature status]
+</code></pre>
+<h2>Process Creation Logs in Windows</h2>
+<p>The two main sources:</p>
+<h3>Event ID 4688 (Security Channel)</h3>
+<p>Part of the built-in auditing. Its main advantage is that it <strong>doesn&#39;t need any extra agent</strong> and usually works right away, because most organizations already collect the Security log.</p>
+<h3>Sysmon Event ID 1 (Microsoft-Windows-Sysmon/Operational)</h3>
+<p>A more detailed option that requires installing a separate driver and service. It gives you extra details such as:</p>
+<ul>
+<li>The program description, product name, and company name (if it has a digital signature).</li>
+<li>Several types of hash directly inside the same log.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Because the hashes are available directly in the log, you can start running hash-based checks without interacting with the endpoint or the file itself at all. Sysmon actually works almost like a <strong>mini EDR</strong>, but without any response capability.</p>
+</blockquote>
+<h2>Process Creation Logs in Linux: Auditd</h2>
+<p><strong>auditd</strong> is the main Linux Auditing Subsystem, and it&#39;s available in almost every distribution.</p>
+<ul>
+<li>It records: file reads/writes, system calls, executed commands, login attempts, and network traffic.</li>
+<li>The <strong>aureport</strong> tool generates reports on all events.</li>
+<li><strong>auditd doesn&#39;t block anything</strong>; it only records the information.</li>
+</ul>
+<h3>A Rule for Monitoring Process Creation</h3>
+<pre><code class="language-bash">auditctl -a exit,always -F arch=b64 -S execve -k proc_create
+</code></pre>
+<p>This adds a rule named <code>proc_create</code> that always logs when the <code>execve</code> system call exits, for 64-bit programs.</p>
+<h3>Example auditd Output</h3>
+<pre><code>type=SYSCALL msg=audit(1546105134.866:8332): arch=c000003e syscall=59 success=yes exit=0 ... comm=&quot;whoami&quot; exe=&quot;/usr/bin/whoami&quot; key=&quot;procmon&quot;
+type=EXECVE msg=audit(1546105134.866:8332): argc=1 a0=&quot;whoami&quot;
+type=CWD msg=audit(1546105134.866:8332): cwd=&quot;/var/log&quot;
+type=PATH msg=audit(1546105134.866:8332): item=0 name=&quot;/usr/bin/whoami&quot; ...
+type=PROCTITLE msg=audit(1546105134.866:8332): proctitle=&quot;whoami&quot;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Line Type</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SYSCALL</td>
+<td>Information about the user and the executed command</td>
+</tr>
+<tr>
+<td>EXECVE</td>
+<td>The command line and arguments</td>
+</tr>
+<tr>
+<td>CWD</td>
+<td>The current working directory</td>
+</tr>
+<tr>
+<td>PATH</td>
+<td>The path of the executable</td>
+</tr>
+<tr>
+<td>PROCTITLE</td>
+<td>The title of the process that was created</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+auditd is so powerful that it&#39;s sometimes hard to tell exactly what happened from it, because of how many lines and fields there are for a single event.</p>
+</blockquote>
+<h2>Process Creation Logs in Linux: Snoopy</h2>
+<p><strong>Snoopy Logger</strong> is an easier way to log command lines in Linux.</p>
+<ul>
+<li>Installation is very easy: <code>sudo apt install snoopy</code></li>
+<li>By default it writes to <code>/var/log/auth.log</code>.</li>
+<li>Its format is much simpler than auditd&#39;s.</li>
+</ul>
+<h3>Example</h3>
+<pre><code>Dec 20 10:05:33 ubuntu snoopy[4550]: [login:student ssh:(123.45.67.89 53123 10.0.0.1 22) sid:3907 tty:/dev/pts/1 (1000/student) uid:student(1000)/student(1000) cwd:/tmp]: git clone https://github.com/rebootuser/LinEnum.git
+</code></pre>
+<p>This example shows an attacker downloading the <strong>LinEnum</strong> tool, which is commonly used to look for Privilege Escalation vulnerabilities. That&#39;s a clear danger sign that should raise an alert immediately.</p>
+<blockquote>
+<p>[!NOTE]
+The tool isn&#39;t 100% reliable and can be bypassed, but that doesn&#39;t cancel out its usefulness. Remember the &quot;complete solution principle&quot;: a tool doesn&#39;t have to be perfect to be useful.</p>
+</blockquote>
+<h2>Windows Firewall with Advanced Security</h2>
+<p><strong>WFAS</strong> has two logging options:</p>
+<ol>
+<li><strong>Text files (pfirewall.log)</strong> — a separate file for each profile, with a maximum size of 32MB.</li>
+<li><strong>Windows Event Channel</strong> — also records process information, and is easier to collect.</li>
+</ol>
+<h3>The Most Important Event IDs</h3>
+<table>
+<thead>
+<tr>
+<th>Event ID</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>5156</td>
+<td>Allowed (the connection was allowed)</td>
+</tr>
+<tr>
+<td>5157</td>
+<td>Connection Block (the connection was blocked)</td>
+</tr>
+<tr>
+<td>5152</td>
+<td>Packet Block (the packet was blocked)</td>
+</tr>
+<tr>
+<td>5154</td>
+<td>Listening (listening on a port)</td>
+</tr>
+</tbody></table>
+<h3>pfirewall.log Fields</h3>
+<pre><code>[date] [time] [action] [protocol] [src-ip] [dst-ip] [src-port] [dst-port] [size] [tcpflags] [tcpsyn] [tcpack] [tcpwin] [icmptype] [icmpcode] [info] [path]
+</code></pre>
+<h2>Interpreting Linux iptables Firewall Logs</h2>
+<h3>Example</h3>
+<pre><code>Dec 20 07:32:33 ubuntu kernel: [ 945.682935] [UFW ALLOW] IN= OUT=ens33 SRC=192.168.42.155 DST=192.168.42.2 LEN=76 TOS=0x00 PREC=0x00 TTL=64 ID=61739 DF PROTO=UDP SPT=45469 DPT=53 LEN=56
+</code></pre>
+<p>The format consists of a <strong>Syslog Header</strong> at the start, followed almost entirely by <strong>Key=Value pairs</strong>. Some fields (such as <code>DF</code> or <code>IN=</code>) aren&#39;t fully structured Key=Value, which makes parsing harder.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Timestamp/Hostname</td>
+<td>From the Syslog Header</td>
+</tr>
+<tr>
+<td>Action (ALLOW/DENY)</td>
+<td>The decision the firewall made</td>
+</tr>
+<tr>
+<td>IN/OUT</td>
+<td>The physical interface</td>
+</tr>
+<tr>
+<td>SRC/DST</td>
+<td>The source and destination IP address</td>
+</tr>
+<tr>
+<td>PROTO</td>
+<td>The protocol (TCP, UDP, ICMP)</td>
+</tr>
+<tr>
+<td>SPT/DPT</td>
+<td>The source and destination port</td>
+</tr>
+</tbody></table>
+<h2>Windows Object Access Auditing</h2>
+<p>This covers monitoring files and the Registry, specifically:</p>
+<ul>
+<li><strong>Event ID 4657</strong> — a Registry value was modified.</li>
+<li><strong>Event ID 4663</strong> — an attempt was made to access a specific object.</li>
+<li><strong>Event ID 4660</strong> — an object was deleted.</li>
+</ul>
+<h3>Sections of the Log</h3>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Subject</td>
+<td>Who touched the file/key</td>
+</tr>
+<tr>
+<td>Object</td>
+<td>Exactly what was touched</td>
+</tr>
+<tr>
+<td>Process Info</td>
+<td>The program responsible for the access</td>
+</tr>
+<tr>
+<td>Access Request Info</td>
+<td>The type of access (read/write)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Enabling Object Access Auditing in the Security Policy alone is <strong>not enough</strong>; you have to specify exactly which files or Registry keys you want to monitor, otherwise you won&#39;t get any logs.</p>
+</blockquote>
+<h2>Service Creation: Event ID 7045/4697</h2>
+<p><strong>Services</strong> are processes that run silently in the background, and attackers commonly use them as a means of <strong>Persistence</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>Event ID</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>System</td>
+<td>7045</td>
+<td>Always logged when a new service is created</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>4697</td>
+<td>Available on Windows 10+ if &quot;Audit Security System Extension&quot; is enabled</td>
+</tr>
+</tbody></table>
+<h3>Red Flags</h3>
+<ul>
+<li><strong>Service File Name</strong> — is it in an unusual location, such as a Temp folder?</li>
+<li><strong>Service Name</strong> — is it an innocent-looking name like &quot;Google Updater&quot;, or a random name?</li>
+<li><strong>Service Account</strong> — which account will the process run as?</li>
+</ul>
+<h2>New Scheduled Tasks: Event ID 4698</h2>
+<p>A <strong>Scheduled Task</strong> lets a command run at a later time or on a recurring schedule, locally or on a remote machine.</p>
+<ul>
+<li>It&#39;s used for <strong>Persistence</strong> and <strong>Lateral Movement</strong>.</li>
+<li>The responsible Event ID: <strong>4698</strong> in the Security Channel.</li>
+<li><strong>&quot;Audit Other Object Access Events&quot;</strong> must be enabled to record these events.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The actual command data inside a 4698 event is stored in nested XML, which makes automated parsing a bit harder.</p>
+</blockquote>
+<h2>USB Plug and Play Events</h2>
+<p><strong>Event ID 6416</strong> in the Security Channel records any USB device that gets connected, and it requires enabling <strong>&quot;Audit PNP Activity&quot;</strong>.</p>
+<h3>Important Fields</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Class</td>
+<td>The device type (Hub, Audio, Storage)</td>
+</tr>
+<tr>
+<td>Vendor ID (VID)</td>
+<td>Similar to the OUI of a MAC Address; it identifies the manufacturer</td>
+</tr>
+<tr>
+<td>Product ID (PID)</td>
+<td>The product type</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Real-world USB attacks do exist, such as the <strong>DarkVishnya</strong> incident documented by Kaspersky in 2018, in which attackers planted devices like the Bash Bunny inside actual banks.</p>
+</blockquote>
+<h2>New User Creation and Group Management</h2>
+<h3>Creating a New User</h3>
+<p><strong>Event ID 4720</strong> — documents the creation of any new user account.</p>
+<h3>Modifying Group Membership</h3>
+<table>
+<thead>
+<tr>
+<th>Event ID</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4732</td>
+<td>A user was added to a local group, such as Administrators</td>
+</tr>
+<tr>
+<td>4728</td>
+<td>A user was added to a global group at the Active Directory level</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Adding an illegitimate user to the Administrators group means the attacker has most likely already reached administrative-level privilege.</p>
+</blockquote>
+<h2>Windows Defender</h2>
+<p>The logs are in a channel called <strong>Windows Defender/Operational</strong>, and the most important Event IDs are:</p>
+<table>
+<thead>
+<tr>
+<th>Event ID</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1116</td>
+<td>Malware was detected</td>
+</tr>
+<tr>
+<td>1006</td>
+<td>Malware was detected (in a different format)</td>
+</tr>
+</tbody></table>
+<p>The event contains the name of the detected virus and the path of the infected file.</p>
+<h2>PowerShell Logs</h2>
+<p><strong>Event ID 4104 — Script Block Logging</strong> in the PowerShell/Operational Channel.</p>
+<ul>
+<li>It records every command run in PowerShell (if enabled in the Audit Policy).</li>
+<li><strong>Very noisy</strong>.</li>
+<li>Its biggest advantage: it records the <strong>actual text</strong> the PowerShell Engine executes, so even if the command was heavily obfuscated, the event will give you the decoded version.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The command&#39;s output (the result) is <strong>not recorded</strong> in Event ID 4104; to get it, you need to use something like <strong>Transcription Logging</strong>.</p>
+</blockquote>
+<h2>The Kerberos Protocol</h2>
+<h3>The General Idea</h3>
+<p><strong>Kerberos</strong> is the main authentication protocol in Windows, and it&#39;s used by default whenever it&#39;s available (which is the case in most Active Directory environments). The system relies on encrypted <strong>Tickets</strong> exchanged between 3 parties:</p>
+<ul>
+<li><strong>Client</strong> — the machine that wants to access a service.</li>
+<li><strong>Server/Service</strong> — the service being accessed.</li>
+<li><strong>KDC (Key Distribution Center)</strong> — which is the Domain Controller.</li>
+</ul>
+<h3>Authentication Steps</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant AS as Authentication Service
+    participant TGS as Ticket Granting Service
+    participant Service
+
+    Client-&gt;&gt;AS: 1. Authenticate with client master key
+    AS--&gt;&gt;Client: 2. Receives TGT
+    Client-&gt;&gt;TGS: 3. Uses TGT to ask for service access
+    TGS--&gt;&gt;Client: 4. Receives service ticket
+    Client-&gt;&gt;Service: 5. Sends service ticket
+    Service--&gt;&gt;Client: 6. Service ticket verified, login complete
+</code></pre>
+<ol>
+<li>The user requests a <strong>Ticket Granting Ticket (TGT)</strong> from the <strong>Authentication Service (AS)</strong> using the Client Master Key (a hash derived from the password).</li>
+<li>The KDC verifies it and returns the TGT.</li>
+<li>When the user needs to reach a service, they use the TGT to request a <strong>Service Ticket</strong> from the <strong>Ticket Granting Service (TGS)</strong>.</li>
+<li>The TGS gives them the Service Ticket.</li>
+<li>The user sends the Service Ticket to the requested service.</li>
+<li>If everything checks out, the user gets access to the service.</li>
+</ol>
+<h3>Kerberos Events in the Security Channel</h3>
+<table>
+<thead>
+<tr>
+<th>Event ID</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4768</td>
+<td>A Kerberos Authentication Ticket (TGT) was requested</td>
+</tr>
+<tr>
+<td>4769</td>
+<td>A Kerberos Service Ticket was requested</td>
+</tr>
+<tr>
+<td>4770</td>
+<td>A Kerberos Service Ticket was renewed</td>
+</tr>
+</tbody></table>
+<h3>Event ID 4768 Details</h3>
+<p>The event shows: Account Name, Supplied Realm Name, User ID (SID), Client Address, and Result Code. The service name is <strong>krbtgt</strong>, because it&#39;s the service responsible for issuing TGTs.</p>
+<blockquote>
+<p>[!TIP]
+If you see TGT requests coming from a machine the user isn&#39;t supposed to be using, that&#39;s a strong indicator the account has been compromised. A Result Code of 0x0 means success; any other value means failure, and you should look up its code.</p>
+</blockquote>
+<h3>Event ID 4769/4770 Details</h3>
+<p>They contain the same information as the TGT event, plus the <strong>Service Name</strong> and <strong>Service ID</strong> — the service the user is requesting access to (such as FILESHARE01).</p>
+<blockquote>
+<p>[!NOTE]
+A Failure Code of <code>0x20</code> just means the ticket has expired; it&#39;s a normal informational event without much security value.</p>
+</blockquote>
+<h3>How to Tell Whether a Login Used Kerberos</h3>
+<p>The <strong>Authentication Package</strong> field inside Event ID 4624 (on the host machine, not on the Domain Controller) shows:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kerberos</td>
+<td>Kerberos was used</td>
+</tr>
+<tr>
+<td>NTLM</td>
+<td>NTLM was used (and it may show the version, v1/v2, or LM)</td>
+</tr>
+<tr>
+<td>Negotiate</td>
+<td>Prefers Kerberos, but falls back to NTLM if it isn&#39;t available</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+When you see Authentication Package = NTLM, especially the old NTLM v1 or LM versions, that&#39;s an indicator worth investigating, because most modern machines shouldn&#39;t be relying on these old protocols.</p>
+</blockquote>
+<h2>Summary</h2>
+<ul>
+<li><strong>Event ID 4624/4625</strong> are the most important login events in Windows, and you need to understand Logon Types such as 2, 3, 10, and 11.</li>
+<li><strong>Event ID 4648</strong> shows RunAs usage, and it&#39;s a strong indicator of an attacker moving between accounts (Lateral Movement).</li>
+<li>Linux logins are less structured and spread across multiple lines, and there&#39;s no single Event ID for failures.</li>
+<li><strong>Process Creation Logs</strong> (4688, Sysmon Event 1, auditd, Snoopy) are among the most powerful tools for detecting malware.</li>
+<li><strong>Firewall Logs</strong> (WFAS and iptables) give you visibility at the level of the machine itself, not just the network.</li>
+<li><strong>Object Access Auditing</strong> (4657/4663/4660) requires manually enabling it for every file or Registry key you want to monitor.</li>
+<li><strong>Service Creation (7045/4697)</strong> and <strong>Scheduled Tasks (4698)</strong> are among the most common Persistence techniques.</li>
+<li><strong>USB Events (6416)</strong> give you details about any device connected to the machine.</li>
+<li><strong>New User/Group Management (4720/4732/4728)</strong> exposes attempts to create backdoor accounts.</li>
+<li><strong>PowerShell Script Block Logging (4104)</strong> automatically decodes obfuscated commands.</li>
+<li><strong>Kerberos</strong> relies on 3 parties (Client, KDC, Service), and its main events are 4768, 4769, and 4770.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/identifying-and-handling-suspicious-files/"><small>Previous</small>Identifying and Handling Suspicious Files</a>
+        <a class="next" href="notes/sec450/log-collection-parsing-and-normalization/"><small>Next</small>Log Collection, Parsing, and Normalization</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

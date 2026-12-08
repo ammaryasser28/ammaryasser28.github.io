@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows Authentication Hashes — LM, NTLM &amp; NTLMv2 | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how Windows evolved over decades in how it stores and checks passwords, from the very weak LM Hash all the way to NTLMv2, and you&#39;ll…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/">
+<meta property="og:title" content="Windows Authentication Hashes — LM, NTLM &amp; NTLMv2 | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how Windows evolved over decades in how it stores and checks passwords, from the very weak LM Hash all the way to NTLMv2, and you&#39;ll…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Windows Authentication Hashes — LM, NTLM &amp; NTLMv2, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Windows Authentication Hashes — LM, NTLM & NTLMv2","description":"You'll understand how Windows evolved over decades in how it stores and checks passwords, from the very weak LM Hash all the way to NTLMv2, and you'll…","url":"https://ammaryasser28.github.io/notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/","image":"https://ammaryasser28.github.io/og/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-10-01"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Windows Authentication Hashes — LM, NTLM & NTLMv2","item":"https://ammaryasser28.github.io/notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Windows Authentication Hashes — LM, NTLM &amp; NTLMv2</li></ol></nav>
+      <header class="note-head"><h1>Windows Authentication Hashes — LM, NTLM &amp; NTLMv2</h1>
+        <p class="meta">Cybersecurity Essentials · Password Security &amp; Authentication · Note 24 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows Authentication Hashes: LM, NTLM, and NTLMv2</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Password Hashing, Salting, and Peppering, Active Directory Core Concepts</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي Windows اتطور عبر عقود في تخزين وفحص الـ passwords، من الـ LM Hash الضعيف جداً، لحد NTLMv2، وهتفهم ليه الشبكات الحديثة بتفضّل Kerberos كلما أمكن، وNTLM بيفضل موجود كـ fallback.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the historical origin of <strong>LM Hash</strong> and describe step by step why its design makes it trivially weak today.</li>
+<li>Explain how <strong>NTLM Hash</strong> improved on LM, and why it is still vulnerable to <strong>rainbow tables</strong> and <strong>Pass-the-Hash</strong> attacks.</li>
+<li>Describe the <strong>NTLMv2 Challenge-Response</strong> process from Negotiate to Confirmation/Denial.</li>
+<li>Explain why <strong>Kerberos</strong> is preferred over NTLM, and the specific technical reason (name resolution and SPNs) that forces a fallback to NTLM.</li>
+<li>List concrete mitigations against NTLM relay attacks: <strong>SMB/LDAP Signing</strong>, <strong>EPA</strong>, and disabling legacy protocols via Group Policy.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#lm-hash-how-it-works-and-why-it-is-weak">LM Hash: How It Works and Why It Is Weak</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#the-step-by-step-process">The Step-by-Step Process</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#why-splitting-the-password-is-catastrophic">Why Splitting the Password Is Catastrophic</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#practical-implication">Practical Implication</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlm-hash-introduction">NTLM Hash: Introduction</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#what-ntlm-fixed">What NTLM Fixed</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlm-hash-computation-and-weaknesses">NTLM Hash: Computation and Weaknesses</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#how-it-is-computed">How It Is Computed</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#improvements-over-lm">Improvements Over LM</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#why-ntlmv1-is-still-weak">Why NTLMv1 Is Still Weak</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#pass-the-hash">Pass-the-Hash</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlmv2-why-it-was-created">NTLMv2: Why It Was Created</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#kerberos-as-the-preferred-protocol">Kerberos as the Preferred Protocol</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlmv2-why-kerberos-is-not-always-used">NTLMv2: Why Kerberos Is Not Always Used</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#the-name-resolution-requirement">The Name Resolution Requirement</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlmv2-challenge-response-process">NTLMv2: Challenge-Response Process</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#the-four-steps">The Four Steps</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlmv2-completing-authentication">NTLMv2: Completing Authentication</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#how-the-server-verifies-the-response">How the Server Verifies the Response</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#what-makes-ntlmv2-stronger-than-ntlmv1">What Makes NTLMv2 Stronger Than NTLMv1</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlmv2-remaining-vulnerabilities-and-mitigations">NTLMv2: Remaining Vulnerabilities and Mitigations</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlm-relay-attacks">NTLM Relay Attacks</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#mitigations">Mitigations</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#kerberos-versus-ntlm-summary-comparison">Kerberos Versus NTLM: Summary Comparison</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#summary">Summary</a></li>
+</ul>
+<h2>LM Hash: Background</h2>
+<h3>Origin and Why It Persisted</h3>
+<p><strong>LM (LAN Manager) hash</strong> كان بيستخدم لتحويل الـ passwords لـ hash values، وبعدين تخزينها في قاعدة بيانات <strong>SAM</strong>، وده من تصميم <strong>Microsoft</strong>.</p>
+<p>الـ LM اتصمم في <strong>أوائل الثمانينات</strong> لبرنامج <strong>LAN Manager</strong> الأصلي، <strong>قبل ما القوة الحاسوبية الحديثة تكون موجودة بوقت طويل جداً</strong>. ومع ذلك، فضل <strong>مُفعّل افتراضياً في Windows لعقود</strong>، بسبب التوافق مع الأنظمة القديمة (<strong>backward compatibility</strong>)، وده السبب في إنه فضل <strong>خطر أمني حقيقي لحد أواخر الألفينات</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;LM Hash designed in the early 1980s&quot;] --&gt; B[&quot;Modern computing power did not exist yet&quot;]
+    B --&gt; C[&quot;Stayed enabled by default for decades, for backward compatibility&quot;]
+    C --&gt; D[&quot;Remained a security liability well into the 2000s&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This connects directly to the dedicated password-hashing algorithms (bcrypt, scrypt, Argon2) covered in the previous file. LM Hash is a historical example of exactly the opposite design philosophy: fast, structurally weak, and never updated for decades.</p>
+</blockquote>
+<h2>LM Hash: How It Works and Why It Is Weak</h2>
+<h3>The Step-by-Step Process</h3>
+<ul>
+<li>حوّل الـ password لـ <strong>حروف كبيرة (uppercase)</strong> بالكامل.</li>
+<li><strong>Pad</strong> (لو أقل من 14 byte) و<strong>truncate</strong> (لو أكتر من 14 byte) لحد ما يوصل بالظبط لـ <strong>14 byte</strong>.</li>
+<li>اقسم الناتج لـ <strong>نصفين مستقلين، كل واحد 7 byte</strong>.</li>
+<li>كل نص بيتشفر منفصل باستخدام خوارزمية <strong>DES</strong> القديمة بمفتاح ثابت، وده بينتج <strong>ciphers بحجم 8 byte لكل نص</strong>.</li>
+<li>الاتنين <strong>8-byte ciphers</strong> بيتلزقوا مع بعض (<strong>concatenated</strong>) ليكوّنوا الـ <strong>LM hash النهائي بحجم 16 byte</strong>.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Original password&quot;] --&gt; B[&quot;Convert to uppercase&quot;]
+    B --&gt; C[&quot;Pad or truncate to exactly 14 bytes&quot;]
+    C --&gt; D[&quot;Split into two independent 7-byte halves&quot;]
+    D --&gt; E1[&quot;Half 1: DES encryption, fixed key&quot;]
+    D --&gt; E2[&quot;Half 2: DES encryption, fixed key&quot;]
+    E1 --&gt; F[&quot;8-byte cipher 1&quot;]
+    E2 --&gt; G[&quot;8-byte cipher 2&quot;]
+    F --&gt; H[&quot;Concatenate: 16-byte LM hash&quot;]
+    G --&gt; H
+</code></pre>
+<h3>Why Splitting the Password Is Catastrophic</h3>
+<p><strong>Password123</strong> و<strong>PASSWORD123</strong> بينتجوا <strong>نفس الـ hash بالظبط</strong>، لأن كل الـ password بيتحول لحروف كبيرة قبل الـ hashing، وده <strong>بيطبّق مساحة الحروف الممكنة (character space)</strong>.</p>
+<p>وبسبب إن النصفين بيتعملهم hash <strong>بشكل مستقل تماماً</strong>، المهاجم يقدر <strong>يكسر كل نص 7-byte لوحده</strong>، بدل الـ password كامل بطول 14 حرف دفعة واحدة، وده <strong>بيقلل مساحة البحث (keyspace) الفعلية بشكل هائل</strong>.</p>
+<p>لو الـ password <strong>7 حروف أو أقل</strong>، النص التاني بيتحول لقيمة <strong>padding ثابتة ومعروفة</strong>، وده <strong>بيكشف فوراً</strong> إن الـ password قصير.</p>
+<table>
+<thead>
+<tr>
+<th>Weakness</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>تحويل لحروف كبيرة</td>
+<td>يقلل مساحة التخمين بشكل كبير</td>
+</tr>
+<tr>
+<td>تقسيم لنصفين مستقلين</td>
+<td>كسر 7 بايت x2 أسهل بكتير من كسر 14 حرف دفعة واحدة</td>
+</tr>
+<tr>
+<td>Padding للـ passwords القصيرة</td>
+<td>يكشف طول الـ password فوراً</td>
+</tr>
+</tbody></table>
+<h3>Practical Implication</h3>
+<p>الـ LM hashes ممكن <strong>تتكسر في ثواني لدقائق</strong> بأدوات حديثة، لأن مساحة البحث المقلّصة بتخلي <strong>rainbow tables مخصصة فعالة جداً</strong>.</p>
+<p><strong>Microsoft عطّلت تخزين LM hash افتراضياً</strong> بدءاً من <strong>Windows Vista</strong> و<strong>Server 2008</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+LM Hash is the historical object lesson in why &quot;deterministic, one-way, avalanche effect, fixed output length&quot; alone is not enough: a hash function must also resist being decomposed into smaller, independently crackable pieces. LM Hash violated this by design.</p>
+</blockquote>
+<h2>NTLM Hash: Introduction</h2>
+<h3>What NTLM Fixed</h3>
+<p><strong>NTLM</strong> بقى <strong>الخليفة</strong> للـ LM hashes، اتصمم يحل نقط ضعف LM.</p>
+<p>هو بيستخدم خوارزمية <strong>MD4</strong> الأقوى. وغطّى بعض نقط ضعف LM، بما فيها <strong>حد الـ 14 حرف</strong> وغياب <strong>التفرقة بين الحروف الكبيرة والصغيرة</strong>.</p>
+<p><strong>NTLMv1 لسه ضعيف</strong> وقابل للكسر بهجمات زي <strong>rainbow tables</strong>.</p>
+<h2>NTLM Hash: Computation and Weaknesses</h2>
+<h3>How It Is Computed</h3>
+<p>الـ password بيتحول لـ **Unicode (UTF-16LE)**، وبيمر على خوارزمية <strong>MD4</strong> <strong>مرة واحدة بالظبط</strong>، <strong>من غير أي salting</strong>، وبينتج hash بحجم <strong>128 bit (16 byte)</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Password&quot;] --&gt; B[&quot;Convert to UTF-16LE Unicode&quot;]
+    B --&gt; C[&quot;MD4 hash, once, no salting&quot;]
+    C --&gt; D[&quot;128-bit (16-byte) NTLM hash&quot;]
+</code></pre>
+<h3>Improvements Over LM</h3>
+<table>
+<thead>
+<tr>
+<th>Improvement</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>حفظ الـ case sensitivity</td>
+<td>مفيش تحويل لحروف كبيرة</td>
+</tr>
+<tr>
+<td>إلغاء التقسيم لـ 14 حرف</td>
+<td>الـ password بيتعمله hash كامل دفعة واحدة</td>
+</tr>
+<tr>
+<td>دعم Unicode كامل</td>
+<td>LM كان مقتصر على مجموعة حروف محددة</td>
+</tr>
+</tbody></table>
+<h3>Why NTLMv1 Is Still Weak</h3>
+<ul>
+<li><strong>مفيش salting خالص</strong>: passwords متطابقة عبر حسابات مختلفة بتنتج <strong>نفس الـ hash بالظبط</strong>، وده بيخلي <strong>rainbow tables فعالة</strong>.</li>
+<li><strong>MD4 خوارزمية مكسورة ومهجورة</strong>، بها نقط ضعف cryptanalytic معروفة (الـ collisions ممكن تتولّد بسرعة).</li>
+</ul>
+<h3>Pass-the-Hash</h3>
+<p>بما إن مصادقة Windows تاريخياً كانت <strong>محتاجة بس الـ hash</strong> (مش الـ plaintext password) عشان تتحقق، <strong>مهاجم سرق NTLM hash من الذاكرة</strong> (باستخدام أدوات زي <strong>Mimikatz</strong>) <strong>مش محتاج حتى يكسره</strong>؛ هو يقدر <strong>يقدّم الـ hash مباشرة</strong> عشان يتوثّق كـ هذا المستخدم على أنظمة تانية.</p>
+<p>ده واحدة من <strong>أكتر تقنيات الـ lateral movement شيوعاً</strong> في هجمات شبكات Windows الواقعية.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker compromises one machine&quot;] --&gt; B[&quot;Extracts NTLM hash from memory, e.g. via Mimikatz&quot;]
+    B --&gt; C[&quot;Presents the hash directly, no cracking needed&quot;]
+    C --&gt; D[&quot;Authenticates as that user on other systems&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Pass-the-Hash means that cracking the password is not even necessary for lateral movement. The hash itself functions as a usable credential. This is why protecting memory (where hashes are cached) and limiting NTLM usage are both treated as critical defenses.</p>
+</blockquote>
+<h2>NTLMv2: Why It Was Created</h2>
+<p>بما إن <strong>NTLMv1 كان عرضة لـ rainbow tables</strong>، Microsoft طوّرت آلية أقوى لتخزين والمصادقة باستخدام الـ password hashes: <strong>NTLMv2</strong>.</p>
+<h3>Kerberos as the Preferred Protocol</h3>
+<p>معظم المؤسسات النهاردة بتتوثّق باستخدام <strong>Kerberos authentication</strong> في بيئة <strong>Active Directory</strong>. السيرفر المسؤول عن المصادقة دي هو <strong>Domain Controller</strong>.</p>
+<p>لما <strong>Kerberos مايكونش ممكن</strong>، Windows <strong>بيرجع (fall back)</strong> لاستخدام <strong>NTLMv2</strong> للمصادقة.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Authentication needed&quot;] --&gt; B{&quot;Can Kerberos be used?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Kerberos authentication via Domain Controller&quot;]
+    B --&gt;|&quot;No&quot;| D[&quot;Fall back to NTLMv2&quot;]
+</code></pre>
+<h2>NTLMv2: Why Kerberos Is Not Always Used</h2>
+<h3>The Name Resolution Requirement</h3>
+<p><strong>Kerberos محتاج أسماء (names) عشان يشتغل</strong>؛ لو مفيش اسم، Kerberos <strong>مايقدرش يُستخدم</strong>.</p>
+<p>مثال: file share على server بعيد ليه <strong>اسم بيترجم لـ IP address</strong>. الوصول العادي للـ share بيستخدم <strong>اسم السيرفر أو الـ IP بتاعه</strong>.</p>
+<p>لو حد وصل للـ share <strong>باستخدام الـ IP address بدل اسم السيرفر</strong>، <strong>Kerberos مايقدرش يُستخدم</strong>، وWindows <strong>بينزل (downgrades)</strong> لمصادقة <strong>NTLMv2</strong>.</p>
+<p><strong>تفصيل تقني إضافي:</strong> تذاكر Kerberos بتتصدر لـ <strong>Service Principal Name (SPN)</strong> محدد، <strong>مش لعنوان IP</strong>؛ ده <strong>بالظبط</strong> السبب في إن ترجمة الأسماء (<strong>name resolution</strong>) مهمة جداً عشان Kerberos يشتغل.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Access attempt by server name&quot;] --&gt; B[&quot;Kerberos ticket issued for the SPN&quot;]
+    C[&quot;Access attempt by raw IP address&quot;] --&gt; D[&quot;No SPN match possible&quot;]
+    D --&gt; E[&quot;Falls back to NTLMv2&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This is the same underlying principle as the TLS certificate mismatch covered in the DNS Sinkhole file: a certificate is bound to a domain name, not an IP, and a Kerberos ticket is bound to a service name, not an IP. Both protocols fail, or fall back, when identity is tied to a name that a raw IP connection cannot provide.</p>
+</blockquote>
+<h2>NTLMv2: Challenge-Response Process</h2>
+<h3>The Four Steps</h3>
+<ul>
+<li>الجهاز بيبعت طلب مصادقة اسمه <strong>Negotiate</strong> لسيرفر المصادقة.</li>
+<li>حزمة الـ negotiation دي بتقول للسيرفر <strong>أنهي إصدار وparameters للمصادقة يتستخدموا</strong>.</li>
+<li>السيرفر بعد كده بيبعت <strong>Challenge</strong> للـ client.</li>
+<li>الـ challenge، واللي بيتسمى كمان <strong>nonce</strong>، هو رقم عشوائي بحجم <strong>16 byte</strong>.</li>
+<li>الـ client بياخد الـ nonce ده ويمزجه (عن طريق حسابات رياضية/تشفيرية) مع الـ <strong>password hash</strong> عشان يولّد <strong>response</strong>.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Client: Negotiate&quot;] --&gt; B[&quot;Server&quot;]
+    B --&gt; C[&quot;Server sends Challenge, 16-byte nonce&quot;]
+    C --&gt; D[&quot;Client: NTLM Response, mixes nonce with password hash&quot;]
+    D --&gt; E[&quot;Server: Confirmation or Denial&quot;]
+</code></pre>
+<h2>NTLMv2: Completing Authentication</h2>
+<h3>How the Server Verifies the Response</h3>
+<p>الـ response بيترجع للسيرفر. بما إن السيرفر <strong>أصلاً عارف password hash المستخدم</strong>، هو <strong>بيحسب الـ response الخاص بيه بشكل مستقل</strong> باستخدام نفس الـ nonce، ويقارنه مع الـ response الوارد. لو اتطابقوا، المستخدم بيتوثّق بنجاح.</p>
+<h3>What Makes NTLMv2 Stronger Than NTLMv1</h3>
+<p><strong>تفصيل تقني:</strong> NTLMv2 بيستخدم <strong>HMAC-MD5</strong> بدل MD4 الخام، وبيدمج داتا إضافية في الـ response بعيداً عن الـ nonce بس، بما فيها <strong>timestamp</strong>، و<strong>nonce مولّد من الـ client</strong>، ومعلومات <strong>السيرفر المستهدف</strong>. الداتا الإضافية دي بتخلي <strong>replay attacks</strong> والـ precomputation على طريقة rainbow tables <strong>أصعب بكتير</strong> مقارنة بـ NTLMv1.</p>
+<p>بما إن الـ <strong>password/hash الفعلي مابيعديش الشبكة مباشرة</strong>، شخص بيلتقط الـ traffic (<strong>eavesdropper</strong>) <strong>مش هيقدر يستخرج الـ password فوراً</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>NTLMv1</th>
+<th>NTLMv2</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hash algorithm used</td>
+<td>MD4 raw</td>
+<td>HMAC-MD5</td>
+</tr>
+<tr>
+<td>Extra data in response</td>
+<td>Nonce only</td>
+<td>Timestamp + client nonce + target server info</td>
+</tr>
+<tr>
+<td>Replay resistance</td>
+<td>Weak</td>
+<td>Much stronger</td>
+</tr>
+<tr>
+<td>Rainbow table precomputation</td>
+<td>Effective</td>
+<td>Far harder</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+The additional data NTLMv2 incorporates (timestamp, client nonce, server info) is conceptually similar to why a nonce exists at all: it ties each authentication exchange to a specific, non-repeatable context, making captured traffic far less reusable by an attacker.</p>
+</blockquote>
+<h2>NTLMv2: Remaining Vulnerabilities and Mitigations</h2>
+<h3>NTLM Relay Attacks</h3>
+<p>بدل محاولة كسر الـ response، مهاجم موجود <strong>في النص (positioned in the middle)</strong> بيعمل <strong>relay</strong> لمحاولة مصادقة ملتقطة لسيرفر تاني <strong>في الوقت الفعلي</strong>، وبالفعل بـ**&quot;يستعير&quot;** مصادقة الضحية عشان يوصل لنظام المهاجم مش مصرحله يوصله.</p>
+<p>أدوات شائعة: <strong>Responder</strong>، <strong>ntlmrelayx</strong>.</p>
+<p><strong>الـ offline cracking لسه ممكن نظرياً</strong> لو مهاجم التقط <strong>challenge-response exchange كامل</strong> وعنده قوة حوسبة كبيرة، رغم إنه <strong>أصعب بكتير</strong> من كسر NTLMv1.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Victim authenticates to attacker-controlled relay point&quot;] --&gt; B[&quot;Attacker relays the captured authentication&quot;]
+    B --&gt; C[&quot;To a different server, in real time&quot;]
+    C --&gt; D[&quot;Attacker accesses a system they do not have permission for&quot;]
+</code></pre>
+<h3>Mitigations</h3>
+<table>
+<thead>
+<tr>
+<th>Mitigation</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>SMB Signing و LDAP Signing</strong></td>
+<td>يوقّع كل رسالة تشفيرياً، بحيث session مُعاد توجيهها (relayed) يتكتشف ويترفض</td>
+</tr>
+<tr>
+<td><strong>Extended Protection for Authentication (EPA)</strong></td>
+<td>بيربط المصادقة بـ <strong>قناة TLS محددة</strong> اتفاوض عليها، ويمنع الـ relay لقناة مختلفة</td>
+</tr>
+<tr>
+<td><strong>تعطيل NTLM بالكامل حيث ممكن</strong></td>
+<td>وفرض <strong>Kerberos-only authentication</strong> في Active Directory</td>
+</tr>
+<tr>
+<td><strong>تعطيل LM وNTLMv1 عن طريق Group Policy</strong></td>
+<td>إعداد: <strong>Network security: LAN Manager authentication level</strong> — بيسيب NTLMv2 بس كـ fallback</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Even NTLMv2&#39;s strongest protections do not eliminate relay attacks; they only make cracking the captured response harder. Relay attacks sidestep cracking entirely by reusing the authentication attempt itself in real time, which is why signing and channel-binding (EPA) are the actual mitigations, not stronger hashing.</p>
+</blockquote>
+<h2>Kerberos Versus NTLM: Summary Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Kerberos</th>
+<th>NTLM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Trust model</td>
+<td>Third-party موثوق (Domain Controller بيشتغل كـ <strong>Key Distribution Center</strong>)</td>
+<td>مفيش نظام تذاكر مركزي</td>
+</tr>
+<tr>
+<td>Verification</td>
+<td>تذاكر محدودة المدة (<strong>time-limited tickets</strong>)، مفيش حاجة تبعت داتا مشتقة من الـ password في كل طلب</td>
+<td>كل سيرفر الـ client بيكلمه لازم <strong>يعرف أو يتحقق من الـ password hash بشكل مستقل</strong></td>
+</tr>
+<tr>
+<td>Scalability</td>
+<td>مناسب للشبكات الكبيرة</td>
+<td>نقطة ضعف هيكلية في الشبكات الكبيرة</td>
+</tr>
+<tr>
+<td>Identifier used</td>
+<td><strong>Service Principal Name (SPN)</strong></td>
+<td>عادةً IP أو اسم جهاز، بدون تذكرة</td>
+</tr>
+<tr>
+<td>Why name resolution matters</td>
+<td>تذاكر Kerberos <strong>بتتصدر لـ SPN محدد، مش IP</strong></td>
+<td>بدون SPN، النظام <strong>يرجع (downgrades)</strong> لـ NTLM</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph Kerberos[&quot;Kerberos&quot;]
+        A[&quot;Trusted third party: Domain Controller as KDC&quot;]
+        B[&quot;Time-limited tickets, issued per SPN&quot;]
+    end
+    subgraph NTLM[&quot;NTLM&quot;]
+        C[&quot;No central ticket system&quot;]
+        D[&quot;Every server independently verifies the hash&quot;]
+    end
+    E[&quot;Access by name&quot;] --&gt; Kerberos
+    F[&quot;Access by raw IP&quot;] --&gt; NTLM
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Kerberos avoids sending password-derived material for every single authentication request, which is both more secure and more scalable. NTLM&#39;s lack of a centralized ticket system is a structural weakness for large networks, not just a cryptographic one: every single server must independently trust and verify the hash.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Monitors for Pass-the-Hash indicators and unexpected NTLM authentication where Kerberos should be used</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>NTLM relay (via tools like Responder and ntlmrelayx) and Pass-the-Hash are core techniques in internal Active Directory assessments</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Disabling LM/NTLMv1 via Group Policy is a standard, auditable hardening requirement</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Hybrid identity environments (cloud plus on-premises AD) must account for legacy NTLM fallback on internal resources</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LM Hash</td>
+<td>The original, deeply weak Windows password hash from the 1980s, disabled by default since Windows Vista/Server 2008</td>
+</tr>
+<tr>
+<td>NTLM Hash</td>
+<td>A successor to LM Hash using MD4, with no salting</td>
+</tr>
+<tr>
+<td>Pass-the-Hash</td>
+<td>An attack where a stolen hash is presented directly for authentication without ever being cracked</td>
+</tr>
+<tr>
+<td>NTLMv2</td>
+<td>An improved challenge-response authentication mechanism replacing NTLMv1</td>
+</tr>
+<tr>
+<td>Nonce</td>
+<td>A random, single-use number (16 bytes in NTLMv2) used in a challenge-response exchange</td>
+</tr>
+<tr>
+<td>Kerberos</td>
+<td>A ticket-based authentication protocol using a trusted third party, typically the Domain Controller</td>
+</tr>
+<tr>
+<td>Key Distribution Center (KDC)</td>
+<td>The Domain Controller&#39;s role when issuing Kerberos tickets</td>
+</tr>
+<tr>
+<td>Service Principal Name (SPN)</td>
+<td>The specific service identifier a Kerberos ticket is issued for</td>
+</tr>
+<tr>
+<td>NTLM Relay Attack</td>
+<td>Forwarding a captured authentication attempt to a different server in real time, rather than cracking it</td>
+</tr>
+<tr>
+<td>SMB/LDAP Signing</td>
+<td>Cryptographically signing messages to detect and reject relayed sessions</td>
+</tr>
+<tr>
+<td>Extended Protection for Authentication (EPA)</td>
+<td>Binding authentication to the specific TLS channel it was negotiated over</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>LM Hash is historically weak by design:</strong> تحويل لحروف كبيرة، تقسيم لنصفين 7-byte، وDES بمفتاح ثابت، كل ده قلّل مساحة البحث بشكل هائل.</li>
+<li><strong>NTLM improved on LM but kept no salting:</strong> passwords متطابقة بتنتج نفس الـ hash، وMD4 نفسه خوارزمية مكسورة.</li>
+<li><strong>Pass-the-Hash skips cracking entirely:</strong> الـ hash نفسه بيشتغل كـ credential قابل للاستخدام المباشر.</li>
+<li><strong>NTLMv2 adds real improvements:</strong> HMAC-MD5، وبيانات إضافية (timestamp, client nonce, server info) بتصعّب الـ replay والـ precomputation.</li>
+<li><strong>Kerberos is preferred, with Domain Controller as KDC:</strong> تذاكر محدودة المدة، تحقق لمرة واحدة، مش لكل سيرفر على حدة.</li>
+<li><strong>Name resolution is the technical reason for NTLM fallback:</strong> تذاكر Kerberos مرتبطة بـ SPN، مش IP؛ الوصول بالـ IP بيجبر النزول لـ NTLMv2.</li>
+<li><strong>NTLM relay remains a real threat even with NTLMv2:</strong> الدفاع الحقيقي هو SMB/LDAP Signing وEPA، مش قوة الـ hashing نفسها.</li>
+<li><strong>The structural difference matters at scale:</strong> Kerberos مركزي وقابل للتوسع، NTLM بيحتاج كل سيرفر يتحقق بشكل مستقل، وده نقطة ضعف هيكلية في الشبكات الكبيرة.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows Authentication Hashes: LM, NTLM, and NTLMv2</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Password Hashing, Salting, and Peppering, Active Directory Core Concepts</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand how Windows evolved over decades in how it stores and checks passwords, from the very weak LM Hash all the way to NTLMv2, and you&#39;ll understand why modern networks prefer Kerberos whenever possible, while NTLM remains around as a fallback.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the historical origin of <strong>LM Hash</strong> and describe step by step why its design makes it trivially weak today.</li>
+<li>Explain how <strong>NTLM Hash</strong> improved on LM, and why it is still vulnerable to <strong>rainbow tables</strong> and <strong>Pass-the-Hash</strong> attacks.</li>
+<li>Describe the <strong>NTLMv2 Challenge-Response</strong> process from Negotiate to Confirmation/Denial.</li>
+<li>Explain why <strong>Kerberos</strong> is preferred over NTLM, and the specific technical reason (name resolution and SPNs) that forces a fallback to NTLM.</li>
+<li>List concrete mitigations against NTLM relay attacks: <strong>SMB/LDAP Signing</strong>, <strong>EPA</strong>, and disabling legacy protocols via Group Policy.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#lm-hash-how-it-works-and-why-it-is-weak">LM Hash: How It Works and Why It Is Weak</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#the-step-by-step-process">The Step-by-Step Process</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#why-splitting-the-password-is-catastrophic">Why Splitting the Password Is Catastrophic</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#practical-implication">Practical Implication</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlm-hash-introduction">NTLM Hash: Introduction</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#what-ntlm-fixed">What NTLM Fixed</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlm-hash-computation-and-weaknesses">NTLM Hash: Computation and Weaknesses</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#how-it-is-computed">How It Is Computed</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#improvements-over-lm">Improvements Over LM</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#why-ntlmv1-is-still-weak">Why NTLMv1 Is Still Weak</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#pass-the-hash">Pass-the-Hash</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlmv2-why-it-was-created">NTLMv2: Why It Was Created</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#kerberos-as-the-preferred-protocol">Kerberos as the Preferred Protocol</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlmv2-why-kerberos-is-not-always-used">NTLMv2: Why Kerberos Is Not Always Used</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#the-name-resolution-requirement">The Name Resolution Requirement</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlmv2-challenge-response-process">NTLMv2: Challenge-Response Process</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#the-four-steps">The Four Steps</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlmv2-completing-authentication">NTLMv2: Completing Authentication</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#how-the-server-verifies-the-response">How the Server Verifies the Response</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#what-makes-ntlmv2-stronger-than-ntlmv1">What Makes NTLMv2 Stronger Than NTLMv1</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlmv2-remaining-vulnerabilities-and-mitigations">NTLMv2: Remaining Vulnerabilities and Mitigations</a><ul>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#ntlm-relay-attacks">NTLM Relay Attacks</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#mitigations">Mitigations</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#kerberos-versus-ntlm-summary-comparison">Kerberos Versus NTLM: Summary Comparison</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/#summary">Summary</a></li>
+</ul>
+<h2>LM Hash: Background</h2>
+<h3>Origin and Why It Persisted</h3>
+<p>The <strong>LM (LAN Manager) hash</strong> was used to convert passwords into hash values and then store them in the <strong>SAM</strong> database, and it was designed by <strong>Microsoft</strong>.</p>
+<p>LM was designed in the <strong>early 1980s</strong> for the original <strong>LAN Manager</strong> software, <strong>long before modern computing power existed</strong>. Even so, it remained <strong>enabled by default in Windows for decades</strong> because of <strong>backward compatibility</strong>, which is why it stayed <strong>a real security liability until the late 2000s</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;LM Hash designed in the early 1980s&quot;] --&gt; B[&quot;Modern computing power did not exist yet&quot;]
+    B --&gt; C[&quot;Stayed enabled by default for decades, for backward compatibility&quot;]
+    C --&gt; D[&quot;Remained a security liability well into the 2000s&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This connects directly to the dedicated password-hashing algorithms (bcrypt, scrypt, Argon2) covered in the previous file. LM Hash is a historical example of exactly the opposite design philosophy: fast, structurally weak, and never updated for decades.</p>
+</blockquote>
+<h2>LM Hash: How It Works and Why It Is Weak</h2>
+<h3>The Step-by-Step Process</h3>
+<ul>
+<li>Convert the password entirely to <strong>uppercase</strong>.</li>
+<li><strong>Pad</strong> it (if it&#39;s shorter than 14 bytes) or <strong>truncate</strong> it (if it&#39;s longer than 14 bytes) until it&#39;s exactly <strong>14 bytes</strong>.</li>
+<li>Split the result into <strong>two independent halves of 7 bytes each</strong>.</li>
+<li>Each half is encrypted separately using the old <strong>DES</strong> algorithm with a fixed key, which produces <strong>an 8-byte cipher for each half</strong>.</li>
+<li>The two <strong>8-byte ciphers</strong> are <strong>concatenated</strong> to form the <strong>final 16-byte LM hash</strong>.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Original password&quot;] --&gt; B[&quot;Convert to uppercase&quot;]
+    B --&gt; C[&quot;Pad or truncate to exactly 14 bytes&quot;]
+    C --&gt; D[&quot;Split into two independent 7-byte halves&quot;]
+    D --&gt; E1[&quot;Half 1: DES encryption, fixed key&quot;]
+    D --&gt; E2[&quot;Half 2: DES encryption, fixed key&quot;]
+    E1 --&gt; F[&quot;8-byte cipher 1&quot;]
+    E2 --&gt; G[&quot;8-byte cipher 2&quot;]
+    F --&gt; H[&quot;Concatenate: 16-byte LM hash&quot;]
+    G --&gt; H
+</code></pre>
+<h3>Why Splitting the Password Is Catastrophic</h3>
+<p><strong>Password123</strong> and <strong>PASSWORD123</strong> produce <strong>exactly the same hash</strong>, because the entire password is converted to uppercase before hashing, which <strong>collapses the possible character space</strong>.</p>
+<p>And because the two halves are hashed <strong>completely independently</strong>, the attacker can <strong>crack each 7-byte half on its own</strong>, instead of the full 14-character password all at once, which <strong>shrinks the effective keyspace enormously</strong>.</p>
+<p>If the password is <strong>7 characters or fewer</strong>, the second half becomes a <strong>fixed, known padding value</strong>, which <strong>immediately reveals</strong> that the password is short.</p>
+<table>
+<thead>
+<tr>
+<th>Weakness</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Conversion to uppercase</td>
+<td>Greatly reduces the guessing space</td>
+</tr>
+<tr>
+<td>Splitting into two independent halves</td>
+<td>Cracking 7 bytes x2 is much easier than cracking 14 characters at once</td>
+</tr>
+<tr>
+<td>Padding for short passwords</td>
+<td>Immediately reveals the password&#39;s length</td>
+</tr>
+</tbody></table>
+<h3>Practical Implication</h3>
+<p>LM hashes can be <strong>cracked in seconds to minutes</strong> with modern tools, because the reduced search space makes <strong>dedicated rainbow tables very effective</strong>.</p>
+<p><strong>Microsoft disabled LM hash storage by default</strong> starting with <strong>Windows Vista</strong> and <strong>Server 2008</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+LM Hash is the historical object lesson in why &quot;deterministic, one-way, avalanche effect, fixed output length&quot; alone is not enough: a hash function must also resist being decomposed into smaller, independently crackable pieces. LM Hash violated this by design.</p>
+</blockquote>
+<h2>NTLM Hash: Introduction</h2>
+<h3>What NTLM Fixed</h3>
+<p><strong>NTLM</strong> became the <strong>successor</strong> to LM hashes, designed to fix LM&#39;s weaknesses.</p>
+<p>It uses the stronger <strong>MD4</strong> algorithm. It addressed some of LM&#39;s weaknesses, including the <strong>14-character limit</strong> and the lack of <strong>distinction between uppercase and lowercase letters</strong>.</p>
+<p><strong>NTLMv1 is still weak</strong> and can be cracked with attacks such as <strong>rainbow tables</strong>.</p>
+<h2>NTLM Hash: Computation and Weaknesses</h2>
+<h3>How It Is Computed</h3>
+<p>The password is converted to <strong>Unicode (UTF-16LE)</strong> and passed through the <strong>MD4</strong> algorithm <strong>exactly once</strong>, <strong>without any salting</strong>, producing a <strong>128-bit (16-byte)</strong> hash.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Password&quot;] --&gt; B[&quot;Convert to UTF-16LE Unicode&quot;]
+    B --&gt; C[&quot;MD4 hash, once, no salting&quot;]
+    C --&gt; D[&quot;128-bit (16-byte) NTLM hash&quot;]
+</code></pre>
+<h3>Improvements Over LM</h3>
+<table>
+<thead>
+<tr>
+<th>Improvement</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Preserves case sensitivity</td>
+<td>No conversion to uppercase</td>
+</tr>
+<tr>
+<td>Removes the 14-character split</td>
+<td>The password is hashed in full, all at once</td>
+</tr>
+<tr>
+<td>Full Unicode support</td>
+<td>LM was limited to a specific character set</td>
+</tr>
+</tbody></table>
+<h3>Why NTLMv1 Is Still Weak</h3>
+<ul>
+<li><strong>No salting at all</strong>: identical passwords across different accounts produce <strong>exactly the same hash</strong>, which makes <strong>rainbow tables effective</strong>.</li>
+<li><strong>MD4 is a broken, deprecated algorithm</strong> with known cryptanalytic weaknesses (collisions can be generated quickly).</li>
+</ul>
+<h3>Pass-the-Hash</h3>
+<p>Since Windows authentication historically <strong>only needed the hash</strong> (not the plaintext password) to verify, <strong>an attacker who stole an NTLM hash from memory</strong> (using tools like <strong>Mimikatz</strong>) <strong>doesn&#39;t even need to crack it</strong>; they can <strong>present the hash directly</strong> to authenticate as that user on other systems.</p>
+<p>This is one of the <strong>most common lateral movement techniques</strong> in real-world attacks on Windows networks.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker compromises one machine&quot;] --&gt; B[&quot;Extracts NTLM hash from memory, e.g. via Mimikatz&quot;]
+    B --&gt; C[&quot;Presents the hash directly, no cracking needed&quot;]
+    C --&gt; D[&quot;Authenticates as that user on other systems&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Pass-the-Hash means that cracking the password is not even necessary for lateral movement. The hash itself functions as a usable credential. This is why protecting memory (where hashes are cached) and limiting NTLM usage are both treated as critical defenses.</p>
+</blockquote>
+<h2>NTLMv2: Why It Was Created</h2>
+<p>Since <strong>NTLMv1 was vulnerable to rainbow tables</strong>, Microsoft developed a stronger mechanism for storing and authenticating with password hashes: <strong>NTLMv2</strong>.</p>
+<h3>Kerberos as the Preferred Protocol</h3>
+<p>Most organizations today authenticate using <strong>Kerberos authentication</strong> in an <strong>Active Directory</strong> environment. The server responsible for this authentication is the <strong>Domain Controller</strong>.</p>
+<p>When <strong>Kerberos isn&#39;t possible</strong>, Windows <strong>falls back</strong> to using <strong>NTLMv2</strong> for authentication.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Authentication needed&quot;] --&gt; B{&quot;Can Kerberos be used?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Kerberos authentication via Domain Controller&quot;]
+    B --&gt;|&quot;No&quot;| D[&quot;Fall back to NTLMv2&quot;]
+</code></pre>
+<h2>NTLMv2: Why Kerberos Is Not Always Used</h2>
+<h3>The Name Resolution Requirement</h3>
+<p><strong>Kerberos needs names to work</strong>; if there&#39;s no name, Kerberos <strong>can&#39;t be used</strong>.</p>
+<p>Example: a file share on a remote server has <strong>a name that resolves to an IP address</strong>. Normal access to the share uses <strong>the server&#39;s name or its IP</strong>.</p>
+<p>If someone accesses the share <strong>using the IP address instead of the server&#39;s name</strong>, <strong>Kerberos can&#39;t be used</strong>, and Windows <strong>downgrades</strong> to <strong>NTLMv2</strong> authentication.</p>
+<p><strong>An additional technical detail:</strong> Kerberos tickets are issued for a specific <strong>Service Principal Name (SPN)</strong>, <strong>not for an IP address</strong>; that&#39;s <strong>exactly</strong> why <strong>name resolution</strong> is so important for Kerberos to work.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Access attempt by server name&quot;] --&gt; B[&quot;Kerberos ticket issued for the SPN&quot;]
+    C[&quot;Access attempt by raw IP address&quot;] --&gt; D[&quot;No SPN match possible&quot;]
+    D --&gt; E[&quot;Falls back to NTLMv2&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This is the same underlying principle as the TLS certificate mismatch covered in the DNS Sinkhole file: a certificate is bound to a domain name, not an IP, and a Kerberos ticket is bound to a service name, not an IP. Both protocols fail, or fall back, when identity is tied to a name that a raw IP connection cannot provide.</p>
+</blockquote>
+<h2>NTLMv2: Challenge-Response Process</h2>
+<h3>The Four Steps</h3>
+<ul>
+<li>The device sends an authentication request called <strong>Negotiate</strong> to the authentication server.</li>
+<li>This negotiation packet tells the server <strong>which authentication version and parameters to use</strong>.</li>
+<li>The server then sends a <strong>Challenge</strong> to the client.</li>
+<li>The challenge, also called a <strong>nonce</strong>, is a <strong>16-byte</strong> random number.</li>
+<li>The client takes this nonce and combines it (through mathematical/cryptographic calculations) with the <strong>password hash</strong> to generate a <strong>response</strong>.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Client: Negotiate&quot;] --&gt; B[&quot;Server&quot;]
+    B --&gt; C[&quot;Server sends Challenge, 16-byte nonce&quot;]
+    C --&gt; D[&quot;Client: NTLM Response, mixes nonce with password hash&quot;]
+    D --&gt; E[&quot;Server: Confirmation or Denial&quot;]
+</code></pre>
+<h2>NTLMv2: Completing Authentication</h2>
+<h3>How the Server Verifies the Response</h3>
+<p>The response is sent back to the server. Since the server <strong>already knows the user&#39;s password hash</strong>, it <strong>computes its own response independently</strong> using the same nonce and compares it with the incoming response. If they match, the user is authenticated successfully.</p>
+<h3>What Makes NTLMv2 Stronger Than NTLMv1</h3>
+<p><strong>Technical detail:</strong> NTLMv2 uses <strong>HMAC-MD5</strong> instead of raw MD4, and incorporates additional data into the response beyond just the nonce, including a <strong>timestamp</strong>, a <strong>client-generated nonce</strong>, and information about the <strong>target server</strong>. This additional data makes <strong>replay attacks</strong> and rainbow-table-style precomputation <strong>much harder</strong> compared to NTLMv1.</p>
+<p>Since the <strong>actual password/hash doesn&#39;t cross the network directly</strong>, someone capturing the traffic (an <strong>eavesdropper</strong>) <strong>can&#39;t immediately extract the password</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>NTLMv1</th>
+<th>NTLMv2</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hash algorithm used</td>
+<td>MD4 raw</td>
+<td>HMAC-MD5</td>
+</tr>
+<tr>
+<td>Extra data in response</td>
+<td>Nonce only</td>
+<td>Timestamp + client nonce + target server info</td>
+</tr>
+<tr>
+<td>Replay resistance</td>
+<td>Weak</td>
+<td>Much stronger</td>
+</tr>
+<tr>
+<td>Rainbow table precomputation</td>
+<td>Effective</td>
+<td>Far harder</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+The additional data NTLMv2 incorporates (timestamp, client nonce, server info) is conceptually similar to why a nonce exists at all: it ties each authentication exchange to a specific, non-repeatable context, making captured traffic far less reusable by an attacker.</p>
+</blockquote>
+<h2>NTLMv2: Remaining Vulnerabilities and Mitigations</h2>
+<h3>NTLM Relay Attacks</h3>
+<p>Instead of trying to crack the response, an attacker <strong>positioned in the middle</strong> <strong>relays</strong> a captured authentication attempt to a different server <strong>in real time</strong>, effectively <strong>&quot;borrowing&quot;</strong> the victim&#39;s authentication to access a system the attacker isn&#39;t authorized to access.</p>
+<p>Common tools: <strong>Responder</strong>, <strong>ntlmrelayx</strong>.</p>
+<p><strong>Offline cracking is still theoretically possible</strong> if an attacker captures a <strong>complete challenge-response exchange</strong> and has significant computing power, although it&#39;s <strong>much harder</strong> than cracking NTLMv1.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Victim authenticates to attacker-controlled relay point&quot;] --&gt; B[&quot;Attacker relays the captured authentication&quot;]
+    B --&gt; C[&quot;To a different server, in real time&quot;]
+    C --&gt; D[&quot;Attacker accesses a system they do not have permission for&quot;]
+</code></pre>
+<h3>Mitigations</h3>
+<table>
+<thead>
+<tr>
+<th>Mitigation</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>SMB Signing and LDAP Signing</strong></td>
+<td>Cryptographically signs every message, so a relayed session is detected and rejected</td>
+</tr>
+<tr>
+<td><strong>Extended Protection for Authentication (EPA)</strong></td>
+<td>Binds authentication to the <strong>specific TLS channel</strong> it was negotiated over, and prevents relaying to a different channel</td>
+</tr>
+<tr>
+<td><strong>Disable NTLM entirely where possible</strong></td>
+<td>And enforce <strong>Kerberos-only authentication</strong> in Active Directory</td>
+</tr>
+<tr>
+<td><strong>Disable LM and NTLMv1 via Group Policy</strong></td>
+<td>Setting: <strong>Network security: LAN Manager authentication level</strong> — leaves only NTLMv2 as a fallback</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Even NTLMv2&#39;s strongest protections do not eliminate relay attacks; they only make cracking the captured response harder. Relay attacks sidestep cracking entirely by reusing the authentication attempt itself in real time, which is why signing and channel-binding (EPA) are the actual mitigations, not stronger hashing.</p>
+</blockquote>
+<h2>Kerberos Versus NTLM: Summary Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Kerberos</th>
+<th>NTLM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Trust model</td>
+<td>A trusted third party (the Domain Controller acts as the <strong>Key Distribution Center</strong>)</td>
+<td>No central ticket system</td>
+</tr>
+<tr>
+<td>Verification</td>
+<td><strong>Time-limited tickets</strong>; nothing sends password-derived data with every request</td>
+<td>Every server the client talks to must <strong>know or verify the password hash independently</strong></td>
+</tr>
+<tr>
+<td>Scalability</td>
+<td>Suited to large networks</td>
+<td>A structural weakness in large networks</td>
+</tr>
+<tr>
+<td>Identifier used</td>
+<td><strong>Service Principal Name (SPN)</strong></td>
+<td>Usually an IP or machine name, with no ticket</td>
+</tr>
+<tr>
+<td>Why name resolution matters</td>
+<td>Kerberos tickets <strong>are issued for a specific SPN, not an IP</strong></td>
+<td>Without an SPN, the system <strong>downgrades</strong> to NTLM</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph Kerberos[&quot;Kerberos&quot;]
+        A[&quot;Trusted third party: Domain Controller as KDC&quot;]
+        B[&quot;Time-limited tickets, issued per SPN&quot;]
+    end
+    subgraph NTLM[&quot;NTLM&quot;]
+        C[&quot;No central ticket system&quot;]
+        D[&quot;Every server independently verifies the hash&quot;]
+    end
+    E[&quot;Access by name&quot;] --&gt; Kerberos
+    F[&quot;Access by raw IP&quot;] --&gt; NTLM
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Kerberos avoids sending password-derived material for every single authentication request, which is both more secure and more scalable. NTLM&#39;s lack of a centralized ticket system is a structural weakness for large networks, not just a cryptographic one: every single server must independently trust and verify the hash.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Monitors for Pass-the-Hash indicators and unexpected NTLM authentication where Kerberos should be used</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>NTLM relay (via tools like Responder and ntlmrelayx) and Pass-the-Hash are core techniques in internal Active Directory assessments</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Disabling LM/NTLMv1 via Group Policy is a standard, auditable hardening requirement</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Hybrid identity environments (cloud plus on-premises AD) must account for legacy NTLM fallback on internal resources</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LM Hash</td>
+<td>The original, deeply weak Windows password hash from the 1980s, disabled by default since Windows Vista/Server 2008</td>
+</tr>
+<tr>
+<td>NTLM Hash</td>
+<td>A successor to LM Hash using MD4, with no salting</td>
+</tr>
+<tr>
+<td>Pass-the-Hash</td>
+<td>An attack where a stolen hash is presented directly for authentication without ever being cracked</td>
+</tr>
+<tr>
+<td>NTLMv2</td>
+<td>An improved challenge-response authentication mechanism replacing NTLMv1</td>
+</tr>
+<tr>
+<td>Nonce</td>
+<td>A random, single-use number (16 bytes in NTLMv2) used in a challenge-response exchange</td>
+</tr>
+<tr>
+<td>Kerberos</td>
+<td>A ticket-based authentication protocol using a trusted third party, typically the Domain Controller</td>
+</tr>
+<tr>
+<td>Key Distribution Center (KDC)</td>
+<td>The Domain Controller&#39;s role when issuing Kerberos tickets</td>
+</tr>
+<tr>
+<td>Service Principal Name (SPN)</td>
+<td>The specific service identifier a Kerberos ticket is issued for</td>
+</tr>
+<tr>
+<td>NTLM Relay Attack</td>
+<td>Forwarding a captured authentication attempt to a different server in real time, rather than cracking it</td>
+</tr>
+<tr>
+<td>SMB/LDAP Signing</td>
+<td>Cryptographically signing messages to detect and reject relayed sessions</td>
+</tr>
+<tr>
+<td>Extended Protection for Authentication (EPA)</td>
+<td>Binding authentication to the specific TLS channel it was negotiated over</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>LM Hash is historically weak by design:</strong> uppercase conversion, splitting into two 7-byte halves, and DES with a fixed key all shrank the search space enormously.</li>
+<li><strong>NTLM improved on LM but kept no salting:</strong> identical passwords produce the same hash, and MD4 itself is a broken algorithm.</li>
+<li><strong>Pass-the-Hash skips cracking entirely:</strong> the hash itself works as a directly usable credential.</li>
+<li><strong>NTLMv2 adds real improvements:</strong> HMAC-MD5, plus additional data (timestamp, client nonce, server info) that makes replay and precomputation harder.</li>
+<li><strong>Kerberos is preferred, with Domain Controller as KDC:</strong> time-limited tickets and a single verification, not one per server.</li>
+<li><strong>Name resolution is the technical reason for NTLM fallback:</strong> Kerberos tickets are tied to an SPN, not an IP; access by IP forces a downgrade to NTLMv2.</li>
+<li><strong>NTLM relay remains a real threat even with NTLMv2:</strong> the real defense is SMB/LDAP Signing and EPA, not the strength of the hashing itself.</li>
+<li><strong>The structural difference matters at scale:</strong> Kerberos is centralized and scalable, while NTLM requires every server to verify independently, which is a structural weakness in large networks.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/password-cracking-techniques/"><small>Previous</small>Password Cracking Techniques</a>
+        <a class="next" href="notes/essentials/ssh-key-authentication-and-privilege-escalation/"><small>Next</small>SSH Key Authentication &amp; Privilege Escalation</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

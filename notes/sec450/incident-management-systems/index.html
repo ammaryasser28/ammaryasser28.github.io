@@ -1,0 +1,1587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident Management Systems | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what an Incident Management System is and why it&#39;s one of the most important tools in the SOC, and you&#39;ll learn how Playbooks work and…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/incident-management-systems/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/incident-management-systems/">
+<meta property="og:title" content="Incident Management Systems | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what an Incident Management System is and why it&#39;s one of the most important tools in the SOC, and you&#39;ll learn how Playbooks work and…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/incident-management-systems.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Incident Management Systems, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Incident Management Systems","description":"You'll understand what an Incident Management System is and why it's one of the most important tools in the SOC, and you'll learn how Playbooks work and…","url":"https://ammaryasser28.github.io/notes/sec450/incident-management-systems/","image":"https://ammaryasser28.github.io/og/sec450/incident-management-systems.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-05-10","datePublished":"2026-05-10"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Incident Management Systems","item":"https://ammaryasser28.github.io/notes/sec450/incident-management-systems/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Incident Management Systems</li></ol></nav>
+      <header class="note-head"><h1>Incident Management Systems</h1>
+        <p class="meta">SANS SEC450 · 450.1 - Blue Team Tools and Operation · Note 3 of 23 · Updated <time datetime="2026-05-10">10 May 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إيه هو الـ Incident Management System وليه هو من أهم الأدوات في الـ SOC، وهتعرف إزاي الـ Playbooks بتشتغل وإزاي تستخدم TheHive كـ IMS عملي.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>الـ SOC مش بس ناس بيبصوا في Alerts، ده نظام متكامل من الأدوات اللي بتساعد في تنظيم، تتبع، وتحليل الـ Incidents.</p>
+<p>في الـ Section ده هنتكلم عن <strong>إزاي الـ SOC بيخزن ويدير البيانات</strong>، وأهم الأدوات اللي بيستخدمها — وعلى رأسهم الـ <strong>Incident Management System (IMS)</strong>.</p>
+<p>لو حصل Incident ومفيش نظام لتتبعه، هيضيع في الزحمة. الـ IMS هو الـ &quot;دفتر&quot; اللي بيتسجل فيه كل حاجة.</p>
+<hr>
+<h2>SOC Data Organization</h2>
+<p>الـ SOC محتاج يحل <strong>6 مشاكل أساسية</strong> في تنظيم البيانات:</p>
+<ol>
+<li><strong>Alert Queueing</strong> — إزاي تصطف الـ Alerts وتتابع الـ Incidents الحالية</li>
+<li><strong>Threat Intelligence</strong> — جمع وتنظيم وتحديث معلومات التهديدات</li>
+<li><strong>Log Management</strong> — تخزين، عرض، ربط، بحث، وتنبيه على الـ Logs</li>
+<li><strong>Automation</strong> — أتمتة إجراءات التحقيق</li>
+<li><strong>Code Repositories</strong> — تخزين السكريبتات والـ Playbooks</li>
+<li><strong>Unstructured Data Storage</strong> — تخزين الوثائق والمعرفة العامة</li>
+</ol>
+<blockquote>
+<p>[!IMPORTANT]
+ده مش تقسيم نظري — كل نقطة فيهم بتتعمل بأداة مختلفة. لو أداة مش شغالة صح، الـ SOC كله بيعاني.</p>
+</blockquote>
+<hr>
+<h2>Tools for SOC Data Organization</h2>
+<p>الـ SOC بيحتاج مجموعة أدوات متكاملة مع بعض:</p>
+<table>
+<thead>
+<tr>
+<th>الأداة</th>
+<th>الاسم الكامل</th>
+<th>الوظيفة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IMS / SIRP</strong></td>
+<td>Incident Management System</td>
+<td>تتبع الـ Incidents وإدارة الـ Cases</td>
+</tr>
+<tr>
+<td><strong>TIP</strong></td>
+<td>Threat Intelligence Platform</td>
+<td>تخزين الـ IOCs ومعلومات التهديدات</td>
+</tr>
+<tr>
+<td><strong>SIEM</strong></td>
+<td>Security Information and Event Management</td>
+<td>جمع الـ Logs والبحث فيها والتنبيه</td>
+</tr>
+<tr>
+<td><strong>SOAR</strong></td>
+<td>Security Orchestration, Automation and Response</td>
+<td>أتمتة التحقيق والاستجابة</td>
+</tr>
+<tr>
+<td><strong>Knowledge DB</strong></td>
+<td>Knowledge Database / Repos</td>
+<td>الوثائق والسكريبتات والـ Playbooks</td>
+</tr>
+</tbody></table>
+<h3>إزاي الأدوات دي بتتكامل مع بعض؟</h3>
+<ul>
+<li>الـ <strong>SIEM</strong> بيجمع الـ Logs ويولّد الـ Alerts</li>
+<li>الـ <strong>IMS</strong> بيستقبل الـ Alerts ويحوّلها لـ Cases</li>
+<li>الـ <strong>TIP</strong> بيخزن الـ IOCs المرتبطة بكل Case</li>
+<li>الـ <strong>SOAR</strong> بيأتمت الإجراءات المتكررة</li>
+<li>الـ <strong>Knowledge DB</strong> بيخزن كيفية الاستجابة لكل نوع من الـ Incidents</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+في الواقع كتير من الـ Vendors بيجمعوا أكتر من وظيفة في أداة واحدة. مثلاً Splunk SOAR بيدمج الـ SIEM والـ SOAR مع بعض.</p>
+</blockquote>
+<hr>
+<h2>Incident Management System IMS</h2>
+<p>الـ <strong>IMS</strong> هو النظام اللي بيسجل فيه الـ Blue Team كل تفاصيل التحقيق والإجراءات اللي اتعملت أثناء الـ Incident.</p>
+<h3>خيارات الـ IMS</h3>
+<p>عندك <strong>3 خيارات أساسية</strong>:</p>
+<ol>
+<li><strong>Traditional Ticketing Solutions</strong> — زي Help Desk Tickets (مش مثالي لكن بيشتغل)</li>
+<li><strong>SIEM Built-in Solutions</strong> — الـ SIEM نفسه بيتيح إدارة الـ Cases</li>
+<li><strong>Security-Tailored IMS</strong> — أدوات مصممة خصيصاً للـ Security Teams<ul>
+<li><strong>Commercial</strong>: كتير متاح لكن اختار بعناية</li>
+<li><strong>Open-source</strong>: أقل خيارات لكن فيه حلول ممتازة زي <strong>TheHive</strong></li>
+</ul>
+</li>
+</ol>
+<h3>ليه الاختيار ده مهم جداً؟</h3>
+<blockquote>
+<p>[!WARNING]
+الـ Analysts هيستخدموا الـ IMS كل يوم ساعات طويلة. لو الـ Interface صعب أو بطيء، ده بيأثر على الـ Morale والكفاءة. اختبر الأداة كويس قبل ما تلتزم بيها!</p>
+</blockquote>
+<p><strong>Commercial لازم يكون أحسن؟</strong> لأ! في Paid Tools بـ Interface سيء وـ Open-source Tools ممتاز. الـ Interface والـ User Experience أهم من الـ Price Tag.</p>
+<hr>
+<h2>IMS Systems View</h2>
+<p>إزاي الـ IMS بيتعامل مع البيانات:</p>
+<p><strong>الـ Input:</strong></p>
+<ul>
+<li>Alert Logs من الـ SIEM مباشرة</li>
+<li>أو Alerts من Security Appliances</li>
+</ul>
+<p><strong>الـ Process الداخلي:</strong></p>
+<ul>
+<li>الـ Alert بيتحوّل لـ <strong>Case</strong></li>
+<li>الـ Case بيتضاف ليه <strong>Tasks</strong> (من الـ Playbook)</li>
+<li>الـ Analyst بيشتغل على الـ Tasks</li>
+<li><strong>Observables (IOCs)</strong> بتتضاف للـ Case</li>
+</ul>
+<p><strong>الـ Output:</strong></p>
+<ul>
+<li><strong>Closed Cases</strong> مع تصنيفها</li>
+<li><strong>Metrics</strong> عن نوع الـ Attacks والـ Response Time</li>
+<li><strong>IOCs</strong> ترحل للـ TIP</li>
+</ul>
+<hr>
+<h2>IMS Features</h2>
+<h3>الـ Features الأساسية اللي لازم تكون موجودة</h3>
+<p><strong>Features واضحة:</strong></p>
+<ul>
+<li>تتبع الـ Case Status</li>
+<li>إضافة Notes وتعليقات</li>
+<li>ربط الـ Cases بـ IOCs</li>
+</ul>
+<p><strong>Features مش واضحة لكن مهمة جداً:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>ليه مهم</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Playbook-oriented Workflow</strong></td>
+<td>بيضمن ان كل Analyst بيعمل نفس الخطوات</td>
+</tr>
+<tr>
+<td><strong>Automation Integration</strong></td>
+<td>بيوفر وقت الـ Analyst في الإجراءات المتكررة</td>
+</tr>
+<tr>
+<td><strong>Rich Text Notes</strong></td>
+<td>Screenshots وتنسيق واضح في التقارير</td>
+</tr>
+<tr>
+<td><strong>TIP Integration</strong></td>
+<td>ربط الـ IOCs بالـ Case بشكل تلقائي</td>
+</tr>
+<tr>
+<td><strong>Keyboard Navigation</strong></td>
+<td>سرعة الكتابة بدون Mouse = وفر وقت كتير</td>
+</tr>
+<tr>
+<td><strong>Built-in Knowledge Base</strong></td>
+<td>المعلومات جنب الـ Analyst وهو بيشتغل</td>
+</tr>
+<tr>
+<td><strong>Workflow Customization</strong></td>
+<td>الأداة تتكيف مع العمليات مش العكس</td>
+</tr>
+<tr>
+<td><strong>Mass Close/Open/Edit</strong></td>
+<td>لو 100 Alert False Positive، تقفلهم بضغطة</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+الـ Keyboard Navigation تبدو تافهة لكن لو الـ Analyst بيفتح 50 Case في اليوم، الفرق بين Mouse وـ Keyboard ممكن يوفّر ساعة كاملة يومياً!</p>
+</blockquote>
+<hr>
+<h2>Playbooks</h2>
+<h3>إيه هو الـ Playbook؟</h3>
+<p>الـ <strong>Playbook</strong> هو <strong>مجموعة خطوات محددة ومرتبة</strong> بيتبعها الـ Analyst لما يواجه نوع معين من الـ Incidents.</p>
+<p><strong>مثال عملي — Playbook لـ Malicious Email Wave:</strong></p>
+<pre><code>[استقبال موجة إيميلات خبيثة]
+          |
+          v
+[Block كل الـ URLs الموجودة في الإيميلات]
+          |
+          v
+[فحص الـ Proxy Logs: مين ضغط على الـ Links؟]
+          |
+          v
+[Reset كلمة السر للمتضررين]
+          |
+          v
+[حذف الإيميلات من كل الـ Inboxes]
+</code></pre>
+<h3>ليه الـ Playbooks مهمة؟</h3>
+<ol>
+<li><strong>الاتساق</strong> — كل Analyst بيستجيب بنفس الطريقة</li>
+<li><strong>الاكتمال</strong> — مش هتنسى خطوة مهمة</li>
+<li><strong>التدريب</strong> — Analyst جديد يقدر يشتغل بكفاءة من أول يوم</li>
+<li><strong>القياس</strong> — تقدر تعرف إيه الخطوات اللي بتاخد وقت</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+الـ Playbooks مش لازم تكون متطابقة لكل Incident. فيه Steps <strong>إجبارية</strong> وفيه <strong>اختيارية</strong> حسب الموقف.</p>
+</blockquote>
+<hr>
+<h2>Creating Successful Playbooks</h2>
+<h3>الـ 5 خطوات لـ Playbook ناجح</h3>
+<p><strong>خطوة 1 — التخطيط الدقيق:</strong></p>
+<ul>
+<li>إيه اللي بتحاول تحققه؟</li>
+<li>إيه أسرع وأفضل طريقة؟</li>
+</ul>
+<p><strong>خطوة 2 — اختيار وترتيب الخطوات:</strong></p>
+<ul>
+<li>ابدأ بالـ Containment قبل التحقيق</li>
+<li>مش كتير وكثيف جداً = مش قابل للتطبيق</li>
+</ul>
+<p><strong>خطوة 3 — تصنيف الخطوات:</strong></p>
+<ul>
+<li>إجبارية (Mandatory) أو اختيارية (Optional)</li>
+</ul>
+<p><strong>خطوة 4 — التنفيذ في الـ IMS أو SOAR:</strong></p>
+<ul>
+<li>حوّل الخطوات لـ Tasks داخل النظام</li>
+</ul>
+<p><strong>خطوة 5 — المراجعة المستمرة:</strong></p>
+<ul>
+<li>الـ Playbook مش ثابت — لازم يتحدّث مع كل تعلّم جديد</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+استخدم أداة زي <strong>ATC RE&amp;CT</strong> من GitHub لتوليد أفكار للـ Response Actions.</p>
+</blockquote>
+<hr>
+<h2>Incident Categorization Frameworks</h2>
+<p>لما بتغلق الـ Case، لازم تصنّفها. الـ <strong>Categorization</strong> بيساعد في:</p>
+<ul>
+<li>فهم أكثر أنواع الـ Attacks شيوعاً</li>
+<li>قياس أداء الـ SOC</li>
+<li>تبرير الميزانية والموارد</li>
+</ul>
+<h3>خيارات الـ Frameworks</h3>
+<p><strong>Option 1 — VERIS:</strong></p>
+<ul>
+<li>تفصيلي جداً</li>
+<li>بيستخدمه الـ Verizon DBIR</li>
+<li>مناسب للـ Organizations الكبيرة</li>
+</ul>
+<p><strong>Option 2 — US-CERT:</strong></p>
+<ul>
+<li>متوسط التفاصيل</li>
+<li>مناسب للـ Government والـ Enterprise</li>
+<li>بيستخدم الـ NCISS Score من 0 لـ 100</li>
+</ul>
+<p><strong>Option 3 — Custom:</strong></p>
+<ul>
+<li>كتير من الشركات بتعمل Framework خاص بيها</li>
+<li>مرن لكن صعب المقارنة مع غيرك</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+مفيش Framework مثالي. الأفضل هو اللي فريقك هيستخدمه بانتظام وبدقة.</p>
+</blockquote>
+<hr>
+<h2>VERIS Framework</h2>
+<p>الـ <strong>VERIS (Vocabulary for Event Recording and Incident Sharing)</strong> بيصنّف الـ Incident على <strong>4 محاور (الـ 4 A&#39;s)</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>المحور</th>
+<th>السؤال</th>
+<th>الأمثلة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Actor</strong></td>
+<td>مين عمل الهجوم؟</td>
+<td>External, Internal, Partner</td>
+</tr>
+<tr>
+<td><strong>Action</strong></td>
+<td>إيه اللي عمله؟</td>
+<td>Malware, Hacking, Social, Physical</td>
+</tr>
+<tr>
+<td><strong>Asset</strong></td>
+<td>إيه اللي اتأثر؟</td>
+<td>Servers, People, Data, Network</td>
+</tr>
+<tr>
+<td><strong>Attribute</strong></td>
+<td>إزاي اتأثر؟</td>
+<td>Confidentiality, Integrity, Availability</td>
+</tr>
+</tbody></table>
+<p><strong>مثال عملي:</strong></p>
+<blockquote>
+<p>موظف من داخل الشركة (Actor = Internal) سرب بيانات عملاء (Action = Misuse) من قاعدة بيانات (Asset = Data) وأثّر على السرية (Attribute = Confidentiality)</p>
+</blockquote>
+<hr>
+<h2>US-CERT Categorization</h2>
+<p>الـ <strong>NCISS (National Cyber Incident Scoring System)</strong> بيديك <strong>Score من 0 لـ 100</strong> على أساس:</p>
+<table>
+<thead>
+<tr>
+<th>الفئة</th>
+<th>الأمثلة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Functional Impact</strong></td>
+<td>من &quot;مفيش تأثير&quot; لـ &quot;فقدان التحكم الكامل&quot;</td>
+</tr>
+<tr>
+<td><strong>Information Impact</strong></td>
+<td>من &quot;مفيش تسريب&quot; لـ &quot;تدمير أنظمة حيوية&quot;</td>
+</tr>
+<tr>
+<td><strong>Recoverability</strong></td>
+<td>من &quot;تعافي عادي&quot; لـ &quot;غير قابل للتعافي&quot;</td>
+</tr>
+<tr>
+<td><strong>Attack Vectors</strong></td>
+<td>Web, Phishing, External Media, Impersonation</td>
+</tr>
+<tr>
+<td><strong>Actor Characterization</strong></td>
+<td>مين الهاجم ومستواه</td>
+</tr>
+</tbody></table>
+<p><strong>نتيجة الـ Score:</strong></p>
+<table>
+<thead>
+<tr>
+<th>النطاق</th>
+<th>المستوى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>عالي جداً</td>
+<td>Emergency</td>
+</tr>
+<tr>
+<td>عالي</td>
+<td>Severe / High</td>
+</tr>
+<tr>
+<td>متوسط</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>منخفض</td>
+<td>Low / Baseline</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Tips for Successful Categorization</h2>
+<p><strong>ابدأ بالنهاية في ذهنك:</strong></p>
+<ul>
+<li>إيه الأسئلة اللي عايز تجاوب عليها بعد 6 شهور؟</li>
+<li>حوّل الأسئلة دي لـ Metrics قابلة للقياس</li>
+</ul>
+<p><strong>أمثلة على Metrics مفيدة:</strong></p>
+<table>
+<thead>
+<tr>
+<th>الهدف</th>
+<th>الـ Metric</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>معرفة أكثر Attack Vectors شيوعاً</td>
+<td>تصنيف كل Case بـ Delivery Vector</td>
+</tr>
+<tr>
+<td>قياس الضغط على الفريق</td>
+<td>متوسط طول الـ Queue</td>
+</tr>
+<tr>
+<td>تتبع الـ Phishing</td>
+<td>عدد الإيميلات المبلّغة + المحجوبة + الـ Incidents</td>
+</tr>
+<tr>
+<td>قياس سرعة الاستجابة</td>
+<td>متوسط الـ Dwell Time</td>
+</tr>
+<tr>
+<td>قياس تأثير الـ Incidents</td>
+<td>عدد الـ Critical Incidents وتأثيرها</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+كل Metric لازم يكون ليه <strong>Threshold للتصرف</strong>. لو مش عارف هتعمل إيه لما الرقم يوصل لحد معين، يبقى الـ Metric ده مش مفيد.</p>
+</blockquote>
+<hr>
+<h2>TheHive as IMS</h2>
+<p>الـ <strong>TheHive</strong> هو أداة IMS مفتوحة المصدر (Open-Source) بنستخدمها في الـ Course ده.</p>
+<h3>المكونات الأساسية في TheHive</h3>
+<table>
+<thead>
+<tr>
+<th>المكون</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Alert</strong></td>
+<td>تنبيه قادم من الـ SIEM</td>
+</tr>
+<tr>
+<td><strong>Case</strong></td>
+<td>الـ Incident اللي بنشتغل عليه</td>
+</tr>
+<tr>
+<td><strong>Case Template</strong></td>
+<td>الـ Playbook المحدد مسبقاً</td>
+</tr>
+<tr>
+<td><strong>Task</strong></td>
+<td>خطوة واحدة من الـ Playbook</td>
+</tr>
+<tr>
+<td><strong>Worklog</strong></td>
+<td>النوتس والملاحظات على كل Task</td>
+</tr>
+<tr>
+<td><strong>Observable</strong></td>
+<td>IOC مرتبط بالـ Case (IP, Domain, Hash)</td>
+</tr>
+<tr>
+<td><strong>Cortex</strong></td>
+<td>محرك الأتمتة اللي بيـ Enrich الـ Observables</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+الـ TheHive بيتكامل مع الـ MISP (Threat Intelligence Platform) تلقائياً، فالـ IOCs بتتبادل بين الأداتين.</p>
+</blockquote>
+<hr>
+<h2>TheHive Workflow</h2>
+<p>إزاي الـ TheHive بيشتغل خطوة بخطوة:</p>
+<ol>
+<li>الـ <strong>SIEM</strong> بيبعت <strong>Alert</strong> للـ TheHive</li>
+<li>الـ Alert بيظهر في <strong>Alert Queue</strong></li>
+<li>الـ Analyst بيقرر:<ul>
+<li><strong>رفضه</strong> = False Positive</li>
+<li><strong>قبوله</strong> = بيتحوّل لـ <strong>Case</strong></li>
+</ul>
+</li>
+<li>الـ Case بيتملى بـ <strong>Tasks</strong> من الـ Case Template (Playbook)</li>
+<li>الـ Analyst بيشتغل على الـ Tasks الواحدة تلو التانية</li>
+<li>لكل Task فيه <strong>Worklog</strong> للملاحظات</li>
+<li><strong>Observables (IOCs)</strong> بتتضاف للـ Case</li>
+<li>الـ <strong>Cortex</strong> بيـ Analyze الـ Observables ويضيف Context</li>
+<li>لما كل الـ Tasks الإجبارية تتعمل، الـ Case بيتقفل</li>
+</ol>
+<hr>
+<h2>TheHive Case and Task Assignment</h2>
+<h3>الفرق بين الـ IMS التقليدي والـ TheHive</h3>
+<p>في معظم الـ IMS Tools، الـ Case كله بيتعمله Assign لشخص واحد. لو الـ Case معقد، الشخص ده هيتعلق.</p>
+<p>في الـ <strong>TheHive</strong>، ممكن تعمل Assign لكل Task لشخص مختلف:</p>
+<pre><code>Case (بتاعت Analyst 1)
+├── Task 1 → Analyst 1 (سهل)
+├── Task 2 → Analyst 2 (معقد - Malware Analysis)
+├── Task 3 → Analyst 1
+├── Task 4 → Analyst 1
+├── Task 5 → Analyst 1
+└── Task 6 → Analyst 2 (Memory Forensics)
+</code></pre>
+<p><strong>الفايدة:</strong></p>
+<ul>
+<li>الـ Analyst الجديد يقدر يشتغل بكفاءة وييجي الـ Senior للـ Tasks المعقدة</li>
+<li><strong>Load Balancing</strong> أفضل</li>
+<li>تبديل الشيفتات أسهل</li>
+<li>الـ Analyst الجديد بيتعلم من الـ Worklogs بتاعة الـ Senior</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+الـ Tierless SOC بيستفيد أكتر من الـ Task-level Assignment لأنه بيخلي الجميع يقدر يتعاون على نفس الـ Incident.</p>
+</blockquote>
+<hr>
+<h2>TheHive Observable Entry</h2>
+<p>الـ <strong>Observable</strong> هو أي IOC أو بيانات متعلقة بالـ Case زي:</p>
+<ul>
+<li>IP Address</li>
+<li>Domain Name</li>
+<li>URL</li>
+<li>File Hash (MD5, SHA256)</li>
+<li>Email Address</li>
+<li>Username</li>
+</ul>
+<p><strong>الـ &quot;is IOC&quot; Flag:</strong></p>
+<ul>
+<li>لو الـ Observable ده فعلاً تم رؤيته في البيئة = <strong>IOC</strong></li>
+<li>لو هو بس بيانات مرتبطة بالتحقيق = Observable عادي</li>
+</ul>
+<p><strong>الـ &quot;Has Been Sighted&quot; Checkbox:</strong></p>
+<ul>
+<li>لو الـ IOC ده اتشاف فعلاً في الـ Organization = نشيّل عليه</li>
+</ul>
+<p>الـ <strong>Cortex</strong> بعدين بياخد الـ Observables دي ويـ Enrich بيها من مصادر زي:</p>
+<ul>
+<li>VirusTotal</li>
+<li>Shodan</li>
+<li>Passive DNS</li>
+<li>MaxMind GeoIP</li>
+</ul>
+<hr>
+<h2>TheHive Case Closure</h2>
+<p>لما تخلص كل الـ Tasks الإجبارية، بتقفل الـ Case بالمعلومات دي:</p>
+<ol>
+<li><strong>True / False Positive</strong> — هل كان هجوم حقيقي؟</li>
+<li><strong>Categories</strong> — تصنيف نوع الـ Incident</li>
+<li><strong>Summary</strong> — ملخص ما حصل وإزاي اتحل</li>
+</ol>
+<p><strong>معلومات مهمة في الـ Summary:</strong></p>
+<ul>
+<li>Delivery Vector (إزاي وصل الهجوم؟)</li>
+<li>Detection Method (إزاي اكتشفناه؟)</li>
+<li>Impact (إيه اللي اتأثر؟)</li>
+<li>Systems Affected (إيه الأنظمة اللي اتأثرت؟)</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Case Closure مش مجرد إغلاق Ticket — ده <strong>بيانات</strong> بتتراكم مع الوقت وبتديك فهم عميق لطبيعة الهجمات اللي بيواجهها الـ Organization.</p>
+</blockquote>
+<hr>
+<h2>Diagrams</h2>
+<h3>الـ IMS في سياق الـ SOC Tools</h3>
+<pre><code class="language-mermaid">flowchart TD
+    SIEM[SIEM - Log Collection and Alerting] --&gt; IMS
+    SecurityTools[Security Appliances - IDS/AV/EDR] --&gt; IMS
+    IMS[IMS - Incident Management System] --&gt; TIP
+    IMS --&gt; SOAR
+    IMS --&gt; Analyst
+    SOAR[SOAR - Automation Engine] --&gt; IMS
+    TIP[TIP - Threat Intelligence Platform] --&gt; IMS
+    Analyst[SOC Analyst] --&gt; IMS
+    IMS --&gt; ClosedCases[Closed Cases and Metrics]
+    IMS --&gt; Reports[Reports and Trends]
+</code></pre>
+<hr>
+<h3>TheHive Workflow</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant SIEM
+    participant AlertQueue as Alert Queue
+    participant Analyst
+    participant Case
+    participant Cortex
+
+    SIEM-&gt;&gt;AlertQueue: Sends Alert
+    Analyst-&gt;&gt;AlertQueue: Reviews Alert
+    AlertQueue-&gt;&gt;Case: Accept - Create Case
+    Case-&gt;&gt;Case: Load Tasks from Template
+    Analyst-&gt;&gt;Case: Add Observables - IOCs
+    Case-&gt;&gt;Cortex: Send Observables for Analysis
+    Cortex-&gt;&gt;Case: Return Enriched Data
+    Analyst-&gt;&gt;Case: Complete All Tasks
+    Case-&gt;&gt;Case: Close with Classification
+</code></pre>
+<hr>
+<h3>الـ Playbook Flow</h3>
+<pre><code class="language-mermaid">flowchart TD
+    Start[Incident Detected] --&gt; Analyze[Analyze the Alert]
+    Analyze --&gt; P1[Step 1 - Containment Action]
+    P1 --&gt; P2[Step 2 - Evidence Collection]
+    P2 --&gt; P3[Step 3 - Scope Assessment]
+    P3 --&gt; P4[Step 4 - Remediation]
+    P4 --&gt; P5[Step 5 - Recovery]
+    P5 --&gt; Close[Close Case with Classification]
+    Close --&gt; Metrics[Update Metrics and Reports]
+</code></pre>
+<hr>
+<h3>الـ VERIS 4 A&#39;s</h3>
+<pre><code class="language-mermaid">mindmap
+  root((VERIS Incident))
+    Actor
+      External
+      Internal
+      Partner
+    Action
+      Malware
+      Hacking
+      Social Engineering
+      Physical
+    Asset
+      Servers
+      People
+      Data
+      Network
+    Attribute
+      Confidentiality
+      Integrity
+      Availability
+</code></pre>
+<hr>
+<h2>Comparison Tables</h2>
+<h3>مقارنة بين خيارات الـ IMS</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>المميزات</th>
+<th>العيوب</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Traditional Ticketing</strong></td>
+<td>موجود بالفعل في الشركة</td>
+<td>مش مصمم لـ Security</td>
+<td>ServiceNow, Jira</td>
+</tr>
+<tr>
+<td><strong>SIEM Built-in</strong></td>
+<td>تكامل مباشر مع الـ SIEM</td>
+<td>محدود الـ Features</td>
+<td>Splunk ES Cases</td>
+</tr>
+<tr>
+<td><strong>Security-Tailored IMS</strong></td>
+<td>مصمم للـ SOC تحديداً</td>
+<td>تكلفة أو تعقيد في الإعداد</td>
+<td>TheHive, XSOAR</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>مقارنة VERIS vs US-CERT</h3>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>VERIS</th>
+<th>US-CERT</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>مستوى التفاصيل</strong></td>
+<td>عالي جداً</td>
+<td>متوسط</td>
+</tr>
+<tr>
+<td><strong>سهولة الاستخدام</strong></td>
+<td>صعب - خيارات كتير</td>
+<td>أسهل</td>
+</tr>
+<tr>
+<td><strong>المناسب لـ</strong></td>
+<td>Enterprise, Research</td>
+<td>Government, Enterprise</td>
+</tr>
+<tr>
+<td><strong>النتيجة النهائية</strong></td>
+<td>تصنيف تفصيلي</td>
+<td>Score من 0 لـ 100</td>
+</tr>
+<tr>
+<td><strong>المرجع</strong></td>
+<td>Verizon DBIR</td>
+<td>NIST SP800-61</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>أنواع الـ Observables في TheHive</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>المثال</th>
+<th>الاستخدام</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IP Address</strong></td>
+<td>192.168.1.1</td>
+<td>ربط بـ C2 Server</td>
+</tr>
+<tr>
+<td><strong>Domain</strong></td>
+<td>evil-domain.com</td>
+<td>تتبع الـ Phishing</td>
+</tr>
+<tr>
+<td><strong>URL</strong></td>
+<td><a href="http://evil.com/malware">http://evil.com/malware</a></td>
+<td>الـ Delivery Vector</td>
+</tr>
+<tr>
+<td><strong>Hash MD5/SHA256</strong></td>
+<td>d41d8cd...</td>
+<td>تعريف الـ Malware</td>
+</tr>
+<tr>
+<td><strong>Email</strong></td>
+<td><a href="mailto:attacker@evil.com">attacker@evil.com</a></td>
+<td>الـ Phishing Source</td>
+</tr>
+<tr>
+<td><strong>Filename</strong></td>
+<td>invoice.exe</td>
+<td>اسم الـ Malware</td>
+</tr>
+<tr>
+<td><strong>Username</strong></td>
+<td>compromised_user</td>
+<td>الـ Account المتأثرة</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Notes</h2>
+<blockquote>
+<p>[!IMPORTANT]
+اختيار الـ IMS هو <strong>من أهم القرارات</strong> اللي بيأثر على الـ SOC. الـ Analysts هيستخدموه كل يوم. اختار بعناية واختبره كويس قبل الإلتزام.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+لو الـ IMS مفيهوش <strong>TIP Integration</strong>، ربط الـ IOCs بالـ Cases هيبقى عملية يدوية مؤلمة. ده Feature إجباري.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+الـ Playbooks مش ثابتة — لازم تتراجع وتتحدّث بانتظام. Playbook من 2 سنة ممكن يكون Outdated وما بيتعامل مع Tactics جديدة.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+لما بتختار Framework للـ Categorization، ابدأ بالأسئلة اللي عايز تجاوب عليها. لو عايز تعرف &quot;إيه أكتر Delivery Vector؟&quot; — يبقى لازم تصنّف الـ Vector في كل Case.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Cortex في TheHive هو محرك الـ Automation — بيـ Enrich الـ Observables تلقائياً من VirusTotal وغيره. ده بيوفر وقت هائل على الـ Analyst.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>النقاط الأساسية</h3>
+<ul>
+<li>الـ SOC محتاج <strong>6 أنواع من تنظيم البيانات</strong> — من Alert Queueing لـ Unstructured Storage</li>
+<li>الأدوات الأساسية هي: <strong>IMS, TIP, SIEM, SOAR, Knowledge DB</strong></li>
+<li>الـ <strong>IMS</strong> هو القلب اللي بيتسجل فيه كل تفاصيل التحقيق</li>
+<li>الـ <strong>Playbook</strong> هو خطوات منظمة للاستجابة لكل نوع من الـ Incidents</li>
+<li>الـ <strong>Categorization</strong> مهم لقياس الأداء وتحسينه</li>
+<li>الـ <strong>TheHive</strong> بيسمح بـ Task-level Assignment مما يسهّل التعاون</li>
+<li>الـ <strong>Observables</strong> هي الـ IOCs المرتبطة بكل Case</li>
+<li>الـ <strong>Cortex</strong> بيـ Enrich الـ Observables تلقائياً</li>
+<li>الـ <strong>Case Closure</strong> بيولّد <strong>Metrics</strong> قيّمة للـ SOC</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong><br>You&#39;ll understand what an Incident Management System is and why it&#39;s one of the most important tools in the SOC, and you&#39;ll learn how Playbooks work and how to use TheHive as a practical IMS.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>A SOC isn&#39;t just people looking at alerts; it&#39;s a complete system of tools that help organize, track, and analyze incidents.</p>
+<p>In this section we&#39;ll talk about <strong>how the SOC stores and manages data</strong>, and the most important tools it uses — first among them the <strong>Incident Management System (IMS)</strong>.</p>
+<p>If an incident happens and there&#39;s no system to track it, it will get lost in the noise. The IMS is the &quot;logbook&quot; where everything gets recorded.</p>
+<hr>
+<h2>SOC Data Organization</h2>
+<p>The SOC needs to solve <strong>6 core problems</strong> in organizing data:</p>
+<ol>
+<li><strong>Alert Queueing</strong> — how alerts are queued and current incidents are tracked</li>
+<li><strong>Threat Intelligence</strong> — collecting, organizing, and updating threat information</li>
+<li><strong>Log Management</strong> — storing, viewing, correlating, searching, and alerting on logs</li>
+<li><strong>Automation</strong> — automating investigation actions</li>
+<li><strong>Code Repositories</strong> — storing scripts and Playbooks</li>
+<li><strong>Unstructured Data Storage</strong> — storing documents and general knowledge</li>
+</ol>
+<blockquote>
+<p>[!IMPORTANT]
+This isn&#39;t a theoretical breakdown — each of these points is handled by a different tool. If one tool isn&#39;t working properly, the whole SOC suffers.</p>
+</blockquote>
+<hr>
+<h2>Tools for SOC Data Organization</h2>
+<p>The SOC needs a set of tools that integrate with each other:</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Full Name</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IMS / SIRP</strong></td>
+<td>Incident Management System</td>
+<td>Tracking incidents and managing cases</td>
+</tr>
+<tr>
+<td><strong>TIP</strong></td>
+<td>Threat Intelligence Platform</td>
+<td>Storing IOCs and threat information</td>
+</tr>
+<tr>
+<td><strong>SIEM</strong></td>
+<td>Security Information and Event Management</td>
+<td>Collecting, searching, and alerting on logs</td>
+</tr>
+<tr>
+<td><strong>SOAR</strong></td>
+<td>Security Orchestration, Automation and Response</td>
+<td>Automating investigation and response</td>
+</tr>
+<tr>
+<td><strong>Knowledge DB</strong></td>
+<td>Knowledge Database / Repos</td>
+<td>Documentation, scripts, and Playbooks</td>
+</tr>
+</tbody></table>
+<h3>How Do These Tools Integrate with Each Other?</h3>
+<ul>
+<li>The <strong>SIEM</strong> collects logs and generates alerts</li>
+<li>The <strong>IMS</strong> receives alerts and turns them into cases</li>
+<li>The <strong>TIP</strong> stores the IOCs related to each case</li>
+<li>The <strong>SOAR</strong> automates repetitive actions</li>
+<li>The <strong>Knowledge DB</strong> stores how to respond to each type of incident</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+In practice, many vendors combine more than one function in a single tool. For example, Splunk SOAR merges SIEM and SOAR together.</p>
+</blockquote>
+<hr>
+<h2>Incident Management System IMS</h2>
+<p>The <strong>IMS</strong> is the system where the Blue Team records all the details of the investigation and the actions taken during the incident.</p>
+<h3>IMS Options</h3>
+<p>You have <strong>3 main options</strong>:</p>
+<ol>
+<li><strong>Traditional Ticketing Solutions</strong> — such as Help Desk Tickets (not ideal, but it works)</li>
+<li><strong>SIEM Built-in Solutions</strong> — the SIEM itself provides case management</li>
+<li><strong>Security-Tailored IMS</strong> — tools designed specifically for security teams<ul>
+<li><strong>Commercial</strong>: plenty available, but choose carefully</li>
+<li><strong>Open-source</strong>: fewer options, but there are excellent solutions such as <strong>TheHive</strong></li>
+</ul>
+</li>
+</ol>
+<h3>Why Is This Choice So Important?</h3>
+<blockquote>
+<p>[!WARNING]
+Analysts will use the IMS for long hours every day. If the interface is difficult or slow, that affects morale and efficiency. Test the tool thoroughly before you commit to it!</p>
+</blockquote>
+<p><strong>Does commercial have to be better?</strong> No! There are paid tools with a bad interface and open-source tools with an excellent one. The interface and user experience matter more than the price tag.</p>
+<hr>
+<h2>IMS Systems View</h2>
+<p>How the IMS handles data:</p>
+<p><strong>The Input:</strong></p>
+<ul>
+<li>Alert logs directly from the SIEM</li>
+<li>Or alerts from security appliances</li>
+</ul>
+<p><strong>The Internal Process:</strong></p>
+<ul>
+<li>The alert is turned into a <strong>Case</strong></li>
+<li><strong>Tasks</strong> are added to the case (from the Playbook)</li>
+<li>The analyst works on the tasks</li>
+<li><strong>Observables (IOCs)</strong> are added to the case</li>
+</ul>
+<p><strong>The Output:</strong></p>
+<ul>
+<li><strong>Closed Cases</strong> along with their categorization</li>
+<li><strong>Metrics</strong> on attack types and response time</li>
+<li><strong>IOCs</strong> are passed on to the TIP</li>
+</ul>
+<hr>
+<h2>IMS Features</h2>
+<h3>The Core Features That Must Be There</h3>
+<p><strong>Obvious features:</strong></p>
+<ul>
+<li>Tracking case status</li>
+<li>Adding notes and comments</li>
+<li>Linking cases to IOCs</li>
+</ul>
+<p><strong>Less obvious but very important features:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Why It Matters</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Playbook-oriented Workflow</strong></td>
+<td>Ensures every analyst follows the same steps</td>
+</tr>
+<tr>
+<td><strong>Automation Integration</strong></td>
+<td>Saves the analyst time on repetitive actions</td>
+</tr>
+<tr>
+<td><strong>Rich Text Notes</strong></td>
+<td>Screenshots and clear formatting in reports</td>
+</tr>
+<tr>
+<td><strong>TIP Integration</strong></td>
+<td>Links IOCs to the case automatically</td>
+</tr>
+<tr>
+<td><strong>Keyboard Navigation</strong></td>
+<td>Working fast without a mouse = a lot of time saved</td>
+</tr>
+<tr>
+<td><strong>Built-in Knowledge Base</strong></td>
+<td>The information sits right next to the analyst while they work</td>
+</tr>
+<tr>
+<td><strong>Workflow Customization</strong></td>
+<td>The tool adapts to the processes, not the other way around</td>
+</tr>
+<tr>
+<td><strong>Mass Close/Open/Edit</strong></td>
+<td>If 100 alerts are False Positives, you close them in one click</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Keyboard navigation may seem trivial, but if an analyst opens 50 cases a day, the difference between mouse and keyboard can save a full hour every day!</p>
+</blockquote>
+<hr>
+<h2>Playbooks</h2>
+<h3>What Is a Playbook?</h3>
+<p>A <strong>Playbook</strong> is a <strong>defined, ordered set of steps</strong> the analyst follows when facing a specific type of incident.</p>
+<p><strong>Practical example — a Playbook for a Malicious Email Wave:</strong></p>
+<pre><code>[Receive a wave of malicious emails]
+          |
+          v
+[Block all the URLs found in the emails]
+          |
+          v
+[Check the Proxy Logs: who clicked the links?]
+          |
+          v
+[Reset passwords for affected users]
+          |
+          v
+[Delete the emails from all inboxes]
+</code></pre>
+<h3>Why Do Playbooks Matter?</h3>
+<ol>
+<li><strong>Consistency</strong> — every analyst responds the same way</li>
+<li><strong>Completeness</strong> — you won&#39;t forget an important step</li>
+<li><strong>Training</strong> — a new analyst can work efficiently from day one</li>
+<li><strong>Measurement</strong> — you can see which steps take time</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+Playbooks don&#39;t have to be identical for every incident. Some steps are <strong>mandatory</strong> and some are <strong>optional</strong>, depending on the situation.</p>
+</blockquote>
+<hr>
+<h2>Creating Successful Playbooks</h2>
+<h3>The 5 Steps to a Successful Playbook</h3>
+<p><strong>Step 1 — Careful planning:</strong></p>
+<ul>
+<li>What are you trying to achieve?</li>
+<li>What&#39;s the fastest and best way to do it?</li>
+</ul>
+<p><strong>Step 2 — Choosing and ordering the steps:</strong></p>
+<ul>
+<li>Start with containment before investigation</li>
+<li>Too many, too dense = not practical to follow</li>
+</ul>
+<p><strong>Step 3 — Classifying the steps:</strong></p>
+<ul>
+<li>Mandatory or optional</li>
+</ul>
+<p><strong>Step 4 — Implementing it in the IMS or SOAR:</strong></p>
+<ul>
+<li>Turn the steps into tasks inside the system</li>
+</ul>
+<p><strong>Step 5 — Continuous review:</strong></p>
+<ul>
+<li>A Playbook isn&#39;t static — it has to be updated with every new lesson learned</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Use a tool like <strong>ATC RE&amp;CT</strong> from GitHub to generate ideas for response actions.</p>
+</blockquote>
+<hr>
+<h2>Incident Categorization Frameworks</h2>
+<p>When you close a case, you need to categorize it. <strong>Categorization</strong> helps with:</p>
+<ul>
+<li>Understanding the most common types of attacks</li>
+<li>Measuring SOC performance</li>
+<li>Justifying budget and resources</li>
+</ul>
+<h3>Framework Options</h3>
+<p><strong>Option 1 — VERIS:</strong></p>
+<ul>
+<li>Very detailed</li>
+<li>Used by the Verizon DBIR</li>
+<li>Suited to large organizations</li>
+</ul>
+<p><strong>Option 2 — US-CERT:</strong></p>
+<ul>
+<li>Moderately detailed</li>
+<li>Suited to government and enterprise</li>
+<li>Uses the NCISS score from 0 to 100</li>
+</ul>
+<p><strong>Option 3 — Custom:</strong></p>
+<ul>
+<li>Many companies build their own framework</li>
+<li>Flexible, but hard to compare with others</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+There&#39;s no perfect framework. The best one is the one your team will use regularly and accurately.</p>
+</blockquote>
+<hr>
+<h2>VERIS Framework</h2>
+<p><strong>VERIS (Vocabulary for Event Recording and Incident Sharing)</strong> categorizes an incident along <strong>4 dimensions (the 4 A&#39;s)</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Question</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Actor</strong></td>
+<td>Who carried out the attack?</td>
+<td>External, Internal, Partner</td>
+</tr>
+<tr>
+<td><strong>Action</strong></td>
+<td>What did they do?</td>
+<td>Malware, Hacking, Social, Physical</td>
+</tr>
+<tr>
+<td><strong>Asset</strong></td>
+<td>What was affected?</td>
+<td>Servers, People, Data, Network</td>
+</tr>
+<tr>
+<td><strong>Attribute</strong></td>
+<td>How was it affected?</td>
+<td>Confidentiality, Integrity, Availability</td>
+</tr>
+</tbody></table>
+<p><strong>Practical example:</strong></p>
+<blockquote>
+<p>An employee inside the company (Actor = Internal) leaked customer data (Action = Misuse) from a database (Asset = Data), affecting confidentiality (Attribute = Confidentiality)</p>
+</blockquote>
+<hr>
+<h2>US-CERT Categorization</h2>
+<p><strong>NCISS (National Cyber Incident Scoring System)</strong> gives you a <strong>score from 0 to 100</strong> based on:</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Functional Impact</strong></td>
+<td>From &quot;no impact&quot; to &quot;complete loss of control&quot;</td>
+</tr>
+<tr>
+<td><strong>Information Impact</strong></td>
+<td>From &quot;no leak&quot; to &quot;destruction of critical systems&quot;</td>
+</tr>
+<tr>
+<td><strong>Recoverability</strong></td>
+<td>From &quot;regular recovery&quot; to &quot;not recoverable&quot;</td>
+</tr>
+<tr>
+<td><strong>Attack Vectors</strong></td>
+<td>Web, Phishing, External Media, Impersonation</td>
+</tr>
+<tr>
+<td><strong>Actor Characterization</strong></td>
+<td>Who the attacker is and their skill level</td>
+</tr>
+</tbody></table>
+<p><strong>The score result:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Very high</td>
+<td>Emergency</td>
+</tr>
+<tr>
+<td>High</td>
+<td>Severe / High</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Low</td>
+<td>Low / Baseline</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Tips for Successful Categorization</h2>
+<p><strong>Begin with the end in mind:</strong></p>
+<ul>
+<li>What questions do you want to answer 6 months from now?</li>
+<li>Turn those questions into measurable metrics</li>
+</ul>
+<p><strong>Examples of useful metrics:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Metric</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Knowing the most common attack vectors</td>
+<td>Categorizing every case by delivery vector</td>
+</tr>
+<tr>
+<td>Measuring the pressure on the team</td>
+<td>Average queue length</td>
+</tr>
+<tr>
+<td>Tracking phishing</td>
+<td>Number of reported + blocked emails + incidents</td>
+</tr>
+<tr>
+<td>Measuring response speed</td>
+<td>Average dwell time</td>
+</tr>
+<tr>
+<td>Measuring incident impact</td>
+<td>Number of critical incidents and their impact</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Every metric must have a <strong>threshold for action</strong>. If you don&#39;t know what you&#39;ll do when the number reaches a certain level, that metric isn&#39;t useful.</p>
+</blockquote>
+<hr>
+<h2>TheHive as IMS</h2>
+<p><strong>TheHive</strong> is an open-source IMS tool that we use in this course.</p>
+<h3>TheHive&#39;s Core Components</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Alert</strong></td>
+<td>An alert coming from the SIEM</td>
+</tr>
+<tr>
+<td><strong>Case</strong></td>
+<td>The incident we&#39;re working on</td>
+</tr>
+<tr>
+<td><strong>Case Template</strong></td>
+<td>The predefined Playbook</td>
+</tr>
+<tr>
+<td><strong>Task</strong></td>
+<td>A single step of the Playbook</td>
+</tr>
+<tr>
+<td><strong>Worklog</strong></td>
+<td>The notes and observations on each task</td>
+</tr>
+<tr>
+<td><strong>Observable</strong></td>
+<td>An IOC linked to the case (IP, Domain, Hash)</td>
+</tr>
+<tr>
+<td><strong>Cortex</strong></td>
+<td>The automation engine that enriches observables</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+TheHive integrates with MISP (Threat Intelligence Platform) automatically, so IOCs are shared between the two tools.</p>
+</blockquote>
+<hr>
+<h2>TheHive Workflow</h2>
+<p>How TheHive works, step by step:</p>
+<ol>
+<li>The <strong>SIEM</strong> sends an <strong>Alert</strong> to TheHive</li>
+<li>The alert appears in the <strong>Alert Queue</strong></li>
+<li>The analyst decides:<ul>
+<li><strong>Reject it</strong> = False Positive</li>
+<li><strong>Accept it</strong> = it&#39;s turned into a <strong>Case</strong></li>
+</ul>
+</li>
+<li>The case is populated with <strong>Tasks</strong> from the Case Template (Playbook)</li>
+<li>The analyst works on the tasks one after another</li>
+<li>Each task has a <strong>Worklog</strong> for notes</li>
+<li><strong>Observables (IOCs)</strong> are added to the case</li>
+<li><strong>Cortex</strong> analyzes the observables and adds context</li>
+<li>Once all the mandatory tasks are done, the case is closed</li>
+</ol>
+<hr>
+<h2>TheHive Case and Task Assignment</h2>
+<h3>The Difference Between a Traditional IMS and TheHive</h3>
+<p>In most IMS tools, the whole case is assigned to one person. If the case is complex, that person gets stuck.</p>
+<p>In <strong>TheHive</strong>, you can assign each task to a different person:</p>
+<pre><code>Case (owned by Analyst 1)
+├── Task 1 → Analyst 1 (easy)
+├── Task 2 → Analyst 2 (complex - Malware Analysis)
+├── Task 3 → Analyst 1
+├── Task 4 → Analyst 1
+├── Task 5 → Analyst 1
+└── Task 6 → Analyst 2 (Memory Forensics)
+</code></pre>
+<p><strong>The benefit:</strong></p>
+<ul>
+<li>A new analyst can work efficiently, and a senior steps in for the complex tasks</li>
+<li>Better <strong>Load Balancing</strong></li>
+<li>Easier shift handovers</li>
+<li>The new analyst learns from the senior&#39;s worklogs</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+A Tierless SOC benefits even more from task-level assignment, because it lets everyone collaborate on the same incident.</p>
+</blockquote>
+<hr>
+<h2>TheHive Observable Entry</h2>
+<p>An <strong>Observable</strong> is any IOC or data related to the case, such as:</p>
+<ul>
+<li>IP Address</li>
+<li>Domain Name</li>
+<li>URL</li>
+<li>File Hash (MD5, SHA256)</li>
+<li>Email Address</li>
+<li>Username</li>
+</ul>
+<p><strong>The &quot;is IOC&quot; flag:</strong></p>
+<ul>
+<li>If this observable was actually seen in the environment = <strong>IOC</strong></li>
+<li>If it&#39;s just data related to the investigation = a regular observable</li>
+</ul>
+<p><strong>The &quot;Has Been Sighted&quot; checkbox:</strong></p>
+<ul>
+<li>If this IOC was actually seen in the organization = check it</li>
+</ul>
+<p><strong>Cortex</strong> then takes these observables and enriches them from sources such as:</p>
+<ul>
+<li>VirusTotal</li>
+<li>Shodan</li>
+<li>Passive DNS</li>
+<li>MaxMind GeoIP</li>
+</ul>
+<hr>
+<h2>TheHive Case Closure</h2>
+<p>When you finish all the mandatory tasks, you close the case with the following information:</p>
+<ol>
+<li><strong>True / False Positive</strong> — was it a real attack?</li>
+<li><strong>Categories</strong> — the classification of the incident type</li>
+<li><strong>Summary</strong> — a summary of what happened and how it was resolved</li>
+</ol>
+<p><strong>Important information in the summary:</strong></p>
+<ul>
+<li>Delivery Vector (how did the attack arrive?)</li>
+<li>Detection Method (how did we detect it?)</li>
+<li>Impact (what was affected?)</li>
+<li>Systems Affected (which systems were affected?)</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+Case closure isn&#39;t just closing a ticket — it&#39;s <strong>data</strong> that accumulates over time and gives you a deep understanding of the nature of the attacks the organization faces.</p>
+</blockquote>
+<hr>
+<h2>Diagrams</h2>
+<h3>The IMS in the Context of SOC Tools</h3>
+<pre><code class="language-mermaid">flowchart TD
+    SIEM[SIEM - Log Collection and Alerting] --&gt; IMS
+    SecurityTools[Security Appliances - IDS/AV/EDR] --&gt; IMS
+    IMS[IMS - Incident Management System] --&gt; TIP
+    IMS --&gt; SOAR
+    IMS --&gt; Analyst
+    SOAR[SOAR - Automation Engine] --&gt; IMS
+    TIP[TIP - Threat Intelligence Platform] --&gt; IMS
+    Analyst[SOC Analyst] --&gt; IMS
+    IMS --&gt; ClosedCases[Closed Cases and Metrics]
+    IMS --&gt; Reports[Reports and Trends]
+</code></pre>
+<hr>
+<h3>TheHive Workflow</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant SIEM
+    participant AlertQueue as Alert Queue
+    participant Analyst
+    participant Case
+    participant Cortex
+
+    SIEM-&gt;&gt;AlertQueue: Sends Alert
+    Analyst-&gt;&gt;AlertQueue: Reviews Alert
+    AlertQueue-&gt;&gt;Case: Accept - Create Case
+    Case-&gt;&gt;Case: Load Tasks from Template
+    Analyst-&gt;&gt;Case: Add Observables - IOCs
+    Case-&gt;&gt;Cortex: Send Observables for Analysis
+    Cortex-&gt;&gt;Case: Return Enriched Data
+    Analyst-&gt;&gt;Case: Complete All Tasks
+    Case-&gt;&gt;Case: Close with Classification
+</code></pre>
+<hr>
+<h3>The Playbook Flow</h3>
+<pre><code class="language-mermaid">flowchart TD
+    Start[Incident Detected] --&gt; Analyze[Analyze the Alert]
+    Analyze --&gt; P1[Step 1 - Containment Action]
+    P1 --&gt; P2[Step 2 - Evidence Collection]
+    P2 --&gt; P3[Step 3 - Scope Assessment]
+    P3 --&gt; P4[Step 4 - Remediation]
+    P4 --&gt; P5[Step 5 - Recovery]
+    P5 --&gt; Close[Close Case with Classification]
+    Close --&gt; Metrics[Update Metrics and Reports]
+</code></pre>
+<hr>
+<h3>The VERIS 4 A&#39;s</h3>
+<pre><code class="language-mermaid">mindmap
+  root((VERIS Incident))
+    Actor
+      External
+      Internal
+      Partner
+    Action
+      Malware
+      Hacking
+      Social Engineering
+      Physical
+    Asset
+      Servers
+      People
+      Data
+      Network
+    Attribute
+      Confidentiality
+      Integrity
+      Availability
+</code></pre>
+<hr>
+<h2>Comparison Tables</h2>
+<h3>Comparing IMS Options</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Advantages</th>
+<th>Disadvantages</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Traditional Ticketing</strong></td>
+<td>Already exists in the company</td>
+<td>Not designed for security</td>
+<td>ServiceNow, Jira</td>
+</tr>
+<tr>
+<td><strong>SIEM Built-in</strong></td>
+<td>Direct integration with the SIEM</td>
+<td>Limited features</td>
+<td>Splunk ES Cases</td>
+</tr>
+<tr>
+<td><strong>Security-Tailored IMS</strong></td>
+<td>Designed specifically for the SOC</td>
+<td>Cost or setup complexity</td>
+<td>TheHive, XSOAR</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>VERIS vs US-CERT Comparison</h3>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>VERIS</th>
+<th>US-CERT</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Level of detail</strong></td>
+<td>Very high</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>Ease of use</strong></td>
+<td>Hard - many options</td>
+<td>Easier</td>
+</tr>
+<tr>
+<td><strong>Suited to</strong></td>
+<td>Enterprise, Research</td>
+<td>Government, Enterprise</td>
+</tr>
+<tr>
+<td><strong>Final result</strong></td>
+<td>Detailed categorization</td>
+<td>Score from 0 to 100</td>
+</tr>
+<tr>
+<td><strong>Reference</strong></td>
+<td>Verizon DBIR</td>
+<td>NIST SP800-61</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Observable Types in TheHive</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Example</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IP Address</strong></td>
+<td>192.168.1.1</td>
+<td>Linking to a C2 server</td>
+</tr>
+<tr>
+<td><strong>Domain</strong></td>
+<td>evil-domain.com</td>
+<td>Tracking phishing</td>
+</tr>
+<tr>
+<td><strong>URL</strong></td>
+<td><a href="http://evil.com/malware">http://evil.com/malware</a></td>
+<td>The delivery vector</td>
+</tr>
+<tr>
+<td><strong>Hash MD5/SHA256</strong></td>
+<td>d41d8cd...</td>
+<td>Identifying the malware</td>
+</tr>
+<tr>
+<td><strong>Email</strong></td>
+<td><a href="mailto:attacker@evil.com">attacker@evil.com</a></td>
+<td>The phishing source</td>
+</tr>
+<tr>
+<td><strong>Filename</strong></td>
+<td>invoice.exe</td>
+<td>The malware&#39;s name</td>
+</tr>
+<tr>
+<td><strong>Username</strong></td>
+<td>compromised_user</td>
+<td>The affected account</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Notes</h2>
+<blockquote>
+<p>[!IMPORTANT]
+Choosing the IMS is <strong>one of the most important decisions</strong> affecting the SOC. Analysts will use it every day. Choose carefully and test it thoroughly before committing.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+If the IMS has no <strong>TIP Integration</strong>, linking IOCs to cases will be a painful manual process. This is a mandatory feature.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+Playbooks aren&#39;t static — they need to be reviewed and updated regularly. A Playbook from 2 years ago may be outdated and fail to handle new tactics.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+When you choose a categorization framework, start with the questions you want to answer. If you want to know &quot;what&#39;s the most common delivery vector?&quot;, then you need to categorize the vector in every case.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+Cortex in TheHive is the automation engine — it automatically enriches observables from VirusTotal and other sources. That saves the analyst an enormous amount of time.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>Key Points</h3>
+<ul>
+<li>The SOC needs <strong>6 types of data organization</strong> — from Alert Queueing to Unstructured Storage</li>
+<li>The core tools are: <strong>IMS, TIP, SIEM, SOAR, Knowledge DB</strong></li>
+<li>The <strong>IMS</strong> is the heart where all the investigation details are recorded</li>
+<li>A <strong>Playbook</strong> is an organized set of steps for responding to each type of incident</li>
+<li><strong>Categorization</strong> is important for measuring and improving performance</li>
+<li><strong>TheHive</strong> allows task-level assignment, which makes collaboration easier</li>
+<li><strong>Observables</strong> are the IOCs linked to each case</li>
+<li><strong>Cortex</strong> enriches observables automatically</li>
+<li><strong>Case Closure</strong> generates valuable <strong>Metrics</strong> for the SOC</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/events-alerts-anomalies-and-incidents/"><small>Previous</small>Events, Alerts, Anomalies, and Incidents</a>
+        <a class="next" href="notes/sec450/know-your-enemy/"><small>Next</small>Know Your Enemy</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

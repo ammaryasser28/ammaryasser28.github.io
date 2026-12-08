@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redundancy, High Availability &amp; RAID | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll learn the five core measures for preventing and recovering from a ransomware attack, understand the difference between redundancy and disaster…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/redundancy-high-availability-and-raid/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/redundancy-high-availability-and-raid/">
+<meta property="og:title" content="Redundancy, High Availability &amp; RAID | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll learn the five core measures for preventing and recovering from a ransomware attack, understand the difference between redundancy and disaster…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/redundancy-high-availability-and-raid.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Redundancy, High Availability &amp; RAID, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Redundancy, High Availability & RAID","description":"You'll learn the five core measures for preventing and recovering from a ransomware attack, understand the difference between redundancy and disaster…","url":"https://ammaryasser28.github.io/notes/essentials/redundancy-high-availability-and-raid/","image":"https://ammaryasser28.github.io/og/essentials/redundancy-high-availability-and-raid.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-10-18"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Redundancy, High Availability & RAID","item":"https://ammaryasser28.github.io/notes/essentials/redundancy-high-availability-and-raid/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Redundancy, High Availability &amp; RAID</li></ol></nav>
+      <header class="note-head"><h1>Redundancy, High Availability &amp; RAID</h1>
+        <p class="meta">Cybersecurity Essentials · Ransomware &amp; Backup Resilience · Note 49 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Redundancy, High Availability, and RAID</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Ransomware and the LockBit Case Study</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتعرف الخمس وسائل الأساسية لمنع والتعافي من هجوم الـ ransomware، وهتفهم الفرق بين الـ redundancy والـ disaster recovery، وهتتعلم معنى &quot;الـ nines&quot; في قياس الـ availability، وهتفهم الـ RAID بالتفصيل: مكوناته، مستوياته، وليه هو مش بديل عن الـ backup أبداً.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>List the five core <strong>preventive and recovery measures</strong> against ransomware and data loss.</li>
+<li>Explain <strong>least privilege</strong>, <strong>need-to-know</strong>, and <strong>separation of duties</strong> as applied specifically to limiting ransomware damage.</li>
+<li>Explain <strong>defense in depth</strong>, <strong>network segmentation</strong>, and the <strong>multiple-vendor</strong> strategy, including its cost trade-off.</li>
+<li>Differentiate between <strong>system redundancy</strong> and a <strong>disaster recovery (DR) site</strong>, and explain why geographic distribution matters.</li>
+<li>Read an <strong>availability table (&quot;the nines&quot;)</strong> and explain why even minutes of downtime matter for certain industries.</li>
+<li>Define <strong>RAID</strong> and its three building blocks: mirroring, striping, and parity.</li>
+<li>Compare the common <strong>RAID levels</strong> (0, 1, 5, 6, 10) by minimum disks, fault tolerance, and typical use.</li>
+<li>Explain, with a concrete reason, why <strong>RAID is not a backup</strong>.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#defense-in-depth-segmentation-and-multiple-vendors">Defense in Depth, Segmentation, and Multiple Vendors</a><ul>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#defense-in-depth">Defense in Depth</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#network-segmentation">Network Segmentation</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#multiple-vendors">Multiple Vendors</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#redundancy-and-disaster-recovery">Redundancy and Disaster Recovery</a><ul>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#system-redundancy">System Redundancy</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#disaster-recovery-dr-site">Disaster Recovery (DR) Site</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#geographic-distribution">Geographic Distribution</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#high-availability-the-nines">High Availability: The Nines</a><ul>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#the-availability-table">The Availability Table</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#why-this-matters">Why This Matters</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#raid-what-is-it">RAID: What Is It</a><ul>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#core-definition">Core Definition</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#raid-versus-partitioning">RAID Versus Partitioning</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#who-manages-raid-and-why-a-soc-analyst-should-care">Who Manages RAID, and Why a SOC Analyst Should Care</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#three-building-blocks">Three Building Blocks</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#raid-levels">RAID Levels</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#readwrite-performance-parity-and-fault-tolerance">Read/Write Performance, Parity, and Fault Tolerance</a><ul>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#read-and-write-and-how-striping-helps">Read and Write, and How Striping Helps</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#parity-check">Parity Check</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#raid-6s-double-parity">RAID 6&#39;s Double Parity</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#raid-10s-trade-off">RAID 10&#39;s Trade-Off</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#why-raid-is-not-a-backup">Why RAID Is Not a Backup</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#summary">Summary</a></li>
+</ul>
+<h2>Overview of Preventive Measures</h2>
+<p>الوسائل الأساسية للوقاية والتعافي من الـ ransomware وفقدان الداتا:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Measure</th>
+<th>Core Idea</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Access control</strong></td>
+<td>تقييد مين يقدر يوصل للداتا</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Redundancy</strong></td>
+<td>تكرار الأنظمة بحيث فشل واحد مايوقفش العمل</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Backups</strong></td>
+<td>الاحتفاظ بنسخ للاسترجاع منها</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Disaster recovery plans</strong></td>
+<td>معرفة بالظبط إيه المفروض تعمله لما كارثة تحصل</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Encryption</strong></td>
+<td>خلي الداتا المسروقة غير قابلة للقراءة</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Access control&quot;] --&gt; F[&quot;Ransomware prevention and resilience&quot;]
+    B[&quot;Redundancy&quot;] --&gt; F
+    C[&quot;Backups&quot;] --&gt; F
+    D[&quot;Disaster recovery plans&quot;] --&gt; F
+    E[&quot;Encryption&quot;] --&gt; F
+</code></pre>
+<blockquote>
+<p>[!TIP]
+In interviews, if asked &quot;how do you prevent ransomware?&quot;, start with this five-point list. This file covers the first two in depth (access control and redundancy, including RAID); backups and encryption are covered in full in the Backup Strategies and Data Recovery file.</p>
+</blockquote>
+<h2>Access Control and Least Privilege</h2>
+<h3>Why Access Control Matters So Much</h3>
+<p>الـ <strong>access control</strong> من أهم الـ mitigations الأمنية. لو اتطبق كويس، بيقلل <strong>فقدان الداتا والوصول غير المصرح بيه بشكل كبير</strong>.</p>
+<h3>Four Core Practices</h3>
+<table>
+<thead>
+<tr>
+<th>Practice</th>
+<th>What It Means</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Least privilege</strong></td>
+<td>كل شخص ياخد الحد الأدنى من الوصول اللي شغله محتاجه، مش أكتر</td>
+</tr>
+<tr>
+<td><strong>Need-to-know</strong></td>
+<td>الوصول لمجموعة داتا معينة بيتاح بس للناس اللي فعلياً بتستخدمها</td>
+</tr>
+<tr>
+<td><strong>Separation of duties</strong></td>
+<td>محدش لوحده يقدر يكمّل action حرج</td>
+</tr>
+<tr>
+<td><strong>Regular reviews</strong></td>
+<td>إزالة الوصول لما حد يغيّر دوره أو يسيب الشركة</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacker compromises one account&quot;] --&gt; B{&quot;Was least privilege applied?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Attacker can only reach a limited amount of data&quot;]
+    B --&gt;|&quot;No, account had broad access&quot;| D[&quot;Attacker can reach far more than intended&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Least privilege limits the damage of a compromised account, which is why it is one of the best defenses against ransomware specifically. A stolen credential with narrow access simply cannot reach, encrypt, or exfiltrate as much data.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+This connects directly to the full treatment of least privilege, need-to-know, and separation of duties in the Access Control Models file from the Zero Trust &amp; Access Management module. Here, the same principles are applied specifically as a ransomware mitigation.</p>
+</blockquote>
+<h2>Defense in Depth, Segmentation, and Multiple Vendors</h2>
+<h3>Defense in Depth</h3>
+<p>استخدام <strong>عدة طبقات حماية</strong>، بحيث لو واحدة فشلت، طبقة تانية تمسك الهجوم.</p>
+<blockquote>
+<p>[!NOTE]
+The model is usually drawn as five core layers (Perimeter, Network, Host, Application, Data). The layers only add protection when they are independent, so one failure cannot take down the rest.</p>
+</blockquote>
+<h3>Network Segmentation</h3>
+<p>تقسيم الشبكة لـ <strong>zones</strong>، بحيث الـ malware <strong>مايقدرش ينتشر بحرية</strong> من zone لتانية.</p>
+<h3>Multiple Vendors</h3>
+<p>استخدام controls من <strong>شركات مختلفة</strong>. لو منتج معين فوّت هجوم أو فيه ثغرة مخفية، منتج تاني ممكن يوقفه.</p>
+<p>مثال: منتج أمان إيميل من شركة معينة ممكن يسمح لإيميل ضار يعدي، بينما منتج تاني يوقفه. المؤسسات الكبيرة ممكن تشغّل <strong>firewalls أو backup systems من شركتين مختلفتين</strong> لنفس السبب ده.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Malicious email&quot;] --&gt; B[&quot;Vendor A&#39;s email security&quot;]
+    B --&gt;|&quot;Misses it&quot;| C[&quot;Vendor B&#39;s email security&quot;]
+    C --&gt;|&quot;Catches it&quot;| D[&quot;Blocked&quot;]
+</code></pre>
+<p><strong>المقايضة: التكلفة.</strong> الأسلوب ده شائع في المؤسسات اللي تقدر تتحمله، زي البنوك والمؤسسات الكبيرة.</p>
+<blockquote>
+<p>[!TIP]
+This is the practical, real-world extension of defense in depth&#39;s &quot;independent layers&quot; principle: using different vendors makes the layers genuinely independent, since two products from the same vendor often share the same blind spots.</p>
+</blockquote>
+<h2>Redundancy and Disaster Recovery</h2>
+<h3>System Redundancy</h3>
+<p>الاحتفاظ بنسخة <strong>duplicate</strong> من نظام حرج (مثلاً web server أو SQL database) بنفس الداتا والـ configuration، <strong>جاهزة تاخد المسؤولية</strong> لو الأساسي فشل.</p>
+<h3>Disaster Recovery (DR) Site</h3>
+<p>موقع تاني يقدر العمل يشتغل منه لو الموقع الرئيسي <strong>اتفقد بالكامل</strong>.</p>
+<h3>Geographic Distribution</h3>
+<p><strong>متحتفظش بكل النسخ في مدينة واحدة.</strong> لو كارثة ضربت القاهرة، <strong>كل نسخة في القاهرة بتضيع</strong>. احتفظ بنسخ في <strong>مناطق مختلفة</strong>، زي ما عملت Maersk.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Critical system: web server or database&quot;] --&gt; B[&quot;Redundant duplicate, same data and config&quot;]
+    B --&gt; C[&quot;Takes over automatically if primary fails&quot;]
+    D[&quot;Primary site location lost entirely&quot;] --&gt; E[&quot;Disaster Recovery (DR) site in a different region&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This is the same lesson drawn from the Maersk/NotPetya case study covered in Data Loss Fundamentals and DLP Operations: the only surviving data copy existed purely by geographic accident. Deliberate geographic distribution turns that accident into a designed-in guarantee.</p>
+</blockquote>
+<h2>High Availability: The Nines</h2>
+<h3>The Availability Table</h3>
+<table>
+<thead>
+<tr>
+<th>Availability</th>
+<th>Downtime per Year</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>99%</td>
+<td>حوالي 3.65 يوم</td>
+</tr>
+<tr>
+<td>99.9%</td>
+<td>حوالي 8.8 ساعة</td>
+</tr>
+<tr>
+<td>99.99%</td>
+<td>حوالي 53 دقيقة</td>
+</tr>
+<tr>
+<td>99.999% (&quot;five nines&quot;)</td>
+<td>حوالي 5 دقايق</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;99%&quot;] --&gt; B[&quot;~3.65 days/year downtime&quot;]
+    C[&quot;99.9%&quot;] --&gt; D[&quot;~8.8 hours/year&quot;]
+    E[&quot;99.99%&quot;] --&gt; F[&quot;~53 minutes/year&quot;]
+    G[&quot;99.999%&quot;] --&gt; H[&quot;~5 minutes/year&quot;]
+</code></pre>
+<h3>Why This Matters</h3>
+<p>لبورصة الأسهم، أو بنك، أو call center، <strong>حتى تلات دقايق توقف ممكن تكلّف ملايين</strong>، فهما بيستثمروا بكثافة في الـ redundancy.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Each additional &quot;nine&quot; represents an exponentially harder (and more expensive) engineering target. Moving from 99.9% to 99.99% is not a small improvement; it typically requires fundamentally different architecture, not just better maintenance.</p>
+</blockquote>
+<h2>RAID: What Is It</h2>
+<h3>Core Definition</h3>
+<p><strong>RAID</strong> معناها <strong>Redundant Array of Independent Disks</strong>.</p>
+<p>هي تقنية تخزين بتجمع عدة <strong>physical disks</strong> في <strong>logical disk واحد</strong>، ونظام التشغيل بيشوفه كـ <strong>drive واحد</strong>.</p>
+<h3>RAID Versus Partitioning</h3>
+<p><strong>RAID هو عكس الـ partitioning</strong>: الـ partitioning بيقسم disk واحد لعدة drives (<code>C:</code>, <code>D:</code>)، بينما <strong>RAID بيضم عدة disks في واحد</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Partitioning[&quot;Partitioning&quot;]
+        A[&quot;One physical disk&quot;] --&gt; B[&quot;Split into C: and D:&quot;]
+    end
+    subgraph RAID[&quot;RAID&quot;]
+        C[&quot;Several physical disks&quot;] --&gt; D[&quot;Joined into one logical drive&quot;]
+    end
+</code></pre>
+<h3>Who Manages RAID, and Why a SOC Analyst Should Care</h3>
+<p>الـ RAID عادةً بيديره <strong>فريق الـ storage</strong>، لكن <strong>الـ SOC analyst لازم يفهمه</strong>، لأنه بيظهر في الـ logs وفي الـ interviews.</p>
+<h3>Three Building Blocks</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>What It Does</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Mirroring</strong></td>
+<td>نفس الداتا بتتكتب على أكتر من disk</td>
+<td>Redundancy</td>
+</tr>
+<tr>
+<td><strong>Striping</strong></td>
+<td>الداتا بتتقسم لقطع موزعة عبر الـ disks</td>
+<td>Performance (قراءة وكتابة أسرع)</td>
+</tr>
+<tr>
+<td><strong>Parity</strong></td>
+<td>معلومات محسوبة إضافية بتسمح للنظام يكتشف الـ corruption ويعيد بناء الداتا المفقودة</td>
+<td>Fault tolerance</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;RAID Building Blocks&quot;] --&gt; B[&quot;Mirroring: redundancy&quot;]
+    A --&gt; C[&quot;Striping: performance&quot;]
+    A --&gt; D[&quot;Parity: fault tolerance&quot;]
+</code></pre>
+<h2>RAID Levels</h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Method</th>
+<th>Min Disks</th>
+<th>Failures Survived</th>
+<th>Main Benefit</th>
+<th>Typical Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>RAID 0</strong></td>
+<td>Striping only</td>
+<td>2</td>
+<td>0</td>
+<td>أقصى سرعة</td>
+<td>داتا مؤقتة أو غير حرجة محتاجة سرعة</td>
+</tr>
+<tr>
+<td><strong>RAID 1</strong></td>
+<td>Mirroring</td>
+<td>2</td>
+<td>1</td>
+<td>نسخة كاملة من الداتا</td>
+<td>أنظمة حرجة صغيرة</td>
+</tr>
+<tr>
+<td><strong>RAID 5</strong></td>
+<td>Striping + parity</td>
+<td>3</td>
+<td>1</td>
+<td>توازن بين السرعة والسعة والأمان</td>
+<td>شائع جداً في سيرفرات الشركات</td>
+</tr>
+<tr>
+<td><strong>RAID 6</strong></td>
+<td>Striping + double parity</td>
+<td>4</td>
+<td>2</td>
+<td>تحمل أخطاء أعلى</td>
+<td>داتا مالهاش تحمل للفقدان خالص</td>
+</tr>
+<tr>
+<td><strong>RAID 10</strong></td>
+<td>Mirror + stripe</td>
+<td>4</td>
+<td>1 لكل زوج mirrored</td>
+<td>سرعة وredundancy مع بعض</td>
+<td>قواعد بيانات، أحمال عمل ثقيلة</td>
+</tr>
+</tbody></table>
+<p><strong>الرقم بعد كلمة RAID بيقولك أنهي implementation بيتستخدم.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;RAID 0: speed only, 0 fault tolerance&quot;] --&gt; B[&quot;RAID 1: full mirror, 1 failure&quot;]
+    B --&gt; C[&quot;RAID 5: striping + parity, 1 failure&quot;]
+    C --&gt; D[&quot;RAID 6: double parity, 2 failures&quot;]
+    D --&gt; E[&quot;RAID 10: mirror + stripe, performance + redundancy&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+RAID 0 has zero fault tolerance despite being part of the &quot;RAID&quot; family. It is pure performance striping with no redundancy at all: losing any single disk in a RAID 0 array loses the entire array&#39;s data.</p>
+</blockquote>
+<h2>Read/Write Performance, Parity, and Fault Tolerance</h2>
+<h3>Read and Write, and How Striping Helps</h3>
+<p><strong>Read</strong> معناها جلب داتا من الـ disk. <strong>Write</strong> معناها حفظ داتا جديدة عليه. الـ striping بيحسّن الاتنين، لأن <strong>عدة disks بتشتغل في نفس الوقت</strong>.</p>
+<h3>Parity Check</h3>
+<p>النظام بيحسب <strong>قيمة من الداتا المخزّنة</strong> ويخزّنها. بعدين بيعيد حسابها ويقارنها. لو القيم <strong>مش متطابقة</strong>، الملف <strong>اتضرر (corrupted)</strong>.</p>
+<p>بوجود الـ parity، الـ RAID يقدر <strong>يكتشف ملف تالف، يمسح النسخة السيئة، ويعيد بناءها صح من الـ disks الباقية</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Data stored&quot;] --&gt; B[&quot;System calculates parity value&quot;]
+    B --&gt; C[&quot;Stored alongside data&quot;]
+    C --&gt; D[&quot;Later: recalculate and compare&quot;]
+    D --&gt; E{&quot;Values match?&quot;}
+    E --&gt;|&quot;Yes&quot;| F[&quot;Data intact&quot;]
+    E --&gt;|&quot;No&quot;| G[&quot;File corrupted, rebuild from remaining disks&quot;]
+</code></pre>
+<h3>RAID 6&#39;s Double Parity</h3>
+<p><strong>RAID 6 بيستخدم double parity</strong>، فبيفحص <strong>مرتين</strong>. مصمم للداتا اللي <strong>مفيش فيها تسامح مع الأخطاء خالص</strong>، زي ما تتحقق من <strong>بطاقة هوية الشخص وجواز سفره مع بعض</strong>.</p>
+<h3>RAID 10&#39;s Trade-Off</h3>
+<p><strong>RAID 10 بيجمع mirroring وstriping</strong> للأداء والـ redundancy مع بعض، لكنه <strong>محتاج disks أكتر، وبالتالي أغلى</strong>.</p>
+<h3>Why RAID Is Not a Backup</h3>
+<blockquote>
+<p>[!IMPORTANT]
+Important interview point: RAID is NOT a backup. RAID protects against a disk failure. It does not protect against deletion, ransomware, or a fire: if a file is deleted or encrypted, RAID faithfully copies the deletion or encryption to every disk. You still need real backups.</p>
+</blockquote>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;File gets deleted or encrypted by ransomware&quot;] --&gt; B[&quot;RAID faithfully replicates the deletion/encryption&quot;]
+    B --&gt; C[&quot;Across every disk in the array&quot;]
+    C --&gt; D[&quot;RAID alone cannot recover the original file&quot;]
+    D --&gt; E[&quot;Separate, true backups are required&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+A clean way to phrase this distinction: RAID protects against hardware failure, backups protect against data loss events. They solve two completely different problems, and a resilient organization needs both. For the full treatment of actual backup strategy, see the Backup Strategies and Data Recovery file.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Must recognize RAID references in storage logs and understand which failures RAID does and does not protect against</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Understanding redundancy and multi-vendor defenses helps assess realistic detection gaps during authorized engagements</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Disaster recovery planning and high-availability targets are standard business continuity audit requirements</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud providers implement redundancy, multi-region distribution, and RAID-equivalent storage resilience natively</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Least Privilege</td>
+<td>Granting only the minimum access required to perform a job</td>
+</tr>
+<tr>
+<td>Need-to-Know</td>
+<td>Restricting access to a data set to only those who actually use it</td>
+</tr>
+<tr>
+<td>Separation of Duties</td>
+<td>Ensuring no single person can complete a critical action alone</td>
+</tr>
+<tr>
+<td>Defense in Depth</td>
+<td>Using multiple layers of protection so one failure does not expose everything</td>
+</tr>
+<tr>
+<td>Network Segmentation</td>
+<td>Dividing a network into zones to limit malware spread</td>
+</tr>
+<tr>
+<td>Multiple Vendors</td>
+<td>Using security controls from different vendors to avoid shared blind spots</td>
+</tr>
+<tr>
+<td>System Redundancy</td>
+<td>Keeping a duplicate of a critical system ready to take over on failure</td>
+</tr>
+<tr>
+<td>Disaster Recovery (DR) Site</td>
+<td>A second location from which business can operate if the main site is lost</td>
+</tr>
+<tr>
+<td>High Availability</td>
+<td>A system&#39;s ability to remain operational, measured in &quot;nines&quot; of uptime percentage</td>
+</tr>
+<tr>
+<td>RAID</td>
+<td>Redundant Array of Independent Disks, combining multiple physical disks into one logical disk</td>
+</tr>
+<tr>
+<td>Mirroring</td>
+<td>Writing the same data to more than one disk for redundancy</td>
+</tr>
+<tr>
+<td>Striping</td>
+<td>Splitting data across multiple disks for performance</td>
+</tr>
+<tr>
+<td>Parity</td>
+<td>Calculated extra information enabling corruption detection and data rebuilding</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Five measures form the core of ransomware prevention and resilience:</strong> access control، redundancy، backups، disaster recovery plans، وencryption.</li>
+<li><strong>Least privilege limits the blast radius of a compromised account:</strong> جزء من ليه هو أحد أفضل دفاعات الـ ransomware تحديداً.</li>
+<li><strong>Multiple vendors create genuinely independent defense layers:</strong> بتكلفة إضافية، شائعة في المؤسسات الكبيرة.</li>
+<li><strong>Redundancy and DR solve different scopes of failure:</strong> نظام واحد فشل مقابل الموقع كله اتفقد، والتوزيع الجغرافي ضروري للاتنين.</li>
+<li><strong>Each additional &quot;nine&quot; of availability is exponentially harder to achieve:</strong> وحتى دقايق توقف ممكن تكلّف ملايين لأنظمة حرجة.</li>
+<li><strong>RAID has three building blocks:</strong> mirroring للـ redundancy، striping للأداء، وparity لـ fault tolerance.</li>
+<li><strong>RAID levels trade off disks, fault tolerance, and use case:</strong> من RAID 0 (سرعة بس) لـ RAID 10 (سرعة وredundancy بتكلفة أعلى).</li>
+<li><strong>RAID is definitively not a backup:</strong> بيحميك من فشل الـ hardware بس، مش من الحذف أو الـ ransomware أو الحريق.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Redundancy, High Availability, and RAID</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Ransomware and the LockBit Case Study</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll learn the five core measures for preventing and recovering from a ransomware attack, understand the difference between redundancy and disaster recovery, learn what &quot;the nines&quot; mean in measuring availability, and understand RAID in detail: its components, its levels, and why it is never a substitute for backup.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>List the five core <strong>preventive and recovery measures</strong> against ransomware and data loss.</li>
+<li>Explain <strong>least privilege</strong>, <strong>need-to-know</strong>, and <strong>separation of duties</strong> as applied specifically to limiting ransomware damage.</li>
+<li>Explain <strong>defense in depth</strong>, <strong>network segmentation</strong>, and the <strong>multiple-vendor</strong> strategy, including its cost trade-off.</li>
+<li>Differentiate between <strong>system redundancy</strong> and a <strong>disaster recovery (DR) site</strong>, and explain why geographic distribution matters.</li>
+<li>Read an <strong>availability table (&quot;the nines&quot;)</strong> and explain why even minutes of downtime matter for certain industries.</li>
+<li>Define <strong>RAID</strong> and its three building blocks: mirroring, striping, and parity.</li>
+<li>Compare the common <strong>RAID levels</strong> (0, 1, 5, 6, 10) by minimum disks, fault tolerance, and typical use.</li>
+<li>Explain, with a concrete reason, why <strong>RAID is not a backup</strong>.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#defense-in-depth-segmentation-and-multiple-vendors">Defense in Depth, Segmentation, and Multiple Vendors</a><ul>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#defense-in-depth">Defense in Depth</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#network-segmentation">Network Segmentation</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#multiple-vendors">Multiple Vendors</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#redundancy-and-disaster-recovery">Redundancy and Disaster Recovery</a><ul>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#system-redundancy">System Redundancy</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#disaster-recovery-dr-site">Disaster Recovery (DR) Site</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#geographic-distribution">Geographic Distribution</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#high-availability-the-nines">High Availability: The Nines</a><ul>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#the-availability-table">The Availability Table</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#why-this-matters">Why This Matters</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#raid-what-is-it">RAID: What Is It</a><ul>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#core-definition">Core Definition</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#raid-versus-partitioning">RAID Versus Partitioning</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#who-manages-raid-and-why-a-soc-analyst-should-care">Who Manages RAID, and Why a SOC Analyst Should Care</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#three-building-blocks">Three Building Blocks</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#raid-levels">RAID Levels</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#readwrite-performance-parity-and-fault-tolerance">Read/Write Performance, Parity, and Fault Tolerance</a><ul>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#read-and-write-and-how-striping-helps">Read and Write, and How Striping Helps</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#parity-check">Parity Check</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#raid-6s-double-parity">RAID 6&#39;s Double Parity</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#raid-10s-trade-off">RAID 10&#39;s Trade-Off</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#why-raid-is-not-a-backup">Why RAID Is Not a Backup</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/redundancy-high-availability-and-raid/#summary">Summary</a></li>
+</ul>
+<h2>Overview of Preventive Measures</h2>
+<p>The core measures for preventing and recovering from ransomware and data loss:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Measure</th>
+<th>Core Idea</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Access control</strong></td>
+<td>Restricting who can reach the data</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Redundancy</strong></td>
+<td>Duplicating systems so that one failure doesn&#39;t stop the business</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Backups</strong></td>
+<td>Keeping copies to restore from</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Disaster recovery plans</strong></td>
+<td>Knowing exactly what to do when a disaster strikes</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Encryption</strong></td>
+<td>Making stolen data unreadable</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Access control&quot;] --&gt; F[&quot;Ransomware prevention and resilience&quot;]
+    B[&quot;Redundancy&quot;] --&gt; F
+    C[&quot;Backups&quot;] --&gt; F
+    D[&quot;Disaster recovery plans&quot;] --&gt; F
+    E[&quot;Encryption&quot;] --&gt; F
+</code></pre>
+<blockquote>
+<p>[!TIP]
+In interviews, if asked &quot;how do you prevent ransomware?&quot;, start with this five-point list. This file covers the first two in depth (access control and redundancy, including RAID); backups and encryption are covered in full in the Backup Strategies and Data Recovery file.</p>
+</blockquote>
+<h2>Access Control and Least Privilege</h2>
+<h3>Why Access Control Matters So Much</h3>
+<p><strong>Access control</strong> is one of the most important security mitigations. When implemented well, it <strong>significantly reduces data loss and unauthorized access</strong>.</p>
+<h3>Four Core Practices</h3>
+<table>
+<thead>
+<tr>
+<th>Practice</th>
+<th>What It Means</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Least privilege</strong></td>
+<td>Everyone gets the minimum access their job requires, and no more</td>
+</tr>
+<tr>
+<td><strong>Need-to-know</strong></td>
+<td>Access to a specific data set is granted only to the people who actually use it</td>
+</tr>
+<tr>
+<td><strong>Separation of duties</strong></td>
+<td>No one person alone can complete a critical action</td>
+</tr>
+<tr>
+<td><strong>Regular reviews</strong></td>
+<td>Removing access when someone changes roles or leaves the company</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacker compromises one account&quot;] --&gt; B{&quot;Was least privilege applied?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Attacker can only reach a limited amount of data&quot;]
+    B --&gt;|&quot;No, account had broad access&quot;| D[&quot;Attacker can reach far more than intended&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Least privilege limits the damage of a compromised account, which is why it is one of the best defenses against ransomware specifically. A stolen credential with narrow access simply cannot reach, encrypt, or exfiltrate as much data.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+This connects directly to the full treatment of least privilege, need-to-know, and separation of duties in the Access Control Models file from the Zero Trust &amp; Access Management module. Here, the same principles are applied specifically as a ransomware mitigation.</p>
+</blockquote>
+<h2>Defense in Depth, Segmentation, and Multiple Vendors</h2>
+<h3>Defense in Depth</h3>
+<p>Using <strong>multiple layers of protection</strong>, so that if one fails, another layer catches the attack.</p>
+<blockquote>
+<p>[!NOTE]
+The model is usually drawn as five core layers (Perimeter, Network, Host, Application, Data). The layers only add protection when they are independent, so one failure cannot take down the rest.</p>
+</blockquote>
+<h3>Network Segmentation</h3>
+<p>Dividing the network into <strong>zones</strong>, so that malware <strong>can&#39;t spread freely</strong> from one zone to another.</p>
+<h3>Multiple Vendors</h3>
+<p>Using controls from <strong>different companies</strong>. If one product misses an attack or has a hidden vulnerability, another product may stop it.</p>
+<p>Example: an email security product from one company may let a malicious email through, while another product stops it. Large organizations may run <strong>firewalls or backup systems from two different companies</strong> for this very reason.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Malicious email&quot;] --&gt; B[&quot;Vendor A&#39;s email security&quot;]
+    B --&gt;|&quot;Misses it&quot;| C[&quot;Vendor B&#39;s email security&quot;]
+    C --&gt;|&quot;Catches it&quot;| D[&quot;Blocked&quot;]
+</code></pre>
+<p><strong>The trade-off: cost.</strong> This approach is common in organizations that can afford it, such as banks and large enterprises.</p>
+<blockquote>
+<p>[!TIP]
+This is the practical, real-world extension of defense in depth&#39;s &quot;independent layers&quot; principle: using different vendors makes the layers genuinely independent, since two products from the same vendor often share the same blind spots.</p>
+</blockquote>
+<h2>Redundancy and Disaster Recovery</h2>
+<h3>System Redundancy</h3>
+<p>Keeping a <strong>duplicate</strong> of a critical system (for example, a web server or SQL database) with the same data and configuration, <strong>ready to take over</strong> if the primary one fails.</p>
+<h3>Disaster Recovery (DR) Site</h3>
+<p>A second site the business can operate from if the main site is <strong>completely lost</strong>.</p>
+<h3>Geographic Distribution</h3>
+<p><strong>Don&#39;t keep all your copies in one city.</strong> If a disaster hits Cairo, <strong>every copy in Cairo is lost</strong>. Keep copies in <strong>different regions</strong>, as Maersk did.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Critical system: web server or database&quot;] --&gt; B[&quot;Redundant duplicate, same data and config&quot;]
+    B --&gt; C[&quot;Takes over automatically if primary fails&quot;]
+    D[&quot;Primary site location lost entirely&quot;] --&gt; E[&quot;Disaster Recovery (DR) site in a different region&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This is the same lesson drawn from the Maersk/NotPetya case study covered in Data Loss Fundamentals and DLP Operations: the only surviving data copy existed purely by geographic accident. Deliberate geographic distribution turns that accident into a designed-in guarantee.</p>
+</blockquote>
+<h2>High Availability: The Nines</h2>
+<h3>The Availability Table</h3>
+<table>
+<thead>
+<tr>
+<th>Availability</th>
+<th>Downtime per Year</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>99%</td>
+<td>About 3.65 days</td>
+</tr>
+<tr>
+<td>99.9%</td>
+<td>About 8.8 hours</td>
+</tr>
+<tr>
+<td>99.99%</td>
+<td>About 53 minutes</td>
+</tr>
+<tr>
+<td>99.999% (&quot;five nines&quot;)</td>
+<td>About 5 minutes</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;99%&quot;] --&gt; B[&quot;~3.65 days/year downtime&quot;]
+    C[&quot;99.9%&quot;] --&gt; D[&quot;~8.8 hours/year&quot;]
+    E[&quot;99.99%&quot;] --&gt; F[&quot;~53 minutes/year&quot;]
+    G[&quot;99.999%&quot;] --&gt; H[&quot;~5 minutes/year&quot;]
+</code></pre>
+<h3>Why This Matters</h3>
+<p>For a stock exchange, a bank, or a call center, <strong>even three minutes of downtime can cost millions</strong>, so they invest heavily in redundancy.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Each additional &quot;nine&quot; represents an exponentially harder (and more expensive) engineering target. Moving from 99.9% to 99.99% is not a small improvement; it typically requires fundamentally different architecture, not just better maintenance.</p>
+</blockquote>
+<h2>RAID: What Is It</h2>
+<h3>Core Definition</h3>
+<p><strong>RAID</strong> stands for <strong>Redundant Array of Independent Disks</strong>.</p>
+<p>It&#39;s a storage technology that combines multiple <strong>physical disks</strong> into <strong>a single logical disk</strong>, which the operating system sees as <strong>a single drive</strong>.</p>
+<h3>RAID Versus Partitioning</h3>
+<p><strong>RAID is the opposite of partitioning</strong>: partitioning splits a single disk into multiple drives (<code>C:</code>, <code>D:</code>), while <strong>RAID combines multiple disks into one</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Partitioning[&quot;Partitioning&quot;]
+        A[&quot;One physical disk&quot;] --&gt; B[&quot;Split into C: and D:&quot;]
+    end
+    subgraph RAID[&quot;RAID&quot;]
+        C[&quot;Several physical disks&quot;] --&gt; D[&quot;Joined into one logical drive&quot;]
+    end
+</code></pre>
+<h3>Who Manages RAID, and Why a SOC Analyst Should Care</h3>
+<p>RAID is usually managed by <strong>the storage team</strong>, but <strong>the SOC analyst needs to understand it</strong>, because it shows up in logs and in interviews.</p>
+<h3>Three Building Blocks</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>What It Does</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Mirroring</strong></td>
+<td>The same data is written to more than one disk</td>
+<td>Redundancy</td>
+</tr>
+<tr>
+<td><strong>Striping</strong></td>
+<td>The data is split into chunks distributed across the disks</td>
+<td>Performance (faster reads and writes)</td>
+</tr>
+<tr>
+<td><strong>Parity</strong></td>
+<td>Extra calculated information that lets the system detect corruption and rebuild lost data</td>
+<td>Fault tolerance</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;RAID Building Blocks&quot;] --&gt; B[&quot;Mirroring: redundancy&quot;]
+    A --&gt; C[&quot;Striping: performance&quot;]
+    A --&gt; D[&quot;Parity: fault tolerance&quot;]
+</code></pre>
+<h2>RAID Levels</h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Method</th>
+<th>Min Disks</th>
+<th>Failures Survived</th>
+<th>Main Benefit</th>
+<th>Typical Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>RAID 0</strong></td>
+<td>Striping only</td>
+<td>2</td>
+<td>0</td>
+<td>Maximum speed</td>
+<td>Temporary or non-critical data that needs speed</td>
+</tr>
+<tr>
+<td><strong>RAID 1</strong></td>
+<td>Mirroring</td>
+<td>2</td>
+<td>1</td>
+<td>A complete copy of the data</td>
+<td>Small critical systems</td>
+</tr>
+<tr>
+<td><strong>RAID 5</strong></td>
+<td>Striping + parity</td>
+<td>3</td>
+<td>1</td>
+<td>A balance of speed, capacity, and safety</td>
+<td>Very common in company servers</td>
+</tr>
+<tr>
+<td><strong>RAID 6</strong></td>
+<td>Striping + double parity</td>
+<td>4</td>
+<td>2</td>
+<td>Higher fault tolerance</td>
+<td>Data with zero tolerance for loss</td>
+</tr>
+<tr>
+<td><strong>RAID 10</strong></td>
+<td>Mirror + stripe</td>
+<td>4</td>
+<td>1 per mirrored pair</td>
+<td>Speed and redundancy together</td>
+<td>Databases, heavy workloads</td>
+</tr>
+</tbody></table>
+<p><strong>The number after the word RAID tells you which implementation is being used.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;RAID 0: speed only, 0 fault tolerance&quot;] --&gt; B[&quot;RAID 1: full mirror, 1 failure&quot;]
+    B --&gt; C[&quot;RAID 5: striping + parity, 1 failure&quot;]
+    C --&gt; D[&quot;RAID 6: double parity, 2 failures&quot;]
+    D --&gt; E[&quot;RAID 10: mirror + stripe, performance + redundancy&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+RAID 0 has zero fault tolerance despite being part of the &quot;RAID&quot; family. It is pure performance striping with no redundancy at all: losing any single disk in a RAID 0 array loses the entire array&#39;s data.</p>
+</blockquote>
+<h2>Read/Write Performance, Parity, and Fault Tolerance</h2>
+<h3>Read and Write, and How Striping Helps</h3>
+<p><strong>Read</strong> means retrieving data from the disk. <strong>Write</strong> means saving new data to it. Striping improves both, because <strong>multiple disks work at the same time</strong>.</p>
+<h3>Parity Check</h3>
+<p>The system calculates <strong>a value from the stored data</strong> and stores it. Later, it recalculates the value and compares the two. If the values <strong>don&#39;t match</strong>, the file <strong>has been corrupted</strong>.</p>
+<p>With parity, RAID can <strong>detect a damaged file, discard the bad copy, and rebuild it correctly from the remaining disks</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Data stored&quot;] --&gt; B[&quot;System calculates parity value&quot;]
+    B --&gt; C[&quot;Stored alongside data&quot;]
+    C --&gt; D[&quot;Later: recalculate and compare&quot;]
+    D --&gt; E{&quot;Values match?&quot;}
+    E --&gt;|&quot;Yes&quot;| F[&quot;Data intact&quot;]
+    E --&gt;|&quot;No&quot;| G[&quot;File corrupted, rebuild from remaining disks&quot;]
+</code></pre>
+<h3>RAID 6&#39;s Double Parity</h3>
+<p><strong>RAID 6 uses double parity</strong>, so it checks <strong>twice</strong>. It&#39;s designed for data with <strong>absolutely no tolerance for errors</strong>, like verifying <strong>a person&#39;s ID card and passport together</strong>.</p>
+<h3>RAID 10&#39;s Trade-Off</h3>
+<p><strong>RAID 10 combines mirroring and striping</strong> for performance and redundancy together, but it <strong>needs more disks, which makes it more expensive</strong>.</p>
+<h3>Why RAID Is Not a Backup</h3>
+<blockquote>
+<p>[!IMPORTANT]
+Important interview point: RAID is NOT a backup. RAID protects against a disk failure. It does not protect against deletion, ransomware, or a fire: if a file is deleted or encrypted, RAID faithfully copies the deletion or encryption to every disk. You still need real backups.</p>
+</blockquote>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;File gets deleted or encrypted by ransomware&quot;] --&gt; B[&quot;RAID faithfully replicates the deletion/encryption&quot;]
+    B --&gt; C[&quot;Across every disk in the array&quot;]
+    C --&gt; D[&quot;RAID alone cannot recover the original file&quot;]
+    D --&gt; E[&quot;Separate, true backups are required&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+A clean way to phrase this distinction: RAID protects against hardware failure, backups protect against data loss events. They solve two completely different problems, and a resilient organization needs both. For the full treatment of actual backup strategy, see the Backup Strategies and Data Recovery file.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Must recognize RAID references in storage logs and understand which failures RAID does and does not protect against</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Understanding redundancy and multi-vendor defenses helps assess realistic detection gaps during authorized engagements</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Disaster recovery planning and high-availability targets are standard business continuity audit requirements</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud providers implement redundancy, multi-region distribution, and RAID-equivalent storage resilience natively</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Least Privilege</td>
+<td>Granting only the minimum access required to perform a job</td>
+</tr>
+<tr>
+<td>Need-to-Know</td>
+<td>Restricting access to a data set to only those who actually use it</td>
+</tr>
+<tr>
+<td>Separation of Duties</td>
+<td>Ensuring no single person can complete a critical action alone</td>
+</tr>
+<tr>
+<td>Defense in Depth</td>
+<td>Using multiple layers of protection so one failure does not expose everything</td>
+</tr>
+<tr>
+<td>Network Segmentation</td>
+<td>Dividing a network into zones to limit malware spread</td>
+</tr>
+<tr>
+<td>Multiple Vendors</td>
+<td>Using security controls from different vendors to avoid shared blind spots</td>
+</tr>
+<tr>
+<td>System Redundancy</td>
+<td>Keeping a duplicate of a critical system ready to take over on failure</td>
+</tr>
+<tr>
+<td>Disaster Recovery (DR) Site</td>
+<td>A second location from which business can operate if the main site is lost</td>
+</tr>
+<tr>
+<td>High Availability</td>
+<td>A system&#39;s ability to remain operational, measured in &quot;nines&quot; of uptime percentage</td>
+</tr>
+<tr>
+<td>RAID</td>
+<td>Redundant Array of Independent Disks, combining multiple physical disks into one logical disk</td>
+</tr>
+<tr>
+<td>Mirroring</td>
+<td>Writing the same data to more than one disk for redundancy</td>
+</tr>
+<tr>
+<td>Striping</td>
+<td>Splitting data across multiple disks for performance</td>
+</tr>
+<tr>
+<td>Parity</td>
+<td>Calculated extra information enabling corruption detection and data rebuilding</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Five measures form the core of ransomware prevention and resilience:</strong> access control, redundancy, backups, disaster recovery plans, and encryption.</li>
+<li><strong>Least privilege limits the blast radius of a compromised account:</strong> Part of why it&#39;s one of the best defenses against ransomware specifically.</li>
+<li><strong>Multiple vendors create genuinely independent defense layers:</strong> At extra cost, common in large organizations.</li>
+<li><strong>Redundancy and DR solve different scopes of failure:</strong> A single failed system versus the loss of an entire site, and geographic distribution is essential for both.</li>
+<li><strong>Each additional &quot;nine&quot; of availability is exponentially harder to achieve:</strong> And even minutes of downtime can cost millions for critical systems.</li>
+<li><strong>RAID has three building blocks:</strong> mirroring for redundancy, striping for performance, and parity for fault tolerance.</li>
+<li><strong>RAID levels trade off disks, fault tolerance, and use case:</strong> From RAID 0 (speed only) to RAID 10 (speed and redundancy at a higher cost).</li>
+<li><strong>RAID is definitively not a backup:</strong> It protects you only from hardware failure, not from deletion, ransomware, or fire.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/ransomware-and-the-lockbit-case-study/"><small>Previous</small>Ransomware &amp; the LockBit Case Study</a>
+        <a class="next" href="notes/essentials/backup-strategies-and-data-recovery/"><small>Next</small>Backup Strategies &amp; Data Recovery</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

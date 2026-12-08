@@ -5,7 +5,7 @@ A course repo's workflow rebuilds only its own course inside an existing manifes
   python3 tools/manifest.py <folder with that clone> data/manifest.json <slug>
 assets/app.js rebuilds a course with the same rules from GitHub's API on every visit, so keep the two in step.
 To add a course, add it to TRACKS here and in the workflow, and give it a colour in assets/v2.css."""
-import json, os, re, subprocess, sys
+import json, os, re, subprocess, sys, unicodedata
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 ONLY = sys.argv[3] if len(sys.argv) > 3 else None
@@ -60,13 +60,33 @@ def topic_of(text):
     return None
 
 
+def slugify(s):
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower().replace("&", " and ")
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    if len(s) > 80:
+        s = s[:80].rsplit("-", 1)[0]
+    return s
+
+
+def git(root, *args):
+    return subprocess.run(["git", "-C", root, *args], capture_output=True, text=True).stdout.strip()
+
+
+def dates(root, rel):
+    """When a note was last changed and when it first appeared, from the course repo's history.
+    Renames are followed, so reordering folders doesn't make every note look new."""
+    log = git(root, "log", "--follow", "--format=%cs", "--", rel).split()
+    return (log[0], log[-1]) if log else (None, None)
+
+
 ARABIC = re.compile(r"[؀-ۿ]")
 WORD = re.compile(r"\S+")
 
 data = {"owner": "ammaryasser28", "branch": "main", "tracks": []}
 old = {}
-if ONLY:
+if os.path.exists(OUT):
     old = {x["slug"]: x for x in json.load(open(OUT, encoding="utf-8"))["tracks"]}
+if ONLY:
     assert ONLY in old, f"unknown course {ONLY}"
 for t in TRACKS:
     if ONLY and t["slug"] != ONLY:
@@ -74,6 +94,10 @@ for t in TRACKS:
         continue
     root = os.path.join(SRC, t["clone"])
     sections, loose = {}, []
+    # a shallow clone (a course repo's own workflow) has no history, so the dates already known are kept
+    shallow = git(root, "rev-parse", "--is-shallow-repository") == "true"
+    known = {n["path"]: n for s in old.get(t["slug"], {}).get("sections", []) for n in s["notes"]}
+    slugs = set()
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = sorted((d for d in dirnames if not d.startswith(".")), key=lambda d: (d.lower(), d))
         rel_dir = os.path.relpath(dirpath, root)
@@ -91,7 +115,23 @@ for t in TRACKS:
             if " " not in stem.strip() and ("-" in stem or stem == stem.lower()):
                 title = topic_of(text) or title
             sub = [pretty(p, False) for p in parts[1:-1]]
-            note = {"path": rel, "title": title, "sub": sub, "words": words}
+            # the note's own address, /notes/<course>/<slug>/: from its file name, with its folder's name
+            # in front when the file name alone is too generic or already taken
+            base = slugify(pretty(parts[-1]))
+            slug = base
+            if not slug or slug in ("overview", "introduction", "summary", "intro") or slug in slugs:
+                slug = slugify(" ".join([pretty(p, False) for p in parts[-2:-1]] + [base])) or "note"
+            k = 2
+            while slug in slugs:
+                slug = f"{base or 'note'}-{k}"; k += 1
+            slugs.add(slug)
+            if shallow:
+                updated, added = known.get(rel, {}).get("updated"), known.get(rel, {}).get("added")
+            else:
+                updated, added = dates(root, rel)
+            note = {"path": rel, "title": title, "sub": sub, "words": words, "slug": slug}
+            if updated:
+                note["updated"], note["added"] = updated, added
             if len(parts) == 1:
                 loose.append(note)
             else:

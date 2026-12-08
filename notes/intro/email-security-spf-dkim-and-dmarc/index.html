@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email Security — SPF, DKIM &amp; DMARC | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand why email is easy to forge in the first place, and how the three techniques SPF , DKIM , and DMARC work together to prove an email…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/email-security-spf-dkim-and-dmarc/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/email-security-spf-dkim-and-dmarc/">
+<meta property="og:title" content="Email Security — SPF, DKIM &amp; DMARC | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand why email is easy to forge in the first place, and how the three techniques SPF , DKIM , and DMARC work together to prove an email…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/email-security-spf-dkim-and-dmarc.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Email Security — SPF, DKIM &amp; DMARC, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Email Security — SPF, DKIM & DMARC","description":"You'll understand why email is easy to forge in the first place, and how the three techniques SPF , DKIM , and DMARC work together to prove an email…","url":"https://ammaryasser28.github.io/notes/intro/email-security-spf-dkim-and-dmarc/","image":"https://ammaryasser28.github.io/og/intro/email-security-spf-dkim-and-dmarc.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-12-04"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Email Security — SPF, DKIM & DMARC","item":"https://ammaryasser28.github.io/notes/intro/email-security-spf-dkim-and-dmarc/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Email Security — SPF, DKIM &amp; DMARC</li></ol></nav>
+      <header class="note-head"><h1>Email Security — SPF, DKIM &amp; DMARC</h1>
+        <p class="meta">Introduction to Cybersecurity · How the Web &amp; Email Work · Note 29 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Email Security: SPF, DKIM, and DMARC</td>
+<td>Intermediate</td>
+<td>~22 min</td>
+<td>How Email Works, basic idea of DNS records and digital signatures</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم ليه الإيميل سهل يتزوّر من الأساس، وإزاي التلات تقنيات <strong>SPF</strong> و<strong>DKIM</strong> و<strong>DMARC</strong> بيشتغلوا مع بعض عشان يثبتوا إن الإيميل جاي فعلًا من الدومين اللي بيقول عليه. وهتتعلم تقرا الـ <strong>Email Headers</strong> وتطلع منها نتيجة الفحص، وده أول حاجة بتعملها في تحليل أي إيميل Phishing.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why <strong>SMTP</strong> lets anyone claim any sender address, and the difference between the <strong>envelope sender</strong> and the <strong>header From</strong>.</li>
+<li>Describe how <strong>SPF</strong> checks whether a sending server is allowed to send for a domain, and read an SPF record.</li>
+<li>Describe how <strong>DKIM</strong> uses a digital signature to prove a message came from the domain and was not modified.</li>
+<li>Explain how <strong>DMARC</strong> ties SPF and DKIM to the visible From address through <strong>alignment</strong>, and what the policies none, quarantine, and reject do.</li>
+<li>Read the <strong>Authentication-Results</strong> header of a real email during a phishing investigation.</li>
+<li>Explain what these controls do <strong>not</strong> stop, such as lookalike domains.</li>
+</ul>
+
+<h2>The Root Problem: SMTP Trusts Everyone</h2>
+<p>الـ <strong>SMTP</strong> اتصمم في الثمانينات لشبكة صغيرة الناس فيها عارفين بعض، فمكانش فيه أي فحص لهوية المرسل. أي Mail Server يقدر يبعت إيميل ويكتب في خانة المرسل أي عنوان، حتى <code>ceo@yourcompany.com</code>.</p>
+<p>ده بالظبط اللي بيخلي الـ <strong>Email Spoofing</strong> سهل، واللي بيخلي الـ Phishing أنجح طريقة دخول للمهاجمين.</p>
+<blockquote>
+<p>[!NOTE]
+فكّر في الإيميل زي جواب بالبوسطة: أي حد يقدر يكتب على ظهر الظرف &quot;من: البنك الأهلي&quot;. البوسطة مش بتتأكد. التقنيات اللي هنشرحها هي إضافات بتخلّي البنك يقول للعالم &quot;الجوابات اللي جاية مني بتطلع من مكتب البريد ده بس، ومختومة بالختم ده&quot;.</p>
+</blockquote>
+<h2>Two &quot;From&quot; Addresses</h2>
+<p>كل إيميل فيه عنوانين للمرسل، وده مهم جدًا عشان تفهم الفحوصات:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Envelope Sender</th>
+<th>Header From</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>اسمه التاني</strong></td>
+<td><code>MAIL FROM</code> أو <code>Return-Path</code></td>
+<td><code>From:</code></td>
+</tr>
+<tr>
+<td><strong>مين بيشوفه</strong></td>
+<td>الـ Mail Servers بس</td>
+<td><strong>المستخدم</strong>، ده اللي بيظهر في Outlook أو Gmail</td>
+</tr>
+<tr>
+<td><strong>بيستخدم في</strong></td>
+<td>توصيل رسائل الـ Bounce لو الإيميل فشل</td>
+<td>العرض</td>
+</tr>
+<tr>
+<td><strong>ممكن يختلفوا؟</strong></td>
+<td>أيوه، وده بيحصل طبيعي مع خدمات الـ Newsletters</td>
+<td></td>
+</tr>
+</tbody></table>
+<pre><code class="language-text">Return-Path: &lt;bounce-7731@mailer.example-sender.net&gt;    &lt;- Envelope sender
+From: &quot;PayPal Support&quot; &lt;service@paypal.com&gt;             &lt;- What the user sees
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+المهاجم ممكن يخلي الـ Envelope Sender دومين بتاعه هو (عشان يعدّي فحوصات معينة)، والـ Header From يكتب فيه دومين البنك. المستخدم بيشوف الـ Header From بس.</p>
+</blockquote>
+<h2>SPF: Who Is Allowed to Send</h2>
+<p>الـ <strong>SPF (Sender Policy Framework)</strong> هو <strong>TXT Record</strong> في الـ DNS بتاع الدومين، بيقول: &quot;دي قايمة الـ Servers المسموحلها تبعت إيميلات باسمي&quot;.</p>
+<h3>شكل الـ SPF Record</h3>
+<pre><code class="language-text">example.com.  TXT  &quot;v=spf1 ip4:203.0.113.10 include:_spf.google.com -all&quot;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>الجزء</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>v=spf1</code></td>
+<td>ده SPF Record، النسخة الأولى</td>
+</tr>
+<tr>
+<td><code>ip4:203.0.113.10</code></td>
+<td>الـ IP ده مسموحله يبعت</td>
+</tr>
+<tr>
+<td><code>include:_spf.google.com</code></td>
+<td>وكمان أي Server موجود في الـ SPF بتاع Google (لو الشركة بتستخدم Google Workspace)</td>
+</tr>
+<tr>
+<td><code>-all</code></td>
+<td>أي Server تاني: <strong>Fail</strong> (ارفض)</td>
+</tr>
+</tbody></table>
+<h3>الـ Qualifier في الآخر</h3>
+<table>
+<thead>
+<tr>
+<th>Qualifier</th>
+<th>المعنى</th>
+<th>التقييم</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-all</code></td>
+<td>Fail: أي حد مش في القايمة مش مسموحله</td>
+<td>الأقوى</td>
+</tr>
+<tr>
+<td><code>~all</code></td>
+<td>SoftFail: مش مسموحله، بس اقبل الإيميل وعلّم عليه</td>
+<td>شائع</td>
+</tr>
+<tr>
+<td><code>?all</code></td>
+<td>Neutral: مش عارف</td>
+<td>ضعيف</td>
+</tr>
+<tr>
+<td><code>+all</code></td>
+<td>أي حد مسموحله</td>
+<td><strong>غلط خطير</strong>، كأن مفيش SPF</td>
+</tr>
+</tbody></table>
+<h3>إزاي الفحص بيحصل</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant S as Sending Server (IP 198.51.100.7)
+    participant R as Receiving Server
+    participant D as DNS
+    S-&gt;&gt;R: MAIL FROM: user@example.com
+    R-&gt;&gt;D: TXT record for example.com?
+    D-&gt;&gt;R: v=spf1 ip4:203.0.113.10 -all
+    R-&gt;&gt;R: Is 198.51.100.7 in the list? No
+    R-&gt;&gt;R: SPF = fail
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+الـ SPF بيفحص الدومين اللي في الـ <strong>Envelope Sender</strong> (<code>MAIL FROM</code>)، <strong>مش</strong> الـ Header From اللي المستخدم بيشوفه. يعني SPF لوحده ممكن يعدّي إيميل مزوّر، لو المهاجم حط دومينه هو في الـ Envelope. وكمان الـ SPF بيفشل كتير لما الإيميل يتعمله <strong>Forward</strong>، لأن الـ Server اللي عمل Forward مش في القايمة.</p>
+</blockquote>
+<h2>DKIM: Was It Signed and Unchanged</h2>
+<p>الـ <strong>DKIM (DomainKeys Identified Mail)</strong> بيستخدم نفس فكرة الـ <strong>Digital Signature</strong> اللي اتشرحت في الـ Cryptography:</p>
+<ol>
+<li>الـ Mail Server بتاع المرسل عنده <strong>Private Key</strong>، بيعمل بيه توقيع على أجزاء من الإيميل (الـ Headers المهمة والـ Body).</li>
+<li>التوقيع بيتحط في Header اسمه <code>DKIM-Signature</code>.</li>
+<li>الـ <strong>Public Key</strong> منشور في الـ DNS.</li>
+<li>الـ Server المستقبل بيجيب الـ Public Key ويتأكد من التوقيع.</li>
+</ol>
+<h3>شكل الـ DKIM-Signature Header</h3>
+<pre><code class="language-text">DKIM-Signature: v=1; a=rsa-sha256; d=example.com; s=selector1;
+    h=from:to:subject:date; bh=2jUSOH9NhtVGCQWNr9BrIAPreKQjO6Sn7XIkfJVOzv8=;
+    b=AuUoFEfDxTDkHlLXSZEpZj79LICEps6eda7W3deTVFOk4yAUoqOB...
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>d=example.com</code></td>
+<td>الدومين اللي عمل التوقيع</td>
+</tr>
+<tr>
+<td><code>s=selector1</code></td>
+<td>اسم المفتاح، عشان الدومين ممكن يكون عنده أكتر من مفتاح</td>
+</tr>
+<tr>
+<td><code>h=from:to:subject:date</code></td>
+<td>الـ Headers اللي دخلت في التوقيع</td>
+</tr>
+<tr>
+<td><code>bh=</code></td>
+<td>الـ Hash بتاع الـ Body</td>
+</tr>
+<tr>
+<td><code>b=</code></td>
+<td>التوقيع نفسه</td>
+</tr>
+</tbody></table>
+<p>الـ Public Key بيتجاب من الـ DNS على العنوان ده:</p>
+<pre><code class="language-text">selector1._domainkey.example.com.  TXT  &quot;v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A...&quot;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>DKIM بيثبت</th>
+<th>DKIM مش بيثبت</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>إن الدومين اللي في <code>d=</code> هو اللي وقّع فعلًا</td>
+<td>إن الدومين ده هو نفسه اللي في الـ Header From</td>
+</tr>
+<tr>
+<td>إن الأجزاء الموقّعة ما اتغيرتش في السكة (<strong>Integrity</strong>)</td>
+<td>إن الإيميل آمن أو مش Phishing</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+ميزة DKIM على SPF إنه بيعيش مع الـ <strong>Forwarding</strong>، لأن التوقيع مربوط بالإيميل نفسه مش بالـ IP اللي بعته، طالما محدش عدّل الأجزاء الموقّعة.</p>
+</blockquote>
+<h2>DMARC: Tying It to the Visible From</h2>
+<p>المشكلة اللي فاضلة: SPF بيفحص الـ Envelope، وDKIM بيفحص دومين <code>d=</code>، ومحدش فيهم بيفحص الـ <strong>Header From</strong> اللي المستخدم بيشوفه. هنا بييجي دور الـ <strong>DMARC (Domain-based Message Authentication, Reporting and Conformance)</strong>.</p>
+<p>الـ DMARC بيضيف فكرة اسمها <strong>Alignment</strong>: الإيميل يعدّي الـ DMARC لو <strong>واحد على الأقل</strong> من الاتنين دول حصل:</p>
+<ul>
+<li><strong>SPF</strong> عدّى، <strong>و</strong>الدومين بتاع الـ Envelope Sender <strong>متطابق</strong> مع دومين الـ Header From.</li>
+<li><strong>DKIM</strong> عدّى، <strong>و</strong>الدومين اللي في <code>d=</code> <strong>متطابق</strong> مع دومين الـ Header From.</li>
+</ul>
+<h3>شكل الـ DMARC Record</h3>
+<pre><code class="language-text">_dmarc.example.com.  TXT  &quot;v=DMARC1; p=reject; rua=mailto:dmarc-reports@example.com; adkim=r; aspf=r&quot;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>p=</code></td>
+<td>الـ Policy: تعمل إيه في الإيميل اللي فشل</td>
+</tr>
+<tr>
+<td><code>rua=</code></td>
+<td>ابعت تقارير يومية مجمّعة على الإيميل ده</td>
+</tr>
+<tr>
+<td><code>adkim=r</code> / <code>aspf=r</code></td>
+<td>الـ Alignment <strong>Relaxed</strong>: <code>mail.example.com</code> يعتبر متطابق مع <code>example.com</code>. لو <code>s</code> يبقى <strong>Strict</strong> ولازم يتطابقوا بالظبط</td>
+</tr>
+</tbody></table>
+<h3>الـ Policies التلاتة</h3>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>الإيميل اللي فشل بيحصله إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>p=none</code></td>
+<td>يتسلّم عادي، والدومين بياخد تقارير بس (مرحلة مراقبة)</td>
+</tr>
+<tr>
+<td><code>p=quarantine</code></td>
+<td>يروح الـ Spam / Junk</td>
+</tr>
+<tr>
+<td><code>p=reject</code></td>
+<td>يترفض خالص وما يوصلش</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+شركات كتير بتبدأ بـ <code>p=none</code> عشان تشوف التقارير وتتأكد إن كل خدماتها الشرعية متظبطة، وبعدين تطلع لـ <code>quarantine</code> ثم <code>reject</code>. دومين عليه <code>p=none</code> لسنين معناه إن أي حد يقدر يزوّر الدومين ده والإيميل هيوصل.</p>
+</blockquote>
+<h2>How the Three Work Together</h2>
+<pre><code class="language-mermaid">flowchart TD
+    M[&quot;Incoming email&lt;br/&gt;From: service@bank.com&quot;] --&gt; SPF{&quot;SPF pass&lt;br/&gt;and aligned with bank.com?&quot;}
+    M --&gt; DKIM{&quot;DKIM pass&lt;br/&gt;and d= aligned with bank.com?&quot;}
+    SPF --&gt;|&quot;Yes&quot;| PASS[&quot;DMARC pass: deliver&quot;]
+    DKIM --&gt;|&quot;Yes&quot;| PASS
+    SPF --&gt;|&quot;No&quot;| CHK{&quot;Did DKIM align?&quot;}
+    CHK --&gt;|&quot;No&quot;| POL[&quot;DMARC fail: apply bank.com policy&lt;br/&gt;none, quarantine, or reject&quot;]
+    CHK --&gt;|&quot;Yes&quot;| PASS
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>التقنية</th>
+<th>السؤال اللي بتجاوبه</th>
+<th>الـ DNS Record</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>SPF</strong></td>
+<td>الـ Server ده مسموحله يبعت باسم الدومين؟</td>
+<td>TXT على <code>example.com</code></td>
+</tr>
+<tr>
+<td><strong>DKIM</strong></td>
+<td>الإيميل موقّع من الدومين وما اتغيرش؟</td>
+<td>TXT على <code>selector._domainkey.example.com</code></td>
+</tr>
+<tr>
+<td><strong>DMARC</strong></td>
+<td>الدومين اللي المستخدم شايفه هو نفسه اللي عدّى الفحص؟ وأعمل إيه لو لأ؟</td>
+<td>TXT على <code>_dmarc.example.com</code></td>
+</tr>
+</tbody></table>
+<h2>Reading the Headers in an Investigation</h2>
+<p>لما موظف يبلّغ عن إيميل مشبوه، أول حاجة بتعملها إنك تفتح الـ <strong>Full Headers</strong> (في Gmail: Show original، في Outlook: View message source أو Message details) وتدور على <code>Authentication-Results</code>:</p>
+<pre><code class="language-text">Authentication-Results: mx.google.com;
+       spf=pass (google.com: domain of bounce@mailer-xyz.ru designates 185.220.101.4 as permitted sender) smtp.mailfrom=mailer-xyz.ru;
+       dkim=pass header.i=@mailer-xyz.ru;
+       dmarc=fail (p=REJECT sp=REJECT dis=NONE) header.from=paypal.com
+From: &quot;PayPal&quot; &lt;service@paypal.com&gt;
+Return-Path: &lt;bounce@mailer-xyz.ru&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>السطر</th>
+<th>التفسير</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>spf=pass ... smtp.mailfrom=mailer-xyz.ru</code></td>
+<td>الـ SPF عدّى، بس لدومين المهاجم هو، مش PayPal</td>
+</tr>
+<tr>
+<td><code>dkim=pass header.i=@mailer-xyz.ru</code></td>
+<td>التوقيع سليم، بس برضه موقّع من دومين المهاجم</td>
+</tr>
+<tr>
+<td><code>dmarc=fail ... header.from=paypal.com</code></td>
+<td>الدومين اللي المستخدم شايفه (<code>paypal.com</code>) مش متطابق مع أي دومين عدّى الفحص، يعني <strong>Spoofing</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+<code>spf=pass</code> و<code>dkim=pass</code> لوحدهم <strong>مش</strong> معناهم إن الإيميل سليم. لازم تبص <strong>الدومين اللي عدّى</strong>، وتقارنه بالـ Header From. الحكم النهائي بيجي من الـ <strong>DMARC</strong>.</p>
+</blockquote>
+<h3>تفحص الـ Records بنفسك</h3>
+<pre><code class="language-bash">nslookup -type=txt example.com
+nslookup -type=txt _dmarc.example.com
+</code></pre>
+<p>أو على Linux:</p>
+<pre><code class="language-bash">dig txt _dmarc.example.com +short
+</code></pre>
+<p><code>-type=txt</code> في <code>nslookup</code> معناه هات الـ TXT Records بس، و<code>+short</code> في <code>dig</code> بيعرض النتيجة من غير التفاصيل الزيادة.</p>
+<h2>What These Controls Do Not Stop</h2>
+<table>
+<thead>
+<tr>
+<th>الهجوم</th>
+<th>ليه بيعدّي</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Lookalike Domain</strong> (<code>paypa1.com</code>، <code>micros0ft-support.com</code>)</td>
+<td>المهاجم بيمتلك الدومين ده فعلًا، فبيظبط عليه SPF وDKIM وDMARC وكلهم بيعدّوا</td>
+</tr>
+<tr>
+<td><strong>Display Name Spoofing</strong> (<code>&quot;PayPal Support&quot; &lt;random123@gmail.com&gt;</code>)</td>
+<td>الإيميل جاي فعلًا من Gmail وعدّى كل الفحوصات، والمستخدم بيبص على الاسم بس</td>
+</tr>
+<tr>
+<td><strong>Compromised Account</strong></td>
+<td>المهاجم سرق حساب حقيقي، فالإيميل جاي من الدومين الصح بالظبط</td>
+</tr>
+<tr>
+<td><strong>دومين من غير DMARC أو عليه <code>p=none</code></strong></td>
+<td>مفيش Policy تقول للمستقبل يرفض</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+الـ SPF والـ DKIM والـ DMARC بيحموا <strong>دومينك إنت</strong> من إن حد يزوّره. لكن مش بيحموا موظفينك من إيميل جاي من دومين شبه دومين البنك. عشان كده لازم يكون معاهم <strong>Security Awareness</strong> وفلترة للـ Links والمرفقات، وده اللي اتشرح في الـ Social Engineering &amp; Phishing.</p>
+</blockquote>
+<h2>Career Connection</h2>
+<ul>
+<li>في مجال <strong>SOC</strong>، تحليل الـ Email Headers وقراءة نتيجة SPF/DKIM/DMARC هو أول خطوة في أي <strong>Phishing Triage</strong>، وهتعمله يوميًا تقريبًا.</li>
+<li>في مجال <strong>Email Security Engineering</strong>، ظبط الـ Records دي صح لكل خدمات الشركة (الـ Marketing، الـ HR، الـ Ticketing) ونقل الـ DMARC من <code>none</code> لـ <code>reject</code> مشروع حقيقي بياخد شهور.</li>
+<li>في مجال <strong>Threat Intelligence</strong>، تتبّع الـ Lookalike Domains اللي اتسجلت قريب شبه دومين الشركة بيكشف حملات Phishing قبل ما تبدأ.</li>
+<li>في مجال <strong>GRC</strong>، وجود DMARC بـ <code>p=reject</code> بقى متطلب في سياسات كتير، وجوجل وياهو بقوا بيطلبوا DMARC من أي حد بيبعت كميات كبيرة من الإيميلات.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Envelope Sender (MAIL FROM / Return-Path)</strong></td>
+<td>عنوان المرسل اللي الـ Mail Servers بتستخدمه في التوصيل والـ Bounce.</td>
+</tr>
+<tr>
+<td><strong>Header From</strong></td>
+<td>عنوان المرسل اللي بيظهر للمستخدم.</td>
+</tr>
+<tr>
+<td><strong>SPF</strong></td>
+<td>TXT Record بيحدد الـ Servers المسموحلها تبعت باسم الدومين.</td>
+</tr>
+<tr>
+<td><strong>DKIM</strong></td>
+<td>توقيع رقمي على الإيميل بيثبت الدومين اللي وقّع وإن الأجزاء الموقّعة ما اتغيرتش.</td>
+</tr>
+<tr>
+<td><strong>Selector</strong></td>
+<td>اسم بيحدد أنهي DKIM Key يتجاب من الـ DNS.</td>
+</tr>
+<tr>
+<td><strong>DMARC</strong></td>
+<td>Policy بتربط SPF وDKIM بالـ Header From وبتحدد يتعمل إيه في الإيميل اللي فشل.</td>
+</tr>
+<tr>
+<td><strong>Alignment</strong></td>
+<td>تطابق الدومين اللي عدّى SPF أو DKIM مع دومين الـ Header From.</td>
+</tr>
+<tr>
+<td><strong>Authentication-Results</strong></td>
+<td>Header بيضيفه الـ Server المستقبل وفيه نتيجة الفحوصات.</td>
+</tr>
+<tr>
+<td><strong>Lookalike Domain</strong></td>
+<td>دومين شبه دومين حقيقي بيستخدمه المهاجم في الـ Phishing.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>SMTP</strong> مافيهوش أي فحص لهوية المرسل، وعشان كده الـ <strong>Email Spoofing</strong> سهل.</li>
+<li>كل إيميل فيه <strong>Envelope Sender</strong> (للـ Servers) و<strong>Header From</strong> (اللي المستخدم بيشوفه)، وممكن يختلفوا.</li>
+<li>الـ <strong>SPF</strong> بيحدد الـ Servers المسموحلها تبعت باسم الدومين، وبيفحص الـ Envelope Sender مش الـ Header From، وبيفشل مع الـ Forwarding.</li>
+<li>الـ <strong>DKIM</strong> توقيع رقمي بيثبت إن الدومين اللي في <code>d=</code> وقّع الإيميل وإنه ما اتغيرش، والـ Public Key بيتجاب من <code>selector._domainkey</code>.</li>
+<li>الـ <strong>DMARC</strong> بيشترط <strong>Alignment</strong> بين الدومين اللي عدّى SPF أو DKIM والـ Header From، وبيحدد Policy: <strong>none</strong> أو <strong>quarantine</strong> أو <strong>reject</strong>.</li>
+<li>في تحقيق الـ Phishing، اقرا الـ <strong>Authentication-Results</strong>، وما تكتفيش بـ <code>spf=pass</code>: الحكم الحقيقي من الـ DMARC ومقارنة الدومينات.</li>
+<li>التقنيات دي مش بتوقف الـ <strong>Lookalike Domains</strong> ولا الـ <strong>Display Name Spoofing</strong> ولا الحسابات المسروقة، وعشان كده الـ Awareness والفلترة لازم يكونوا معاها.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Email Security: SPF, DKIM, and DMARC</td>
+<td>Intermediate</td>
+<td>~22 min</td>
+<td>How Email Works, basic idea of DNS records and digital signatures</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong><br>You&#39;ll understand why email is easy to forge in the first place, and how the three techniques <strong>SPF</strong>, <strong>DKIM</strong>, and <strong>DMARC</strong> work together to prove an email really comes from the domain it claims. You&#39;ll learn to read the <strong>email headers</strong> and pull the result of these checks out of them, which is the first thing you do when analyzing any phishing email.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why <strong>SMTP</strong> lets anyone claim any sender address, and the difference between the <strong>envelope sender</strong> and the <strong>header From</strong>.</li>
+<li>Describe how <strong>SPF</strong> checks whether a sending server is allowed to send for a domain, and read an SPF record.</li>
+<li>Describe how <strong>DKIM</strong> uses a digital signature to prove a message came from the domain and was not modified.</li>
+<li>Explain how <strong>DMARC</strong> ties SPF and DKIM to the visible From address through <strong>alignment</strong>, and what the policies none, quarantine, and reject do.</li>
+<li>Read the <strong>Authentication-Results</strong> header of a real email during a phishing investigation.</li>
+<li>Explain what these controls do <strong>not</strong> stop, such as lookalike domains.</li>
+</ul>
+
+<h2>The Root Problem: SMTP Trusts Everyone</h2>
+<p><strong>SMTP</strong> was designed in the 1980s for a small network where people knew each other, so it had no check on the sender&#39;s identity at all. Any mail server can send an email and put any address in the sender field, even <code>ceo@yourcompany.com</code>.</p>
+<p>That&#39;s exactly what makes <strong>email spoofing</strong> easy, and what makes phishing attackers&#39; most successful way in.</p>
+<blockquote>
+<p>[!NOTE]
+Think of email like a letter in the post: anyone can write &quot;From: National Bank&quot; on the back of the envelope. The post office doesn&#39;t check. The techniques we&#39;ll explain are additions that let the bank tell the world &quot;letters from me only leave from this post office, and they&#39;re stamped with this seal&quot;.</p>
+</blockquote>
+<h2>Two &quot;From&quot; Addresses</h2>
+<p>Every email has two sender addresses, and this is very important for understanding the checks:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Envelope Sender</th>
+<th>Header From</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Also called</strong></td>
+<td><code>MAIL FROM</code> or <code>Return-Path</code></td>
+<td><code>From:</code></td>
+</tr>
+<tr>
+<td><strong>Who sees it</strong></td>
+<td>Mail servers only</td>
+<td><strong>The user</strong>; it&#39;s what appears in Outlook or Gmail</td>
+</tr>
+<tr>
+<td><strong>Used for</strong></td>
+<td>Delivering bounce messages if the email fails</td>
+<td>Display</td>
+</tr>
+<tr>
+<td><strong>Can they differ?</strong></td>
+<td>Yes, and it happens normally with newsletter services</td>
+<td></td>
+</tr>
+</tbody></table>
+<pre><code class="language-text">Return-Path: &lt;bounce-7731@mailer.example-sender.net&gt;    &lt;- Envelope sender
+From: &quot;PayPal Support&quot; &lt;service@paypal.com&gt;             &lt;- What the user sees
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+An attacker can make the envelope sender their own domain (to pass certain checks) and write the bank&#39;s domain in the header From. The user only sees the header From.</p>
+</blockquote>
+<h2>SPF: Who Is Allowed to Send</h2>
+<p><strong>SPF (Sender Policy Framework)</strong> is a <strong>TXT record</strong> in the domain&#39;s DNS that says: &quot;This is the list of servers allowed to send email in my name&quot;.</p>
+<h3>What an SPF Record Looks Like</h3>
+<pre><code class="language-text">example.com.  TXT  &quot;v=spf1 ip4:203.0.113.10 include:_spf.google.com -all&quot;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>v=spf1</code></td>
+<td>This is an SPF record, version 1</td>
+</tr>
+<tr>
+<td><code>ip4:203.0.113.10</code></td>
+<td>This IP is allowed to send</td>
+</tr>
+<tr>
+<td><code>include:_spf.google.com</code></td>
+<td>Plus any server listed in Google&#39;s SPF (if the company uses Google Workspace)</td>
+</tr>
+<tr>
+<td><code>-all</code></td>
+<td>Any other server: <strong>fail</strong> (reject)</td>
+</tr>
+</tbody></table>
+<h3>The Qualifier at the End</h3>
+<table>
+<thead>
+<tr>
+<th>Qualifier</th>
+<th>Meaning</th>
+<th>Assessment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-all</code></td>
+<td>Fail: anyone not on the list isn&#39;t allowed</td>
+<td>The strongest</td>
+</tr>
+<tr>
+<td><code>~all</code></td>
+<td>SoftFail: not allowed, but accept the email and mark it</td>
+<td>Common</td>
+</tr>
+<tr>
+<td><code>?all</code></td>
+<td>Neutral: no opinion</td>
+<td>Weak</td>
+</tr>
+<tr>
+<td><code>+all</code></td>
+<td>Anyone is allowed</td>
+<td><strong>A serious mistake</strong>, as if there were no SPF</td>
+</tr>
+</tbody></table>
+<h3>How the Check Happens</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant S as Sending Server (IP 198.51.100.7)
+    participant R as Receiving Server
+    participant D as DNS
+    S-&gt;&gt;R: MAIL FROM: user@example.com
+    R-&gt;&gt;D: TXT record for example.com?
+    D-&gt;&gt;R: v=spf1 ip4:203.0.113.10 -all
+    R-&gt;&gt;R: Is 198.51.100.7 in the list? No
+    R-&gt;&gt;R: SPF = fail
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+SPF checks the domain in the <strong>envelope sender</strong> (<code>MAIL FROM</code>), <strong>not</strong> the header From the user sees. So SPF on its own can pass a forged email if the attacker puts their own domain in the envelope. SPF also often fails when an email is <strong>forwarded</strong>, because the forwarding server isn&#39;t on the list.</p>
+</blockquote>
+<h2>DKIM: Was It Signed and Unchanged</h2>
+<p><strong>DKIM (DomainKeys Identified Mail)</strong> uses the same idea as the <strong>digital signature</strong> explained in Cryptography:</p>
+<ol>
+<li>The sender&#39;s mail server has a <strong>private key</strong> it uses to sign parts of the email (the important headers and the body).</li>
+<li>The signature is placed in a header called <code>DKIM-Signature</code>.</li>
+<li>The <strong>public key</strong> is published in DNS.</li>
+<li>The receiving server fetches the public key and verifies the signature.</li>
+</ol>
+<h3>What the DKIM-Signature Header Looks Like</h3>
+<pre><code class="language-text">DKIM-Signature: v=1; a=rsa-sha256; d=example.com; s=selector1;
+    h=from:to:subject:date; bh=2jUSOH9NhtVGCQWNr9BrIAPreKQjO6Sn7XIkfJVOzv8=;
+    b=AuUoFEfDxTDkHlLXSZEpZj79LICEps6eda7W3deTVFOk4yAUoqOB...
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>d=example.com</code></td>
+<td>The domain that made the signature</td>
+</tr>
+<tr>
+<td><code>s=selector1</code></td>
+<td>The key&#39;s name, because a domain can have more than one key</td>
+</tr>
+<tr>
+<td><code>h=from:to:subject:date</code></td>
+<td>The headers included in the signature</td>
+</tr>
+<tr>
+<td><code>bh=</code></td>
+<td>The hash of the body</td>
+</tr>
+<tr>
+<td><code>b=</code></td>
+<td>The signature itself</td>
+</tr>
+</tbody></table>
+<p>The public key is fetched from DNS at this address:</p>
+<pre><code class="language-text">selector1._domainkey.example.com.  TXT  &quot;v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A...&quot;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>DKIM Proves</th>
+<th>DKIM Does Not Prove</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>That the domain in <code>d=</code> really made the signature</td>
+<td>That this domain is the same one in the header From</td>
+</tr>
+<tr>
+<td>That the signed parts weren&#39;t changed on the way (<strong>integrity</strong>)</td>
+<td>That the email is safe or not phishing</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+DKIM&#39;s advantage over SPF is that it survives <strong>forwarding</strong>, because the signature is tied to the email itself, not to the IP that sent it, as long as nobody changes the signed parts.</p>
+</blockquote>
+<h2>DMARC: Tying It to the Visible From</h2>
+<p>The remaining problem: SPF checks the envelope, DKIM checks the <code>d=</code> domain, and neither checks the <strong>header From</strong> the user sees. This is where <strong>DMARC (Domain-based Message Authentication, Reporting and Conformance)</strong> comes in.</p>
+<p>DMARC adds an idea called <strong>alignment</strong>: the email passes DMARC if <strong>at least one</strong> of these two things happens:</p>
+<ul>
+<li><strong>SPF</strong> passes, <strong>and</strong> the envelope sender&#39;s domain <strong>matches</strong> the header From domain.</li>
+<li><strong>DKIM</strong> passes, <strong>and</strong> the domain in <code>d=</code> <strong>matches</strong> the header From domain.</li>
+</ul>
+<h3>What a DMARC Record Looks Like</h3>
+<pre><code class="language-text">_dmarc.example.com.  TXT  &quot;v=DMARC1; p=reject; rua=mailto:dmarc-reports@example.com; adkim=r; aspf=r&quot;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>p=</code></td>
+<td>The policy: what to do with an email that fails</td>
+</tr>
+<tr>
+<td><code>rua=</code></td>
+<td>Send daily aggregate reports to this address</td>
+</tr>
+<tr>
+<td><code>adkim=r</code> / <code>aspf=r</code></td>
+<td><strong>Relaxed</strong> alignment: <code>mail.example.com</code> counts as matching <code>example.com</code>. With <code>s</code> it&#39;s <strong>strict</strong> and they must match exactly</td>
+</tr>
+</tbody></table>
+<h3>The Three Policies</h3>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>What Happens to an Email That Fails</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>p=none</code></td>
+<td>Delivered as normal, and the domain only gets reports (a monitoring phase)</td>
+</tr>
+<tr>
+<td><code>p=quarantine</code></td>
+<td>Goes to spam / junk</td>
+</tr>
+<tr>
+<td><code>p=reject</code></td>
+<td>Rejected outright and never delivered</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Many companies start with <code>p=none</code> to read the reports and make sure all their legitimate services are set up, then move to <code>quarantine</code> and then <code>reject</code>. A domain left on <code>p=none</code> for years means anyone can forge that domain and the email will arrive.</p>
+</blockquote>
+<h2>How the Three Work Together</h2>
+<pre><code class="language-mermaid">flowchart TD
+    M[&quot;Incoming email&lt;br/&gt;From: service@bank.com&quot;] --&gt; SPF{&quot;SPF pass&lt;br/&gt;and aligned with bank.com?&quot;}
+    M --&gt; DKIM{&quot;DKIM pass&lt;br/&gt;and d= aligned with bank.com?&quot;}
+    SPF --&gt;|&quot;Yes&quot;| PASS[&quot;DMARC pass: deliver&quot;]
+    DKIM --&gt;|&quot;Yes&quot;| PASS
+    SPF --&gt;|&quot;No&quot;| CHK{&quot;Did DKIM align?&quot;}
+    CHK --&gt;|&quot;No&quot;| POL[&quot;DMARC fail: apply bank.com policy&lt;br/&gt;none, quarantine, or reject&quot;]
+    CHK --&gt;|&quot;Yes&quot;| PASS
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>The Question It Answers</th>
+<th>DNS Record</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>SPF</strong></td>
+<td>Is this server allowed to send in the domain&#39;s name?</td>
+<td>TXT on <code>example.com</code></td>
+</tr>
+<tr>
+<td><strong>DKIM</strong></td>
+<td>Was the email signed by the domain and left unchanged?</td>
+<td>TXT on <code>selector._domainkey.example.com</code></td>
+</tr>
+<tr>
+<td><strong>DMARC</strong></td>
+<td>Is the domain the user sees the same one that passed the checks? And what do I do if not?</td>
+<td>TXT on <code>_dmarc.example.com</code></td>
+</tr>
+</tbody></table>
+<h2>Reading the Headers in an Investigation</h2>
+<p>When an employee reports a suspicious email, the first thing you do is open the <strong>full headers</strong> (in Gmail: Show original; in Outlook: View message source or Message details) and look for <code>Authentication-Results</code>:</p>
+<pre><code class="language-text">Authentication-Results: mx.google.com;
+       spf=pass (google.com: domain of bounce@mailer-xyz.ru designates 185.220.101.4 as permitted sender) smtp.mailfrom=mailer-xyz.ru;
+       dkim=pass header.i=@mailer-xyz.ru;
+       dmarc=fail (p=REJECT sp=REJECT dis=NONE) header.from=paypal.com
+From: &quot;PayPal&quot; &lt;service@paypal.com&gt;
+Return-Path: &lt;bounce@mailer-xyz.ru&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>spf=pass ... smtp.mailfrom=mailer-xyz.ru</code></td>
+<td>SPF passed, but for the attacker&#39;s own domain, not PayPal&#39;s</td>
+</tr>
+<tr>
+<td><code>dkim=pass header.i=@mailer-xyz.ru</code></td>
+<td>The signature is valid, but it was also signed by the attacker&#39;s domain</td>
+</tr>
+<tr>
+<td><code>dmarc=fail ... header.from=paypal.com</code></td>
+<td>The domain the user sees (<code>paypal.com</code>) doesn&#39;t match any domain that passed the checks, meaning <strong>spoofing</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+<code>spf=pass</code> and <code>dkim=pass</code> on their own do <strong>not</strong> mean the email is legitimate. You have to look at <strong>which domain passed</strong> and compare it with the header From. The final verdict comes from <strong>DMARC</strong>.</p>
+</blockquote>
+<h3>Check the Records Yourself</h3>
+<pre><code class="language-bash">nslookup -type=txt example.com
+nslookup -type=txt _dmarc.example.com
+</code></pre>
+<p>Or on Linux:</p>
+<pre><code class="language-bash">dig txt _dmarc.example.com +short
+</code></pre>
+<p><code>-type=txt</code> in <code>nslookup</code> means return only TXT records, and <code>+short</code> in <code>dig</code> shows the result without the extra details.</p>
+<h2>What These Controls Do Not Stop</h2>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Why It Gets Through</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Lookalike domain</strong> (<code>paypa1.com</code>, <code>micros0ft-support.com</code>)</td>
+<td>The attacker actually owns that domain, so they set up SPF, DKIM, and DMARC on it, and all of them pass</td>
+</tr>
+<tr>
+<td><strong>Display name spoofing</strong> (<code>&quot;PayPal Support&quot; &lt;random123@gmail.com&gt;</code>)</td>
+<td>The email really does come from Gmail and passes every check, and the user only looks at the name</td>
+</tr>
+<tr>
+<td><strong>Compromised account</strong></td>
+<td>The attacker stole a real account, so the email comes from exactly the right domain</td>
+</tr>
+<tr>
+<td><strong>A domain with no DMARC, or with <code>p=none</code></strong></td>
+<td>There&#39;s no policy telling the receiver to reject</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+SPF, DKIM, and DMARC protect <strong>your own domain</strong> from being forged. They don&#39;t protect your employees from an email sent from a domain that looks like the bank&#39;s. That&#39;s why they must be paired with <strong>security awareness</strong> and filtering of links and attachments, as explained in Social Engineering &amp; Phishing.</p>
+</blockquote>
+<h2>Career Connection</h2>
+<ul>
+<li>In the <strong>SOC</strong>, analyzing email headers and reading the SPF/DKIM/DMARC results is the first step of any <strong>phishing triage</strong>, and you&#39;ll do it almost every day.</li>
+<li>In <strong>Email Security Engineering</strong>, setting these records up correctly for every company service (marketing, HR, ticketing) and moving DMARC from <code>none</code> to <code>reject</code> is a real project that takes months.</li>
+<li>In <strong>Threat Intelligence</strong>, tracking recently registered lookalike domains that resemble the company&#39;s domain exposes phishing campaigns before they start.</li>
+<li>In <strong>GRC</strong>, having DMARC at <code>p=reject</code> has become a requirement in many policies, and Google and Yahoo now require DMARC from anyone sending large volumes of email.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Envelope Sender (MAIL FROM / Return-Path)</strong></td>
+<td>The sender address mail servers use for delivery and bounces.</td>
+</tr>
+<tr>
+<td><strong>Header From</strong></td>
+<td>The sender address shown to the user.</td>
+</tr>
+<tr>
+<td><strong>SPF</strong></td>
+<td>A TXT record listing the servers allowed to send in the domain&#39;s name.</td>
+</tr>
+<tr>
+<td><strong>DKIM</strong></td>
+<td>A digital signature on the email proving which domain signed it and that the signed parts weren&#39;t changed.</td>
+</tr>
+<tr>
+<td><strong>Selector</strong></td>
+<td>A name that tells the receiver which DKIM key to fetch from DNS.</td>
+</tr>
+<tr>
+<td><strong>DMARC</strong></td>
+<td>A policy that ties SPF and DKIM to the header From and decides what happens to an email that fails.</td>
+</tr>
+<tr>
+<td><strong>Alignment</strong></td>
+<td>A match between the domain that passed SPF or DKIM and the header From domain.</td>
+</tr>
+<tr>
+<td><strong>Authentication-Results</strong></td>
+<td>A header added by the receiving server containing the results of the checks.</td>
+</tr>
+<tr>
+<td><strong>Lookalike Domain</strong></td>
+<td>A domain resembling a real one, used by an attacker for phishing.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>SMTP</strong> has no check on the sender&#39;s identity, which is why <strong>email spoofing</strong> is easy.</li>
+<li>Every email has an <strong>envelope sender</strong> (for servers) and a <strong>header From</strong> (what the user sees), and they can differ.</li>
+<li><strong>SPF</strong> lists the servers allowed to send in the domain&#39;s name; it checks the envelope sender, not the header From, and it fails with forwarding.</li>
+<li><strong>DKIM</strong> is a digital signature proving that the domain in <code>d=</code> signed the email and that it wasn&#39;t changed, and the public key is fetched from <code>selector._domainkey</code>.</li>
+<li><strong>DMARC</strong> requires <strong>alignment</strong> between the domain that passed SPF or DKIM and the header From, and sets a policy: <strong>none</strong>, <strong>quarantine</strong>, or <strong>reject</strong>.</li>
+<li>In a phishing investigation, read the <strong>Authentication-Results</strong>, and don&#39;t stop at <code>spf=pass</code>: the real verdict comes from DMARC and comparing the domains.</li>
+<li>These techniques don&#39;t stop <strong>lookalike domains</strong>, <strong>display name spoofing</strong>, or stolen accounts, which is why awareness and filtering must go with them.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/how-email-works/"><small>Previous</small>How Email Works</a>
+        <a class="next" href="notes/intro/vlans-and-network-segmentation/"><small>Next</small>VLANs &amp; Network Segmentation</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

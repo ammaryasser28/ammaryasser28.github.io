@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNS Analysis and Attacks | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how attackers abuse DNS in their attacks and how to detect malicious DNS by analyzing logs and traffic. You&#39;ll also learn the most…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/dns-analysis-and-attacks/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/dns-analysis-and-attacks/">
+<meta property="og:title" content="DNS Analysis and Attacks | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how attackers abuse DNS in their attacks and how to detect malicious DNS by analyzing logs and traffic. You&#39;ll also learn the most…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/dns-analysis-and-attacks.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DNS Analysis and Attacks, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"DNS Analysis and Attacks","description":"You'll understand how attackers abuse DNS in their attacks and how to detect malicious DNS by analyzing logs and traffic. You'll also learn the most…","url":"https://ammaryasser28.github.io/notes/sec450/dns-analysis-and-attacks/","image":"https://ammaryasser28.github.io/og/sec450/dns-analysis-and-attacks.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-05-05","datePublished":"2026-04-19"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"DNS Analysis and Attacks","item":"https://ammaryasser28.github.io/notes/sec450/dns-analysis-and-attacks/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">DNS Analysis and Attacks</li></ol></nav>
+      <header class="note-head"><h1>DNS Analysis and Attacks</h1>
+        <p class="meta">SANS SEC450 · 450.2 - Understanding Your Network · Note 12 of 23 · Updated <time datetime="2026-05-05">5 May 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي المهاجمين بيستغلوا الـ DNS في هجماتهم، وإزاي تكتشف الـ DNS الخبيثة من خلال تحليل الـ Logs والـ Traffic، وكمان هتتعلم أساليب الهجوم الأكثر شيوعاً زي الـ DNS Tunneling والـ IDN Spoofing وإزاي تتعامل معاها.</p>
+</blockquote>
+<hr>
+
+</li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#dns-based-attacker-tricks">DNS-Based Attacker Tricks</a><ul>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#unauthorized-dns-server-use">Unauthorized DNS Server Use</a></li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#shared-hosting-problem">Shared Hosting Problem</a></li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#dns-record-modification">DNS Record Modification</a></li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#dns-tunneling">DNS Tunneling</a></li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#blockchain-dns">Blockchain DNS</a></li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#internationalized-domain-names-idns">Internationalized Domain Names IDNs</a></li>
+</ul>
+</li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#the-future-of-dns---dot-doh-dnssec">The Future of DNS - DoT DoH DNSSEC</a></li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>Introduction</h2>
+<p>الـ DNS هو واحد من أكتر البروتوكولات اللي بيتم استغلالها في الهجمات السيبرانية. السبب بسيط: <strong>كل حاجة على الإنترنت بتمر بالـ DNS</strong>. المهاجمون عارفين كويس إن المنظمات لازم تسمح بالـ DNS Traffic عشان الشبكة تشتغل، فبيستغلوا ده لتحقيق أهدافهم.</p>
+<p>في الـ Module ده هنتكلم عن <strong>جزأين</strong>:</p>
+<ol>
+<li><strong>Normal DNS Abuse</strong>: لما الـ DNS بيشتغل بشكل طبيعي، بس بيحل أسماء مواقع خبيثة — وإزاي نكتشف ده.</li>
+<li><strong>Abnormal DNS Tricks</strong>: لما المهاجمين بيحولوا الـ DNS نفسه لأداة هجوم — زي الـ Tunneling والـ IDN Spoofing.</li>
+</ol>
+<hr>
+<h2>DNS Traffic Flow and Analysis Considerations</h2>
+<h3>فين بتجمع الـ DNS Logs؟</h3>
+<p>ده سؤال مهم جداً لأن مكان الـ Sensor بيحدد إيه اللي هتشوفه.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[User Device\n192.168.1.50] --&gt;|DNS Request - Position 1| B[Local Forwarding Server\n10.0.10.100]
+    B --&gt;|DNS Request - Position 2| C[Caching Recursive Server\n10.0.1.50]
+    C --&gt; D[Root Nameservers]
+    D --&gt; E[Authoritative Nameserver]
+</code></pre>
+<h3>المشكلة في اختيار نقطة الجمع</h3>
+<table>
+<thead>
+<tr>
+<th>نقطة الجمع</th>
+<th>المعلومات المتاحة</th>
+<th>المشكلة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>عند الـ Client (Position 1)</td>
+<td>Source IP الحقيقي للجهاز</td>
+<td>أحياناً صعب التطبيق</td>
+</tr>
+<tr>
+<td>عند الـ Forwarding Server (Position 2)</td>
+<td>Source IP هو الـ Forwarding Server، مش الجهاز الأصلي</td>
+<td><strong>مش هتعرف الجهاز اللي عمل الـ Request</strong></td>
+</tr>
+<tr>
+<td>عند الـ Caching Server</td>
+<td>نفس مشكلة Position 2</td>
+<td>أسوأ</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+لو بتجمع الـ DNS Logs من الـ Caching Server أو من نقطة بعيدة عن الـ Client، <strong>مش هتقدر تعرف الجهاز المصاب الأصلي</strong>. لأن الـ Forwarding Server بيعيد إرسال الـ Request بـ Source IP بتاعه هو.</p>
+</blockquote>
+<h3>أسئلة لازم تجاوب عليها</h3>
+<ol>
+<li><p><strong>بتجمع إيه بالظبط؟</strong> فقط الـ Requests ولا الـ Responses برضو؟</p>
+<ul>
+<li>لو مجمعتش الـ Responses، <strong>مش هتعرف الـ IP اللي الدومين اتحل عليه</strong> — دي معلومة مهمة جداً.</li>
+</ul>
+</li>
+<li><p><strong>هل بتشوف الـ DNS اللي مش بيمر بسيرفراتك؟</strong></p>
+<ul>
+<li>لو المالوير بيعمل DNS Requests مباشرة لسيرفر خارجي، ومش بتلوغ الـ Network Traffic، <strong>مش هتشوفه</strong>.</li>
+</ul>
+</li>
+<li><p><strong>هل عندك Passive DNS Database خاصة بيك؟</strong></p>
+<ul>
+<li>تقدر تحتفظ بـ History من IP-to-Domain Mappings عشان تراجع عليها لو حصل حاجة.</li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+حتى لو مش عارف الجهاز اللي عمل الـ DNS Request، لو عندك الـ IP اللي الدومين اتحل عليه، ابحث في الـ Firewall والـ NetFlow Logs مين اتكلم مع الـ IP ده — على الأرجح هتلاقي الجهاز المصاب.</p>
+</blockquote>
+<hr>
+<h2>Connecting IP Addresses to Domains Safely</h2>
+<p>لما بتحقق في حادثة وعايز تعرف الـ IP اللي Domain معين كان بيحل عليه (أو العكس)، عندك 3 خيارات:</p>
+<h3>الخيار 1: استخدم Data عندك إنت</h3>
+<p><strong>ده الأفضل دايماً</strong> — ارجع لـ Logs عندك (DNS Logs, Proxy Logs, EDR, Sysmon).</p>
+<ul>
+<li><strong>السبب</strong>: بيديك الإجابة الصح <strong>وقت الهجوم</strong>، مش الإجابة الحالية اللي ممكن تغيرت.</li>
+<li><strong>الأمان</strong>: مش بتخلي المهاجم يعرف إنك بتبحث.</li>
+</ul>
+<h3>الخيار 2: استخدم Passive DNS من طرف تاني</h3>
+<p>مواقع زي VirusTotal بتحتفظ بـ History من الـ DNS Resolutions.</p>
+<blockquote>
+<p>[!WARNING]
+لو دخلت على VirusTotal وبحثت عن Domain أو IP خاص بالمهاجم، <strong>VirusTotal هتسجل إن حد من IP بتاعك بحث عن الدومين ده</strong>. ده ممكن يكشف إنك بتحقق.</p>
+</blockquote>
+<h3>الخيار 3: اعمل DNS Request جديد</h3>
+<p>استخدم <code>dig</code> أو <code>nslookup</code> أو موقع زي <code>centralops.net</code>.</p>
+<pre><code class="language-bash"># على Linux
+dig @8.8.8.8 malicious-domain.com
+
+# أو
+nslookup malicious-domain.com
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+الـ DNS Request الجديد ممكن يفضل في Logs الـ Nameserver بتاع المهاجم. استخدم الخيار ده بس لو مش محتاج تبقى anonymous.</p>
+</blockquote>
+<h3>المقارنة</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[محتاج IP لـ Domain] --&gt; B{عندك Logs؟}
+    B --&gt;|نعم| C[ابحث في DNS/Proxy/EDR Logs\nالأفضل - OPSEC Safe]
+    B --&gt;|لا| D{مهم تبقى Anonymous؟}
+    D --&gt;|نعم| E[استخدم Passive DNS\nزي VirusTotal مع حذر]
+    D --&gt;|لا| F[استخدم dig أو nslookup\nأسرع لكن مش Anonymous]
+</code></pre>
+<hr>
+<h2>Detection Technique in General</h2>
+<p>قبل ما نتكلم عن Detection بطرق معينة، في منهجية عامة لازم تفهمها:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Log Event] --&gt; B[Parse Fields\nاستخرج كل الحقول]
+    B --&gt; C[Correlate + Enrich\nأضف معلومات إضافية]
+    C --&gt; D[Analyze Data\nهل في حاجة مشبوهة؟]
+    D --&gt; E[Judge Good vs Bad\nاتخذ قرار]
+</code></pre>
+<h3>المثال العملي</h3>
+<p>لو عندك DNS Log فيه:</p>
+<pre><code>domain = xyzsite.com
+query_type = A
+source_ip = 10.0.10.3
+</code></pre>
+<p>ده لوحده مش كافي. لو الـ SIEM أضاف عليه:</p>
+<ul>
+<li><strong>Status</strong>: Newly observed domain (أول مرة شفناه)</li>
+<li><strong>Top 1M Rank</strong>: Unranked (مش ضمن أشهر مليون موقع)</li>
+<li><strong>Domain Created</strong>: Less than 7 days ago</li>
+<li><strong>User</strong>: Kyle (Domain Admin)</li>
+</ul>
+<p>فجأة الصورة اتغيرت تماماً — دي علامات خطر واضحة.</p>
+<blockquote>
+<p>[!NOTE]
+الـ Enrichment هو اللي بيحول الـ Log العادي لـ Alert مفيد. من غير Enrichment، هتغرق في Noise.</p>
+</blockquote>
+<hr>
+<h2>Detecting Malicious DNS - Normal DNS Abuse</h2>
+<h3>TLD Analysis</h3>
+<p>الـ Top-Level Domain (الجزء الأخير من الدومين زي <code>.com</code> أو <code>.net</code>) ممكن يبقى مؤشر مهم.</p>
+<p><strong>ليه المهاجمون بيحبوا بعض الـ TLDs؟</strong></p>
+<ul>
+<li><strong>مجانية</strong>: زي <code>.tk</code>, <code>.ml</code>, <code>.ga</code>, <code>.cf</code> — المهاجم مش محتاج يدفع حاجة.</li>
+<li><strong>أقل رقابة</strong>: بعض الـ TLDs اللي بتشرف عليها دول صغيرة مش عندها نفس مستوى التحقق.</li>
+<li><strong>يسهل عمل Lookalike Domains</strong>: عشان يخدعوا الناس.</li>
+</ul>
+<h4>إيه اللي تعمله؟</h4>
+<ol>
+<li><strong>Alert فوري</strong> على TLDs معروفة بالخطورة زي <code>.tk</code>, <code>.bazar</code>, <code>.bit</code>.</li>
+<li><strong>Parse الـ TLD</strong> كـ Field منفصل في الـ SIEM واستخدمه في Threat Hunting.</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    A[DNS Query] --&gt; B{TLD ايه؟}
+    B --&gt;|.com .org .net| C[Low Risk - Continue Analysis]
+    B --&gt;|.tk .ml .ga .cf| D[High Risk - Alert Immediately]
+    B --&gt;|Uncommon TLD| E[Medium Risk - Investigate]
+</code></pre>
+<hr>
+<h3>Domain Reputation</h3>
+<p><strong>الـ Reputation</strong> هو تقييم الموقع بناءً على سلوكه السابق.</p>
+<h4>أدوات الـ Reputation Check</h4>
+<table>
+<thead>
+<tr>
+<th>الأداة</th>
+<th>المميزات</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>VirusTotal</td>
+<td>يجمع نتائج من 70+ AV Engine</td>
+</tr>
+<tr>
+<td>Google Safe Browsing</td>
+<td>دقيق لمواقع الـ Phishing</td>
+</tr>
+<tr>
+<td>Talos Intelligence</td>
+<td>قوي جداً لـ Email Threats</td>
+</tr>
+<tr>
+<td>RiskIQ Community</td>
+<td>Passive DNS + Context</td>
+</tr>
+<tr>
+<td>ThreatCrowd</td>
+<td>Free Open Source Threat Intel</td>
+</tr>
+</tbody></table>
+<h4>الاستراتيجية</h4>
+<ol>
+<li><strong>بلوك فوري</strong>: المواقع اللي عليها Rating خطر أو Medium+ Risk.</li>
+<li><strong>Splash Page</strong>: للمواقع Uncategorized — ورقة تحذير للمستخدم قبل ما يكمل.</li>
+<li><strong>Visualization</strong>: اعمل Dashboard مين عنده أكتر Hits على المواقع الخطرة.</li>
+</ol>
+<blockquote>
+<p>[!WARNING]
+<strong>لا تثق بنتيجة الـ Reputation بشكل أعمى</strong>. المهاجمون ممكن يعملوا موقع نظيف، يسجلوه في كل الـ Reputation Services، وبعدين يحولوه لموقع خبيث. الـ Reputation بتاخد وقت عشان تتحدث.</p>
+</blockquote>
+<hr>
+<h3>Domain Age</h3>
+<p><strong>القاعدة البسيطة</strong>: المواقع الجديدة أكتر احتمالية تكون خبيثة.</p>
+<p>المهاجمون بيسجلوا الدومين قريب جداً من موعد الهجوم عشان:</p>
+<ul>
+<li>يقللوا الوقت اللي فيه الدومين ممكن يتم Report عليه.</li>
+<li>يتجنبوا الـ Reputation Databases.</li>
+</ul>
+<h4>إزاي تعرف عمر الدومين؟</h4>
+<pre><code class="language-bash"># استخدم whois
+$ whois sec450.com | grep -i creation
+Creation Date: 2018-06-29T09:38:23Z
+</code></pre>
+<p>أو استخدم:</p>
+<ul>
+<li><strong>Centralops.net</strong></li>
+<li><strong>Who.is</strong></li>
+<li><strong>domain_stats tool</strong> من Mark Baggett (بيعمله على Scale)</li>
+</ul>
+<h4>الاستراتيجيات</h4>
+<ol>
+<li><strong>Alert على الدومينات الجديدة</strong>: حدد Threshold مثلاً &quot;أقل من 30 يوم&quot;.</li>
+<li><strong>New To You Domains</strong>: حتى لو الدومين قديم على الإنترنت، ممكن يكون جديد على شبكتك — الـ SIEM يقدر يبقي History من كل الدومينات اللي زارتها الشبكة.</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+الـ &quot;New To You&quot; Domains أحياناً أهم من عمر الدومين الفعلي. دومين عمره سنين بس ماحدش في شركتك زاره من قبل، وفجأة زاره أحمد في Finance — ده يستحق تحقيق.</p>
+</blockquote>
+<hr>
+<h3>Domain Randomness and Length</h3>
+<p><strong>Domain Generation Algorithms (DGA)</strong> هي تقنية بيستخدمها المالوير عشان يعمل اتصال بالـ Command and Control بدون ما يتم Block عليه.</p>
+<h4>كيف تشتغل الـ DGA؟</h4>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant M as Malware
+    participant D as DGA Algorithm
+    participant DNS as DNS Server
+    participant C2 as Attacker C2
+
+    M-&gt;&gt;D: Generate domain for today
+    D-&gt;&gt;M: aafgcvjyvxlosy.com
+    M-&gt;&gt;DNS: Resolve aafgcvjyvxlosy.com?
+    Note over DNS: Domain not registered yet
+    DNS-&gt;&gt;M: NXDOMAIN
+    Note over M: Try again tomorrow...
+    M-&gt;&gt;D: Generate domain for tomorrow
+    D-&gt;&gt;M: aarbvsrdnhhidhwk.com
+    Note over C2: Attacker registered this one today
+    M-&gt;&gt;DNS: Resolve aarbvsrdnhhidhwk.com?
+    DNS-&gt;&gt;M: 1.2.3.4
+    M-&gt;&gt;C2: Connected!
+</code></pre>
+<h4>لماذا يصعب Block الـ DGA Domains؟</h4>
+<ul>
+<li>كل يوم الدومين بيتغير.</li>
+<li>المهاجم بس بيعرف الخوارزمية، فبيسجل الدومين الصح في اليوم الصح.</li>
+<li>بدون ما تعرف الخوارزمية، مش تقدر تعمل Predict للدومين الجاي.</li>
+</ul>
+<h4>إزاي تكتشف الـ DGA؟</h4>
+<ul>
+<li>الدومينات العشوائية الطويلة زي: <code>aafgcvjyvxlosy.com</code>, <code>aarbvsrdnhhidhwk.com</code></li>
+<li>الـ SIEM يقدر يحسب <strong>Entropy</strong> (درجة العشوائية) للدومين وينبه لو عالية.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+استثناء مهم: الـ CDN Subdomains وبعض الـ Cloud Services بيستخدموا Subdomains تبدو عشوائية، لكن الـ Parent Domain معروف (زي <code>*.cloudfront.net</code>). ركز على الـ Parent Domain مش الـ Subdomain.</p>
+</blockquote>
+<hr>
+<h3>ASN Enrichment</h3>
+<p>الـ <strong>Autonomous System Number (ASN)</strong> هو رقم بيعرفك المنظمة اللي بتمتلك مجموعة من الـ IP Addresses.</p>
+<h4>مثال عملي</h4>
+<table>
+<thead>
+<tr>
+<th>الـ Alert</th>
+<th>الـ IP</th>
+<th>الـ ASN</th>
+<th>الاستنتاج</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ChromeSetup.exe تم تحميله</td>
+<td>216.58.x.x</td>
+<td>Google LLC</td>
+<td>على الأرجح تحميل حقيقي</td>
+</tr>
+<tr>
+<td>ChromeSetup.exe تم تحميله</td>
+<td>195.x.x.x</td>
+<td>ASN4134 (Top Botnet ASN)</td>
+<td>مالوير يتنكر كـ Chrome!</td>
+</tr>
+</tbody></table>
+<h4>الاستخدام في الـ SIEM</h4>
+<p>اضيف الـ ASN كـ Enrichment Field لكل الـ Logs اللي فيها External IP، وبعدين اعمل Rule زي:</p>
+<pre><code>IF file_download AND asn IN (top_10_malicious_asns) THEN Alert
+</code></pre>
+<hr>
+<h3>Geolocation Enrichment</h3>
+<p><strong>الـ Geolocation</strong> بيخلي الـ SIEM يعرف البلد اللي جاي منه الـ Traffic أو رايح عليه.</p>
+<h4>متى يكون مفيد؟</h4>
+<ul>
+<li><strong>المنظمات الإقليمية الصغيرة</strong>: لو شركة محلية مصرية، مافيش سبب تجي منها Connections من روسيا أو كوريا الشمالية على الـ VPN Portal.</li>
+<li><strong>البروتوكولات الأقل شيوعاً</strong>: Traffic على SSH أو FTP رايح لبلد غير متوقع.</li>
+</ul>
+<h4>متى يكون صعب الاستخدام؟</h4>
+<ul>
+<li>الـ CDN Networks (زي Cloudflare وCloudfront) بيكون Traffic بتاعهم منتشر على العالم كله.</li>
+<li>الشركات الكبيرة بيكون عندها موظفين في كل مكان.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+حتى لو الـ Geolocation مش مفيد في الـ Analytics، الـ Maps بيساعد في عرض شغل الـ SOC للإدارة بشكل مرئي ومقنع.</p>
+</blockquote>
+<hr>
+<h2>DNS-Based Attacker Tricks</h2>
+<h3>Unauthorized DNS Server Use</h3>
+<p>بدلاً من استخدام الـ DNS Server بتاع الشركة (اللي بيتم مراقبته)، المهاجم أو المالوير بيستخدم DNS Server خارجي مباشرة.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[Infected Machine] --&gt;|Normal DNS - Monitored| B[Company DNS Server\nLogs Everything]
+    A --&gt;|Bypass! Direct to 8.8.8.8| C[Google DNS\nNot Monitored by You]
+    B --&gt; D[Blocks Malicious Domains]
+    C --&gt; E[Resolves Malicious Domains!]
+</code></pre>
+<h4>الحل</h4>
+<ol>
+<li><strong>Block</strong>: استخدم الـ Firewall عشان تمنع أي UDP Port 53 Traffic لأي IP غير سيرفرات الـ DNS المعتمدة.</li>
+<li><strong>Log</strong>: سجل أي محاولة Outbound على Port 53 لـ IP خارجية.</li>
+<li><strong>Alert</strong>: لو في Firewall Deny لـ Port 53 Traffic، ده مشبوه جداً.</li>
+</ol>
+<h4>مصادر الـ Evidence</h4>
+<ul>
+<li><strong>Firewall Logs</strong>: الـ Block أو الـ Allow لحركة الـ DNS.</li>
+<li><strong>NetFlow/Network Metadata</strong>: UDP Port 53 من داخل الشبكة لخارجها.</li>
+<li><strong>Host Firewall Logs</strong>: نفس الفكرة لكن على مستوى الجهاز.</li>
+<li><strong>IDS Alerts</strong>: ممكن عندك Rule للـ External DNS Usage.</li>
+<li><strong>EDR</strong>: بيسجل كل الـ DNS Traffic بتاع كل Process على الجهاز.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+الـ DoH (DNS over HTTPS) بيخلي الـ DNS Bypass أصعب اكتشافاً لأن الـ Traffic هيبدو زي HTTPS عادي على Port 443.</p>
+</blockquote>
+<hr>
+<h3>Shared Hosting Problem</h3>
+<p><strong>السيناريو</strong>: شفت Alert إن <code>cuzb.com</code> تم حل اسمها، وبعد بحث لقيت إن الـ IP بتاعها هو <code>91.195.240.79</code>، ولما بحثت مين تاني بيستضيف على نفس الـ IP لقيت <strong>5,857 موقع تاني</strong>.</p>
+<p><strong>السؤال</strong>: تعمل إيه؟ تبلوك الـ Domain فقط ولا الـ IP (واللي يضر 5,856 موقع تاني)؟</p>
+<h4>الإجابة العملية</h4>
+<ol>
+<li><strong>ابحث في الـ Logs الأولاً</strong>: مين عندك بيتكلم مع الـ IP ده وعلى أنهي Domain؟</li>
+<li><strong>Shared Hosting ≠ مواقع مهمة</strong>: في الغالب المواقع الكبيرة والأعمال الحقيقية مش بتستخدم Shared Hosting.</li>
+<li><strong>Block الاتنين</strong>: في الغالب آمن تبلوك الـ Domain والـ IP مع بعض، بعد مراجعة الـ Logs.</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+<strong>دايماً افحص الـ Logs قبل ما تعمل Block</strong>. جمل زي &quot;هبلوك الـ IP ده دلوقتي&quot; من غير مراجعة ممكن تكسر حاجة مهمة.</p>
+</blockquote>
+<hr>
+<h3>DNS Record Modification</h3>
+<p>ده من أخطر الهجمات — لو المهاجم قدر يوصل للـ DNS Admin بتاعك.</p>
+<h4>هجوم 1: Domain Shadowing</h4>
+<pre><code class="language-mermaid">flowchart TD
+    A[Attacker Compromises DNS Admin] --&gt; B[Adds New Subdomain\nblog.your-company.com]
+    B --&gt; C[Points to Attacker Server\nwith Exploit Kit]
+    D[Employee/User] --&gt; E[Clicks link to blog.your-company.com]
+    E --&gt; C
+    C --&gt; F[Exploit Delivered!]
+</code></pre>
+<p><strong>ليه خطير؟</strong></p>
+<ul>
+<li>الدومين <code>blog.your-company.com</code> يبدو شرعي جداً.</li>
+<li>الموظفين والعملاء هيثقوا فيه أكتر.</li>
+</ul>
+<h4>هجوم 2: Traffic Interception (الأخطر)</h4>
+<ol>
+<li>المهاجم يعمل <strong>Clone</strong> لموقعك (VPN Portal مثلاً) على سيرفره.</li>
+<li>يغير الـ <strong>A Record</strong> لدومين شركتك عشان يشاور على سيرفره.</li>
+<li>الموظفين بيدخلوا Credentials على الموقع الوهمي — المهاجم بيوصلها للموقع الحقيقي (Transparent Proxy) فالـ Login بيشتغل.</li>
+<li>المهاجم بيسرق الـ Credentials من غير ما حد يحس.</li>
+</ol>
+<p><strong>لماذا صعب الاكتشاف؟</strong></p>
+<ul>
+<li>المهاجم يقدر يحصل على <strong>TLS Certificate حقيقي</strong> لدومينك لو هو مسيطر على الـ DNS (لأن الـ Certificate Authority بتتحقق عن طريق DNS TXT Record).</li>
+</ul>
+<h4>الحماية</h4>
+<ul>
+<li><strong>Multi-Factor Authentication</strong> لكل من يقدر يعدل الـ DNS Records.</li>
+<li><strong>DNS Change Detection</strong> — Alert فوري لأي تغيير في الـ DNS Records.</li>
+<li><strong>DNS CAA Records</strong> — تحديد الـ Certificate Authorities المسموح لها تصدر شهادات لدومينك.</li>
+</ul>
+<hr>
+<h3>DNS Tunneling</h3>
+<p><strong>الفكرة الأساسية</strong>: الـ DNS Protocol بيسمح بإرسال نص واستقبال نص. المهاجم ممكن يستخدم ده عشان يرسل Data مشفرة في الـ DNS Queries بدلاً من IP Addresses.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant V as Victim Machine
+    participant DNS as Company DNS Resolver
+    participant N as Attacker Nameserver
+
+    V-&gt;&gt;DNS: 29b90180...data_here...attacker.com (Encoded C2 Command Output)
+    DNS-&gt;&gt;N: Forwards query to attacker&#39;s nameserver
+    N-&gt;&gt;DNS: Returns bc590180... (Encoded C2 Command)
+    DNS-&gt;&gt;V: Returns the encoded response
+    Note over V,N: Data traveling disguised as DNS traffic
+</code></pre>
+<h4>ليه خطير جداً؟</h4>
+<ul>
+<li><strong>دايماً يشتغل</strong>: كل شبكة لازم تسمح بالـ DNS Traffic — مش ممكن تبلوكه خالص.</li>
+<li><strong>حتى لو بلوكت External DNS</strong>: الـ Tunneling يشتغل عن طريق الـ DNS Resolver بتاع شركتك اللي بيعمل recursion للـ Internet.</li>
+</ul>
+<h4>أنواع الـ DNS Tunneling</h4>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CNAME Tunneling</td>
+<td>Data في الـ CNAME Query/Response</td>
+</tr>
+<tr>
+<td>TXT Record Tunneling</td>
+<td>بيستخدم TXT Records (الأكثر شيوعاً)</td>
+</tr>
+<tr>
+<td>NULL Record Tunneling</td>
+<td>يستخدم NULL query type (نادر ومشبوه جداً)</td>
+</tr>
+</tbody></table>
+<h4>كيف تكتشف الـ DNS Tunneling؟</h4>
+<pre><code class="language-mermaid">flowchart TD
+    A[DNS Traffic] --&gt; B{Excessive Queries\nfrom One Source?}
+    B --&gt;|Yes| C{Long/Random\nSubdomains?}
+    B --&gt;|No| D[Likely Normal]
+    C --&gt;|Yes| E{Odd Query Types?\nTXT, NULL, CNAME}
+    C --&gt;|No| D
+    E --&gt;|Yes| F{Unknown Parent\nDomain?}
+    E --&gt;|No| D
+    F --&gt;|Yes| G[Likely DNS Tunneling\nInvestigate!]
+    F --&gt;|No| H[Could be CDN or AV\nVerify the domain]
+</code></pre>
+<h4>علامات الـ DNS Tunneling</h4>
+<ul>
+<li>كميات كبيرة من الـ Queries لنفس الدومين من جهاز واحد.</li>
+<li>Subdomains طويلة وتبدو مشفرة (Base64, Hex).</li>
+<li>استخدام Query Types غير شائعة زي NULL.</li>
+<li>Encoded Data في الـ TXT Responses.</li>
+</ul>
+<h4>False Positives شائعة</h4>
+<ul>
+<li><strong>Sophos AV</strong>: بيستخدم DNS Tunneling لعمل File Reputation Checks.</li>
+<li><strong>CDN Services</strong>: زي CloudFront عندها Subdomains تبدو عشوائية.</li>
+<li><strong>DNS Hijacking Tests</strong>: أدوات الاختبار الأمني.</li>
+</ul>
+<p><strong>الفرق</strong>: الـ False Positives في الغالب Parent Domain معروف وحجم الـ Traffic معقول.</p>
+<hr>
+<h3>Blockchain DNS</h3>
+<p>المهاجمون بيستخدموا الـ Blockchain DNS عشان يعملوا دومينات <strong>مستحيل تتم إزالتها</strong> من أي جهة رقابية.</p>
+<h4>المشكلة للمدافعين</h4>
+<pre><code class="language-mermaid">flowchart LR
+    A[Malware] --&gt;|Requests .bazar domain| B[OpenNIC Resolver\n159.89.120.99]
+    B --&gt; C[EmerDNS Blockchain\nCannot be Taken Down!]
+    C --&gt; B
+    B --&gt; A
+    D[Traditional DNS Servers] --&gt;|No access to .bazar| E[NXDOMAIN]
+</code></pre>
+<h4>الـ TLDs الخاصة بالـ Blockchain DNS</h4>
+<table>
+<thead>
+<tr>
+<th>TLD</th>
+<th>الهدف الأصلي</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.bazar</code></td>
+<td>Marketplace (كثير الاستخدام في المالوير)</td>
+</tr>
+<tr>
+<td><code>.coin</code></td>
+<td>Digital Currency</td>
+</tr>
+<tr>
+<td><code>.lib</code></td>
+<td>Knowledge and Freedom</td>
+</tr>
+<tr>
+<td><code>.emc</code></td>
+<td>Emercoin Project</td>
+</tr>
+</tbody></table>
+<h4>كيف تحمي نفسك؟</h4>
+<ul>
+<li>راقب أي DNS Requests لـ TLDs غير معتادة زي <code>.bazar</code>.</li>
+<li>بلوك أي استخدام لـ OpenNIC Resolvers في شبكتك.</li>
+<li>ابحث عن Endpoints بتحاول تتصل بـ Non-standard DNS Servers.</li>
+</ul>
+<hr>
+<h3>Internationalized Domain Names IDNs</h3>
+<p><strong>الهجوم</strong>: بيستخدموا حروف من لغات تانية تشبه الحروف الإنجليزية بالظبط عشان يعملوا دومين يبدو زي دومين حقيقي.</p>
+<h4>المثال الكلاسيكي</h4>
+<table>
+<thead>
+<tr>
+<th>الدومين المرئي</th>
+<th>الدومين الحقيقي</th>
+<th>الحرف المختلف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>youtube.com</code></td>
+<td><code>xn--yutube-wqf.com</code></td>
+<td>الـ &quot;о&quot; حرف Cyrillic مش English</td>
+</tr>
+<tr>
+<td><code>facebook.com</code></td>
+<td><code>xn--fcebook-xxx.com</code></td>
+<td>الـ &quot;a&quot; ممكن يكون Cyrillic</td>
+</tr>
+</tbody></table>
+<p>الحروف التلاتة تبدو متطابقة:</p>
+<ul>
+<li><strong>О</strong> (Cyrillic)</li>
+<li><strong>O</strong> (English)</li>
+<li><strong>Ο</strong> (Greek)</li>
+</ul>
+<p>ده بيتسمى <strong>Homoglyph Attack</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[Phishing Email] --&gt; B[Link: youtube.com]
+    B --&gt; C{Browser Check}
+    C --&gt;|Punycode Display| D[Shows: xn--yutube-wqf.com\nSuspicious!]
+    C --&gt;|Native Characters| E[Shows: youtube.com\nLooks Normal!]
+    E --&gt; F[User Clicks - Goes to Attacker Site]
+</code></pre>
+<h4>الـ Punycode</h4>
+<p>الـ DNS بيحول الـ IDN لـ Punycode (ASCII فقط) وده اللي بيظهر في الـ Logs.</p>
+<p><strong>مميز الـ Punycode</strong>: دايماً بيبدأ بـ <code>xn--</code></p>
+<pre><code>xn--yutube-wqf.com
+^   ^      ^ ^
+|   |      | |
+prefix      | Encoded non-ASCII chars
+        ASCII chars
+</code></pre>
+<h4>إزاي تكتشفه؟</h4>
+<p>ابحث في الـ DNS Logs على أي دومين بيبدأ بـ <code>xn--</code>:</p>
+<pre><code class="language-bash"># في SIEM Query
+dns.query: &quot;xn--*&quot;
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+مش كل IDN Domain خبيث. ناس كتير بيستخدموا IDNs لأسباب شرعية (لغات غير إنجليزية). لكن لو الدومين يشبه Brand معروف زي <code>xn--yutube-xxx.com</code>، ده مريب.</p>
+</blockquote>
+<hr>
+<h2>The Future of DNS - DoT DoH DNSSEC</h2>
+<p>الـ DNS بيتطور ومعاه مشاكل جديدة للـ Blue Team.</p>
+<h3>المقارنة بين الأنواع</h3>
+<table>
+<thead>
+<tr>
+<th>البروتوكول</th>
+<th>البورت</th>
+<th>التشفير</th>
+<th>سهل البلوك؟</th>
+<th>التأثير على SOC</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DNS Classic</td>
+<td>UDP 53</td>
+<td>لا</td>
+<td>نعم</td>
+<td>Full visibility</td>
+</tr>
+<tr>
+<td>DNS over TLS (DoT)</td>
+<td>TCP 853</td>
+<td>نعم</td>
+<td>نعم</td>
+<td>Hard to see content</td>
+</tr>
+<tr>
+<td>DNS over HTTPS (DoH)</td>
+<td>TCP 443</td>
+<td>نعم</td>
+<td>صعب جداً</td>
+<td>Invisible in HTTPS traffic</td>
+</tr>
+<tr>
+<td>DNSSEC</td>
+<td>أي</td>
+<td>Integrity فقط</td>
+<td>لا يُبلوك</td>
+<td>لا يضيف visibility</td>
+</tr>
+</tbody></table>
+<h3>DNS over HTTPS (DoH) - التحدي الأكبر</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Client
+    participant DoH as Cloudflare DoH\n1.1.1.1:443
+    participant S as Wireshark/SOC
+
+    C-&gt;&gt;DoH: HTTPS POST (encrypted DNS query)
+    Note over S: Sees only TLS traffic to 1.1.1.1:443
+    Note over S: No idea it&#39;s DNS!
+    DoH-&gt;&gt;C: HTTPS Response (encrypted DNS answer)
+    Note over S: Cannot see the domain queried
+</code></pre>
+<h4>كيف تتعامل مع الـ DoH كـ Blue Team؟</h4>
+<ol>
+<li><strong>Decrypt (الأفضل)</strong>: استخدم TLS Inspection عشان تشوف الـ DoH Traffic.</li>
+<li><strong>Disable</strong>: اعمل DNS Canary Domains — متصفحات زي Firefox بتفحصهم وبتوقف الـ DoH لو لقيت الـ Record ده.</li>
+<li><strong>Log</strong>: استخدم Internal DoH Resolver بيسجل كل الـ Requests.</li>
+<li><strong>Block IPs</strong>: بلوك الـ IPs المعروفة لخدمات الـ DoH زي <code>1.1.1.1</code>, <code>8.8.8.8</code>, <code>9.9.9.9</code> على Port 443.</li>
+</ol>
+<blockquote>
+<p>[!IMPORTANT]
+الـ DoH في TLS 1.3 يبقى أصعب بكتير في الاكتشاف لأن حتى الـ Certificate Details مش هيبانوا من غير Decryption. المستقبل بيتطلب TLS Inspection كـ Requirement مش Option.</p>
+</blockquote>
+<h3>كيف يبدو الـ DoH في Wireshark؟</h3>
+<p>لو قدرت تعمل TLS Decryption، الـ DoH هيظهر كـ:</p>
+<ul>
+<li><strong>HTTP/2 POST Request</strong> (مش UDP DNS).</li>
+<li>الـ MIME Type: <code>application/dns-message</code>.</li>
+<li>الـ Transaction ID: <code>0x0000</code> (مش زي الـ DNS العادي).</li>
+<li>Headers منفصلة عن الـ Data (خاصية الـ HTTP/2).</li>
+</ul>
+<hr>
+<h2>Summary</h2>
+<h3>ملخص طرق اكتشاف الـ DNS الخبيثة</h3>
+<pre><code class="language-mermaid">mindmap
+  root[DNS Detection]
+    Normal DNS Abuse
+      TLD Analysis
+        Free/Uncommon TLDs Alert
+        Block Known Bad TLDs
+      Domain Reputation
+        VirusTotal Talos RiskIQ
+        Dont trust blindly
+      Domain Age
+        whois domain_stats tool
+        New to you domains
+      Randomness and Length
+        DGA Detection
+        High Entropy Alert
+      ASN Enrichment
+        Map IP to Organization
+        Bad ASN Rules
+      Geolocation
+        Regional restrictions
+        Pretty dashboards
+    Attacker DNS Tricks
+      Unauthorized Server
+        Block Port 53 External
+        Log all DNS attempts
+      Shared Hosting
+        Check logs before block
+        Block domain and IP
+      Record Modification
+        MFA for DNS Admin
+        Change Detection Alerts
+      DNS Tunneling
+        Long subdomains
+        Excessive queries
+        Odd query types
+      Blockchain DNS
+        Watch for .bazar .bit
+        Block OpenNIC resolvers
+      IDN Homoglyph
+        Search for xn-- in logs
+        Alert on brand lookalikes
+    Future Threats
+      DoH Challenges
+        TLS Inspection needed
+        Block DoH provider IPs
+        Internal DoH resolver
+      DoT
+        Block TCP 853 external
+      DNSSEC
+        Integrity not visibility
+</code></pre>
+<h3>المفاهيم الأساسية</h3>
+<table>
+<thead>
+<tr>
+<th>المفهوم</th>
+<th>التعريف السريع</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Passive DNS</td>
+<td>استخدام سجلات DNS موجودة مسبقاً بدلاً من عمل Queries جديدة</td>
+</tr>
+<tr>
+<td>DGA</td>
+<td>Domain Generation Algorithm - مالوير بيولد دومينات عشوائية يومياً</td>
+</tr>
+<tr>
+<td>DNS Tunneling</td>
+<td>تهريب Data خلال الـ DNS Protocol</td>
+</tr>
+<tr>
+<td>IDN</td>
+<td>Internationalized Domain Name - دومينات بحروف غير إنجليزية</td>
+</tr>
+<tr>
+<td>Punycode</td>
+<td>ترميز ASCII للـ IDN، بيبدأ بـ <code>xn--</code></td>
+</tr>
+<tr>
+<td>Homoglyph Attack</td>
+<td>استخدام حروف من لغات تانية تشبه الإنجليزية للتضليل</td>
+</tr>
+<tr>
+<td>DoH</td>
+<td>DNS over HTTPS - DNS مشفر على Port 443</td>
+</tr>
+<tr>
+<td>DoT</td>
+<td>DNS over TLS - DNS مشفر على Port 853</td>
+</tr>
+<tr>
+<td>DNSSEC</td>
+<td>DNS Security Extensions - يضمن Integrity مش Confidentiality</td>
+</tr>
+<tr>
+<td>ASN</td>
+<td>Autonomous System Number - رقم يعرف مالك مجموعة IPs</td>
+</tr>
+</tbody></table>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how attackers abuse DNS in their attacks and how to detect malicious DNS by analyzing logs and traffic. You&#39;ll also learn the most common attack techniques, such as DNS Tunneling and IDN Spoofing, and how to deal with them.</p>
+</blockquote>
+<hr>
+
+</li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#dns-based-attacker-tricks">DNS-Based Attacker Tricks</a><ul>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#unauthorized-dns-server-use">Unauthorized DNS Server Use</a></li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#shared-hosting-problem">Shared Hosting Problem</a></li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#dns-record-modification">DNS Record Modification</a></li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#dns-tunneling">DNS Tunneling</a></li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#blockchain-dns">Blockchain DNS</a></li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#internationalized-domain-names-idns">Internationalized Domain Names IDNs</a></li>
+</ul>
+</li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#the-future-of-dns---dot-doh-dnssec">The Future of DNS - DoT DoH DNSSEC</a></li>
+<li><a href="notes/sec450/dns-analysis-and-attacks/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>Introduction</h2>
+<p>DNS is one of the most abused protocols in cyberattacks. The reason is simple: <strong>everything on the internet goes through DNS</strong>. Attackers know very well that organizations must allow DNS traffic for the network to work, so they exploit that to achieve their goals.</p>
+<p>In this module we&#39;ll cover <strong>two parts</strong>:</p>
+<ol>
+<li><strong>Normal DNS Abuse</strong>: when DNS works normally but resolves the names of malicious sites — and how to detect that.</li>
+<li><strong>Abnormal DNS Tricks</strong>: when attackers turn DNS itself into an attack tool — such as Tunneling and IDN Spoofing.</li>
+</ol>
+<hr>
+<h2>DNS Traffic Flow and Analysis Considerations</h2>
+<h3>Where Do You Collect DNS Logs?</h3>
+<p>This is a very important question, because the sensor&#39;s location determines what you&#39;ll see.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[User Device\n192.168.1.50] --&gt;|DNS Request - Position 1| B[Local Forwarding Server\n10.0.10.100]
+    B --&gt;|DNS Request - Position 2| C[Caching Recursive Server\n10.0.1.50]
+    C --&gt; D[Root Nameservers]
+    D --&gt; E[Authoritative Nameserver]
+</code></pre>
+<h3>The Problem with Choosing a Collection Point</h3>
+<table>
+<thead>
+<tr>
+<th>Collection Point</th>
+<th>Available Information</th>
+<th>The Problem</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>At the client (Position 1)</td>
+<td>The device&#39;s real Source IP</td>
+<td>Sometimes hard to implement</td>
+</tr>
+<tr>
+<td>At the Forwarding Server (Position 2)</td>
+<td>The Source IP is the Forwarding Server, not the original device</td>
+<td><strong>You won&#39;t know which device made the request</strong></td>
+</tr>
+<tr>
+<td>At the Caching Server</td>
+<td>Same problem as Position 2</td>
+<td>Worse</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+If you collect DNS logs from the Caching Server or from a point far from the client, <strong>you won&#39;t be able to identify the original infected device</strong>, because the Forwarding Server resends the request with its own Source IP.</p>
+</blockquote>
+<h3>Questions You Need to Answer</h3>
+<ol>
+<li><p><strong>What exactly are you collecting?</strong> Only the requests, or the responses too?</p>
+<ul>
+<li>If you don&#39;t collect the responses, <strong>you won&#39;t know which IP the domain resolved to</strong> — and that&#39;s a very important piece of information.</li>
+</ul>
+</li>
+<li><p><strong>Do you see DNS that doesn&#39;t go through your servers?</strong></p>
+<ul>
+<li>If malware makes DNS requests directly to an external server and you&#39;re not logging network traffic, <strong>you won&#39;t see it</strong>.</li>
+</ul>
+</li>
+<li><p><strong>Do you have your own Passive DNS database?</strong></p>
+<ul>
+<li>You can keep a history of IP-to-domain mappings to review if something happens.</li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+Even if you don&#39;t know which device made the DNS request, if you have the IP the domain resolved to, search the Firewall and NetFlow logs for who talked to that IP — you&#39;ll most likely find the infected device.</p>
+</blockquote>
+<hr>
+<h2>Connecting IP Addresses to Domains Safely</h2>
+<p>When you&#39;re investigating an incident and want to know which IP a particular domain resolved to (or vice versa), you have 3 options:</p>
+<h3>Option 1: Use Your Own Data</h3>
+<p><strong>This is always the best option</strong> — go back to your own logs (DNS Logs, Proxy Logs, EDR, Sysmon).</p>
+<ul>
+<li><strong>Why</strong>: it gives you the correct answer <strong>at the time of the attack</strong>, not the current answer, which may have changed.</li>
+<li><strong>Safety</strong>: it doesn&#39;t let the attacker know you&#39;re investigating.</li>
+</ul>
+<h3>Option 2: Use Third-Party Passive DNS</h3>
+<p>Sites like VirusTotal keep a history of DNS resolutions.</p>
+<blockquote>
+<p>[!WARNING]
+If you go to VirusTotal and search for a domain or IP belonging to the attacker, <strong>VirusTotal will record that someone from your IP searched for that domain</strong>. This could reveal that you&#39;re investigating.</p>
+</blockquote>
+<h3>Option 3: Make a New DNS Request</h3>
+<p>Use <code>dig</code>, <code>nslookup</code>, or a site like <code>centralops.net</code>.</p>
+<pre><code class="language-bash"># On Linux
+dig @8.8.8.8 malicious-domain.com
+
+# Or
+nslookup malicious-domain.com
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The new DNS request may remain in the logs of the attacker&#39;s nameserver. Only use this option if you don&#39;t need to stay anonymous.</p>
+</blockquote>
+<h3>Comparison</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Need the IP for a domain] --&gt; B{Do you have logs?}
+    B --&gt;|Yes| C[Search DNS/Proxy/EDR Logs\nBest - OPSEC Safe]
+    B --&gt;|No| D{Is staying anonymous important?}
+    D --&gt;|Yes| E[Use Passive DNS\nsuch as VirusTotal, with caution]
+    D --&gt;|No| F[Use dig or nslookup\nFaster but not anonymous]
+</code></pre>
+<hr>
+<h2>Detection Technique in General</h2>
+<p>Before we talk about specific detection methods, there&#39;s a general methodology you need to understand:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Log Event] --&gt; B[Parse Fields\nExtract all fields]
+    B --&gt; C[Correlate + Enrich\nAdd extra information]
+    C --&gt; D[Analyze Data\nIs anything suspicious?]
+    D --&gt; E[Judge Good vs Bad\nMake a decision]
+</code></pre>
+<h3>A Practical Example</h3>
+<p>Say you have a DNS log containing:</p>
+<pre><code>domain = xyzsite.com
+query_type = A
+source_ip = 10.0.10.3
+</code></pre>
+<p>That alone isn&#39;t enough. But if the SIEM adds:</p>
+<ul>
+<li><strong>Status</strong>: Newly observed domain (the first time we&#39;ve seen it)</li>
+<li><strong>Top 1M Rank</strong>: Unranked (not among the top one million sites)</li>
+<li><strong>Domain Created</strong>: Less than 7 days ago</li>
+<li><strong>User</strong>: Kyle (Domain Admin)</li>
+</ul>
+<p>Suddenly the picture changes completely — these are clear warning signs.</p>
+<blockquote>
+<p>[!NOTE]
+Enrichment is what turns an ordinary log into a useful alert. Without enrichment, you&#39;ll drown in noise.</p>
+</blockquote>
+<hr>
+<h2>Detecting Malicious DNS - Normal DNS Abuse</h2>
+<h3>TLD Analysis</h3>
+<p>The Top-Level Domain (the last part of the domain, such as <code>.com</code> or <code>.net</code>) can be an important indicator.</p>
+<p><strong>Why do attackers like certain TLDs?</strong></p>
+<ul>
+<li><strong>Free</strong>: such as <code>.tk</code>, <code>.ml</code>, <code>.ga</code>, <code>.cf</code> — the attacker doesn&#39;t need to pay anything.</li>
+<li><strong>Less oversight</strong>: some TLDs managed by small countries don&#39;t have the same level of verification.</li>
+<li><strong>Easy to create lookalike domains</strong>: to deceive people.</li>
+</ul>
+<h4>What Should You Do?</h4>
+<ol>
+<li><strong>Immediate alert</strong> on TLDs known to be dangerous, such as <code>.tk</code>, <code>.bazar</code>, <code>.bit</code>.</li>
+<li><strong>Parse the TLD</strong> as a separate field in the SIEM and use it in Threat Hunting.</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    A[DNS Query] --&gt; B{Which TLD?}
+    B --&gt;|.com .org .net| C[Low Risk - Continue Analysis]
+    B --&gt;|.tk .ml .ga .cf| D[High Risk - Alert Immediately]
+    B --&gt;|Uncommon TLD| E[Medium Risk - Investigate]
+</code></pre>
+<hr>
+<h3>Domain Reputation</h3>
+<p><strong>Reputation</strong> is a site&#39;s rating based on its past behavior.</p>
+<h4>Reputation Check Tools</h4>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Strengths</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>VirusTotal</td>
+<td>Aggregates results from 70+ AV engines</td>
+</tr>
+<tr>
+<td>Google Safe Browsing</td>
+<td>Accurate for phishing sites</td>
+</tr>
+<tr>
+<td>Talos Intelligence</td>
+<td>Very strong for email threats</td>
+</tr>
+<tr>
+<td>RiskIQ Community</td>
+<td>Passive DNS + Context</td>
+</tr>
+<tr>
+<td>ThreatCrowd</td>
+<td>Free Open Source Threat Intel</td>
+</tr>
+</tbody></table>
+<h4>The Strategy</h4>
+<ol>
+<li><strong>Block immediately</strong>: sites with a dangerous or Medium+ Risk rating.</li>
+<li><strong>Splash Page</strong>: for uncategorized sites — a warning page shown to the user before they continue.</li>
+<li><strong>Visualization</strong>: build a dashboard of who has the most hits on dangerous sites.</li>
+</ol>
+<blockquote>
+<p>[!WARNING]
+<strong>Don&#39;t trust reputation results blindly</strong>. Attackers can create a clean site, register it with every reputation service, and then turn it into a malicious site. Reputation takes time to update.</p>
+</blockquote>
+<hr>
+<h3>Domain Age</h3>
+<p><strong>The simple rule</strong>: new sites are more likely to be malicious.</p>
+<p>Attackers register the domain very close to the attack date in order to:</p>
+<ul>
+<li>Reduce the time during which the domain could be reported.</li>
+<li>Avoid reputation databases.</li>
+</ul>
+<h4>How Do You Find a Domain&#39;s Age?</h4>
+<pre><code class="language-bash"># Use whois
+$ whois sec450.com | grep -i creation
+Creation Date: 2018-06-29T09:38:23Z
+</code></pre>
+<p>Or use:</p>
+<ul>
+<li><strong>Centralops.net</strong></li>
+<li><strong>Who.is</strong></li>
+<li><strong>domain_stats tool</strong> by Mark Baggett (does it at scale)</li>
+</ul>
+<h4>Strategies</h4>
+<ol>
+<li><strong>Alert on new domains</strong>: set a threshold, for example &quot;less than 30 days.&quot;</li>
+<li><strong>New To You Domains</strong>: even if a domain is old on the internet, it may be new to your network — the SIEM can keep a history of every domain the network has visited.</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+&quot;New To You&quot; domains are sometimes more important than the domain&#39;s actual age. A domain that&#39;s years old but that no one in your company has ever visited, and suddenly Ahmed in Finance visits it — that&#39;s worth investigating.</p>
+</blockquote>
+<hr>
+<h3>Domain Randomness and Length</h3>
+<p><strong>Domain Generation Algorithms (DGA)</strong> are a technique malware uses to connect to Command and Control without being blocked.</p>
+<h4>How Does a DGA Work?</h4>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant M as Malware
+    participant D as DGA Algorithm
+    participant DNS as DNS Server
+    participant C2 as Attacker C2
+
+    M-&gt;&gt;D: Generate domain for today
+    D-&gt;&gt;M: aafgcvjyvxlosy.com
+    M-&gt;&gt;DNS: Resolve aafgcvjyvxlosy.com?
+    Note over DNS: Domain not registered yet
+    DNS-&gt;&gt;M: NXDOMAIN
+    Note over M: Try again tomorrow...
+    M-&gt;&gt;D: Generate domain for tomorrow
+    D-&gt;&gt;M: aarbvsrdnhhidhwk.com
+    Note over C2: Attacker registered this one today
+    M-&gt;&gt;DNS: Resolve aarbvsrdnhhidhwk.com?
+    DNS-&gt;&gt;M: 1.2.3.4
+    M-&gt;&gt;C2: Connected!
+</code></pre>
+<h4>Why Are DGA Domains Hard to Block?</h4>
+<ul>
+<li>The domain changes every day.</li>
+<li>Only the attacker knows the algorithm, so they register the right domain on the right day.</li>
+<li>Without knowing the algorithm, you can&#39;t predict the next domain.</li>
+</ul>
+<h4>How Do You Detect a DGA?</h4>
+<ul>
+<li>Long random domains such as: <code>aafgcvjyvxlosy.com</code>, <code>aarbvsrdnhhidhwk.com</code></li>
+<li>The SIEM can calculate the domain&#39;s <strong>Entropy</strong> (degree of randomness) and alert if it&#39;s high.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+An important exception: CDN subdomains and some cloud services use subdomains that look random, but the parent domain is well known (such as <code>*.cloudfront.net</code>). Focus on the parent domain, not the subdomain.</p>
+</blockquote>
+<hr>
+<h3>ASN Enrichment</h3>
+<p>The <strong>Autonomous System Number (ASN)</strong> is a number that tells you which organization owns a group of IP addresses.</p>
+<h4>A Practical Example</h4>
+<table>
+<thead>
+<tr>
+<th>Alert</th>
+<th>IP</th>
+<th>ASN</th>
+<th>Conclusion</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ChromeSetup.exe downloaded</td>
+<td>216.58.x.x</td>
+<td>Google LLC</td>
+<td>Most likely a legitimate download</td>
+</tr>
+<tr>
+<td>ChromeSetup.exe downloaded</td>
+<td>195.x.x.x</td>
+<td>ASN4134 (Top Botnet ASN)</td>
+<td>Malware disguised as Chrome!</td>
+</tr>
+</tbody></table>
+<h4>Use in the SIEM</h4>
+<p>Add the ASN as an enrichment field to every log that contains an external IP, then create a rule like:</p>
+<pre><code>IF file_download AND asn IN (top_10_malicious_asns) THEN Alert
+</code></pre>
+<hr>
+<h3>Geolocation Enrichment</h3>
+<p><strong>Geolocation</strong> lets the SIEM know which country the traffic is coming from or going to.</p>
+<h4>When Is It Useful?</h4>
+<ul>
+<li><strong>Small regional organizations</strong>: if it&#39;s a local Egyptian company, there&#39;s no reason for connections to come from Russia or North Korea to the VPN Portal.</li>
+<li><strong>Less common protocols</strong>: SSH or FTP traffic going to an unexpected country.</li>
+</ul>
+<h4>When Is It Hard to Use?</h4>
+<ul>
+<li>CDN networks (such as Cloudflare and Cloudfront) have traffic spread across the whole world.</li>
+<li>Large companies have employees everywhere.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+Even if Geolocation isn&#39;t useful for analytics, maps help present the SOC&#39;s work to management in a visual, convincing way.</p>
+</blockquote>
+<hr>
+<h2>DNS-Based Attacker Tricks</h2>
+<h3>Unauthorized DNS Server Use</h3>
+<p>Instead of using the company&#39;s DNS server (which is monitored), the attacker or malware uses an external DNS server directly.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[Infected Machine] --&gt;|Normal DNS - Monitored| B[Company DNS Server\nLogs Everything]
+    A --&gt;|Bypass! Direct to 8.8.8.8| C[Google DNS\nNot Monitored by You]
+    B --&gt; D[Blocks Malicious Domains]
+    C --&gt; E[Resolves Malicious Domains!]
+</code></pre>
+<h4>The Solution</h4>
+<ol>
+<li><strong>Block</strong>: use the Firewall to block any UDP port 53 traffic to any IP other than the approved DNS servers.</li>
+<li><strong>Log</strong>: log any outbound attempt on port 53 to an external IP.</li>
+<li><strong>Alert</strong>: if there&#39;s a Firewall deny for port 53 traffic, that&#39;s highly suspicious.</li>
+</ol>
+<h4>Evidence Sources</h4>
+<ul>
+<li><strong>Firewall Logs</strong>: blocks or allows of DNS traffic.</li>
+<li><strong>NetFlow/Network Metadata</strong>: UDP port 53 from inside the network to the outside.</li>
+<li><strong>Host Firewall Logs</strong>: the same idea, but at the device level.</li>
+<li><strong>IDS Alerts</strong>: you may have a rule for External DNS Usage.</li>
+<li><strong>EDR</strong>: records all DNS traffic for every process on the device.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+DoH (DNS over HTTPS) makes DNS bypass harder to detect, because the traffic looks like ordinary HTTPS on port 443.</p>
+</blockquote>
+<hr>
+<h3>Shared Hosting Problem</h3>
+<p><strong>The scenario</strong>: you saw an alert that <code>cuzb.com</code> was resolved, and after some research you found its IP is <code>91.195.240.79</code>. When you checked who else is hosted on the same IP, you found <strong>5,857 other sites</strong>.</p>
+<p><strong>The question</strong>: what do you do? Block only the domain, or the IP (which hurts 5,856 other sites)?</p>
+<h4>The Practical Answer</h4>
+<ol>
+<li><strong>Search the logs first</strong>: who in your environment is talking to this IP, and for which domain?</li>
+<li><strong>Shared Hosting ≠ important sites</strong>: large sites and real businesses usually don&#39;t use shared hosting.</li>
+<li><strong>Block both</strong>: it&#39;s usually safe to block the domain and the IP together, after reviewing the logs.</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+<strong>Always check the logs before you block</strong>. Statements like &quot;I&#39;ll block this IP right now&quot; without a review can break something important.</p>
+</blockquote>
+<hr>
+<h3>DNS Record Modification</h3>
+<p>This is one of the most dangerous attacks — if the attacker manages to get access to your DNS admin.</p>
+<h4>Attack 1: Domain Shadowing</h4>
+<pre><code class="language-mermaid">flowchart TD
+    A[Attacker Compromises DNS Admin] --&gt; B[Adds New Subdomain\nblog.your-company.com]
+    B --&gt; C[Points to Attacker Server\nwith Exploit Kit]
+    D[Employee/User] --&gt; E[Clicks link to blog.your-company.com]
+    E --&gt; C
+    C --&gt; F[Exploit Delivered!]
+</code></pre>
+<p><strong>Why is it dangerous?</strong></p>
+<ul>
+<li>The domain <code>blog.your-company.com</code> looks very legitimate.</li>
+<li>Employees and customers will trust it more.</li>
+</ul>
+<h4>Attack 2: Traffic Interception (the most dangerous)</h4>
+<ol>
+<li>The attacker <strong>clones</strong> your site (a VPN Portal, for example) on their server.</li>
+<li>They change your company domain&#39;s <strong>A Record</strong> to point to their server.</li>
+<li>Employees enter credentials on the fake site — the attacker relays them to the real site (Transparent Proxy), so the login works.</li>
+<li>The attacker steals the credentials without anyone noticing.</li>
+</ol>
+<p><strong>Why is it hard to detect?</strong></p>
+<ul>
+<li>The attacker can obtain a <strong>real TLS certificate</strong> for your domain if they control the DNS (because the Certificate Authority verifies through a DNS TXT Record).</li>
+</ul>
+<h4>Protection</h4>
+<ul>
+<li><strong>Multi-Factor Authentication</strong> for everyone who can modify DNS records.</li>
+<li><strong>DNS Change Detection</strong> — an immediate alert for any change to DNS records.</li>
+<li><strong>DNS CAA Records</strong> — specify which Certificate Authorities are allowed to issue certificates for your domain.</li>
+</ul>
+<hr>
+<h3>DNS Tunneling</h3>
+<p><strong>The core idea</strong>: the DNS protocol allows sending and receiving text. An attacker can use this to send encoded data in DNS queries instead of IP addresses.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant V as Victim Machine
+    participant DNS as Company DNS Resolver
+    participant N as Attacker Nameserver
+
+    V-&gt;&gt;DNS: 29b90180...data_here...attacker.com (Encoded C2 Command Output)
+    DNS-&gt;&gt;N: Forwards query to attacker&#39;s nameserver
+    N-&gt;&gt;DNS: Returns bc590180... (Encoded C2 Command)
+    DNS-&gt;&gt;V: Returns the encoded response
+    Note over V,N: Data traveling disguised as DNS traffic
+</code></pre>
+<h4>Why Is It So Dangerous?</h4>
+<ul>
+<li><strong>It always works</strong>: every network has to allow DNS traffic — you can&#39;t block it entirely.</li>
+<li><strong>Even if you block external DNS</strong>: tunneling works through your company&#39;s DNS resolver, which performs recursion to the internet.</li>
+</ul>
+<h4>Types of DNS Tunneling</h4>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CNAME Tunneling</td>
+<td>Data in the CNAME query/response</td>
+</tr>
+<tr>
+<td>TXT Record Tunneling</td>
+<td>Uses TXT records (the most common)</td>
+</tr>
+<tr>
+<td>NULL Record Tunneling</td>
+<td>Uses the NULL query type (rare and highly suspicious)</td>
+</tr>
+</tbody></table>
+<h4>How Do You Detect DNS Tunneling?</h4>
+<pre><code class="language-mermaid">flowchart TD
+    A[DNS Traffic] --&gt; B{Excessive Queries\nfrom One Source?}
+    B --&gt;|Yes| C{Long/Random\nSubdomains?}
+    B --&gt;|No| D[Likely Normal]
+    C --&gt;|Yes| E{Odd Query Types?\nTXT, NULL, CNAME}
+    C --&gt;|No| D
+    E --&gt;|Yes| F{Unknown Parent\nDomain?}
+    E --&gt;|No| D
+    F --&gt;|Yes| G[Likely DNS Tunneling\nInvestigate!]
+    F --&gt;|No| H[Could be CDN or AV\nVerify the domain]
+</code></pre>
+<h4>Signs of DNS Tunneling</h4>
+<ul>
+<li>Large volumes of queries to the same domain from a single device.</li>
+<li>Long subdomains that look encoded (Base64, Hex).</li>
+<li>Use of uncommon query types such as NULL.</li>
+<li>Encoded data in TXT responses.</li>
+</ul>
+<h4>Common False Positives</h4>
+<ul>
+<li><strong>Sophos AV</strong>: uses DNS tunneling to perform file reputation checks.</li>
+<li><strong>CDN Services</strong>: such as CloudFront, which has subdomains that look random.</li>
+<li><strong>DNS Hijacking Tests</strong>: security testing tools.</li>
+</ul>
+<p><strong>The difference</strong>: false positives usually have a well-known parent domain and a reasonable volume of traffic.</p>
+<hr>
+<h3>Blockchain DNS</h3>
+<p>Attackers use Blockchain DNS to create domains that <strong>can&#39;t be taken down</strong> by any regulatory authority.</p>
+<h4>The Problem for Defenders</h4>
+<pre><code class="language-mermaid">flowchart LR
+    A[Malware] --&gt;|Requests .bazar domain| B[OpenNIC Resolver\n159.89.120.99]
+    B --&gt; C[EmerDNS Blockchain\nCannot be Taken Down!]
+    C --&gt; B
+    B --&gt; A
+    D[Traditional DNS Servers] --&gt;|No access to .bazar| E[NXDOMAIN]
+</code></pre>
+<h4>Blockchain DNS TLDs</h4>
+<table>
+<thead>
+<tr>
+<th>TLD</th>
+<th>Original Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.bazar</code></td>
+<td>Marketplace (heavily used by malware)</td>
+</tr>
+<tr>
+<td><code>.coin</code></td>
+<td>Digital Currency</td>
+</tr>
+<tr>
+<td><code>.lib</code></td>
+<td>Knowledge and Freedom</td>
+</tr>
+<tr>
+<td><code>.emc</code></td>
+<td>Emercoin Project</td>
+</tr>
+</tbody></table>
+<h4>How Do You Protect Yourself?</h4>
+<ul>
+<li>Monitor any DNS requests for unusual TLDs such as <code>.bazar</code>.</li>
+<li>Block any use of OpenNIC resolvers on your network.</li>
+<li>Look for endpoints trying to connect to non-standard DNS servers.</li>
+</ul>
+<hr>
+<h3>Internationalized Domain Names IDNs</h3>
+<p><strong>The attack</strong>: attackers use characters from other languages that look exactly like English letters to create a domain that looks like a real one.</p>
+<h4>The Classic Example</h4>
+<table>
+<thead>
+<tr>
+<th>Displayed Domain</th>
+<th>Real Domain</th>
+<th>The Different Character</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>youtube.com</code></td>
+<td><code>xn--yutube-wqf.com</code></td>
+<td>The &quot;о&quot; is a Cyrillic letter, not English</td>
+</tr>
+<tr>
+<td><code>facebook.com</code></td>
+<td><code>xn--fcebook-xxx.com</code></td>
+<td>The &quot;a&quot; may be Cyrillic</td>
+</tr>
+</tbody></table>
+<p>These three characters look identical:</p>
+<ul>
+<li><strong>О</strong> (Cyrillic)</li>
+<li><strong>O</strong> (English)</li>
+<li><strong>Ο</strong> (Greek)</li>
+</ul>
+<p>This is called a <strong>Homoglyph Attack</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[Phishing Email] --&gt; B[Link: youtube.com]
+    B --&gt; C{Browser Check}
+    C --&gt;|Punycode Display| D[Shows: xn--yutube-wqf.com\nSuspicious!]
+    C --&gt;|Native Characters| E[Shows: youtube.com\nLooks Normal!]
+    E --&gt; F[User Clicks - Goes to Attacker Site]
+</code></pre>
+<h4>Punycode</h4>
+<p>DNS converts the IDN to Punycode (ASCII only), and that&#39;s what shows up in the logs.</p>
+<p><strong>Punycode&#39;s telltale sign</strong>: it always starts with <code>xn--</code></p>
+<pre><code>xn--yutube-wqf.com
+^   ^      ^ ^
+|   |      | |
+prefix      | Encoded non-ASCII chars
+        ASCII chars
+</code></pre>
+<h4>How Do You Detect It?</h4>
+<p>Search the DNS logs for any domain that starts with <code>xn--</code>:</p>
+<pre><code class="language-bash"># In a SIEM query
+dns.query: &quot;xn--*&quot;
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Not every IDN domain is malicious. Many people use IDNs for legitimate reasons (non-English languages). But if the domain resembles a well-known brand, such as <code>xn--yutube-xxx.com</code>, that&#39;s suspicious.</p>
+</blockquote>
+<hr>
+<h2>The Future of DNS - DoT DoH DNSSEC</h2>
+<p>DNS is evolving, and with it come new problems for the Blue Team.</p>
+<h3>Comparing the Types</h3>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Port</th>
+<th>Encryption</th>
+<th>Easy to Block?</th>
+<th>Impact on the SOC</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DNS Classic</td>
+<td>UDP 53</td>
+<td>No</td>
+<td>Yes</td>
+<td>Full visibility</td>
+</tr>
+<tr>
+<td>DNS over TLS (DoT)</td>
+<td>TCP 853</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Hard to see content</td>
+</tr>
+<tr>
+<td>DNS over HTTPS (DoH)</td>
+<td>TCP 443</td>
+<td>Yes</td>
+<td>Very hard</td>
+<td>Invisible in HTTPS traffic</td>
+</tr>
+<tr>
+<td>DNSSEC</td>
+<td>Any</td>
+<td>Integrity only</td>
+<td>Not blocked</td>
+<td>Adds no visibility</td>
+</tr>
+</tbody></table>
+<h3>DNS over HTTPS (DoH) - The Biggest Challenge</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Client
+    participant DoH as Cloudflare DoH\n1.1.1.1:443
+    participant S as Wireshark/SOC
+
+    C-&gt;&gt;DoH: HTTPS POST (encrypted DNS query)
+    Note over S: Sees only TLS traffic to 1.1.1.1:443
+    Note over S: No idea it&#39;s DNS!
+    DoH-&gt;&gt;C: HTTPS Response (encrypted DNS answer)
+    Note over S: Cannot see the domain queried
+</code></pre>
+<h4>How Should the Blue Team Handle DoH?</h4>
+<ol>
+<li><strong>Decrypt (the best option)</strong>: use TLS Inspection to see DoH traffic.</li>
+<li><strong>Disable</strong>: set up DNS canary domains — browsers such as Firefox check for them and disable DoH if they find that record.</li>
+<li><strong>Log</strong>: use an internal DoH resolver that logs every request.</li>
+<li><strong>Block IPs</strong>: block the known IPs of DoH services, such as <code>1.1.1.1</code>, <code>8.8.8.8</code>, <code>9.9.9.9</code>, on port 443.</li>
+</ol>
+<blockquote>
+<p>[!IMPORTANT]
+DoH over TLS 1.3 is much harder to detect, because even the certificate details aren&#39;t visible without decryption. The future demands TLS Inspection as a requirement, not an option.</p>
+</blockquote>
+<h3>What Does DoH Look Like in Wireshark?</h3>
+<p>If you can perform TLS decryption, DoH will appear as:</p>
+<ul>
+<li>An <strong>HTTP/2 POST request</strong> (not UDP DNS).</li>
+<li>The MIME type: <code>application/dns-message</code>.</li>
+<li>The Transaction ID: <code>0x0000</code> (unlike regular DNS).</li>
+<li>Headers separate from the data (an HTTP/2 feature).</li>
+</ul>
+<hr>
+<h2>Summary</h2>
+<h3>Summary of Malicious DNS Detection Methods</h3>
+<pre><code class="language-mermaid">mindmap
+  root[DNS Detection]
+    Normal DNS Abuse
+      TLD Analysis
+        Free/Uncommon TLDs Alert
+        Block Known Bad TLDs
+      Domain Reputation
+        VirusTotal Talos RiskIQ
+        Dont trust blindly
+      Domain Age
+        whois domain_stats tool
+        New to you domains
+      Randomness and Length
+        DGA Detection
+        High Entropy Alert
+      ASN Enrichment
+        Map IP to Organization
+        Bad ASN Rules
+      Geolocation
+        Regional restrictions
+        Pretty dashboards
+    Attacker DNS Tricks
+      Unauthorized Server
+        Block Port 53 External
+        Log all DNS attempts
+      Shared Hosting
+        Check logs before block
+        Block domain and IP
+      Record Modification
+        MFA for DNS Admin
+        Change Detection Alerts
+      DNS Tunneling
+        Long subdomains
+        Excessive queries
+        Odd query types
+      Blockchain DNS
+        Watch for .bazar .bit
+        Block OpenNIC resolvers
+      IDN Homoglyph
+        Search for xn-- in logs
+        Alert on brand lookalikes
+    Future Threats
+      DoH Challenges
+        TLS Inspection needed
+        Block DoH provider IPs
+        Internal DoH resolver
+      DoT
+        Block TCP 853 external
+      DNSSEC
+        Integrity not visibility
+</code></pre>
+<h3>Key Concepts</h3>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Quick Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Passive DNS</td>
+<td>Using existing DNS records instead of making new queries</td>
+</tr>
+<tr>
+<td>DGA</td>
+<td>Domain Generation Algorithm - malware that generates random domains daily</td>
+</tr>
+<tr>
+<td>DNS Tunneling</td>
+<td>Smuggling data through the DNS protocol</td>
+</tr>
+<tr>
+<td>IDN</td>
+<td>Internationalized Domain Name - domains with non-English characters</td>
+</tr>
+<tr>
+<td>Punycode</td>
+<td>The ASCII encoding of an IDN, starts with <code>xn--</code></td>
+</tr>
+<tr>
+<td>Homoglyph Attack</td>
+<td>Using characters from other languages that resemble English ones to deceive</td>
+</tr>
+<tr>
+<td>DoH</td>
+<td>DNS over HTTPS - encrypted DNS on port 443</td>
+</tr>
+<tr>
+<td>DoT</td>
+<td>DNS over TLS - encrypted DNS on port 853</td>
+</tr>
+<tr>
+<td>DNSSEC</td>
+<td>DNS Security Extensions - guarantees integrity, not confidentiality</td>
+</tr>
+<tr>
+<td>ASN</td>
+<td>Autonomous System Number - a number that identifies the owner of a group of IPs</td>
+</tr>
+</tbody></table>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/understanding-smtp-and-email/"><small>Previous</small>Understanding SMTP and Email</a>
+        <a class="next" href="notes/sec450/understanding-dns/"><small>Next</small>Understanding DNS</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

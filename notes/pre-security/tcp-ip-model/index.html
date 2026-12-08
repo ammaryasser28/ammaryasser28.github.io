@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCP-IP Model | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand the TCP/IP Model and how it&#39;s the actual practical framework the internet runs on, the difference between it and the OSI Model, and how…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/tcp-ip-model/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/tcp-ip-model/">
+<meta property="og:title" content="TCP-IP Model | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand the TCP/IP Model and how it&#39;s the actual practical framework the internet runs on, the difference between it and the OSI Model, and how…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/tcp-ip-model.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TCP-IP Model, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TCP-IP Model","description":"You'll understand the TCP/IP Model and how it's the actual practical framework the internet runs on, the difference between it and the OSI Model, and how…","url":"https://ammaryasser28.github.io/notes/pre-security/tcp-ip-model/","image":"https://ammaryasser28.github.io/og/pre-security/tcp-ip-model.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-19"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"TCP-IP Model","item":"https://ammaryasser28.github.io/notes/pre-security/tcp-ip-model/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">TCP-IP Model</li></ol></nav>
+      <header class="note-head"><h1>TCP-IP Model</h1>
+        <p class="meta">Pre-Security · TCP-IP &amp; the Packet Journey · Note 21 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم الـ TCP/IP Model وإزاي هو الإطار العملي الفعلي اللي الإنترنت شغال عليه، الفرق بينه وبين الـ OSI Model، وإزاي كل طبقة فيه بترتبط بطبقات الـ OSI اللي درستها قبل كده عشان الصورة تكتمل عندك.</p>
+</blockquote>
+
+</li>
+<li><a href="notes/pre-security/tcp-ip-model/#how-tcpip-works">How TCP/IP Works</a></li>
+<li><a href="notes/pre-security/tcp-ip-model/#tcpip-vs-osi-model">TCP/IP vs OSI Model</a></li>
+<li><a href="notes/pre-security/tcp-ip-model/#advantages-of-tcpip">Advantages of TCP/IP</a></li>
+<li><a href="notes/pre-security/tcp-ip-model/#limitations">Limitations</a></li>
+<li><a href="notes/pre-security/tcp-ip-model/#why-tcpip-is-preferred-over-osi">Why TCP/IP is Preferred over OSI</a></li>
+<li><a href="notes/pre-security/tcp-ip-model/#soc-analyst-perspective">SOC Analyst Perspective</a></li>
+<li><a href="notes/pre-security/tcp-ip-model/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>Overview</h2>
+<p>الـ <strong>TCP/IP Model</strong> هو إطار عمل شبكي مقسم لطبقات (Layered Networking Framework) بيشرح إزاي البيانات بتتنقل بين الأجهزة عبر الشبكة باستخدام بروتوكولات موحدة (Standardized Protocols) عشان يضمن نقل موثوق وفعال. هو أبسط وأعملي (Practical) من الـ OSI Model، وبيعتبر الإطار الأساسي اللي الإنترنت الحديث شغال عليه فعليًا.</p>
+<pre><code class="language-mermaid">flowchart TB
+    App[&quot;Application Layer&quot;]
+    Trans[&quot;Transport Layer&quot;]
+    Internet[&quot;Internet Layer&quot;]
+    Network[&quot;Network Access Layer&quot;]
+
+    App --&gt; Trans --&gt; Internet --&gt; Network
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+الفرق الجوهري بين الـ OSI والـ TCP/IP: الـ OSI <strong>إطار نظري (Theoretical)</strong> بيشرح المفاهيم بتفصيل أكتر (7 طبقات)، بينما TCP/IP <strong>إطار عملي (Practical)</strong> مبني فعليًا على البروتوكولات المستخدمة في الواقع (4 طبقات).</p>
+</blockquote>
+<hr>
+<h2>Layers of TCP/IP Model</h2>
+<h3>1. Application Layer</h3>
+<ul>
+<li><strong>Position</strong>: Top layer, closest to the user</li>
+<li><strong>Function</strong>: Interfaces applications (web browsers, email, file transfer) with the network</li>
+</ul>
+<p><strong>Key Features</strong>:</p>
+<ul>
+<li>Provides network services to user applications</li>
+<li>Supports protocols like HTTP, FTP, SMTP, DNS</li>
+<li>Handles data formatting, encryption, and session management</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+لاحظ إن الطبقة دي في TCP/IP بتغطي وظائف تلات طبقات من الـ OSI مع بعض: <strong>Application + Presentation + Session</strong>.</p>
+</blockquote>
+<h3>2. Transport Layer</h3>
+<ul>
+<li><strong>Function</strong>: Ensures reliable and efficient data delivery between devices</li>
+</ul>
+<p><strong>Key Functions</strong>:</p>
+<ul>
+<li><strong>Segmentation &amp; Reassembly</strong>: Breaks data into segments and reassembles it</li>
+<li><strong>Reliable Delivery &amp; Error Handling</strong>: TCP ensures correct delivery, resends lost data</li>
+<li><strong>Flow Control</strong>: Regulates data transmission speed</li>
+<li><strong>Multiplexing</strong>: Uses port numbers for multiple applications</li>
+</ul>
+<p><strong>Protocols</strong>:</p>
+<ul>
+<li><strong>TCP (Transmission Control Protocol)</strong>: Connection-oriented, reliable, ordered</li>
+<li><strong>UDP (User Datagram Protocol)</strong>: Connectionless, faster, suitable for live streaming or gaming</li>
+</ul>
+<h3>3. Internet Layer</h3>
+<ul>
+<li><strong>Function</strong>: Handles addressing, routing, and packaging of data for network-to-network transfer</li>
+</ul>
+<p><strong>Key Features</strong>:</p>
+<ul>
+<li><strong>Logical Addressing</strong>: Uses IP addresses for source &amp; destination</li>
+<li><strong>Packet Routing</strong>: Determines the best path for packets</li>
+<li><strong>Fragmentation &amp; Reassembly</strong>: Splits large packets, reassembles at the destination</li>
+</ul>
+<p><strong>Protocols</strong>: IP, ICMP, ARP</p>
+<blockquote>
+<p>[!NOTE]
+الطبقة دي بتقابل الـ <strong>Network Layer (Layer 3)</strong> في الـ OSI Model.</p>
+</blockquote>
+<h3>4. Network Access Layer (Link Layer)</h3>
+<ul>
+<li><strong>Function</strong>: Physical transmission of data over hardware like cables or Wi-Fi</li>
+</ul>
+<p><strong>Key Features</strong>:</p>
+<ul>
+<li>Sends &amp; receives raw bits</li>
+<li>Frames data for transmission</li>
+<li>Checks for errors using CRC/Checksum</li>
+<li>Uses MAC addresses to identify devices</li>
+<li>Manages medium access to avoid collisions</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+الطبقة دي بتغطي وظائف طبقتين من الـ OSI مع بعض: <strong>Data Link Layer + Physical Layer</strong>.</p>
+</blockquote>
+<hr>
+<h2>How TCP/IP Works</h2>
+<h3>Sending Data</h3>
+<ol>
+<li><strong>Application Layer</strong>: Creates data and passes it to the Transport Layer</li>
+<li><strong>Transport Layer</strong>: Segments data, adds TCP/UDP info</li>
+<li><strong>Internet Layer</strong>: Encapsulates segments into IP packets</li>
+<li><strong>Network Access Layer</strong>: Converts packets to frames and transmits over physical media</li>
+</ol>
+<h3>Receiving Data</h3>
+<ol>
+<li><strong>Network Access Layer</strong>: Receives frames and checks for errors</li>
+<li><strong>Internet Layer</strong>: Extracts packets, verifies correct device</li>
+<li><strong>Transport Layer</strong>: Reassembles segments, corrects errors (TCP)</li>
+<li><strong>Application Layer</strong>: Delivers data to user application</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Sending[&quot;Sending Data&quot;]
+        direction TB
+        SA[&quot;Application Layer - Creates Data&quot;] --&gt; ST[&quot;Transport Layer - Segments + TCP/UDP Header&quot;]
+        ST --&gt; SI[&quot;Internet Layer - IP Packet&quot;]
+        SI --&gt; SN[&quot;Network Access Layer - Frame + Transmit&quot;]
+    end
+
+    Medium[&quot;Physical Transmission Medium&quot;]
+
+    subgraph Receiving[&quot;Receiving Data&quot;]
+        direction TB
+        RN[&quot;Network Access Layer - Receive Frame + Check Errors&quot;] --&gt; RI[&quot;Internet Layer - Extract Packet, Verify Device&quot;]
+        RI --&gt; RT[&quot;Transport Layer - Reassemble Segments&quot;]
+        RT --&gt; RA[&quot;Application Layer - Deliver to User Application&quot;]
+    end
+
+    SN --&gt; Medium --&gt; RN
+</code></pre>
+<hr>
+<h2>TCP/IP vs OSI Model</h2>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph OSI[&quot;OSI Model - 7 Layers&quot;]
+        direction TB
+        O7[&quot;7 - Application&quot;]
+        O6[&quot;6 - Presentation&quot;]
+        O5[&quot;5 - Session&quot;]
+        O4[&quot;4 - Transport&quot;]
+        O3[&quot;3 - Network&quot;]
+        O2[&quot;2 - Data Link&quot;]
+        O1[&quot;1 - Physical&quot;]
+    end
+
+    subgraph TCPIP[&quot;TCP/IP Model - 4 Layers&quot;]
+        direction TB
+        T4[&quot;Application Layer&quot;]
+        T3[&quot;Transport Layer&quot;]
+        T2[&quot;Internet Layer&quot;]
+        T1[&quot;Network Access Layer&quot;]
+    end
+
+    O7 --&gt; T4
+    O6 --&gt; T4
+    O5 --&gt; T4
+    O4 --&gt; T3
+    O3 --&gt; T2
+    O2 --&gt; T1
+    O1 --&gt; T1
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>TCP/IP Layer</th>
+<th>Corresponding OSI Layer(s)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Application Layer</td>
+<td>Application (7) + Presentation (6) + Session (5)</td>
+</tr>
+<tr>
+<td>Transport Layer</td>
+<td>Transport (4)</td>
+</tr>
+<tr>
+<td>Internet Layer</td>
+<td>Network (3)</td>
+</tr>
+<tr>
+<td>Network Access Layer</td>
+<td>Data Link (2) + Physical (1)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Advantages of TCP/IP</h2>
+<ul>
+<li>Widely used in Internet &amp; modern networks</li>
+<li>Platform-independent</li>
+<li>Reliable communication via TCP</li>
+<li>Scalable from small networks to the global Internet</li>
+<li>Open standard, free to use</li>
+</ul>
+<hr>
+<h2>Limitations</h2>
+<ul>
+<li>Complex for beginners</li>
+<li>Layer boundaries not strictly enforced</li>
+<li>TCP overhead for error-checking</li>
+<li>Basic security requires additional protocols like TLS/SSL</li>
+<li>Original design not optimized for real-time audio/video</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+نقطة &quot;Basic security requires additional protocols like TLS/SSL&quot; مهمة جدًا - الـ TCP/IP Model في تصميمه الأساسي **مفهوش أمان مدمج (Built-in Security)**، فأي حماية للبيانات (زي التشفير) لازم تتضاف كطبقة إضافية فوقه، وده سبب رئيسي ليه الـ Application Layer Protocols بتحتاج نسخ آمنة زيHTTPS بدل HTTP، وSFTP بدل FTP.</p>
+</blockquote>
+<hr>
+<h2>Why TCP/IP is Preferred over OSI</h2>
+<ul>
+<li>Simpler structure with 4 practical layers</li>
+<li>Protocol-driven, based on real-world protocols</li>
+<li>Flexible, robust, and widely adopted</li>
+<li>Open standard with universal acceptance</li>
+<li>OSI is theoretical; TCP/IP is used in actual networks</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+رغم إن الـ OSI Model أفضل لفهم المفاهيم النظرية بالتفصيل، إلا إن <strong>TCP/IP هو اللي شغال فعليًا</strong> على أي شبكة بتحللها، فكل الـ Logs والـ Packet Captures اللي هتشوفها في شغلك اليومي مبنية على الطبقات الأربعة دي.</p>
+</blockquote>
+<pre><code class="language-mermaid">flowchart TB
+    L4[&quot;Application Layer - Phishing, Web Attacks, DNS Tunneling&quot;]
+    L3[&quot;Transport Layer - Port Scanning, SYN Flood&quot;]
+    L2[&quot;Internet Layer - IP Spoofing, ICMP Flood, Routing Attacks&quot;]
+    L1[&quot;Network Access Layer - ARP Spoofing, MAC Flooding, Physical Access&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>TCP/IP Layer</th>
+<th>Common Detection Tools</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Application Layer</td>
+<td>WAF, Email Security Gateway, DNS Logs, Proxy Logs</td>
+</tr>
+<tr>
+<td>Transport Layer</td>
+<td>IDS/IPS, NetFlow, Firewall (Port/Protocol Rules)</td>
+</tr>
+<tr>
+<td>Internet Layer</td>
+<td>Firewall, Router ACLs, IP Reputation Feeds</td>
+</tr>
+<tr>
+<td>Network Access Layer</td>
+<td>Switch Port Security, Arpwatch, NAC</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+غياب الأمان المدمج في تصميم TCP/IP الأساسي هو السبب اللي خلى معظم الهجمات الحديثة تعتمد على استغلال البروتوكولات القديمة (زي ARP وDNS) اللي اتصممت أصلاً من غير أي اعتبار أمني، فلما تحلل Traffic غريب، دايمًا اسأل نفسك: &quot;البروتوكول ده اتصمم أصلاً وهو واخد بالُه من الأمان، ولا لأ؟&quot;</p>
+</blockquote>
+<p>من ناحية الـ MITRE ATT&amp;CK، معظم التقنيات اللي اتغطت في دروس الـ OSI Layers السابقة (زي <strong>T1046, T1498, T1499, T1557, T1566, T1190</strong>) بتتوزع فعليًا على نفس الطبقات الأربعة دي في TCP/IP، وده بيأكد إن فهم الطبقتين مع بعض (OSI للتفصيل، TCP/IP للتطبيق العملي) هو أساس أي تحليل Threat Hunting قوي.</p>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>TCP/IP Model</strong> هو الإطار العملي الفعلي اللي الإنترنت شغال عليه، وبيتكون من <strong>4 طبقات</strong>: Application, Transport, Internet, Network Access</li>
+<li>كل طبقة بتقابل واحدة أو أكتر من طبقات الـ <strong>OSI Model</strong> (Application Layer بتغطي Layers 5-7، وNetwork Access بتغطي Layers 1-2)</li>
+<li>عملية إرسال واستقبال البيانات بتمر بنفس فكرة <strong>Encapsulation/Decapsulation</strong> اللي درستها في الـ OSI Model</li>
+<li>المميزات: بساطة، انتشار عالمي، موثوقية، وقابلية للتوسع / العيوب: مفيش أمان مدمج، وتعقيد نسبي للمبتدئين</li>
+<li>TCP/IP بيتفضل على OSI عمليًا لأنه <strong>Protocol-Driven</strong> ومبني على الواقع الفعلي للشبكات، بينما OSI أداة تعليمية نظرية أكتر</li>
+<li>من ناحية الـ SOC: فهم التطابق بين الطبقتين ضروري عشان تربط أي Tool أو Log بمكانه الصحيح، وغياب الأمان الأصلي في TCP/IP هو السبب الجذري لمعظم الثغرات في البروتوكولات القديمة (ARP, DNS, إلخ)</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll understand the TCP/IP Model and how it&#39;s the actual practical framework the internet runs on, the difference between it and the OSI Model, and how each of its layers maps to the OSI layers you studied earlier, so the full picture comes together.</p>
+</blockquote>
+
+</li>
+<li><a href="notes/pre-security/tcp-ip-model/#how-tcpip-works">How TCP/IP Works</a></li>
+<li><a href="notes/pre-security/tcp-ip-model/#tcpip-vs-osi-model">TCP/IP vs OSI Model</a></li>
+<li><a href="notes/pre-security/tcp-ip-model/#advantages-of-tcpip">Advantages of TCP/IP</a></li>
+<li><a href="notes/pre-security/tcp-ip-model/#limitations">Limitations</a></li>
+<li><a href="notes/pre-security/tcp-ip-model/#why-tcpip-is-preferred-over-osi">Why TCP/IP is Preferred over OSI</a></li>
+<li><a href="notes/pre-security/tcp-ip-model/#soc-analyst-perspective">SOC Analyst Perspective</a></li>
+<li><a href="notes/pre-security/tcp-ip-model/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>Overview</h2>
+<p>The <strong>TCP/IP Model</strong> is a layered networking framework that explains how data moves between devices across a network using Standardized Protocols to ensure reliable and efficient transfer. It is simpler and more Practical than the OSI Model, and it&#39;s considered the core framework the modern internet actually runs on.</p>
+<pre><code class="language-mermaid">flowchart TB
+    App[&quot;Application Layer&quot;]
+    Trans[&quot;Transport Layer&quot;]
+    Internet[&quot;Internet Layer&quot;]
+    Network[&quot;Network Access Layer&quot;]
+
+    App --&gt; Trans --&gt; Internet --&gt; Network
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+The fundamental difference between OSI and TCP/IP: OSI is a <strong>Theoretical framework</strong> that explains the concepts in more detail (7 layers), while TCP/IP is a <strong>Practical framework</strong> actually built on the protocols used in the real world (4 layers).</p>
+</blockquote>
+<hr>
+<h2>Layers of TCP/IP Model</h2>
+<h3>1. Application Layer</h3>
+<ul>
+<li><strong>Position</strong>: Top layer, closest to the user</li>
+<li><strong>Function</strong>: Interfaces applications (web browsers, email, file transfer) with the network</li>
+</ul>
+<p><strong>Key Features</strong>:</p>
+<ul>
+<li>Provides network services to user applications</li>
+<li>Supports protocols like HTTP, FTP, SMTP, DNS</li>
+<li>Handles data formatting, encryption, and session management</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+Notice that this layer in TCP/IP covers the functions of three OSI layers together: <strong>Application + Presentation + Session</strong>.</p>
+</blockquote>
+<h3>2. Transport Layer</h3>
+<ul>
+<li><strong>Function</strong>: Ensures reliable and efficient data delivery between devices</li>
+</ul>
+<p><strong>Key Functions</strong>:</p>
+<ul>
+<li><strong>Segmentation &amp; Reassembly</strong>: Breaks data into segments and reassembles it</li>
+<li><strong>Reliable Delivery &amp; Error Handling</strong>: TCP ensures correct delivery, resends lost data</li>
+<li><strong>Flow Control</strong>: Regulates data transmission speed</li>
+<li><strong>Multiplexing</strong>: Uses port numbers for multiple applications</li>
+</ul>
+<p><strong>Protocols</strong>:</p>
+<ul>
+<li><strong>TCP (Transmission Control Protocol)</strong>: Connection-oriented, reliable, ordered</li>
+<li><strong>UDP (User Datagram Protocol)</strong>: Connectionless, faster, suitable for live streaming or gaming</li>
+</ul>
+<h3>3. Internet Layer</h3>
+<ul>
+<li><strong>Function</strong>: Handles addressing, routing, and packaging of data for network-to-network transfer</li>
+</ul>
+<p><strong>Key Features</strong>:</p>
+<ul>
+<li><strong>Logical Addressing</strong>: Uses IP addresses for source &amp; destination</li>
+<li><strong>Packet Routing</strong>: Determines the best path for packets</li>
+<li><strong>Fragmentation &amp; Reassembly</strong>: Splits large packets, reassembles at the destination</li>
+</ul>
+<p><strong>Protocols</strong>: IP, ICMP, ARP</p>
+<blockquote>
+<p>[!NOTE]
+This layer corresponds to the <strong>Network Layer (Layer 3)</strong> in the OSI Model.</p>
+</blockquote>
+<h3>4. Network Access Layer (Link Layer)</h3>
+<ul>
+<li><strong>Function</strong>: Physical transmission of data over hardware like cables or Wi-Fi</li>
+</ul>
+<p><strong>Key Features</strong>:</p>
+<ul>
+<li>Sends &amp; receives raw bits</li>
+<li>Frames data for transmission</li>
+<li>Checks for errors using CRC/Checksum</li>
+<li>Uses MAC addresses to identify devices</li>
+<li>Manages medium access to avoid collisions</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+This layer covers the functions of two OSI layers together: <strong>Data Link Layer + Physical Layer</strong>.</p>
+</blockquote>
+<hr>
+<h2>How TCP/IP Works</h2>
+<h3>Sending Data</h3>
+<ol>
+<li><strong>Application Layer</strong>: Creates data and passes it to the Transport Layer</li>
+<li><strong>Transport Layer</strong>: Segments data, adds TCP/UDP info</li>
+<li><strong>Internet Layer</strong>: Encapsulates segments into IP packets</li>
+<li><strong>Network Access Layer</strong>: Converts packets to frames and transmits over physical media</li>
+</ol>
+<h3>Receiving Data</h3>
+<ol>
+<li><strong>Network Access Layer</strong>: Receives frames and checks for errors</li>
+<li><strong>Internet Layer</strong>: Extracts packets, verifies correct device</li>
+<li><strong>Transport Layer</strong>: Reassembles segments, corrects errors (TCP)</li>
+<li><strong>Application Layer</strong>: Delivers data to user application</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Sending[&quot;Sending Data&quot;]
+        direction TB
+        SA[&quot;Application Layer - Creates Data&quot;] --&gt; ST[&quot;Transport Layer - Segments + TCP/UDP Header&quot;]
+        ST --&gt; SI[&quot;Internet Layer - IP Packet&quot;]
+        SI --&gt; SN[&quot;Network Access Layer - Frame + Transmit&quot;]
+    end
+
+    Medium[&quot;Physical Transmission Medium&quot;]
+
+    subgraph Receiving[&quot;Receiving Data&quot;]
+        direction TB
+        RN[&quot;Network Access Layer - Receive Frame + Check Errors&quot;] --&gt; RI[&quot;Internet Layer - Extract Packet, Verify Device&quot;]
+        RI --&gt; RT[&quot;Transport Layer - Reassemble Segments&quot;]
+        RT --&gt; RA[&quot;Application Layer - Deliver to User Application&quot;]
+    end
+
+    SN --&gt; Medium --&gt; RN
+</code></pre>
+<hr>
+<h2>TCP/IP vs OSI Model</h2>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph OSI[&quot;OSI Model - 7 Layers&quot;]
+        direction TB
+        O7[&quot;7 - Application&quot;]
+        O6[&quot;6 - Presentation&quot;]
+        O5[&quot;5 - Session&quot;]
+        O4[&quot;4 - Transport&quot;]
+        O3[&quot;3 - Network&quot;]
+        O2[&quot;2 - Data Link&quot;]
+        O1[&quot;1 - Physical&quot;]
+    end
+
+    subgraph TCPIP[&quot;TCP/IP Model - 4 Layers&quot;]
+        direction TB
+        T4[&quot;Application Layer&quot;]
+        T3[&quot;Transport Layer&quot;]
+        T2[&quot;Internet Layer&quot;]
+        T1[&quot;Network Access Layer&quot;]
+    end
+
+    O7 --&gt; T4
+    O6 --&gt; T4
+    O5 --&gt; T4
+    O4 --&gt; T3
+    O3 --&gt; T2
+    O2 --&gt; T1
+    O1 --&gt; T1
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>TCP/IP Layer</th>
+<th>Corresponding OSI Layer(s)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Application Layer</td>
+<td>Application (7) + Presentation (6) + Session (5)</td>
+</tr>
+<tr>
+<td>Transport Layer</td>
+<td>Transport (4)</td>
+</tr>
+<tr>
+<td>Internet Layer</td>
+<td>Network (3)</td>
+</tr>
+<tr>
+<td>Network Access Layer</td>
+<td>Data Link (2) + Physical (1)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Advantages of TCP/IP</h2>
+<ul>
+<li>Widely used in Internet &amp; modern networks</li>
+<li>Platform-independent</li>
+<li>Reliable communication via TCP</li>
+<li>Scalable from small networks to the global Internet</li>
+<li>Open standard, free to use</li>
+</ul>
+<hr>
+<h2>Limitations</h2>
+<ul>
+<li>Complex for beginners</li>
+<li>Layer boundaries not strictly enforced</li>
+<li>TCP overhead for error-checking</li>
+<li>Basic security requires additional protocols like TLS/SSL</li>
+<li>Original design not optimized for real-time audio/video</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+The point &quot;Basic security requires additional protocols like TLS/SSL&quot; is very important - the TCP/IP Model in its original design <strong>has no Built-in Security</strong>, so any data protection (such as encryption) has to be added as an extra layer on top of it, which is a major reason why Application Layer Protocols need secure versions such as HTTPS instead of HTTP, and SFTP instead of FTP.</p>
+</blockquote>
+<hr>
+<h2>Why TCP/IP is Preferred over OSI</h2>
+<ul>
+<li>Simpler structure with 4 practical layers</li>
+<li>Protocol-driven, based on real-world protocols</li>
+<li>Flexible, robust, and widely adopted</li>
+<li>Open standard with universal acceptance</li>
+<li>OSI is theoretical; TCP/IP is used in actual networks</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+Although the OSI Model is better for understanding the theoretical concepts in detail, <strong>TCP/IP is what actually runs</strong> on any network you analyze, so all the Logs and Packet Captures you&#39;ll see in your daily work are built on these four layers.</p>
+</blockquote>
+<pre><code class="language-mermaid">flowchart TB
+    L4[&quot;Application Layer - Phishing, Web Attacks, DNS Tunneling&quot;]
+    L3[&quot;Transport Layer - Port Scanning, SYN Flood&quot;]
+    L2[&quot;Internet Layer - IP Spoofing, ICMP Flood, Routing Attacks&quot;]
+    L1[&quot;Network Access Layer - ARP Spoofing, MAC Flooding, Physical Access&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>TCP/IP Layer</th>
+<th>Common Detection Tools</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Application Layer</td>
+<td>WAF, Email Security Gateway, DNS Logs, Proxy Logs</td>
+</tr>
+<tr>
+<td>Transport Layer</td>
+<td>IDS/IPS, NetFlow, Firewall (Port/Protocol Rules)</td>
+</tr>
+<tr>
+<td>Internet Layer</td>
+<td>Firewall, Router ACLs, IP Reputation Feeds</td>
+</tr>
+<tr>
+<td>Network Access Layer</td>
+<td>Switch Port Security, Arpwatch, NAC</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+The lack of built-in security in TCP/IP&#39;s original design is the reason most modern attacks rely on exploiting old protocols (such as ARP and DNS) that were originally designed without any security considerations. So when you analyze unusual Traffic, always ask yourself: &quot;Was this protocol originally designed with security in mind, or not?&quot;</p>
+</blockquote>
+<p>From a MITRE ATT&amp;CK standpoint, most of the techniques covered in the previous OSI Layers lessons (such as <strong>T1046, T1498, T1499, T1557, T1566, T1190</strong>) actually map onto these same four TCP/IP layers, which confirms that understanding both models together (OSI for detail, TCP/IP for practical application) is the foundation of any strong Threat Hunting analysis.</p>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>The <strong>TCP/IP Model</strong> is the actual practical framework the internet runs on, and it consists of <strong>4 layers</strong>: Application, Transport, Internet, Network Access</li>
+<li>Each layer corresponds to one or more layers of the <strong>OSI Model</strong> (the Application Layer covers Layers 5-7, and Network Access covers Layers 1-2)</li>
+<li>Sending and receiving data goes through the same <strong>Encapsulation/Decapsulation</strong> idea you studied in the OSI Model</li>
+<li>Advantages: simplicity, global adoption, reliability, and scalability / Disadvantages: no built-in security, and relative complexity for beginners</li>
+<li>TCP/IP is preferred over OSI in practice because it&#39;s <strong>Protocol-Driven</strong> and built on how networks actually work, while OSI is more of a theoretical teaching tool</li>
+<li>From a SOC standpoint: understanding how the two models map to each other is essential for placing any Tool or Log in its correct position, and the lack of native security in TCP/IP is the root cause of most vulnerabilities in old protocols (ARP, DNS, etc.)</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/application-layer/"><small>Previous</small>Application Layer</a>
+        <a class="next" href="notes/pre-security/data-transmission-and-encapsulation/"><small>Next</small>Data Transmission &amp; Encapsulation</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

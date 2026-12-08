@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pyramid of Pain | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what the Pyramid of Pain is, how each type of indicator (from a simple Hash all the way up to complex TTPs) affects the attacker…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/pyramid-of-pain/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/pyramid-of-pain/">
+<meta property="og:title" content="Pyramid of Pain | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what the Pyramid of Pain is, how each type of indicator (from a simple Hash all the way up to complex TTPs) affects the attacker…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/pyramid-of-pain.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pyramid of Pain, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Pyramid of Pain","description":"You'll understand what the Pyramid of Pain is, how each type of indicator (from a simple Hash all the way up to complex TTPs) affects the attacker…","url":"https://ammaryasser28.github.io/notes/essentials/pyramid-of-pain/","image":"https://ammaryasser28.github.io/og/essentials/pyramid-of-pain.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-06-21"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Pyramid of Pain","item":"https://ammaryasser28.github.io/notes/essentials/pyramid-of-pain/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Pyramid of Pain</li></ol></nav>
+      <header class="note-head"><h1>Pyramid of Pain</h1>
+        <p class="meta">Cybersecurity Essentials · Security Frameworks · Note 7 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إيه هو ال <strong>Pyramid of Pain</strong>، وإزاي كل نوع من الـ Indicators (من الـ Hash البسيط لحد الـ TTPs المعقدة) بيأثر بشكل مختلف على الـ Attacker لما تكتشفه، وإزاي كـ SOC Analyst تقدر تستخدم الهرم ده عشان تحدد فين تركّز جهدك في الـ Detection عشان تبقى أكتر إزعاج (Pain) للمهاجم.</p>
+</blockquote>
+
+<hr>
+<h2>What is the Pyramid of Pain?</h2>
+<p>الـ <strong>Pyramid of Pain</strong> هو Model اتعمل بمعرفة <strong>David Bianco</strong>، وبيوضح العلاقة بين أنواع الـ <strong>Indicators of Compromise (IOCs)</strong> اللي ممكن تكتشفها كـ Defender، ومدى الـ &quot;ألم&quot; (Pain) اللي هتسببه للـ Attacker لو قدرت تكتشف وتحجب الـ Indicator ده.</p>
+<p>الفكرة الأساسية: مش كل الـ IOCs ليهم نفس القيمة. لو اكتشفت IP Address واتش، الـ Attacker هيغيّره في ثواني. لكن لو اكتشفت الـ <strong>TTPs</strong> بتاعته (يعني الأسلوب اللي بيشتغل بيه)، هيبقى مضطر يعيد بناء طريقة هجومه بالكامل — وده بياخد منه وقت وفلوس ومجهود حقيقي.</p>
+<pre><code class="language-mermaid">graph TD
+    A[TTPs] --- B[Tools]
+    B --- C[Network Artifacts]
+    C --- D[Host Artifacts]
+    D --- E[Domain Names]
+    E --- F[IP Addresses]
+    F --- G[Hash Values]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+كل ما اتصعدت لفوق في الهرم، كل ما كان الاكتشاف أصعب عليك كـ Defender، لكن في نفس الوقت كل ما كان أكتر إيلاماً (Painful) للـ Attacker. الهدف الاستراتيجي لأي SOC ناضج إنه ميقفش عند القاعدة (Hashes و IPs) لوحدها، لازم يطلع لفوق.</p>
+</blockquote>
+<p>الهرم اتلوّن تقليدياً بالألوان دي من القاعدة للقمة:</p>
+<table>
+<thead>
+<tr>
+<th>اللون</th>
+<th>المستوى</th>
+<th>درجة الألم على الـ Attacker</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Green</td>
+<td>Hash Values</td>
+<td>Trivial — تافه</td>
+</tr>
+<tr>
+<td>Green</td>
+<td>IP Addresses</td>
+<td>Easy — سهل</td>
+</tr>
+<tr>
+<td>Teal</td>
+<td>Domain Names</td>
+<td>Simple — بسيط</td>
+</tr>
+<tr>
+<td>Yellow</td>
+<td>Host Artifacts</td>
+<td>Annoying — مزعج</td>
+</tr>
+<tr>
+<td>Yellow</td>
+<td>Network Artifacts</td>
+<td>Annoying — مزعج</td>
+</tr>
+<tr>
+<td>Orange</td>
+<td>Tools</td>
+<td>Challenging — صعب</td>
+</tr>
+<tr>
+<td>Red</td>
+<td>TTPs</td>
+<td>Tough! — قاسي جداً</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+لما تشتغل Threat Hunting أو تكتب Detection Rule جديدة، اسأل نفسك دايماً: &quot;أنا بكتشف إيه دلوقتي؟ هل ده Hash بس، ولا أنا بكشف الـ Behavior الحقيقي بتاع الـ Attacker؟&quot; كل ما اتصعدت في الهرم كل ما الـ Detection بتاعك بقى أكتر مقاومة للتغيير من الطرف التاني.</p>
+</blockquote>
+<hr>
+<h2>Level 1: Hash Values</h2>
+<h3>إيه هو الـ Hash Value؟</h3>
+<p>الـ Hash Value هو رقم بطول ثابت بيتولّد من تشغيل ملف معين على خوارزمية Hashing معينة، وبيستخدم عشان &quot;يبصم&quot; الملف ده بشكل فريد (Unique Identifier). أشهر الخوارزميات:</p>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Year</th>
+<th>Bit Length</th>
+<th>Hex Digits</th>
+<th>الحالة الأمنية</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MD5</td>
+<td>1992</td>
+<td>128-bit</td>
+<td>32</td>
+<td>غير آمن، عرضة لـ Collision Attacks (RFC 6151)</td>
+</tr>
+<tr>
+<td>SHA-1</td>
+<td>1995</td>
+<td>160-bit</td>
+<td>40</td>
+<td>اتعمله Deprecate من NIST سنة 2011، اتمنع استخدامه في Digital Signatures آخر 2013</td>
+</tr>
+<tr>
+<td>SHA-2 (SHA-256)</td>
+<td>2001</td>
+<td>256-bit</td>
+<td>64</td>
+<td>الموصى بيه حالياً (NIST/NSA)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+&quot;Collision&quot; يعني إنك تلاقي ملفين مختلفين تماماً بس بنفس الـ Hash Value. لو ده حصل، الخوارزمية بقت غير موثوقة لأنك مش هتقدر تتأكد إن الملف فعلاً هو نفسه.</p>
+</blockquote>
+<h3>ليه الـ Hash في قاع الهرم؟</h3>
+<p>من منظور <strong>SOC Analyst</strong>، الـ Hash هو أسهل IOC تستخدمه — تقدر تـ Lookup الـ Hash على أدوات زي <strong>VirusTotal</strong> أو <strong>Metadefender Cloud - OPSWAT</strong> وتعرف فوراً لو الملف معروف إنه Malicious.</p>
+<p>المشكلة إن أي تعديل بسيط جداً في الملف — حتى لو حرف واحد إتضاف في الآخر — بيغيّر الـ Hash بالكامل. يعني الـ Attacker ممكن &quot;يهرب&quot; من الـ Detection بأقل مجهود ممكن.</p>
+<pre><code class="language-powershell"># قبل التعديل
+PS C:\Users\THM\Downloads&gt; Get-FileHash .\OpenVPN_2.5.1_I601_amd64.msi -Algorithm MD5
+Algorithm Hash                             Path
+_________ ____                             ____
+MD5       D1A008E3A606F24590A02B853E955CF7  ...OpenVPN_2.5.1_I601_amd64.msi
+
+# الـ Attacker بيضيف سطر بسيط جداً للملف
+PS C:\Users\THM\Downloads&gt; echo &quot;AppendTheHash&quot; &gt;&gt; .\OpenVPN_2.5.1_I601_amd64.msi
+
+# بعد التعديل - الـ Hash اتغيّر بالكامل
+PS C:\Users\THM\Downloads&gt; Get-FileHash .\OpenVPN_2.5.1_I601_amd64.msi -Algorithm MD5
+Algorithm Hash                             Path
+_________ ____                             ____
+MD5       9D52B46F5DE41B73418F8E0DACEC5E9F  ...OpenVPN_2.5.1_I601_amd64.msi
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+متعتمدش بس على File Hashes كـ IOC الأساسي بتاعك في الـ Threat Hunting. مع كثرة الـ Variants من نفس الـ Malware Family، الاعتماد على الـ Hash لوحده هيخليك دايماً ورا الـ Attacker بخطوة، لأنه بيقدر يغيّره في ثانية.</p>
+</blockquote>
+<h3>مصادر مفيدة لـ Hash Lookup</h3>
+<ul>
+<li><strong>VirusTotal</strong> — بيدّيك الـ Filename كمان جنب الـ Hash، وغالباً بيظهرلك أسماء زي <code>m_croetian.wnry</code> كمثال على ملف Ransomware.</li>
+<li><strong>Metadefender Cloud - OPSWAT</strong></li>
+<li><strong>The DFIR Report</strong> و <strong>Trellix Threat Research Blogs</strong> — تقارير حقيقية بتحط الـ Hashes بتاعة العينات في الآخر.</li>
+</ul>
+<hr>
+<h2>Level 2: IP Addresses</h2>
+<p>الـ IP Address هو العنوان اللي بيحدد أي جهاز على الشبكة — من جهاز الـ Desktop العادي لحد كاميرات الـ CCTV. في سياق الـ Pyramid of Pain، إحنا بنشوف الـ IP كـ Indicator يقدر يدلنا على نشاط الـ Attacker (مثلاً Server بيستضيف C2).</p>
+<h3>ليه لسه سهل على الـ Attacker يغيّره؟</h3>
+<p>التكتيك الدفاعي الشائع هو الـ <strong>Blocking/Dropping</strong> للـ IP عند الـ Firewall أو الـ Perimeter. بس ده مش حل نهائي، لأن أي مهاجم متمرس بيقدر يحجز IP جديد ويكمل شغله بسهولة.</p>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Attackers المحترفين بيستخدموا تقنية اسمها <strong>Fast Flux</strong>. دي تقنية DNS بيستخدمها الـ Botnets عشان يخبوا أنشطة الـ Phishing أو Web Proxying أو Malware Delivery خلف Compromised Hosts شغالة كـ Proxies. الفكرة إن دومين واحد بيترابط بعدد كبير من الـ IPs اللي بتتغيّر باستمرار، وده بيخلي تتبع وحجب الـ C2 Server صعب جداً.</p>
+</blockquote>
+<pre><code class="language-mermaid">graph LR
+    Domain[Malicious Domain] --&gt; IP1[IP 1]
+    Domain --&gt; IP2[IP 2]
+    Domain --&gt; IP3[IP 3]
+    Domain --&gt; IP4[IP N ...]
+    IP1 --&gt; C2[Actual C2 Server]
+    IP2 --&gt; C2
+    IP3 --&gt; C2
+    IP4 --&gt; C2
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+أي IP Address بتشوفه في تقرير Malware Analysis أو Threat Intel (زي تقارير any.run) متتفاعلش معاه أبداً بشكل مباشر (متفتحوش في المتصفح، متعملوش Ping أو Connect). ده Indicator لغرض التحليل والـ Blocking بس، مش للتجربة.</p>
+</blockquote>
+<h3>Detection Tip</h3>
+<p>من منظور SOC، تقدر تستخدم منصات الـ Sandboxing زي <strong>any.run</strong> عشان تشوف الـ Network Connections اللي الـ Sample بيعملها أثناء الـ Detonation (لحظة تشغيل العينة في بيئة معزولة):</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>بيوضحلك إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP Requests</td>
+<td>الموارد اللي اتطلبت من Web Server (Dropper, Callback)</td>
+</tr>
+<tr>
+<td>Connections</td>
+<td>أي اتصالات اتعملت (C2 Traffic, FTP Upload/Download)</td>
+</tr>
+<tr>
+<td>DNS Requests</td>
+<td>الـ Domains اللي اتسألت — Malware غالباً بيعمل DNS Request الأول عشان يتأكد إنه متصل بالإنترنت وإنه مش جوه Sandbox</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Level 3: Domain Names</h2>
+<p>الانتقال من اللون الأخضر للـ Teal بيعكس إن الـ Domain Name أصعب شوية على الـ Attacker إنه يغيّره مقارنة بالـ IP، لأنه محتاج يشتري الدومين، يسجله، ويعدّل DNS Records — خطوات بتاخد وقت وفلوس.</p>
+<blockquote>
+<p>[!NOTE]
+الـ Domain Name بيتكون من Domain + Top-Level Domain (زي <code>evilcorp.com</code>)، أو ممكن يكون فيه Sub-domain كمان (زي <code>tryhackme.evilcorp.com</code>). تفاصيل الـ DNS نفسه هتلاقيها في مادة منفصلة عن الـ DNS.</p>
+</blockquote>
+<p>بس للأسف، كتير من مزودين الـ DNS عندهم معايير ضعيفة وبيوفروا APIs بتسهّل على الـ Attacker إنه يغيّر الدومين بسرعة أكبر من المتوقع.</p>
+<h3>Punycode Attack</h3>
+<p>ده من أخطر الأساليب اللي بتستخدم في الـ Domain Spoofing. الفكرة إن:</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Punycode</strong> هي طريقة لتحويل كلمات مكتوبة بحروف مش ASCII (زي حروف بـ Unicode) لصيغة ASCII قابلة للترميز. الـ Attacker بيستغل كده إنه يسجل دومين شكله طبق الأصل من دومين حقيقي، باستخدام حروف Unicode تشبه بصرياً الحروف اللاتينية.</p>
+</blockquote>
+<p>مثال: الـ Attacker بيسجل <code>adıdas.de</code> (بحرف الـ &quot;ı&quot; التركي بدل الـ &quot;i&quot; العادي)، واللي فعلياً بيترجم لـ:</p>
+<pre><code>http://xn--addas-o4a.de/
+</code></pre>
+<p>الموقع بيبان للمستخدم العادي بالظبط زي <code>adidas.de</code> الحقيقي، لكنه في الحقيقة دومين تاني تماماً.</p>
+<blockquote>
+<p>[!TIP]
+المتصفحات الحديثة (Chrome, Edge, Safari, IE) بقت كويسة في إنها تترجم الحروف المشفّرة دي وتوريك الـ Punycode الكامل في شريط العنوان بدل الشكل المضلِّل — لكن ده مش ضمان كافي، الـ Detection الحقيقي بيكون من خلال الـ Proxy Logs أو Web Server Logs.</p>
+</blockquote>
+<h3>URL Shorteners كأداة إخفاء</h3>
+<p>الـ Attackers كمان بيستخدموا خدمات اختصار الروابط عشان يخبوا الدومين الخبيث:</p>
+<pre><code>bit.ly | goo.gl | ow.ly | s.id | smarturl.it | tiny.pl | tinyurl.com | x.co
+</code></pre>
+<blockquote>
+<p>[!TIP]
+تقدر تكشف الرابط الحقيقي ورا أغلب الـ Shorteners دي عن طريق إضافة علامة <code>+</code> في آخر الرابط المختصر قبل ما تفتحه — ده بيوريك صفحة الـ Preview بدل ما يحوّلك مباشرة.</p>
+</blockquote>
+<hr>
+<h2>Level 4: Host Artifacts</h2>
+<p>دخلنا منطقة الـ <strong>Yellow Zone</strong>. هنا الـ Attacker بيبدأ يحس بإزعاج حقيقي، لأنه لو الـ Detection بتاعك قوي على المستوى ده، هيضطر يرجع يعدّل في أدواته وأسلوبه — وده وقت ومجهود حقيقي مش بس تغيير IP أو Domain.</p>
+<p>الـ Host Artifacts هي أي آثار بيسيبها الـ Attacker على الجهاز المُصاب نفسه:</p>
+<ul>
+<li><strong>Registry values</strong> اتعدّلت أو اتضافت</li>
+<li><strong>Suspicious process execution</strong> (مثلاً Word بيشغّل PowerShell فجأة)</li>
+<li><strong>Dropped files</strong> بواسطة الـ Malicious Application</li>
+<li>أي حاجة Exclusive للـ Threat ده تحديداً</li>
+</ul>
+<pre><code class="language-mermaid">graph TD
+    A[Malicious Word Document Opened] --&gt; B[Spawns Suspicious Child Process]
+    B --&gt; C[Process Drops File in Temp Folder]
+    C --&gt; D[Registry Key Modified for Persistence]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+مثال كلاسيكي: مستند Word بيفتح وفجأة بيشغّل <code>powershell.exe</code> أو <code>cmd.exe</code> كـ Child Process. ده Pattern معروف لمعظم الـ Maldoc Attacks، وده Detection ممتاز تقدر تعمله على مستوى الـ EDR من خلال مراقبة الـ Parent-Child Process Relationships.</p>
+</blockquote>
+<p><strong>خريطة MITRE ATT&amp;CK المرتبطة:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>ID</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Phishing (Maldoc Delivery)</td>
+<td>T1566</td>
+</tr>
+<tr>
+<td>Command and Scripting Interpreter (PowerShell)</td>
+<td>T1059.001</td>
+</tr>
+<tr>
+<td>Boot or Logon Autostart Execution (Registry Run Keys)</td>
+<td>T1547.001</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Level 5: Network Artifacts</h2>
+<p>برضه في الـ Yellow Zone، بس بنشوف هنا آثار على مستوى الـ <strong>Traffic</strong> مش على الـ Host. لو قدرت تكتشف وترد على التهديد على المستوى ده، الـ Attacker هيحتاج وقت أطول عشان يرجع يعدّل تكتيكاته أو أدواته — وده بيدّيك Window أوسع للـ Detection والـ Response.</p>
+<p>أمثلة على Network Artifacts:</p>
+<ul>
+<li><strong>User-Agent String</strong> غريب أو مش متعارف عليه في بيئتك</li>
+<li>معلومات <strong>C2</strong> (Command and Control)</li>
+<li><strong>URI Patterns</strong> متكررة في طلبات HTTP POST</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+الـ User-Agent معرّف في <strong>RFC 2616</strong> كـ Request-Header Field بيحمل معلومات عن البرنامج اللي بيبعت الـ Request. الـ Malware Authors أحياناً بيستخدموا User-Agent ثابت ومميز في كل عينة من الأداة بتاعتهم — وده نقطة ضعف تقدر تستغلها كـ Defender.</p>
+</blockquote>
+<h3>إزاي تكتشف Network Artifacts؟</h3>
+<p>من خلال تحليل ملفات <strong>PCAP</strong> باستخدام أدوات زي <strong>Wireshark</strong> أو <strong>TShark</strong>، أو من خلال <strong>IDS Alerts</strong> من أدوات زي <strong>Snort</strong>.</p>
+<pre><code class="language-bash"># استخراج الـ Host والـ User-Agent من كل HTTP Request جوه ملف PCAP
+tshark -Y http.request -T fields -e http.host -e http.user_agent -r analysis_file.pcap
+</code></pre>
+<p>الأمر ده بيدّيك جدول بسيط فيه كل الـ Hosts اللي اتعملها Request مع الـ User-Agent المستخدم — ده مفيد جداً لو عايز تطابق العينة دي مع Trojan معروف زي <strong>Emotet</strong> بناءً على الـ User-Agent String المميز بتاعه.</p>
+<blockquote>
+<p>[!TIP]
+لو لقيت User-Agent غريب بيتكرر على كذا Host في بيئتك، ده Signal قوي إنك ممكن تبني عليه <strong>Detection Rule</strong> (في Snort/Suricata مثلاً) تحجب أو تنبّه على أي Traffic بنفس الـ Pattern.</p>
+</blockquote>
+<p><strong>خريطة MITRE ATT&amp;CK المرتبطة:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>ID</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Application Layer Protocol (Web Protocols / C2)</td>
+<td>T1071.001</td>
+</tr>
+<tr>
+<td>Non-Standard Port</td>
+<td>T1571</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Level 6: Tools</h2>
+<p>وصلنا للـ <strong>Orange Zone</strong>. هنا فعلياً الموضوع بقى تحدّي حقيقي للـ Attacker. لو كشفت الأداة نفسها (مش بس نتيجة استخدامها)، الـ Attacker مش بس هيحتاج يغيّر إعدادات — هيحتاج يبني أداة جديدة من الصفر أو يدور على بديل، وده ممكن يكلفه فلوس وتدريب ووقت طويل.</p>
+<p>الـ &quot;Tools&quot; هنا بتشمل:</p>
+<ul>
+<li><strong>Maldocs</strong> (Malicious Macro Documents) لاستخدامها في الـ Spearphishing</li>
+<li><strong>Backdoors</strong> لإنشاء C2</li>
+<li>ملفات <strong>.EXE / .DLL</strong> مخصصة</li>
+<li><strong>Payloads</strong></li>
+<li><strong>Password Crackers</strong></li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+مثال: Trojan بيسقّط ملف اسمه <code>Stealer.exe</code> في مجلد الـ Temp ثم بيشغّله. لو قدرت تكشف الأداة دي بالـ Signature بتاعتها — مش بس الـ Hash بتاعها — يبقى أي نسخة معدّلة منها هتتكشف برضه.</p>
+</blockquote>
+<h3>أسلحتك ضد الـ Attacker على المستوى ده</h3>
+<table>
+<thead>
+<tr>
+<th>الأداة/المصدر</th>
+<th>الاستخدام</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>YARA Rules</strong></td>
+<td>كتابة قواعد بتطابق Patterns جوه الكود نفسه، مش بس الـ Hash</td>
+</tr>
+<tr>
+<td><strong>Antivirus Signatures</strong></td>
+<td>كشف الأداة بناءً على سلوكها أو بنيتها</td>
+</tr>
+<tr>
+<td><strong>MalwareBazaar</strong> و <strong>Malshare</strong></td>
+<td>مصادر لعينات Malware ومعلومات Feeds للـ Threat Hunting</td>
+</tr>
+<tr>
+<td><strong>SOC Prime Threat Detection Marketplace</strong></td>
+<td>قواعد Detection جاهزة بتغطي آخر CVEs المستغَلة فعلياً</td>
+</tr>
+<tr>
+<td><strong>SSDeep (Fuzzy Hashing)</strong></td>
+<td>يقدر يطابق ملفين عندهم اختلافات بسيطة بناءً على تشابه الـ Hash، مش تطابق تام</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+الـ <strong>Fuzzy Hashing</strong> (زي SSDeep) هو الحل لمشكلة الـ Hash التقليدي اللي بيتغيّر مع أي تعديل بسيط. هو بيعمل Similarity Analysis، يعني لو الـ Attacker عدّل نسبة بسيطة من الأداة، لسه تقدر تربطها بالعينة الأصلية.</p>
+</blockquote>
+<p><strong>خريطة MITRE ATT&amp;CK المرتبطة:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>ID</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Obfuscated Files or Information</td>
+<td>T1027</td>
+</tr>
+<tr>
+<td>Ingress Tool Transfer</td>
+<td>T1105</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Level 7: TTPs (Tactics, Techniques &amp; Procedures)</h2>
+<p>وصلنا لقمة الهرم — الـ <strong>Red Zone</strong>. ده أقصى درجة ألم تقدر تسببها للـ Attacker.</p>
+<p><strong>TTPs</strong> = <strong>Tactics, Techniques &amp; Procedures</strong>، وده بالظبط الفلسفة اللي بُني عليها كل <strong>MITRE ATT&amp;CK Matrix</strong>. هنا إحنا مش بنكشف أداة أو IP أو Hash، إحنا بنكشف <strong>أسلوب</strong> الـ Attacker نفسه — إزاي بيفكر، إزاي بيتحرك من مرحلة لمرحلة، من الـ Initial Access لحد الـ Exfiltration.</p>
+<pre><code class="language-mermaid">graph LR
+    T1[Tactic: Initial Access] --&gt; T2[Technique: Phishing]
+    T2 --&gt; T3[Procedure: Specific Maldoc with Macro X]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+الفرق بين الـ Tactic والـ Technique والـ Procedure:</p>
+<ul>
+<li><strong>Tactic</strong> = الهدف (ليه بيعمل كده؟) — زي Initial Access أو Persistence</li>
+<li><strong>Technique</strong> = الطريقة العامة (إزاي بيوصل للهدف؟) — زي Phishing</li>
+<li><strong>Procedure</strong> = التفاصيل الدقيقة لتطبيق الـ Technique عند Attacker معين</li>
+</ul>
+</blockquote>
+<h3>مثال عملي: Pass-the-Hash Detection</h3>
+<p>لو قدرت تكشف هجوم <strong>Pass-the-Hash</strong> من خلال <strong>Windows Event Log Monitoring</strong>، تقدر توصل للـ Host المُصاب بسرعة جداً وتمنع الـ <strong>Lateral Movement</strong> جوه شبكتك — وده مش مجرد حجب أداة أو IP، ده قطع للأسلوب الكامل اللي الـ Attacker بيعتمد عليه.</p>
+<blockquote>
+<p>[!WARNING]
+لما تكتشف TTP حقيقية وترد عليها بسرعة، الـ Attacker بيقف قدام خيارين بس:</p>
+<ol>
+<li>يرجع يعمل Research وتدريب إضافي ويعيد بناء أسلوب هجومه بالكامل (مكلّف جداً).</li>
+<li>يسيب الهدف ده تماماً ويدور على ضحية تانية أسهل.</li>
+</ol>
+<p>الخيار التاني غالباً أوفر له — وده بالظبط الهدف اللي إحنا عايزينه كـ Defenders.</p>
+</blockquote>
+<p><strong>خريطة MITRE ATT&amp;CK المرتبطة:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>ID</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pass the Hash</td>
+<td>T1550.002</td>
+</tr>
+<tr>
+<td>Lateral Movement (Tactic)</td>
+<td>TA0008</td>
+</tr>
+<tr>
+<td>Valid Accounts</td>
+<td>T1078</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Summary Comparison Table</h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Indicator Type</th>
+<th>اللون</th>
+<th>صعوبة التغيير على الـ Attacker</th>
+<th>أداة Detection نموذجية</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Hash Values</td>
+<td>Green</td>
+<td>Trivial</td>
+<td>VirusTotal, Metadefender</td>
+</tr>
+<tr>
+<td>2</td>
+<td>IP Addresses</td>
+<td>Green</td>
+<td>Easy</td>
+<td>Firewall Logs, any.run</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Domain Names</td>
+<td>Teal</td>
+<td>Simple</td>
+<td>Proxy/Web Server Logs</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Host Artifacts</td>
+<td>Yellow</td>
+<td>Annoying</td>
+<td>EDR, Sysmon</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Network Artifacts</td>
+<td>Yellow</td>
+<td>Annoying</td>
+<td>Wireshark, TShark, Snort</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Tools</td>
+<td>Orange</td>
+<td>Challenging</td>
+<td>YARA, SSDeep, AV Signatures</td>
+</tr>
+<tr>
+<td>7</td>
+<td>TTPs</td>
+<td>Red</td>
+<td>Tough!</td>
+<td>MITRE ATT&amp;CK Mapping, SIEM Correlation Rules</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>Pyramid of Pain</strong> بيوضح إن مش كل الـ IOCs متساوية في القيمة — كل ما طلعت لفوق في الهرم، كل ما سبّبت ألم أكبر للـ Attacker لما تكتشف وتحجب الـ Indicator.</li>
+<li><strong>Hashes</strong> و <strong>IP Addresses</strong> (القاعدة) سهل جداً على الـ Attacker إنه يغيّرها — تعديل بايت واحد بيغيّر الـ Hash بالكامل، وتغيير IP ممكن يحصل في ثواني خصوصاً مع تقنيات زي <strong>Fast Flux</strong>.</li>
+<li><strong>Domain Names</strong> أصعب شوية بسبب تكلفة الشراء والتسجيل، لكن لسه ممكن تتغيّر، وممكن كمان تتقنّع باستخدام <strong>Punycode Attacks</strong> أو <strong>URL Shorteners</strong>.</li>
+<li><strong>Host Artifacts</strong> و <strong>Network Artifacts</strong> (الـ Yellow Zone) بتمثل نقطة تحوّل حقيقية — اكتشافها بيرغم الـ Attacker إنه يرجع ويعدّل في أسلوب عمله، مش بس Infrastructure بسيطة.</li>
+<li><strong>Tools</strong> (Orange Zone) لما تتكشف، الـ Attacker بيحتاج يبني أو يدور على أداة بديلة بالكامل — استثمار وقت وفلوس حقيقي.</li>
+<li><strong>TTPs</strong> (Red Zone) هي قمة الهرم، وكشفها بيمثل أقصى درجة ألم — لأنك بتكشف <strong>أسلوب</strong> الـ Attacker مش مجرد أداة أو عنوان، وده بيخليه يفضّل يسيبك ويدور على هدف تاني.</li>
+<li>كـ <strong>SOC Analyst</strong>، استراتيجيتك الصح إنك متكتفيش بالـ Detection على مستوى الـ Hashes والـ IPs بس، لازم تستثمر في <strong>Behavioral Detection</strong> و <strong>MITRE ATT&amp;CK Mapping</strong> عشان توصل لأعلى مستوى ممكن من الـ Pyramid.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand what the <strong>Pyramid of Pain</strong> is, how each type of indicator (from a simple Hash all the way up to complex TTPs) affects the attacker differently when you detect it, and how, as a SOC Analyst, you can use this pyramid to decide where to focus your detection effort so you cause the attacker the most pain.</p>
+</blockquote>
+
+<hr>
+<h2>What is the Pyramid of Pain?</h2>
+<p>The <strong>Pyramid of Pain</strong> is a model created by <strong>David Bianco</strong> that shows the relationship between the types of <strong>Indicators of Compromise (IOCs)</strong> you can detect as a Defender and how much &quot;pain&quot; you&#39;ll cause the attacker if you manage to detect and block that indicator.</p>
+<p>The core idea: not all IOCs have the same value. If you detect an IP Address, the attacker will change it in seconds. But if you detect their <strong>TTPs</strong> (the way they operate), they&#39;ll be forced to rebuild their whole attack approach — and that costs them real time, money, and effort.</p>
+<pre><code class="language-mermaid">graph TD
+    A[TTPs] --- B[Tools]
+    B --- C[Network Artifacts]
+    C --- D[Host Artifacts]
+    D --- E[Domain Names]
+    E --- F[IP Addresses]
+    F --- G[Hash Values]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The higher you go up the pyramid, the harder detection becomes for you as a Defender, but at the same time, the more painful it is for the attacker. The strategic goal of any mature SOC is not to stop at the base (Hashes and IPs) alone; it has to climb higher.</p>
+</blockquote>
+<p>The pyramid is traditionally colored as follows, from the base to the top:</p>
+<table>
+<thead>
+<tr>
+<th>Color</th>
+<th>Level</th>
+<th>Pain Level for the Attacker</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Green</td>
+<td>Hash Values</td>
+<td>Trivial</td>
+</tr>
+<tr>
+<td>Green</td>
+<td>IP Addresses</td>
+<td>Easy</td>
+</tr>
+<tr>
+<td>Teal</td>
+<td>Domain Names</td>
+<td>Simple</td>
+</tr>
+<tr>
+<td>Yellow</td>
+<td>Host Artifacts</td>
+<td>Annoying</td>
+</tr>
+<tr>
+<td>Yellow</td>
+<td>Network Artifacts</td>
+<td>Annoying</td>
+</tr>
+<tr>
+<td>Orange</td>
+<td>Tools</td>
+<td>Challenging</td>
+</tr>
+<tr>
+<td>Red</td>
+<td>TTPs</td>
+<td>Tough!</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+When you&#39;re doing Threat Hunting or writing a new Detection Rule, always ask yourself: &quot;What am I detecting right now? Is it just a Hash, or am I detecting the attacker&#39;s real behavior?&quot; The higher you go up the pyramid, the more resistant your detection becomes to changes on the other side.</p>
+</blockquote>
+<hr>
+<h2>Level 1: Hash Values</h2>
+<h3>What Is a Hash Value?</h3>
+<p>A Hash Value is a fixed-length number generated by running a specific file through a specific Hashing algorithm, and it&#39;s used to &quot;fingerprint&quot; that file uniquely (Unique Identifier). The most well-known algorithms:</p>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Year</th>
+<th>Bit Length</th>
+<th>Hex Digits</th>
+<th>Security Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MD5</td>
+<td>1992</td>
+<td>128-bit</td>
+<td>32</td>
+<td>Insecure, vulnerable to Collision Attacks (RFC 6151)</td>
+</tr>
+<tr>
+<td>SHA-1</td>
+<td>1995</td>
+<td>160-bit</td>
+<td>40</td>
+<td>Deprecated by NIST in 2011, prohibited for use in Digital Signatures at the end of 2013</td>
+</tr>
+<tr>
+<td>SHA-2 (SHA-256)</td>
+<td>2001</td>
+<td>256-bit</td>
+<td>64</td>
+<td>Currently recommended (NIST/NSA)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+A &quot;Collision&quot; means finding two completely different files that have the same Hash Value. If that happens, the algorithm is no longer reliable, because you can&#39;t be sure the file really is the same one.</p>
+</blockquote>
+<h3>Why Are Hashes at the Bottom of the Pyramid?</h3>
+<p>From a <strong>SOC Analyst&#39;s</strong> perspective, the Hash is the easiest IOC to use — you can look up the Hash on tools like <strong>VirusTotal</strong> or <strong>Metadefender Cloud - OPSWAT</strong> and immediately know whether the file is known to be Malicious.</p>
+<p>The problem is that any tiny change to the file — even a single character added at the end — changes the Hash completely. This means the attacker can &quot;escape&quot; detection with minimal effort.</p>
+<pre><code class="language-powershell"># Before the change
+PS C:\Users\THM\Downloads&gt; Get-FileHash .\OpenVPN_2.5.1_I601_amd64.msi -Algorithm MD5
+Algorithm Hash                             Path
+_________ ____                             ____
+MD5       D1A008E3A606F24590A02B853E955CF7  ...OpenVPN_2.5.1_I601_amd64.msi
+
+# The attacker appends a very simple line to the file
+PS C:\Users\THM\Downloads&gt; echo &quot;AppendTheHash&quot; &gt;&gt; .\OpenVPN_2.5.1_I601_amd64.msi
+
+# After the change - the Hash has changed completely
+PS C:\Users\THM\Downloads&gt; Get-FileHash .\OpenVPN_2.5.1_I601_amd64.msi -Algorithm MD5
+Algorithm Hash                             Path
+_________ ____                             ____
+MD5       9D52B46F5DE41B73418F8E0DACEC5E9F  ...OpenVPN_2.5.1_I601_amd64.msi
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Don&#39;t rely on File Hashes alone as your main IOC in Threat Hunting. With so many variants of the same Malware Family, relying on the Hash alone will always keep you one step behind the attacker, because they can change it in a second.</p>
+</blockquote>
+<h3>Useful Sources for Hash Lookup</h3>
+<ul>
+<li><strong>VirusTotal</strong> — also gives you the Filename next to the Hash, often showing names like <code>m_croetian.wnry</code> as an example of a Ransomware file.</li>
+<li><strong>Metadefender Cloud - OPSWAT</strong></li>
+<li><strong>The DFIR Report</strong> and <strong>Trellix Threat Research Blogs</strong> — real reports that list the sample Hashes at the end.</li>
+</ul>
+<hr>
+<h2>Level 2: IP Addresses</h2>
+<p>An IP Address is the address that identifies any device on the network — from an ordinary Desktop all the way to CCTV cameras. In the context of the Pyramid of Pain, we look at the IP as an indicator that can point us to attacker activity (for example, a Server hosting C2).</p>
+<h3>Why Is It Still Easy for the Attacker to Change?</h3>
+<p>The common defensive tactic is <strong>Blocking/Dropping</strong> the IP at the Firewall or the Perimeter. But that isn&#39;t a final solution, because any experienced attacker can get a new IP and carry on with their work easily.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Professional attackers use a technique called <strong>Fast Flux</strong>. This is a DNS technique used by Botnets to hide Phishing, Web Proxying, or Malware Delivery activity behind Compromised Hosts acting as Proxies. The idea is that a single domain is mapped to a large number of constantly changing IPs, which makes tracking and blocking the C2 Server very difficult.</p>
+</blockquote>
+<pre><code class="language-mermaid">graph LR
+    Domain[Malicious Domain] --&gt; IP1[IP 1]
+    Domain --&gt; IP2[IP 2]
+    Domain --&gt; IP3[IP 3]
+    Domain --&gt; IP4[IP N ...]
+    IP1 --&gt; C2[Actual C2 Server]
+    IP2 --&gt; C2
+    IP3 --&gt; C2
+    IP4 --&gt; C2
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Never interact directly with any IP Address you see in a Malware Analysis or Threat Intel report (such as any.run reports) — don&#39;t open it in a browser, don&#39;t Ping it or Connect to it. It&#39;s an indicator for analysis and Blocking purposes only, not for experimenting.</p>
+</blockquote>
+<h3>Detection Tip</h3>
+<p>From a SOC perspective, you can use Sandboxing platforms like <strong>any.run</strong> to see the Network Connections a sample makes during Detonation (the moment the sample is run in an isolated environment):</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>What It Shows You</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP Requests</td>
+<td>Resources requested from a Web Server (Dropper, Callback)</td>
+</tr>
+<tr>
+<td>Connections</td>
+<td>Any connections that were made (C2 Traffic, FTP Upload/Download)</td>
+</tr>
+<tr>
+<td>DNS Requests</td>
+<td>The Domains that were queried — Malware often makes a DNS Request first to confirm it&#39;s connected to the internet and that it isn&#39;t inside a Sandbox</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Level 3: Domain Names</h2>
+<p>The move from green to Teal reflects that a Domain Name is a bit harder for the attacker to change compared to an IP, because they need to buy the domain, register it, and modify DNS Records — steps that take time and money.</p>
+<blockquote>
+<p>[!NOTE]
+A Domain Name consists of a Domain + a Top-Level Domain (like <code>evilcorp.com</code>), or it may also include a Sub-domain (like <code>tryhackme.evilcorp.com</code>). You&#39;ll find the details of DNS itself in a separate note about DNS.</p>
+</blockquote>
+<p>Unfortunately, though, many DNS providers have weak standards and offer APIs that make it easier for the attacker to change the domain faster than you&#39;d expect.</p>
+<h3>Punycode Attack</h3>
+<p>This is one of the most dangerous methods used in Domain Spoofing. The idea is:</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Punycode</strong> is a way of converting words written in non-ASCII characters (such as Unicode characters) into an encodable ASCII format. The attacker exploits this to register a domain that looks identical to a real domain, using Unicode characters that visually resemble Latin letters.</p>
+</blockquote>
+<p>Example: the attacker registers <code>adıdas.de</code> (with the Turkish &quot;ı&quot; instead of the regular &quot;i&quot;), which actually translates to:</p>
+<pre><code>http://xn--addas-o4a.de/
+</code></pre>
+<p>To the average user, the site looks exactly like the real <code>adidas.de</code>, but in reality it&#39;s a completely different domain.</p>
+<blockquote>
+<p>[!TIP]
+Modern browsers (Chrome, Edge, Safari, IE) have become good at translating these encoded characters and showing you the full Punycode in the address bar instead of the misleading form — but that isn&#39;t a sufficient guarantee; real detection comes from Proxy Logs or Web Server Logs.</p>
+</blockquote>
+<h3>URL Shorteners as a Hiding Tool</h3>
+<p>Attackers also use link-shortening services to hide the malicious domain:</p>
+<pre><code>bit.ly | goo.gl | ow.ly | s.id | smarturl.it | tiny.pl | tinyurl.com | x.co
+</code></pre>
+<blockquote>
+<p>[!TIP]
+You can reveal the real link behind most of these Shorteners by adding a <code>+</code> sign at the end of the shortened link before opening it — this shows you the Preview page instead of redirecting you directly.</p>
+</blockquote>
+<hr>
+<h2>Level 4: Host Artifacts</h2>
+<p>We&#39;ve entered the <strong>Yellow Zone</strong>. Here the attacker starts to feel real annoyance, because if your detection is strong at this level, they&#39;ll be forced to go back and modify their tools and methods — and that&#39;s real time and effort, not just changing an IP or a Domain.</p>
+<p>Host Artifacts are any traces the attacker leaves on the infected machine itself:</p>
+<ul>
+<li><strong>Registry values</strong> that were modified or added</li>
+<li><strong>Suspicious process execution</strong> (for example, Word suddenly launching PowerShell)</li>
+<li><strong>Dropped files</strong> created by the Malicious Application</li>
+<li>Anything exclusive to this specific threat</li>
+</ul>
+<pre><code class="language-mermaid">graph TD
+    A[Malicious Word Document Opened] --&gt; B[Spawns Suspicious Child Process]
+    B --&gt; C[Process Drops File in Temp Folder]
+    C --&gt; D[Registry Key Modified for Persistence]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+A classic example: a Word document opens and suddenly launches <code>powershell.exe</code> or <code>cmd.exe</code> as a Child Process. This is a well-known pattern in most Maldoc Attacks, and it&#39;s an excellent detection you can build at the EDR level by monitoring Parent-Child Process Relationships.</p>
+</blockquote>
+<p><strong>Related MITRE ATT&amp;CK mapping:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>ID</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Phishing (Maldoc Delivery)</td>
+<td>T1566</td>
+</tr>
+<tr>
+<td>Command and Scripting Interpreter (PowerShell)</td>
+<td>T1059.001</td>
+</tr>
+<tr>
+<td>Boot or Logon Autostart Execution (Registry Run Keys)</td>
+<td>T1547.001</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Level 5: Network Artifacts</h2>
+<p>Still in the Yellow Zone, but here we&#39;re looking at traces at the <strong>Traffic</strong> level rather than on the Host. If you can detect and respond to the threat at this level, the attacker will need more time to go back and modify their tactics or tools — which gives you a wider window for Detection and Response.</p>
+<p>Examples of Network Artifacts:</p>
+<ul>
+<li>A <strong>User-Agent String</strong> that&#39;s strange or unfamiliar in your environment</li>
+<li><strong>C2</strong> (Command and Control) information</li>
+<li>Repeated <strong>URI Patterns</strong> in HTTP POST requests</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The User-Agent is defined in <strong>RFC 2616</strong> as a Request-Header Field that carries information about the program sending the request. Malware authors sometimes use a fixed, distinctive User-Agent in every sample of their tool — and that&#39;s a weakness you can exploit as a Defender.</p>
+</blockquote>
+<h3>How Do You Detect Network Artifacts?</h3>
+<p>By analyzing <strong>PCAP</strong> files with tools like <strong>Wireshark</strong> or <strong>TShark</strong>, or through <strong>IDS Alerts</strong> from tools like <strong>Snort</strong>.</p>
+<pre><code class="language-bash"># Extract the Host and the User-Agent from every HTTP Request inside a PCAP file
+tshark -Y http.request -T fields -e http.host -e http.user_agent -r analysis_file.pcap
+</code></pre>
+<p>This command gives you a simple table of every Host that was requested along with the User-Agent used — very useful if you want to match this sample to a known Trojan like <strong>Emotet</strong> based on its distinctive User-Agent String.</p>
+<blockquote>
+<p>[!TIP]
+If you find a strange User-Agent repeating across several Hosts in your environment, that&#39;s a strong signal you can build a <strong>Detection Rule</strong> on (in Snort/Suricata, for example) to block or alert on any traffic with the same pattern.</p>
+</blockquote>
+<p><strong>Related MITRE ATT&amp;CK mapping:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>ID</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Application Layer Protocol (Web Protocols / C2)</td>
+<td>T1071.001</td>
+</tr>
+<tr>
+<td>Non-Standard Port</td>
+<td>T1571</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Level 6: Tools</h2>
+<p>We&#39;ve reached the <strong>Orange Zone</strong>. This is where things become a real challenge for the attacker. If you detect the tool itself (not just the result of using it), the attacker won&#39;t just need to change some settings — they&#39;ll need to build a new tool from scratch or look for an alternative, which can cost them money, training, and a lot of time.</p>
+<p>&quot;Tools&quot; here include:</p>
+<ul>
+<li><strong>Maldocs</strong> (Malicious Macro Documents) for use in Spearphishing</li>
+<li><strong>Backdoors</strong> for setting up C2</li>
+<li>Custom <strong>.EXE / .DLL</strong> files</li>
+<li><strong>Payloads</strong></li>
+<li><strong>Password Crackers</strong></li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+Example: a Trojan drops a file named <code>Stealer.exe</code> into the Temp folder and then runs it. If you can detect this tool by its Signature — not just its Hash — then any modified version of it will be detected too.</p>
+</blockquote>
+<h3>Your Weapons Against the Attacker at This Level</h3>
+<table>
+<thead>
+<tr>
+<th>Tool/Source</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>YARA Rules</strong></td>
+<td>Writing rules that match patterns inside the code itself, not just the Hash</td>
+</tr>
+<tr>
+<td><strong>Antivirus Signatures</strong></td>
+<td>Detecting the tool based on its behavior or structure</td>
+</tr>
+<tr>
+<td><strong>MalwareBazaar</strong> and <strong>Malshare</strong></td>
+<td>Sources of Malware samples and intelligence feeds for Threat Hunting</td>
+</tr>
+<tr>
+<td><strong>SOC Prime Threat Detection Marketplace</strong></td>
+<td>Ready-made Detection rules covering the latest actively exploited CVEs</td>
+</tr>
+<tr>
+<td><strong>SSDeep (Fuzzy Hashing)</strong></td>
+<td>Can match two files with small differences based on Hash similarity, not an exact match</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+<strong>Fuzzy Hashing</strong> (like SSDeep) is the solution to the problem of the traditional Hash changing with any small modification. It performs Similarity Analysis, so if the attacker modifies a small portion of the tool, you can still link it to the original sample.</p>
+</blockquote>
+<p><strong>Related MITRE ATT&amp;CK mapping:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>ID</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Obfuscated Files or Information</td>
+<td>T1027</td>
+</tr>
+<tr>
+<td>Ingress Tool Transfer</td>
+<td>T1105</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Level 7: TTPs (Tactics, Techniques &amp; Procedures)</h2>
+<p>We&#39;ve reached the top of the pyramid — the <strong>Red Zone</strong>. This is the maximum pain you can cause the attacker.</p>
+<p><strong>TTPs</strong> = <strong>Tactics, Techniques &amp; Procedures</strong>, and this is exactly the philosophy the entire <strong>MITRE ATT&amp;CK Matrix</strong> is built on. Here we&#39;re not detecting a tool, an IP, or a Hash; we&#39;re detecting the attacker&#39;s <strong>approach</strong> itself — how they think and how they move from one phase to the next, from Initial Access all the way to Exfiltration.</p>
+<pre><code class="language-mermaid">graph LR
+    T1[Tactic: Initial Access] --&gt; T2[Technique: Phishing]
+    T2 --&gt; T3[Procedure: Specific Maldoc with Macro X]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The difference between a Tactic, a Technique, and a Procedure:</p>
+<ul>
+<li><strong>Tactic</strong> = the goal (why are they doing this?) — such as Initial Access or Persistence</li>
+<li><strong>Technique</strong> = the general method (how do they reach the goal?) — such as Phishing</li>
+<li><strong>Procedure</strong> = the precise details of how a specific attacker applies the Technique</li>
+</ul>
+</blockquote>
+<h3>Practical Example: Pass-the-Hash Detection</h3>
+<p>If you can detect a <strong>Pass-the-Hash</strong> attack through <strong>Windows Event Log Monitoring</strong>, you can reach the infected Host very quickly and prevent <strong>Lateral Movement</strong> inside your network — and that isn&#39;t just blocking a tool or an IP; it&#39;s cutting off the entire approach the attacker relies on.</p>
+<blockquote>
+<p>[!WARNING]
+When you detect a real TTP and respond to it quickly, the attacker is left with only two options:</p>
+<ol>
+<li>Go back to do more research and training and rebuild their whole attack approach (very costly).</li>
+<li>Abandon this target completely and look for another, easier victim.</li>
+</ol>
+<p>The second option is usually cheaper for them — and that&#39;s exactly the outcome we want as Defenders.</p>
+</blockquote>
+<p><strong>Related MITRE ATT&amp;CK mapping:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>ID</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pass the Hash</td>
+<td>T1550.002</td>
+</tr>
+<tr>
+<td>Lateral Movement (Tactic)</td>
+<td>TA0008</td>
+</tr>
+<tr>
+<td>Valid Accounts</td>
+<td>T1078</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Summary Comparison Table</h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Indicator Type</th>
+<th>Color</th>
+<th>Difficulty for the Attacker to Change</th>
+<th>Typical Detection Tool</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Hash Values</td>
+<td>Green</td>
+<td>Trivial</td>
+<td>VirusTotal, Metadefender</td>
+</tr>
+<tr>
+<td>2</td>
+<td>IP Addresses</td>
+<td>Green</td>
+<td>Easy</td>
+<td>Firewall Logs, any.run</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Domain Names</td>
+<td>Teal</td>
+<td>Simple</td>
+<td>Proxy/Web Server Logs</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Host Artifacts</td>
+<td>Yellow</td>
+<td>Annoying</td>
+<td>EDR, Sysmon</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Network Artifacts</td>
+<td>Yellow</td>
+<td>Annoying</td>
+<td>Wireshark, TShark, Snort</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Tools</td>
+<td>Orange</td>
+<td>Challenging</td>
+<td>YARA, SSDeep, AV Signatures</td>
+</tr>
+<tr>
+<td>7</td>
+<td>TTPs</td>
+<td>Red</td>
+<td>Tough!</td>
+<td>MITRE ATT&amp;CK Mapping, SIEM Correlation Rules</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>The <strong>Pyramid of Pain</strong> shows that not all IOCs are equal in value — the higher you go up the pyramid, the more pain you cause the attacker when you detect and block the indicator.</li>
+<li><strong>Hashes</strong> and <strong>IP Addresses</strong> (the base) are very easy for the attacker to change — modifying a single byte changes the Hash completely, and changing an IP can happen in seconds, especially with techniques like <strong>Fast Flux</strong>.</li>
+<li><strong>Domain Names</strong> are a bit harder because of the cost of buying and registering them, but they can still be changed, and they can also be disguised using <strong>Punycode Attacks</strong> or <strong>URL Shorteners</strong>.</li>
+<li><strong>Host Artifacts</strong> and <strong>Network Artifacts</strong> (the Yellow Zone) represent a real turning point — detecting them forces the attacker to go back and modify how they operate, not just some simple infrastructure.</li>
+<li>When <strong>Tools</strong> (the Orange Zone) are detected, the attacker needs to build or find an entirely new alternative tool — a real investment of time and money.</li>
+<li><strong>TTPs</strong> (the Red Zone) are the top of the pyramid, and detecting them causes the maximum pain — because you&#39;re detecting the attacker&#39;s <strong>approach</strong>, not just a tool or an address, which makes them prefer to leave you alone and look for another target.</li>
+<li>As a <strong>SOC Analyst</strong>, the right strategy is not to settle for detection at the level of Hashes and IPs alone; you need to invest in <strong>Behavioral Detection</strong> and <strong>MITRE ATT&amp;CK Mapping</strong> to reach the highest possible level of the pyramid.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/mitre-att-and-ck-framework/"><small>Previous</small>MITRE ATT&amp;CK Framework</a>
+        <a class="next" href="notes/essentials/router-and-switch-attacks/"><small>Next</small>Router &amp; Switch Attacks</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

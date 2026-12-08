@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDS vs IPS | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand the difference between a system that only detects and reports ( IDS ) and a system that takes actual action ( IPS ), and we&#39;ll break…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/ids-vs-ips/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/ids-vs-ips/">
+<meta property="og:title" content="IDS vs IPS | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand the difference between a system that only detects and reports ( IDS ) and a system that takes actual action ( IPS ), and we&#39;ll break…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/ids-vs-ips.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="IDS vs IPS, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"IDS vs IPS","description":"You'll understand the difference between a system that only detects and reports ( IDS ) and a system that takes actual action ( IPS ), and we'll break…","url":"https://ammaryasser28.github.io/notes/intro/ids-vs-ips/","image":"https://ammaryasser28.github.io/og/intro/ids-vs-ips.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-04-30"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"IDS vs IPS","item":"https://ammaryasser28.github.io/notes/intro/ids-vs-ips/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">IDS vs IPS</li></ol></nav>
+      <header class="note-head"><h1>IDS vs IPS</h1>
+        <p class="meta">Introduction to Cybersecurity · Secure Network Architecture · Note 32 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Detection vs. Prevention: IDS and IPS</td>
+<td>Intermediate</td>
+<td>~22 min</td>
+<td>Basic understanding of firewalls, TCP/IP, and the SSH protocol</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم الفرق بين نظام بس بيكتشف ويبلّغ (<strong>IDS</strong>) ونظام بيتخذ إجراء فعلي (<strong>IPS</strong>)، وهنكسّر rule حقيقية بصيغة Suricata/Snort سطر بسطر عشان تفهم إزاي فعليًا بتتكتشف محاولة SSH brute-force.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define an <strong>IDS (Intrusion Detection System)</strong> and explain why its only job is detection, not blocking.</li>
+<li>Distinguish between <strong>signature-based</strong> and <strong>behavior-based (anomaly)</strong> detection methods.</li>
+<li>Distinguish between <strong>NIDS</strong> and <strong>HIDS</strong> based on where each one monitors.</li>
+<li>Define an <strong>IPS (Intrusion Prevention System)</strong> and explain how it differs from an IDS in terms of action.</li>
+<li>Explain the risk of <strong>False Positives</strong> in an IPS and why its rules must be carefully tuned.</li>
+<li>Read and interpret a real <strong>Suricata/Snort</strong> rule line by line to detect an SSH brute-force attempt.</li>
+</ul>
+
+<h2>IDS: The Security Camera of Your Network</h2>
+<p><strong>IDS (Intrusion Detection System)</strong> بيقعد <strong>inline</strong> جوه شبكتك وبيراقب كل packet بيعدي من خلاله، زي كاميرا مراقبة أمنية بتسجّل وتحلل حركة المرور باستمرار.</p>
+<p>شغله الوحيد هو **الاكتشاف (detection)**، هو مش بيحظر أي حاجة، هو بس بيتعرف على الحاجة المشبوهة وبيبلّغ عنها (<strong>alerts</strong>).</p>
+<h2>How an IDS Identifies Attacks</h2>
+<p>الـ IDS بيتعرف على الهجمات بطريقتين أساسيتين:</p>
+<ul>
+<li><strong>Signature-Based</strong>: مطابقة حركة المرور مع قاعدة بيانات معروفة من أنماط الهجمات (زي برامج الـ antivirus وهي بتطابق مع signatures معروفة للفيروسات).</li>
+<li><strong>Behavior-Based (Anomaly Detection)</strong>: ملاحظة إن حاجة معينة بتبان غير طبيعية مقارنة بأنماط حركة المرور العادية، حتى لو مبتطابقش أي signature معروفة.</li>
+</ul>
+<h2>Why an IDS Can Afford to Be Thorough</h2>
+<p>بما إن الاكتشاف هو شغله الوحيد، الـ IDS يقدر &quot;يتحمل&quot; (<strong>afford</strong>) إن يكون عنده قائمة قواعد كبيرة ومفصّلة وقدرة فحص عميقة.</p>
+<blockquote>
+<p>[!NOTE]
+السبب في كده إنه معندوش أي قلق من إنه يحظر حركة مرور شرعية بالغلط، لأنه أصلًا مش بيحظر أي حاجة خالص. الحرية دي في التصميم بتخليه يقدر يبقى دقيق وشامل جدًا من غير أي تكلفة تشغيلية على البيزنس.</p>
+</blockquote>
+<h2>Two Types of IDS: NIDS and HIDS</h2>
+<p>فيه نوعين أساسيين من الـ IDS:</p>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>مكان المراقبة</th>
+<th>ماذا يراقب</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>NIDS (Network-Based IDS)</strong></td>
+<td>حركة المرور على مستوى الشبكة ككل</td>
+<td>هجمات زي port scans، محاولات استغلال ثغرات (exploit attempts)، أو ارتفاعات غير طبيعية في حركة المرور</td>
+</tr>
+<tr>
+<td><strong>HIDS (Host-Based IDS)</strong></td>
+<td>جهاز أو سيرفر فردي محدد</td>
+<td>نشاط مشبوه على الجهاز نفسه (زي تغييرات غير متوقعة في الملفات أو محاولات دخول غريبة)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+فكّر في حارس أمن قاعد في غرفة مراقبة بيتابع كاميرات. هو بيلاحظ حاجة مشبوهة وفورًا بيبلّغ عنها، لكنه مش بيجري ويوقف الدخيل بنفسه فيزيائيًا. ده بالظبط الـ IDS: اكتشف وبلّغ.</p>
+</blockquote>
+<h2>IPS: The Security Guard Who Actually Steps In</h2>
+<p><strong>IPS (Intrusion Prevention System)</strong> بيبدأ بنفس شغل الـ IDS بالظبط، لازم يكتشف الهجوم الأول قبل ما يقدر يعمل أي حاجة بخصوصه.</p>
+<p>الفرق: بمجرد ما الـ IPS يكتشف حاجة ضارة، هو <strong>مش بس بيبلّغ</strong>، هو **فعليًا بياخد إجراء (takes action)**، زي حظر حركة المرور تلقائيًا، إسقاط الاتصال (<strong>dropping the connection</strong>)، أو وضع الـ IP المصدر في القائمة السوداء (<strong>blacklisting</strong>).</p>
+<blockquote>
+<p>[!TIP]
+رجوعًا لتشبيه حارس الأمن: الـ IPS هو حارس، لما يشوف حد مشبوه على الكاميرا، مش بس بيبلّغ. هو بيجري ويوقفه فيزيائيًا. ده قوي جدًا، لكن لو مسك الشخص الغلط بالخطأ (<strong>false positive</strong>)، دي مشكلة حقيقية كمان.</p>
+</blockquote>
+<h2>The Big Risk: False Positives</h2>
+<p>الخطر الكبير هنا هو الـ <strong>False Positives</strong>.</p>
+<p>لو الـ IPS شخّص حركة مرور شرعية بالغلط على إنها هجوم وحظرها، هو ممكن <strong>بالغلط يوقف حركة مرور بيزنس حقيقية</strong>، مثلًا، يحظر عملاء حقيقيين من الوصول لموقعك الإلكتروني لأنه غلط وحسب حركة مرورهم العادية كإنها هجوم.</p>
+<blockquote>
+<p>[!WARNING]
+ده ممكن يسبب <strong>ضرر مالي حقيقي</strong>. الـ IPS مش بس أداة أمان، هو نظام قادر يأثر مباشرة على استمرارية البيزنس لو اتضبط بشكل خاطئ.</p>
+</blockquote>
+<h2>Why IPS Rules Must Be Carefully Tuned</h2>
+<p>بسبب الخطر ده، قواعد الـ IPS لازم تتكتب، تتختبر، وتتضبط (<strong>tuned</strong>) بعناية شديدة، إنت فعليًا بتدّي النظام ده صلاحية إنه ياخد قرارات تلقائية بتأثر على البيزنس بتاعك.</p>
+<blockquote>
+<p>[!IMPORTANT]
+قواعد الـ IPS عادةً بتتكتب باستخدام صيغة <strong>Suricata</strong> أو <strong>Snort</strong>، اتنين من أكتر محركات الـ IDS/IPS مفتوحة المصدر (<strong>open-source</strong>) استخدامًا في الصناعة.</p>
+</blockquote>
+<h2>Breaking Down a Suricata/Snort Rule</h2>
+<p>هنكسّر الـ rule دي قطعة قطعة:</p>
+<pre><code>alert tcp any any -&gt; any 22 (
+    msg:&quot;Possible SSH brute force attempt&quot;;
+    flags:S;
+    threshold:type both, track by_src, count 5, seconds 60;
+    sid:100100;
+    rev:1;
+)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>الجزء</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>alert tcp any any -&gt; any 22</code></td>
+<td>راقب أي حركة مرور TCP، من أي IP مصدر وأي بورت مصدر، متوجهة لأي IP وجهة على بورت 22 (البورت القياسي لـ <strong>SSH</strong>، تسجيل الدخول للسيرفرات عن بعد).</td>
+</tr>
+<tr>
+<td><code>msg:&quot;Possible SSH brute force attempt&quot;</code></td>
+<td>العنوان المقروء (<strong>human-readable label</strong>) اللي بيظهر في التنبيه، بيصف اللي اتكتشف.</td>
+</tr>
+<tr>
+<td><code>flags:S</code></td>
+<td>بص بس على الـ packets اللي فيها الـ <strong>SYN flag</strong> مضبوط، يعني بيدوّر بالتحديد على محاولات اتصال جديدة (الخطوة الأولى من TCP handshake).</td>
+</tr>
+<tr>
+<td><code>threshold:type both, track by_src, count 5, seconds 60</code></td>
+<td>لو نفس الـ IP المصدر حاول يبدأ 5 اتصالات SSH جديدة أو أكتر خلال 60 ثانية، فعّل التنبيه.</td>
+</tr>
+<tr>
+<td><code>sid:100100</code></td>
+<td>رقم تعريف فريد (<strong>unique ID</strong>) للـ rule دي بالتحديد، بيُستخدم عشان يتحدد في الـ logs.</td>
+</tr>
+<tr>
+<td><code>rev:1</code></td>
+<td>رقم مراجعة الـ rule، مفيد لتتبع التحديثات وقت ما الـ rule تتحسّن مع الوقت.</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+النمط ده، محاولات دخول متعددة وسريعة في وقت قصير، هو علامة كلاسيكية على إن حد بيحاول يخمّن كلمات مرور (<strong>brute-force attack</strong>).</p>
+</blockquote>
+<p><strong>بالعربي البسيط</strong>: لو أي عنوان IP واحد حاول يبدأ 5 اتصالات SSH أو أكتر خلال دقيقة واحدة، اعتبر ده محاولة دخول بـ brute-force محتملة وفعّل التنبيه.</p>
+<h2>IDS vs. IPS at a Glance</h2>
+<p>الجدول التالي بيلخّص الفرق الجوهري بين النظامين:</p>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>IDS</th>
+<th>IPS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الوظيفة الأساسية</td>
+<td>الاكتشاف والتنبيه فقط</td>
+<td>الاكتشاف واتخاذ إجراء فعلي</td>
+</tr>
+<tr>
+<td>موقع التشغيل</td>
+<td>غالبًا خارج مسار حركة المرور المباشر (<strong>out-of-band</strong> أو مراقبة)</td>
+<td>داخل مسار حركة المرور مباشرة (<strong>inline</strong>)</td>
+</tr>
+<tr>
+<td>الخطر الرئيسي</td>
+<td>تنبيهات كاذبة قد تُهمل (لا تؤثر على حركة المرور نفسها)</td>
+<td>حظر خاطئ لحركة مرور شرعية (<strong>false positive</strong> يؤثر فعليًا على البيزنس)</td>
+</tr>
+<tr>
+<td>حساسية ضبط القواعد</td>
+<td>أقل حساسية، لأن التنبيه الخاطئ لا يوقف أي شيء</td>
+<td>أعلى حساسية جدًا، لأن الحظر الخاطئ قد يعطل خدمات حقيقية</td>
+</tr>
+</tbody></table>
+<h2>Detection and Response Flow Diagram</h2>
+<p>المخطط التالي بيوضح الفرق بين مسار الاستجابة في الـ IDS ومسار الاستجابة في الـ IPS لنفس التهديد المكتشف:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;Traffic Passes Through&lt;br/&gt;Detection Engine&quot;] --&gt; B{&quot;Matches Attack Pattern&lt;br/&gt;Signature or Behavior&quot;}
+    B --&gt;|&quot;No Match&quot;| C[&quot;Traffic Continues Normally&quot;]
+    B --&gt;|&quot;Match Found&quot;| D{&quot;IDS or IPS&quot;}
+    D --&gt;|&quot;IDS&quot;| E[&quot;Alert Generated&lt;br/&gt;No Action Taken&lt;br/&gt;Traffic Continues&quot;]
+    D --&gt;|&quot;IPS&quot;| F[&quot;Alert Generated&lt;br/&gt;AND Traffic Blocked&lt;br/&gt;Connection Dropped or IP Blacklisted&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>فهم الفرق بين IDS وIPS له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>SOC</strong>، تحليل تنبيهات IDS/IPS وفهم الفرق بينهم أساس عمل التحقيق اليومي في الحوادث الأمنية.</li>
+<li>في مجال <strong>Detection Engineering</strong>، كتابة وضبط قواعد Suricata أو Snort جزء أساسي من بناء قدرات الكشف والاستجابة داخل المؤسسة.</li>
+<li>في مجال <strong>Network Security Engineering</strong>، اتخاذ قرار وضع IPS بدل IDS (أو العكس) في نقاط معينة من الشبكة قرار استراتيجي بيوازن بين الأمان واستمرارية البيزنس.</li>
+<li>في مجال <strong>Incident Response</strong>، فهم إذا كانت حركة المرور اتحظرت تلقائيًا (IPS) أو بس اتبلّغ عنها (IDS) بيوجّه خطوات الاستجابة التالية.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IDS (Intrusion Detection System)</strong></td>
+<td>نظام يراقب حركة المرور ويكتشف الأنشطة المشبوهة، ويقوم بالتنبيه فقط دون حظر.</td>
+</tr>
+<tr>
+<td><strong>IPS (Intrusion Prevention System)</strong></td>
+<td>نظام يكتشف الأنشطة المشبوهة ويتخذ إجراءً فعليًا لحظرها أو إيقافها.</td>
+</tr>
+<tr>
+<td><strong>Signature-Based Detection</strong></td>
+<td>طريقة كشف تعتمد على مطابقة حركة المرور مع أنماط هجمات معروفة مسبقًا.</td>
+</tr>
+<tr>
+<td><strong>Behavior-Based Detection (Anomaly Detection)</strong></td>
+<td>طريقة كشف تعتمد على ملاحظة انحراف حركة المرور عن الأنماط الطبيعية المعتادة.</td>
+</tr>
+<tr>
+<td><strong>NIDS (Network-Based IDS)</strong></td>
+<td>نظام كشف يراقب حركة المرور على مستوى الشبكة بأكملها.</td>
+</tr>
+<tr>
+<td><strong>HIDS (Host-Based IDS)</strong></td>
+<td>نظام كشف يُثبت على جهاز أو سيرفر فردي لمراقبة النشاط عليه تحديدًا.</td>
+</tr>
+<tr>
+<td><strong>False Positive</strong></td>
+<td>تنبيه أو إجراء أمني يُتخذ ضد نشاط طبيعي وغير ضار في الحقيقة.</td>
+</tr>
+<tr>
+<td><strong>Suricata / Snort</strong></td>
+<td>محركات مفتوحة المصدر شائعة الاستخدام لكتابة وتشغيل قواعد IDS/IPS.</td>
+</tr>
+<tr>
+<td><strong>Brute-Force Attack</strong></td>
+<td>هجوم يعتمد على تجربة عدد كبير من محاولات تسجيل الدخول لتخمين بيانات الاعتماد الصحيحة.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>IDS</strong> بيراقب حركة المرور ويكتشف الأنشطة المشبوهة، لكن شغله الوحيد هو التنبيه، هو مبيحظرش أي حاجة.</li>
+<li>الاكتشاف بيتم بطريقتين: <strong>signature-based</strong> (مطابقة مع أنماط معروفة) و <strong>behavior-based</strong> (ملاحظة انحراف عن الطبيعي).</li>
+<li>فيه نوعين من الـ IDS: <strong>NIDS</strong> بيراقب الشبكة ككل، و <strong>HIDS</strong> بيراقب جهاز فردي محدد.</li>
+<li><strong>IPS</strong> بيبدأ بنفس اكتشاف الـ IDS، لكنه بعد كده <strong>بياخد إجراء فعلي</strong> زي الحظر التلقائي أو إسقاط الاتصال.</li>
+<li>الخطر الأكبر في الـ IPS هو <strong>False Positives</strong>، اللي ممكن تسبب حظر حركة مرور بيزنس شرعية وضرر مالي حقيقي.</li>
+<li>قواعد الـ IPS لازم تتضبط بعناية شديدة، وعادةً بتتكتب بصيغة <strong>Suricata</strong> أو <strong>Snort</strong>.</li>
+<li>مثال rule حقيقي بيوضح إزاي محاولات دخول SSH متكررة (5 محاولات أو أكتر خلال 60 ثانية من نفس الـ IP) بتُكتشف كـ <strong>brute-force attack</strong> محتملة.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Detection vs. Prevention: IDS and IPS</td>
+<td>Intermediate</td>
+<td>~22 min</td>
+<td>Basic understanding of firewalls, TCP/IP, and the SSH protocol</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll understand the difference between a system that only detects and reports (<strong>IDS</strong>) and a system that takes actual action (<strong>IPS</strong>), and we&#39;ll break down a real rule in Suricata/Snort format line by line so you understand how an SSH brute-force attempt is actually detected.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define an <strong>IDS (Intrusion Detection System)</strong> and explain why its only job is detection, not blocking.</li>
+<li>Distinguish between <strong>signature-based</strong> and <strong>behavior-based (anomaly)</strong> detection methods.</li>
+<li>Distinguish between <strong>NIDS</strong> and <strong>HIDS</strong> based on where each one monitors.</li>
+<li>Define an <strong>IPS (Intrusion Prevention System)</strong> and explain how it differs from an IDS in terms of action.</li>
+<li>Explain the risk of <strong>False Positives</strong> in an IPS and why its rules must be carefully tuned.</li>
+<li>Read and interpret a real <strong>Suricata/Snort</strong> rule line by line to detect an SSH brute-force attempt.</li>
+</ul>
+
+<h2>IDS: The Security Camera of Your Network</h2>
+<p>An <strong>IDS (Intrusion Detection System)</strong> sits <strong>inline</strong> inside your network and monitors every packet that passes through it, like a security camera that continuously records and analyzes traffic.</p>
+<p>Its only job is <strong>detection</strong>. It doesn&#39;t block anything; it just identifies suspicious activity and reports it (<strong>alerts</strong>).</p>
+<h2>How an IDS Identifies Attacks</h2>
+<p>An IDS identifies attacks in two main ways:</p>
+<ul>
+<li><strong>Signature-Based</strong>: Matching traffic against a database of known attack patterns (just as antivirus software matches against known virus signatures).</li>
+<li><strong>Behavior-Based (Anomaly Detection)</strong>: Noticing that something looks abnormal compared to normal traffic patterns, even if it doesn&#39;t match any known signature.</li>
+</ul>
+<h2>Why an IDS Can Afford to Be Thorough</h2>
+<p>Since detection is its only job, an IDS can <strong>afford</strong> to have a large, detailed rule list and deep inspection capabilities.</p>
+<blockquote>
+<p>[!NOTE]
+The reason is that it has no concern about blocking legitimate traffic by mistake, because it doesn&#39;t block anything at all. This design freedom allows it to be very precise and thorough without any operational cost to the business.</p>
+</blockquote>
+<h2>Two Types of IDS: NIDS and HIDS</h2>
+<p>There are two main types of IDS:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Where it monitors</th>
+<th>What it watches for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>NIDS (Network-Based IDS)</strong></td>
+<td>Traffic at the level of the network as a whole</td>
+<td>Attacks such as port scans, exploit attempts, or abnormal spikes in traffic</td>
+</tr>
+<tr>
+<td><strong>HIDS (Host-Based IDS)</strong></td>
+<td>A specific individual device or server</td>
+<td>Suspicious activity on the device itself (such as unexpected file changes or unusual login attempts)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Think of a security guard sitting in a monitoring room watching cameras. He notices something suspicious and reports it immediately, but he doesn&#39;t run out and physically stop the intruder himself. That&#39;s exactly what an IDS does: detect and report.</p>
+</blockquote>
+<h2>IPS: The Security Guard Who Actually Steps In</h2>
+<p>An <strong>IPS (Intrusion Prevention System)</strong> starts with exactly the same work as an IDS; it has to detect the attack first before it can do anything about it.</p>
+<p>The difference: as soon as the IPS detects something harmful, it <strong>doesn&#39;t just report it</strong>; it <strong>actually takes action</strong>, such as automatically blocking the traffic, <strong>dropping the connection</strong>, or putting the source IP on a blacklist (<strong>blacklisting</strong>).</p>
+<blockquote>
+<p>[!TIP]
+Going back to the security guard analogy: the IPS is a guard who, when he sees someone suspicious on camera, doesn&#39;t just report it. He runs out and physically stops them. That&#39;s very powerful, but if he grabs the wrong person by mistake (a <strong>false positive</strong>), that&#39;s a real problem too.</p>
+</blockquote>
+<h2>The Big Risk: False Positives</h2>
+<p>The big risk here is <strong>False Positives</strong>.</p>
+<p>If the IPS mistakenly identifies legitimate traffic as an attack and blocks it, it could <strong>accidentally stop real business traffic</strong>; for example, it might block real customers from reaching your website because it wrongly treated their normal traffic as an attack.</p>
+<blockquote>
+<p>[!WARNING]
+This can cause <strong>real financial damage</strong>. An IPS isn&#39;t just a security tool; it&#39;s a system that can directly affect business continuity if it&#39;s misconfigured.</p>
+</blockquote>
+<h2>Why IPS Rules Must Be Carefully Tuned</h2>
+<p>Because of this risk, IPS rules must be written, tested, and <strong>tuned</strong> very carefully; you are effectively giving this system the authority to make automatic decisions that affect your business.</p>
+<blockquote>
+<p>[!IMPORTANT]
+IPS rules are usually written in <strong>Suricata</strong> or <strong>Snort</strong> format, two of the most widely used <strong>open-source</strong> IDS/IPS engines in the industry.</p>
+</blockquote>
+<h2>Breaking Down a Suricata/Snort Rule</h2>
+<p>Let&#39;s break this rule down piece by piece:</p>
+<pre><code>alert tcp any any -&gt; any 22 (
+    msg:&quot;Possible SSH brute force attempt&quot;;
+    flags:S;
+    threshold:type both, track by_src, count 5, seconds 60;
+    sid:100100;
+    rev:1;
+)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>alert tcp any any -&gt; any 22</code></td>
+<td>Watch any TCP traffic, from any source IP and any source port, headed to any destination IP on port 22 (the standard port for <strong>SSH</strong>, used for remote login to servers).</td>
+</tr>
+<tr>
+<td><code>msg:&quot;Possible SSH brute force attempt&quot;</code></td>
+<td>The <strong>human-readable label</strong> shown in the alert, describing what was detected.</td>
+</tr>
+<tr>
+<td><code>flags:S</code></td>
+<td>Look only at packets with the <strong>SYN flag</strong> set, meaning it specifically looks for new connection attempts (the first step of the TCP handshake).</td>
+</tr>
+<tr>
+<td><code>threshold:type both, track by_src, count 5, seconds 60</code></td>
+<td>If the same source IP tries to start 5 or more new SSH connections within 60 seconds, trigger the alert.</td>
+</tr>
+<tr>
+<td><code>sid:100100</code></td>
+<td>A <strong>unique ID</strong> for this specific rule, used to identify it in the logs.</td>
+</tr>
+<tr>
+<td><code>rev:1</code></td>
+<td>The rule&#39;s revision number, useful for tracking updates as the rule is improved over time.</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+This pattern, multiple rapid login attempts in a short time, is a classic sign that someone is trying to guess passwords (a <strong>brute-force attack</strong>).</p>
+</blockquote>
+<p><strong>In plain English</strong>: If any single IP address tries to start 5 or more SSH connections within one minute, treat it as a possible brute-force login attempt and trigger the alert.</p>
+<h2>IDS vs. IPS at a Glance</h2>
+<p>The following table summarizes the fundamental difference between the two systems:</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>IDS</th>
+<th>IPS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Primary function</td>
+<td>Detection and alerting only</td>
+<td>Detection and taking actual action</td>
+</tr>
+<tr>
+<td>Deployment position</td>
+<td>Usually outside the direct traffic path (<strong>out-of-band</strong>, or monitoring)</td>
+<td>Directly in the traffic path (<strong>inline</strong>)</td>
+</tr>
+<tr>
+<td>Main risk</td>
+<td>False alerts that may be ignored (they don&#39;t affect the traffic itself)</td>
+<td>Wrongly blocking legitimate traffic (a <strong>false positive</strong> actually affects the business)</td>
+</tr>
+<tr>
+<td>Rule-tuning sensitivity</td>
+<td>Less sensitive, because a false alert doesn&#39;t stop anything</td>
+<td>Much more sensitive, because a wrong block can disrupt real services</td>
+</tr>
+</tbody></table>
+<h2>Detection and Response Flow Diagram</h2>
+<p>The following diagram shows the difference between the IDS response path and the IPS response path for the same detected threat:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;Traffic Passes Through&lt;br/&gt;Detection Engine&quot;] --&gt; B{&quot;Matches Attack Pattern&lt;br/&gt;Signature or Behavior&quot;}
+    B --&gt;|&quot;No Match&quot;| C[&quot;Traffic Continues Normally&quot;]
+    B --&gt;|&quot;Match Found&quot;| D{&quot;IDS or IPS&quot;}
+    D --&gt;|&quot;IDS&quot;| E[&quot;Alert Generated&lt;br/&gt;No Action Taken&lt;br/&gt;Traffic Continues&quot;]
+    D --&gt;|&quot;IPS&quot;| F[&quot;Alert Generated&lt;br/&gt;AND Traffic Blocked&lt;br/&gt;Connection Dropped or IP Blacklisted&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>Understanding the difference between IDS and IPS has direct applications in several career paths:</p>
+<ul>
+<li>In <strong>SOC</strong>, analyzing IDS/IPS alerts and understanding the difference between them is the foundation of day-to-day security incident investigation.</li>
+<li>In <strong>Detection Engineering</strong>, writing and tuning Suricata or Snort rules is a core part of building an organization&#39;s detection and response capabilities.</li>
+<li>In <strong>Network Security Engineering</strong>, deciding to place an IPS instead of an IDS (or vice versa) at certain points in the network is a strategic decision that balances security against business continuity.</li>
+<li>In <strong>Incident Response</strong>, knowing whether traffic was blocked automatically (IPS) or only reported (IDS) guides the next response steps.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IDS (Intrusion Detection System)</strong></td>
+<td>A system that monitors traffic and detects suspicious activity, and only alerts without blocking.</td>
+</tr>
+<tr>
+<td><strong>IPS (Intrusion Prevention System)</strong></td>
+<td>A system that detects suspicious activity and takes actual action to block or stop it.</td>
+</tr>
+<tr>
+<td><strong>Signature-Based Detection</strong></td>
+<td>A detection method based on matching traffic against previously known attack patterns.</td>
+</tr>
+<tr>
+<td><strong>Behavior-Based Detection (Anomaly Detection)</strong></td>
+<td>A detection method based on noticing traffic deviating from normal, expected patterns.</td>
+</tr>
+<tr>
+<td><strong>NIDS (Network-Based IDS)</strong></td>
+<td>A detection system that monitors traffic across the entire network.</td>
+</tr>
+<tr>
+<td><strong>HIDS (Host-Based IDS)</strong></td>
+<td>A detection system installed on an individual device or server to monitor activity on it specifically.</td>
+</tr>
+<tr>
+<td><strong>False Positive</strong></td>
+<td>An alert or security action taken against activity that is actually normal and harmless.</td>
+</tr>
+<tr>
+<td><strong>Suricata / Snort</strong></td>
+<td>Widely used open-source engines for writing and running IDS/IPS rules.</td>
+</tr>
+<tr>
+<td><strong>Brute-Force Attack</strong></td>
+<td>An attack that relies on trying a large number of login attempts to guess the correct credentials.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>An <strong>IDS</strong> monitors traffic and detects suspicious activity, but its only job is alerting; it doesn&#39;t block anything.</li>
+<li>Detection is done in two ways: <strong>signature-based</strong> (matching against known patterns) and <strong>behavior-based</strong> (noticing deviations from normal).</li>
+<li>There are two types of IDS: <strong>NIDS</strong> monitors the network as a whole, and <strong>HIDS</strong> monitors a specific individual device.</li>
+<li>An <strong>IPS</strong> starts with the same detection as an IDS, but then <strong>takes actual action</strong>, such as automatic blocking or dropping the connection.</li>
+<li>The biggest risk with an IPS is <strong>False Positives</strong>, which can block legitimate business traffic and cause real financial damage.</li>
+<li>IPS rules must be tuned very carefully, and they are usually written in <strong>Suricata</strong> or <strong>Snort</strong> format.</li>
+<li>A real rule example shows how repeated SSH login attempts (5 or more attempts within 60 seconds from the same IP) are detected as a possible <strong>brute-force attack</strong>.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/dmz/"><small>Previous</small>DMZ</a>
+        <a class="next" href="notes/intro/vpn/"><small>Next</small>VPN</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

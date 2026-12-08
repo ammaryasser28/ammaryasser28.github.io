@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Linux Logging Works | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We will understand how Linux writes its logs differently from Windows, distinguish between the Syslog format, the Syslog daemon, and the Syslog network…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/how-linux-logging-works/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/how-linux-logging-works/">
+<meta property="og:title" content="How Linux Logging Works | Blue Team Notes">
+<meta property="og:description" content="We will understand how Linux writes its logs differently from Windows, distinguish between the Syslog format, the Syslog daemon, and the Syslog network…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/how-linux-logging-works.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How Linux Logging Works, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"How Linux Logging Works","description":"We will understand how Linux writes its logs differently from Windows, distinguish between the Syslog format, the Syslog daemon, and the Syslog network…","url":"https://ammaryasser28.github.io/notes/sec450/how-linux-logging-works/","image":"https://ammaryasser28.github.io/og/sec450/how-linux-logging-works.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-07-12","datePublished":"2026-07-12"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"How Linux Logging Works","item":"https://ammaryasser28.github.io/notes/sec450/how-linux-logging-works/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">How Linux Logging Works</li></ol></nav>
+      <header class="note-head"><h1>How Linux Logging Works</h1>
+        <p class="meta">SANS SEC450 · 450.3 - Understanding Hosts, Logs, and Files · Note 19 of 23 · Updated <time datetime="2026-07-12">12 Jul 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هنفهم إزاي الـ Linux بيكتب الـ Logs بتاعته بشكل مختلف عن Windows، وهنفرّق بين الـ Syslog format والـ Syslog daemon والـ Syslog network protocol، وهنعرف معنى الـ Facility والـ Severity، وكمان هنتعرف على الـ Systemd Journal وأهم ملفات الـ Logs اللي لازم نجمعها في أي بيئة Linux.</p>
+</blockquote>
+
+<h2>Introduction</h2>
+<p>بعد ما فهمنا إزاي الـ Windows بيتعامل مع الـ Logging بطريقة معقدة ومنظمة عن طريق الـ XML والـ Channels، جينا دلوقتي لنظام مختلف تمامًا وهو <strong>Linux</strong>. الفكرة إن الـ Linux logging أبسط شكلًا، لكن البساطة دي ليها ثمن؛ لأن الـ Logs مش منظمة بنفس الطريقة، وده بيخلي عملية الـ Parsing واستخراج المعلومات منها أصعب بكتير وقت التحقيق.</p>
+<h2>نظرة عامة على Linux Logging</h2>
+<p>من أول وهلة، بساطة الـ Linux logging بتبان مريحة جدًا مقارنة بتعقيد الـ Windows، لكن المفارقة إن نفس البساطة دي هي اللي بتخلي استخراج المعنى من الـ Logs أصعب.</p>
+<p>النقط الأساسية اللي لازم تفهمها:</p>
+<ul>
+<li>الـ Logs اللي بيكتبها الـ OS بتكون بصيغة <strong>Syslog format</strong>.</li>
+<li>تقليديًا، الـ Logs دي كانت بتتخزن في ملفات <strong>Plaintext</strong> بدل الـ Channels اللي شفناها في Windows.</li>
+<li>فيه Service جديدة اسمها <strong>journald</strong> بقت بتستبدل الملفات الـ Plaintext في بعض الأنظمة بصيغة Binary منظمة أكتر، شبه اللي في Windows.</li>
+<li>الـ Linux <strong>مش بيستخدم Event IDs</strong> زي Windows، فمفيش توحيد قياسي (Standardization) للأحداث.</li>
+<li>بدل كده، بيتم تصنيف كل رسالة بواسطة <strong>Facility</strong> (مصدر الرسالة) و <strong>Severity</strong> (أهميتها).</li>
+<li>الـ Format بتاع كل رسالة ممكن يختلف تمامًا من برنامج للتاني.</li>
+<li>الرسائل ممكن تتبعت عبر <strong>UDP</strong> أو <strong>TCP</strong>، وممكن كمان تتشفر.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+المفهوم ده بيتطبق مش بس على Linux لكن على كل أنظمة Unix-like بشكل عام، حتى لو استخدمنا كلمة &quot;Linux logging&quot; للتبسيط.</p>
+</blockquote>
+<h3>ليه الـ Parsing صعب في Linux؟</h3>
+<p>المشكلة الأساسية إن محتوى الرسالة (Message) <strong>مش منظم ومش معنون بـ Event ID</strong> زي Windows، فأي محاولة لاستخراج الحقول بشكل أوتوماتيكي غالبًا بتعتمد على مجموعة معقدة من الـ <strong>Regular Expressions</strong>.</p>
+<h2>توضيح مصطلح Syslog</h2>
+<p>من أكتر الحاجات اللي بتلخبط الناس إن كلمة <strong>Syslog</strong> بتُستخدم للإشارة لأكتر من حاجة في نفس الوقت. لازم نفرّق بين ثلاث معاني مختلفة:</p>
+<ol>
+<li><strong>Syslog Format</strong> — الطريقة اللي المفروض يتكتب بيها نص الـ Log نفسه.</li>
+<li><strong>Syslog Daemon</strong> — البرنامج اللي بيسهّل كتابة الملفات النصية أو تحويل (Forward) الـ Logs، زي <strong>Rsyslog</strong> أو <strong>Syslog-ng</strong> أو <strong>Syslogd</strong>.</li>
+<li><strong>Syslog Network Protocol</strong> — بروتوكول الشبكة اللي بيتبعت بيه الـ Traffic، وتقليديًا كان بيستخدم <strong>UDP Port 514</strong>.</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    A[Syslog term] --&gt; B[Syslog Format: header + message structure]
+    A --&gt; C[Syslog Daemon: rsyslog, syslog-ng, syslogd]
+    A --&gt; D[Syslog Network Protocol: UDP 514 traditionally]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+لما تسمع كلمة &quot;Syslog&quot; في أي كلام تقني، اسأل نفسك: هو ده معناه الـ Format ولا الـ Daemon ولا الـ Protocol؟ ده هيساعدك تفهم الكلام صح.</p>
+</blockquote>
+<h2>صيغة الـ Syslog Log Format</h2>
+<p>الـ <strong>Syslog</strong> هو المعيار (Standard) القديم لتسجيل الـ Logs في أنظمة *nix، ومستخدم من الثمانينات.</p>
+<p>الصيغة العامة:</p>
+<pre><code>&lt;time&gt; &lt;hostname&gt; &lt;log_source&gt; [&lt;PID&gt;]: &lt;message&gt;
+</code></pre>
+<p>مثال حقيقي:</p>
+<pre><code>Dec 11 16:41:40 ubuntu dhclient[64507]: DHCPACK of 192.168.42.147 from 192.168.42.254
+</code></pre>
+<p>لما نحلل المثال ده:</p>
+<table>
+<thead>
+<tr>
+<th>الجزء</th>
+<th>القيمة</th>
+<th>الشرح</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Timestamp</td>
+<td>Dec 11 16:41:40</td>
+<td>لاحظ إن السنة مش موجودة</td>
+</tr>
+<tr>
+<td>Hostname</td>
+<td>ubuntu</td>
+<td>اسم الجهاز اللي كتب الـ Log</td>
+</tr>
+<tr>
+<td>Log Source</td>
+<td>dhclient</td>
+<td>اسم البرنامج</td>
+</tr>
+<tr>
+<td>PID</td>
+<td>64507</td>
+<td>رقم الـ Process اللي كتب الرسالة</td>
+</tr>
+<tr>
+<td>Message</td>
+<td>DHCPACK of 192.168.42.147 from 192.168.42.254</td>
+<td>النص الحر بعد الـ Header</td>
+</tr>
+</tbody></table>
+<h3>المشكلة الأساسية في الـ Format ده</h3>
+<p>المعيار بيحدد بس محتوى الـ <strong>Header</strong>، أما أي حاجة بعد الـ Colon (:) فهي حرة تمامًا وبتعتمد على البرنامج اللي كاتبها. النتيجة:</p>
+<ul>
+<li>النص الحر (Free Text) سهل القراءة للإنسان، لكن معناه لازم Regex عشان يتحلل.</li>
+<li>أحيانًا الرسالة بتيجي بصيغة منظمة زي <strong>CSV</strong> أو <strong>Key-Value pairs</strong> أو <strong>JSON</strong>، وده بيسهّل الـ Parsing الأوتوماتيكي جدًا.</li>
+</ul>
+<h3>المعايير الرسمية للـ Syslog</h3>
+<ul>
+<li><strong>RFC 3164</strong> — النسخة القديمة على طراز BSD، وهي المستخدمة غالبًا حتى الآن.</li>
+<li><strong>RFC 5424</strong> — نسخة أحدث بتضيف تفاصيل أكتر للـ Header، لكن استخدامها الفعلي نادر جدًا.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+رغم إن RFC 5424 هي الأحدث رسميًا، إلا إن أغلب الـ Syslog اللي هتشوفه في الواقع لسه متوافق مع الصيغة القديمة RFC 3164.</p>
+</blockquote>
+<h2>الـ Syslog Network Protocol</h2>
+<p>لو النظام بيبعت الرسائل عبر الشبكة لـ Log Collector، فده بيحصل بمعايير محددة:</p>
+<ul>
+<li>بيتبعت افتراضيًا بدون تشفير عبر <strong>UDP Port 514</strong>.</li>
+<li>الحجم الأقصى النظري للرسالة عبر <strong>UDP هو 1K</strong>.</li>
+<li>الحجم الأقصى عبر <strong>TCP هو 4K</strong>.</li>
+<li>لو استخدمت <strong>TCP</strong>، تقدر كمان تستخدم <strong>TLS Encryption</strong> لتأمين الاتصال.</li>
+</ul>
+<h3>المعايير المرتبطة بنقل الـ Syslog</h3>
+<table>
+<thead>
+<tr>
+<th>RFC</th>
+<th>الوظيفة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RFC 3195</td>
+<td>نقل الـ Syslog عبر TCP</td>
+</tr>
+<tr>
+<td>RFC 5425</td>
+<td>TLS Transport Mapping للـ Syslog</td>
+</tr>
+<tr>
+<td>RFC 5426</td>
+<td>إرسال رسائل الـ Syslog عبر UDP</td>
+</tr>
+<tr>
+<td>RFC 5484</td>
+<td>توقيع رسائل الـ Syslog (Signed messages)</td>
+</tr>
+<tr>
+<td>RFC 6012</td>
+<td>إرسال الـ Syslog عبر Datagram TLS (UDP مشفر)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+الطريقة الافتراضية والأكتر شيوعًا لسه بترسل الرسائل <strong>من غير تشفير عبر UDP Port 514</strong>، وده معناه إن أي حد على نفس الشبكة ممكن يشوف محتوى الـ Logs لو مفيش تشفير مُفعّل.</p>
+</blockquote>
+<h2>الـ Syslog Daemons</h2>
+<p>الـ Daemon هو البرنامج المسؤول عن استقبال وكتابة وتحويل الـ Logs. فيه 3 خيارات أساسية:</p>
+<h3>Syslogd</h3>
+<p>البرنامج الأصلي من سنة 1980، ولسه مستخدم في بعض التوزيعات.</p>
+<h3>Syslog-ng</h3>
+<p>اتقدم سنة 1998 كتطوير لـ syslogd، بيقدم إعدادات فلترة أسهل، وليه نسخة مجانية ونسخة Premium.</p>
+<h3>Rsyslog</h3>
+<p>اتقدم سنة 2004 كبديل لـ syslog-ng، النسخة الخاصة بـ Linux مجانية ومتاحة كمان Agent لـ Windows.</p>
+<p>كل من <strong>syslog-ng</strong> و <strong>rsyslog</strong> بيدعموا:</p>
+<ul>
+<li>فلترة دقيقة جدًا (Granular Filtering).</li>
+<li>بروتوكولات نقل متعددة.</li>
+<li>تحويل الصيغة (Format Conversion).</li>
+<li>الإرسال المباشر لـ Log Brokers زي <strong>RabbitMQ</strong> أو <strong>Kafka</strong>.</li>
+<li>الإخراج المباشر لقواعد بيانات زي <strong>MySQL</strong>, <strong>MongoDB</strong>, <strong>Elasticsearch</strong>, أو حتى <strong>Hadoop HDFS</strong>.</li>
+</ul>
+<h2>الـ Facility والـ Severity</h2>
+<p>بدل الاعتماد على Event IDs زي Windows، الـ Linux بيصنف الرسائل باستخدام <strong>Facility</strong> و <strong>Severity</strong>.</p>
+<h3>Facility — مصدر الرسالة</h3>
+<p>الـ Facility بتوضح مصدر الرسالة (مش البرنامج بالضبط)، من أمثلتها:</p>
+<table>
+<thead>
+<tr>
+<th>Facility</th>
+<th>الرقم</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>kern</td>
+<td>0</td>
+<td>رسائل الـ Kernel</td>
+</tr>
+<tr>
+<td>user</td>
+<td>1</td>
+<td>رسائل مستوى المستخدم</td>
+</tr>
+<tr>
+<td>mail</td>
+<td>2</td>
+<td>رسائل نظام البريد</td>
+</tr>
+<tr>
+<td>daemon</td>
+<td>3</td>
+<td>رسائل الـ Daemons</td>
+</tr>
+<tr>
+<td>auth</td>
+<td>4</td>
+<td>رسائل التصريح (Authorization)</td>
+</tr>
+<tr>
+<td>authpriv</td>
+<td>10</td>
+<td>رسائل أمان/تصريح خاصة</td>
+</tr>
+<tr>
+<td>local0 – local7</td>
+<td>16-23</td>
+<td>مخصصة للاستخدامات المتنوعة زي خدمات مش موجودة أصلًا في القائمة</td>
+</tr>
+</tbody></table>
+<h3>Severity — أهمية الرسالة</h3>
+<table>
+<thead>
+<tr>
+<th>Severity</th>
+<th>الرقم</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>emerg</td>
+<td>0</td>
+<td>طوارئ، النظام غير قابل للاستخدام</td>
+</tr>
+<tr>
+<td>alert</td>
+<td>1</td>
+<td>لازم يتصرف فورًا</td>
+</tr>
+<tr>
+<td>crit</td>
+<td>2</td>
+<td>حالة حرجة</td>
+</tr>
+<tr>
+<td>err</td>
+<td>3</td>
+<td>حالة خطأ</td>
+</tr>
+<tr>
+<td>warning</td>
+<td>4</td>
+<td>تحذير</td>
+</tr>
+<tr>
+<td>notice</td>
+<td>5</td>
+<td>حالة عادية لكن مهمة</td>
+</tr>
+<tr>
+<td>info</td>
+<td>6</td>
+<td>رسالة معلوماتية</td>
+</tr>
+<tr>
+<td>debug</td>
+<td>7</td>
+<td>رسائل تصحيح الأخطاء</td>
+</tr>
+</tbody></table>
+<h3>حساب الـ Priority</h3>
+<p>المعادلة:</p>
+<pre><code>Priority = Facility * 8 + Severity
+</code></pre>
+<p>أمثلة:</p>
+<ul>
+<li><code>&lt;0&gt;</code> = kernel.emergency</li>
+<li><code>&lt;38&gt;</code> = auth.info</li>
+<li><code>&lt;191&gt;</code> = local7.debug</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+كل ما رقم الـ Priority أقل، كل ما الرسالة أهم. الـ Priority ده بيظهر بس لما الرسالة بتتبعت عبر الشبكة، لأن الـ Facility والـ Severity مش مكتوبين صراحة جوه نص الرسالة نفسها.</p>
+</blockquote>
+<h2>مسار الـ Log التقليدي في Linux</h2>
+<pre><code class="language-mermaid">flowchart LR
+    A[Application or Service] --&gt; B[Syslog Daemon]
+    B --&gt; C[&quot;/var/log/messages or /var/log/syslog&quot;]
+    B --&gt; D[&quot;/var/log/auth.log&quot;]
+    B --&gt; E[Log Aggregator over network]
+</code></pre>
+<p>الفكرة باختصار:</p>
+<ol>
+<li>الرسائل بتتبعت من الـ Applications المختلفة للـ <strong>Syslog Daemon</strong> (زي rsyslog أو syslog-ng).</li>
+<li>الـ Daemon بيستخدم الـ <strong>Facility</strong> و <strong>Severity</strong> عشان يقرر أي ملف هيتسجل فيه الرسالة، وعادةً بيكون جوه مجلد <strong>/var/log</strong>.</li>
+<li>كل رسالة بتتكتب بالـ Header القياسي (الوقت، اسم الجهاز، البرنامج).</li>
+<li>الـ Daemon كمان ممكن يبعت نسخة من نفس البيانات عبر الشبكة لأي Log Aggregator محدد في الإعدادات.</li>
+</ol>
+<h2>أهم ملفات الـ Logs في Linux</h2>
+<h3>System Logs</h3>
+<table>
+<thead>
+<tr>
+<th>الملف</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>/var/log/auth.log (Ubuntu) أو /var/log/secure (Red Hat)</td>
+<td>محاولات تسجيل الدخول (sshd, sudo, su)</td>
+</tr>
+<tr>
+<td>/var/log/syslog (Ubuntu) أو /var/log/messages (Red Hat)</td>
+<td>النشاط العام للنظام، أقرب حاجة لـ System log في Windows</td>
+</tr>
+<tr>
+<td>/var/log/kern.log</td>
+<td>رسائل الـ Kernel (كتير جدًا وضجيج عالي، قيمة أمنية منخفضة عادةً)</td>
+</tr>
+</tbody></table>
+<h3>Application Logs</h3>
+<table>
+<thead>
+<tr>
+<th>الملف</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>/var/log/audit/audit.log</td>
+<td>لوجات Auditd للقواعد المفعّلة</td>
+</tr>
+<tr>
+<td>/var/log/audit/ufw.log</td>
+<td>لوجات الـ Firewall لو مستخدم UFW</td>
+</tr>
+<tr>
+<td>/var/log/apache2 أو httpd/access.log</td>
+<td>تفاعلات Apache webserver</td>
+</tr>
+<tr>
+<td>/var/log/httpd/mysqld.log</td>
+<td>تفاعلات MySQL</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+كل توزيعة Linux بتتعامل مع الـ Logging بشكل مختلف شوية، فلازم تراجع الممارسات الخاصة بالتوزيعة اللي بتستخدمها بالتحديد.</p>
+</blockquote>
+<h2>الـ Systemd Journal</h2>
+<p>طريقة أحدث لحل مشاكل الـ Syslog التقليدي:</p>
+<ul>
+<li><strong>systemd-journald</strong> هي Service بتشتغل في الخلفية وبتستقبل الـ Logs بشكل آمن.</li>
+<li>بتخزن البيانات في <code>/var/log/journal/[machineid]/</code>.</li>
+<li>بتستخدم صيغة <strong>Binary منظمة</strong>، شبه الـ EVTX بتاع Windows.</li>
+<li>محتوى الـ Journal غالبًا نصي، لكن ممكن يحتوي على بيانات Binary كمان.</li>
+<li>بتسمح بحقول مخصصة (Custom fields) وبصيغة منظمة، على عكس الـ Syslog التقليدي.</li>
+</ul>
+<h3>الأمر journalctl</h3>
+<p>عشان تشوف محتوى الـ Journal، بتستخدم:</p>
+<pre><code class="language-bash">journalctl
+</code></pre>
+<p>أو لو عايز تشوف لوجات Service معين بس، بتستخدم الـ <code>-u</code> (اختصار لـ unit):</p>
+<pre><code class="language-bash">journalctl -u suricata
+</code></pre>
+<p>مثال على الـ Output:</p>
+<pre><code>-- Logs begin at Sun 2018-06-03 11:39:37 PDT, end at Sun 2019-12-01 08:42:44 PST. --
+Nov 23 22:15:09 ubuntu systemd[1]: Starting LSB: Next Generation IDS/IPS...
+Nov 23 22:15:09 ubuntu suricata[34399]: Starting suricata in IDS (af-packet) mode... done.
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+لو النظام اللي بتشتغل عليه بيدعم الـ Journal، لازم الـ Log Agent بتاعك يدعم استخراج الرسائل منه، عشان تضمن إنها هتوصل للـ SIEM.</p>
+</blockquote>
+<h2>أدوات تسجيل إضافية على مستوى الـ Command Line</h2>
+<p>خيارات الـ Logging في Linux بتتقسم عمومًا لـ 3 فئات رئيسية:</p>
+<h3>1. Built-in Logging — auditd</h3>
+<p><strong>auditd</strong> هي Service موجودة وجاهزة تقريبًا في كل توزيعة Linux/Unix. الميزة إنها مُثبّتة بالفعل، لكن العيب إن الـ Output بتاعها معقد شوية ويصعب تفسيره أو ضبط إعداداته مقارنة بحلول تانية.</p>
+<h3>2. Third-Party Tools — Sysmon for Linux</h3>
+<p>أداة <strong>Sysmon</strong> الشهيرة والمجانية بتاعة Windows بقت متاحة كمان لـ <strong>Linux</strong>، وبتوفر نفس مستوى التفاصيل تقريبًا.</p>
+<h3>3. Scripts and One-off Logging</h3>
+<p>سهل جدًا تكتب Script مخصص يستخدم خدمة الـ Logging بتاعة النظام. أمر <strong>logger</strong> بيسمحلك تبعت رسالة واحدة (One-off Message) مباشرة للـ Syslog:</p>
+<pre><code class="language-bash">logger &quot;This is a custom log message&quot;
+</code></pre>
+<h2>Summary</h2>
+<ul>
+<li>الـ Linux logging أبسط ظاهريًا من Windows، لكن الـ Parsing أصعب لأن مفيش Event IDs ولا Structure ثابت.</li>
+<li>الرسائل بتتكتب بصيغة <strong>Syslog</strong> اللي فيها Header قياسي (وقت، اسم جهاز، مصدر) ومتبوع بنص حر.</li>
+<li>كلمة &quot;Syslog&quot; ليها 3 معاني: <strong>Format</strong>, <strong>Daemon</strong>, و <strong>Network Protocol</strong>، ولازم تفرّق بينهم.</li>
+<li>التصنيف بيعتمد على <strong>Facility</strong> (المصدر) و <strong>Severity</strong> (الأهمية)، والـ Priority بتُحسب بالمعادلة: Facility × 8 + Severity.</li>
+<li>المسار التقليدي: Application → Syslog Daemon → ملفات في /var/log أو إرسال عبر الشبكة.</li>
+<li>الـ <strong>Systemd Journal</strong> هو تطور حديث بيستخدم صيغة Binary منظمة زي Windows EVTX.</li>
+<li>أدوات زي <strong>auditd</strong>, <strong>Sysmon for Linux</strong>, والـ <strong>logger command</strong> بتوفر مرونة إضافية في التسجيل.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+We will understand how Linux writes its logs differently from Windows, distinguish between the Syslog format, the Syslog daemon, and the Syslog network protocol, learn what Facility and Severity mean, and get to know the Systemd Journal and the most important log files to collect in any Linux environment.</p>
+</blockquote>
+
+<h2>Introduction</h2>
+<p>After understanding how Windows handles logging in a complex, organized way through XML and Channels, we now come to a completely different system: <strong>Linux</strong>. Linux logging is simpler in form, but that simplicity comes at a price: the logs aren&#39;t organized the same way, which makes parsing them and extracting information from them much harder during an investigation.</p>
+<h2>Linux Logging Overview</h2>
+<p>At first glance, the simplicity of Linux logging seems very convenient compared to the complexity of Windows, but the irony is that this same simplicity is what makes extracting meaning from the logs harder.</p>
+<p>The key points you need to understand:</p>
+<ul>
+<li>The logs written by the OS are in <strong>Syslog format</strong>.</li>
+<li>Traditionally, these logs were stored in <strong>Plaintext</strong> files instead of the Channels we saw in Windows.</li>
+<li>A newer service called <strong>journald</strong> has started replacing the plaintext files on some systems with a more organized binary format, similar to Windows.</li>
+<li>Linux <strong>doesn&#39;t use Event IDs</strong> like Windows, so there is no standardization of events.</li>
+<li>Instead, each message is classified by <strong>Facility</strong> (the message&#39;s source) and <strong>Severity</strong> (its importance).</li>
+<li>The format of each message can be completely different from one program to another.</li>
+<li>Messages can be sent over <strong>UDP</strong> or <strong>TCP</strong>, and they can also be encrypted.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+This concept applies not only to Linux but to all Unix-like systems in general, even though we use the term &quot;Linux logging&quot; for simplicity.</p>
+</blockquote>
+<h3>Why Is Parsing Hard in Linux?</h3>
+<p>The core problem is that the message content is <strong>not structured and not labeled with an Event ID</strong> like in Windows, so any attempt to extract fields automatically usually relies on a complex set of <strong>Regular Expressions</strong>.</p>
+<h2>Clarifying the Term Syslog</h2>
+<p>One of the most confusing things for people is that the word <strong>Syslog</strong> is used to refer to more than one thing at the same time. We need to distinguish between three different meanings:</p>
+<ol>
+<li><strong>Syslog Format</strong> — The way the log text itself is supposed to be written.</li>
+<li><strong>Syslog Daemon</strong> — The program that handles writing the text files or forwarding the logs, such as <strong>Rsyslog</strong>, <strong>Syslog-ng</strong>, or <strong>Syslogd</strong>.</li>
+<li><strong>Syslog Network Protocol</strong> — The network protocol the traffic is sent over, which traditionally used <strong>UDP Port 514</strong>.</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    A[Syslog term] --&gt; B[Syslog Format: header + message structure]
+    A --&gt; C[Syslog Daemon: rsyslog, syslog-ng, syslogd]
+    A --&gt; D[Syslog Network Protocol: UDP 514 traditionally]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+When you hear the word &quot;Syslog&quot; in any technical conversation, ask yourself: does it mean the Format, the Daemon, or the Protocol? This will help you understand what&#39;s being said correctly.</p>
+</blockquote>
+<h2>The Syslog Log Format</h2>
+<p><strong>Syslog</strong> is the old standard for logging on *nix systems and has been in use since the 1980s.</p>
+<p>The general format:</p>
+<pre><code>&lt;time&gt; &lt;hostname&gt; &lt;log_source&gt; [&lt;PID&gt;]: &lt;message&gt;
+</code></pre>
+<p>A real example:</p>
+<pre><code>Dec 11 16:41:40 ubuntu dhclient[64507]: DHCPACK of 192.168.42.147 from 192.168.42.254
+</code></pre>
+<p>Breaking down this example:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Value</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Timestamp</td>
+<td>Dec 11 16:41:40</td>
+<td>Notice that the year is missing</td>
+</tr>
+<tr>
+<td>Hostname</td>
+<td>ubuntu</td>
+<td>The name of the machine that wrote the log</td>
+</tr>
+<tr>
+<td>Log Source</td>
+<td>dhclient</td>
+<td>The name of the program</td>
+</tr>
+<tr>
+<td>PID</td>
+<td>64507</td>
+<td>The ID of the process that wrote the message</td>
+</tr>
+<tr>
+<td>Message</td>
+<td>DHCPACK of 192.168.42.147 from 192.168.42.254</td>
+<td>The free text after the header</td>
+</tr>
+</tbody></table>
+<h3>The Core Problem with This Format</h3>
+<p>The standard only defines the content of the <strong>Header</strong>. Anything after the colon (:) is completely free-form and depends on the program writing it. The result:</p>
+<ul>
+<li>Free text is easy for a human to read, but it means you need regex to parse it.</li>
+<li>Sometimes the message comes in a structured format such as <strong>CSV</strong>, <strong>Key-Value pairs</strong>, or <strong>JSON</strong>, which makes automatic parsing much easier.</li>
+</ul>
+<h3>The Official Syslog Standards</h3>
+<ul>
+<li><strong>RFC 3164</strong> — The old BSD-style version, which is still the one most commonly used.</li>
+<li><strong>RFC 5424</strong> — A newer version that adds more detail to the header, but it is very rarely used in practice.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+Although RFC 5424 is officially the newer one, most of the Syslog you&#39;ll see in the real world is still compatible with the old RFC 3164 format.</p>
+</blockquote>
+<h2>The Syslog Network Protocol</h2>
+<p>If the system sends messages over the network to a Log Collector, this happens according to specific standards:</p>
+<ul>
+<li>By default, it is sent unencrypted over <strong>UDP Port 514</strong>.</li>
+<li>The theoretical maximum message size over <strong>UDP is 1K</strong>.</li>
+<li>The maximum size over <strong>TCP is 4K</strong>.</li>
+<li>If you use <strong>TCP</strong>, you can also use <strong>TLS Encryption</strong> to secure the connection.</li>
+</ul>
+<h3>Standards Related to Syslog Transport</h3>
+<table>
+<thead>
+<tr>
+<th>RFC</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RFC 3195</td>
+<td>Syslog transport over TCP</td>
+</tr>
+<tr>
+<td>RFC 5425</td>
+<td>TLS Transport Mapping for Syslog</td>
+</tr>
+<tr>
+<td>RFC 5426</td>
+<td>Sending Syslog messages over UDP</td>
+</tr>
+<tr>
+<td>RFC 5484</td>
+<td>Signing Syslog messages (Signed messages)</td>
+</tr>
+<tr>
+<td>RFC 6012</td>
+<td>Sending Syslog over Datagram TLS (encrypted UDP)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+The default and most common method still sends messages <strong>unencrypted over UDP Port 514</strong>, which means anyone on the same network can see the content of the logs if encryption isn&#39;t enabled.</p>
+</blockquote>
+<h2>Syslog Daemons</h2>
+<p>The daemon is the program responsible for receiving, writing, and forwarding logs. There are 3 main options:</p>
+<h3>Syslogd</h3>
+<p>The original program from 1980, still used in some distributions.</p>
+<h3>Syslog-ng</h3>
+<p>Introduced in 1998 as an improvement on syslogd, it offers easier filtering configuration and has a free version and a Premium version.</p>
+<h3>Rsyslog</h3>
+<p>Introduced in 2004 as an alternative to syslog-ng, the Linux version is free, and it is also available as an agent for Windows.</p>
+<p>Both <strong>syslog-ng</strong> and <strong>rsyslog</strong> support:</p>
+<ul>
+<li>Very granular filtering.</li>
+<li>Multiple transport protocols.</li>
+<li>Format conversion.</li>
+<li>Sending directly to Log Brokers such as <strong>RabbitMQ</strong> or <strong>Kafka</strong>.</li>
+<li>Output directly to databases such as <strong>MySQL</strong>, <strong>MongoDB</strong>, <strong>Elasticsearch</strong>, or even <strong>Hadoop HDFS</strong>.</li>
+</ul>
+<h2>Facility and Severity</h2>
+<p>Instead of relying on Event IDs like Windows, Linux classifies messages using <strong>Facility</strong> and <strong>Severity</strong>.</p>
+<h3>Facility — The Message&#39;s Source</h3>
+<p>The Facility indicates the source of the message (not the exact program). Examples include:</p>
+<table>
+<thead>
+<tr>
+<th>Facility</th>
+<th>Number</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>kern</td>
+<td>0</td>
+<td>Kernel messages</td>
+</tr>
+<tr>
+<td>user</td>
+<td>1</td>
+<td>User-level messages</td>
+</tr>
+<tr>
+<td>mail</td>
+<td>2</td>
+<td>Mail system messages</td>
+</tr>
+<tr>
+<td>daemon</td>
+<td>3</td>
+<td>Daemon messages</td>
+</tr>
+<tr>
+<td>auth</td>
+<td>4</td>
+<td>Authorization messages</td>
+</tr>
+<tr>
+<td>authpriv</td>
+<td>10</td>
+<td>Private security/authorization messages</td>
+</tr>
+<tr>
+<td>local0 – local7</td>
+<td>16-23</td>
+<td>Reserved for miscellaneous uses, such as services not already in the list</td>
+</tr>
+</tbody></table>
+<h3>Severity — The Message&#39;s Importance</h3>
+<table>
+<thead>
+<tr>
+<th>Severity</th>
+<th>Number</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>emerg</td>
+<td>0</td>
+<td>Emergency, the system is unusable</td>
+</tr>
+<tr>
+<td>alert</td>
+<td>1</td>
+<td>Action must be taken immediately</td>
+</tr>
+<tr>
+<td>crit</td>
+<td>2</td>
+<td>Critical condition</td>
+</tr>
+<tr>
+<td>err</td>
+<td>3</td>
+<td>Error condition</td>
+</tr>
+<tr>
+<td>warning</td>
+<td>4</td>
+<td>Warning</td>
+</tr>
+<tr>
+<td>notice</td>
+<td>5</td>
+<td>Normal but significant condition</td>
+</tr>
+<tr>
+<td>info</td>
+<td>6</td>
+<td>Informational message</td>
+</tr>
+<tr>
+<td>debug</td>
+<td>7</td>
+<td>Debugging messages</td>
+</tr>
+</tbody></table>
+<h3>Calculating the Priority</h3>
+<p>The formula:</p>
+<pre><code>Priority = Facility * 8 + Severity
+</code></pre>
+<p>Examples:</p>
+<ul>
+<li><code>&lt;0&gt;</code> = kernel.emergency</li>
+<li><code>&lt;38&gt;</code> = auth.info</li>
+<li><code>&lt;191&gt;</code> = local7.debug</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The lower the Priority number, the more important the message. This Priority only appears when the message is sent over the network, because the Facility and Severity aren&#39;t written explicitly inside the message text itself.</p>
+</blockquote>
+<h2>The Traditional Log Path in Linux</h2>
+<pre><code class="language-mermaid">flowchart LR
+    A[Application or Service] --&gt; B[Syslog Daemon]
+    B --&gt; C[&quot;/var/log/messages or /var/log/syslog&quot;]
+    B --&gt; D[&quot;/var/log/auth.log&quot;]
+    B --&gt; E[Log Aggregator over network]
+</code></pre>
+<p>The idea in short:</p>
+<ol>
+<li>Messages are sent from the various applications to the <strong>Syslog Daemon</strong> (such as rsyslog or syslog-ng).</li>
+<li>The daemon uses the <strong>Facility</strong> and <strong>Severity</strong> to decide which file the message will be logged to, usually inside the <strong>/var/log</strong> directory.</li>
+<li>Each message is written with the standard header (time, hostname, program).</li>
+<li>The daemon can also send a copy of the same data over the network to any Log Aggregator specified in the configuration.</li>
+</ol>
+<h2>The Most Important Log Files in Linux</h2>
+<h3>System Logs</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>/var/log/auth.log (Ubuntu) or /var/log/secure (Red Hat)</td>
+<td>Login attempts (sshd, sudo, su)</td>
+</tr>
+<tr>
+<td>/var/log/syslog (Ubuntu) or /var/log/messages (Red Hat)</td>
+<td>General system activity, the closest thing to the System log in Windows</td>
+</tr>
+<tr>
+<td>/var/log/kern.log</td>
+<td>Kernel messages (very numerous and noisy, usually of low security value)</td>
+</tr>
+</tbody></table>
+<h3>Application Logs</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>/var/log/audit/audit.log</td>
+<td>Auditd logs for the enabled rules</td>
+</tr>
+<tr>
+<td>/var/log/audit/ufw.log</td>
+<td>Firewall logs if UFW is used</td>
+</tr>
+<tr>
+<td>/var/log/apache2 or httpd/access.log</td>
+<td>Apache webserver interactions</td>
+</tr>
+<tr>
+<td>/var/log/httpd/mysqld.log</td>
+<td>MySQL interactions</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Every Linux distribution handles logging a little differently, so you need to review the practices specific to the distribution you&#39;re using.</p>
+</blockquote>
+<h2>The Systemd Journal</h2>
+<p>A newer approach to solving the problems of traditional Syslog:</p>
+<ul>
+<li><strong>systemd-journald</strong> is a service that runs in the background and receives logs securely.</li>
+<li>It stores the data in <code>/var/log/journal/[machineid]/</code>.</li>
+<li>It uses a <strong>structured binary</strong> format, similar to Windows EVTX.</li>
+<li>The content of the Journal is mostly text, but it can contain binary data too.</li>
+<li>It allows custom fields in a structured format, unlike traditional Syslog.</li>
+</ul>
+<h3>The journalctl Command</h3>
+<p>To view the content of the Journal, you use:</p>
+<pre><code class="language-bash">journalctl
+</code></pre>
+<p>Or, if you only want to see the logs of a specific service, you use <code>-u</code> (short for unit):</p>
+<pre><code class="language-bash">journalctl -u suricata
+</code></pre>
+<p>Example output:</p>
+<pre><code>-- Logs begin at Sun 2018-06-03 11:39:37 PDT, end at Sun 2019-12-01 08:42:44 PST. --
+Nov 23 22:15:09 ubuntu systemd[1]: Starting LSB: Next Generation IDS/IPS...
+Nov 23 22:15:09 ubuntu suricata[34399]: Starting suricata in IDS (af-packet) mode... done.
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+If the system you&#39;re working on supports the Journal, your Log Agent must support extracting messages from it to make sure they reach the SIEM.</p>
+</blockquote>
+<h2>Additional Command-Line Logging Tools</h2>
+<p>Logging options in Linux generally fall into 3 main categories:</p>
+<h3>1. Built-in Logging — auditd</h3>
+<p><strong>auditd</strong> is a service that is available and ready to use in almost every Linux/Unix distribution. Its advantage is that it is already installed, but its drawback is that its output is somewhat complex and harder to interpret or configure compared to other solutions.</p>
+<h3>2. Third-Party Tools — Sysmon for Linux</h3>
+<p>The famous free <strong>Sysmon</strong> tool for Windows is now also available for <strong>Linux</strong>, and it provides almost the same level of detail.</p>
+<h3>3. Scripts and One-off Logging</h3>
+<p>It&#39;s very easy to write a custom script that uses the system&#39;s logging service. The <strong>logger</strong> command lets you send a single one-off message directly to Syslog:</p>
+<pre><code class="language-bash">logger &quot;This is a custom log message&quot;
+</code></pre>
+<h2>Summary</h2>
+<ul>
+<li>Linux logging looks simpler than Windows, but parsing is harder because there are no Event IDs and no fixed structure.</li>
+<li>Messages are written in <strong>Syslog</strong> format, which has a standard header (time, hostname, source) followed by free text.</li>
+<li>The word &quot;Syslog&quot; has 3 meanings: <strong>Format</strong>, <strong>Daemon</strong>, and <strong>Network Protocol</strong>, and you need to distinguish between them.</li>
+<li>Classification relies on <strong>Facility</strong> (the source) and <strong>Severity</strong> (the importance), and the Priority is calculated with the formula: Facility × 8 + Severity.</li>
+<li>The traditional path: Application → Syslog Daemon → files in /var/log or sending over the network.</li>
+<li>The <strong>Systemd Journal</strong> is a modern evolution that uses a structured binary format like Windows EVTX.</li>
+<li>Tools such as <strong>auditd</strong>, <strong>Sysmon for Linux</strong>, and the <strong>logger command</strong> provide additional flexibility in logging.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/file-contents-and-identification/"><small>Previous</small>File Contents and Identification</a>
+        <a class="next" href="notes/sec450/how-windows-logging-works/"><small>Next</small>How Windows Logging Works</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

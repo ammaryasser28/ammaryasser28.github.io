@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Loss Fundamentals &amp; DLP Operations | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what &quot;data loss&quot; means in all its forms and how each form strikes a different property of the CIA triad, and you&#39;ll see the SOC…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/data-loss-fundamentals-and-dlp-operations/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/data-loss-fundamentals-and-dlp-operations/">
+<meta property="og:title" content="Data Loss Fundamentals &amp; DLP Operations | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what &quot;data loss&quot; means in all its forms and how each form strikes a different property of the CIA triad, and you&#39;ll see the SOC…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/data-loss-fundamentals-and-dlp-operations.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Data Loss Fundamentals &amp; DLP Operations, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Data Loss Fundamentals & DLP Operations","description":"You'll understand what \"data loss\" means in all its forms and how each form strikes a different property of the CIA triad, and you'll see the SOC…","url":"https://ammaryasser28.github.io/notes/essentials/data-loss-fundamentals-and-dlp-operations/","image":"https://ammaryasser28.github.io/og/essentials/data-loss-fundamentals-and-dlp-operations.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-10-18"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Data Loss Fundamentals & DLP Operations","item":"https://ammaryasser28.github.io/notes/essentials/data-loss-fundamentals-and-dlp-operations/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Data Loss Fundamentals &amp; DLP Operations</li></ol></nav>
+      <header class="note-head"><h1>Data Loss Fundamentals &amp; DLP Operations</h1>
+        <p class="meta">Cybersecurity Essentials · Data Loss Prevention &amp; Exfiltration · Note 44 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Data Loss Fundamentals and DLP Operations</td>
+<td>Beginner</td>
+<td>~20 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>الهدف من الـ Section هتفهم إيه معنى &quot;فقدان الداتا&quot; بكل أشكاله، وإزاي كل شكل منهم بيضرب خاصية مختلفة من الـ CIA triad، وهتشوف دور الـ SOC analyst اليومي في مراقبة واكتشاف تسريب الداتا، بأمثلة عملية من داخل الـ SIEM.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what <strong>data loss</strong> means and differentiate between <strong>corruption</strong>, <strong>leakage</strong>, and <strong>accidental/environmental loss</strong>.</li>
+<li>Map each type of data loss to the <strong>CIA triad</strong> property it breaks.</li>
+<li>Describe the <strong>three states of data</strong> and the protection appropriate for each.</li>
+<li>List the common causes of data leakage, from external attackers to insiders to accidents.</li>
+<li>Explain the role of <strong>data classification</strong> in making DLP policies possible.</li>
+<li>Describe a practical SIEM workflow for detecting unauthorized cloud uploads and email leakage, while avoiding false positives.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#corruption-versus-leakage-versus-service-disruption">Corruption Versus Leakage Versus Service Disruption</a><ul>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#comparing-the-three">Comparing the Three</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#attacks-often-combine-these">Attacks Often Combine These</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#case-study-a-data-destruction-attack-maersk">Case Study: A Data Destruction Attack (Maersk)</a><ul>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#what-happened">What Happened</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#the-single-surviving-office">The Single Surviving Office</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#lessons">Lessons</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#mapping-data-loss-to-the-cia-triad">Mapping Data Loss to the CIA Triad</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#the-three-states-of-data">The Three States of Data</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#causes-of-data-leakage">Causes of Data Leakage</a><ul>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#external-attackers">External Attackers</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#insiders">Insiders</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#accidental-leaks">Accidental Leaks</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#data-classification">Data Classification</a><ul>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#why-classification-comes-first">Why Classification Comes First</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#classification-levels">Classification Levels</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#the-soc-analysts-role-in-stopping-leakage">The SOC Analyst&#39;s Role in Stopping Leakage</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#practical-task-finding-cloud-uploads-in-the-siem">Practical Task: Finding Cloud Uploads in the SIEM</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#avoiding-false-positives">Avoiding False Positives</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#finding-leakage-through-email">Finding Leakage Through Email</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#go-beyond-the-alerts">Go Beyond the Alerts</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#summary">Summary</a></li>
+</ul>
+<h2>What Is Data Loss</h2>
+<h3>Three Main Ways Data Is Lost</h3>
+<p><strong>Data loss</strong> معناها إن المؤسسة <strong>مابقتش تقدر توصل لداتاها، أو تثق فيها، أو تتحكم فيها</strong>. ده بيحصل بتلات طرق أساسية:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Type</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Data corruption</strong></td>
+<td>الداتا اتغيّرت أو اتشفرت أو اتمسحت، فبقت غير دقيقة أو غير متسقة أو مش قابلة للاستخدام</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Data leakage</strong></td>
+<td>الداتا اتكشفت لناس مش مصرحلهم يشوفوها</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Accidental/environmental loss</strong></td>
+<td>حد مسح حاجة بالغلط، أو حريق/فيضان/انقطاع كهرباء دمّر الأنظمة</td>
+</tr>
+</tbody></table>
+<h3>The Attacker&#39;s Goal Decides the Outcome</h3>
+<p><strong>هدف المهاجم هو اللي بيحدد أنهي سيناريو هيحصل</strong>. بعض المهاجمين عايزين يوقفوا الخدمة، بعضهم عايز يدمّر الداتا، بعضهم عايز يسرقها، وبعضهم عايز فلوس من عدة طرق دول مجتمعة.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacker&#39;s goal&quot;] --&gt; B[&quot;Stop the service&quot;]
+    A --&gt; C[&quot;Destroy the data&quot;]
+    A --&gt; D[&quot;Steal the data&quot;]
+    A --&gt; E[&quot;Extort money, often combining several of these&quot;]
+</code></pre>
+<h2>Corruption Versus Leakage Versus Service Disruption</h2>
+<h3>Comparing the Three</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Service Disruption</th>
+<th>Data Corruption</th>
+<th>Data Leakage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>إيه اللي بيحصل</td>
+<td>الأنظمة بتبقى غير متاحة</td>
+<td>الداتا بتتشفر أو تتعدّل أو تتمسح</td>
+<td>الداتا بتتنسخ أو تتعرض لناس برّه</td>
+</tr>
+<tr>
+<td>مثال هجوم</td>
+<td>DDoS</td>
+<td>Ransomware، wiper malware</td>
+<td>سرقة داتا، رفع من insider</td>
+</tr>
+<tr>
+<td>المهاجم لمس الداتا نفسها؟</td>
+<td>لأ</td>
+<td>آه، لازم يوصلها</td>
+<td>آه، لازم يلاقيها وينسخها</td>
+</tr>
+<tr>
+<td>خاصية CIA المتأثرة</td>
+<td>Availability</td>
+<td>Integrity وAvailability</td>
+<td>Confidentiality</td>
+</tr>
+<tr>
+<td>الصعوبة على المهاجم</td>
+<td>منخفضة</td>
+<td>متوسطة</td>
+<td>عالية: محتاج وقت إضافي وتخفي ومجهود</td>
+</tr>
+</tbody></table>
+<h3>Attacks Often Combine These</h3>
+<p>بعض الهجمات <strong>بتجمع أكتر من نوع</strong>. مجموعات ransomware زي <strong>LockBit</strong> بتشفّر (corruption) <strong>وكمان بتسرّب</strong> (leakage) الداتا.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;LockBit-style attack&quot;] --&gt; B[&quot;Encrypt the data: Corruption&quot;]
+    A --&gt; C[&quot;Steal the data first: Leakage&quot;]
+    B --&gt; D[&quot;Double extortion&quot;]
+    C --&gt; D
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This double-layer attack pattern (corruption + leakage together) is covered in full detail, including the LockBit business model, in the Ransomware and the LockBit Case Study file in the Ransomware and Backup Resilience category.</p>
+</blockquote>
+<h2>Case Study: A Data Destruction Attack (Maersk)</h2>
+<h3>What Happened</h3>
+<p><strong>Maersk</strong> واحدة من أكبر شركات الشحن في العالم، ومقرها لندن. حوالي وقت الصراع الروسي-الأوكراني، مهاجمين استهدفوا البنية التحتية بتاعة أوكرانيا عن طريق <strong>تطبيق محاسبة ضريبي</strong> كانت كل شركة شغالة في أوكرانيا <strong>مجبرة تثبته</strong>. Maersk كان عندها مكتب في أوكرانيا، فالـ malware دخل عن طريق التطبيق ده. الهجوم ده بقى معروف باسم <strong>NotPetya</strong>.</p>
+<p>هدف الـ malware كان <strong>التدمير، مش المال</strong>. هو <strong>مسح الداتا في كل نظام وصله</strong>.</p>
+<p>مكتب Maersk الأوكراني كان متوصل بفروعها حول العالم، فالـ malware <strong>انتشر لتقريباً كل مكتب</strong>، بما فيهم المقر الرئيسي.</p>
+<p><strong>قبل ما ينتشر</strong>، المهاجمين <strong>قطعوا نظام تليفونات الـ IP الداخلي</strong> بتاع الشركة. الموظفين <strong>مقدروش يحذّروا بعض بسرعة</strong>.</p>
+<h3>The Single Surviving Office</h3>
+<p><strong>مكتب واحد بس نجا</strong>: مكتب في <strong>إفريقيا</strong> كان فيه انقطاع كهرباء واتصال ضعيف، فالـ malware <strong>مقدرش يوصله</strong>. المكتب ده كان بيحمل <strong>النسخة السليمة الوحيدة</strong> من الداتا اللازمة لإعادة بناء الشركة كلها.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Malware enters via tax-accounting app in Ukraine office&quot;] --&gt; B[&quot;Internal IP phone system cut first&quot;]
+    B --&gt; C[&quot;Malware spreads to nearly every global office&quot;]
+    C --&gt; D[&quot;Headquarters in London affected&quot;]
+    C --&gt; E[&quot;African office: power outage, poor connectivity&quot;]
+    E --&gt; F[&quot;Malware could not reach it&quot;]
+    F --&gt; G[&quot;Only intact data copy in the entire company&quot;]
+</code></pre>
+<h3>Lessons</h3>
+<ul>
+<li><strong>احتفظ بنسخ backup في عدة مناطق جغرافية مختلفة.</strong></li>
+<li><strong>خلّي الـ backups معزولة عن الشبكة.</strong></li>
+<li><strong>وفّر وسيلة تواصل احتياطية أثناء الحادث.</strong></li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+The fact that the only surviving copy of Maersk&#39;s data existed by pure accident, an office that happened to have a power outage, is the strongest possible argument for deliberate geographic backup distribution. Luck is not a disaster recovery strategy.</p>
+</blockquote>
+<h2>Mapping Data Loss to the CIA Triad</h2>
+<p>الـ <strong>CIA triad</strong> هو النموذج الأساسي لأمن المعلومات:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Meaning</th>
+<th>Broken By</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Confidentiality</strong></td>
+<td>بس الأشخاص المصرح لهم يقدروا يشوفوا الداتا</td>
+<td>Data leakage</td>
+</tr>
+<tr>
+<td><strong>Integrity</strong></td>
+<td>الداتا دقيقة ومش متغيرة</td>
+<td>Data corruption</td>
+</tr>
+<tr>
+<td><strong>Availability</strong></td>
+<td>الداتا والأنظمة متاحة وقت الحاجة</td>
+<td>Ransomware، DDoS، deletion، disasters</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Confidentiality&quot;] --&gt;|&quot;Broken by&quot;| B[&quot;Data leakage&quot;]
+    C[&quot;Integrity&quot;] --&gt;|&quot;Broken by&quot;| D[&quot;Data corruption&quot;]
+    E[&quot;Availability&quot;] --&gt;|&quot;Broken by&quot;| F[&quot;Ransomware, DDoS, deletion, disasters&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Whenever you see an alert, ask: which of the three CIA properties is being attacked? That single question tells you how serious the alert is and what to do next. This is the same triage mindset covered in the Asset Awareness file from SOC Foundations, applied specifically to data loss events.</p>
+</blockquote>
+<h2>The Three States of Data</h2>
+<p>الداتا لازم تتحمي <strong>في كل حالة من حالاتها الثلاث</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Where It Lives</th>
+<th>Protection</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Data at rest</strong></td>
+<td>مخزّنة على disks، servers، databases، laptops، USB drives، أو backups</td>
+<td>Encryption at rest وaccess control</td>
+</tr>
+<tr>
+<td><strong>Data in transit</strong></td>
+<td>بتتحرك عبر الشبكة، زي الإيميل ورفع الملفات ونقلها</td>
+<td>HTTPS، VPNs، DLP network monitoring</td>
+</tr>
+<tr>
+<td><strong>Data in use</strong></td>
+<td>مفتوحة في تطبيق أو بيتم تعديلها من مستخدم</td>
+<td>Endpoint DLP، التحكم في الشاشة والـ clipboard، least privilege</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Data at rest&quot;] --&gt; D[&quot;Encryption at rest, access control&quot;]
+    B[&quot;Data in transit&quot;] --&gt; E[&quot;HTTPS, VPNs, DLP network monitoring&quot;]
+    C[&quot;Data in use&quot;] --&gt; F[&quot;Endpoint DLP, screen/clipboard controls, least privilege&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+DLP tools are designed to watch all three states together, not just one. A policy that only covers data at rest, for example, would miss an employee copying sensitive data from an open application (data in use) straight into a personal email (data in transit).</p>
+</blockquote>
+<h2>Causes of Data Leakage</h2>
+<p>مش كل تسريب جاي من هاكر خارجي.</p>
+<h3>External Attackers</h3>
+<p>المهاجمين الخارجيين بيخترقوا، يلاقوا الداتا القيّمة، وينسخوها بره. <strong>قبل السرقة، لازم يكتشفوا الداتا القيّمة فين أصلاً</strong>، وده ممكن ياخد وقت طويل حتى في الشركات الكبيرة.</p>
+<h3>Insiders</h3>
+<p>الـ insiders ممكن يسرقوا <strong>عن قصد</strong>، مثلاً ببيع سر لمنافس. الأسرار التجارية (زي تركيبة دوائية) بتساوي أموال ضخمة، وبعضها بيتخزن على <strong>أنظمة معزولة بدون اتصال إنترنت</strong> لهذا السبب بالتحديد. لما النظام يكون offline، <strong>الطريقة الوحيدة للسرقة هي إزالة الـ hard disk فعلياً</strong>، وده غالباً محتاج insider.</p>
+<h3>Accidental Leaks</h3>
+<p>بتحصل لما موظفين يرفعوا ملفات حساسة لـ cloud storage شخصي، أو يبعتوا إيميل لشخص غلط، أو يشاركوا مستند بالخطأ بشكل عام.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Causes of Data Leakage&quot;] --&gt; B[&quot;External attackers: must discover data first&quot;]
+    A --&gt; C[&quot;Insiders: intentional theft, e.g. selling to a competitor&quot;]
+    A --&gt; D[&quot;Accidents: wrong recipient, personal cloud upload, public sharing mistake&quot;]
+</code></pre>
+<h2>Data Classification</h2>
+<h3>Why Classification Comes First</h3>
+<p><strong>الـ DLP مايقدرش يحمي حاجة مش عارف يتعرف عليها</strong>. المؤسسات الأول بتوسم الداتا حسب حساسيتها.</p>
+<h3>Classification Levels</h3>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Public</strong></td>
+<td>آمن تشاركه مع أي حد</td>
+<td>بروشورات تسويقية</td>
+</tr>
+<tr>
+<td><strong>Internal</strong></td>
+<td>للموظفين بس</td>
+<td>دليل تليفونات داخلي</td>
+</tr>
+<tr>
+<td><strong>Confidential</strong></td>
+<td>ضرر لو اتسرب</td>
+<td>المرتبات، العقود، قوائم العملاء</td>
+</tr>
+<tr>
+<td><strong>Restricted</strong></td>
+<td>ضرر جسيم لو اتسرب</td>
+<td>كود مصدري، أسرار تجارية، بيانات دفع، سجلات صحية</td>
+</tr>
+</tbody></table>
+<p>سياسات الـ DLP بتتكتب حول المستويات دي، مثلاً: <strong>امنع أي ملف موسوم Restricted من الرفع للإنترنت</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Public&quot;] --&gt; B[&quot;Internal&quot;] --&gt; C[&quot;Confidential&quot;] --&gt; D[&quot;Restricted&quot;]
+    D -.-&gt;|&quot;DLP policy example&quot;| E[&quot;Block from being uploaded to the internet&quot;]
+</code></pre>
+<h2>The SOC Analyst&#39;s Role in Stopping Leakage</h2>
+<p>كـ <strong>SOC analyst</strong>، إنت عادةً <strong>مش اللي بتبني policies الـ DLP</strong>. إنت <strong>بتقرا الـ alerts وتحقق</strong>. أداة الـ DLP بتاعتك متوصلة بالـ <strong>SIEM</strong>، فـ alerts الـ DLP بتظهر فيه.</p>
+<p>عشان تعمل الشغل ده، لازم تفهم:</p>
+<ul>
+<li><strong>معنى الـ alert</strong>.</li>
+<li><strong>إيه اللي الأداة كانت بتدور عليه</strong>.</li>
+<li><strong>فين تدور بعد كده</strong>.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+If you do not understand the concept of data loss prevention, you cannot investigate its alerts. Tier 1 analysts often struggle here specifically because they try to memorize alert responses without understanding the underlying concepts this file covers.</p>
+</blockquote>
+<h2>Practical Task: Finding Cloud Uploads in the SIEM</h2>
+<p><strong>السيناريو:</strong> مديرك بيقولك &quot;وريني مين بيرفع داتا الشركة لمواقع cloud storage&quot;.</p>
+<p><strong>الخطوات:</strong></p>
+<ul>
+<li>اعمل قايمة بـ domains خدمات file-sharing وcloud storage (زي MediaFire وMEGA وما شابه). تقدر تستخدم معرفتك أو تسأل أداة AI تقترح أكتر.</li>
+<li>في الـ SIEM، دوّر على logs الـ destination domain فيها بيساوي أي domain من القايمة.</li>
+<li>افتح الـ logs المطابقة. كل log بيوريك الـ domain والـ URL، وغالباً اسم الملف اللي بيترفع.</li>
+<li>اقرا اسم الملف واستخدم حكمك (ملف اسمه <code>Salaries_2026.xlsx</code> مريب).</li>
+<li>قدّم النتيجة لـ team lead بتاعك مع دليل: المستخدم، الوقت، الـ URL، اسم الملف.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Build list of cloud storage domains&quot;] --&gt; B[&quot;SIEM search: destination domain in list&quot;]
+    B --&gt; C[&quot;Open matching logs&quot;]
+    C --&gt; D[&quot;Read file name, apply judgment&quot;]
+    D --&gt; E[&quot;Report with evidence: user, time, URL, file name&quot;]
+</code></pre>
+<h2>Avoiding False Positives</h2>
+<p>مش كل رفعة انتهاك. قبل ما تبلّغ، اسأل نفسك:</p>
+<ul>
+<li>الملف ده <strong>business data</strong>، ولا <strong>حاجة شخصية</strong> (زي صورة الهوية بتاعة الشخص نفسه)؟</li>
+<li>الشخص <strong>مسموحله يستخدم الخدمة دي للشغل</strong>؟</li>
+<li>فيه <strong>نمط</strong> (رفعات كتير، أحجام كبيرة، أوقات غير معتادة)؟</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+If you report a harmless personal upload as a data leak, you lose credibility (a false positive). Read the logs as carefully as you can and collect as much evidence as possible before you escalate.</p>
+</blockquote>
+<h2>Finding Leakage Through Email</h2>
+<p>الموظفين ممكن كمان يبعتوا ملفات حساسة كـ <strong>email attachments</strong> لعناوين خارجية.</p>
+<ul>
+<li>دوّر في email security logs في الـ SIEM على رسائل مرسلة لـ domains خارجية فيها attachments.</li>
+<li>دوّر في أسماء ومحتوى الـ attachments باستخدام كلمات مفتاحية حساسة زي <strong>salaries</strong>, <strong>plan</strong>, <strong>contract</strong>, <strong>confidential</strong>، أو اسم عميل.</li>
+<li>لو مش عارف أنهي كلمات تستخدم، اسأل أداة AI عن كلمات شائعة في المستندات الحساسة.</li>
+<li>النتيجة هتوريك مين من الموظفين بيبعت أنهي ملفات للخارج.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Notice that this is the same underlying skill as the cloud-upload task: search, filter, and read logs carefully. The channel changes (cloud storage versus email), but the investigative method is identical.</p>
+</blockquote>
+<h2>Go Beyond the Alerts</h2>
+<p>معظم الـ analysts بيقفلوا بس الـ alerts اللي بتوصلهم. تقدر تتميز عن طريق <strong>threat hunting استباقي</strong>.</p>
+<p>لما تخلّص الـ alerts بتاعتك، اعمل <strong>cases من عندك</strong>. مثلاً اسأل &quot;مين في الشركة بيرفع على مواقع file-sharing؟&quot;، لاقي الدليل، وبلّغ.</p>
+<p>المدراء بيلاحظوا المبادرة، وده بيسرّع الترقية.</p>
+<blockquote>
+<p>[!NOTE]
+A real-world example from this lecture: a manager&#39;s own promotion was delayed because he uploaded confidential data to an external service. He did not mean harm, but it violated company policy. Awareness of policy protects you as well, not just the people you investigate.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>This entire file describes core daily responsibilities: triaging DLP alerts, searching SIEM logs, and avoiding false positives</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Understanding classification and detection logic helps design realistic data-theft scenarios for authorized engagements</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Data classification levels and the CIA mapping are the foundation for compliance reporting and risk assessments</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud storage monitoring is a direct extension of the cloud-upload detection task covered here</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Data Loss</td>
+<td>A state where an organization can no longer access, trust, or control its data</td>
+</tr>
+<tr>
+<td>Data Corruption</td>
+<td>Data that has been changed, encrypted, or deleted, breaking Integrity</td>
+</tr>
+<tr>
+<td>Data Leakage</td>
+<td>Data exposed to unauthorized people, breaking Confidentiality</td>
+</tr>
+<tr>
+<td>CIA Triad</td>
+<td>The core model of information security: Confidentiality, Integrity, Availability</td>
+</tr>
+<tr>
+<td>Data at Rest</td>
+<td>Data stored on disks, servers, databases, or backups</td>
+</tr>
+<tr>
+<td>Data in Transit</td>
+<td>Data moving across a network</td>
+</tr>
+<tr>
+<td>Data in Use</td>
+<td>Data open in an application or being actively edited</td>
+</tr>
+<tr>
+<td>Data Classification</td>
+<td>Labeling data by sensitivity level to determine appropriate protection</td>
+</tr>
+<tr>
+<td>False Positive</td>
+<td>A legitimate activity mistakenly reported as a security violation</td>
+</tr>
+<tr>
+<td>Threat Hunting</td>
+<td>Proactively searching for security issues beyond the alerts that arrive automatically</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Data loss takes three forms:</strong> corruption، leakage، وaccidental/environmental loss، وهدف المهاجم هو اللي بيحدد أيهم هيحصل.</li>
+<li><strong>Each type breaks a different CIA property:</strong> corruption ≈ Integrity، leakage ≈ Confidentiality، service disruption ≈ Availability.</li>
+<li><strong>Maersk/NotPetya shows destruction without ransom intent:</strong> وأهمية التوزيع الجغرافي للـ backups والعزل عن الشبكة.</li>
+<li><strong>Data needs protection in three states:</strong> at rest، in transit، وin use، وكل حالة ليها وسائل حماية مختلفة.</li>
+<li><strong>Leakage comes from three sources:</strong> external attackers، insiders، وaccidents، مش هاكر خارجي بس.</li>
+<li><strong>Classification enables DLP:</strong> الأداة مايقدرش يحمي حاجة مش متعرف عليها كحساسة أصلاً.</li>
+<li><strong>The SOC analyst&#39;s job is investigation, not policy-building:</strong> فهم الـ alert، إيه اللي الأداة بتدور عليه، وفين تدور بعد كده.</li>
+<li><strong>Practical SIEM searches follow a repeatable pattern:</strong> قايمة domains أو كلمات مفتاحية، بحث، تحقق من false positives، وتقديم دليل.</li>
+<li><strong>Proactive threat hunting distinguishes strong analysts:</strong> من غير ما تستنى الـ alerts توصلك.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Data Loss Fundamentals and DLP Operations</td>
+<td>Beginner</td>
+<td>~20 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong><br>You&#39;ll understand what &quot;data loss&quot; means in all its forms and how each form strikes a different property of the CIA triad, and you&#39;ll see the SOC analyst&#39;s daily role in monitoring and detecting data leakage, with practical examples from inside the SIEM.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what <strong>data loss</strong> means and differentiate between <strong>corruption</strong>, <strong>leakage</strong>, and <strong>accidental/environmental loss</strong>.</li>
+<li>Map each type of data loss to the <strong>CIA triad</strong> property it breaks.</li>
+<li>Describe the <strong>three states of data</strong> and the protection appropriate for each.</li>
+<li>List the common causes of data leakage, from external attackers to insiders to accidents.</li>
+<li>Explain the role of <strong>data classification</strong> in making DLP policies possible.</li>
+<li>Describe a practical SIEM workflow for detecting unauthorized cloud uploads and email leakage, while avoiding false positives.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#corruption-versus-leakage-versus-service-disruption">Corruption Versus Leakage Versus Service Disruption</a><ul>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#comparing-the-three">Comparing the Three</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#attacks-often-combine-these">Attacks Often Combine These</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#case-study-a-data-destruction-attack-maersk">Case Study: A Data Destruction Attack (Maersk)</a><ul>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#what-happened">What Happened</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#the-single-surviving-office">The Single Surviving Office</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#lessons">Lessons</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#mapping-data-loss-to-the-cia-triad">Mapping Data Loss to the CIA Triad</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#the-three-states-of-data">The Three States of Data</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#causes-of-data-leakage">Causes of Data Leakage</a><ul>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#external-attackers">External Attackers</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#insiders">Insiders</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#accidental-leaks">Accidental Leaks</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#data-classification">Data Classification</a><ul>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#why-classification-comes-first">Why Classification Comes First</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#classification-levels">Classification Levels</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#the-soc-analysts-role-in-stopping-leakage">The SOC Analyst&#39;s Role in Stopping Leakage</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#practical-task-finding-cloud-uploads-in-the-siem">Practical Task: Finding Cloud Uploads in the SIEM</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#avoiding-false-positives">Avoiding False Positives</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#finding-leakage-through-email">Finding Leakage Through Email</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#go-beyond-the-alerts">Go Beyond the Alerts</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/data-loss-fundamentals-and-dlp-operations/#summary">Summary</a></li>
+</ul>
+<h2>What Is Data Loss</h2>
+<h3>Three Main Ways Data Is Lost</h3>
+<p><strong>Data loss</strong> means the organization <strong>can no longer access, trust, or control its data</strong>. This happens in three main ways:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Type</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Data corruption</strong></td>
+<td>The data was changed, encrypted, or deleted, so it became inaccurate, inconsistent, or unusable</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Data leakage</strong></td>
+<td>The data was exposed to people who aren&#39;t authorized to see it</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Accidental/environmental loss</strong></td>
+<td>Someone deleted something by mistake, or a fire/flood/power outage destroyed the systems</td>
+</tr>
+</tbody></table>
+<h3>The Attacker&#39;s Goal Decides the Outcome</h3>
+<p><strong>The attacker&#39;s goal is what decides which scenario happens</strong>. Some attackers want to stop the service, some want to destroy the data, some want to steal it, and some want money through a combination of these.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacker&#39;s goal&quot;] --&gt; B[&quot;Stop the service&quot;]
+    A --&gt; C[&quot;Destroy the data&quot;]
+    A --&gt; D[&quot;Steal the data&quot;]
+    A --&gt; E[&quot;Extort money, often combining several of these&quot;]
+</code></pre>
+<h2>Corruption Versus Leakage Versus Service Disruption</h2>
+<h3>Comparing the Three</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Service Disruption</th>
+<th>Data Corruption</th>
+<th>Data Leakage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What happens</td>
+<td>Systems become unavailable</td>
+<td>Data is encrypted, modified, or deleted</td>
+<td>Data is copied or exposed to outsiders</td>
+</tr>
+<tr>
+<td>Attack example</td>
+<td>DDoS</td>
+<td>Ransomware, wiper malware</td>
+<td>Data theft, an insider upload</td>
+</tr>
+<tr>
+<td>Did the attacker touch the data itself?</td>
+<td>No</td>
+<td>Yes, they have to reach it</td>
+<td>Yes, they have to find it and copy it</td>
+</tr>
+<tr>
+<td>CIA property affected</td>
+<td>Availability</td>
+<td>Integrity and Availability</td>
+<td>Confidentiality</td>
+</tr>
+<tr>
+<td>Difficulty for the attacker</td>
+<td>Low</td>
+<td>Medium</td>
+<td>High: requires extra time, stealth, and effort</td>
+</tr>
+</tbody></table>
+<h3>Attacks Often Combine These</h3>
+<p>Some attacks <strong>combine more than one type</strong>. Ransomware groups such as <strong>LockBit</strong> encrypt (corruption) <strong>and also leak</strong> (leakage) the data.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;LockBit-style attack&quot;] --&gt; B[&quot;Encrypt the data: Corruption&quot;]
+    A --&gt; C[&quot;Steal the data first: Leakage&quot;]
+    B --&gt; D[&quot;Double extortion&quot;]
+    C --&gt; D
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This double-layer attack pattern (corruption + leakage together) is covered in full detail, including the LockBit business model, in the Ransomware and the LockBit Case Study file in the Ransomware and Backup Resilience category.</p>
+</blockquote>
+<h2>Case Study: A Data Destruction Attack (Maersk)</h2>
+<h3>What Happened</h3>
+<p><strong>Maersk</strong> is one of the largest shipping companies in the world, headquartered in London. Around the time of the Russia-Ukraine conflict, attackers targeted Ukraine&#39;s infrastructure through a <strong>tax-accounting application</strong> that every company operating in Ukraine was <strong>required to install</strong>. Maersk had an office in Ukraine, so the malware got in through that application. This attack became known as <strong>NotPetya</strong>.</p>
+<p>The malware&#39;s goal was <strong>destruction, not money</strong>. It <strong>wiped the data on every system it reached</strong>.</p>
+<p>Maersk&#39;s Ukrainian office was connected to its branches around the world, so the malware <strong>spread to nearly every office</strong>, including headquarters.</p>
+<p><strong>Before it spread</strong>, the attackers <strong>cut off the company&#39;s internal IP phone system</strong>. Employees <strong>couldn&#39;t warn each other quickly</strong>.</p>
+<h3>The Single Surviving Office</h3>
+<p><strong>Only one office survived</strong>: an office in <strong>Africa</strong> that had a power outage and poor connectivity, so the malware <strong>couldn&#39;t reach it</strong>. That office held <strong>the only intact copy</strong> of the data needed to rebuild the entire company.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Malware enters via tax-accounting app in Ukraine office&quot;] --&gt; B[&quot;Internal IP phone system cut first&quot;]
+    B --&gt; C[&quot;Malware spreads to nearly every global office&quot;]
+    C --&gt; D[&quot;Headquarters in London affected&quot;]
+    C --&gt; E[&quot;African office: power outage, poor connectivity&quot;]
+    E --&gt; F[&quot;Malware could not reach it&quot;]
+    F --&gt; G[&quot;Only intact data copy in the entire company&quot;]
+</code></pre>
+<h3>Lessons</h3>
+<ul>
+<li><strong>Keep backup copies in several different geographic regions.</strong></li>
+<li><strong>Keep backups isolated from the network.</strong></li>
+<li><strong>Provide a backup means of communication during the incident.</strong></li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+The fact that the only surviving copy of Maersk&#39;s data existed by pure accident, an office that happened to have a power outage, is the strongest possible argument for deliberate geographic backup distribution. Luck is not a disaster recovery strategy.</p>
+</blockquote>
+<h2>Mapping Data Loss to the CIA Triad</h2>
+<p>The <strong>CIA triad</strong> is the core model of information security:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Meaning</th>
+<th>Broken By</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Confidentiality</strong></td>
+<td>Only authorized people can see the data</td>
+<td>Data leakage</td>
+</tr>
+<tr>
+<td><strong>Integrity</strong></td>
+<td>The data is accurate and unaltered</td>
+<td>Data corruption</td>
+</tr>
+<tr>
+<td><strong>Availability</strong></td>
+<td>The data and systems are available when needed</td>
+<td>Ransomware, DDoS, deletion, disasters</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Confidentiality&quot;] --&gt;|&quot;Broken by&quot;| B[&quot;Data leakage&quot;]
+    C[&quot;Integrity&quot;] --&gt;|&quot;Broken by&quot;| D[&quot;Data corruption&quot;]
+    E[&quot;Availability&quot;] --&gt;|&quot;Broken by&quot;| F[&quot;Ransomware, DDoS, deletion, disasters&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Whenever you see an alert, ask: which of the three CIA properties is being attacked? That single question tells you how serious the alert is and what to do next. This is the same triage mindset covered in the Asset Awareness file from SOC Foundations, applied specifically to data loss events.</p>
+</blockquote>
+<h2>The Three States of Data</h2>
+<p>Data must be protected <strong>in each of its three states</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Where It Lives</th>
+<th>Protection</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Data at rest</strong></td>
+<td>Stored on disks, servers, databases, laptops, USB drives, or backups</td>
+<td>Encryption at rest and access control</td>
+</tr>
+<tr>
+<td><strong>Data in transit</strong></td>
+<td>Moving across the network, such as email, file uploads, and transfers</td>
+<td>HTTPS, VPNs, DLP network monitoring</td>
+</tr>
+<tr>
+<td><strong>Data in use</strong></td>
+<td>Open in an application or being edited by a user</td>
+<td>Endpoint DLP, screen and clipboard controls, least privilege</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Data at rest&quot;] --&gt; D[&quot;Encryption at rest, access control&quot;]
+    B[&quot;Data in transit&quot;] --&gt; E[&quot;HTTPS, VPNs, DLP network monitoring&quot;]
+    C[&quot;Data in use&quot;] --&gt; F[&quot;Endpoint DLP, screen/clipboard controls, least privilege&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+DLP tools are designed to watch all three states together, not just one. A policy that only covers data at rest, for example, would miss an employee copying sensitive data from an open application (data in use) straight into a personal email (data in transit).</p>
+</blockquote>
+<h2>Causes of Data Leakage</h2>
+<p>Not every leak comes from an external hacker.</p>
+<h3>External Attackers</h3>
+<p>External attackers break in, find the valuable data, and copy it out. <strong>Before the theft, they have to discover where the valuable data even is</strong>, and that can take a long time, even in large companies.</p>
+<h3>Insiders</h3>
+<p>Insiders can steal <strong>intentionally</strong>, for example by selling a secret to a competitor. Trade secrets (such as a drug formula) are worth huge sums, and some of them are stored on <strong>isolated systems with no internet connection</strong> for exactly this reason. When the system is offline, <strong>the only way to steal from it is to physically remove the hard disk</strong>, and that usually requires an insider.</p>
+<h3>Accidental Leaks</h3>
+<p>These happen when employees upload sensitive files to personal cloud storage, send an email to the wrong person, or accidentally share a document publicly.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Causes of Data Leakage&quot;] --&gt; B[&quot;External attackers: must discover data first&quot;]
+    A --&gt; C[&quot;Insiders: intentional theft, e.g. selling to a competitor&quot;]
+    A --&gt; D[&quot;Accidents: wrong recipient, personal cloud upload, public sharing mistake&quot;]
+</code></pre>
+<h2>Data Classification</h2>
+<h3>Why Classification Comes First</h3>
+<p><strong>DLP can&#39;t protect something it can&#39;t recognize</strong>. Organizations first label data according to its sensitivity.</p>
+<h3>Classification Levels</h3>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Public</strong></td>
+<td>Safe to share with anyone</td>
+<td>Marketing brochures</td>
+</tr>
+<tr>
+<td><strong>Internal</strong></td>
+<td>For employees only</td>
+<td>Internal phone directory</td>
+</tr>
+<tr>
+<td><strong>Confidential</strong></td>
+<td>Harmful if leaked</td>
+<td>Salaries, contracts, customer lists</td>
+</tr>
+<tr>
+<td><strong>Restricted</strong></td>
+<td>Severely harmful if leaked</td>
+<td>Source code, trade secrets, payment data, health records</td>
+</tr>
+</tbody></table>
+<p>DLP policies are written around these levels, for example: <strong>block any file labeled Restricted from being uploaded to the internet</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Public&quot;] --&gt; B[&quot;Internal&quot;] --&gt; C[&quot;Confidential&quot;] --&gt; D[&quot;Restricted&quot;]
+    D -.-&gt;|&quot;DLP policy example&quot;| E[&quot;Block from being uploaded to the internet&quot;]
+</code></pre>
+<h2>The SOC Analyst&#39;s Role in Stopping Leakage</h2>
+<p>As a <strong>SOC analyst</strong>, you usually <strong>aren&#39;t the one building the DLP policies</strong>. You <strong>read the alerts and investigate</strong>. Your DLP tool is connected to the <strong>SIEM</strong>, so DLP alerts show up there.</p>
+<p>To do this job, you need to understand:</p>
+<ul>
+<li><strong>What the alert means</strong>.</li>
+<li><strong>What the tool was looking for</strong>.</li>
+<li><strong>Where to look next</strong>.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+If you do not understand the concept of data loss prevention, you cannot investigate its alerts. Tier 1 analysts often struggle here specifically because they try to memorize alert responses without understanding the underlying concepts this file covers.</p>
+</blockquote>
+<h2>Practical Task: Finding Cloud Uploads in the SIEM</h2>
+<p><strong>The scenario:</strong> your manager tells you, &quot;Show me who&#39;s uploading company data to cloud storage sites.&quot;</p>
+<p><strong>The steps:</strong></p>
+<ul>
+<li>Make a list of file-sharing and cloud storage service domains (such as MediaFire, MEGA, and the like). You can use your own knowledge or ask an AI tool to suggest more.</li>
+<li>In the SIEM, search for logs where the destination domain equals any domain on the list.</li>
+<li>Open the matching logs. Each log shows you the domain and the URL, and often the name of the file being uploaded.</li>
+<li>Read the file name and use your judgment (a file named <code>Salaries_2026.xlsx</code> is suspicious).</li>
+<li>Present the finding to your team lead with evidence: the user, the time, the URL, the file name.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Build list of cloud storage domains&quot;] --&gt; B[&quot;SIEM search: destination domain in list&quot;]
+    B --&gt; C[&quot;Open matching logs&quot;]
+    C --&gt; D[&quot;Read file name, apply judgment&quot;]
+    D --&gt; E[&quot;Report with evidence: user, time, URL, file name&quot;]
+</code></pre>
+<h2>Avoiding False Positives</h2>
+<p>Not every upload is a violation. Before you report, ask yourself:</p>
+<ul>
+<li>Is this file <strong>business data</strong>, or <strong>something personal</strong> (such as the person&#39;s own ID photo)?</li>
+<li>Is the person <strong>allowed to use this service for work</strong>?</li>
+<li>Is there a <strong>pattern</strong> (many uploads, large sizes, unusual times)?</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+If you report a harmless personal upload as a data leak, you lose credibility (a false positive). Read the logs as carefully as you can and collect as much evidence as possible before you escalate.</p>
+</blockquote>
+<h2>Finding Leakage Through Email</h2>
+<p>Employees can also send sensitive files as <strong>email attachments</strong> to external addresses.</p>
+<ul>
+<li>Search the email security logs in the SIEM for messages sent to external domains that contain attachments.</li>
+<li>Search attachment names and content using sensitive keywords such as <strong>salaries</strong>, <strong>plan</strong>, <strong>contract</strong>, <strong>confidential</strong>, or a customer&#39;s name.</li>
+<li>If you don&#39;t know which words to use, ask an AI tool for words commonly found in sensitive documents.</li>
+<li>The result will show you which employees are sending which files outside.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Notice that this is the same underlying skill as the cloud-upload task: search, filter, and read logs carefully. The channel changes (cloud storage versus email), but the investigative method is identical.</p>
+</blockquote>
+<h2>Go Beyond the Alerts</h2>
+<p>Most analysts only close the alerts that reach them. You can stand out through <strong>proactive threat hunting</strong>.</p>
+<p>Once you&#39;ve finished your alerts, create <strong>your own cases</strong>. For example, ask &quot;Who in the company is uploading to file-sharing sites?&quot;, find the evidence, and report it.</p>
+<p>Managers notice initiative, and that speeds up promotion.</p>
+<blockquote>
+<p>[!NOTE]
+A real-world example from this lecture: a manager&#39;s own promotion was delayed because he uploaded confidential data to an external service. He did not mean harm, but it violated company policy. Awareness of policy protects you as well, not just the people you investigate.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>This entire file describes core daily responsibilities: triaging DLP alerts, searching SIEM logs, and avoiding false positives</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Understanding classification and detection logic helps design realistic data-theft scenarios for authorized engagements</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Data classification levels and the CIA mapping are the foundation for compliance reporting and risk assessments</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud storage monitoring is a direct extension of the cloud-upload detection task covered here</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Data Loss</td>
+<td>A state where an organization can no longer access, trust, or control its data</td>
+</tr>
+<tr>
+<td>Data Corruption</td>
+<td>Data that has been changed, encrypted, or deleted, breaking Integrity</td>
+</tr>
+<tr>
+<td>Data Leakage</td>
+<td>Data exposed to unauthorized people, breaking Confidentiality</td>
+</tr>
+<tr>
+<td>CIA Triad</td>
+<td>The core model of information security: Confidentiality, Integrity, Availability</td>
+</tr>
+<tr>
+<td>Data at Rest</td>
+<td>Data stored on disks, servers, databases, or backups</td>
+</tr>
+<tr>
+<td>Data in Transit</td>
+<td>Data moving across a network</td>
+</tr>
+<tr>
+<td>Data in Use</td>
+<td>Data open in an application or being actively edited</td>
+</tr>
+<tr>
+<td>Data Classification</td>
+<td>Labeling data by sensitivity level to determine appropriate protection</td>
+</tr>
+<tr>
+<td>False Positive</td>
+<td>A legitimate activity mistakenly reported as a security violation</td>
+</tr>
+<tr>
+<td>Threat Hunting</td>
+<td>Proactively searching for security issues beyond the alerts that arrive automatically</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Data loss takes three forms:</strong> corruption, leakage, and accidental/environmental loss, and the attacker&#39;s goal decides which one happens.</li>
+<li><strong>Each type breaks a different CIA property:</strong> corruption ≈ Integrity, leakage ≈ Confidentiality, service disruption ≈ Availability.</li>
+<li><strong>Maersk/NotPetya shows destruction without ransom intent:</strong> and the importance of geographically distributing backups and isolating them from the network.</li>
+<li><strong>Data needs protection in three states:</strong> at rest, in transit, and in use, and each state has different means of protection.</li>
+<li><strong>Leakage comes from three sources:</strong> external attackers, insiders, and accidents, not just external hackers.</li>
+<li><strong>Classification enables DLP:</strong> the tool can&#39;t protect something that hasn&#39;t been identified as sensitive in the first place.</li>
+<li><strong>The SOC analyst&#39;s job is investigation, not policy-building:</strong> understanding the alert, what the tool is looking for, and where to look next.</li>
+<li><strong>Practical SIEM searches follow a repeatable pattern:</strong> a list of domains or keywords, a search, a check for false positives, and presenting the evidence.</li>
+<li><strong>Proactive threat hunting distinguishes strong analysts:</strong> without waiting for alerts to come to you.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/log4shell-case-study-cve-2021-44228/"><small>Previous</small>Log4Shell Case Study (CVE-2021-44228)</a>
+        <a class="next" href="notes/essentials/dlp-tools-and-siem-integration/"><small>Next</small>DLP Tools &amp; SIEM Integration</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

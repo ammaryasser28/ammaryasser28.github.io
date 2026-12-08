@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCP vs UDP | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand the detailed difference between TCP and UDP at the Transport Layer, when to use each of them, and how these differences (such as the…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/tcp-vs-udp/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/tcp-vs-udp/">
+<meta property="og:title" content="TCP vs UDP | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand the detailed difference between TCP and UDP at the Transport Layer, when to use each of them, and how these differences (such as the…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/tcp-vs-udp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TCP vs UDP, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TCP vs UDP","description":"You'll understand the detailed difference between TCP and UDP at the Transport Layer, when to use each of them, and how these differences (such as the…","url":"https://ammaryasser28.github.io/notes/pre-security/tcp-vs-udp/","image":"https://ammaryasser28.github.io/og/pre-security/tcp-vs-udp.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"TCP vs UDP","item":"https://ammaryasser28.github.io/notes/pre-security/tcp-vs-udp/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">TCP vs UDP</li></ol></nav>
+      <header class="note-head"><h1>TCP vs UDP</h1>
+        <p class="meta">Pre-Security · The OSI Model — Transport &amp; Upper Layers · Note 16 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم الفرق التفصيلي بين TCP وUDP على مستوى الـ Transport Layer، إمتى تستخدم كل واحد فيهم، وإزاي الفروق دي (زي غياب الـ Handshake في UDP) بتفتح الباب لأنواع معينة من الهجمات لازم تكون واعي بيها كـ SOC Analyst.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>اختيار البروتوكول المناسب بين <strong>TCP</strong> و<strong>UDP</strong> بيعتمد بشكل أساسي على احتياج الـ Application: هل هو محتاج <strong>Reliability</strong> (موثوقية) ولا محتاج <strong>Speed and Efficiency</strong> (سرعة وكفاءة)؟</p>
+<p>الاتنين شغالين على الـ **Transport Layer (Layer 4)**، لكن الفلسفة اللي كل واحد فيهم مبني عليها مختلفة تمامًا.</p>
+<pre><code class="language-mermaid">flowchart TB
+    Transport[&quot;Transport Layer Protocols&quot;]
+    Transport --&gt; TCP[&quot;TCP - Reliability First&quot;]
+    Transport --&gt; UDP[&quot;UDP - Speed First&quot;]
+</code></pre>
+<hr>
+<h2>How Each Protocol Establishes Communication</h2>
+<h3>TCP - Connection-Oriented</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant Server
+
+    Client-&gt;&gt;Server: SYN
+    Server-&gt;&gt;Client: SYN-ACK
+    Client-&gt;&gt;Server: ACK
+    Note over Client,Server: Connection Established
+</code></pre>
+<h3>UDP - Connectionless</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant Server
+
+    Client-&gt;&gt;Server: Request
+    Server-&gt;&gt;Client: Response
+    Client-&gt;&gt;Server: Response
+    Note over Client,Server: No Handshake, Direct Exchange
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+في TCP، الجهازين بيتفقوا الأول على فتح قناة اتصال موثوقة (زي مكالمة تليفون بتتأكد إن الطرف التاني رد قبل ما تتكلم). في UDP، البيانات بتتبعت على طول من غير أي اتفاق مسبق (زي بعت رسالة SMS من غير ما تتأكد إن الشخص فاتح تليفونه أصلاً).</p>
+</blockquote>
+<hr>
+<h2>Detailed Comparison Table</h2>
+<table>
+<thead>
+<tr>
+<th>TCP</th>
+<th>UDP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TCP is a connection-oriented protocol</td>
+<td>UDP is the connection-less protocol</td>
+</tr>
+<tr>
+<td>TCP supports error-checking mechanisms</td>
+<td>UDP has only the basic error-checking mechanism using checksums</td>
+</tr>
+<tr>
+<td>An acknowledgment segment is present</td>
+<td>No acknowledgment segment</td>
+</tr>
+<tr>
+<td>TCP is slower than UDP</td>
+<td>UDP is faster, simpler, and more efficient than TCP</td>
+</tr>
+<tr>
+<td>Retransmission of lost packets is possible in TCP, but not in UDP</td>
+<td>There is no retransmission of lost packets in the User Datagram Protocol (UDP)</td>
+</tr>
+<tr>
+<td>TCP has a 20-60 bytes variable length header</td>
+<td>The header length is fixed at 8 bytes</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+النقطة الأهم في الجدول ده هي <strong>&quot;No retransmission in UDP&quot;</strong>. ده معناه إن لو حصل فقد في أي Packet أثناء استخدام UDP، مفيش أي آلية جوه البروتوكول نفسه تعيد إرساله. لو الـ Application محتاج الموثوقية دي، لازم يبنيها بنفسه فوق UDP (زي ما بيحصل في بعض تطبيقات الـ Streaming أو الـ Gaming).</p>
+</blockquote>
+<hr>
+<h2>Header Structure Comparison</h2>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph TCPHeader[&quot;TCP Header - 20 to 60 bytes (Variable Length)&quot;]
+        direction LR
+        T1[&quot;Source Port&quot;]
+        T2[&quot;Destination Port&quot;]
+        T3[&quot;Sequence Number&quot;]
+        T4[&quot;Acknowledgment Number&quot;]
+        T5[&quot;Flags (SYN, ACK, FIN...)&quot;]
+        T6[&quot;Window Size&quot;]
+        T7[&quot;Checksum&quot;]
+        T8[&quot;Options (Variable)&quot;]
+    end
+</code></pre>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph UDPHeader[&quot;UDP Header - Fixed 8 bytes&quot;]
+        direction LR
+        U1[&quot;Source Port&quot;]
+        U2[&quot;Destination Port&quot;]
+        U3[&quot;Length&quot;]
+        U4[&quot;Checksum&quot;]
+    end
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+الفرق الكبير في حجم الـ Header (20-60 بايت في TCP مقابل 8 بايت ثابتة في UDP) هو أحد أسباب إن UDP أسرع وأخف بكتير - مفيش Overhead إضافي زي أرقام الـ Sequence أو حقول الـ Flags المعقدة.</p>
+</blockquote>
+<hr>
+<h2>When to Use TCP vs UDP</h2>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Recommended Protocol</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>تصفح المواقع (Web Browsing)</td>
+<td>TCP</td>
+<td>محتاج كل البيانات توصل كاملة وبالترتيب الصحيح</td>
+</tr>
+<tr>
+<td>نقل الملفات (File Transfer - FTP)</td>
+<td>TCP</td>
+<td>فقد جزء من الملف غير مقبول</td>
+</tr>
+<tr>
+<td>البريد الإلكتروني (Email - SMTP)</td>
+<td>TCP</td>
+<td>لازم الرسالة توصل كاملة</td>
+</tr>
+<tr>
+<td>البث المباشر (Video Streaming)</td>
+<td>UDP</td>
+<td>فقد إطار أو اتنين مقبول مقابل السرعة والاستمرارية</td>
+</tr>
+<tr>
+<td>مكالمات الصوت (VoIP)</td>
+<td>UDP</td>
+<td>التأخير (Latency) أهم من إعادة إرسال البيانات المفقودة</td>
+</tr>
+<tr>
+<td>الألعاب الأونلاين (Online Gaming)</td>
+<td>UDP</td>
+<td>السرعة والاستجابة الفورية أهم من ضمان وصول كل حزمة</td>
+</tr>
+<tr>
+<td>DNS Queries</td>
+<td>UDP (عادة)</td>
+<td>طلب واستجابة بسيطة وسريعة، مع إمكانية التحول لـ TCP لو الرد كبير</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+غياب الـ Handshake والـ Acknowledgment في UDP مش بس فرق تقني، ده بيفتح ثغرات أمنية حقيقية لازم تكون واعي بيها.</p>
+</blockquote>
+<h3>Security Implications</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Security Impact</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>No Handshake in UDP</td>
+<td>سهل جدًا تزوير الـ Source IP (<strong>IP Spoofing</strong>) لأنه مفيش تحقق من هوية المرسل قبل تبادل البيانات</td>
+</tr>
+<tr>
+<td>No Acknowledgment in UDP</td>
+<td>صعب تتبع نجاح أو فشل الاتصال، وده بيصعب كشف بعض أنواع الـ Data Exfiltration اللي بتستخدم UDP</td>
+</tr>
+<tr>
+<td>TCP Handshake Exploitation</td>
+<td>هجوم <strong>SYN Flood</strong> بيستغل إن الـ Server بيحجز موارد بمجرد استقبال SYN، حتى قبل ما الـ Handshake يكتمل</td>
+</tr>
+<tr>
+<td>Fixed Small UDP Header</td>
+<td>بيسهل على المهاجمين استخدام UDP في هجمات <strong>Amplification/Reflection</strong> (زي DNS/NTP Amplification) لأن الـ Overhead قليل والاستجابة ممكن تكون أكبر بكتير من الطلب</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+بروتوكولات زي <strong>DNS</strong> و<strong>NTP</strong> اللي بتشتغل على UDP هي من أكتر البروتوكولات استغلالًا في هجمات <strong>Amplification DDoS</strong>، لأن المهاجم بيقدر يبعت طلب صغير بـ Source IP مزور (بتاع الضحية)، ويخلي الـ Server يرد برد كبير على الضحية بدل ما يرد على المهاجم نفسه.</p>
+</blockquote>
+<p>من ناحية الـ MITRE ATT&amp;CK:</p>
+<ul>
+<li><strong>T1498 - Network Denial of Service</strong>: يغطي هجمات زي UDP Flood وAmplification Attacks</li>
+<li><strong>T1499 - Endpoint Denial of Service</strong>: يغطي هجمات زي SYN Flood اللي بتستهدف استنزاف موارد جهاز معين</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لما تحلل Traffic غريب، لو لقيت حجم كبير من البيانات بيتبعت عبر UDP على Ports غير معتادة (خصوصًا لو مفيش Response واضح)، ده يستاهل تحقيق - ممكن يكون محاولة <strong>Data Exfiltration</strong> بتستغل إن UDP أصعب في المراقبة والتتبع مقارنة بـ TCP.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الاختيار بين <strong>TCP</strong> و<strong>UDP</strong> بيعتمد على احتياج الـ Application: <strong>Reliability</strong> (TCP) مقابل <strong>Speed and Efficiency</strong> (UDP)</li>
+<li><strong>TCP</strong>: Connection-Oriented، بيدعم Error-Checking قوي، فيه Acknowledgment، بيعيد إرسال الحزم المفقودة، لكنه أبطأ وHeader بتاعه متغير (20-60 بايت)</li>
+<li><strong>UDP</strong>: Connectionless، Error-Checking بسيط بالـ Checksum بس، مفيش Acknowledgment ولا Retransmission، لكنه أسرع وأبسط، وHeader بتاعه ثابت (8 بايت)</li>
+<li>الاختيار العملي: TCP للبيانات اللي لازم توصل كاملة (Web, Email, File Transfer)، وUDP للتطبيقات الحساسة للتأخير (Streaming, VoIP, Gaming, DNS)</li>
+<li>من ناحية الـ SOC: غياب الـ Handshake في UDP بيسهل <strong>IP Spoofing</strong> وهجمات <strong>Amplification DDoS</strong> (مرتبطة بـ MITRE T1498)، بينما آلية الـ Handshake في TCP نفسها بتتعرض للاستغلال في <strong>SYN Flood</strong> (T1499)</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll understand the detailed difference between TCP and UDP at the Transport Layer, when to use each of them, and how these differences (such as the absence of a Handshake in UDP) open the door to certain types of attacks you need to be aware of as a SOC Analyst.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>Choosing the right protocol between <strong>TCP</strong> and <strong>UDP</strong> depends mainly on what the Application needs: does it need <strong>Reliability</strong>, or does it need <strong>Speed and Efficiency</strong>?</p>
+<p>Both operate at the <strong>Transport Layer (Layer 4)</strong>, but the philosophy each one is built on is completely different.</p>
+<pre><code class="language-mermaid">flowchart TB
+    Transport[&quot;Transport Layer Protocols&quot;]
+    Transport --&gt; TCP[&quot;TCP - Reliability First&quot;]
+    Transport --&gt; UDP[&quot;UDP - Speed First&quot;]
+</code></pre>
+<hr>
+<h2>How Each Protocol Establishes Communication</h2>
+<h3>TCP - Connection-Oriented</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant Server
+
+    Client-&gt;&gt;Server: SYN
+    Server-&gt;&gt;Client: SYN-ACK
+    Client-&gt;&gt;Server: ACK
+    Note over Client,Server: Connection Established
+</code></pre>
+<h3>UDP - Connectionless</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant Server
+
+    Client-&gt;&gt;Server: Request
+    Server-&gt;&gt;Client: Response
+    Client-&gt;&gt;Server: Response
+    Note over Client,Server: No Handshake, Direct Exchange
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+In TCP, the two devices first agree to open a reliable communication channel (like a phone call where you make sure the other person has answered before you start talking). In UDP, the data is sent right away without any prior agreement (like sending an SMS without checking whether the person&#39;s phone is even on).</p>
+</blockquote>
+<hr>
+<h2>Detailed Comparison Table</h2>
+<table>
+<thead>
+<tr>
+<th>TCP</th>
+<th>UDP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TCP is a connection-oriented protocol</td>
+<td>UDP is the connection-less protocol</td>
+</tr>
+<tr>
+<td>TCP supports error-checking mechanisms</td>
+<td>UDP has only the basic error-checking mechanism using checksums</td>
+</tr>
+<tr>
+<td>An acknowledgment segment is present</td>
+<td>No acknowledgment segment</td>
+</tr>
+<tr>
+<td>TCP is slower than UDP</td>
+<td>UDP is faster, simpler, and more efficient than TCP</td>
+</tr>
+<tr>
+<td>Retransmission of lost packets is possible in TCP, but not in UDP</td>
+<td>There is no retransmission of lost packets in the User Datagram Protocol (UDP)</td>
+</tr>
+<tr>
+<td>TCP has a 20-60 bytes variable length header</td>
+<td>The header length is fixed at 8 bytes</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+The most important point in this table is <strong>&quot;No retransmission in UDP&quot;</strong>. This means that if any Packet is lost while using UDP, there&#39;s no mechanism within the protocol itself to resend it. If the Application needs that reliability, it has to build it on top of UDP itself (as happens in some Streaming or Gaming applications).</p>
+</blockquote>
+<hr>
+<h2>Header Structure Comparison</h2>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph TCPHeader[&quot;TCP Header - 20 to 60 bytes (Variable Length)&quot;]
+        direction LR
+        T1[&quot;Source Port&quot;]
+        T2[&quot;Destination Port&quot;]
+        T3[&quot;Sequence Number&quot;]
+        T4[&quot;Acknowledgment Number&quot;]
+        T5[&quot;Flags (SYN, ACK, FIN...)&quot;]
+        T6[&quot;Window Size&quot;]
+        T7[&quot;Checksum&quot;]
+        T8[&quot;Options (Variable)&quot;]
+    end
+</code></pre>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph UDPHeader[&quot;UDP Header - Fixed 8 bytes&quot;]
+        direction LR
+        U1[&quot;Source Port&quot;]
+        U2[&quot;Destination Port&quot;]
+        U3[&quot;Length&quot;]
+        U4[&quot;Checksum&quot;]
+    end
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+The big difference in Header size (20-60 bytes in TCP versus a fixed 8 bytes in UDP) is one of the reasons UDP is much faster and lighter - there&#39;s no extra Overhead such as Sequence numbers or complex Flags fields.</p>
+</blockquote>
+<hr>
+<h2>When to Use TCP vs UDP</h2>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Recommended Protocol</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Web Browsing</td>
+<td>TCP</td>
+<td>All the data needs to arrive complete and in the correct order</td>
+</tr>
+<tr>
+<td>File Transfer - FTP</td>
+<td>TCP</td>
+<td>Losing part of the file is unacceptable</td>
+</tr>
+<tr>
+<td>Email - SMTP</td>
+<td>TCP</td>
+<td>The message must arrive complete</td>
+</tr>
+<tr>
+<td>Video Streaming</td>
+<td>UDP</td>
+<td>Losing a frame or two is acceptable in exchange for speed and continuity</td>
+</tr>
+<tr>
+<td>Voice calls (VoIP)</td>
+<td>UDP</td>
+<td>Latency matters more than retransmitting lost data</td>
+</tr>
+<tr>
+<td>Online Gaming</td>
+<td>UDP</td>
+<td>Speed and instant responsiveness matter more than guaranteeing every packet arrives</td>
+</tr>
+<tr>
+<td>DNS Queries</td>
+<td>UDP (usually)</td>
+<td>A simple, fast request and response, with the option to switch to TCP if the reply is large</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+The absence of a Handshake and Acknowledgment in UDP isn&#39;t just a technical difference; it opens up real security gaps you need to be aware of.</p>
+</blockquote>
+<h3>Security Implications</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Security Impact</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>No Handshake in UDP</td>
+<td>It&#39;s very easy to forge the Source IP (<strong>IP Spoofing</strong>) because there&#39;s no verification of the sender&#39;s identity before data is exchanged</td>
+</tr>
+<tr>
+<td>No Acknowledgment in UDP</td>
+<td>It&#39;s hard to track whether a connection succeeded or failed, which makes some types of Data Exfiltration over UDP harder to detect</td>
+</tr>
+<tr>
+<td>TCP Handshake Exploitation</td>
+<td>The <strong>SYN Flood</strong> attack exploits the fact that the Server reserves resources as soon as it receives a SYN, even before the Handshake is complete</td>
+</tr>
+<tr>
+<td>Fixed Small UDP Header</td>
+<td>It makes it easy for attackers to use UDP in <strong>Amplification/Reflection</strong> attacks (such as DNS/NTP Amplification) because the Overhead is low and the response can be much larger than the request</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Protocols such as <strong>DNS</strong> and <strong>NTP</strong> that run over UDP are among the most exploited protocols in <strong>Amplification DDoS</strong> attacks, because the attacker can send a small request with a forged Source IP (the victim&#39;s) and make the Server send a large reply to the victim instead of to the attacker.</p>
+</blockquote>
+<p>From a MITRE ATT&amp;CK standpoint:</p>
+<ul>
+<li><strong>T1498 - Network Denial of Service</strong>: Covers attacks such as UDP Flood and Amplification Attacks</li>
+<li><strong>T1499 - Endpoint Denial of Service</strong>: Covers attacks such as SYN Flood that aim to exhaust a specific machine&#39;s resources</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+When analyzing unusual Traffic, if you find a large volume of data being sent over UDP on unusual Ports (especially with no clear Response), it deserves investigation - it could be a <strong>Data Exfiltration</strong> attempt that takes advantage of UDP being harder to monitor and track than TCP.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>The choice between <strong>TCP</strong> and <strong>UDP</strong> depends on what the Application needs: <strong>Reliability</strong> (TCP) versus <strong>Speed and Efficiency</strong> (UDP)</li>
+<li><strong>TCP</strong>: Connection-Oriented, supports strong Error-Checking, has Acknowledgment, and retransmits lost packets, but it&#39;s slower and its Header is variable (20-60 bytes)</li>
+<li><strong>UDP</strong>: Connectionless, simple Error-Checking with the Checksum only, no Acknowledgment or Retransmission, but it&#39;s faster and simpler, and its Header is fixed (8 bytes)</li>
+<li>The practical choice: TCP for data that must arrive complete (Web, Email, File Transfer), and UDP for latency-sensitive applications (Streaming, VoIP, Gaming, DNS)</li>
+<li>From a SOC standpoint: the absence of a Handshake in UDP makes <strong>IP Spoofing</strong> and <strong>Amplification DDoS</strong> attacks easier (associated with MITRE T1498), while the TCP Handshake mechanism itself is exploited in <strong>SYN Flood</strong> (T1499)</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/udp/"><small>Previous</small>UDP</a>
+        <a class="next" href="notes/pre-security/session-layer/"><small>Next</small>Session Layer</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

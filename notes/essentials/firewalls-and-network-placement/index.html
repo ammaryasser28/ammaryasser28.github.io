@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firewalls &amp; Network Placement | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand why network security is always a balance between availability and restriction, what the main security devices are, how a firewall works…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/firewalls-and-network-placement/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/firewalls-and-network-placement/">
+<meta property="og:title" content="Firewalls &amp; Network Placement | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand why network security is always a balance between availability and restriction, what the main security devices are, how a firewall works…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/firewalls-and-network-placement.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Firewalls &amp; Network Placement, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Firewalls & Network Placement","description":"You'll understand why network security is always a balance between availability and restriction, what the main security devices are, how a firewall works…","url":"https://ammaryasser28.github.io/notes/essentials/firewalls-and-network-placement/","image":"https://ammaryasser28.github.io/og/essentials/firewalls-and-network-placement.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-11-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Firewalls & Network Placement","item":"https://ammaryasser28.github.io/notes/essentials/firewalls-and-network-placement/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Firewalls &amp; Network Placement</li></ol></nav>
+      <header class="note-head"><h1>Firewalls &amp; Network Placement</h1>
+        <p class="meta">Cybersecurity Essentials · Network Security Architecture · Note 10 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Firewalls and Network Placement</td>
+<td>Beginner</td>
+<td>~20 min</td>
+<td>VLANs, Protocols, and Secure Topology Design</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم ليه أمان الشبكة هو دايماً توازن بين الإتاحة والتقييد، وإيه الأجهزة الأمنية الأساسية، وإزاي الـ firewall بيشتغل وأنواعه التلاتة، وإيه الأماكن الخمسة اللي بيتحط فيها الـ firewall، وإيه اللي الـ firewall يقدر يعمله ومايقدرش يعمله.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the <strong>balance between trust and restriction</strong> that every network security device tries to strike.</li>
+<li>List the six main network security devices and the one-line role of each.</li>
+<li>Differentiate between <strong>packet-filtering</strong>, <strong>stateful inspection</strong>, and <strong>next-generation (NGFW)</strong> firewalls.</li>
+<li>Explain <strong>default deny</strong> and why <strong>rule order</strong> matters.</li>
+<li>Describe the five firewall locations and the purpose of each, including the <strong>DMZ</strong>.</li>
+<li>List the benefits and the shortcomings of a firewall, including what it cannot stop.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#firewall-placement">Firewall Placement</a><ul>
+<li><a href="notes/essentials/firewalls-and-network-placement/#perimeter-firewall">Perimeter Firewall</a></li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#dmz-firewall">DMZ Firewall</a></li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#internal-segmentation-firewall">Internal Segmentation Firewall</a></li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#firewall-locations-at-a-glance">Firewall Locations at a Glance</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#firewall-benefits-versus-shortcomings">Firewall Benefits Versus Shortcomings</a></li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#summary">Summary</a></li>
+</ul>
+<h2>The Balance Between Trust and Restriction</h2>
+<p>الشركات <strong>محتاجة تكون متاحة عشان تكبر</strong>: مواقع التسوق، بوابات البنوك، سيرفرات الألعاب.</p>
+<p><strong>تشبيه المحل:</strong> المحل بيعرض بضاعته عشان الزبون يشتري، لكن البضاعة <strong>غير المحمية بتتسرق</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Trust no one</strong></td>
+<td>آمن، لكن <strong>مش قابل للاستخدام</strong></td>
+</tr>
+<tr>
+<td><strong>Trust everyone</strong></td>
+<td>قابل للاستخدام، لكن <strong>مخترق</strong></td>
+</tr>
+</tbody></table>
+<p>أجهزة أمان الشبكة بتسمح للمستخدمين الشرعيين بالدخول وبتحمي الأنظمة من الوصول غير المصرح بيه والهجمات. <strong>الأمان هو إيجاد التوازن الصح.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Trust no one: secure but unusable&quot;] --&gt; C[&quot;Balance: allow legitimate users, block everything else&quot;]
+    B[&quot;Trust everyone: usable but compromised&quot;] --&gt; C
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This is the same tension behind Zero Trust, covered in the Zero Trust Model file: instead of choosing between trusting everyone inside and trusting no one, every request is verified based on identity, device health, and context.</p>
+</blockquote>
+<h2>The Main Network Security Devices</h2>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Firewall</strong></td>
+<td><strong>أهم جهاز.</strong> بيراقب الـ traffic الداخل والخارج ويسمح بيه أو يحجبه حسب قواعد</td>
+</tr>
+<tr>
+<td><strong>IDS</strong> (Intrusion Detection System)</td>
+<td>بيكتشف الهجمات والنشاط المشبوه ويطلّع <strong>alerts</strong></td>
+</tr>
+<tr>
+<td><strong>IPS</strong> (Intrusion Prevention System)</td>
+<td>شغال زي الـ IDS لكن <strong>بيقدر يحجب الهجمات أوتوماتيك</strong></td>
+</tr>
+<tr>
+<td><strong>WAF</strong> (Web Application Firewall)</td>
+<td>بيحمي المواقع وتطبيقات الويب <strong>تحديداً</strong></td>
+</tr>
+<tr>
+<td><strong>VPN gateway</strong></td>
+<td>بيسمح للمستخدمين البعيدين يتصلوا بالشبكة بأمان عن طريق التشفير</td>
+</tr>
+<tr>
+<td><strong>Proxy</strong></td>
+<td>بيقعد بين المستخدمين والإنترنت</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Network security devices&quot;] --&gt; B[&quot;Firewall: allow or block by rules&quot;]
+    A --&gt; C[&quot;IDS: detect and alert&quot;]
+    A --&gt; D[&quot;IPS: detect and block automatically&quot;]
+    A --&gt; E[&quot;WAF: protect web applications&quot;]
+    A --&gt; F[&quot;VPN gateway: secure remote access&quot;]
+    A --&gt; G[&quot;Proxy: sits between users and the internet&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+The only difference between an IDS and an IPS is the reaction. An IDS tells you an attack happened, while an IPS can stop it in the moment, which is why an IPS is placed in-line with the traffic and an IDS can sit off to the side on a copy of it.</p>
+</blockquote>
+<h2>Firewalls: How They Work</h2>
+<h3>The Core Idea</h3>
+<p>في أساسه، الـ firewall هو <strong>routing device بيفحص الـ traffic وبيطبق rule set</strong> عشان يسمح أو يمنع.</p>
+<h3>Three Firewall Types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Packet-filtering</strong></td>
+<td>بيفحص الـ IPs والـ ports والـ protocols <strong>بس</strong> (سريع، وأساسي)</td>
+</tr>
+<tr>
+<td><strong>Stateful inspection</strong></td>
+<td>بيتتبع <strong>حالة الاتصال</strong>، فيعرف هل الـ packet تابع لـ session <strong>قائمة وشرعية</strong></td>
+</tr>
+<tr>
+<td><strong>Next-Generation (NGFW)</strong></td>
+<td>بيضيف <strong>وعي بالـ application</strong>، وهوية المستخدم، ومنع الاختراق (IPS)، وفحص الـ TLS</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Packet-filtering: IPs, ports, protocols only&quot;] --&gt; B[&quot;Stateful inspection: tracks connection state&quot;]
+    B --&gt; C[&quot;NGFW: adds application awareness, user identity, IPS, TLS inspection&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+A basic perimeter firewall works at Layers 3 and 4, which matches the first two types. An NGFW is what reaches higher up the stack, which is why it can catch some things a basic firewall cannot, as the shortcomings section below explains.</p>
+</blockquote>
+<h3>Default Deny and Rule Order</h3>
+<p>أفضل ممارسة هي <strong>default-deny</strong>: أي حاجة مش مسموح بيها صراحةً بتتحجب، والـ firewall بيطبّق <strong>أول rule تطابق</strong> الاتصال. الاتنين اتشرحوا بالتفصيل مع أمثلة rules حقيقية في الـ Introduction.</p>
+<blockquote>
+<p>[!TIP]
+لو محتاج تراجع الأساسيات: <a href="https://ammaryasser28.github.io/?t=intro&n=04%20-%20Firewalls%2F01%20-%20Firewall%20Rules%20%26%20Policies.md">Firewall Rules &amp; Policies</a> و <a href="https://ammaryasser28.github.io/?t=intro&n=04%20-%20Firewalls%2F02%20-%20Stateless%20vs%20Stateful%20Firewalls.md">Stateless vs Stateful Firewalls</a>.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+Because the first matching rule wins, a broad allow rule placed above a specific deny rule silently cancels the deny. The same ordering rule appears in the traffic policy matrix in VLANs, Protocols, and Secure Topology Design: specific rules first, default deny last.</p>
+</blockquote>
+<h2>Firewall Placement</h2>
+<h3>Perimeter Firewall</h3>
+<p>بيقعد <strong>بين الإنترنت والشبكة الداخلية</strong>، وهو <strong>أشهر مكان</strong>. بيحجب المهاجمين من الإنترنت، ويسمح للمستخدمين بالوصول للإنترنت، ويتحكم في الـ traffic الداخل والخارج.</p>
+<h3>DMZ Firewall</h3>
+<p>السيرفرات العامة (web وmail وgame) <strong>ماتتحطش جوه الشبكة الداخلية</strong>. <strong>ليه DMZ؟</strong> لو سيرفر عام اتهكر، <strong>المهاجم لسه مايقدرش يوصل للشبكة الداخلية.</strong></p>
+<h3>Internal Segmentation Firewall</h3>
+<p>بيفصل الأقسام، مثلاً <strong>الـ HR مايقدرش يوصل لسيرفرات الـ Finance</strong>، والمستخدمين <strong>مايقدروش يوصلوا للـ databases مباشرة</strong>. <strong>بيحد من الـ lateral movement</strong> لو مهاجم دخل.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Internet&quot;] --&gt; B[&quot;Perimeter firewall&quot;]
+    B --&gt; C[&quot;DMZ: public web, mail, game servers&quot;]
+    B --&gt; D[&quot;Internal LAN&quot;]
+    C -.-&gt;|&quot;DMZ to LAN firewall&quot;| D
+    D --&gt; E[&quot;Internal segmentation firewall&quot;]
+    E --&gt; F[&quot;HR&quot;]
+    E --&gt; G[&quot;Finance&quot;]
+    E --&gt; H[&quot;Databases&quot;]
+</code></pre>
+<h3>Firewall Locations at a Glance</h3>
+<table>
+<thead>
+<tr>
+<th>Firewall Location</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Internet ↔ LAN</td>
+<td>حماية الشبكة الداخلية</td>
+</tr>
+<tr>
+<td>Internet ↔ DMZ</td>
+<td>حماية السيرفرات العامة</td>
+</tr>
+<tr>
+<td>DMZ ↔ LAN</td>
+<td>حماية الشبكة الداخلية من سيرفرات مخترقة</td>
+</tr>
+<tr>
+<td>Inside LAN</td>
+<td>Network segmentation</td>
+</tr>
+<tr>
+<td>User ↔ Server</td>
+<td>حماية السيرفرات الحرجة</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+This table is the same design logic as the secure topology exercise in VLANs, Protocols, and Secure Topology Design: a perimeter router and firewall at the edge, a DMZ for public services, and separate VLANs with rules between them. That file also introduces east-west traffic, which is exactly what the internal segmentation firewall controls.</p>
+</blockquote>
+<h2>Firewall Benefits Versus Shortcomings</h2>
+<table>
+<thead>
+<tr>
+<th>Benefits</th>
+<th>Shortcomings</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>بيتحكم في الـ traffic عند حدود الشبكة وبيفرض السياسة مركزياً</td>
+<td><strong>مايقدرش يوقف هجمات بتسافر جوه traffic مسموح</strong> (زي SQL injection على port 443) إلا لو <strong>NGFW</strong> أو مقترن بـ <strong>WAF</strong></td>
+</tr>
+<tr>
+<td>بيحجب الوصول غير المصرح بيه ويقلل الـ attack surface</td>
+<td><strong>مايقدرش يشوف جوه الـ traffic المشفر</strong> من غير TLS inspection</td>
+</tr>
+<tr>
+<td>بيوفر logging ورؤية للاتصالات</td>
+<td><strong>مايقدرش يوقف insider threats</strong> أو مستخدمين اتخدعوا بـ phishing</td>
+</tr>
+<tr>
+<td>بيتيح segmentation</td>
+<td><strong>rule غلط</strong> (زي any-any) <strong>بتشيل الحماية بصمت</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>محتاج <strong>مراجعة دورية للقواعد</strong>، لأن القواعد القديمة بتتراكم وبتعمل خطر</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attack inside allowed traffic, e.g. SQL injection over port 443&quot;] --&gt; B{&quot;Basic firewall&quot;}
+    B --&gt;|&quot;Sees only IP and port: allows&quot;| C[&quot;Reaches the application&quot;]
+    A --&gt; D{&quot;NGFW or WAF&quot;}
+    D --&gt;|&quot;Inspects content&quot;| E[&quot;Blocked&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+A firewall will happily allow port 443, and a WAF is what inspects what travels inside it. This is the exact layer distinction explained in the WAF file: the two are complementary, not interchangeable, and a missing WAF leaves a gap a perfect firewall configuration cannot close.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+No single device is the whole defense: firewalls, IDS/IPS, proxies, WAF, SIEM, DLP, and NAC are layered so each one catches what the others miss. This file covers firewalls; Proxies and Load Balancers and Network Access Control and Honeypots cover the rest of the devices.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Reads firewall logs and recognizes allow/deny patterns, as covered in Network and Authentication Logs</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests whether firewall rules, DMZ isolation, and segmentation actually hold, including any-any style misconfigurations</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Requires periodic firewall rule reviews and documented change control as an auditable control</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud security groups and network ACLs are the cloud equivalent of firewall rules and follow the same default-deny logic</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Firewall</td>
+<td>A device that monitors traffic and allows or blocks it based on rules</td>
+</tr>
+<tr>
+<td>IDS</td>
+<td>Intrusion Detection System, detects attacks and raises alerts</td>
+</tr>
+<tr>
+<td>IPS</td>
+<td>Intrusion Prevention System, detects attacks and can block them automatically</td>
+</tr>
+<tr>
+<td>VPN Gateway</td>
+<td>A device that lets remote users connect securely through encryption</td>
+</tr>
+<tr>
+<td>Packet-Filtering Firewall</td>
+<td>A firewall checking only IPs, ports, and protocols</td>
+</tr>
+<tr>
+<td>Stateful Inspection</td>
+<td>Tracking connection state to know whether a packet belongs to a legitimate session</td>
+</tr>
+<tr>
+<td>NGFW</td>
+<td>Next-Generation Firewall, adding application awareness, user identity, IPS, and TLS inspection</td>
+</tr>
+<tr>
+<td>Default Deny</td>
+<td>A policy blocking everything not explicitly allowed</td>
+</tr>
+<tr>
+<td>DMZ</td>
+<td>A separate segment for public-facing servers, isolated from the internal network</td>
+</tr>
+<tr>
+<td>Internal Segmentation Firewall</td>
+<td>A firewall separating internal departments to limit lateral movement</td>
+</tr>
+<tr>
+<td>Any-Any Rule</td>
+<td>A rule allowing all sources to all destinations, silently removing protection</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Network security is a balance:</strong> trust no one فبقى غير قابل للاستخدام، trust everyone فبقى مخترق.</li>
+<li><strong>Six main devices exist:</strong> firewall، IDS، IPS، WAF، VPN gateway، وproxy.</li>
+<li><strong>Three firewall types build on each other:</strong> packet-filtering، stateful inspection، وNGFW.</li>
+<li><strong>Default deny with correct rule order is the baseline practice:</strong> أول rule بتطابق هي اللي بتتنفذ.</li>
+<li><strong>Five placements serve five purposes:</strong> perimeter، DMZ، DMZ-to-LAN، internal segmentation، وuser-to-server.</li>
+<li><strong>A DMZ means a hacked public server still cannot reach the internal network.</strong></li>
+<li><strong>A firewall cannot see inside allowed or encrypted traffic, or stop phishing and insiders:</strong> وده بالظبط ليه الـ WAF وTLS inspection والتدريب بيكمّلوه.</li>
+<li><strong>Old rules accumulate into risk:</strong> محتاج مراجعة دورية.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Firewalls and Network Placement</td>
+<td>Beginner</td>
+<td>~20 min</td>
+<td>VLANs, Protocols, and Secure Topology Design</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand why network security is always a balance between availability and restriction, what the main security devices are, how a firewall works and its three types, the five places a firewall is deployed, and what a firewall can and cannot do.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the <strong>balance between trust and restriction</strong> that every network security device tries to strike.</li>
+<li>List the six main network security devices and the one-line role of each.</li>
+<li>Differentiate between <strong>packet-filtering</strong>, <strong>stateful inspection</strong>, and <strong>next-generation (NGFW)</strong> firewalls.</li>
+<li>Explain <strong>default deny</strong> and why <strong>rule order</strong> matters.</li>
+<li>Describe the five firewall locations and the purpose of each, including the <strong>DMZ</strong>.</li>
+<li>List the benefits and the shortcomings of a firewall, including what it cannot stop.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#firewall-placement">Firewall Placement</a><ul>
+<li><a href="notes/essentials/firewalls-and-network-placement/#perimeter-firewall">Perimeter Firewall</a></li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#dmz-firewall">DMZ Firewall</a></li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#internal-segmentation-firewall">Internal Segmentation Firewall</a></li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#firewall-locations-at-a-glance">Firewall Locations at a Glance</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#firewall-benefits-versus-shortcomings">Firewall Benefits Versus Shortcomings</a></li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/firewalls-and-network-placement/#summary">Summary</a></li>
+</ul>
+<h2>The Balance Between Trust and Restriction</h2>
+<p>Businesses <strong>need to be available to grow</strong>: shopping sites, banking portals, game servers.</p>
+<p><strong>The shop analogy:</strong> a shop displays its goods so customers can buy, but <strong>unprotected goods get stolen</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Trust no one</strong></td>
+<td>Secure, but <strong>not usable</strong></td>
+</tr>
+<tr>
+<td><strong>Trust everyone</strong></td>
+<td>Usable, but <strong>compromised</strong></td>
+</tr>
+</tbody></table>
+<p>Network security devices let legitimate users in and protect systems from unauthorized access and attacks. <strong>Security is about finding the right balance.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Trust no one: secure but unusable&quot;] --&gt; C[&quot;Balance: allow legitimate users, block everything else&quot;]
+    B[&quot;Trust everyone: usable but compromised&quot;] --&gt; C
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This is the same tension behind Zero Trust, covered in the Zero Trust Model file: instead of choosing between trusting everyone inside and trusting no one, every request is verified based on identity, device health, and context.</p>
+</blockquote>
+<h2>The Main Network Security Devices</h2>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Firewall</strong></td>
+<td><strong>The most important device.</strong> Monitors incoming and outgoing traffic and allows or blocks it based on rules</td>
+</tr>
+<tr>
+<td><strong>IDS</strong> (Intrusion Detection System)</td>
+<td>Detects attacks and suspicious activity and raises <strong>alerts</strong></td>
+</tr>
+<tr>
+<td><strong>IPS</strong> (Intrusion Prevention System)</td>
+<td>Works like an IDS but <strong>can block attacks automatically</strong></td>
+</tr>
+<tr>
+<td><strong>WAF</strong> (Web Application Firewall)</td>
+<td>Protects websites and web applications <strong>specifically</strong></td>
+</tr>
+<tr>
+<td><strong>VPN gateway</strong></td>
+<td>Lets remote users connect to the network securely through encryption</td>
+</tr>
+<tr>
+<td><strong>Proxy</strong></td>
+<td>Sits between users and the internet</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Network security devices&quot;] --&gt; B[&quot;Firewall: allow or block by rules&quot;]
+    A --&gt; C[&quot;IDS: detect and alert&quot;]
+    A --&gt; D[&quot;IPS: detect and block automatically&quot;]
+    A --&gt; E[&quot;WAF: protect web applications&quot;]
+    A --&gt; F[&quot;VPN gateway: secure remote access&quot;]
+    A --&gt; G[&quot;Proxy: sits between users and the internet&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+The only difference between an IDS and an IPS is the reaction. An IDS tells you an attack happened, while an IPS can stop it in the moment, which is why an IPS is placed in-line with the traffic and an IDS can sit off to the side on a copy of it.</p>
+</blockquote>
+<h2>Firewalls: How They Work</h2>
+<h3>The Core Idea</h3>
+<p>At its core, a firewall is <strong>a routing device that inspects traffic and applies a rule set</strong> to allow or deny it.</p>
+<h3>Three Firewall Types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Packet-filtering</strong></td>
+<td>Inspects IPs, ports, and protocols <strong>only</strong> (fast and basic)</td>
+</tr>
+<tr>
+<td><strong>Stateful inspection</strong></td>
+<td>Tracks the <strong>connection state</strong>, so it knows whether a packet belongs to an <strong>existing, legitimate</strong> session</td>
+</tr>
+<tr>
+<td><strong>Next-Generation (NGFW)</strong></td>
+<td>Adds <strong>application awareness</strong>, user identity, intrusion prevention (IPS), and TLS inspection</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Packet-filtering: IPs, ports, protocols only&quot;] --&gt; B[&quot;Stateful inspection: tracks connection state&quot;]
+    B --&gt; C[&quot;NGFW: adds application awareness, user identity, IPS, TLS inspection&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+A basic perimeter firewall works at Layers 3 and 4, which matches the first two types. An NGFW is what reaches higher up the stack, which is why it can catch some things a basic firewall cannot, as the shortcomings section below explains.</p>
+</blockquote>
+<h3>Default Deny and Rule Order</h3>
+<p>The best practice is <strong>default-deny</strong>: anything not explicitly allowed is blocked, and the firewall applies the <strong>first rule that matches</strong> the connection. Both are explained in detail, with real rule examples, in the Introduction.</p>
+<blockquote>
+<p>[!TIP]
+If you need to review the basics: <a href="https://ammaryasser28.github.io/?t=intro&n=04%20-%20Firewalls%2F01%20-%20Firewall%20Rules%20%26%20Policies.md&lang=en">Firewall Rules &amp; Policies</a> and <a href="https://ammaryasser28.github.io/?t=intro&n=04%20-%20Firewalls%2F02%20-%20Stateless%20vs%20Stateful%20Firewalls.md&lang=en">Stateless vs Stateful Firewalls</a>.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+Because the first matching rule wins, a broad allow rule placed above a specific deny rule silently cancels the deny. The same ordering rule appears in the traffic policy matrix in VLANs, Protocols, and Secure Topology Design: specific rules first, default deny last.</p>
+</blockquote>
+<h2>Firewall Placement</h2>
+<h3>Perimeter Firewall</h3>
+<p>It sits <strong>between the internet and the internal network</strong>, and it is <strong>the most common placement</strong>. It blocks attackers from the internet, lets users reach the internet, and controls incoming and outgoing traffic.</p>
+<h3>DMZ Firewall</h3>
+<p>Public servers (web, mail, and game) <strong>are not placed inside the internal network</strong>. <strong>Why a DMZ?</strong> If a public server gets hacked, <strong>the attacker still can&#39;t reach the internal network.</strong></p>
+<h3>Internal Segmentation Firewall</h3>
+<p>It separates departments, for example <strong>HR can&#39;t reach the Finance servers</strong>, and users <strong>can&#39;t reach the databases directly</strong>. <strong>It limits lateral movement</strong> if an attacker gets in.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Internet&quot;] --&gt; B[&quot;Perimeter firewall&quot;]
+    B --&gt; C[&quot;DMZ: public web, mail, game servers&quot;]
+    B --&gt; D[&quot;Internal LAN&quot;]
+    C -.-&gt;|&quot;DMZ to LAN firewall&quot;| D
+    D --&gt; E[&quot;Internal segmentation firewall&quot;]
+    E --&gt; F[&quot;HR&quot;]
+    E --&gt; G[&quot;Finance&quot;]
+    E --&gt; H[&quot;Databases&quot;]
+</code></pre>
+<h3>Firewall Locations at a Glance</h3>
+<table>
+<thead>
+<tr>
+<th>Firewall Location</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Internet ↔ LAN</td>
+<td>Protect the internal network</td>
+</tr>
+<tr>
+<td>Internet ↔ DMZ</td>
+<td>Protect the public servers</td>
+</tr>
+<tr>
+<td>DMZ ↔ LAN</td>
+<td>Protect the internal network from compromised servers</td>
+</tr>
+<tr>
+<td>Inside LAN</td>
+<td>Network segmentation</td>
+</tr>
+<tr>
+<td>User ↔ Server</td>
+<td>Protect critical servers</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+This table is the same design logic as the secure topology exercise in VLANs, Protocols, and Secure Topology Design: a perimeter router and firewall at the edge, a DMZ for public services, and separate VLANs with rules between them. That file also introduces east-west traffic, which is exactly what the internal segmentation firewall controls.</p>
+</blockquote>
+<h2>Firewall Benefits Versus Shortcomings</h2>
+<table>
+<thead>
+<tr>
+<th>Benefits</th>
+<th>Shortcomings</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Controls traffic at the network boundary and enforces policy centrally</td>
+<td><strong>Can&#39;t stop attacks that travel inside allowed traffic</strong> (such as SQL injection on port 443) unless it is an <strong>NGFW</strong> or paired with a <strong>WAF</strong></td>
+</tr>
+<tr>
+<td>Blocks unauthorized access and reduces the attack surface</td>
+<td><strong>Can&#39;t see inside encrypted traffic</strong> without TLS inspection</td>
+</tr>
+<tr>
+<td>Provides logging and visibility into connections</td>
+<td><strong>Can&#39;t stop insider threats</strong> or users tricked by phishing</td>
+</tr>
+<tr>
+<td>Enables segmentation</td>
+<td><strong>A wrong rule</strong> (such as any-any) <strong>silently removes the protection</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>Needs <strong>periodic rule reviews</strong>, because old rules pile up and create risk</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attack inside allowed traffic, e.g. SQL injection over port 443&quot;] --&gt; B{&quot;Basic firewall&quot;}
+    B --&gt;|&quot;Sees only IP and port: allows&quot;| C[&quot;Reaches the application&quot;]
+    A --&gt; D{&quot;NGFW or WAF&quot;}
+    D --&gt;|&quot;Inspects content&quot;| E[&quot;Blocked&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+A firewall will happily allow port 443, and a WAF is what inspects what travels inside it. This is the exact layer distinction explained in the WAF file: the two are complementary, not interchangeable, and a missing WAF leaves a gap a perfect firewall configuration cannot close.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+No single device is the whole defense: firewalls, IDS/IPS, proxies, WAF, SIEM, DLP, and NAC are layered so each one catches what the others miss. This file covers firewalls; Proxies and Load Balancers and Network Access Control and Honeypots cover the rest of the devices.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Reads firewall logs and recognizes allow/deny patterns, as covered in Network and Authentication Logs</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests whether firewall rules, DMZ isolation, and segmentation actually hold, including any-any style misconfigurations</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Requires periodic firewall rule reviews and documented change control as an auditable control</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud security groups and network ACLs are the cloud equivalent of firewall rules and follow the same default-deny logic</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Firewall</td>
+<td>A device that monitors traffic and allows or blocks it based on rules</td>
+</tr>
+<tr>
+<td>IDS</td>
+<td>Intrusion Detection System, detects attacks and raises alerts</td>
+</tr>
+<tr>
+<td>IPS</td>
+<td>Intrusion Prevention System, detects attacks and can block them automatically</td>
+</tr>
+<tr>
+<td>VPN Gateway</td>
+<td>A device that lets remote users connect securely through encryption</td>
+</tr>
+<tr>
+<td>Packet-Filtering Firewall</td>
+<td>A firewall checking only IPs, ports, and protocols</td>
+</tr>
+<tr>
+<td>Stateful Inspection</td>
+<td>Tracking connection state to know whether a packet belongs to a legitimate session</td>
+</tr>
+<tr>
+<td>NGFW</td>
+<td>Next-Generation Firewall, adding application awareness, user identity, IPS, and TLS inspection</td>
+</tr>
+<tr>
+<td>Default Deny</td>
+<td>A policy blocking everything not explicitly allowed</td>
+</tr>
+<tr>
+<td>DMZ</td>
+<td>A separate segment for public-facing servers, isolated from the internal network</td>
+</tr>
+<tr>
+<td>Internal Segmentation Firewall</td>
+<td>A firewall separating internal departments to limit lateral movement</td>
+</tr>
+<tr>
+<td>Any-Any Rule</td>
+<td>A rule allowing all sources to all destinations, silently removing protection</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Network security is a balance:</strong> trust no one and it becomes unusable, trust everyone and it becomes compromised.</li>
+<li><strong>Six main devices exist:</strong> firewall, IDS, IPS, WAF, VPN gateway, and proxy.</li>
+<li><strong>Three firewall types build on each other:</strong> packet-filtering, stateful inspection, and NGFW.</li>
+<li><strong>Default deny with correct rule order is the baseline practice:</strong> the first matching rule is the one that applies.</li>
+<li><strong>Five placements serve five purposes:</strong> perimeter, DMZ, DMZ-to-LAN, internal segmentation, and user-to-server.</li>
+<li><strong>A DMZ means a hacked public server still cannot reach the internal network.</strong></li>
+<li><strong>A firewall cannot see inside allowed or encrypted traffic, or stop phishing and insiders:</strong> which is exactly why the WAF, TLS inspection, and training complement it.</li>
+<li><strong>Old rules accumulate into risk:</strong> they need periodic review.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/vlans-protocols-and-secure-topology-design/"><small>Previous</small>VLANs, Protocols &amp; Secure Topology Design</a>
+        <a class="next" href="notes/essentials/proxies-and-load-balancers/"><small>Next</small>Proxies &amp; Load Balancers</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

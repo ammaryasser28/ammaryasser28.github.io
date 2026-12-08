@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firewall Rules &amp; Policies | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how a Firewall actually works through rules and who is responsible for writing them. We&#39;ll walk through five real examples of common…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/firewall-rules-and-policies/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/firewall-rules-and-policies/">
+<meta property="og:title" content="Firewall Rules &amp; Policies | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how a Firewall actually works through rules and who is responsible for writing them. We&#39;ll walk through five real examples of common…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/firewall-rules-and-policies.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Firewall Rules &amp; Policies, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Firewall Rules & Policies","description":"You'll understand how a Firewall actually works through rules and who is responsible for writing them. We'll walk through five real examples of common…","url":"https://ammaryasser28.github.io/notes/intro/firewall-rules-and-policies/","image":"https://ammaryasser28.github.io/og/intro/firewall-rules-and-policies.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-09-06"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Firewall Rules & Policies","item":"https://ammaryasser28.github.io/notes/intro/firewall-rules-and-policies/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Firewall Rules &amp; Policies</li></ol></nav>
+      <header class="note-head"><h1>Firewall Rules &amp; Policies</h1>
+        <p class="meta">Introduction to Cybersecurity · Firewalls · Note 19 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network Security Fundamentals: Firewall Rules and Default Policies</td>
+<td>Intermediate</td>
+<td>~30 min</td>
+<td>Basic understanding of firewalls, TCP/IP, and common port numbers</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي الـ Firewall فعليًا بيشتغل من خلال الـ rules، مين المسؤول عن كتابتها، هنشرح خمس أمثلة حقيقية لقواعد firewall شائعة، وأخيرًا هتفهم الفرق الجوهري بين فلسفتين لضبط الفايروول: <strong>Default Deny</strong> و <strong>Default Allow</strong>.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why a firewall is not &quot;smart&quot; on its own and depends entirely on rules written by humans.</li>
+<li>Define what a <strong>rule</strong> is in the context of a firewall, and explain the <strong>Default Deny</strong> principle.</li>
+<li>Identify who is typically responsible for writing firewall rules and why a <strong>SOC Analyst</strong> still needs to understand them.</li>
+<li>Read and interpret the logic of real-world firewall rules based on source, destination, protocol, port, and action.</li>
+<li>Explain the security reasoning behind common rules such as blocking FTP, geo-blocking, and forcing DNS through a controlled path.</li>
+<li>Compare <strong>Default Allow</strong> and <strong>Default Deny</strong> as overall firewall policies and explain their trade-offs.</li>
+<li>Explain why a SOC Analyst must know which default policy an organization uses before interpreting firewall logs.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/firewall-rules-and-policies/#rule-logic-diagram">Rule Logic Diagram</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#default-allow-vs-default-deny-two-competing-philosophies">Default Allow vs. Default Deny: Two Competing Philosophies</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#default-deny-the-safer-more-common-approach">Default Deny: The Safer, More Common Approach</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#11-default-allow-the-riskier-approach">Default Allow: The Riskier Approach</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#side-by-side-comparison">Side-by-Side Comparison</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#why-this-matters-for-a-soc-analyst">Why This Matters for a SOC Analyst</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#which-model-do-organizations-actually-use">Which Model Do Organizations Actually Use</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#decision-flow-diagram">Decision Flow Diagram</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#summary">Summary</a></li>
+</ul>
+<h2>Firewalls Are Not Smart on Their Own</h2>
+<p>الـ <strong>Firewall</strong> مش ذكي بطبيعته. هو مش بيقرر لوحده إيه اللي خطير وإيه اللي مش خطير. هو أساسًا آلة &quot;غبية&quot; ومطيعة (<strong>dumb, obedient machine</strong>)، بتعرف بس اللي إنت قلتله عليه، من خلال الـ <strong>rules</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+الفكرة دي مهمة جدًا نفهمها من البداية: الـ Firewall مش عنده أي &quot;فهم&quot; حقيقي للخطر، هو بس بينفذ التعليمات اللي اتحطتله بالظبط. أي غلط في القواعد دي، سواء بالزيادة أو النقصان، هيتنفذ من غير أي تشكيك.</p>
+</blockquote>
+<h2>What Is a Rule, Really</h2>
+<p>الـ <strong>Rule</strong> ببساطة هي جملة بتقول:</p>
+<ul>
+<li>النوع ده من حركة المرور (<strong>traffic</strong>)، اسمحله (<strong>allow it</strong>).</li>
+<li>النوع ده من حركة المرور، امنعه (<strong>block it</strong>).</li>
+</ul>
+<p>كل حاجة تانية في الموضوع ده بتبني على المفهوم البسيط ده.</p>
+<h2>Default Deny: The Core Principle</h2>
+<p>فيه مفهوم أساسي ومهم جدًا في السلوك الافتراضي (<strong>default behavior</strong>) للفايروول: معظم الفايروولات بتتبع مبدأ اسمه <strong>Default Deny</strong>.</p>
+<p>معنى المبدأ ده: لو مفيش rule بتسمح تحديدًا بحاجة معينة، الحاجة دي بتتحظر تلقائيًا.</p>
+<blockquote>
+<p>[!NOTE]
+الفكرة الأساسية هنا إن الافتراض الأمني هو &quot;الرفض&quot;، مش &quot;القبول&quot;. يعني الفايروول بيفترض إن أي حركة مرور مشبوهة أو غير معروفة لحد ما يتأكد إنها مسموح بيها صراحة.</p>
+</blockquote>
+<h2>Who Writes These Rules</h2>
+<p><strong>Network Security Team</strong> هي عادةً المسؤولة عن تصميم وكتابة القواعد دي، هي اللي بتقرر السياسة الأمنية الفعلية (<strong>security policy</strong>).</p>
+<p>لكن كمحلل <strong>SOC Analyst</strong>، إنت مش برة الموضوع خالص. لازم تقدر تقرأ وتفهم وتفسّر القواعد دي كويس، للأسباب التالية:</p>
+<ul>
+<li>هتحقق في تنبيهات (<strong>alerts</strong>) بتشاور لقواعد معينة.</li>
+<li>هتحتاج تعرف هل حركة المرور اتحظرت ولا اتسمحلها، وليه.</li>
+<li>ممكن تحتاج تلاحظ rule متضبطة بشكل خطأ أو متساهلة (<strong>permissive</strong>) أكتر من اللازم.</li>
+</ul>
+<h2>Why SOC Analysts Must Understand Rules Too</h2>
+<p>النقطة دي بتوضح إن فهم منطق القواعد مش شغل مقصور على فريق الـ Network Security بس. محلل الـ SOC اللي بيقدر يقرأ ويفهم القواعد دي بيقدر يكتشف بسرعة أكبر إذا كان في الموضوع مشكلة فعلية أو مجرد سلوك متوقع.</p>
+<blockquote>
+<p>[!TIP]
+لو جالك تنبيه بيقول إن حركة مرور اتحظرت، أول سؤال لازم تسأله هو: &quot;أي rule بالظبط اللي حظرت الحركة دي؟&quot; الإجابة دي بتوضحلك السياق الكامل وتساعدك تحكم هل ده تهديد حقيقي أو مجرد تصرف طبيعي متوقع.</p>
+</blockquote>
+<h2>How Rules Are Configured</h2>
+<p>معظم الفايروولات الحديثة عندها <strong>GUI</strong> (واجهة رسومية)، إنت غالبًا مش بتكتب أوامر سطر أوامر مخيفة. إنت بس بتملى حقول زي: source، destination، port، action (allow/deny).</p>
+<p>لكن الجزء الصعب فعليًا مش الواجهة نفسها، الجزء الصعب هو <strong>بناء منطق الـ rule بشكل صحيح</strong>. rule متبنية غلط ممكن إما تحظر حركة مرور شرعية مهمة للبيزنس (وتسبب شكاوى غضب من الموظفين)، أو بالغلط تسمح بمرور حاجة خطيرة.</p>
+<blockquote>
+<p>[!WARNING]
+قواعد كل مؤسسة مختلفة تمامًا عن التانية. قواعد فايروول بنك مش هتشبه خالص قواعد فايروول مدرسة. <strong>مفيش كتاب قواعد عالمي موحّد</strong>، كل حاجة بتعتمد على احتياجات البيزنس والمخاطر اللي المؤسسة بتحاول تديرها.</p>
+</blockquote>
+<h2>Real Examples of Firewall Rules</h2>
+<p>دلوقتي هنشوف إزاي القواعد دي فعليًا بتتكتب في الواقع. متقلقش بخصوص الصيغة الدقيقة (بتختلف من مزوّد لآخر)، ركّز على فهم <strong>المنطق (logic)</strong>.</p>
+<h3>Example 1: Allowing Normal Web Browsing</h3>
+<pre><code>ALLOW TCP Internal_Network → Internet
+PORTS 80, 443
+</code></pre>
+<p><strong>المنطق</strong>: خلّي الموظفين جوه الشركة يقدروا يتصفحوا الإنترنت باستخدام مواقع آمنة عادية. دي rule طبيعية جدًا وموجودة في كل مكان تقريبًا، أساسًا بتسمح للموظفين يستخدموا الإنترنت للتصفح العادي.</p>
+<h3>Example 2: Blocking Unsolicited Inbound Traffic</h3>
+<pre><code>DENY ANY Internet → Internal_Network
+</code></pre>
+<p><strong>المنطق</strong>: محدش من الإنترنت الخارجي مسموحله يدخل ببساطة على شبكتنا الداخلية. دي rule دفاعية أساسية جدًا، بتمنع أي حد عشوائي على الإنترنت إنه يوصل مباشرة لأنظمة الشركة الداخلية.</p>
+<h3>Example 3: Blocking Insecure FTP</h3>
+<pre><code>DENY TCP ANY → ANY PORT 21 (FTP)
+</code></pre>
+<p><strong>المنطق</strong>: امنع بروتوكول FTP في كل مكان، لأي حد. الـ <strong>FTP</strong> بروتوكول قديم لنقل الملفات وغير آمن، هو بيبعت أسماء المستخدمين وكلمات المرور بنص عادي (غير مشفر). كتير من المؤسسات بتمنعه تمامًا لأنه هدف سهل للمهاجمين إنهم يسرقوا بيانات اعتماد بمجرد مراقبة حركة المرور.</p>
+<h3>Example 4: Geo-Blocking</h3>
+<pre><code>DENY IP Country_List → Internal_Network
+</code></pre>
+<p><strong>المنطق</strong>: امنع حركة المرور الجاية من قائمة دول معينة. الممارسة دي بتُسمى <strong>Geo-Blocking</strong>. الشركات غالبًا بتعمل كده لو ماعندهاش تعاملات تجارية في دول معينة، وشايفة حجم كبير من حركة مرور هجومية جاية من هناك، فبتقرر تقطع الاتصال بالكامل عشان تقلل المخاطر.</p>
+<h3>Example 5: Forcing DNS Through a Controlled Path</h3>
+<pre><code>DENY UDP Internal_Network → ANY PORT 53
+</code></pre>
+<p><strong>المنطق</strong>: امنع طلبات الـ DNS الخارجة اللي بتحاول تستخدم UDP port 53 عشان توصل لأي مكان. البورت 53 مستخدم للـ <strong>DNS</strong>. ده ممكن يبان في الظاهر كإنه هيعطّل الإنترنت لكل حد، لكن الـ rule دي غالبًا بتُستخدم عشان تجبر كل حركة مرور DNS تمر عبر سيرفر DNS داخلي محدد وتحت المراقبة، بدل ما تسيب الأجهزة تستعلم من سيرفرات DNS خارجية عشوائية مباشرة.</p>
+<blockquote>
+<p>[!IMPORTANT]
+السبب وراء الـ rule دي؟ الـ <strong>Malware</strong> غالبًا بيستخدم طلبات DNS خارجية بشكل خفي عشان يتواصل مع الهاكرز (وده بيُسمى <strong>DNS Tunneling</strong>)، فحظر الـ DNS الخارج المباشر بيجبر كل حاجة إنها تمر عبر مسار متحكم فيه ومراقب.</p>
+</blockquote>
+<p>كل rule عندها منطق واضح ورا: <strong>source</strong>، <strong>destination</strong>، <strong>protocol</strong>، <strong>port</strong>، و <strong>action</strong>. بمجرد ما تريّح في قراءة القواعد دي، هتقدر تبص على <strong>أي</strong> firewall rule في العالم وتفهم هدفها.</p>
+<h2>Rule Logic Diagram</h2>
+<p>المخطط التالي بيوضح المنطق العام اللي أي firewall rule بيتبني عليه، من وصول حركة المرور لحد اتخاذ قرار السماح أو الحظر:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Incoming or Outgoing Traffic&quot;] --&gt; B{&quot;Match a Rule&lt;br/&gt;Source, Destination, Protocol, Port&quot;}
+    B --&gt;|&quot;Matches an ALLOW Rule&quot;| C[&quot;Traffic is Permitted&quot;]
+    B --&gt;|&quot;Matches a DENY Rule&quot;| D[&quot;Traffic is Blocked&quot;]
+    B --&gt;|&quot;No Matching Rule Found&quot;| E[&quot;Default Deny&lt;br/&gt;Traffic is Blocked&quot;]
+</code></pre>
+<h2>Default Allow vs. Default Deny: Two Competing Philosophies</h2>
+<p>ده واحد من أهم المفاهيم التأسيسية في إعداد الفايروول، وهو بيأثر على <strong>الوضع الأمني الكامل (entire security posture)</strong> للمؤسسة.</p>
+<p>الاختيار بين الفلسفتين مش تفصيلة تقنية بسيطة، هو قرار استراتيجي بيحدد إزاي الشبكة كلها هتتعامل مع أي حركة مرور جديدة أو غير معروفة.</p>
+<h2>Default Deny: The Safer, More Common Approach</h2>
+<p>في فلسفة <strong>Default Deny</strong>: كل حاجة بتتحظر افتراضيًا. بيتم السماح بس بحركة المرور اللي حد صراحة وافق عليها.</p>
+<blockquote>
+<p>[!NOTE]
+تخيل مبنى حصري (<strong>exclusive building</strong>) خاص بالأعضاء بس. لو اسمك مش موجود على قائمة الموافقين، الأمن مش هيسمحلك تدخل، نقطة على السطر.</p>
+</blockquote>
+<p><strong>ده أكتر أمانًا</strong>، لأن مفيش حاجة بتعدي بالصدفة.</p>
+<p><strong>السلبية؟</strong> بياخد مجهود أكبر مقدمًا، حد لازم يفكّر في كل نوع من أنواع حركة المرور الشرعية ويكتب لها rule سماح يدويًا. لو نسيت واحدة، المستخدمين هيشتكوا إن حاجة معينة مش شغالة.</p>
+<h2>Default Allow: The Riskier Approach</h2>
+<p>في فلسفة <strong>Default Allow</strong>: كل حاجة مسموح بيها افتراضيًا، وبيتم حظر بس اللي اتحدد صراحةً إنه ضار.</p>
+<blockquote>
+<p>[!NOTE]
+تخيل حديقة عامة (<strong>public park</strong>) بدخول مفتوح، أي حد يقدر يدخل إلا لو اتحدد تحديدًا إنه ممنوع أو موجود في قائمة &quot;ممنوع الدخول&quot;.</p>
+</blockquote>
+<p><strong>ده أقل أمانًا</strong>، لأن التهديدات الجديدة اللي معتحددتش لسه هتعدي بحرية، بما إنها لسه مش موجودة في قائمة الحظر.</p>
+<p><strong>الميزة؟</strong> مجهود إعداد أولي أقل، وشكاوى أقل بخصوص حظر حركة مرور شرعية.</p>
+<h2>Side-by-Side Comparison</h2>
+<p>الجدول التالي بيلخّص الفرق الجوهري بين الفلسفتين:</p>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>Default Deny</th>
+<th>Default Allow</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>السلوك الافتراضي</td>
+<td>حظر كل شيء ما لم يُسمح به صراحة</td>
+<td>السماح بكل شيء ما لم يُحظر صراحة</td>
+</tr>
+<tr>
+<td>مستوى الأمان</td>
+<td>أعلى، لأن التهديدات غير المعروفة تُحظر تلقائيًا</td>
+<td>أقل، لأن التهديدات غير المعروفة تمر بحرية</td>
+</tr>
+<tr>
+<td>مجهود الإعداد الأولي</td>
+<td>أكبر، يتطلب كتابة قاعدة سماح لكل نوع حركة شرعي</td>
+<td>أقل، يتطلب فقط تحديد ما هو ضار ومعروف</td>
+</tr>
+<tr>
+<td>شكاوى المستخدمين</td>
+<td>أكثر احتمالًا عند نسيان قاعدة سماح لحركة شرعية</td>
+<td>أقل احتمالًا، لأن معظم الحركة تمر افتراضيًا</td>
+</tr>
+<tr>
+<td>التعامل مع تهديدات جديدة</td>
+<td>تُحظر تلقائيًا حتى تتم الموافقة عليها</td>
+<td>تمر بحرية حتى يتم تحديدها كضارة</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+الفرق الجوهري بين الفلسفتين مش في &quot;قوة&quot; الحماية بس، لكن في <strong>اتجاه الافتراض نفسه</strong>: هل الافتراض هو الثقة (Allow) أو عدم الثقة (Deny)؟ الإجابة على السؤال ده بتحدد طبيعة كل قرار أمني تاني في الشبكة.</p>
+</blockquote>
+<h2>Why This Matters for a SOC Analyst</h2>
+<p>لما تكون بتحقق في حادثة أمنية (<strong>incident</strong>)، معرفتك بإن المؤسسة بتستخدم <strong>Default Allow</strong> أو <strong>Default Deny</strong> بتغيّر تمامًا الطريقة اللي بتفسّر بيها الـ firewall logs.</p>
+<ul>
+<li>في بيئة <strong>Default Deny</strong>: لو شفت حركة مرور عدّت، معناها إن حد صراحة وافق عليها. فالسؤال اللي هتسأله: &quot;هل الـ rule دي كانت مبررة أصلًا؟&quot;</li>
+<li>في بيئة <strong>Default Allow</strong>: بدل كده، هتسأل: &quot;هل الحركة دي المفروض كانت متحظورة ومحظرتش؟&quot;</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+السؤالين مختلفين تمامًا في طبيعتهم، وفهم الفلسفة اللي المؤسسة بتتبعها هو أول خطوة قبل ما تبدأ تحلل أي firewall log فعليًا، عشان تسأل السؤال الصح من الأول.</p>
+</blockquote>
+<h2>Which Model Do Organizations Actually Use</h2>
+<p>معظم المؤسسات الناضجة أمنيًا (<strong>security-mature organizations</strong>) بتميل لاستخدام <strong>Default Deny</strong>، لأنه بيقلل المخاطر.</p>
+<blockquote>
+<p>[!WARNING]
+رغم إن Default Deny هو الأكتر شيوعًا في المؤسسات الناضجة أمنيًا، مهم جدًا إنك تعرف إن الموديلين موجودين فعليًا في الواقع، ولازم <strong>دايمًا تتأكد من المؤسسة بتستخدم أنهي موديل</strong> قبل ما تبدأ تحلل سلوك الفايروول بتاعها.</p>
+</blockquote>
+<h2>Decision Flow Diagram</h2>
+<p>المخطط التالي بيوضح الفرق في طريقة تفكير محلل الـ SOC عند تحليل حركة مرور تحت كل موديل:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;Traffic Observed in Firewall Log&quot;] --&gt; B{&quot;Which Model Does&lt;br/&gt;the Organization Use&quot;}
+    B --&gt;|&quot;Default Deny&quot;| C[&quot;Traffic Passed Through&quot;]
+    C --&gt; D[&quot;Ask: Was This Allow Rule&lt;br/&gt;Actually Justified&quot;]
+    B --&gt;|&quot;Default Allow&quot;| E[&quot;Traffic Passed Through&quot;]
+    E --&gt; F[&quot;Ask: Should This Traffic&lt;br/&gt;Have Been Blocked&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>فهم منطق قواعد الفايروول والفرق بين Default Allow وDefault Deny له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>SOC</strong>، القدرة على قراءة وفهم firewall logs والقواعد المرتبطة بيها، مع معرفة الفلسفة الافتراضية المستخدمة، أساس التحقيق في معظم التنبيهات الأمنية اليومية.</li>
+<li>في مجال <strong>Network Security Engineering</strong>، تصميم قواعد فايروول دقيقة ومتوازنة، واختيار الفلسفة المناسبة (Default Deny غالبًا)، هو جوهر الشغل.</li>
+<li>في مجال <strong>Pentesting</strong>، فحص قواعد الفايروول بحثًا عن إعدادات متساهلة أو مضبوطة بشكل خطأ (<strong>misconfigured</strong>) جزء أساسي من تقييم أمان الشبكة.</li>
+<li>في مجال <strong>GRC</strong>، توثيق الفلسفة المتبعة (Default Allow أو Default Deny) جزء من متطلبات الامتثال والتدقيق الأمني.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Firewall Rule</strong></td>
+<td>جملة تحدد نوع معين من حركة المرور وتقرر إما السماح لها أو حظرها.</td>
+</tr>
+<tr>
+<td><strong>Default Deny</strong></td>
+<td>مبدأ إعداد يقضي بحظر كل حركة المرور افتراضيًا، ما لم يوجد rule صريح يسمح بها.</td>
+</tr>
+<tr>
+<td><strong>Default Allow</strong></td>
+<td>مبدأ إعداد يقضي بالسماح بكل حركة المرور افتراضيًا، ما لم يوجد rule صريح يحظرها.</td>
+</tr>
+<tr>
+<td><strong>Source / Destination</strong></td>
+<td>عنوان أو شبكة المنشأ والوجهة الخاصة بحركة المرور المحددة في الـ rule.</td>
+</tr>
+<tr>
+<td><strong>FTP (File Transfer Protocol)</strong></td>
+<td>بروتوكول قديم وغير آمن لنقل الملفات، يرسل بيانات الاعتماد بنص غير مشفر.</td>
+</tr>
+<tr>
+<td><strong>Geo-Blocking</strong></td>
+<td>حظر حركة المرور القادمة من دول أو مناطق جغرافية محددة.</td>
+</tr>
+<tr>
+<td><strong>DNS Tunneling</strong></td>
+<td>تقنية يستخدمها المهاجمون لتمرير بيانات أو أوامر عبر طلبات DNS خارجية للتواصل خفية مع خوادمهم.</td>
+</tr>
+<tr>
+<td><strong>Security Posture</strong></td>
+<td>الوضع الأمني العام للمؤسسة، الناتج عن مجموع سياساتها وإعداداتها الأمنية.</td>
+</tr>
+<tr>
+<td><strong>Security-Mature Organization</strong></td>
+<td>مؤسسة طبّقت ممارسات وسياسات أمنية متقدمة ومدروسة بعناية.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>Firewall</strong> مش ذكي بطبيعته، هو بينفذ بس القواعد (<strong>rules</strong>) اللي المسؤولين كتبوها له، وكل rule أساسًا جملة بسيطة بتقول: النوع ده من الحركة اسمحله أو امنعه.</li>
+<li>مبدأ <strong>Default Deny</strong> بيقول إن أي حركة مرور من غير rule صريحة بتسمح بيها، بتتحظر تلقائيًا.</li>
+<li><strong>Network Security Team</strong> هي المسؤولة عادةً عن كتابة القواعد، لكن محلل <strong>SOC</strong> لازم يقدر يقرأها ويفهمها ويفسّرها، لأنها أساس التحقيق في التنبيهات اليومية.</li>
+<li>إعداد القواعد بيتم غالبًا من خلال <strong>GUI</strong>، لكن التحدي الحقيقي مش في الواجهة، لكن في <strong>بناء المنطق الصحيح</strong> للقاعدة.</li>
+<li>الأمثلة الحقيقية بتوضح تنوع القواعد: السماح بتصفح الإنترنت العادي، منع الوصول العشوائي من الإنترنت، حظر بروتوكول <strong>FTP</strong> غير الآمن، تطبيق <strong>Geo-Blocking</strong>، وإجبار حركة <strong>DNS</strong> إنها تمر عبر مسار داخلي مراقب لمنع تقنيات زي <strong>DNS Tunneling</strong>.</li>
+<li><strong>Default Deny</strong> بيحظر كل حركة مرور افتراضيًا، ولا يسمح إلا بما تمت الموافقة عليه صراحةً، وهو الأكثر أمانًا لكنه يتطلب مجهود إعداد أكبر.</li>
+<li><strong>Default Allow</strong> بيسمح بكل حركة مرور افتراضيًا، ولا يحظر إلا ما تم تحديده كضار، وهو أقل أمانًا لكنه يتطلب مجهود إعداد أقل.</li>
+<li>كمحلل <strong>SOC</strong>، السؤال اللي بتسأله عند تحليل حركة مرور بيختلف تمامًا حسب الموديل المستخدم: &quot;هل الـ rule دي كانت مبررة؟&quot; في Default Deny، مقابل &quot;هل ده كان المفروض يتحظر؟&quot; في Default Allow.</li>
+<li>معظم المؤسسات الناضجة أمنيًا بتميل لـ <strong>Default Deny</strong> لأنه بيقلل المخاطر، لكن الموديلين موجودين فعليًا، ولازم دايمًا تتأكد من الموديل المستخدم قبل ما تبدأ تحليلك.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network Security Fundamentals: Firewall Rules and Default Policies</td>
+<td>Intermediate</td>
+<td>~30 min</td>
+<td>Basic understanding of firewalls, TCP/IP, and common port numbers</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand how a Firewall actually works through rules and who is responsible for writing them. We&#39;ll walk through five real examples of common firewall rules, and finally you&#39;ll understand the fundamental difference between two philosophies for configuring a firewall: <strong>Default Deny</strong> and <strong>Default Allow</strong>.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why a firewall is not &quot;smart&quot; on its own and depends entirely on rules written by humans.</li>
+<li>Define what a <strong>rule</strong> is in the context of a firewall, and explain the <strong>Default Deny</strong> principle.</li>
+<li>Identify who is typically responsible for writing firewall rules and why a <strong>SOC Analyst</strong> still needs to understand them.</li>
+<li>Read and interpret the logic of real-world firewall rules based on source, destination, protocol, port, and action.</li>
+<li>Explain the security reasoning behind common rules such as blocking FTP, geo-blocking, and forcing DNS through a controlled path.</li>
+<li>Compare <strong>Default Allow</strong> and <strong>Default Deny</strong> as overall firewall policies and explain their trade-offs.</li>
+<li>Explain why a SOC Analyst must know which default policy an organization uses before interpreting firewall logs.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/firewall-rules-and-policies/#rule-logic-diagram">Rule Logic Diagram</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#default-allow-vs-default-deny-two-competing-philosophies">Default Allow vs. Default Deny: Two Competing Philosophies</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#default-deny-the-safer-more-common-approach">Default Deny: The Safer, More Common Approach</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#11-default-allow-the-riskier-approach">Default Allow: The Riskier Approach</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#side-by-side-comparison">Side-by-Side Comparison</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#why-this-matters-for-a-soc-analyst">Why This Matters for a SOC Analyst</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#which-model-do-organizations-actually-use">Which Model Do Organizations Actually Use</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#decision-flow-diagram">Decision Flow Diagram</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/firewall-rules-and-policies/#summary">Summary</a></li>
+</ul>
+<h2>Firewalls Are Not Smart on Their Own</h2>
+<p>A <strong>Firewall</strong> isn&#39;t smart by nature. It doesn&#39;t decide on its own what&#39;s dangerous and what isn&#39;t. It&#39;s basically a <strong>dumb, obedient machine</strong> that only knows what you&#39;ve told it, through <strong>rules</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+This idea is very important to understand from the start: the Firewall has no real &quot;understanding&quot; of danger; it just executes exactly the instructions it was given. Any mistake in those rules, whether too much or too little, will be carried out without question.</p>
+</blockquote>
+<h2>What Is a Rule, Really</h2>
+<p>A <strong>Rule</strong> is simply a statement that says:</p>
+<ul>
+<li>This type of <strong>traffic</strong>: <strong>allow it</strong>.</li>
+<li>This type of traffic: <strong>block it</strong>.</li>
+</ul>
+<p>Everything else on this topic builds on this simple concept.</p>
+<h2>Default Deny: The Core Principle</h2>
+<p>There&#39;s a fundamental and very important concept in a firewall&#39;s <strong>default behavior</strong>: most firewalls follow a principle called <strong>Default Deny</strong>.</p>
+<p>This principle means: if no rule specifically allows something, that thing is blocked automatically.</p>
+<blockquote>
+<p>[!NOTE]
+The key idea here is that the security assumption is &quot;deny,&quot; not &quot;accept.&quot; In other words, the firewall treats any traffic as suspicious or unknown until it&#39;s confirmed that the traffic is explicitly allowed.</p>
+</blockquote>
+<h2>Who Writes These Rules</h2>
+<p>The <strong>Network Security Team</strong> is usually responsible for designing and writing these rules; they&#39;re the ones who decide the actual <strong>security policy</strong>.</p>
+<p>But as a <strong>SOC Analyst</strong>, you&#39;re not completely out of the picture. You need to be able to read, understand, and interpret these rules well, for the following reasons:</p>
+<ul>
+<li>You&#39;ll investigate <strong>alerts</strong> that point to specific rules.</li>
+<li>You&#39;ll need to know whether traffic was blocked or allowed, and why.</li>
+<li>You may need to spot a rule that&#39;s misconfigured or more <strong>permissive</strong> than it should be.</li>
+</ul>
+<h2>Why SOC Analysts Must Understand Rules Too</h2>
+<p>This point makes it clear that understanding rule logic isn&#39;t work reserved for the Network Security team alone. A SOC analyst who can read and understand these rules can figure out much faster whether there&#39;s an actual problem or just expected behavior.</p>
+<blockquote>
+<p>[!TIP]
+If you get an alert saying traffic was blocked, the first question you should ask is: &quot;Exactly which rule blocked this traffic?&quot; The answer gives you the full context and helps you judge whether it&#39;s a real threat or just normal, expected behavior.</p>
+</blockquote>
+<h2>How Rules Are Configured</h2>
+<p>Most modern firewalls have a <strong>GUI</strong> (graphical interface), so you usually aren&#39;t typing scary command-line commands. You just fill in fields like: source, destination, port, action (allow/deny).</p>
+<p>But the truly hard part isn&#39;t the interface itself; the hard part is <strong>building the rule&#39;s logic correctly</strong>. A badly built rule can either block legitimate traffic that&#39;s important to the business (and trigger angry complaints from employees), or mistakenly let something dangerous through.</p>
+<blockquote>
+<p>[!WARNING]
+Every organization&#39;s rules are completely different from the next. A bank&#39;s firewall rules won&#39;t look anything like a school&#39;s firewall rules. <strong>There&#39;s no single universal rulebook</strong>; everything depends on the business needs and the risks the organization is trying to manage.</p>
+</blockquote>
+<h2>Real Examples of Firewall Rules</h2>
+<p>Now we&#39;ll see how these rules are actually written in practice. Don&#39;t worry about the exact syntax (it differs from vendor to vendor); focus on understanding the <strong>logic</strong>.</p>
+<h3>Example 1: Allowing Normal Web Browsing</h3>
+<pre><code>ALLOW TCP Internal_Network → Internet
+PORTS 80, 443
+</code></pre>
+<p><strong>The logic</strong>: let employees inside the company browse the internet using normal, secure websites. This is a very normal rule that exists almost everywhere; it basically lets employees use the internet for regular browsing.</p>
+<h3>Example 2: Blocking Unsolicited Inbound Traffic</h3>
+<pre><code>DENY ANY Internet → Internal_Network
+</code></pre>
+<p><strong>The logic</strong>: nobody from the outside internet is allowed to simply walk into our internal network. This is a very basic defensive rule that prevents any random person on the internet from reaching the company&#39;s internal systems directly.</p>
+<h3>Example 3: Blocking Insecure FTP</h3>
+<pre><code>DENY TCP ANY → ANY PORT 21 (FTP)
+</code></pre>
+<p><strong>The logic</strong>: block the FTP protocol everywhere, for everyone. <strong>FTP</strong> is an old, insecure file transfer protocol; it sends usernames and passwords in plain (unencrypted) text. Many organizations block it completely because it&#39;s an easy target for attackers to steal credentials just by monitoring traffic.</p>
+<h3>Example 4: Geo-Blocking</h3>
+<pre><code>DENY IP Country_List → Internal_Network
+</code></pre>
+<p><strong>The logic</strong>: block traffic coming from a specific list of countries. This practice is called <strong>Geo-Blocking</strong>. Companies often do this if they don&#39;t do business in certain countries and are seeing a large volume of attack traffic coming from there, so they decide to cut off the connection entirely to reduce risk.</p>
+<h3>Example 5: Forcing DNS Through a Controlled Path</h3>
+<pre><code>DENY UDP Internal_Network → ANY PORT 53
+</code></pre>
+<p><strong>The logic</strong>: block outbound DNS requests that try to use UDP port 53 to reach anywhere. Port 53 is used for <strong>DNS</strong>. On the surface this might look like it would break the internet for everyone, but this rule is usually used to force all DNS traffic through a specific, monitored internal DNS server, instead of letting devices query random external DNS servers directly.</p>
+<blockquote>
+<p>[!IMPORTANT]
+The reason behind this rule? <strong>Malware</strong> often uses external DNS requests covertly to communicate with hackers (this is called <strong>DNS Tunneling</strong>), so blocking direct outbound DNS forces everything through a controlled, monitored path.</p>
+</blockquote>
+<p>Every rule has clear logic behind it: <strong>source</strong>, <strong>destination</strong>, <strong>protocol</strong>, <strong>port</strong>, and <strong>action</strong>. Once you&#39;re comfortable reading these rules, you&#39;ll be able to look at <strong>any</strong> firewall rule in the world and understand its purpose.</p>
+<h2>Rule Logic Diagram</h2>
+<p>The following diagram shows the general logic that any firewall rule is built on, from the moment traffic arrives until the decision to allow or block it is made:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Incoming or Outgoing Traffic&quot;] --&gt; B{&quot;Match a Rule&lt;br/&gt;Source, Destination, Protocol, Port&quot;}
+    B --&gt;|&quot;Matches an ALLOW Rule&quot;| C[&quot;Traffic is Permitted&quot;]
+    B --&gt;|&quot;Matches a DENY Rule&quot;| D[&quot;Traffic is Blocked&quot;]
+    B --&gt;|&quot;No Matching Rule Found&quot;| E[&quot;Default Deny&lt;br/&gt;Traffic is Blocked&quot;]
+</code></pre>
+<h2>Default Allow vs. Default Deny: Two Competing Philosophies</h2>
+<p>This is one of the most important foundational concepts in firewall configuration, and it affects the organization&#39;s <strong>entire security posture</strong>.</p>
+<p>Choosing between the two philosophies isn&#39;t a minor technical detail; it&#39;s a strategic decision that determines how the whole network will handle any new or unknown traffic.</p>
+<h2>Default Deny: The Safer, More Common Approach</h2>
+<p>In the <strong>Default Deny</strong> philosophy: everything is blocked by default. Only traffic that someone has explicitly approved is allowed.</p>
+<blockquote>
+<p>[!NOTE]
+Imagine an <strong>exclusive building</strong> for members only. If your name isn&#39;t on the approved list, security won&#39;t let you in, period.</p>
+</blockquote>
+<p><strong>This is more secure</strong>, because nothing gets through by accident.</p>
+<p><strong>The downside?</strong> It takes more effort up front: someone has to think through every type of legitimate traffic and manually write an allow rule for it. If you forget one, users will complain that something isn&#39;t working.</p>
+<h2>Default Allow: The Riskier Approach</h2>
+<p>In the <strong>Default Allow</strong> philosophy: everything is allowed by default, and only what has been explicitly identified as harmful is blocked.</p>
+<blockquote>
+<p>[!NOTE]
+Imagine a <strong>public park</strong> with open access: anyone can come in unless they&#39;ve been specifically banned or are on a &quot;no entry&quot; list.</p>
+</blockquote>
+<p><strong>This is less secure</strong>, because new threats that haven&#39;t been identified yet will pass through freely, since they&#39;re not on the block list yet.</p>
+<p><strong>The advantage?</strong> Less initial setup effort, and fewer complaints about legitimate traffic being blocked.</p>
+<h2>Side-by-Side Comparison</h2>
+<p>The following table summarizes the fundamental difference between the two philosophies:</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Default Deny</th>
+<th>Default Allow</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Default behavior</td>
+<td>Block everything unless explicitly allowed</td>
+<td>Allow everything unless explicitly blocked</td>
+</tr>
+<tr>
+<td>Security level</td>
+<td>Higher, because unknown threats are blocked automatically</td>
+<td>Lower, because unknown threats pass freely</td>
+</tr>
+<tr>
+<td>Initial setup effort</td>
+<td>Greater; requires writing an allow rule for every type of legitimate traffic</td>
+<td>Less; only requires identifying what is known to be harmful</td>
+</tr>
+<tr>
+<td>User complaints</td>
+<td>More likely when an allow rule for legitimate traffic is forgotten</td>
+<td>Less likely, because most traffic passes by default</td>
+</tr>
+<tr>
+<td>Handling new threats</td>
+<td>Blocked automatically until approved</td>
+<td>Pass freely until identified as harmful</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+The fundamental difference between the two philosophies isn&#39;t just the &quot;strength&quot; of the protection, but <strong>the direction of the assumption itself</strong>: is the assumption trust (Allow) or distrust (Deny)? The answer to that question shapes the nature of every other security decision on the network.</p>
+</blockquote>
+<h2>Why This Matters for a SOC Analyst</h2>
+<p>When you&#39;re investigating an <strong>incident</strong>, knowing whether the organization uses <strong>Default Allow</strong> or <strong>Default Deny</strong> completely changes how you interpret the firewall logs.</p>
+<ul>
+<li>In a <strong>Default Deny</strong> environment: if you see traffic that got through, it means someone explicitly approved it. So the question you&#39;ll ask is: &quot;Was this rule justified in the first place?&quot;</li>
+<li>In a <strong>Default Allow</strong> environment: instead, you&#39;ll ask: &quot;Should this traffic have been blocked, and it wasn&#39;t?&quot;</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+The two questions are completely different in nature, and understanding the philosophy the organization follows is the first step before you actually start analyzing any firewall log, so you ask the right question from the start.</p>
+</blockquote>
+<h2>Which Model Do Organizations Actually Use</h2>
+<p>Most <strong>security-mature organizations</strong> tend to use <strong>Default Deny</strong>, because it reduces risk.</p>
+<blockquote>
+<p>[!WARNING]
+Although Default Deny is the most common in security-mature organizations, it&#39;s very important to know that both models really exist in practice, and you must <strong>always confirm which model the organization uses</strong> before you start analyzing its firewall&#39;s behavior.</p>
+</blockquote>
+<h2>Decision Flow Diagram</h2>
+<p>The following diagram shows the difference in how a SOC analyst thinks when analyzing traffic under each model:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;Traffic Observed in Firewall Log&quot;] --&gt; B{&quot;Which Model Does&lt;br/&gt;the Organization Use&quot;}
+    B --&gt;|&quot;Default Deny&quot;| C[&quot;Traffic Passed Through&quot;]
+    C --&gt; D[&quot;Ask: Was This Allow Rule&lt;br/&gt;Actually Justified&quot;]
+    B --&gt;|&quot;Default Allow&quot;| E[&quot;Traffic Passed Through&quot;]
+    E --&gt; F[&quot;Ask: Should This Traffic&lt;br/&gt;Have Been Blocked&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>Understanding firewall rule logic and the difference between Default Allow and Default Deny has direct applications across several career paths:</p>
+<ul>
+<li>In <strong>SOC</strong>, the ability to read and understand firewall logs and their associated rules, along with knowing which default philosophy is in use, is the foundation for investigating most day-to-day security alerts.</li>
+<li>In <strong>Network Security Engineering</strong>, designing precise, balanced firewall rules and choosing the right philosophy (usually Default Deny) is the core of the job.</li>
+<li>In <strong>Pentesting</strong>, examining firewall rules for permissive or <strong>misconfigured</strong> settings is an essential part of assessing network security.</li>
+<li>In <strong>GRC</strong>, documenting the philosophy in use (Default Allow or Default Deny) is part of compliance and security audit requirements.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Firewall Rule</strong></td>
+<td>A statement that defines a specific type of traffic and decides either to allow it or block it.</td>
+</tr>
+<tr>
+<td><strong>Default Deny</strong></td>
+<td>A configuration principle under which all traffic is blocked by default unless an explicit rule allows it.</td>
+</tr>
+<tr>
+<td><strong>Default Allow</strong></td>
+<td>A configuration principle under which all traffic is allowed by default unless an explicit rule blocks it.</td>
+</tr>
+<tr>
+<td><strong>Source / Destination</strong></td>
+<td>The origin and destination address or network of the traffic specified in the rule.</td>
+</tr>
+<tr>
+<td><strong>FTP (File Transfer Protocol)</strong></td>
+<td>An old, insecure file transfer protocol that sends credentials in unencrypted text.</td>
+</tr>
+<tr>
+<td><strong>Geo-Blocking</strong></td>
+<td>Blocking traffic coming from specific countries or geographic regions.</td>
+</tr>
+<tr>
+<td><strong>DNS Tunneling</strong></td>
+<td>A technique attackers use to pass data or commands through external DNS requests to communicate covertly with their servers.</td>
+</tr>
+<tr>
+<td><strong>Security Posture</strong></td>
+<td>The organization&#39;s overall security state, resulting from all of its security policies and configurations combined.</td>
+</tr>
+<tr>
+<td><strong>Security-Mature Organization</strong></td>
+<td>An organization that has implemented advanced, carefully considered security practices and policies.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>A <strong>Firewall</strong> isn&#39;t smart by nature; it only executes the <strong>rules</strong> that the people in charge wrote for it, and every rule is basically a simple statement that says: allow or block this type of traffic.</li>
+<li>The <strong>Default Deny</strong> principle says that any traffic without an explicit rule allowing it is blocked automatically.</li>
+<li>The <strong>Network Security Team</strong> is usually responsible for writing the rules, but a <strong>SOC</strong> analyst must be able to read, understand, and interpret them, because they&#39;re the foundation for investigating day-to-day alerts.</li>
+<li>Rules are usually configured through a <strong>GUI</strong>, but the real challenge isn&#39;t the interface; it&#39;s <strong>building the correct logic</strong> for the rule.</li>
+<li>The real examples show the variety of rules: allowing normal web browsing, preventing random access from the internet, blocking the insecure <strong>FTP</strong> protocol, applying <strong>Geo-Blocking</strong>, and forcing <strong>DNS</strong> traffic through a monitored internal path to prevent techniques like <strong>DNS Tunneling</strong>.</li>
+<li><strong>Default Deny</strong> blocks all traffic by default and allows only what has been explicitly approved; it&#39;s the most secure but requires more setup effort.</li>
+<li><strong>Default Allow</strong> allows all traffic by default and blocks only what has been identified as harmful; it&#39;s less secure but requires less setup effort.</li>
+<li>As a <strong>SOC</strong> analyst, the question you ask when analyzing traffic is completely different depending on the model in use: &quot;Was this rule justified?&quot; under Default Deny, versus &quot;Should this have been blocked?&quot; under Default Allow.</li>
+<li>Most security-mature organizations lean toward <strong>Default Deny</strong> because it reduces risk, but both models really exist, and you must always confirm which model is in use before you start your analysis.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/tls-and-https-handshake-where-it-all-comes-together/"><small>Previous</small>TLS &amp; HTTPS Handshake — Where It All Comes Together</a>
+        <a class="next" href="notes/intro/stateless-vs-stateful-firewalls/"><small>Next</small>Stateless vs Stateful Firewalls</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

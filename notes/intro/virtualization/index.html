@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtualization | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how a single physical machine can be &quot;split&quot; into multiple machines that are completely independent of each other, get to know the…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/virtualization/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/virtualization/">
+<meta property="og:title" content="Virtualization | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how a single physical machine can be &quot;split&quot; into multiple machines that are completely independent of each other, get to know the…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/virtualization.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Virtualization, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Virtualization","description":"You'll understand how a single physical machine can be \"split\" into multiple machines that are completely independent of each other, get to know the…","url":"https://ammaryasser28.github.io/notes/intro/virtualization/","image":"https://ammaryasser28.github.io/og/intro/virtualization.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-09-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Virtualization","item":"https://ammaryasser28.github.io/notes/intro/virtualization/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Virtualization</li></ol></nav>
+      <header class="note-head"><h1>Virtualization</h1>
+        <p class="meta">Introduction to Cybersecurity · Operating Systems &amp; Platforms · Note 7 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Virtualization</td>
+<td>Beginner</td>
+<td>~14 min</td>
+<td>Basic understanding of computer hardware components (CPU, RAM, storage, network)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم إزاي جهاز فيزيائي واحد يقدر &quot;يتقسّم&quot; لعدة أجهزة مستقلة تمامًا عن بعض، وهتتعرف على مفهوم الـ Hypervisor ونوعيه، وهتشوف ليه المفهوم ده هو الأساس اللي بُني عليه الـ Cloud Computing بالكامل.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>Virtualization</strong> and explain what a <strong>Virtual Machine (VM)</strong> is.</li>
+<li>Explain the role of the <strong>Hypervisor</strong> in making virtualization possible.</li>
+<li>Distinguish between <strong>Type 1 (Bare-Metal)</strong> and <strong>Type 2 (Hosted)</strong> hypervisors, with real examples of each.</li>
+<li>Explain why the hardware seen by a VM is not physically real, and how the hypervisor manages actual physical resources behind the scenes.</li>
+<li>Explain why virtualization is considered foundational to modern IT infrastructure and cloud computing.</li>
+</ul>
+
+<h2>Virtualization: Running Multiple Computers on One Machine</h2>
+<p><strong>Virtualization</strong> هي تقنية بتسمحلك تشغّل عدة <strong>أجهزة افتراضية (Virtual Machines - VMs)</strong> على كمبيوتر فيزيائي واحد بس، بحيث كل VM بيتصرف كأنه جهاز مستقل تمامًا بذاته، بنظام تشغيل، تخزين، وهاردوير خاص بيه (افتراضيًا).</p>
+<h2>The Hypervisor</h2>
+<p>ده بيتحقق عن طريق قطعة سوفتوير اسمها <strong>Hypervisor</strong>.</p>
+<p>من أشهر أمثلة الـ Hypervisors: <strong>VMware</strong> و <strong>VirtualBox</strong>.</p>
+<h2>Type 1 vs. Type 2 Hypervisors</h2>
+<p>فيه نوعين أساسيين من الـ Hypervisors:</p>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الوصف</th>
+<th>أمثلة</th>
+<th>الاستخدام الشائع</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Bare-Metal Hypervisors (Type 1)</strong></td>
+<td>بيتثبت مباشرة على الهاردوير الفيزيائي، من غير الحاجة لنظام تشغيل مضيف (<strong>host OS</strong>) تحته</td>
+<td>Microsoft Hyper-V، VMware ESXi</td>
+<td>بيئات المؤسسات ومراكز البيانات (<strong>data centers</strong>)، لأنها أكفأ وعبء تشغيلي (<strong>overhead</strong>) أقل</td>
+</tr>
+<tr>
+<td><strong>Hosted Hypervisors (Type 2)</strong></td>
+<td>بيتثبت فوق نظام تشغيل موجود بالفعل، زي أي تطبيق عادي</td>
+<td>VirtualBox، VMware Workstation</td>
+<td>شائعة على أجهزة الكمبيوتر الشخصية للاختبار أو تشغيل نظام تشغيل تاني جنب نظامك الأساسي</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+فكّر في الفرق كده: الـ <strong>Type 1</strong> هو نظام تشغيل مستقل بذاته مخصص فقط لإدارة الأجهزة الافتراضية (زي إنه هو نفسه &quot;نظام التشغيل&quot; بتاع السيرفر)، بينما الـ <strong>Type 2</strong> هو مجرد برنامج بتشغّله جوه نظام تشغيل عادي إنت أصلًا مستخدمه (زي Windows أو macOS).</p>
+</blockquote>
+<h2>Virtual Hardware: It&#39;s All Fake, But It Works</h2>
+<p>كل جهاز افتراضي، لما تبص على إعداداته، بيبان وكأن عنده هاردوير مخصص بتاعه، كارت شبكة (<strong>NIC</strong>)، كارت شاشة، قرص صلب، ذاكرة، وهكذا.</p>
+<p>في الواقع، <strong>مفيش أي حاجة من الهاردوير ده موجودة فعليًا فيزيائيًا</strong> لنفس الـ VM ده بالتحديد، هو بالكامل مُحاكى (<strong>virtualized/emulated</strong>) من طرف سوفتوير الـ Hypervisor، اللي بيقسّم ويوزّع أجزاء من موارد الهاردوير الفيزيائي الحقيقي بين كل الـ VMs الشغالة على نفس الجهاز المضيف (<strong>host</strong>).</p>
+<blockquote>
+<p>[!IMPORTANT]
+ده بالظبط اللي بيسمح لعدة VMs إنهم يشتغلوا بشكل مستقل على نفس الجهاز الفيزيائي، كل واحد فيهم مقتنع إن عنده مجموعة كاملة من الهاردوير الخاص بيه، بينما الـ Hypervisor بيدير الموارد الفيزيائية الحقيقية اللي تحته وراء الكواليس.</p>
+</blockquote>
+<h2>Foundational to Modern IT</h2>
+<p>المفهوم ده أساسي جدًا لبنية الـ IT الحديثة، لأنه بيمكّن حاجات زي:</p>
+<ul>
+<li><strong>Server Consolidation</strong>: تشغيل عدد كبير من السيرفرات الافتراضية على عدد أقل من الأجهزة الفيزيائية.</li>
+<li><strong>بيئات اختبار معزولة (Isolated Testing Environments)</strong>.</li>
+<li>وزي ما هنشوف بعد كده، <strong>الـ Cloud Computing نفسه</strong>.</li>
+</ul>
+<h2>Virtualization Architecture Diagram</h2>
+<p>المخطط التالي بيوضح إزاي عدة VMs بتشتغل على نفس الجهاز الفيزيائي عن طريق الـ Hypervisor:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;Physical Hardware&lt;br/&gt;CPU, RAM, Storage, NIC&quot;] --&gt; B[&quot;Hypervisor&lt;br/&gt;Type 1 or Type 2&quot;]
+    B --&gt; C[&quot;Virtual Machine 1&lt;br/&gt;Own OS, Own Virtual Hardware&quot;]
+    B --&gt; D[&quot;Virtual Machine 2&lt;br/&gt;Own OS, Own Virtual Hardware&quot;]
+    B --&gt; E[&quot;Virtual Machine 3&lt;br/&gt;Own OS, Own Virtual Hardware&quot;]
+</code></pre>
+<p>والمخطط التالي بيوضح الفرق بين موقع الـ Hypervisor في النوعين:</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Type1[&quot;Type 1: Bare-Metal&quot;]
+        direction TB
+        T1A[&quot;Physical Hardware&quot;] --&gt; T1B[&quot;Hypervisor&lt;br/&gt;Hyper-V, VMware ESXi&quot;]
+        T1B --&gt; T1C[&quot;Virtual Machines&quot;]
+    end
+    subgraph Type2[&quot;Type 2: Hosted&quot;]
+        direction TB
+        T2A[&quot;Physical Hardware&quot;] --&gt; T2B[&quot;Host Operating System&lt;br/&gt;Windows, macOS, etc.&quot;]
+        T2B --&gt; T2C[&quot;Hypervisor&lt;br/&gt;VirtualBox, VMware Workstation&quot;]
+        T2C --&gt; T2D[&quot;Virtual Machines&quot;]
+    end
+</code></pre>
+<h2>Career Connection</h2>
+<p>فهم الـ Virtualization له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>Cloud Security</strong>، فهم الـ Hypervisor أساسي لأنه الطبقة اللي بُني عليها الـ Cloud Computing بالكامل.</li>
+<li>في مجال <strong>Pentesting</strong>، توزيعات زي Kali Linux غالبًا بتُشغّل جوه VM عن طريق Type 2 hypervisor عشان بيئة اختبار معزولة وآمنة.</li>
+<li>في مجال <strong>Malware Analysis</strong>، الـ VMs بتُستخدم كبيئات معزولة (شبيهة بمفهوم الـ Sandbox اللي درسناه قبل كده) لتحليل ملفات مشبوهة من غير خطر على النظام الحقيقي.</li>
+<li>في مجال <strong>System Administration</strong>، إدارة الـ Server Consolidation عن طريق Type 1 hypervisors جزء أساسي من تصميم بنية تحتية فعالة من ناحية التكلفة.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Virtualization</strong></td>
+<td>تقنية تسمح بتشغيل عدة أجهزة افتراضية مستقلة على جهاز فيزيائي واحد.</td>
+</tr>
+<tr>
+<td><strong>Virtual Machine (VM)</strong></td>
+<td>جهاز افتراضي يتصرف كجهاز مستقل بذاته، بنظام تشغيل وموارد خاصة به.</td>
+</tr>
+<tr>
+<td><strong>Hypervisor</strong></td>
+<td>سوفتوير مسؤول عن إنشاء وإدارة الأجهزة الافتراضية وتوزيع موارد الهاردوير الفيزيائي عليها.</td>
+</tr>
+<tr>
+<td><strong>Type 1 Hypervisor (Bare-Metal)</strong></td>
+<td>يُثبت مباشرة على الهاردوير الفيزيائي دون الحاجة لنظام تشغيل مضيف.</td>
+</tr>
+<tr>
+<td><strong>Type 2 Hypervisor (Hosted)</strong></td>
+<td>يُثبت فوق نظام تشغيل موجود بالفعل، كأي تطبيق عادي.</td>
+</tr>
+<tr>
+<td><strong>Host</strong></td>
+<td>الجهاز الفيزيائي الذي يشغّل الـ Hypervisor والأجهزة الافتراضية.</td>
+</tr>
+<tr>
+<td><strong>Server Consolidation</strong></td>
+<td>تشغيل عدد كبير من السيرفرات الافتراضية على عدد أقل من الأجهزة الفيزيائية.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Virtualization</strong> بتسمح بتشغيل عدة <strong>Virtual Machines</strong> على جهاز فيزيائي واحد، وكل VM بيتصرف كجهاز مستقل تمامًا.</li>
+<li>ده بيتحقق عن طريق سوفتوير اسمه <strong>Hypervisor</strong>، من أشهر أمثلته VMware وVirtualBox.</li>
+<li>فيه نوعين: <strong>Type 1 (Bare-Metal)</strong> بيتثبت مباشرة على الهاردوير ومستخدم في بيئات المؤسسات (زي Hyper-V وESXi)، و <strong>Type 2 (Hosted)</strong> بيتثبت فوق نظام تشغيل موجود ومستخدم على الأجهزة الشخصية (زي VirtualBox).</li>
+<li>الهاردوير اللي كل VM بيشوفه (كارت شبكة، كارت شاشة، إلخ) <strong>مش موجود فعليًا</strong>، هو محاكى بالكامل من طرف الـ Hypervisor اللي بيوزّع الموارد الفيزيائية الحقيقية بين كل الـ VMs.</li>
+<li>المفهوم ده أساسي للـ IT الحديثة، وبيمكّن Server Consolidation، بيئات اختبار معزولة، وهو الأساس اللي بُني عليه الـ Cloud Computing.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Virtualization</td>
+<td>Beginner</td>
+<td>~14 min</td>
+<td>Basic understanding of computer hardware components (CPU, RAM, storage, network)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll understand how a single physical machine can be &quot;split&quot; into multiple machines that are completely independent of each other, get to know the concept of the hypervisor and its two types, and see why this concept is the foundation that all of cloud computing is built on.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>Virtualization</strong> and explain what a <strong>Virtual Machine (VM)</strong> is.</li>
+<li>Explain the role of the <strong>Hypervisor</strong> in making virtualization possible.</li>
+<li>Distinguish between <strong>Type 1 (Bare-Metal)</strong> and <strong>Type 2 (Hosted)</strong> hypervisors, with real examples of each.</li>
+<li>Explain why the hardware seen by a VM is not physically real, and how the hypervisor manages actual physical resources behind the scenes.</li>
+<li>Explain why virtualization is considered foundational to modern IT infrastructure and cloud computing.</li>
+</ul>
+
+<h2>Virtualization: Running Multiple Computers on One Machine</h2>
+<p><strong>Virtualization</strong> is a technology that lets you run multiple <strong>Virtual Machines (VMs)</strong> on just one physical computer, with each VM behaving as if it were a completely independent machine with its own operating system, storage, and (virtual) hardware.</p>
+<h2>The Hypervisor</h2>
+<p>This is achieved through a piece of software called a <strong>Hypervisor</strong>.</p>
+<p>Among the best-known examples of hypervisors are <strong>VMware</strong> and <strong>VirtualBox</strong>.</p>
+<h2>Type 1 vs. Type 2 Hypervisors</h2>
+<p>There are two main types of hypervisors:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+<th>Examples</th>
+<th>Common Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Bare-Metal Hypervisors (Type 1)</strong></td>
+<td>Installed directly on the physical hardware, with no need for a <strong>host OS</strong> underneath it</td>
+<td>Microsoft Hyper-V, VMware ESXi</td>
+<td>Enterprise environments and <strong>data centers</strong>, because they are more efficient and have less <strong>overhead</strong></td>
+</tr>
+<tr>
+<td><strong>Hosted Hypervisors (Type 2)</strong></td>
+<td>Installed on top of an existing operating system, like any regular application</td>
+<td>VirtualBox, VMware Workstation</td>
+<td>Common on personal computers for testing or running a second operating system alongside your main one</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Think of the difference this way: <strong>Type 1</strong> is a standalone operating system dedicated solely to managing virtual machines (as if it were the server&#39;s &quot;operating system&quot; itself), while <strong>Type 2</strong> is just a program you run inside a regular operating system you&#39;re already using (such as Windows or macOS).</p>
+</blockquote>
+<h2>Virtual Hardware: It&#39;s All Fake, But It Works</h2>
+<p>Every virtual machine, when you look at its settings, appears to have its own dedicated hardware: a network card (<strong>NIC</strong>), a graphics card, a hard disk, memory, and so on.</p>
+<p>In reality, <strong>none of this hardware physically exists</strong> for that particular VM; it is entirely <strong>virtualized/emulated</strong> by the hypervisor software, which divides and distributes portions of the real physical hardware resources among all the VMs running on the same <strong>host</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+This is exactly what allows multiple VMs to run independently on the same physical machine, each one convinced it has a complete set of its own hardware, while the hypervisor manages the real physical resources underneath behind the scenes.</p>
+</blockquote>
+<h2>Foundational to Modern IT</h2>
+<p>This concept is fundamental to modern IT infrastructure, because it enables things like:</p>
+<ul>
+<li><strong>Server Consolidation</strong>: running a large number of virtual servers on fewer physical machines.</li>
+<li><strong>Isolated Testing Environments</strong>.</li>
+<li>And, as we&#39;ll see later, <strong>cloud computing itself</strong>.</li>
+</ul>
+<h2>Virtualization Architecture Diagram</h2>
+<p>The following diagram shows how multiple VMs run on the same physical machine through the hypervisor:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;Physical Hardware&lt;br/&gt;CPU, RAM, Storage, NIC&quot;] --&gt; B[&quot;Hypervisor&lt;br/&gt;Type 1 or Type 2&quot;]
+    B --&gt; C[&quot;Virtual Machine 1&lt;br/&gt;Own OS, Own Virtual Hardware&quot;]
+    B --&gt; D[&quot;Virtual Machine 2&lt;br/&gt;Own OS, Own Virtual Hardware&quot;]
+    B --&gt; E[&quot;Virtual Machine 3&lt;br/&gt;Own OS, Own Virtual Hardware&quot;]
+</code></pre>
+<p>And the following diagram shows the difference in where the hypervisor sits in the two types:</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Type1[&quot;Type 1: Bare-Metal&quot;]
+        direction TB
+        T1A[&quot;Physical Hardware&quot;] --&gt; T1B[&quot;Hypervisor&lt;br/&gt;Hyper-V, VMware ESXi&quot;]
+        T1B --&gt; T1C[&quot;Virtual Machines&quot;]
+    end
+    subgraph Type2[&quot;Type 2: Hosted&quot;]
+        direction TB
+        T2A[&quot;Physical Hardware&quot;] --&gt; T2B[&quot;Host Operating System&lt;br/&gt;Windows, macOS, etc.&quot;]
+        T2B --&gt; T2C[&quot;Hypervisor&lt;br/&gt;VirtualBox, VMware Workstation&quot;]
+        T2C --&gt; T2D[&quot;Virtual Machines&quot;]
+    end
+</code></pre>
+<h2>Career Connection</h2>
+<p>Understanding virtualization has direct applications across several career paths:</p>
+<ul>
+<li>In <strong>Cloud Security</strong>, understanding the hypervisor is essential because it&#39;s the layer all of cloud computing is built on.</li>
+<li>In <strong>Pentesting</strong>, distributions like Kali Linux are often run inside a VM using a Type 2 hypervisor for an isolated, safe testing environment.</li>
+<li>In <strong>Malware Analysis</strong>, VMs are used as isolated environments (similar to the sandbox concept we studied earlier) to analyze suspicious files without risk to the real system.</li>
+<li>In <strong>System Administration</strong>, managing server consolidation with Type 1 hypervisors is a core part of designing cost-effective infrastructure.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Virtualization</strong></td>
+<td>A technology that allows multiple independent virtual machines to run on a single physical machine.</td>
+</tr>
+<tr>
+<td><strong>Virtual Machine (VM)</strong></td>
+<td>A virtual machine that behaves as an independent machine with its own operating system and resources.</td>
+</tr>
+<tr>
+<td><strong>Hypervisor</strong></td>
+<td>Software responsible for creating and managing virtual machines and distributing physical hardware resources among them.</td>
+</tr>
+<tr>
+<td><strong>Type 1 Hypervisor (Bare-Metal)</strong></td>
+<td>Installed directly on the physical hardware without the need for a host operating system.</td>
+</tr>
+<tr>
+<td><strong>Type 2 Hypervisor (Hosted)</strong></td>
+<td>Installed on top of an existing operating system, like any regular application.</td>
+</tr>
+<tr>
+<td><strong>Host</strong></td>
+<td>The physical machine that runs the hypervisor and the virtual machines.</td>
+</tr>
+<tr>
+<td><strong>Server Consolidation</strong></td>
+<td>Running a large number of virtual servers on fewer physical machines.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Virtualization</strong> allows multiple <strong>Virtual Machines</strong> to run on a single physical machine, with each VM behaving as a completely independent machine.</li>
+<li>This is achieved through software called a <strong>Hypervisor</strong>, with VMware and VirtualBox among the best-known examples.</li>
+<li>There are two types: <strong>Type 1 (Bare-Metal)</strong>, installed directly on the hardware and used in enterprise environments (such as Hyper-V and ESXi), and <strong>Type 2 (Hosted)</strong>, installed on top of an existing operating system and used on personal computers (such as VirtualBox).</li>
+<li>The hardware each VM sees (network card, graphics card, etc.) <strong>doesn&#39;t actually exist</strong>; it is entirely emulated by the hypervisor, which distributes the real physical resources among all the VMs.</li>
+<li>This concept is fundamental to modern IT, enabling server consolidation and isolated testing environments, and it is the foundation that cloud computing is built on.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/os-hardening-and-patch-management/"><small>Previous</small>OS Hardening &amp; Patch Management</a>
+        <a class="next" href="notes/intro/cloud-computing-and-cloud-based-cybersecurity/"><small>Next</small>Cloud Computing &amp; Cloud-based Cybersecurity</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

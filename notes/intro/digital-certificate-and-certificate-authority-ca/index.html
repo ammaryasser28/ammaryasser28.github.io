@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Certificate &amp; Certificate Authority (CA) | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You will understand what a Digital Certificate is, who issues it (the Certificate Authority), and how this process solves the Identity Binding problem…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/digital-certificate-and-certificate-authority-ca/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/digital-certificate-and-certificate-authority-ca/">
+<meta property="og:title" content="Digital Certificate &amp; Certificate Authority (CA) | Blue Team Notes">
+<meta property="og:description" content="You will understand what a Digital Certificate is, who issues it (the Certificate Authority), and how this process solves the Identity Binding problem…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/digital-certificate-and-certificate-authority-ca.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Digital Certificate &amp; Certificate Authority (CA), a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Digital Certificate & Certificate Authority (CA)","description":"You will understand what a Digital Certificate is, who issues it (the Certificate Authority), and how this process solves the Identity Binding problem…","url":"https://ammaryasser28.github.io/notes/intro/digital-certificate-and-certificate-authority-ca/","image":"https://ammaryasser28.github.io/og/intro/digital-certificate-and-certificate-authority-ca.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-08-16"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Digital Certificate & Certificate Authority (CA)","item":"https://ammaryasser28.github.io/notes/intro/digital-certificate-and-certificate-authority-ca/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Digital Certificate &amp; Certificate Authority (CA)</li></ol></nav>
+      <header class="note-head"><h1>Digital Certificate &amp; Certificate Authority (CA)</h1>
+        <p class="meta">Introduction to Cybersecurity · Cryptography · Note 17 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم الـ Digital Certificate إيه، ومين اللي بيصدرها (Certificate Authority)، وإزاي العملية دي بتحل مشكلة الـ Identity Binding اللي ظلت معلقة من موضوعين فاتوا (Asymmetric Encryption و Digital Signature). وده آخر حلقة في السلسلة كلها اللي هتفهمك إزاي كل حاجة درسناها بتتجمع مع بعضها في اتصال HTTPS حقيقي.</p>
+</blockquote>
+
+<hr>
+<h2>Recap: The Identity Binding Problem</h2>
+<p>في موضوعي <strong>Asymmetric Encryption</strong> و <strong>Digital Signature</strong>، وصلنا لنفس المشكلة مرتين: التشفير والتوقيع الرقمي بيثبتوا إن حاجة معينة اتعملت بمفتاح معين، لكن <strong>محدش منهم بيثبت إن المفتاح ده فعلاً ملك للشخص اللي بيدّعي إنه صاحبه</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+تخيل الهجوم ده: بوب بيعمل زوج مفاتيح، وبيقول لأليس &quot;ده الـ Public Key بتاعي&quot; وهو بيكدب — بيقول ده Public Key بتاع حد تاني (Impersonation). بوب يبدأ يوقّع رسائل، وكل حد بيتحقق منها بيصدّق إنها من الشخص التاني، لأن التوقيع رياضياً &quot;صحيح&quot;. <strong>دي مش مشكلة رياضية في التشفير نفسه — دي مشكلة Identity Binding.</strong></p>
+</blockquote>
+<p>السؤال اللي محتاجين نجاوب عليه: <strong>إزاي نربط Public Key بهوية حقيقية في العالم الواقعي بطريقة موثوقة؟</strong></p>
+<hr>
+<h2>What is a Digital Certificate?</h2>
+<p>الـ Digital Certificate وثيقة إلكترونية زي <strong>الباسبور</strong> — بتثبت إن الـ Public Key ده فعلاً بيخص الشخص أو الشركة دي.</p>
+<p>بشكل أدق: هي <strong>بيان موقّع رقمياً</strong> بيقول &quot;الـ Public Key ده بيخص الهوية دي&quot;، وموقّع من جهة موثوقة اسمها <strong>Certificate Authority (CA)</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+فكّر في الـ CA كإنها &quot;الحكومة اللي بتطبع الباسبور&quot;. أنت مش بتثق في الباسبور نفسه كورقة، أنت بتثق فيه لأن جهة معترف بيها (الحكومة) هي اللي أصدرته وضمنت صحته.</p>
+</blockquote>
+<hr>
+<h2>What a Certificate Contains</h2>
+<p>الشهادة مش مجرد Public Key لوحده — هي حزمة معلومات كاملة:</p>
+<table>
+<thead>
+<tr>
+<th>العنصر</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Subject Identity</strong></td>
+<td>هوية صاحب الشهادة (زي اسم الدومين أو اسم الشركة)</td>
+</tr>
+<tr>
+<td><strong>Subject Public Key</strong></td>
+<td>الـ Public Key بتاع صاحب الشهادة</td>
+</tr>
+<tr>
+<td><strong>Validity Period</strong></td>
+<td>فترة صلاحية الشهادة (تاريخ بداية ونهاية)</td>
+</tr>
+<tr>
+<td><strong>Issuer Identity</strong></td>
+<td>هوية الجهة اللي أصدرت الشهادة (الـ CA)</td>
+</tr>
+<tr>
+<td><strong>Metadata</strong></td>
+<td>معلومات إضافية (زي السياسات والقيود على الاستخدام)</td>
+</tr>
+<tr>
+<td><strong>Digital Signature of the Issuer</strong></td>
+<td>توقيع الـ CA نفسها على كل المحتوى ده</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+العنصر الأخير هو أساس الثقة كله — الـ CA بتوقّع على كل بيانات الشهادة بمفتاحها الخاص هي، فأي تعديل في أي عنصر من العناصر دي هيكسر التوقيع فوراً ويبان إن الشهادة اتلاعب فيها أو مزوّرة.</p>
+</blockquote>
+<hr>
+<h2>How Certificates Work — Step by Step</h2>
+<pre><code class="language-mermaid">flowchart LR
+    A[Root Certificate Authorities: trusted by default in OS and browser trust store] --&gt; B[Certificate Issuance: entity generates key pair and sends a CSR]
+    B --&gt; C[Certificate Signature: CA verifies identity and signs the certificate]
+    C --&gt; D[Certificate Distribution: certificate is used to prove identity]
+</code></pre>
+<h3>Step 1: Root Certificate Authorities (CAs)</h3>
+<p>الـ Public Key بتاع الـ <strong>Root CA</strong> هو مفتاح <strong>موثوق بشكل افتراضي (Trusted by Default)</strong> من غير ما يحتاج أي تحقق إضافي — لأنه أصلاً مخزّن جوه <strong>Trust Store</strong> مدمج في نظام التشغيل والمتصفح.</p>
+<p><strong>فين تلاقي الـ Trust Store ده عملياً:</strong></p>
+<ul>
+<li><strong>Windows Certificate Store:</strong> اضغط <code>Win + R</code> → اكتب <code>certmgr.msc</code> → Enter → ده بيفتح Current User Certificate Store</li>
+<li><strong>Browser-specific stores:</strong> افتح Chrome → روح لـ <code>chrome://settings/security</code> → انزل لـ <strong>Manage certificates</strong> → دوس عليها → غالباً هيفتحلك نفس الـ Windows Certificate Manager</li>
+</ul>
+<h3>Step 2: Certificate Issuance</h3>
+<p>الكيان (Entity) اللي عايز يعمل شهادة بيعدّي بمرحلتين:</p>
+<p><strong>2.1 Entity Generates a Key Pair:</strong></p>
+<ul>
+<li><strong>Private Key</strong> (سري، مايتشاركش)</li>
+<li><strong>Public Key</strong> (اللي هيتصدّق عليه)</li>
+</ul>
+<p><strong>2.2 Certificate Signing Request (CSR):</strong>
+الكيان بيبعت للـ CA طلب يحتوي على:</p>
+<ul>
+<li>الـ Public Key</li>
+<li>معلومات الهوية (اسم الدومين، اسم الشركة، إلخ)</li>
+<li><strong>إثبات إنه فعلاً معاه الـ Private Key المقابل</strong></li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+الـ CSR هو &quot;بيانات هوية غير موقّعة + Public Key&quot; — لسه ماحصلش أي توثيق، ده بس الطلب.</p>
+</blockquote>
+<h3>Step 3: Certificate Signature</h3>
+<p>الـ CA بتتحقق من هوية الكيان (بطرق تختلف حسب نوع الشهادة — من مجرد تأكيد ملكية الدومين، لحد تحقق مستندات رسمية كاملة للشركات)، وبعدين بتوقّع الشهادة بمفتاحها الخاص.</p>
+<h3>Step 4: Certificate Distribution</h3>
+<p>الشهادة الموقّعة دلوقتي جاهزة تتوزّع وتُستخدم — زي ما هيحصل في أي اتصال HTTPS.</p>
+<hr>
+<h2>Which Security Properties Does It Achieve?</h2>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>بيحققه؟</th>
+<th>إزاي</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Confidentiality</td>
+<td>❌</td>
+<td>الشهادة نفسها بيانات علنية، أي حد يقدر يشوفها ويحملها</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>✅ (غير مباشر)</td>
+<td>الشهادة موقّعة رقمياً من الـ CA، فأي تعديل فيها هيكسر التوقيع ويتكشف فوراً</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>✅ (الهدف الأساسي)</td>
+<td>الشهادة بتربط الـ Public Key بهوية حقيقية موثّقة من طرف ثالث معترف بيه</td>
+</tr>
+<tr>
+<td>Non-repudiation</td>
+<td>✅ (غير مباشر)</td>
+<td>الـ CA وقّعت الشهادة بمفتاحها الخاص، فمقدرش تنكر إنها أصدرتها</td>
+</tr>
+<tr>
+<td>Key Exchange</td>
+<td>❌ (غير مباشر)</td>
+<td>مالوش علاقة مباشرة، لكنه بيمكّن عملية الـ Key Exchange تحصل <strong>بثقة</strong> (زي في TLS Handshake)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Digital Certificate → بيحقق Authentication بشكل أساسي</strong>، وبيبني على كل المفاهيم اللي درسناها قبل كده (Asymmetric Encryption + Digital Signature) عشان يحل مشكلة الـ <strong>Identity Binding</strong> اللي كانت معلقة من الأول.</p>
+</blockquote>
+<hr>
+<h2>Policy-Based Trust, Not Mathematical Trust</h2>
+<blockquote>
+<p>[!WARNING]
+نقطة مفاهيمية مهمة جداً: الثقة في الـ Root CA <strong>مش إثبات رياضي إجباري</strong> زي باقي المفاهيم اللي درسناها (Hashing, Digital Signatures). هي <strong>&quot;Policy-Based Trust&quot;</strong> — يعني إحنا بنثق في الـ CA لأن نظام التشغيل أو المتصفح &quot;قرر&quot; يحطها جوه الـ Trust Store الافتراضي، مش لأن فيه معادلة رياضية بتجبرنا نثق فيها.</p>
+</blockquote>
+<p>ده معناه عملياً: لو حد قدر يخترق نظام تشغيلك ويضيف <strong>Root CA خبيثة</strong> جوه الـ Trust Store بتاعك، هيقدر يصدّر شهادات &quot;موثوقة&quot; لأي دومين يحبه، ومتصفحك هيثق فيها تلقائياً من غير أي تحذير — لأن الثقة أساسها Policy مش رياضيات.</p>
+<hr>
+<h2>What Can Still Go Wrong</h2>
+<p>حتى مع وجود نظام الشهادات الكامل، فيه سيناريوهات لازم تكون واعي بيها:</p>
+<table>
+<thead>
+<tr>
+<th>السيناريو</th>
+<th>الخطر</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Self-Signed Certificates</strong></td>
+<td>شهادة موقّعة من صاحبها نفسه مش من CA موثوقة — مفيش طرف ثالث بيضمن الهوية</td>
+</tr>
+<tr>
+<td><strong>Expired Certificates</strong></td>
+<td>الشهادة انتهت صلاحيتها، فمعندهاش ضمان إنها لسه ممثلة الهوية الحقيقية</td>
+</tr>
+<tr>
+<td><strong>Compromised CA</strong></td>
+<td>لو الـ CA نفسها اتخترقت، أي شهادة أصدرتها بقت مشكوك فيها</td>
+</tr>
+<tr>
+<td><strong>Malicious Root CA Installation</strong></td>
+<td>مهاجم يضيف Root CA خبيثة جوه جهاز الضحية عشان يعمل MITM من غير ما المتصفح يحذّر</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+عشان كده، أي متصفح حديث بيدّيك تحذير واضح (زي &quot;Your connection is not private&quot;) لو قابل شهادة Self-Signed أو منتهية الصلاحية أو صادرة من CA مش موجودة في الـ Trust Store — خد التحذير ده بجدية دايماً.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ Digital Certificate وثيقة إلكترونية بتربط Public Key بهوية حقيقية، موقّعة من جهة موثوقة اسمها <strong>CA (Certificate Authority)</strong></li>
+<li>محتوياتها: Subject Identity, Subject Public Key, Validity Period, Issuer Identity, Metadata, Digital Signature of the Issuer</li>
+<li>عملية الإصدار: Root CA موثوقة افتراضياً → الكيان يعمل Key Pair ويبعت CSR → الـ CA تتحقق وتوقّع → الشهادة تتوزّع وتُستخدم</li>
+<li>بيحقق <strong>Authentication</strong> بشكل أساسي، وبيبني فوق مفاهيم الـ Asymmetric Encryption والـ Digital Signature</li>
+<li>الثقة في الـ Root CA هي <strong>Policy-Based</strong> مش <strong>Mathematical</strong> — يعني معتمدة على قرار نظام التشغيل/المتصفح، مش على إثبات رياضي إجباري</li>
+<li>المخاطر المحتملة: Self-Signed Certificates, Expired Certificates, Compromised CA, أو Root CA خبيثة متزرّعة في جهازك</li>
+<li>ده الحل النهائي لمشكلة الـ <strong>Identity Binding</strong> اللي بدأت من موضوع الـ Asymmetric Encryption</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>تحقق دايماً من <strong>Certificate Chain of Trust</strong> الكامل أثناء أي تحليل TLS Traffic — مش بس الشهادة النهائية، لازم تتأكد إن السلسلة كلها لحد الـ Root CA سليمة وموثوقة</li>
+<li>MITRE ATT&amp;CK: تقنية <strong>T1553.004 (Install Root Certificate)</strong> بتوصف بالظبط سيناريو المهاجم اللي بيزرع Root CA خبيثة جوه جهاز الضحية عشان يعمل <strong>MITM Attack</strong> على كل الاتصالات المشفرة من غير ما المتصفح يحذّر</li>
+<li>من أهم مؤشرات الاختراق (IOCs) في بيئة الشركات: وجود <strong>Root Certificates غير معروفة أو غير مصرح بيها</strong> جوه الـ Trust Store بتاع أجهزة الموظفين — ده لازم يترصد بشكل دوري كجزء من الـ Endpoint Hardening</li>
+<li>أدوات عملية: <code>openssl s_client -connect domain:443 -showcerts</code> بيدّيك تفاصيل كاملة عن سلسلة الشهادات لأي دومين، و<code>certmgr.msc</code> أو <code>chrome://settings/security</code> بيسمحولك تراجع الـ Trust Store المحلي بتاع أي جهاز أثناء الـ Incident Response</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You will understand what a Digital Certificate is, who issues it (the Certificate Authority), and how this process solves the Identity Binding problem left open from the previous two topics (Asymmetric Encryption and Digital Signature). This is the final link in the whole series, showing you how everything we&#39;ve studied comes together in a real HTTPS connection.</p>
+</blockquote>
+
+<hr>
+<h2>Recap: The Identity Binding Problem</h2>
+<p>In the <strong>Asymmetric Encryption</strong> and <strong>Digital Signature</strong> topics, we hit the same problem twice: encryption and digital signatures prove that something was done with a specific key, but <strong>neither of them proves that the key actually belongs to the person who claims to own it</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Imagine this attack: Bob generates a key pair and hands the public key to Alice, lying about whose it is: he claims it is someone else&#39;s Public Key (Impersonation). Bob starts signing messages, and everyone who verifies them believes they came from that other person, because the signature is mathematically &quot;valid.&quot; <strong>This isn&#39;t a mathematical problem with the encryption itself. It&#39;s an Identity Binding problem.</strong></p>
+</blockquote>
+<p>The question we need to answer: <strong>How do we bind a Public Key to a real-world identity in a trustworthy way?</strong></p>
+<hr>
+<h2>What is a Digital Certificate?</h2>
+<p>A Digital Certificate is an electronic document, like a <strong>passport</strong>, that proves this Public Key really belongs to this person or company.</p>
+<p>More precisely, it is a <strong>digitally signed statement</strong> that says &quot;this Public Key belongs to this identity,&quot; signed by a trusted party called a <strong>Certificate Authority (CA)</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+Think of the CA as &quot;the government that prints the passport.&quot; You don&#39;t trust the passport itself as a piece of paper; you trust it because a recognized authority (the government) issued it and vouched for its authenticity.</p>
+</blockquote>
+<hr>
+<h2>What a Certificate Contains</h2>
+<p>A certificate isn&#39;t just a Public Key on its own. It is a complete package of information:</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Subject Identity</strong></td>
+<td>The identity of the certificate owner (such as the domain name or the company name)</td>
+</tr>
+<tr>
+<td><strong>Subject Public Key</strong></td>
+<td>The certificate owner&#39;s Public Key</td>
+</tr>
+<tr>
+<td><strong>Validity Period</strong></td>
+<td>The certificate&#39;s validity period (start and end dates)</td>
+</tr>
+<tr>
+<td><strong>Issuer Identity</strong></td>
+<td>The identity of the party that issued the certificate (the CA)</td>
+</tr>
+<tr>
+<td><strong>Metadata</strong></td>
+<td>Additional information (such as policies and usage restrictions)</td>
+</tr>
+<tr>
+<td><strong>Digital Signature of the Issuer</strong></td>
+<td>The CA&#39;s own signature over all of this content</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+The last element is the foundation of all the trust: the CA signs all of the certificate&#39;s data with its own private key, so any change to any of these elements immediately breaks the signature and reveals that the certificate has been tampered with or forged.</p>
+</blockquote>
+<hr>
+<h2>How Certificates Work — Step by Step</h2>
+<pre><code class="language-mermaid">flowchart LR
+    A[Root Certificate Authorities: trusted by default in OS and browser trust store] --&gt; B[Certificate Issuance: entity generates key pair and sends a CSR]
+    B --&gt; C[Certificate Signature: CA verifies identity and signs the certificate]
+    C --&gt; D[Certificate Distribution: certificate is used to prove identity]
+</code></pre>
+<h3>Step 1: Root Certificate Authorities (CAs)</h3>
+<p>The Public Key of the <strong>Root CA</strong> is <strong>Trusted by Default</strong> without needing any additional verification, because it is already stored inside a <strong>Trust Store</strong> built into the operating system and the browser.</p>
+<p><strong>Where to find this Trust Store in practice:</strong></p>
+<ul>
+<li><strong>Windows Certificate Store:</strong> Press <code>Win + R</code> → type <code>certmgr.msc</code> → Enter → this opens the Current User Certificate Store</li>
+<li><strong>Browser-specific stores:</strong> Open Chrome → go to <code>chrome://settings/security</code> → scroll down to <strong>Manage certificates</strong> → click it → it will usually open the same Windows Certificate Manager</li>
+</ul>
+<h3>Step 2: Certificate Issuance</h3>
+<p>The entity that wants a certificate goes through two stages:</p>
+<p><strong>2.1 Entity Generates a Key Pair:</strong></p>
+<ul>
+<li><strong>Private Key</strong> (secret, never shared)</li>
+<li><strong>Public Key</strong> (the one that will be certified)</li>
+</ul>
+<p><strong>2.2 Certificate Signing Request (CSR):</strong>
+The entity sends the CA a request containing:</p>
+<ul>
+<li>The Public Key</li>
+<li>Identity information (domain name, company name, etc.)</li>
+<li><strong>Proof that it actually holds the corresponding Private Key</strong></li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The CSR is &quot;unsigned identity data + Public Key.&quot; No verification has happened yet; it&#39;s just the request.</p>
+</blockquote>
+<h3>Step 3: Certificate Signature</h3>
+<p>The CA verifies the entity&#39;s identity (using methods that vary by certificate type, from simply confirming domain ownership to fully verifying official company documents), and then signs the certificate with its own private key.</p>
+<h3>Step 4: Certificate Distribution</h3>
+<p>The signed certificate is now ready to be distributed and used, just as it will be in any HTTPS connection.</p>
+<hr>
+<h2>Which Security Properties Does It Achieve?</h2>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>Achieved?</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Confidentiality</td>
+<td>❌</td>
+<td>The certificate itself is public data; anyone can view and download it</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>✅ (indirectly)</td>
+<td>The certificate is digitally signed by the CA, so any change to it breaks the signature and is detected immediately</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>✅ (the main goal)</td>
+<td>The certificate binds the Public Key to a real identity verified by a recognized third party</td>
+</tr>
+<tr>
+<td>Non-repudiation</td>
+<td>✅ (indirectly)</td>
+<td>The CA signed the certificate with its private key, so it can&#39;t deny issuing it</td>
+</tr>
+<tr>
+<td>Key Exchange</td>
+<td>❌ (indirectly)</td>
+<td>Not directly related, but it enables the Key Exchange process to happen <strong>with trust</strong> (as in the TLS Handshake)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Digital Certificate → mainly achieves Authentication</strong>, and it builds on all the concepts we studied earlier (Asymmetric Encryption + Digital Signature) to solve the <strong>Identity Binding</strong> problem that had been open from the start.</p>
+</blockquote>
+<hr>
+<h2>Policy-Based Trust, Not Mathematical Trust</h2>
+<blockquote>
+<p>[!WARNING]
+A very important conceptual point: trust in the Root CA is <strong>not a mandatory mathematical proof</strong> like the other concepts we studied (Hashing, Digital Signatures). It is <strong>&quot;Policy-Based Trust&quot;</strong>, meaning we trust the CA because the operating system or the browser &quot;decided&quot; to put it in the default Trust Store, not because a mathematical equation forces us to trust it.</p>
+</blockquote>
+<p>In practice, this means that if someone manages to compromise your operating system and add a <strong>malicious Root CA</strong> to your Trust Store, they can issue &quot;trusted&quot; certificates for any domain they like, and your browser will trust them automatically without any warning, because the trust is based on policy, not mathematics.</p>
+<hr>
+<h2>What Can Still Go Wrong</h2>
+<p>Even with the full certificate system in place, there are scenarios you need to be aware of:</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Self-Signed Certificates</strong></td>
+<td>A certificate signed by its own owner rather than a trusted CA; no third party vouches for the identity</td>
+</tr>
+<tr>
+<td><strong>Expired Certificates</strong></td>
+<td>The certificate&#39;s validity has ended, so there is no guarantee it still represents the real identity</td>
+</tr>
+<tr>
+<td><strong>Compromised CA</strong></td>
+<td>If the CA itself is compromised, every certificate it issued becomes questionable</td>
+</tr>
+<tr>
+<td><strong>Malicious Root CA Installation</strong></td>
+<td>An attacker adds a malicious Root CA to the victim&#39;s machine to perform MITM without the browser warning</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+That&#39;s why any modern browser gives you a clear warning (such as &quot;Your connection is not private&quot;) if it encounters a certificate that is self-signed, expired, or issued by a CA that isn&#39;t in the Trust Store. Always take that warning seriously.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>A Digital Certificate is an electronic document that binds a Public Key to a real identity, signed by a trusted party called a <strong>CA (Certificate Authority)</strong></li>
+<li>Its contents: Subject Identity, Subject Public Key, Validity Period, Issuer Identity, Metadata, Digital Signature of the Issuer</li>
+<li>The issuance process: a Root CA trusted by default → the entity creates a Key Pair and sends a CSR → the CA verifies and signs → the certificate is distributed and used</li>
+<li>It mainly achieves <strong>Authentication</strong>, and it builds on the concepts of Asymmetric Encryption and Digital Signature</li>
+<li>Trust in the Root CA is <strong>Policy-Based</strong>, not <strong>Mathematical</strong>, meaning it depends on a decision by the operating system/browser, not on a mandatory mathematical proof</li>
+<li>Potential risks: Self-Signed Certificates, Expired Certificates, a Compromised CA, or a malicious Root CA planted on your machine</li>
+<li>This is the final solution to the <strong>Identity Binding</strong> problem that started with the Asymmetric Encryption topic</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>Always verify the full <strong>Certificate Chain of Trust</strong> during any TLS traffic analysis. Not just the end certificate: you need to make sure the entire chain up to the Root CA is intact and trusted</li>
+<li>MITRE ATT&amp;CK: technique <strong>T1553.004 (Install Root Certificate)</strong> describes exactly the scenario of an attacker planting a malicious Root CA on the victim&#39;s machine to perform a <strong>MITM Attack</strong> on all encrypted connections without the browser warning</li>
+<li>One of the most important indicators of compromise (IOCs) in corporate environments: the presence of <strong>unknown or unauthorized Root Certificates</strong> in the Trust Store of employees&#39; machines. This should be monitored regularly as part of Endpoint Hardening</li>
+<li>Practical tools: <code>openssl s_client -connect domain:443 -showcerts</code> gives you full details about the certificate chain of any domain, and <code>certmgr.msc</code> or <code>chrome://settings/security</code> let you review the local Trust Store of any machine during Incident Response</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/digital-signature/"><small>Previous</small>Digital Signature</a>
+        <a class="next" href="notes/intro/tls-and-https-handshake-where-it-all-comes-together/"><small>Next</small>TLS &amp; HTTPS Handshake — Where It All Comes Together</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

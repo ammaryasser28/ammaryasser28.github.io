@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookies &amp; Session Security | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand why cookies were created in the first place (because HTTP doesn&#39;t remember anything), how a session is built step by step with…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/cookies-and-session-security/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/cookies-and-session-security/">
+<meta property="og:title" content="Cookies &amp; Session Security | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand why cookies were created in the first place (because HTTP doesn&#39;t remember anything), how a session is built step by step with…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/cookies-and-session-security.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cookies &amp; Session Security, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Cookies & Session Security","description":"You'll understand why cookies were created in the first place (because HTTP doesn't remember anything), how a session is built step by step with…","url":"https://ammaryasser28.github.io/notes/essentials/cookies-and-session-security/","image":"https://ammaryasser28.github.io/og/essentials/cookies-and-session-security.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-11-19"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Cookies & Session Security","item":"https://ammaryasser28.github.io/notes/essentials/cookies-and-session-security/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Cookies &amp; Session Security</li></ol></nav>
+      <header class="note-head"><h1>Cookies &amp; Session Security</h1>
+        <p class="meta">Cybersecurity Essentials · Web Communication &amp; Sessions · Note 31 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cookies and Session Security</td>
+<td>Beginner</td>
+<td>~15 min</td>
+<td>HTTP Requests, Responses, and Headers</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم ليه الـ cookies اتخلقت أصلاً (لأن HTTP مابيفتكرش حاجة)، وإزاي الـ session بتتبني خطوة بخطوة بـ Set-Cookie وCookie، وإيه معنى كل attribute أمني، والفرق بين persistent وsession cookies، وإيه الهجمات الأربعة على الـ sessions (hijacking وfixation وCSRF وtampering)، وإيه أفضل الممارسات لحماية الـ session.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why cookies exist and why putting state in the <strong>URL</strong> is insecure.</li>
+<li>Walk through the five-step <strong>session workflow</strong> using <code>Set-Cookie</code> and <code>Cookie</code>.</li>
+<li>Describe each cookie attribute: <strong>HttpOnly</strong>, <strong>Secure</strong>, <strong>SameSite</strong>, <strong>Domain and Path</strong>, and <strong>Expires / Max-Age</strong>.</li>
+<li>Compare <strong>persistent</strong> and <strong>non-persistent (session)</strong> cookies and the security implication of each.</li>
+<li>Describe four attacks: <strong>session hijacking</strong>, <strong>session fixation</strong>, <strong>CSRF</strong>, and <strong>cookie tampering</strong>.</li>
+<li>Apply the six best practices for protecting sessions.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/cookies-and-session-security/#how-cookies-work">How Cookies Work</a><ul>
+<li><a href="notes/essentials/cookies-and-session-security/#the-session-workflow">The Session Workflow</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#cookie-attributes">Cookie Attributes</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/cookies-and-session-security/#persistent-versus-non-persistent-cookies">Persistent Versus Non-Persistent Cookies</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#attacks-on-cookies-and-sessions">Attacks on Cookies and Sessions</a><ul>
+<li><a href="notes/essentials/cookies-and-session-security/#session-hijacking-and-cookie-theft">Session Hijacking and Cookie Theft</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#session-fixation">Session Fixation</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#csrf">CSRF</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#cookie-tampering">Cookie Tampering</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/cookies-and-session-security/#protecting-sessions-best-practices">Protecting Sessions: Best Practices</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#summary">Summary</a></li>
+</ul>
+<h2>Why Cookies Exist</h2>
+<p><strong>HTTP stateless</strong>، فالسيرفر <strong>مايقدرش يربط أوتوماتيك</strong> عدة requests بنفس المستخدم. لكن الـ sessions <strong>محتاجة state</strong>: سلة الشراء مثلاً محتاجة السيرفر <strong>يفتكر الحاجات اللي اتضافت قبل كده.</strong></p>
+<h3>The Early Solution: State in the URL</h3>
+<pre><code class="language-text">http://www.sample[.]org/shopping/cart.cgi?acctno=182727338363&amp;itemno1=12877&amp;itemno2=92762
+</code></pre>
+<p><strong>غير آمن:</strong> رقم الحساب والعناصر <strong>ظاهرين وقابلين للتعديل</strong>، <strong>بيتحفظوا في الـ logs والـ history</strong>، و<strong>سهل يتشاركوا بالغلط.</strong></p>
+<h3>The Better Solution: Cookies</h3>
+<p>الـ <strong>cookie</strong> هو <strong>قطعة داتا صغيرة بتتخزن في المتصفح</strong> وبيحددها السيرفر <strong>لتتبع المستخدم والحفاظ على الـ state بين الـ requests.</strong> المتصفح <strong>بيخزن الـ cookies لكل domain</strong>، و<strong>بيبعت كل cookie لنفس الموقع اللي حدّدها بس.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;State in the URL: visible, editable, logged, easy to share by accident&quot;] --&gt; B[&quot;Insecure&quot;]
+    C[&quot;Cookie: small data stored in the browser, set by the server&quot;] --&gt; D[&quot;Sent back only to the site that set it&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Statelessness, covered in HTTP Requests, Responses, and Headers, is the root cause: the protocol has no memory, so every login system has to build one. The cookie is that memory, which is exactly why it becomes the target.</p>
+</blockquote>
+<h2>How Cookies Work</h2>
+<h3>The Session Workflow</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>العميل بيبعت <strong>login request</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>السيرفر بيرد بـ cookie في الـ response: <code>Set-Cookie: session_id=abc123xyz; HttpOnly; Secure</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>المتصفح <strong>بيخزن الـ cookie</strong> للموقع ده</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>كل request لاحق لنفس الموقع بيشمله أوتوماتيك</strong>: <code>Cookie: session_id=abc123xyz</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>السيرفر <strong>بيتعرف على المستخدم من الـ session ID</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Client
+    participant S as Server
+    C-&gt;&gt;S: 1. Login request
+    S--&gt;&gt;C: 2. Set-Cookie with session_id=abc123xyz, HttpOnly, Secure
+    Note over C: 3. Browser stores the cookie for this site
+    C-&gt;&gt;S: 4. Every later request includes Cookie: session_id=abc123xyz
+    Note over S: 5. Server recognizes the user from the session ID
+</code></pre>
+<h3>Cookie Attributes</h3>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>HttpOnly</strong></td>
+<td><strong>JavaScript مايقدرش يقرا الـ cookie</strong> (بيحد من سرقة الـ XSS)</td>
+</tr>
+<tr>
+<td><strong>Secure</strong></td>
+<td><strong>بيتبعت بس عبر HTTPS</strong></td>
+</tr>
+<tr>
+<td><strong>SameSite</strong> (Strict وLax وNone)</td>
+<td><strong>بيتحكم في الإرسال عبر المواقع</strong> (بيحد من CSRF)</td>
+</tr>
+<tr>
+<td><strong>Domain and Path</strong></td>
+<td>أنهي مواقع ومسارات <strong>بتستقبل</strong> الـ cookie</td>
+</tr>
+<tr>
+<td><strong>Expires / Max-Age</strong></td>
+<td><strong>إمتى بيتمسح</strong>، وده اللي <strong>بيخليه persistent</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Set-Cookie attributes&quot;] --&gt; B[&quot;HttpOnly: JavaScript cannot read it, limits XSS theft&quot;]
+    A --&gt; C[&quot;Secure: sent only over HTTPS&quot;]
+    A --&gt; D[&quot;SameSite: controls cross-site sending, limits CSRF&quot;]
+    A --&gt; E[&quot;Domain and Path: which sites and paths receive it&quot;]
+    A --&gt; F[&quot;Expires / Max-Age: when it is deleted, makes it persistent&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+A one-line way to remember the three security flags: HttpOnly protects the cookie from scripts, Secure protects it on the wire, and SameSite protects it from being sent by other sites. Each one maps to a different attack in the sections below.</p>
+</blockquote>
+<h2>Persistent Versus Non-Persistent Cookies</h2>
+<p>الـ <strong>Persistent cookie</strong> بيتخزن على الـ disk وبيعيش أيام أو سنين (زي &quot;remember me&quot;)، والـ <strong>Session cookie</strong> بيعيش في الـ memory وبيتمسح لما المتصفح يتقفل. الفرق ده بالتفصيل مع أنواع الـ cookies التانية موجود في <a href="https://ammaryasser28.github.io/?t=intro&n=05%20-%20How%20the%20Web%20%26%20Email%20Work%2F03%20-%20Cookies%20%E2%80%94%20How%20Websites%20Remember%20You.md">Cookies — How Websites Remember You</a>.</p>
+<p>المهم للـ defender: الـ persistent session cookie أخطر لو اتسرق، لأنه بيفضل صالح فترة طويلة حتى بعد ما المستخدم يقفل المتصفح.</p>
+<h2>Attacks on Cookies and Sessions</h2>
+<h3>Session Hijacking and Cookie Theft</h3>
+<p>المهاجم اللي <strong>بيحصل على الـ session ID</strong> <strong>بيبعت requests بالـ cookie ده وبينتحل شخصية الضحية، من غير password.</strong> بيتسرق عن طريق <strong>XSS وsniffing على HTTP وmalware وأجهزة مشتركة.</strong></p>
+<h3>Session Fixation</h3>
+<p>المهاجم <strong>بيخلي الضحية تستخدم session ID هو عارفه أصلاً</strong>، وبعدين <strong>بيستنى الـ login.</strong> <strong>الإصلاح:</strong> <strong>أصدر session ID جديد عند الـ login.</strong></p>
+<h3>CSRF</h3>
+<p><strong>(Cross-Site Request Forgery)</strong>: المتصفحات <strong>بتلزق الـ cookies أوتوماتيك</strong>، فـ <strong>موقع خبيث</strong> يقدر <strong>يخلي متصفح الضحية يبعت request للموقع الهدف.</strong> <strong>الدفاعات:</strong> SameSite cookies وanti-CSRF tokens وOrigin checks.</p>
+<h3>Cookie Tampering</h3>
+<p>تعديل قيم الـ cookie (<code>role=user</code> لـ <code>role=admin</code>) <strong>بينجح لما السيرفر بيثق في داتا الـ client-side.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Mechanism</th>
+<th>Main Defence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Session hijacking</strong></td>
+<td>سرقة session ID واستخدامه</td>
+<td>HttpOnly وSecure وتقصير الـ lifetime</td>
+</tr>
+<tr>
+<td><strong>Session fixation</strong></td>
+<td>إجبار الضحية على session ID معروف للمهاجم</td>
+<td>session ID جديد عند الـ login</td>
+</tr>
+<tr>
+<td><strong>CSRF</strong></td>
+<td>موقع خبيث يستغل إن المتصفح بيبعت الـ cookies أوتوماتيك</td>
+<td>SameSite وanti-CSRF tokens وOrigin checks</td>
+</tr>
+<tr>
+<td><strong>Cookie tampering</strong></td>
+<td>تعديل قيم الـ cookie</td>
+<td><strong>ماتثقش في داتا الـ client؛ احتفظ بالـ state على السيرفر</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacks on sessions&quot;] --&gt; B[&quot;Hijacking: steal the session ID via XSS, sniffing over HTTP, malware, shared computers&quot;]
+    A --&gt; C[&quot;Fixation: victim uses an ID the attacker already knows&quot;]
+    A --&gt; D[&quot;CSRF: browser attaches cookies automatically to a forged request&quot;]
+    A --&gt; E[&quot;Tampering: edit cookie values the server trusts&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Session hijacking is the identity-side consequence of XSS. A script that reads the session cookie, as described in Cross-Site Scripting (XSS), gives the attacker the user&#39;s login without the password or the MFA. When that stolen session is replayed from another country, it is what the Impossible Travel and VPN Detection file teaches you to spot, and revoking sessions and tokens is the first containment step there.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+CSRF works because of a feature, not a bug: the browser attaches cookies automatically to every request to a site, including requests triggered by a different site. That is why the SameSite attribute exists, and why reading anti-CSRF tokens is one of the things an XSS attacker aims for, since XSS defeats token-based CSRF protection.</p>
+</blockquote>
+<h2>Protecting Sessions: Best Practices</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Practice</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Cookie flags</strong></td>
+<td>اضبط <strong>HttpOnly وSecure وSameSite</strong> على كل session cookie</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Random IDs</strong></td>
+<td>استخدم session IDs <strong>طويلة وعشوائية</strong> مايتخمنش</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Regenerate at login</strong></td>
+<td>أصدر <strong>session ID جديد</strong> عند تسجيل الدخول، وده بيوقف session fixation</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Short timeouts</strong></td>
+<td><strong>انهِ الـ sessions الخاملة بسرعة</strong> وطلب re-authentication للإجراءات الحرجة</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Invalidate on logout</strong></td>
+<td><strong>دمّر الـ session على السيرفر</strong>، مش في المتصفح بس</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>No sensitive data</strong></td>
+<td><strong>متخزنش passwords أو داتا شخصية في الـ cookies أبداً</strong></td>
+</tr>
+</tbody></table>
+<p><strong>افتكر:</strong> <strong>اللي ماسك الـ session ID بيتعامل معاه كأنه المستخدم</strong>، فلازم <strong>يتحمي زي الـ password.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Flags: HttpOnly, Secure, SameSite&quot;] --&gt; G[&quot;Protected session&quot;]
+    B[&quot;Long random IDs&quot;] --&gt; G
+    C[&quot;New ID at login&quot;] --&gt; G
+    D[&quot;Short idle timeouts&quot;] --&gt; G
+    E[&quot;Server-side destroy on logout&quot;] --&gt; G
+    F[&quot;No sensitive data in cookies&quot;] --&gt; G
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Practices 5 and 6 are the ones most often forgotten. Deleting the cookie in the browser on logout does nothing if the server still accepts that ID, and a cookie holding role or price data is cookie tampering waiting to happen. Keep the state on the server and let the cookie be only a random reference to it.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Treats a session or refresh token used from a new location or device as likely token theft, and revokes sessions during containment</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Checks cookie flags, session ID randomness, fixation at login, logout invalidation, and CSRF protection</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Session timeout and cookie security settings are common, auditable web application controls</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud identity providers issue session and refresh tokens, so token lifetime and revocation are core cloud security settings</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cookie</td>
+<td>A small piece of data stored in the browser and set by the server to maintain state</td>
+</tr>
+<tr>
+<td>Session ID</td>
+<td>A value identifying a user&#39;s session, sent in a cookie with each request</td>
+</tr>
+<tr>
+<td>HttpOnly</td>
+<td>A cookie attribute preventing JavaScript from reading the cookie</td>
+</tr>
+<tr>
+<td>Secure</td>
+<td>A cookie attribute restricting the cookie to HTTPS</td>
+</tr>
+<tr>
+<td>SameSite</td>
+<td>A cookie attribute controlling whether the cookie is sent on cross-site requests</td>
+</tr>
+<tr>
+<td>Persistent Cookie</td>
+<td>A cookie stored on disk that survives closing the browser</td>
+</tr>
+<tr>
+<td>Session Cookie</td>
+<td>A cookie held in memory that disappears when the browser closes</td>
+</tr>
+<tr>
+<td>Session Hijacking</td>
+<td>Using a stolen session ID to impersonate a user</td>
+</tr>
+<tr>
+<td>Session Fixation</td>
+<td>Forcing a victim to use a session ID the attacker already knows</td>
+</tr>
+<tr>
+<td>CSRF</td>
+<td>Cross-Site Request Forgery, making a victim&#39;s browser send an unwanted request using their cookies</td>
+</tr>
+<tr>
+<td>Cookie Tampering</td>
+<td>Editing cookie values the server trusts</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Cookies exist because HTTP is stateless:</strong> والـ state في الـ URL غير آمن.</li>
+<li><strong>The session workflow has five steps:</strong> login وSet-Cookie وتخزين في المتصفح وCookie مع كل request وتعرّف السيرفر على الـ session ID.</li>
+<li><strong>Five attributes control cookie behavior:</strong> HttpOnly وSecure وSameSite وDomain/Path وExpires/Max-Age.</li>
+<li><strong>Persistent cookies trade convenience for risk:</strong> سرقة واحدة بتدّي وصول لفترة طويلة.</li>
+<li><strong>Four attacks target sessions:</strong> hijacking وfixation وCSRF وtampering.</li>
+<li><strong>Hijacking is the identity-side result of XSS or sniffing.</strong></li>
+<li><strong>Six practices protect sessions:</strong> flags وrandom IDs وID جديد عند login وtimeouts قصيرة وdestroy على السيرفر وبدون داتا حساسة.</li>
+<li><strong>Whoever holds the session ID is treated as the user:</strong> فلازم يتحمي زي الـ password.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cookies and Session Security</td>
+<td>Beginner</td>
+<td>~15 min</td>
+<td>HTTP Requests, Responses, and Headers</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand why cookies were created in the first place (because HTTP doesn&#39;t remember anything), how a session is built step by step with Set-Cookie and Cookie, what each security attribute means, the difference between persistent and session cookies, the four attacks on sessions (hijacking, fixation, CSRF, and tampering), and the best practices for protecting a session.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why cookies exist and why putting state in the <strong>URL</strong> is insecure.</li>
+<li>Walk through the five-step <strong>session workflow</strong> using <code>Set-Cookie</code> and <code>Cookie</code>.</li>
+<li>Describe each cookie attribute: <strong>HttpOnly</strong>, <strong>Secure</strong>, <strong>SameSite</strong>, <strong>Domain and Path</strong>, and <strong>Expires / Max-Age</strong>.</li>
+<li>Compare <strong>persistent</strong> and <strong>non-persistent (session)</strong> cookies and the security implication of each.</li>
+<li>Describe four attacks: <strong>session hijacking</strong>, <strong>session fixation</strong>, <strong>CSRF</strong>, and <strong>cookie tampering</strong>.</li>
+<li>Apply the six best practices for protecting sessions.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/cookies-and-session-security/#how-cookies-work">How Cookies Work</a><ul>
+<li><a href="notes/essentials/cookies-and-session-security/#the-session-workflow">The Session Workflow</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#cookie-attributes">Cookie Attributes</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/cookies-and-session-security/#persistent-versus-non-persistent-cookies">Persistent Versus Non-Persistent Cookies</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#attacks-on-cookies-and-sessions">Attacks on Cookies and Sessions</a><ul>
+<li><a href="notes/essentials/cookies-and-session-security/#session-hijacking-and-cookie-theft">Session Hijacking and Cookie Theft</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#session-fixation">Session Fixation</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#csrf">CSRF</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#cookie-tampering">Cookie Tampering</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/cookies-and-session-security/#protecting-sessions-best-practices">Protecting Sessions: Best Practices</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/cookies-and-session-security/#summary">Summary</a></li>
+</ul>
+<h2>Why Cookies Exist</h2>
+<p><strong>HTTP is stateless</strong>, so the server <strong>can&#39;t automatically link</strong> several requests to the same user. But sessions <strong>need state</strong>: a shopping cart, for example, needs the server to <strong>remember the items that were added earlier.</strong></p>
+<h3>The Early Solution: State in the URL</h3>
+<pre><code class="language-text">http://www.sample[.]org/shopping/cart.cgi?acctno=182727338363&amp;itemno1=12877&amp;itemno2=92762
+</code></pre>
+<p><strong>Insecure:</strong> the account number and the items are <strong>visible and editable</strong>, <strong>saved in logs and history</strong>, and <strong>easy to share by accident.</strong></p>
+<h3>The Better Solution: Cookies</h3>
+<p>A <strong>cookie</strong> is <strong>a small piece of data stored in the browser</strong> and set by the server <strong>to track the user and maintain state between requests.</strong> The browser <strong>stores cookies per domain</strong>, and <strong>sends each cookie only to the same site that set it.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;State in the URL: visible, editable, logged, easy to share by accident&quot;] --&gt; B[&quot;Insecure&quot;]
+    C[&quot;Cookie: small data stored in the browser, set by the server&quot;] --&gt; D[&quot;Sent back only to the site that set it&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Statelessness, covered in HTTP Requests, Responses, and Headers, is the root cause: the protocol has no memory, so every login system has to build one. The cookie is that memory, which is exactly why it becomes the target.</p>
+</blockquote>
+<h2>How Cookies Work</h2>
+<h3>The Session Workflow</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>The client sends a <strong>login request</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>The server responds with a cookie in the response: <code>Set-Cookie: session_id=abc123xyz; HttpOnly; Secure</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>The browser <strong>stores the cookie</strong> for this site</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Every later request to the same site includes it automatically</strong>: <code>Cookie: session_id=abc123xyz</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>The server <strong>recognizes the user from the session ID</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Client
+    participant S as Server
+    C-&gt;&gt;S: 1. Login request
+    S--&gt;&gt;C: 2. Set-Cookie with session_id=abc123xyz, HttpOnly, Secure
+    Note over C: 3. Browser stores the cookie for this site
+    C-&gt;&gt;S: 4. Every later request includes Cookie: session_id=abc123xyz
+    Note over S: 5. Server recognizes the user from the session ID
+</code></pre>
+<h3>Cookie Attributes</h3>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>HttpOnly</strong></td>
+<td><strong>JavaScript can&#39;t read the cookie</strong> (limits theft through XSS)</td>
+</tr>
+<tr>
+<td><strong>Secure</strong></td>
+<td><strong>Sent only over HTTPS</strong></td>
+</tr>
+<tr>
+<td><strong>SameSite</strong> (Strict, Lax, and None)</td>
+<td><strong>Controls cross-site sending</strong> (limits CSRF)</td>
+</tr>
+<tr>
+<td><strong>Domain and Path</strong></td>
+<td>Which sites and paths <strong>receive</strong> the cookie</td>
+</tr>
+<tr>
+<td><strong>Expires / Max-Age</strong></td>
+<td><strong>When it gets deleted</strong>, which is what <strong>makes it persistent</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Set-Cookie attributes&quot;] --&gt; B[&quot;HttpOnly: JavaScript cannot read it, limits XSS theft&quot;]
+    A --&gt; C[&quot;Secure: sent only over HTTPS&quot;]
+    A --&gt; D[&quot;SameSite: controls cross-site sending, limits CSRF&quot;]
+    A --&gt; E[&quot;Domain and Path: which sites and paths receive it&quot;]
+    A --&gt; F[&quot;Expires / Max-Age: when it is deleted, makes it persistent&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+A one-line way to remember the three security flags: HttpOnly protects the cookie from scripts, Secure protects it on the wire, and SameSite protects it from being sent by other sites. Each one maps to a different attack in the sections below.</p>
+</blockquote>
+<h2>Persistent Versus Non-Persistent Cookies</h2>
+<p>A <strong>persistent cookie</strong> is stored on disk and lives for days or years (like &quot;remember me&quot;), while a <strong>session cookie</strong> lives in memory and is deleted when the browser closes. This difference, along with the other cookie types, is covered in detail in <a href="https://ammaryasser28.github.io/?t=intro&n=05%20-%20How%20the%20Web%20%26%20Email%20Work%2F03%20-%20Cookies%20%E2%80%94%20How%20Websites%20Remember%20You.md&lang=en">Cookies — How Websites Remember You</a>.</p>
+<p>What matters for the defender: a persistent session cookie is more dangerous if stolen, because it stays valid for a long time, even after the user closes the browser.</p>
+<h2>Attacks on Cookies and Sessions</h2>
+<h3>Session Hijacking and Cookie Theft</h3>
+<p>An attacker who <strong>obtains the session ID</strong> <strong>sends requests with that cookie and impersonates the victim, without a password.</strong> It gets stolen through <strong>XSS, sniffing over HTTP, malware, and shared computers.</strong></p>
+<h3>Session Fixation</h3>
+<p>The attacker <strong>makes the victim use a session ID the attacker already knows</strong>, then <strong>waits for the login.</strong> <strong>The fix:</strong> <strong>issue a new session ID at login.</strong></p>
+<h3>CSRF</h3>
+<p><strong>(Cross-Site Request Forgery)</strong>: browsers <strong>attach cookies automatically</strong>, so <strong>a malicious site</strong> can <strong>make the victim&#39;s browser send a request to the target site.</strong> <strong>Defences:</strong> SameSite cookies, anti-CSRF tokens, and Origin checks.</p>
+<h3>Cookie Tampering</h3>
+<p>Editing cookie values (<code>role=user</code> to <code>role=admin</code>) <strong>succeeds when the server trusts client-side data.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Mechanism</th>
+<th>Main Defence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Session hijacking</strong></td>
+<td>Stealing a session ID and using it</td>
+<td>HttpOnly, Secure, and a shorter lifetime</td>
+</tr>
+<tr>
+<td><strong>Session fixation</strong></td>
+<td>Forcing the victim onto a session ID the attacker knows</td>
+<td>A new session ID at login</td>
+</tr>
+<tr>
+<td><strong>CSRF</strong></td>
+<td>A malicious site abuses the fact that the browser sends cookies automatically</td>
+<td>SameSite, anti-CSRF tokens, and Origin checks</td>
+</tr>
+<tr>
+<td><strong>Cookie tampering</strong></td>
+<td>Editing cookie values</td>
+<td><strong>Don&#39;t trust client data; keep the state on the server</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacks on sessions&quot;] --&gt; B[&quot;Hijacking: steal the session ID via XSS, sniffing over HTTP, malware, shared computers&quot;]
+    A --&gt; C[&quot;Fixation: victim uses an ID the attacker already knows&quot;]
+    A --&gt; D[&quot;CSRF: browser attaches cookies automatically to a forged request&quot;]
+    A --&gt; E[&quot;Tampering: edit cookie values the server trusts&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Session hijacking is the identity-side consequence of XSS. A script that reads the session cookie, as described in Cross-Site Scripting (XSS), gives the attacker the user&#39;s login without the password or the MFA. When that stolen session is replayed from another country, it is what the Impossible Travel and VPN Detection file teaches you to spot, and revoking sessions and tokens is the first containment step there.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+CSRF works because of a feature, not a bug: the browser attaches cookies automatically to every request to a site, including requests triggered by a different site. That is why the SameSite attribute exists, and why reading anti-CSRF tokens is one of the things an XSS attacker aims for, since XSS defeats token-based CSRF protection.</p>
+</blockquote>
+<h2>Protecting Sessions: Best Practices</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Practice</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Cookie flags</strong></td>
+<td>Set <strong>HttpOnly, Secure, and SameSite</strong> on every session cookie</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Random IDs</strong></td>
+<td>Use <strong>long, random</strong> session IDs that can&#39;t be guessed</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Regenerate at login</strong></td>
+<td>Issue a <strong>new session ID</strong> at login, which stops session fixation</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Short timeouts</strong></td>
+<td><strong>End idle sessions quickly</strong> and require re-authentication for critical actions</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Invalidate on logout</strong></td>
+<td><strong>Destroy the session on the server</strong>, not just in the browser</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>No sensitive data</strong></td>
+<td><strong>Never store passwords or personal data in cookies</strong></td>
+</tr>
+</tbody></table>
+<p><strong>Remember:</strong> <strong>whoever holds the session ID is treated as the user</strong>, so it has to be <strong>protected like a password.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Flags: HttpOnly, Secure, SameSite&quot;] --&gt; G[&quot;Protected session&quot;]
+    B[&quot;Long random IDs&quot;] --&gt; G
+    C[&quot;New ID at login&quot;] --&gt; G
+    D[&quot;Short idle timeouts&quot;] --&gt; G
+    E[&quot;Server-side destroy on logout&quot;] --&gt; G
+    F[&quot;No sensitive data in cookies&quot;] --&gt; G
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Practices 5 and 6 are the ones most often forgotten. Deleting the cookie in the browser on logout does nothing if the server still accepts that ID, and a cookie holding role or price data is cookie tampering waiting to happen. Keep the state on the server and let the cookie be only a random reference to it.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Treats a session or refresh token used from a new location or device as likely token theft, and revokes sessions during containment</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Checks cookie flags, session ID randomness, fixation at login, logout invalidation, and CSRF protection</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Session timeout and cookie security settings are common, auditable web application controls</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud identity providers issue session and refresh tokens, so token lifetime and revocation are core cloud security settings</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cookie</td>
+<td>A small piece of data stored in the browser and set by the server to maintain state</td>
+</tr>
+<tr>
+<td>Session ID</td>
+<td>A value identifying a user&#39;s session, sent in a cookie with each request</td>
+</tr>
+<tr>
+<td>HttpOnly</td>
+<td>A cookie attribute preventing JavaScript from reading the cookie</td>
+</tr>
+<tr>
+<td>Secure</td>
+<td>A cookie attribute restricting the cookie to HTTPS</td>
+</tr>
+<tr>
+<td>SameSite</td>
+<td>A cookie attribute controlling whether the cookie is sent on cross-site requests</td>
+</tr>
+<tr>
+<td>Persistent Cookie</td>
+<td>A cookie stored on disk that survives closing the browser</td>
+</tr>
+<tr>
+<td>Session Cookie</td>
+<td>A cookie held in memory that disappears when the browser closes</td>
+</tr>
+<tr>
+<td>Session Hijacking</td>
+<td>Using a stolen session ID to impersonate a user</td>
+</tr>
+<tr>
+<td>Session Fixation</td>
+<td>Forcing a victim to use a session ID the attacker already knows</td>
+</tr>
+<tr>
+<td>CSRF</td>
+<td>Cross-Site Request Forgery, making a victim&#39;s browser send an unwanted request using their cookies</td>
+</tr>
+<tr>
+<td>Cookie Tampering</td>
+<td>Editing cookie values the server trusts</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Cookies exist because HTTP is stateless:</strong> and state in the URL is insecure.</li>
+<li><strong>The session workflow has five steps:</strong> login, Set-Cookie, storage in the browser, Cookie with every request, and the server recognizing the session ID.</li>
+<li><strong>Five attributes control cookie behavior:</strong> HttpOnly, Secure, SameSite, Domain/Path, and Expires/Max-Age.</li>
+<li><strong>Persistent cookies trade convenience for risk:</strong> a single theft gives access for a long period.</li>
+<li><strong>Four attacks target sessions:</strong> hijacking, fixation, CSRF, and tampering.</li>
+<li><strong>Hijacking is the identity-side result of XSS or sniffing.</strong></li>
+<li><strong>Six practices protect sessions:</strong> flags, random IDs, a new ID at login, short timeouts, server-side destroy, and no sensitive data.</li>
+<li><strong>Whoever holds the session ID is treated as the user:</strong> so it has to be protected like a password.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/http-requests-responses-and-headers/"><small>Previous</small>HTTP Requests, Responses &amp; Headers</a>
+        <a class="next" href="notes/essentials/input-attacks-fundamentals/"><small>Next</small>Input Attacks Fundamentals</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

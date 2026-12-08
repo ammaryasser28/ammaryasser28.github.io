@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DHCP | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how DHCP distributes network settings automatically through the DORA process, you&#39;ll learn in detail about the two best-known attacks…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/dhcp/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/dhcp/">
+<meta property="og:title" content="DHCP | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how DHCP distributes network settings automatically through the DORA process, you&#39;ll learn in detail about the two best-known attacks…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/dhcp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DHCP, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"DHCP","description":"You'll understand how DHCP distributes network settings automatically through the DORA process, you'll learn in detail about the two best-known attacks…","url":"https://ammaryasser28.github.io/notes/pre-security/dhcp/","image":"https://ammaryasser28.github.io/og/pre-security/dhcp.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-25"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"DHCP","item":"https://ammaryasser28.github.io/notes/pre-security/dhcp/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">DHCP</li></ol></nav>
+      <header class="note-head"><h1>DHCP</h1>
+        <p class="meta">Pre-Security · Network Protocols &amp; Services · Note 27 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي DHCP بيوزع إعدادات الشبكة أوتوماتيك عن طريق عملية DORA، وهتتعرف بالتفصيل على أشهر هجومين بيستهدفوا DHCP وهما Rogue DHCP Server وDHCP Starvation، وإزاي DHCP Snooping بيحميك منهم.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p><strong>Dynamic Host Configuration Protocol (DHCP)</strong> هي خدمة شبكية بتوزع إعدادات الـ IP أوتوماتيك للأجهزة لما تتصل بالشبكة.</p>
+<p>كل جهاز محتاج المعلومات دي عشان يقدر يتواصل:</p>
+<ul>
+<li>IP Address</li>
+<li>Subnet Mask</li>
+<li>Default Gateway</li>
+<li>DNS Server</li>
+</ul>
+<p>بدل ما تظبط الإعدادات دي يدويًا على كل جهاز، DHCP بيوزعها أوتوماتيك.</p>
+<pre><code class="language-mermaid">flowchart LR
+    Client[&quot;New Device Joins Network&quot;] --&gt; DHCP[&quot;DHCP Server&quot;]
+    DHCP --&gt; Config[&quot;Assigns: IP, Subnet Mask, Gateway, DNS&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+فكر في DHCP زي موظف استقبال في فندق - بمجرد ما توصل (يعني جهازك يتصل بالشبكة)، بيديك رقم أوضة (IP Address) ويقولك فين المصعد (Gateway) وفين خدمة الأدلة (DNS)، من غير ما تحتاج تعرف تفاصيل الفندق بنفسك.</p>
+</blockquote>
+<hr>
+<h2>How DHCP Works (DORA Process)</h2>
+<p>عملية DHCP بتتم على 4 خطوات معروفة باسم <strong>DORA</strong>:</p>
+<h3>Discover</h3>
+<p>العميل بيبعت رسالة Broadcast عشان يلاقي DHCP Server.</p>
+<h3>Offer</h3>
+<p>الـ DHCP Server بيرد بـ IP Address متاح وإعدادات الشبكة.</p>
+<h3>Request</h3>
+<p>العميل بيطلب الـ IP اللي اتعرض عليه.</p>
+<h3>Acknowledge (ACK)</h3>
+<p>السيرفر بيأكد التخصيص ويسجله في جدول الـ Lease.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant DHCPServer as DHCP Server
+
+    Client-&gt;&gt;DHCPServer: Discover (Broadcast)
+    DHCPServer-&gt;&gt;Client: Offer (Available IP + Config)
+    Client-&gt;&gt;DHCPServer: Request (I want this IP)
+    DHCPServer-&gt;&gt;Client: Acknowledge (ACK - Confirmed)
+    Note over Client,DHCPServer: Client can now communicate on the network
+</code></pre>
+<p>بعد العملية دي، العميل يقدر يتواصل على الشبكة.</p>
+<blockquote>
+<p>[!TIP]
+Mnemonic سهل لحفظ الترتيب: <strong>&quot;Do Only Real Acknowledgments&quot;</strong> = Discover, Offer, Request, Acknowledge.</p>
+</blockquote>
+<hr>
+<h2>DHCP Message Types</h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Sent By</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DHCPDISCOVER</td>
+<td>Client</td>
+<td>Broadcast للبحث عن أي DHCP Server متاح</td>
+</tr>
+<tr>
+<td>DHCPOFFER</td>
+<td>Server</td>
+<td>عرض IP Address وإعدادات متاحة للعميل</td>
+</tr>
+<tr>
+<td>DHCPREQUEST</td>
+<td>Client</td>
+<td>طلب رسمي لتأكيد استخدام الـ IP المعروض (وكمان بيستخدم لتجديد Lease قائم)</td>
+</tr>
+<tr>
+<td>DHCPACK</td>
+<td>Server</td>
+<td>تأكيد نهائي وتسجيل التخصيص في جدول الـ Lease</td>
+</tr>
+<tr>
+<td>DHCPNAK</td>
+<td>Server</td>
+<td>رفض الطلب (لو الـ IP لم يعد متاح أو غير صالح)</td>
+</tr>
+<tr>
+<td>DHCPDECLINE</td>
+<td>Client</td>
+<td>العميل بيبلغ إن الـ IP المعروض عليه مستخدم بالفعل (تعارض)</td>
+</tr>
+<tr>
+<td>DHCPRELEASE</td>
+<td>Client</td>
+<td>العميل بيرجع الـ IP بشكل مبكر قبل انتهاء مدة الـ Lease</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Static vs Dynamic Addressing</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Static Addressing</th>
+<th>Dynamic Addressing (DHCP)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Configuration</td>
+<td>يدوي على كل جهاز</td>
+<td>أوتوماتيك عن طريق DHCP Server</td>
+</tr>
+<tr>
+<td>Management Effort</td>
+<td>مرتفع (خصوصًا في شبكات كبيرة)</td>
+<td>منخفض، إدارة مركزية</td>
+</tr>
+<tr>
+<td>IP Consistency</td>
+<td>ثابت دايمًا لنفس الجهاز</td>
+<td>ممكن يتغير مع كل Lease جديد (إلا لو فيه Reservation)</td>
+</tr>
+<tr>
+<td>Best Use Case</td>
+<td>Servers, Printers, Network Devices اللي محتاجة IP ثابت</td>
+<td>أجهزة المستخدمين العادية (Laptops, Phones)</td>
+</tr>
+<tr>
+<td>Risk of Human Error</td>
+<td>أعلى (تعارض IPs محتمل لو غلطة يدوية)</td>
+<td>أقل، DHCP بيدير التخصيص أوتوماتيك</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+في أغلب بيئات العمل، الـ Servers والأجهزة الحرجة (زي Domain Controllers أو Network Devices) بتاخد <strong>Static IP</strong> أو <strong>DHCP Reservation</strong> (يعني IP ثابت لكن متوزع عن طريق DHCP)، بينما أجهزة المستخدمين العادية بتاخد <strong>Dynamic IP</strong> عادي.</p>
+</blockquote>
+<hr>
+<h2>DHCP Security Risks</h2>
+<h3>Rogue DHCP Server</h3>
+<p>مهاجم بيقدم DHCP Server مزيف على الشبكة.</p>
+<p><strong>Possible impacts</strong>:</p>
+<ul>
+<li>Sends a malicious <strong>Default Gateway</strong> (traffic interception – Man-in-the-Middle)</li>
+<li>Sends a malicious <strong>DNS server</strong> (traffic redirection or phishing)</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    Client[&quot;New Client&quot;] --&gt;|Discover Broadcast| Legit[&quot;Legitimate DHCP Server&quot;]
+    Client --&gt;|Discover Broadcast| Rogue[&quot;Rogue DHCP Server (Attacker)&quot;]
+    Rogue --&gt;|Faster Offer with Malicious Gateway/DNS| Client
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+بما إن الـ DHCP Discover بيتبعت كـ <strong>Broadcast</strong>، فأي جهاز على نفس الـ LAN Segment (شرعي أو خبيث) يقدر يرد عليه. لو رد الـ Rogue Server أسرع من الشرعي، العميل ممكن يقبل إعداداته المزيفة، وده بيفتح الباب مباشرة لـ <strong>Man-in-the-Middle Attack</strong> كامل عن طريق التحكم في الـ Gateway أو الـ DNS.</p>
+</blockquote>
+<h3>DHCP Starvation Attack</h3>
+<p>المهاجم بيبعت عدد ضخم من الـ DHCP Requests باستخدام MAC Addresses مزيفة.</p>
+<p><strong>Result</strong>:</p>
+<ul>
+<li>The IP pool becomes exhausted</li>
+<li>Legitimate devices cannot obtain an IP address</li>
+<li>Causes a <strong>Denial of Service (DoS)</strong></li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    Attacker[&quot;Attacker with Spoofed MACs&quot;] --&gt;|Thousands of DHCP Requests| Pool[&quot;DHCP IP Pool&quot;]
+    Pool --&gt;|Exhausted| Legit[&quot;Legitimate Devices Cannot Get IP&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>DHCP Starvation</strong> غالبًا بتستخدم كخطوة تمهيدية قبل تنفيذ <strong>Rogue DHCP Server Attack</strong> - المهاجم بيستنزف كل الـ IPs الشرعية الأول، وبعدين بينصب الـ Rogue Server بتاعه ليكون هو المصدر الوحيد المتاح للـ IPs، فكل الأجهزة الجديدة تضطر تاخد الإعدادات المزيفة منه.</p>
+</blockquote>
+<hr>
+<h2>DHCP Protection</h2>
+<h3>DHCP Snooping</h3>
+<p>ميزة أمنية على الـ Switches بتعمل:</p>
+<ul>
+<li>Allows DHCP responses only from <strong>trusted ports</strong> (connected to the legitimate server)</li>
+<li>Blocks DHCP offers from <strong>untrusted ports</strong></li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    Switch[&quot;Switch with DHCP Snooping Enabled&quot;]
+    Switch --&gt;|Trusted Port| LegitServer[&quot;Legitimate DHCP Server - Offers Allowed&quot;]
+    Switch --&gt;|Untrusted Port| RogueAttempt[&quot;Rogue DHCP Attempt - Offer Blocked&quot;]
+</code></pre>
+<h3>Additional best practices</h3>
+<ul>
+<li>Ensure only one authorized DHCP server exists</li>
+<li>Monitor DHCP activity regularly</li>
+<li>Restrict administrative access to DHCP configuration</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+<strong>DHCP Snooping</strong> بيبني كمان جدول اسمه <strong>Binding Table</strong> بيربط بين الـ MAC Address والـ IP Address والـ Port اللي اتخصص منه، والجدول ده بيتستخدم كمان مع تقنيات تانية زي <strong>Dynamic ARP Inspection (DAI)</strong> عشان يمنع هجمات ARP Spoofing كمان.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rogue DHCP Server (leading to MITM)</td>
+<td>T1557 - Adversary-in-the-Middle</td>
+</tr>
+<tr>
+<td>DHCP Starvation Attack (DoS)</td>
+<td>T1498 - Network Denial of Service</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+من ناحية الـ Detection، أهم مؤشر على وجود <strong>Rogue DHCP Server</strong> هو ظهور أجهزة على الشبكة بإعدادات <strong>Default Gateway</strong> أو <strong>DNS Server</strong> مش متطابقة مع القيم المعتمدة رسميًا في بيئة العمل.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>مراقبة الـ <strong>DHCP Server Logs</strong> لأي عدد غير طبيعي من الـ Lease Requests في وقت قصير (مؤشر DHCP Starvation)</li>
+<li>تفعيل <strong>DHCP Snooping</strong> على كل الـ Switches، مع تحديد بس الـ Port المتصل بالـ DHCP Server الشرعي كـ Trusted</li>
+<li>استخدام أدوات زي <strong>Arpwatch</strong> أو مراقبة الـ Binding Table للتنبيه الفوري لو ظهر DHCP Server تاني غير المصرح بيه</li>
+<li>مراجعة إعدادات الـ Gateway/DNS اللي بتوصل للأجهزة الجديدة دوريًا للتأكد إنها مطابقة للقيم الرسمية</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لو جهاز في الشبكة فجأة بدأ ياخد DNS Server مختلف عن باقي الأجهزة، أو الـ Default Gateway بتاعه مش نفس الـ Gateway المعتمد، ده مؤشر قوي جدًا على <strong>Rogue DHCP Server</strong> ويستاهل عزل الجهاز ده والتحقيق فورًا.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>DHCP</strong> بيوزع إعدادات الشبكة (IP, Subnet Mask, Gateway, DNS) أوتوماتيك بدل الإعداد اليدوي</li>
+<li>بيشتغل عن طريق عملية <strong>DORA</strong>: Discover, Offer, Request, Acknowledge</li>
+<li>فيه رسائل إضافية زي <strong>DHCPNAK, DHCPDECLINE, DHCPRELEASE</strong> لإدارة الحالات الاستثنائية</li>
+<li><strong>Static Addressing</strong> أفضل للأجهزة الحرجة (Servers)، بينما <strong>Dynamic (DHCP)</strong> أفضل لأجهزة المستخدمين العاديين</li>
+<li>أهم التهديدات: <strong>Rogue DHCP Server</strong> (بيؤدي لـ MITM - T1557) و<strong>DHCP Starvation Attack</strong> (بيؤدي لـ DoS - T1498)</li>
+<li>الحماية الأساسية: <strong>DHCP Snooping</strong> على الـ Switches + مراقبة مستمرة + تقييد الوصول الإداري لإعدادات DHCP</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how DHCP distributes network settings automatically through the DORA process, you&#39;ll learn in detail about the two best-known attacks targeting DHCP, the Rogue DHCP Server and DHCP Starvation, and you&#39;ll see how DHCP Snooping protects you from them.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p><strong>Dynamic Host Configuration Protocol (DHCP)</strong> is a network service that automatically distributes IP settings to devices when they connect to the network.</p>
+<p>Every device needs this information in order to communicate:</p>
+<ul>
+<li>IP Address</li>
+<li>Subnet Mask</li>
+<li>Default Gateway</li>
+<li>DNS Server</li>
+</ul>
+<p>Instead of configuring these settings manually on every device, DHCP distributes them automatically.</p>
+<pre><code class="language-mermaid">flowchart LR
+    Client[&quot;New Device Joins Network&quot;] --&gt; DHCP[&quot;DHCP Server&quot;]
+    DHCP --&gt; Config[&quot;Assigns: IP, Subnet Mask, Gateway, DNS&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Think of DHCP as a hotel receptionist: as soon as you arrive (that is, your device connects to the network), they give you a room number (IP Address) and tell you where the elevator is (Gateway) and where the directory service is (DNS), without you needing to know the hotel&#39;s details yourself.</p>
+</blockquote>
+<hr>
+<h2>How DHCP Works (DORA Process)</h2>
+<p>The DHCP process takes place in 4 steps known as <strong>DORA</strong>:</p>
+<h3>Discover</h3>
+<p>The client sends a Broadcast message to find a DHCP Server.</p>
+<h3>Offer</h3>
+<p>The DHCP Server responds with an available IP Address and network settings.</p>
+<h3>Request</h3>
+<p>The client requests the IP that was offered.</p>
+<h3>Acknowledge (ACK)</h3>
+<p>The server confirms the assignment and records it in the Lease table.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant DHCPServer as DHCP Server
+
+    Client-&gt;&gt;DHCPServer: Discover (Broadcast)
+    DHCPServer-&gt;&gt;Client: Offer (Available IP + Config)
+    Client-&gt;&gt;DHCPServer: Request (I want this IP)
+    DHCPServer-&gt;&gt;Client: Acknowledge (ACK - Confirmed)
+    Note over Client,DHCPServer: Client can now communicate on the network
+</code></pre>
+<p>After this process, the client can communicate on the network.</p>
+<blockquote>
+<p>[!TIP]
+An easy Mnemonic for remembering the order: <strong>&quot;Do Only Real Acknowledgments&quot;</strong> = Discover, Offer, Request, Acknowledge.</p>
+</blockquote>
+<hr>
+<h2>DHCP Message Types</h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Sent By</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DHCPDISCOVER</td>
+<td>Client</td>
+<td>A Broadcast searching for any available DHCP Server</td>
+</tr>
+<tr>
+<td>DHCPOFFER</td>
+<td>Server</td>
+<td>Offers the client an available IP Address and settings</td>
+</tr>
+<tr>
+<td>DHCPREQUEST</td>
+<td>Client</td>
+<td>A formal request to confirm use of the offered IP (also used to renew an existing Lease)</td>
+</tr>
+<tr>
+<td>DHCPACK</td>
+<td>Server</td>
+<td>Final confirmation, recording the assignment in the Lease table</td>
+</tr>
+<tr>
+<td>DHCPNAK</td>
+<td>Server</td>
+<td>Rejects the request (if the IP is no longer available or isn&#39;t valid)</td>
+</tr>
+<tr>
+<td>DHCPDECLINE</td>
+<td>Client</td>
+<td>The client reports that the IP offered to it is already in use (a conflict)</td>
+</tr>
+<tr>
+<td>DHCPRELEASE</td>
+<td>Client</td>
+<td>The client returns the IP early, before the Lease period ends</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Static vs Dynamic Addressing</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Static Addressing</th>
+<th>Dynamic Addressing (DHCP)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Configuration</td>
+<td>Manual on every device</td>
+<td>Automatic through a DHCP Server</td>
+</tr>
+<tr>
+<td>Management Effort</td>
+<td>High (especially on large networks)</td>
+<td>Low, centralized management</td>
+</tr>
+<tr>
+<td>IP Consistency</td>
+<td>Always the same for the same device</td>
+<td>May change with each new Lease (unless there&#39;s a Reservation)</td>
+</tr>
+<tr>
+<td>Best Use Case</td>
+<td>Servers, Printers, Network Devices that need a fixed IP</td>
+<td>Regular user devices (Laptops, Phones)</td>
+</tr>
+<tr>
+<td>Risk of Human Error</td>
+<td>Higher (possible IP conflicts from a manual mistake)</td>
+<td>Lower, DHCP manages assignment automatically</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+In most work environments, Servers and critical devices (such as Domain Controllers or Network Devices) get a <strong>Static IP</strong> or a <strong>DHCP Reservation</strong> (a fixed IP that is still distributed by DHCP), while regular user devices get an ordinary <strong>Dynamic IP</strong>.</p>
+</blockquote>
+<hr>
+<h2>DHCP Security Risks</h2>
+<h3>Rogue DHCP Server</h3>
+<p>An attacker introduces a fake DHCP Server on the network.</p>
+<p><strong>Possible impacts</strong>:</p>
+<ul>
+<li>Sends a malicious <strong>Default Gateway</strong> (traffic interception – Man-in-the-Middle)</li>
+<li>Sends a malicious <strong>DNS server</strong> (traffic redirection or phishing)</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    Client[&quot;New Client&quot;] --&gt;|Discover Broadcast| Legit[&quot;Legitimate DHCP Server&quot;]
+    Client --&gt;|Discover Broadcast| Rogue[&quot;Rogue DHCP Server (Attacker)&quot;]
+    Rogue --&gt;|Faster Offer with Malicious Gateway/DNS| Client
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Since the DHCP Discover is sent as a <strong>Broadcast</strong>, any device on the same LAN Segment (legitimate or malicious) can respond to it. If the Rogue Server responds faster than the legitimate one, the client may accept its fake settings, which opens the door directly to a full <strong>Man-in-the-Middle Attack</strong> by controlling the Gateway or the DNS.</p>
+</blockquote>
+<h3>DHCP Starvation Attack</h3>
+<p>The attacker sends a huge number of DHCP Requests using spoofed MAC Addresses.</p>
+<p><strong>Result</strong>:</p>
+<ul>
+<li>The IP pool becomes exhausted</li>
+<li>Legitimate devices cannot obtain an IP address</li>
+<li>Causes a <strong>Denial of Service (DoS)</strong></li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    Attacker[&quot;Attacker with Spoofed MACs&quot;] --&gt;|Thousands of DHCP Requests| Pool[&quot;DHCP IP Pool&quot;]
+    Pool --&gt;|Exhausted| Legit[&quot;Legitimate Devices Cannot Get IP&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>DHCP Starvation</strong> is often used as a preliminary step before carrying out a <strong>Rogue DHCP Server Attack</strong> - the attacker first exhausts all the legitimate IPs, then sets up their Rogue Server so it&#39;s the only available source of IPs, forcing all new devices to take the fake settings from it.</p>
+</blockquote>
+<hr>
+<h2>DHCP Protection</h2>
+<h3>DHCP Snooping</h3>
+<p>A security feature on Switches that:</p>
+<ul>
+<li>Allows DHCP responses only from <strong>trusted ports</strong> (connected to the legitimate server)</li>
+<li>Blocks DHCP offers from <strong>untrusted ports</strong></li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    Switch[&quot;Switch with DHCP Snooping Enabled&quot;]
+    Switch --&gt;|Trusted Port| LegitServer[&quot;Legitimate DHCP Server - Offers Allowed&quot;]
+    Switch --&gt;|Untrusted Port| RogueAttempt[&quot;Rogue DHCP Attempt - Offer Blocked&quot;]
+</code></pre>
+<h3>Additional best practices</h3>
+<ul>
+<li>Ensure only one authorized DHCP server exists</li>
+<li>Monitor DHCP activity regularly</li>
+<li>Restrict administrative access to DHCP configuration</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+<strong>DHCP Snooping</strong> also builds a table called the <strong>Binding Table</strong> that maps the MAC Address, the IP Address, and the Port it was assigned from, and this table is also used with other techniques such as <strong>Dynamic ARP Inspection (DAI)</strong> to prevent ARP Spoofing attacks as well.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rogue DHCP Server (leading to MITM)</td>
+<td>T1557 - Adversary-in-the-Middle</td>
+</tr>
+<tr>
+<td>DHCP Starvation Attack (DoS)</td>
+<td>T1498 - Network Denial of Service</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+From a Detection standpoint, the most important indicator of a <strong>Rogue DHCP Server</strong> is devices appearing on the network with <strong>Default Gateway</strong> or <strong>DNS Server</strong> settings that don&#39;t match the officially approved values in the work environment.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>Monitor the <strong>DHCP Server Logs</strong> for any abnormal number of Lease Requests in a short time (an indicator of DHCP Starvation)</li>
+<li>Enable <strong>DHCP Snooping</strong> on all Switches, marking only the Port connected to the legitimate DHCP Server as Trusted</li>
+<li>Use tools like <strong>Arpwatch</strong> or monitor the Binding Table to get an immediate alert if a second, unauthorized DHCP Server appears</li>
+<li>Periodically review the Gateway/DNS settings that new devices receive to make sure they match the official values</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+If a device on the network suddenly starts receiving a different DNS Server from the rest of the devices, or its Default Gateway isn&#39;t the approved Gateway, that&#39;s a very strong indicator of a <strong>Rogue DHCP Server</strong> and warrants isolating that device and investigating immediately.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>DHCP</strong> distributes network settings (IP, Subnet Mask, Gateway, DNS) automatically instead of manual configuration</li>
+<li>It works through the <strong>DORA</strong> process: Discover, Offer, Request, Acknowledge</li>
+<li>There are additional messages such as <strong>DHCPNAK, DHCPDECLINE, DHCPRELEASE</strong> for handling exceptional cases</li>
+<li><strong>Static Addressing</strong> is better for critical devices (Servers), while <strong>Dynamic (DHCP)</strong> is better for regular user devices</li>
+<li>The main threats: the <strong>Rogue DHCP Server</strong> (leads to MITM - T1557) and the <strong>DHCP Starvation Attack</strong> (leads to DoS - T1498)</li>
+<li>The core protection: <strong>DHCP Snooping</strong> on the Switches + continuous monitoring + restricting administrative access to the DHCP settings</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/diagnostic-tools-ping-and-traceroute/"><small>Previous</small>Diagnostic Tools — Ping &amp; Traceroute</a>
+        <a class="next" href="notes/pre-security/dns/"><small>Next</small>DNS</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

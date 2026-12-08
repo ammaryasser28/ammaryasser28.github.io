@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deleted Data, Forensics &amp; Secure Deletion | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand the truth that surprises most people: deleting a file doesn&#39;t actually erase its content. You&#39;ll see how NTFS stores files, how…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/deleted-data-forensics-and-secure-deletion/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/deleted-data-forensics-and-secure-deletion/">
+<meta property="og:title" content="Deleted Data, Forensics &amp; Secure Deletion | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand the truth that surprises most people: deleting a file doesn&#39;t actually erase its content. You&#39;ll see how NTFS stores files, how…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/deleted-data-forensics-and-secure-deletion.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Deleted Data, Forensics &amp; Secure Deletion, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Deleted Data, Forensics & Secure Deletion","description":"You'll understand the truth that surprises most people: deleting a file doesn't actually erase its content. You'll see how NTFS stores files, how…","url":"https://ammaryasser28.github.io/notes/essentials/deleted-data-forensics-and-secure-deletion/","image":"https://ammaryasser28.github.io/og/essentials/deleted-data-forensics-and-secure-deletion.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-10-30"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Deleted Data, Forensics & Secure Deletion","item":"https://ammaryasser28.github.io/notes/essentials/deleted-data-forensics-and-secure-deletion/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Deleted Data, Forensics &amp; Secure Deletion</li></ol></nav>
+      <header class="note-head"><h1>Deleted Data, Forensics &amp; Secure Deletion</h1>
+        <p class="meta">Cybersecurity Essentials · Log Analysis &amp; Digital Forensics · Note 29 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Deleted Data, Forensics, and Secure Deletion</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم الحقيقة اللي بتفاجئ معظم الناس: إن حذف ملف مش بيمسح محتواه فعلياً، وهتشوف إزاي NTFS بيخزن الملفات، وإزاي الـ forensics بيسترجع داتا محذوفة، والفرق الجوهري بين الـ HDD والـ SSD في الحذف، وأخيراً إزاي تمسح داتا فعلاً للأبد.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the surprising truth about file deletion: the content usually remains on disk after deletion.</li>
+<li>Describe how <strong>NTFS</strong> separates a file&#39;s <strong>data</strong> (clusters) from its <strong>metadata</strong> (the MFT record).</li>
+<li>Walk through what actually happens, step by step, when a file is deleted and the Recycle Bin is emptied.</li>
+<li>Differentiate between <strong>metadata-based recovery</strong> and <strong>file carving</strong> as forensic recovery methods.</li>
+<li>Explain why <strong>HDDs</strong> and <strong>SSDs</strong> require fundamentally different secure-deletion approaches.</li>
+<li>Apply <strong>NIST SP 800-88</strong>&#39;s Clear/Purge/Destroy model to real disposal decisions.</li>
+<li>Use <strong>SDelete</strong> to securely delete a file and wipe free space on Windows.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#what-happens-when-you-delete">What Happens When You Delete</a><ul>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#step-1-pressing-delete">Step 1: Pressing Delete</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#step-2-emptying-the-recycle-bin">Step 2: Emptying the Recycle Bin</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#why-the-os-works-this-way">Why the OS Works This Way</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#why-the-name-is-no-longer-attached-to-the-data">Why &quot;The Name Is No Longer Attached to the Data&quot;</a><ul>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#metadata-based-recovery">Metadata-Based Recovery</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#file-carving">File Carving</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#when-is-the-data-really-gone">When Is the Data Really Gone</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#common-forensic-tools">Common Forensic Tools</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#hdd-versus-ssd-how-each-stores-data">HDD Versus SSD: How Each Stores Data</a><ul>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#hdd-overwrite-in-place">HDD: Overwrite in Place</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#ssd-three-rules-that-change-everything">SSD: Three Rules That Change Everything</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#how-to-really-delete-information-forever">How to Really Delete Information Forever</a><ul>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#for-a-single-file-or-folder-on-an-hdd">For a Single File or Folder on an HDD</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#for-ssds-and-flash">For SSDs and Flash</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#disposal-reuse-and-forgotten-copies">Disposal, Reuse, and Forgotten Copies</a><ul>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#nist-800-88-clear-purge-destroy">NIST 800-88: Clear, Purge, Destroy</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#dont-forget-the-copies">Don&#39;t Forget the Copies</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#sdelete-sysinternals-in-windows">SDelete (Sysinternals) in Windows</a><ul>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#how-it-works">How It Works</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#common-commands">Common Commands</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#summary">Summary</a></li>
+</ul>
+<h2>The Surprising Truth</h2>
+<p>لما تحذف ملف، <strong>وحتى لو فضّيت الـ Recycle Bin</strong>، محتوى الملف <strong>عادةً لسه موجود على الـ disk</strong>. اللي بيتشال هو <strong>سجل النظام اللي بيقول الملف فين</strong>. لحد ما حاجة تانية <strong>تكتب فوق</strong> المساحة دي، أداة forensic تقدر <strong>تقرا الداتا ترجع</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+This single fact is the foundation of the entire file: deletion removes the pointer, not the data. Every forensic recovery technique and every secure-deletion method covered below exists specifically because of this gap between &quot;the file looks gone&quot; and &quot;the content is actually gone.&quot;</p>
+</blockquote>
+<h2>How a File System Stores a File (NTFS Example)</h2>
+<h3>Two Parts of a File</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What It Holds</th>
+<th>Where It Lives</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>الداتا (Data)</strong></td>
+<td>المحتوى الفعلي، مخزّن في <strong>clusters</strong> (عادةً 4 KB لكل واحد) على الـ disk</td>
+<td>Clusters متفرقة</td>
+</tr>
+<tr>
+<td><strong>الـ Metadata</strong></td>
+<td>اسم الملف، الحجم، الـ timestamps، الصلاحيات، وقايمة بأنهي clusters بتحمل الداتا</td>
+<td>في NTFS، سجل في <strong>Master File Table (MFT)</strong>. الاسم كمان بيظهر في <strong>directory index</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;File&quot;] --&gt; B[&quot;Data: content stored in clusters&quot;]
+    A --&gt; C[&quot;Metadata: name, size, timestamps, permissions, cluster list&quot;]
+    C --&gt; D[&quot;Lives in the MFT record&quot;]
+    B --&gt; E[&quot;Lives in clusters elsewhere on disk&quot;]
+    D --&gt;|&quot;Links to&quot;| E
+</code></pre>
+<p><strong>الاسم مش مخزّن مع الداتا.</strong> الاسم موجود في الـ MFT والـ folder index، والمحتوى موجود في clusters في مكان تاني. <strong>سجل الـ MFT هو الرابط بينهم.</strong></p>
+<h3>The Bitmap</h3>
+<p>NTFS بيحتفظ منفصل بـ <strong><code>$Bitmap</code></strong>: bit واحد لكل cluster، بيوضح هل هو مستخدم ولا فاضي.</p>
+<h2>What Happens When You Delete</h2>
+<h3>Step 1: Pressing Delete</h3>
+<p>Windows <strong>مابيمسحش</strong> أي حاجة؛ هو بينقل الملف للـ Recycle Bin. ده مجرد <strong>rename و move</strong> لـ <code>C:\$Recycle.Bin\&lt;SID&gt;\</code>. الملف بيبقى <code>$R######.ext</code> (الداتا)، وملف صغير <code>$I######.ext</code> بيسجّل المسار الأصلي والحجم ووقت الحذف. <strong>مفيش حاجة اتدمرت لسه</strong>، وتقدر تسترجعه من هناك.</p>
+<h3>Step 2: Emptying the Recycle Bin</h3>
+<p>لو فضّيت الـ Recycle Bin (أو عملت Shift+Delete، اللي بيتخطى الـ bin)، دلوقتي الـ file system <strong>فعلياً بيحذفه</strong>:</p>
+<ul>
+<li>سجل الـ MFT بيتعلّم إنه <strong>not in use</strong>.</li>
+<li>السجل <strong>غالباً بيحتفظ بمعظم محتواه</strong> (الاسم، الحجم، قايمة الـ clusters) لحد ما يتعاد استخدامه.</li>
+<li>الـ entry في الـ directory index بيتشال، فـ Explorer مابيعرضوش تاني.</li>
+<li>الـ clusters بتتعلّم <strong>free</strong> في الـ <code>$Bitmap</code>.</li>
+</ul>
+<p><strong>دي كل القصة. الـ data clusters مابتتلمسش. البتات لسه على الـ disk.</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Press Delete&quot;] --&gt; B[&quot;File moved to Recycle Bin: rename + move only&quot;]
+    B --&gt; C[&quot;Empty Recycle Bin / Shift+Delete&quot;]
+    C --&gt; D[&quot;MFT record marked not in use&quot;]
+    C --&gt; E[&quot;Directory index entry removed&quot;]
+    C --&gt; F[&quot;Clusters marked free in $Bitmap&quot;]
+    D --&gt; G[&quot;Data clusters untouched, still on disk&quot;]
+    E --&gt; G
+    F --&gt; G
+</code></pre>
+<h3>Why the OS Works This Way</h3>
+<p><strong>السبب: السرعة.</strong> مسح ملف 5 GB هياخد وقت زي ما تكتب 5 GB بالظبط. تعليم السجلات إنها فاضية بياخد <strong>مللي ثانية</strong>.</p>
+<h2>Why &quot;The Name Is No Longer Attached to the Data&quot;</h2>
+<p>بعد الحذف، <strong>الرابط بين الاسم والداتا</strong> (سجل الـ MFT أو الـ pointer جواه) <strong>بيختفي</strong>. المحتوى لسه قاعد في clusters، لكن <strong>مفيش حاجة رسمياً بتقول إن الـ clusters دي بتاعة <code>report.docx</code></strong>.</p>
+<p>ده بيوصلنا لطريقتين استرجاع في الـ forensics:</p>
+<h3>Metadata-Based Recovery</h3>
+<p>لو سجل الـ MFT <strong>ماتعادش استخدامه</strong>، الأداة <strong>لسه بتقرا السجل القديم</strong> (الاسم، الحجم، الـ timestamps، قايمة الـ clusters) وبترجّع الملف <strong>باسمه وتواريخه الأصلية</strong>. <strong>ده أفضل ما يشتغل مباشرة بعد الحذف.</strong></p>
+<h3>File Carving</h3>
+<p>لو سجل الـ MFT <strong>اتعاد استخدامه</strong>، الأداة <strong>بتتجاهل الـ file system</strong> وتفحص الـ clusters الخام بحثاً عن <strong>توقيعات ملفات معروفة (magic numbers)</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>File Type</th>
+<th>Signature (Magic Number)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>JPEG</td>
+<td>بتبدأ بـ <code>FF D8 FF</code> وبتخلص بـ <code>FF D9</code></td>
+</tr>
+<tr>
+<td>PDF</td>
+<td>بتبدأ بـ <code>%PDF</code></td>
+</tr>
+<tr>
+<td>ZIP/DOCX/XLSX</td>
+<td>بتبدأ بـ <code>PK</code> (<code>50 4B 03 04</code>)</td>
+</tr>
+<tr>
+<td>PNG</td>
+<td>بتبدأ بـ <code>89 50 4E 47</code></td>
+</tr>
+</tbody></table>
+<p>الأداة بتنسخ <strong>كل حاجة من الـ header للـ footer</strong>. الملف بيرجع <strong>من غير اسمه الأصلي</strong> (هتاخده كـ <code>f1234567.jpg</code> مثلاً).</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Deleted file&quot;] --&gt; B{&quot;Was the MFT record reused?&quot;}
+    B --&gt;|&quot;No&quot;| C[&quot;Metadata-based recovery: original name and dates&quot;]
+    B --&gt;|&quot;Yes&quot;| D[&quot;File carving: scan raw clusters for signatures&quot;]
+    D --&gt; E[&quot;Recovered without original name&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+This is a clean interview explanation: &quot;Deletion breaks the link between a file&#39;s name and its content, not the content itself. If the link&#39;s record is intact, we recover it with its name. If not, we recover it by recognizing its signature instead.&quot;</p>
+</blockquote>
+<h2>When Is the Data Really Gone</h2>
+<p><strong>بس لما الـ clusters تتكتب فوقها بداتا جديدة.</strong> بعد الحذف، الـ clusters بتبقى <strong>فاضية</strong>، فأي ملف جديد يقدر ينزل عليها. مدة احتمالية الاسترجاع بتعتمد على:</p>
+<ul>
+<li>كمية الداتا الجديدة اللي بتتكتب على الـ disk (نظام مشغول بيكتب فوق بسرعة، نظام هادئ ببطء).</li>
+<li>هل نظام التشغيل بيعيد استخدام <strong>نفس الـ clusters</strong> بالظبط.</li>
+<li>الكتابة الجزئية بتدّي <strong>استرجاع جزئي</strong>.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;File deleted&quot;] --&gt; B[&quot;Clusters marked free&quot;]
+    B --&gt; C{&quot;New data written to same clusters?&quot;}
+    C --&gt;|&quot;Not yet&quot;| D[&quot;Fully recoverable&quot;]
+    C --&gt;|&quot;Partially&quot;| E[&quot;Partially recoverable&quot;]
+    C --&gt;|&quot;Fully overwritten&quot;| F[&quot;Unrecoverable&quot;]
+</code></pre>
+<h2>Common Forensic Tools</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Autopsy / The Sleuth Kit</strong></td>
+<td>مجموعة forensic كاملة ومجانية</td>
+</tr>
+<tr>
+<td><strong>FTK Imager</strong></td>
+<td>إنشاء صورة forensic وتصفح الملفات المحذوفة</td>
+</tr>
+<tr>
+<td><strong>FTK, EnCase, X-Ways</strong></td>
+<td>أدوات تجارية</td>
+</tr>
+<tr>
+<td><strong>PhotoRec</strong></td>
+<td>file carving واسترجاع الـ partitions، مجاني</td>
+</tr>
+<tr>
+<td><strong>Recuva</strong></td>
+<td>أداة مستخدم بسيطة</td>
+</tr>
+<tr>
+<td><strong>Bulk Extractor, Volatility</strong></td>
+<td>تحليل الذاكرة والـ artifacts</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Forensic best practice: never work on the original disk. Make a bit-for-bit image, use a write blocker so the original isn&#39;t modified, hash the image (SHA-256) to prove integrity, then analyze the copy. This chain of evidence matters legally, not just technically.</p>
+</blockquote>
+<h2>HDD Versus SSD: How Each Stores Data</h2>
+<h3>HDD: Overwrite in Place</h3>
+<p>الـ <strong>HDD (hard disk drive)</strong> بيخزن الداتا <strong>مغناطيسياً</strong> على أقراص دوّارة، ومحتوى الكتابة والقراءة بيتحرك فوقها. نظام التشغيل يقدر <strong>يكتب على نفس الموقع الفيزيائي تماماً مرة بعد مرة</strong> (overwrite in place). لو نظام التشغيل كتب فوق موقع معين بداتا جديدة، <strong>الداتا القديمة في الموقع ده راحت</strong>.</p>
+<h3>SSD: Three Rules That Change Everything</h3>
+<p>الـ <strong>SSD (solid state drive)</strong> بيخزن الداتا إلكترونياً في <strong>NAND flash cells</strong>، مجمّعة في <strong>pages</strong> (حوالي 4-16 KB)، واللي بدورها مجمّعة في <strong>blocks</strong> (مئات الـ pages).</p>
+<p>تلات قواعد بتخلي الـ SSD مختلف جداً:</p>
+<ol>
+<li><strong>الـ page ممكن تتكتب بس لما تكون فاضية (erased).</strong></li>
+<li><strong>الـ erasing بيحصل على block كامل بس</strong>، مش page واحدة.</li>
+<li><strong>كل cell بتتلف بعد عدد محدود من دورات الـ erase.</strong></li>
+</ol>
+<p>بسبب القواعد دي، الـ SSD <strong>مايقدرش يكتب فوق page في مكانها</strong>. عشان يغيّر الداتا، بيكتب النسخة الجديدة على <strong>page تانية فاضية بالفعل</strong>، ويعلّم الـ page القديمة إنها <strong>stale (غير صالحة)</strong>. بعدين بيمسح الـ blocks كاملة في الخلفية.</p>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph HDD[&quot;HDD&quot;]
+        A[&quot;Write to location X&quot;] --&gt; B[&quot;Old data at X is overwritten, gone&quot;]
+    end
+    subgraph SSD[&quot;SSD&quot;]
+        C[&quot;Write to location X&quot;] --&gt; D[&quot;Cannot overwrite in place&quot;]
+        D --&gt; E[&quot;New data written to a different, already-erased page&quot;]
+        E --&gt; F[&quot;Old page marked stale, erased later in background&quot;]
+    end
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+This is why file-level secure deletion on an SSD is fundamentally unreliable: the &quot;deleted&quot; data may still sit in a stale page somewhere on the drive, invisible to the file system but still physically present until the background erase cycle reaches it.</p>
+</blockquote>
+<h2>How to Really Delete Information Forever</h2>
+<p>طريقتك بتعتمد على نوع التخزين والموقف.</p>
+<h3>For a Single File or Folder on an HDD</h3>
+<ul>
+<li>استخدم أداة secure-delete بتكتب فوق الداتا (<strong>SDelete</strong>, <code>cipher /w</code>, <strong>Eraser</strong>, <code>shred</code> على Linux).</li>
+<li><strong>pass واحد من الكتابة فوق كافي على الأقراص الحديثة.</strong></li>
+<li><strong>NIST SP 800-88</strong> بيقول إن overwrite واحد كافي للـ HDDs الحديثة.</li>
+</ul>
+<h3>For SSDs and Flash</h3>
+<ul>
+<li>الكتابة فوق على مستوى الملف <strong>مش موثوقة</strong> (بسبب wear leveling وremapping).</li>
+<li><strong>أفضل أسلوب:</strong> استخدم <strong>full-disk encryption</strong> من البداية (<strong>BitLocker, FileVault, LUKS</strong>). بعدين حذف مفتاح التشفير بيخلي كل حاجة <strong>غير قابلة للقراءة</strong>. ده بيتسمى <strong>cryptographic erase</strong>.</li>
+<li>لمسح SSD كامل: استخدم أداة الشركة المصنعة أو أوامر الـ drive المدمجة: <strong>ATA Secure Erase, NVMe Sanitize, أو NVMe Format with secure erase</strong>. الأوامر دي بتقول للـ controller نفسه يمسح كل خلية، بما فيها المناطق المخفية.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;HDD: single-pass overwrite tool&quot;] --&gt; B[&quot;Sufficient per NIST 800-88&quot;]
+    C[&quot;SSD: file-level overwrite&quot;] --&gt; D[&quot;Unreliable&quot;]
+    D --&gt; E[&quot;Best: full-disk encryption + key deletion (cryptographic erase)&quot;]
+    D --&gt; F[&quot;Whole-drive wipe: ATA Secure Erase / NVMe Sanitize&quot;]
+</code></pre>
+<h2>Disposal, Reuse, and Forgotten Copies</h2>
+<h3>NIST 800-88: Clear, Purge, Destroy</h3>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Clear</strong></td>
+<td>مسح منطقي (logical overwrite)</td>
+</tr>
+<tr>
+<td><strong>Purge</strong></td>
+<td>مسح آمن، مقاوم لتقنيات المعامل المتقدمة</td>
+</tr>
+<tr>
+<td><strong>Destroy</strong></td>
+<td>تدمير فيزيائي: تقطيع، تفكيك، أو حرق</td>
+</tr>
+</tbody></table>
+<p><strong>للداتا بالغة الحساسية، أو disk فشل ومايقدرش يتمسح، دمّره فيزيائياً.</strong></p>
+<h3>Don&#39;t Forget the Copies</h3>
+<p><strong>متنساش النسخ:</strong> backups، cloud storage، الإيميل، USB drives، shadow copies، أجهزة تانية، نسخ مطبوعة. <strong>لو نسخة واحدة نجت، المعلومة مش محذوفة فعلياً.</strong></p>
+<blockquote>
+<p>[!IMPORTANT]
+Securely wiping the original device means nothing if a copy of the same sensitive file still exists in a backup, an email sent years ago, or a forgotten USB drive. True deletion requires accounting for every copy, not just the one you remembered.</p>
+</blockquote>
+<h2>SDelete (Sysinternals) in Windows</h2>
+<h3>How It Works</h3>
+<p><strong>SDelete</strong> أداة مجانية من <strong>Microsoft Sysinternals</strong> بتحذف الملفات بأمان عن طريق الكتابة فوقها قبل الإزالة، وتقدر تكتب فوق المساحة الفاضية كمان.</p>
+<ul>
+<li>بيكتب فوق clusters البيانات بتاعة الملف (مرة واحدة افتراضياً) بنمط معين.</li>
+<li>بيعيد تسمية الملف <strong>عدة مرات</strong> قبل حذفه، عشان يمحي الاسم من الـ directory وسجل الـ MFT.</li>
+<li>بعدين بيحذف الملف.</li>
+<li>للمساحة الفاضية، بيعمل ملف مؤقت ضخم يملأ الـ disk وبعدين يشيله، فالداتا القديمة في الـ clusters الفاضية بتتكتب فوقها. كمان بيملأ ملفات MFT-resident الصغيرة.</li>
+</ul>
+<h3>Common Commands</h3>
+<pre><code class="language-bash">sdelete64 secret.docx              # securely delete one file
+sdelete64 -p 3 secret.docx         # 3 overwrite passes
+sdelete64 -s C:\Temp\OldProject    # recurse into a folder
+sdelete64 -c C:                    # cleanse free space on drive C
+sdelete64 -z C:                    # zero free space, used for VM disk shrinking
+sdelete64 -r secret.docx           # remove read-only attribute if needed
+</code></pre>
+<p>**دايماً تأكد من الخيارات بـ <code>sdelete64 -?</code>**، لأنها بتختلف شوية بين الإصدارات.</p>
+<p><strong>البديل الأصلي:</strong> <code>cipher /w:C:\</code> بيكتب فوق المساحة الفاضية في الـ volume.</p>
+<blockquote>
+<p>[!NOTE]
+SDelete&#39;s rename-then-delete step is a small but important detail: overwriting the content alone is not enough if the file&#39;s name still sits in the MFT and directory index, so SDelete scrubs the name itself before the final delete.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Understanding what survives deletion informs how incident response teams handle evidence preservation</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Knowledge of recovery techniques helps assess whether an organization&#39;s data disposal practices are actually secure</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>NIST 800-88&#39;s Clear/Purge/Destroy model is a standard, auditable requirement for data disposal policy</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud providers implement cryptographic erase as the standard deletion model for virtualized storage</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cluster</td>
+<td>A fixed-size block (typically 4 KB) on disk where file data is physically stored</td>
+</tr>
+<tr>
+<td>MFT</td>
+<td>Master File Table, the NTFS structure holding file metadata</td>
+</tr>
+<tr>
+<td>Metadata-Based Recovery</td>
+<td>Forensic recovery using an intact MFT record to restore a file with its original name</td>
+</tr>
+<tr>
+<td>File Carving</td>
+<td>Forensic recovery by scanning raw disk data for known file signatures, without relying on file system metadata</td>
+</tr>
+<tr>
+<td>Magic Number</td>
+<td>A file signature, a fixed byte sequence identifying a file type</td>
+</tr>
+<tr>
+<td>Write Blocker</td>
+<td>A forensic tool preventing any modification to the original evidence disk during analysis</td>
+</tr>
+<tr>
+<td>Wear Leveling</td>
+<td>An SSD technique spreading writes across cells to extend lifespan</td>
+</tr>
+<tr>
+<td>Cryptographic Erase</td>
+<td>Making encrypted data permanently unreadable by deleting its encryption key</td>
+</tr>
+<tr>
+<td>NIST SP 800-88</td>
+<td>A NIST publication defining Clear, Purge, and Destroy levels of data sanitization</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Deletion removes the pointer, not the content:</strong> الداتا بتفضل على الـ disk لحد ما تتكتب فوقها.</li>
+<li><strong>NTFS separates data (clusters) from metadata (the MFT record):</strong> والرابط بينهم هو سجل الـ MFT.</li>
+<li><strong>The Recycle Bin is just a rename and move:</strong> الحذف الفعلي بيحصل بس لما تفضّيه أو تستخدم Shift+Delete.</li>
+<li><strong>Two recovery paths exist:</strong> metadata-based recovery (الاسم سليم) وfile carving (التوقيع بس، من غير اسم).</li>
+<li><strong>Data is truly gone only after the clusters are overwritten.</strong></li>
+<li><strong>HDDs overwrite in place; SSDs cannot:</strong> وده بيخلي secure deletion على مستوى الملف غير موثوق على الـ SSD.</li>
+<li><strong>Secure deletion differs by storage type:</strong> overwrite واحد للـ HDD، وfull-disk encryption + cryptographic erase أو أوامر المصنّع للـ SSD.</li>
+<li><strong>NIST 800-88 defines three disposal levels:</strong> Clear، Purge، وDestroy، حسب حساسية الداتا.</li>
+<li><strong>Forgotten copies defeat secure deletion entirely:</strong> backups، إيميلات، USB drives، ونسخ مطبوعة.</li>
+<li><strong>SDelete overwrites content and scrubs the file name before deleting.</strong></li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Deleted Data, Forensics, and Secure Deletion</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand the truth that surprises most people: deleting a file doesn&#39;t actually erase its content. You&#39;ll see how NTFS stores files, how forensics recovers deleted data, the fundamental difference between HDDs and SSDs when it comes to deletion, and finally how to truly erase data forever.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the surprising truth about file deletion: the content usually remains on disk after deletion.</li>
+<li>Describe how <strong>NTFS</strong> separates a file&#39;s <strong>data</strong> (clusters) from its <strong>metadata</strong> (the MFT record).</li>
+<li>Walk through what actually happens, step by step, when a file is deleted and the Recycle Bin is emptied.</li>
+<li>Differentiate between <strong>metadata-based recovery</strong> and <strong>file carving</strong> as forensic recovery methods.</li>
+<li>Explain why <strong>HDDs</strong> and <strong>SSDs</strong> require fundamentally different secure-deletion approaches.</li>
+<li>Apply <strong>NIST SP 800-88</strong>&#39;s Clear/Purge/Destroy model to real disposal decisions.</li>
+<li>Use <strong>SDelete</strong> to securely delete a file and wipe free space on Windows.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#what-happens-when-you-delete">What Happens When You Delete</a><ul>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#step-1-pressing-delete">Step 1: Pressing Delete</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#step-2-emptying-the-recycle-bin">Step 2: Emptying the Recycle Bin</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#why-the-os-works-this-way">Why the OS Works This Way</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#why-the-name-is-no-longer-attached-to-the-data">Why &quot;The Name Is No Longer Attached to the Data&quot;</a><ul>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#metadata-based-recovery">Metadata-Based Recovery</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#file-carving">File Carving</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#when-is-the-data-really-gone">When Is the Data Really Gone</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#common-forensic-tools">Common Forensic Tools</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#hdd-versus-ssd-how-each-stores-data">HDD Versus SSD: How Each Stores Data</a><ul>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#hdd-overwrite-in-place">HDD: Overwrite in Place</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#ssd-three-rules-that-change-everything">SSD: Three Rules That Change Everything</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#how-to-really-delete-information-forever">How to Really Delete Information Forever</a><ul>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#for-a-single-file-or-folder-on-an-hdd">For a Single File or Folder on an HDD</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#for-ssds-and-flash">For SSDs and Flash</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#disposal-reuse-and-forgotten-copies">Disposal, Reuse, and Forgotten Copies</a><ul>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#nist-800-88-clear-purge-destroy">NIST 800-88: Clear, Purge, Destroy</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#dont-forget-the-copies">Don&#39;t Forget the Copies</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#sdelete-sysinternals-in-windows">SDelete (Sysinternals) in Windows</a><ul>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#how-it-works">How It Works</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#common-commands">Common Commands</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/deleted-data-forensics-and-secure-deletion/#summary">Summary</a></li>
+</ul>
+<h2>The Surprising Truth</h2>
+<p>When you delete a file, <strong>and even if you empty the Recycle Bin</strong>, the file&#39;s content <strong>is usually still on the disk</strong>. What gets removed is <strong>the system&#39;s record that says where the file is</strong>. Until something else <strong>writes over</strong> that space, a forensic tool can <strong>read the data back</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+This single fact is the foundation of the entire file: deletion removes the pointer, not the data. Every forensic recovery technique and every secure-deletion method covered below exists specifically because of this gap between &quot;the file looks gone&quot; and &quot;the content is actually gone.&quot;</p>
+</blockquote>
+<h2>How a File System Stores a File (NTFS Example)</h2>
+<h3>Two Parts of a File</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What It Holds</th>
+<th>Where It Lives</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Data</strong></td>
+<td>The actual content, stored in <strong>clusters</strong> (usually 4 KB each) on the disk</td>
+<td>Scattered clusters</td>
+</tr>
+<tr>
+<td><strong>Metadata</strong></td>
+<td>The file name, size, timestamps, permissions, and a list of which clusters hold the data</td>
+<td>In NTFS, a record in the <strong>Master File Table (MFT)</strong>. The name also appears in a <strong>directory index</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;File&quot;] --&gt; B[&quot;Data: content stored in clusters&quot;]
+    A --&gt; C[&quot;Metadata: name, size, timestamps, permissions, cluster list&quot;]
+    C --&gt; D[&quot;Lives in the MFT record&quot;]
+    B --&gt; E[&quot;Lives in clusters elsewhere on disk&quot;]
+    D --&gt;|&quot;Links to&quot;| E
+</code></pre>
+<p><strong>The name isn&#39;t stored with the data.</strong> The name lives in the MFT and the folder index, and the content lives in clusters somewhere else. <strong>The MFT record is the link between them.</strong></p>
+<h3>The Bitmap</h3>
+<p>NTFS separately keeps a <strong><code>$Bitmap</code></strong>: one bit per cluster, indicating whether it&#39;s in use or free.</p>
+<h2>What Happens When You Delete</h2>
+<h3>Step 1: Pressing Delete</h3>
+<p>Windows <strong>doesn&#39;t erase</strong> anything; it moves the file to the Recycle Bin. That&#39;s just a <strong>rename and move</strong> to <code>C:\$Recycle.Bin\&lt;SID&gt;\</code>. The file becomes <code>$R######.ext</code> (the data), and a small file <code>$I######.ext</code> records the original path, the size, and the deletion time. <strong>Nothing has been destroyed yet</strong>, and you can restore it from there.</p>
+<h3>Step 2: Emptying the Recycle Bin</h3>
+<p>If you empty the Recycle Bin (or use Shift+Delete, which skips the bin), the file system now <strong>actually deletes it</strong>:</p>
+<ul>
+<li>The MFT record is marked <strong>not in use</strong>.</li>
+<li>The record <strong>usually keeps most of its content</strong> (the name, size, and cluster list) until it&#39;s reused.</li>
+<li>The entry in the directory index is removed, so Explorer no longer shows it.</li>
+<li>The clusters are marked <strong>free</strong> in the <code>$Bitmap</code>.</li>
+</ul>
+<p><strong>That&#39;s the whole story. The data clusters aren&#39;t touched. The bits are still on the disk.</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Press Delete&quot;] --&gt; B[&quot;File moved to Recycle Bin: rename + move only&quot;]
+    B --&gt; C[&quot;Empty Recycle Bin / Shift+Delete&quot;]
+    C --&gt; D[&quot;MFT record marked not in use&quot;]
+    C --&gt; E[&quot;Directory index entry removed&quot;]
+    C --&gt; F[&quot;Clusters marked free in $Bitmap&quot;]
+    D --&gt; G[&quot;Data clusters untouched, still on disk&quot;]
+    E --&gt; G
+    F --&gt; G
+</code></pre>
+<h3>Why the OS Works This Way</h3>
+<p><strong>The reason: speed.</strong> Erasing a 5 GB file would take as long as writing exactly 5 GB. Marking the records as free takes <strong>milliseconds</strong>.</p>
+<h2>Why &quot;The Name Is No Longer Attached to the Data&quot;</h2>
+<p>After deletion, <strong>the link between the name and the data</strong> (the MFT record, or the pointer inside it) <strong>disappears</strong>. The content still sits in clusters, but <strong>nothing officially says that those clusters belong to <code>report.docx</code></strong>.</p>
+<p>This brings us to two recovery methods in forensics:</p>
+<h3>Metadata-Based Recovery</h3>
+<p>If the MFT record <strong>hasn&#39;t been reused</strong>, the tool <strong>can still read the old record</strong> (the name, size, timestamps, and cluster list) and restores the file <strong>with its original name and dates</strong>. <strong>This works best immediately after deletion.</strong></p>
+<h3>File Carving</h3>
+<p>If the MFT record <strong>has been reused</strong>, the tool <strong>ignores the file system</strong> and scans the raw clusters looking for <strong>known file signatures (magic numbers)</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>File Type</th>
+<th>Signature (Magic Number)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>JPEG</td>
+<td>Starts with <code>FF D8 FF</code> and ends with <code>FF D9</code></td>
+</tr>
+<tr>
+<td>PDF</td>
+<td>Starts with <code>%PDF</code></td>
+</tr>
+<tr>
+<td>ZIP/DOCX/XLSX</td>
+<td>Starts with <code>PK</code> (<code>50 4B 03 04</code>)</td>
+</tr>
+<tr>
+<td>PNG</td>
+<td>Starts with <code>89 50 4E 47</code></td>
+</tr>
+</tbody></table>
+<p>The tool copies <strong>everything from the header to the footer</strong>. The file comes back <strong>without its original name</strong> (you&#39;ll get it as <code>f1234567.jpg</code>, for example).</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Deleted file&quot;] --&gt; B{&quot;Was the MFT record reused?&quot;}
+    B --&gt;|&quot;No&quot;| C[&quot;Metadata-based recovery: original name and dates&quot;]
+    B --&gt;|&quot;Yes&quot;| D[&quot;File carving: scan raw clusters for signatures&quot;]
+    D --&gt; E[&quot;Recovered without original name&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+This is a clean interview explanation: &quot;Deletion breaks the link between a file&#39;s name and its content, not the content itself. If the link&#39;s record is intact, we recover it with its name. If not, we recover it by recognizing its signature instead.&quot;</p>
+</blockquote>
+<h2>When Is the Data Really Gone</h2>
+<p><strong>Only when the clusters are overwritten with new data.</strong> After deletion, the clusters are <strong>free</strong>, so any new file can land on them. How long recovery remains possible depends on:</p>
+<ul>
+<li>The amount of new data being written to the disk (a busy system overwrites quickly, a quiet one slowly).</li>
+<li>Whether the operating system reuses <strong>exactly the same clusters</strong>.</li>
+<li>Partial overwrites allow <strong>partial recovery</strong>.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;File deleted&quot;] --&gt; B[&quot;Clusters marked free&quot;]
+    B --&gt; C{&quot;New data written to same clusters?&quot;}
+    C --&gt;|&quot;Not yet&quot;| D[&quot;Fully recoverable&quot;]
+    C --&gt;|&quot;Partially&quot;| E[&quot;Partially recoverable&quot;]
+    C --&gt;|&quot;Fully overwritten&quot;| F[&quot;Unrecoverable&quot;]
+</code></pre>
+<h2>Common Forensic Tools</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Autopsy / The Sleuth Kit</strong></td>
+<td>A complete, free forensic suite</td>
+</tr>
+<tr>
+<td><strong>FTK Imager</strong></td>
+<td>Creating a forensic image and browsing deleted files</td>
+</tr>
+<tr>
+<td><strong>FTK, EnCase, X-Ways</strong></td>
+<td>Commercial tools</td>
+</tr>
+<tr>
+<td><strong>PhotoRec</strong></td>
+<td>File carving and partition recovery, free</td>
+</tr>
+<tr>
+<td><strong>Recuva</strong></td>
+<td>A simple end-user tool</td>
+</tr>
+<tr>
+<td><strong>Bulk Extractor, Volatility</strong></td>
+<td>Memory and artifact analysis</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Forensic best practice: never work on the original disk. Make a bit-for-bit image, use a write blocker so the original isn&#39;t modified, hash the image (SHA-256) to prove integrity, then analyze the copy. This chain of evidence matters legally, not just technically.</p>
+</blockquote>
+<h2>HDD Versus SSD: How Each Stores Data</h2>
+<h3>HDD: Overwrite in Place</h3>
+<p>An <strong>HDD (hard disk drive)</strong> stores data <strong>magnetically</strong> on spinning platters, with a read/write head moving over them. The operating system can <strong>write to exactly the same physical location again and again</strong> (overwrite in place). If the operating system overwrites a specific location with new data, <strong>the old data at that location is gone</strong>.</p>
+<h3>SSD: Three Rules That Change Everything</h3>
+<p>An <strong>SSD (solid state drive)</strong> stores data electronically in <strong>NAND flash cells</strong>, grouped into <strong>pages</strong> (about 4-16 KB), which in turn are grouped into <strong>blocks</strong> (hundreds of pages).</p>
+<p>Three rules make the SSD very different:</p>
+<ol>
+<li><strong>A page can only be written when it&#39;s empty (erased).</strong></li>
+<li><strong>Erasing happens only on a whole block</strong>, not a single page.</li>
+<li><strong>Each cell wears out after a limited number of erase cycles.</strong></li>
+</ol>
+<p>Because of these rules, the SSD <strong>can&#39;t overwrite a page in place</strong>. To change data, it writes the new version to <strong>another page that&#39;s already empty</strong>, and marks the old page as <strong>stale (invalid)</strong>. Later, it erases whole blocks in the background.</p>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph HDD[&quot;HDD&quot;]
+        A[&quot;Write to location X&quot;] --&gt; B[&quot;Old data at X is overwritten, gone&quot;]
+    end
+    subgraph SSD[&quot;SSD&quot;]
+        C[&quot;Write to location X&quot;] --&gt; D[&quot;Cannot overwrite in place&quot;]
+        D --&gt; E[&quot;New data written to a different, already-erased page&quot;]
+        E --&gt; F[&quot;Old page marked stale, erased later in background&quot;]
+    end
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+This is why file-level secure deletion on an SSD is fundamentally unreliable: the &quot;deleted&quot; data may still sit in a stale page somewhere on the drive, invisible to the file system but still physically present until the background erase cycle reaches it.</p>
+</blockquote>
+<h2>How to Really Delete Information Forever</h2>
+<p>Your method depends on the storage type and the situation.</p>
+<h3>For a Single File or Folder on an HDD</h3>
+<ul>
+<li>Use a secure-delete tool that overwrites the data (<strong>SDelete</strong>, <code>cipher /w</code>, <strong>Eraser</strong>, <code>shred</code> on Linux).</li>
+<li><strong>A single overwrite pass is enough on modern drives.</strong></li>
+<li><strong>NIST SP 800-88</strong> states that a single overwrite is sufficient for modern HDDs.</li>
+</ul>
+<h3>For SSDs and Flash</h3>
+<ul>
+<li>File-level overwriting is <strong>unreliable</strong> (because of wear leveling and remapping).</li>
+<li><strong>The best approach:</strong> use <strong>full-disk encryption</strong> from the start (<strong>BitLocker, FileVault, LUKS</strong>). Then deleting the encryption key makes everything <strong>unreadable</strong>. This is called <strong>cryptographic erase</strong>.</li>
+<li>To wipe an entire SSD: use the manufacturer&#39;s tool or the drive&#39;s built-in commands: <strong>ATA Secure Erase, NVMe Sanitize, or NVMe Format with secure erase</strong>. These commands tell the controller itself to erase every cell, including the hidden areas.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;HDD: single-pass overwrite tool&quot;] --&gt; B[&quot;Sufficient per NIST 800-88&quot;]
+    C[&quot;SSD: file-level overwrite&quot;] --&gt; D[&quot;Unreliable&quot;]
+    D --&gt; E[&quot;Best: full-disk encryption + key deletion (cryptographic erase)&quot;]
+    D --&gt; F[&quot;Whole-drive wipe: ATA Secure Erase / NVMe Sanitize&quot;]
+</code></pre>
+<h2>Disposal, Reuse, and Forgotten Copies</h2>
+<h3>NIST 800-88: Clear, Purge, Destroy</h3>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Clear</strong></td>
+<td>A logical overwrite</td>
+</tr>
+<tr>
+<td><strong>Purge</strong></td>
+<td>Secure erasure, resistant to advanced laboratory techniques</td>
+</tr>
+<tr>
+<td><strong>Destroy</strong></td>
+<td>Physical destruction: shredding, disintegration, or incineration</td>
+</tr>
+</tbody></table>
+<p><strong>For extremely sensitive data, or a failed disk that can&#39;t be wiped, destroy it physically.</strong></p>
+<h3>Don&#39;t Forget the Copies</h3>
+<p><strong>Don&#39;t forget the copies:</strong> backups, cloud storage, email, USB drives, shadow copies, other devices, printed copies. <strong>If a single copy survives, the information isn&#39;t truly deleted.</strong></p>
+<blockquote>
+<p>[!IMPORTANT]
+Securely wiping the original device means nothing if a copy of the same sensitive file still exists in a backup, an email sent years ago, or a forgotten USB drive. True deletion requires accounting for every copy, not just the one you remembered.</p>
+</blockquote>
+<h2>SDelete (Sysinternals) in Windows</h2>
+<h3>How It Works</h3>
+<p><strong>SDelete</strong> is a free tool from <strong>Microsoft Sysinternals</strong> that securely deletes files by overwriting them before removal, and it can also overwrite free space.</p>
+<ul>
+<li>It overwrites the file&#39;s data clusters (once by default) with a specific pattern.</li>
+<li>It renames the file <strong>several times</strong> before deleting it, to wipe the name from the directory and the MFT record.</li>
+<li>Then it deletes the file.</li>
+<li>For free space, it creates a huge temporary file that fills the disk and then removes it, so the old data in the free clusters gets overwritten. It also fills small MFT-resident files.</li>
+</ul>
+<h3>Common Commands</h3>
+<pre><code class="language-bash">sdelete64 secret.docx              # securely delete one file
+sdelete64 -p 3 secret.docx         # 3 overwrite passes
+sdelete64 -s C:\Temp\OldProject    # recurse into a folder
+sdelete64 -c C:                    # cleanse free space on drive C
+sdelete64 -z C:                    # zero free space, used for VM disk shrinking
+sdelete64 -r secret.docx           # remove read-only attribute if needed
+</code></pre>
+<p><strong>Always confirm the options with <code>sdelete64 -?</code></strong>, because they differ slightly between versions.</p>
+<p><strong>The built-in alternative:</strong> <code>cipher /w:C:\</code> overwrites the free space on the volume.</p>
+<blockquote>
+<p>[!NOTE]
+SDelete&#39;s rename-then-delete step is a small but important detail: overwriting the content alone is not enough if the file&#39;s name still sits in the MFT and directory index, so SDelete scrubs the name itself before the final delete.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Understanding what survives deletion informs how incident response teams handle evidence preservation</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Knowledge of recovery techniques helps assess whether an organization&#39;s data disposal practices are actually secure</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>NIST 800-88&#39;s Clear/Purge/Destroy model is a standard, auditable requirement for data disposal policy</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud providers implement cryptographic erase as the standard deletion model for virtualized storage</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cluster</td>
+<td>A fixed-size block (typically 4 KB) on disk where file data is physically stored</td>
+</tr>
+<tr>
+<td>MFT</td>
+<td>Master File Table, the NTFS structure holding file metadata</td>
+</tr>
+<tr>
+<td>Metadata-Based Recovery</td>
+<td>Forensic recovery using an intact MFT record to restore a file with its original name</td>
+</tr>
+<tr>
+<td>File Carving</td>
+<td>Forensic recovery by scanning raw disk data for known file signatures, without relying on file system metadata</td>
+</tr>
+<tr>
+<td>Magic Number</td>
+<td>A file signature, a fixed byte sequence identifying a file type</td>
+</tr>
+<tr>
+<td>Write Blocker</td>
+<td>A forensic tool preventing any modification to the original evidence disk during analysis</td>
+</tr>
+<tr>
+<td>Wear Leveling</td>
+<td>An SSD technique spreading writes across cells to extend lifespan</td>
+</tr>
+<tr>
+<td>Cryptographic Erase</td>
+<td>Making encrypted data permanently unreadable by deleting its encryption key</td>
+</tr>
+<tr>
+<td>NIST SP 800-88</td>
+<td>A NIST publication defining Clear, Purge, and Destroy levels of data sanitization</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Deletion removes the pointer, not the content:</strong> the data stays on the disk until it&#39;s overwritten.</li>
+<li><strong>NTFS separates data (clusters) from metadata (the MFT record):</strong> and the link between them is the MFT record.</li>
+<li><strong>The Recycle Bin is just a rename and move:</strong> actual deletion only happens when you empty it or use Shift+Delete.</li>
+<li><strong>Two recovery paths exist:</strong> metadata-based recovery (the name is intact) and file carving (the signature only, without a name).</li>
+<li><strong>Data is truly gone only after the clusters are overwritten.</strong></li>
+<li><strong>HDDs overwrite in place; SSDs cannot:</strong> which makes file-level secure deletion unreliable on an SSD.</li>
+<li><strong>Secure deletion differs by storage type:</strong> a single overwrite for an HDD, and full-disk encryption + cryptographic erase or the manufacturer&#39;s commands for an SSD.</li>
+<li><strong>NIST 800-88 defines three disposal levels:</strong> Clear, Purge, and Destroy, depending on the data&#39;s sensitivity.</li>
+<li><strong>Forgotten copies defeat secure deletion entirely:</strong> backups, emails, USB drives, and printed copies.</li>
+<li><strong>SDelete overwrites content and scrubs the file name before deleting.</strong></li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/impossible-travel-and-vpn-detection/"><small>Previous</small>Impossible Travel &amp; VPN Detection</a>
+        <a class="next" href="notes/essentials/http-requests-responses-and-headers/"><small>Next</small>HTTP Requests, Responses &amp; Headers</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

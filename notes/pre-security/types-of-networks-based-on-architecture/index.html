@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types of Networks — Based on Architecture | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how networks are designed in terms of Architecture, the difference between Peer-to-Peer and Client/Server, and why this choice directly…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/types-of-networks-based-on-architecture/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/types-of-networks-based-on-architecture/">
+<meta property="og:title" content="Types of Networks — Based on Architecture | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how networks are designed in terms of Architecture, the difference between Peer-to-Peer and Client/Server, and why this choice directly…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/types-of-networks-based-on-architecture.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Types of Networks — Based on Architecture, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Types of Networks — Based on Architecture","description":"You'll understand how networks are designed in terms of Architecture, the difference between Peer-to-Peer and Client/Server, and why this choice directly…","url":"https://ammaryasser28.github.io/notes/pre-security/types-of-networks-based-on-architecture/","image":"https://ammaryasser28.github.io/og/pre-security/types-of-networks-based-on-architecture.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-10"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Types of Networks — Based on Architecture","item":"https://ammaryasser28.github.io/notes/pre-security/types-of-networks-based-on-architecture/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Types of Networks — Based on Architecture</li></ol></nav>
+      <header class="note-head"><h1>Types of Networks — Based on Architecture</h1>
+        <p class="meta">Pre-Security · Network Fundamentals · Note 3 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي الشبكات بتتصمم من ناحية الـ Architecture، الفرق بين الـ Peer-to-Peer والـ Client/Server، وليه الاختيار ده بيأثر بشكل مباشر على مستوى الـ Security والـ Control اللي هتقدر تفرضه كـ SOC Analyst على الشبكة.</p>
+</blockquote>
+<h1>Network Architecture Types (Peer-to-Peer vs Client/Server)</h1>
+
+<hr>
+<h2>Introduction</h2>
+<p>الشبكات مش بس بتتصنف حسب المساحة الجغرافية اللي بتغطيها، لكن كمان بتتصنف حسب طريقة الـ Architecture اللي بتتبني بيها، يعني إزاي الأجهزة بتتواصل مع بعضها ومين المسؤول عن توفير الـ Resources والخدمات.</p>
+<p>فيه نوعين أساسيين من الـ Architecture:</p>
+<pre><code class="language-mermaid">flowchart LR
+    Architecture[&quot;Network Architecture&quot;] --&gt; P2P[&quot;Peer-to-Peer (P2P)&quot;]
+    Architecture --&gt; CS[&quot;Client/Server&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+الفرق الأساسي بين النوعين هو وجود أو غياب <strong>Centralized Control</strong>. الـ P2P مفيهوش جهة مركزية بتتحكم في الشبكة، بينما الـ Client/Server فيه Server مركزي بيتحكم في كل حاجة.</p>
+</blockquote>
+<hr>
+<h2>Peer-to-Peer (P2P) Architecture</h2>
+<p>في الـ P2P Architecture، كل الأجهزة (Peers) متوصلة ببعض مباشرة من غير أي Server مركزي. كل جهاز ممكن يشتغل كـ Client وكـ Server في نفس الوقت، يعني يطلب خدمة ويقدم خدمة كمان.</p>
+<pre><code class="language-mermaid">flowchart LR
+    PC1[&quot;Peer 1&quot;] --- PC2[&quot;Peer 2&quot;]
+    PC1 --- PC3[&quot;Peer 3&quot;]
+    PC2 --- PC3
+    PC2 --- PC4[&quot;Peer 4&quot;]
+</code></pre>
+<p>المهام والمسؤوليات موزعة على كل الـ Peers، وده بيخلي النوع ده مناسب للشبكات الصغيرة (غالبًا لحد 10 أجهزة). الاتصال بيحصل بشكل مباشر بين الأجهزة، سواء عن طريق الإنترنت أو شبكة محلية.</p>
+<h3>Common Use Cases</h3>
+<ul>
+<li>File sharing</li>
+<li>Small business networks</li>
+<li>Educational or temporary setups</li>
+</ul>
+<h3>Advantages and Disadvantages</h3>
+<table>
+<thead>
+<tr>
+<th>✅ Advantages</th>
+<th>❌ Disadvantages</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Low cost, as no dedicated server is required</td>
+<td>Difficult to enforce centralized security policies</td>
+</tr>
+<tr>
+<td>Simple design and easy implementation</td>
+<td>Each peer must be managed individually</td>
+</tr>
+<tr>
+<td>Easy setup and management due to built-in OS support</td>
+<td>Performance and efficiency decrease as the network grows</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+غياب الـ Centralized Control في الـ P2P معناه إن مفيش جهة واحدة تقدر تفرض Security Policies موحدة على كل الأجهزة. لو جهاز واحد جوه الشبكة اتخترق (Compromised)، صعب جدًا تتابع أو تتحكم في باقي الأجهزة لأن كل واحد فيهم مستقل بذاته.</p>
+</blockquote>
+<p>من ناحية الـ SOC، مراقبة شبكات الـ P2P بتكون تحدي حقيقي لأن:</p>
+<ul>
+<li>مفيش <strong>Centralized Logging</strong> يجمع كل الأحداث في مكان واحد</li>
+<li>كل جهاز محتاج يتراقب لوحده (Local Firewall, Local AV/EDR)</li>
+<li>بروتوكولات الـ P2P (زي BitTorrent) ممكن تتستغل لنقل بيانات أو Malware من غير ما تعدي على أي Central Point تقدر تراقبه</li>
+</ul>
+<hr>
+<h2>Client/Server Architecture</h2>
+<p>في الـ Client/Server Architecture، فيه جهاز مركزي وقوي اسمه <strong>Server</strong> بيوفر الخدمات والموارد والبيانات لأجهزة تانية اسمها <strong>Clients</strong>. الـ Clients بتطلب الخدمة، والـ Server بيعالج الطلب ويرد عليه.</p>
+<pre><code class="language-mermaid">flowchart TB
+    Server[&quot;Server&quot;]
+    Server --- Client1[&quot;Client 1&quot;]
+    Server --- Client2[&quot;Client 2&quot;]
+    Server --- Client3[&quot;Client 3&quot;]
+    Server --- Client4[&quot;Client 4&quot;]
+</code></pre>
+<p>الـ Server هنا هو قلب الشبكة (Core of the Network)، وبيوفر Centralized Control وأمان أعلى وقابلية أكبر للتوسع (Scalability). النوع ده مستخدم بكثرة في الشبكات المتوسطة والكبيرة.</p>
+<h3>Common Use Cases</h3>
+<ul>
+<li>Corporate networks</li>
+<li>Web applications</li>
+<li>Databases and enterprise systems</li>
+</ul>
+<h3>Advantages and Disadvantages</h3>
+<table>
+<thead>
+<tr>
+<th>✅ Advantages</th>
+<th>❌ Disadvantages</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Centralized data management and updates</td>
+<td>Server failure can disrupt client access</td>
+</tr>
+<tr>
+<td>Enhanced security and access control</td>
+<td>Higher cost for hardware and software</td>
+</tr>
+<tr>
+<td>Better scalability and stability</td>
+<td>Requires skilled administrators for management</td>
+</tr>
+<tr>
+<td>Dedicated Network Operating System (NOS) support</td>
+<td></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+وجود Server مركزي معناه إن الـ Server نفسه بيبقى <strong>Single Point of Failure</strong> وكمان <strong>High-Value Target</strong> للمهاجمين، لأن لو الـ Attacker قدر يخترق الـ Server، هيقدر يوصل لكل الـ Clients اللي بتعتمد عليه.</p>
+</blockquote>
+<p>من ناحية الـ SOC، الـ Client/Server Architecture أسهل بكتير في المراقبة لأن:</p>
+<ul>
+<li>الـ Logs كلها بتتجمع مركزيًا (Centralized Logging عن طريق SIEM)</li>
+<li>سهل تطبيق <strong>Access Control Policies</strong> موحدة على مستوى الـ Server</li>
+<li>الـ Authentication والـ Authorization بيتحكم فيهم من مكان واحد (زي Active Directory Domain Controller)</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+راقب دايمًا الـ Windows Event ID <strong>4624 / 4625</strong> (Logon Success/Failure) على الـ Servers، لأنها أول مكان يظهر فيه أي محاولة Brute Force أو Unauthorized Access على الـ Server المركزي.</p>
+</blockquote>
+<hr>
+<h2>Architecture Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Peer-to-Peer (P2P)</th>
+<th>Client/Server</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Central Control</td>
+<td>None</td>
+<td>Centralized on the Server</td>
+</tr>
+<tr>
+<td>Scalability</td>
+<td>Poor (best for small networks)</td>
+<td>High (suitable for large networks)</td>
+</tr>
+<tr>
+<td>Security Management</td>
+<td>Decentralized, hard to enforce</td>
+<td>Centralized, easier to enforce</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Low</td>
+<td>Higher (dedicated hardware/software)</td>
+</tr>
+<tr>
+<td>Single Point of Failure</td>
+<td>No single point, but harder to secure</td>
+<td>Yes, the Server</td>
+</tr>
+<tr>
+<td>Logging &amp; Monitoring</td>
+<td>Distributed, difficult to aggregate</td>
+<td>Centralized, easier for SIEM integration</td>
+</tr>
+<tr>
+<td>Typical Scale</td>
+<td>Up to ~10 devices</td>
+<td>Medium to large organizations</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    P2P[&quot;P2P Architecture&quot;] --&gt;|No Central Control| Weakness1[&quot;Hard to Monitor&quot;]
+    CS[&quot;Client/Server Architecture&quot;] --&gt;|Central Control| Strength1[&quot;Easier to Monitor via SIEM&quot;]
+    CS --&gt;|Central Control| Weakness2[&quot;Server = Single Point of Failure&quot;]
+</code></pre>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+كـ SOC Analyst، أول حاجة تحتاج تعرفها عن أي شبكة بتحللها هي نوع الـ Architecture بتاعها، لأن ده بيحدد إزاي هتجمع الـ Logs وإزاي هتراقب الـ Traffic.</p>
+</blockquote>
+<ul>
+<li>في <strong>P2P</strong>: التركيز بيكون على الـ Endpoint Security (Local EDR/AV) لكل جهاز لوحده، لأن مفيش نقطة مركزية تجمع منها الـ Logs</li>
+<li>في <strong>Client/Server</strong>: التركيز بيكون على تأمين الـ Server نفسه (Hardening, Patch Management, Access Control) بالإضافة لمراقبة الـ Client Requests جواه، ودمج الـ Logs في SIEM واحد للتحليل المركزي</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+أغلب بيئات العمل الحقيقية (Enterprise Environments) بتعتمد على Client/Server Architecture، لأنها بتوفر مستوى Control وVisibility أعلى بكتير، وده اللي بيسهل مهمة الـ SOC Team في الـ Detection والـ Response.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الشبكات بتتصنف من ناحية الـ Architecture لنوعين رئيسيين: <strong>Peer-to-Peer (P2P)</strong> و <strong>Client/Server</strong></li>
+<li><strong>P2P</strong>: كل الأجهزة متساوية، مفيش Server مركزي، مناسب للشبكات الصغيرة (حتى 10 أجهزة)، لكن صعب تأمينه بشكل مركزي</li>
+<li><strong>Client/Server</strong>: فيه Server مركزي بيوفر الخدمات، بيدي Centralized Control وSecurity أفضل، لكن الـ Server نفسه بيبقى Single Point of Failure وهدف رئيسي للمهاجمين</li>
+<li>من ناحية الـ SOC: P2P محتاج تركيز على الـ Endpoint Security لكل جهاز، بينما Client/Server محتاج تركيز على تأمين ومراقبة الـ Server المركزي عن طريق SIEM</li>
+<li>الأغلبية في بيئات الـ Enterprise بتستخدم Client/Server لأنها بتوفر Visibility وControl أعلى بكتير</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how networks are designed in terms of Architecture, the difference between Peer-to-Peer and Client/Server, and why this choice directly affects the level of Security and Control you&#39;ll be able to enforce on the network as a SOC Analyst.</p>
+</blockquote>
+<h1>Network Architecture Types (Peer-to-Peer vs Client/Server)</h1>
+
+<hr>
+<h2>Introduction</h2>
+<p>Networks aren&#39;t only classified by the geographic area they cover; they&#39;re also classified by the Architecture they&#39;re built on, meaning how the devices communicate with each other and who is responsible for providing the Resources and services.</p>
+<p>There are two main types of Architecture:</p>
+<pre><code class="language-mermaid">flowchart LR
+    Architecture[&quot;Network Architecture&quot;] --&gt; P2P[&quot;Peer-to-Peer (P2P)&quot;]
+    Architecture --&gt; CS[&quot;Client/Server&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+The key difference between the two types is the presence or absence of <strong>Centralized Control</strong>. P2P has no central authority controlling the network, while Client/Server has a central Server that controls everything.</p>
+</blockquote>
+<hr>
+<h2>Peer-to-Peer (P2P) Architecture</h2>
+<p>In a P2P Architecture, all the devices (Peers) are connected to each other directly without any central Server. Each device can act as both a Client and a Server at the same time, meaning it can request a service and provide one too.</p>
+<pre><code class="language-mermaid">flowchart LR
+    PC1[&quot;Peer 1&quot;] --- PC2[&quot;Peer 2&quot;]
+    PC1 --- PC3[&quot;Peer 3&quot;]
+    PC2 --- PC3
+    PC2 --- PC4[&quot;Peer 4&quot;]
+</code></pre>
+<p>Tasks and responsibilities are distributed across all the Peers, which makes this type suitable for small networks (usually up to 10 devices). Communication happens directly between the devices, whether over the internet or a local network.</p>
+<h3>Common Use Cases</h3>
+<ul>
+<li>File sharing</li>
+<li>Small business networks</li>
+<li>Educational or temporary setups</li>
+</ul>
+<h3>Advantages and Disadvantages</h3>
+<table>
+<thead>
+<tr>
+<th>✅ Advantages</th>
+<th>❌ Disadvantages</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Low cost, as no dedicated server is required</td>
+<td>Difficult to enforce centralized security policies</td>
+</tr>
+<tr>
+<td>Simple design and easy implementation</td>
+<td>Each peer must be managed individually</td>
+</tr>
+<tr>
+<td>Easy setup and management due to built-in OS support</td>
+<td>Performance and efficiency decrease as the network grows</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+The absence of Centralized Control in P2P means there&#39;s no single authority that can enforce unified Security Policies on all the devices. If one device inside the network is Compromised, it&#39;s very hard to track or control the rest of the devices, because each of them is independent.</p>
+</blockquote>
+<p>From the SOC&#39;s perspective, monitoring P2P networks is a real challenge because:</p>
+<ul>
+<li>There&#39;s no <strong>Centralized Logging</strong> collecting all the events in one place</li>
+<li>Each device needs to be monitored individually (Local Firewall, Local AV/EDR)</li>
+<li>P2P protocols (such as BitTorrent) can be exploited to transfer data or Malware without passing through any Central Point you can monitor</li>
+</ul>
+<hr>
+<h2>Client/Server Architecture</h2>
+<p>In a Client/Server Architecture, there&#39;s a powerful central device called a <strong>Server</strong> that provides services, resources, and data to other devices called <strong>Clients</strong>. The Clients request the service, and the Server processes the request and responds to it.</p>
+<pre><code class="language-mermaid">flowchart TB
+    Server[&quot;Server&quot;]
+    Server --- Client1[&quot;Client 1&quot;]
+    Server --- Client2[&quot;Client 2&quot;]
+    Server --- Client3[&quot;Client 3&quot;]
+    Server --- Client4[&quot;Client 4&quot;]
+</code></pre>
+<p>The Server here is the Core of the Network, and it provides Centralized Control, stronger security, and greater Scalability. This type is widely used in medium and large networks.</p>
+<h3>Common Use Cases</h3>
+<ul>
+<li>Corporate networks</li>
+<li>Web applications</li>
+<li>Databases and enterprise systems</li>
+</ul>
+<h3>Advantages and Disadvantages</h3>
+<table>
+<thead>
+<tr>
+<th>✅ Advantages</th>
+<th>❌ Disadvantages</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Centralized data management and updates</td>
+<td>Server failure can disrupt client access</td>
+</tr>
+<tr>
+<td>Enhanced security and access control</td>
+<td>Higher cost for hardware and software</td>
+</tr>
+<tr>
+<td>Better scalability and stability</td>
+<td>Requires skilled administrators for management</td>
+</tr>
+<tr>
+<td>Dedicated Network Operating System (NOS) support</td>
+<td></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Having a central Server means the Server itself becomes a <strong>Single Point of Failure</strong> and also a <strong>High-Value Target</strong> for attackers, because if the Attacker manages to compromise the Server, they&#39;ll be able to reach all the Clients that depend on it.</p>
+</blockquote>
+<p>From the SOC&#39;s perspective, a Client/Server Architecture is much easier to monitor because:</p>
+<ul>
+<li>All the Logs are collected centrally (Centralized Logging through a SIEM)</li>
+<li>It&#39;s easy to apply unified <strong>Access Control Policies</strong> at the Server level</li>
+<li>Authentication and Authorization are controlled from one place (such as an Active Directory Domain Controller)</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Always monitor Windows Event IDs <strong>4624 / 4625</strong> (Logon Success/Failure) on Servers, because they&#39;re the first place any Brute Force or Unauthorized Access attempt against the central Server shows up.</p>
+</blockquote>
+<hr>
+<h2>Architecture Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Peer-to-Peer (P2P)</th>
+<th>Client/Server</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Central Control</td>
+<td>None</td>
+<td>Centralized on the Server</td>
+</tr>
+<tr>
+<td>Scalability</td>
+<td>Poor (best for small networks)</td>
+<td>High (suitable for large networks)</td>
+</tr>
+<tr>
+<td>Security Management</td>
+<td>Decentralized, hard to enforce</td>
+<td>Centralized, easier to enforce</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Low</td>
+<td>Higher (dedicated hardware/software)</td>
+</tr>
+<tr>
+<td>Single Point of Failure</td>
+<td>No single point, but harder to secure</td>
+<td>Yes, the Server</td>
+</tr>
+<tr>
+<td>Logging &amp; Monitoring</td>
+<td>Distributed, difficult to aggregate</td>
+<td>Centralized, easier for SIEM integration</td>
+</tr>
+<tr>
+<td>Typical Scale</td>
+<td>Up to ~10 devices</td>
+<td>Medium to large organizations</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    P2P[&quot;P2P Architecture&quot;] --&gt;|No Central Control| Weakness1[&quot;Hard to Monitor&quot;]
+    CS[&quot;Client/Server Architecture&quot;] --&gt;|Central Control| Strength1[&quot;Easier to Monitor via SIEM&quot;]
+    CS --&gt;|Central Control| Weakness2[&quot;Server = Single Point of Failure&quot;]
+</code></pre>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+As a SOC Analyst, the first thing you need to know about any network you&#39;re analyzing is its Architecture type, because that determines how you&#39;ll collect the Logs and how you&#39;ll monitor the Traffic.</p>
+</blockquote>
+<ul>
+<li>In <strong>P2P</strong>: the focus is on Endpoint Security (Local EDR/AV) for each device individually, because there&#39;s no central point to collect Logs from</li>
+<li>In <strong>Client/Server</strong>: the focus is on securing the Server itself (Hardening, Patch Management, Access Control), in addition to monitoring the Client Requests within it, and integrating the Logs into a single SIEM for centralized analysis</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+Most real work environments (Enterprise Environments) rely on a Client/Server Architecture, because it provides a much higher level of Control and Visibility, which makes the SOC Team&#39;s Detection and Response work easier.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>In terms of Architecture, networks are classified into two main types: <strong>Peer-to-Peer (P2P)</strong> and <strong>Client/Server</strong></li>
+<li><strong>P2P</strong>: all devices are equal, there&#39;s no central Server, it&#39;s suitable for small networks (up to 10 devices), but it&#39;s hard to secure centrally</li>
+<li><strong>Client/Server</strong>: there&#39;s a central Server providing the services, which gives Centralized Control and better Security, but the Server itself becomes a Single Point of Failure and a primary target for attackers</li>
+<li>From the SOC&#39;s perspective: P2P requires a focus on Endpoint Security for each device, while Client/Server requires a focus on securing and monitoring the central Server through a SIEM</li>
+<li>Most Enterprise environments use Client/Server because it provides much greater Visibility and Control</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/types-of-networks-based-on-area-covered/"><small>Previous</small>Types of Networks — Based on Area Covered</a>
+        <a class="next" href="notes/pre-security/network-topology/"><small>Next</small>Network Topology</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

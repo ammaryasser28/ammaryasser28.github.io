@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identifying and Handling Suspicious Files | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We&#39;ll understand how to handle suspicious files safely, which safe analysis environment to choose, and how to move malicious files without putting anyone…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/identifying-and-handling-suspicious-files/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/identifying-and-handling-suspicious-files/">
+<meta property="og:title" content="Identifying and Handling Suspicious Files | Blue Team Notes">
+<meta property="og:description" content="We&#39;ll understand how to handle suspicious files safely, which safe analysis environment to choose, and how to move malicious files without putting anyone…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/identifying-and-handling-suspicious-files.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Identifying and Handling Suspicious Files, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Identifying and Handling Suspicious Files","description":"We'll understand how to handle suspicious files safely, which safe analysis environment to choose, and how to move malicious files without putting anyone…","url":"https://ammaryasser28.github.io/notes/sec450/identifying-and-handling-suspicious-files/","image":"https://ammaryasser28.github.io/og/sec450/identifying-and-handling-suspicious-files.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-07-19","datePublished":"2026-07-19"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Identifying and Handling Suspicious Files","item":"https://ammaryasser28.github.io/notes/sec450/identifying-and-handling-suspicious-files/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Identifying and Handling Suspicious Files</li></ol></nav>
+      <header class="note-head"><h1>Identifying and Handling Suspicious Files</h1>
+        <p class="meta">SANS SEC450 · 450.3 - Understanding Hosts, Logs, and Files · Note 21 of 23 · Updated <time datetime="2026-07-19">19 Jul 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هنفهم إزاي نتعامل مع الملفات المشبوهة بأمان، وأنهي بيئة تحليل آمنة نختارها، وإزاي ننقل الملفات الخبيثة من غير ما نعرّض حد للخطر، وهنعرف أشهر أنواع الملفات اللي بتتحول لسلاح (Weaponized)، وأخيرًا هنتعلم طرق سريعة نفرّق بيها بين الملف السليم والملف الخبيث زي الـ Hashing والـ Digital Signatures والـ Static/Dynamic Analysis.</p>
+</blockquote>
+
+<h2>Introduction</h2>
+<p>من أهم المهام اللي هتقابلها كعضو في الـ Blue Team إنك تقرر هل ملف معين خبيث ولا لا. في الـ Section اللي فاتت اتكلمنا عن إزاي نعرف نوع الملف، لكن دلوقتي هنعمق أكتر ونتكلم عن <strong>الفرز السريع (Triage)</strong> وإزاي نتعامل مع الملفات دي بأمان تام من غير ما نصيب نفسنا أو غيرنا.</p>
+<h2>التعامل الآمن مع الملفات الخبيثة</h2>
+<h3>قواعد أساسية لتحليل الـ Malware</h3>
+<ol>
+<li><strong>مايستخدمش نظام معاك عليه بيانات مهمة</strong> — أبدًا متستخدمش جهازك الأساسي.</li>
+<li><strong>استخدم نظام مفصول عن الشبكة</strong>، أو على الأقل شبكة منفصلة تمامًا عن أي حاجة تهمك.</li>
+<li><strong>استخدم Host Operating System آمن ومُحصّن (Hardened)</strong> — يُفضّل Linux لأنه هدف أقل شيوعًا من Windows.</li>
+<li><strong>حلّل الـ Malware جوه Virtual Machine</strong>:<ul>
+<li>اختار الـ VM بعناية! حاول تخلي نظام التشغيل <strong>مش متوافق</strong> مع الفيروس المفروض إنه بيهاجمه (مثال: حلّل فيروسات Windows على Linux) عشان تحصل على طبقة أمان إضافية.</li>
+<li>خد <strong>Snapshot</strong> قبل ما تبدأ.</li>
+<li>انقل الـ Malware جوه الـ VM وابدأ التحليل.</li>
+<li>ارجع للـ Snapshot (Revert) بعد ما تخلص.</li>
+</ul>
+</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    A[Isolated hardened host OS] --&gt; B[Virtual Machine]
+    B --&gt; C[Take snapshot]
+    C --&gt; D[Move malware into VM and analyze]
+    D --&gt; E[Revert to snapshot]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+الهدف الأساسي هو التحقيق في الملف من غير ما تتصاب بنفسك. أفضل إجابة على السؤال ده: استخدم نظام تشغيل <strong>مش قادر أصلًا ينفّذ الكود</strong> اللي بتحلله (إلا لو بتعمل Dynamic Analysis عن قصد).</p>
+</blockquote>
+<h3>اختيار نظام التشغيل المناسب</h3>
+<table>
+<thead>
+<tr>
+<th>الملف المشبوه</th>
+<th>نظام التحليل الموصى به</th>
+<th>السبب</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows Executable, PowerShell, VBS, Office docs, Batch files</td>
+<td>Linux</td>
+<td>الصيغ دي مش بتشتغل أصلًا في Linux</td>
+</tr>
+<tr>
+<td>Bash Scripts, ELF Binaries</td>
+<td>Windows</td>
+<td>محتواها مالوش معنى بالنسبة لـ Windows</td>
+</tr>
+<tr>
+<td>JavaScript, PDF (خطيرة على الاتنين)</td>
+<td>Linux</td>
+<td>غالبًا الإكسبلويت مصمم يفترض الضحية شغّال Windows</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+صعب (مش مستحيل) إن مهاجم يكتب إكسبلويت شغّال على أكتر من نظام تشغيل في نفس الوقت. لهذا حتى لو الصيغة (زي PDF) خطيرة على الاتنين، استخدام Linux للتحليل بيوفر طبقة حماية إضافية.</p>
+</blockquote>
+<h2>نقل الملفات الخبيثة بأمان</h2>
+<h3>المشاكل اللي عايزين نتجنبها</h3>
+<ol>
+<li>الضغط بالخطأ على الملف (Accidental Clicking).</li>
+<li>الـ AV يكتشفه ويحذفه قبل ما تخلص تحليل.</li>
+<li>تعريض حد تاني للخطر لو لقى الملف بعدين ومعرفش إنه خطير.</li>
+</ol>
+<h3>الحل: ضغط الملف بباسورد</h3>
+<p>الطريقة الصحيحة هي إنك تحط الملف في <strong>ملف مضغوط (Zip) بباسورد &quot;infected&quot;</strong>. الطريقة دي:</p>
+<ul>
+<li>بتمنع الضغط بالخطأ.</li>
+<li>الـ AV مش هيقدر يتعرف على المحتوى ويحذفه.</li>
+<li>أي حد يلاقي الملف بعدين هيعرف فورًا إنه خطير.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+الطريقة الغلط هي إنك تنقل الملف بالـ Copy/Paste العادي أو Drag and Drop في حالته القابلة للتنفيذ. مهما كنت حريص، ممكن تعمل Tab Complete غلط أو حركة صغيرة تشغّل الملف بالخطأ وتنشر العدوى.</p>
+</blockquote>
+<h2>أنهي أنواع الملفات ممكن تكون خطيرة؟</h2>
+<p>الحقيقة المؤسفة إن **أي نوع ملف تقريبًا ممكن يتحول لسلاح (Weaponized)**، لكن بعضها أسهل من غيره. أشهر الأنواع:</p>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>أمثلة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Executables</td>
+<td>Windows/Linux programs, libraries, drivers</td>
+</tr>
+<tr>
+<td>Scripts</td>
+<td>Bash, batch, VBS, Office macros, JavaScript, Python, PowerShell</td>
+</tr>
+<tr>
+<td>Documents</td>
+<td>Office, RTF, PDF (سواء بإكسبلويت أو باستخدام &quot;مميزات&quot; الصيغة نفسها)</td>
+</tr>
+<tr>
+<td>أخرى</td>
+<td>Icons, pictures, video, fonts, email</td>
+</tr>
+</tbody></table>
+<h2>الملفات القابلة للتنفيذ (Executables)</h2>
+<p>من أشهر أشكال الملفات الخبيثة، لكن <strong>مش بس ملفات .exe</strong>!</p>
+<h3>صيغ الـ &quot;PE&quot; الأخرى</h3>
+<p>كل الصيغ دي بتشارك نفس الـ Format والـ Magic Bytes بتاعة ملف .exe:</p>
+<pre><code>.acm, .ax, .cpl, .dll, .drv, .efi, .mui, .ocx, .scr, .sys, .tsp
+</code></pre>
+<h3>صيغ أخرى</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>أمثلة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Installers</td>
+<td>.msi, .msp</td>
+</tr>
+<tr>
+<td>Self-Extracting Archives</td>
+<td>.sfx, .sea</td>
+</tr>
+<tr>
+<td>Java Applications</td>
+<td>.jar</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+غالبًا عندك حظر على صيغة .exe في الإيميل والـ Proxy، لكن ده مش كافي. الصيغ الأقل شهرة دي بتُستخدم كبديل من قِبل المهاجمين تحديدًا عشان تتجاوز الفلاتر.</p>
+</blockquote>
+<h2>السكريبتات (Scripts)</h2>
+<p>خطيرة زي أي Executable تمامًا، لكن أقل وضوحًا (Lower Profile) بالنسبة للـ Filters.</p>
+<h3>الصيغ الشائعة</h3>
+<pre><code>ps1, vbs, js, bat, wsf, hta, bash
+</code></pre>
+<p>وكمان لغات زي <strong>Python, Ruby, Perl</strong> بتُحسب هنا.</p>
+<h3>مميزاتها للمهاجم</h3>
+<ul>
+<li>الـ Windows بتشغّلها بشكل مباشر (Native) عن طريق <strong>cscript.exe</strong> و <strong>wscript.exe</strong>.</li>
+<li><strong>Application Control</strong> نادرًا ما بيمنعها.</li>
+<li>سهل تختبيها جوه صيغ تانية زي Office أو PDF.</li>
+</ul>
+<h2>مستندات Microsoft Office</h2>
+<p>من أشهر أساليب الهجوم، لأن الشركات بتستخدمها يوميًا فمش ممكن تتحظر بالكامل.</p>
+<h3>النوعان الأساسيان</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الصيغة</th>
+<th>ملاحظات</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ما قبل Office 2007</td>
+<td>.doc, .xls</td>
+<td>Binary Format، مُفضّل عند المهاجمين لأنه مفيهوش &quot;x&quot; في الاسم وأسهل في إخفاء الـ Macros</td>
+</tr>
+<tr>
+<td>بعد Office 2007</td>
+<td>.docx, .xlsx</td>
+<td>XML Format، لو فيها Macros بتنتهي بـ &quot;m&quot; زي .docm، .xlsm</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+مستندات الـ Office post-2007 هي فعليًا <strong>ملفات ZIP</strong>، ممكن تغيّر الامتداد وتفك الضغط وتشوف مكوناتها الداخلية.</p>
+</blockquote>
+<h3>طرق تحويل مستند Office لسلاح</h3>
+<ol>
+<li><strong>رابط خبيث (Malicious Link)</strong> — أصعب حاجة تتكشف لأن مستندات كتير سليمة فيها Links.</li>
+<li><strong>Embedded Object</strong> — تضمين ملف خبيث (exe, script) جوه المستند نفسه.</li>
+<li><strong>إكسبلويت مباشر ضد Office نفسه</strong> — أندر لكن أخطر جدًا لما يحصل.</li>
+<li><strong>الـ Macro</strong> — بتشتغل تلقائيًا (Autorun) عند فتح المستند، لو المستخدم وافق يفعّلها.</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+Microsoft أعلنت إنها هتحظر تشغيل الـ Macros تلقائيًا للمستندات النازلة من الإنترنت ابتداءً من إصدار <strong>Office Version 2203</strong>، وده خطوة كبيرة في الاتجاه الصحيح.</p>
+</blockquote>
+<h2>صيغة Rich Text Format (.rtf)</h2>
+<p>كتير بيفتكروا إن RTF أقل خطورة من مستندات Office، لكن <strong>ده مش صحيح إطلاقًا</strong>.</p>
+<h3>الخصائص</h3>
+<ul>
+<li>بتقدر تحتوي ملفات متضمنة (Embedded files) وروابط.</li>
+<li><strong>مابتدعمش الـ Macros</strong> — لكن ده مايعنيش إنها آمنة.</li>
+<li>ممكن تلاقي ملف .doc باسم .rtf والعكس صحيح؛ Word هيفتحهم بالطريقتين.</li>
+</ul>
+<h3>إزاي تفرّق بينها بسهولة</h3>
+<p>بما إن صيغة RTF كلها نصوص قابلة للطباعة (Printable Text)، تقدر تتعرف عليها بسهولة بـ hexdump. الـ Magic Bytes بتاعتها هي <strong>{\rtf1</strong>، على عكس مستندات Office اللي بتبدأ بـ <strong>PK</strong> لأنها ملفات ZIP.</p>
+<h3>أمثلة على إكسبلويت حقيقية</h3>
+<table>
+<thead>
+<tr>
+<th>CVE</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CVE-2017-0199</td>
+<td>تشغيل سكريبت خبيث بمجرد فتح المستند، من غير أي تحذير للمستخدم</td>
+</tr>
+<tr>
+<td>هجوم أبريل 2018</td>
+<td>استخدام 4 إكسبلويتات مختلفة داخل RTF واحد لتنزيل RAT, Keylogger, Trojan, أو Password Stealer</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+لو شفت Magic Bytes بتاعة <strong>Windows Executable</strong> جوه ملف RTF، ده حاجة مش المفروض تشوفها أبدًا في مستند إيميل عادي، وده مؤشر خطر واضح جدًا.</p>
+</blockquote>
+<h2>ملفات PDF</h2>
+<p>من أشهر صيغ الاستهداف لأن كل الشركات بتستخدمها.</p>
+<h3>طرق تحويل الـ PDF لسلاح</h3>
+<ul>
+<li>روابط لمواقع خبيثة.</li>
+<li>ملفات متضمنة (Embedded Files).</li>
+<li><strong>JavaScript</strong> أو <strong>Flash</strong> ممكن يشتغلوا تلقائيًا عند فتح المستند.</li>
+<li>إكسبلويتات مباشرة ضد <strong>Adobe Reader</strong>.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+أغلب ملفات الـ PDF الخبيثة اللي هتقابلها في الواقع هي مجرد روابط لمواقع Phishing بتحاول تقلّد صفحات دخول Microsoft Office 365. أسرع طريقة تستخرج بيها الروابط دي <strong>بدون فتح الملف</strong> هي إنك تشغّل أمر <strong>strings</strong> وتعمل grep على كلمة &quot;http&quot;.</p>
+</blockquote>
+<h2>ملفات متنوعة كوسيلة استغلال</h2>
+<h3>هل ممكن صورة أو فيديو أو خط (Font) يكون خطير؟</h3>
+<p>نعم! رغم إنها أندر بكتير وأصعب في الاكتشاف. الطريقة الوحيدة هنا هي إيجاد ثغرة في <strong>الـ Reader نفسه</strong> (البرنامج اللي بيفتح الصيغة دي).</p>
+<h3>أمثلة حقيقية</h3>
+<table>
+<thead>
+<tr>
+<th>CVE</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CVE-2018-8475</td>
+<td>تنفيذ كود عن بُعد بمجرد ما المستخدم يشوف صورة</td>
+</tr>
+<tr>
+<td>CVE-2018-1010</td>
+<td>تنفيذ كود عن بُعد بمجرد عرض خط (Font) معين</td>
+</tr>
+<tr>
+<td>CVE-2010-2568</td>
+<td>ثغرة LNK استخدمها فيروس Stuxnet الشهير</td>
+</tr>
+<tr>
+<td>CVE-2020-1349</td>
+<td>تنفيذ كود بمجرد معاينة إيميل في Outlook Preview Pane</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+ملفات الـ <strong>Shortcut (.lnk)</strong> كمان بتُستخدم كطريقة غير مباشرة لتشغيل سكريبت. المهاجم ممكن يحدد رابط لبرنامج زي cmd.exe أو PowerShell، ويمرّر له Arguments بأوامر مُشفّرة تُنزّل وتشغّل Malware.</p>
+</blockquote>
+<h2>الفرز السريع بين الملف السليم والخبيث</h2>
+<h3>خطوات سريعة للفحص المبدئي</h3>
+<ol>
+<li><strong>البحث عن الـ Hash أونلاين</strong> — زي VirusTotal.</li>
+<li><strong>التحقق من التوقيع الرقمي (Digital Signature)</strong> — لو موجود.</li>
+<li><strong>الفحص البصري (Visual Inspection)</strong> — فتح المستند في بيئة آمنة.</li>
+<li><strong>فحص الـ Strings</strong> — دور على أي حاجة مش في مكانها الطبيعي، زي:<ul>
+<li>عبارة &quot;MZ...This program cannot be run in DOS mode&quot; جوه ملف مش .exe.</li>
+<li>سكريبت متخبي جوه صورة.</li>
+<li>روابط غريبة جوه PDF.</li>
+</ul>
+</li>
+<li><strong>الـ Scripts</strong> — هل فيه أسماء متغيرات مشوّشة/عشوائية (Obfuscated)؟</li>
+<li><strong>الحل النهائي</strong> — اختبار الملف في Sandbox، وتشوف إيه اللي بيحصل فعليًا.</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    A[Suspicious File] --&gt; B[Check hash online]
+    A --&gt; C[Check digital signature]
+    A --&gt; D[Visual inspection in safe VM]
+    A --&gt; E[Strings analysis]
+    A --&gt; F[Sandbox dynamic test]
+</code></pre>
+<h2>الـ Hashing</h2>
+<h3>الفكرة الأساسية</h3>
+<p><strong>Hashing</strong> هي واحدة من أسرع الطرق لاكتشاف الخبيث. أي سلسلة Bytes، مهما كان طولها، تقدر تدخلها في خوارزمية Hash (زي <strong>md5, sha1, sha256</strong>) وتطلع منها &quot;بصمة (Fingerprint)&quot; فريدة.</p>
+<h3>خصائص الـ Hash الجيد</h3>
+<ul>
+<li><strong>One-way</strong> — مايمكنش تستنتج الـ Input من الـ Output.</li>
+<li>صعب تلاقي <strong>Collisions</strong> (مدخلين مختلفين بيديوا نفس الـ Output).</li>
+</ul>
+<h3>مثال</h3>
+<pre><code>MD5    = 7E4E84B9D84E4AAD5B4AD4A5E6708C99
+SHA1   = 002153184A13BCB7F7BF0EB8D4053D76DD442B16
+SHA256 = 3AAD58CACA4CC2230FFED4F033317856D255C042F1ABD0D7E37229C2444BC1DD
+</code></pre>
+<h3>قيود التحقق بالـ Hash</h3>
+<table>
+<thead>
+<tr>
+<th>النتيجة</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الـ Hash معروف ومحدد كـ &quot;مش خبيث&quot;</td>
+<td>مش ضمانة قاطعة، ممكن الـ AV Vendors لسه ما اكتشفوش خطورته</td>
+</tr>
+<tr>
+<td>الـ Hash غير معروف تمامًا</td>
+<td>مش دليل على شر، لكن مريب في حد ذاته لأن أغلب البرامج الشائعة اترفعت على VirusTotal قبل كده</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+لو الملف اترفع على VirusTotal من زمان ولسه محدد كـ &quot;سليم&quot;، ده أقوى مؤشر على إنه فعلًا سليم. أما لو حديث الرفع، فممكن يتغير الحكم عليه بعد 24-48 ساعة لما الـ Vendors يحدّثوا قواعدهم.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+تقدر تبعت الـ <strong>Hash بس</strong> (مش الملف الكامل) لـ VirusTotal بأمان تام، لأن ده مش هيسرّب أي معلومة حساسة عنك أو عن محتوى الملف — إلا لو حد سبق ورفع نفس الملف بيوزر معروف.</p>
+</blockquote>
+<h2>التوقيعات الرقمية (Signatures)</h2>
+<h3>الفكرة</h3>
+<p>الـ <strong>Code Signing</strong> بيديك ضمان أقوى من الـ Hash بس، لأنه بيثبت:</p>
+<ol>
+<li><strong>Integrity</strong> — الملف ماتغيرش من وقت إنشائه.</li>
+<li><strong>Authenticity</strong> — هوية مين اللي أنشأ البرنامج.</li>
+</ol>
+<h3>آلية عمل الـ Authenticode (خوارزمية Microsoft)</h3>
+<ol>
+<li>المطوّر بياخد شهادة (Certificate) من جهة إصدار موثوقة (Certificate Authority).</li>
+<li>بيتولّد Hash للبرنامج، وبعدين بيتشفّر بالمفتاح الخاص (Private Key).</li>
+<li>تفاصيل التوقيع والشهادة بتتلحق بآخر ملف البرنامج.</li>
+<li>المستخدم بيتحقق باستخدام المفتاح العام (Public Key) الموجود في <strong>Trusted Publisher Certificate Store</strong>.</li>
+</ol>
+<blockquote>
+<p>[!IMPORTANT]
+أي تعديل على البرنامج أو التوقيع نفسه هيبطّل التوقيع تمامًا. لو ملف موقّع من Microsoft، احتمالية إنه خبيث منخفضة جدًا. لكن لو موقّع من شركة مجهولة، فده مش بيديك معلومة كبيرة غير نقطة بداية للتحقيق.</p>
+</blockquote>
+<h3>أداة Sigcheck</h3>
+<p>من أفضل أدوات <strong>Sysinternals</strong> للتحقق من التوقيع بسرعة. بتديك:</p>
+<ul>
+<li>التحقق من التوقيع والـ Hash.</li>
+<li>تفاصيل المطوّر.</li>
+<li>عدة صيغ من الـ Hash.</li>
+<li>مقياس الـ Entropy.</li>
+<li>نتائج VirusTotal مباشرة.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+حتى برنامج شرعي زي <strong>calc.exe</strong> ممكن يتصنّف &quot;Unsafe&quot; من فيندور واحد فقط بناءً على AI Detection. ده مثال حي على إن الـ AV مش مثالي، وممكن ينتج False Positives و False Negatives.</p>
+</blockquote>
+<h2>هل التوقيع الرقمي معناه أمان مضمون؟</h2>
+<p><strong>لا إطلاقًا!</strong> الطرق الرئيسية اللي بيقدر المهاجم يزوّر بيها توقيع صالح:</p>
+<ol>
+<li><strong>الحصول على شهادة خاصة بيه وتوقيع الـ Malware بيها</strong> — تفاصيل الموقّع هتكون شركة/شخص مش معروف.</li>
+<li><strong>سرقة شهادة حد تاني</strong> — مثال: <strong>HermeticWiper</strong> سنة 2022 كان موقّع بشهادة صالحة فعلًا لشركة Hermetica Digital Ltd.</li>
+<li><strong>إنشاء Hash Collision</strong> — نُفّذ عمليًا سنة 2009 على خوارزمية MD5 الضعيفة.</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+البحث أظهر إن 189 عينة من الـ Malware استخدمت 11 شهادة مختلفة موقّعة رقميًا، وإن التوقيع (حتى لو غير صالح) ممكن يخلي محركات الـ AV تصنّف برنامج معروف إنه خبيث بشكل خاطئ على إنه سليم.</p>
+</blockquote>
+<h2>الفحص البصري (Visual Inspection)</h2>
+<p>أحيانًا كل اللي محتاجه هو <strong>فتح الملف</strong> في بيئة آمنة. المشكلة مش في &quot;إيه اللي تعمله&quot; لكن في &quot;إزاي تعمله بأمان&quot;.</p>
+<h3>الحل الآمن</h3>
+<p>بما إنك مش عارف لو المستند فيه إكسبلويت أو مجرد رابط/ماكرو محتاج تفعيل، الأفضل تفترض إنه هيصيبك فورًا، وتستخدم:</p>
+<ul>
+<li><strong>Malware Detonation Engine</strong> بيولّد لك Screenshot.</li>
+<li><strong>Virtual Machine</strong> قابلة للـ Revert بعد الفحص.</li>
+<li>أدوات أونلاين مجانية زي <strong>malwr.com</strong> أو <strong>hybrid-analysis.com</strong> لو مش قلقان من رفع العينة للعامة.</li>
+</ul>
+<h2>اكتشاف السكريبتات الخبيثة</h2>
+<h3>علامات على سكريبت مشبوه</h3>
+<ul>
+<li>المحتوى <strong>بسيط جدًا وضئيل</strong> — بيقتصر على تحميل وتشغيل كود إضافي من رابط، خصوصًا لو الدومين غريب.</li>
+<li><strong>Obfuscation شديد</strong> — أسماء دوال ومتغيرات غير مفهومة تمامًا.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+السكريبتات الخبيثة عادةً بتكون Minimal عشان تفوّت أدوات الفحص الأوتوماتيكي، وسهل جدًا على العين البشرية إنها تلاحظ إن الكود اتعمله Obfuscation، حتى لو الأدوات الأوتوماتيكية اتفوّتت عليه.</p>
+</blockquote>
+<h2>ملفات بتساهم في سلوك خبيث بشكل غير مباشر</h2>
+<h3>الفكرة</h3>
+<p>مش كل الملفات &quot;الخبيثة&quot; بتكون خبيثة بشكل مباشر؛ بعضها بيخفي <strong>تعليمات لـ Malware شغّال بالفعل</strong>. الصور مثلًا بتُستخدم لتمرير بيانات Configuration أو أوامر C2 (Command and Control).</p>
+<h3>الطريقتان الأساسيتان</h3>
+<table>
+<thead>
+<tr>
+<th>الطريقة</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Steganography</td>
+<td>تشفير الرسالة داخل بيانات الصورة نفسها، صعب جدًا اكتشافه</td>
+</tr>
+<tr>
+<td>Metadata Fields</td>
+<td>تخزين نص عادي (URLs, IPs) في حقول الـ Metadata العادية للصورة (زي مكان الكاميرا أو الـ GPS)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+مفيش سبب شرعي إن كود JavaScript أو Visual Basic يتخزن جوه Metadata الصورة، فلو اكتشفت حاجة زي كده بأمر <strong>strings</strong>، ده مؤشر فوري إن فيه حاجة غلط.</p>
+</blockquote>
+<h2>ملخص الـ Section</h2>
+<ul>
+<li>استخدم دايمًا <strong>نظام معزول ومُحصّن</strong> وVM قابلة لـ <strong>Snapshot/Revert</strong> عند تحليل أي ملف مشبوه.</li>
+<li>انقل الملفات الخبيثة في <strong>ملف ZIP مضغوط بباسورد &quot;infected&quot;</strong> عشان تحمي نفسك والآخرين.</li>
+<li><strong>الـ Executables</strong> مش بس .exe؛ فيه صيغ PE كتير زي .cpl, .scr, .dll ممكن تكون خبيثة بنفس القدر.</li>
+<li><strong>Scripts</strong> أقل وضوحًا من الـ Executables وبتتجاوز الـ Application Control غالبًا.</li>
+<li><strong>مستندات Office</strong> بتُستغل عبر الروابط، الـ Embedded Objects، الإكسبلويتات، أو الـ Macros.</li>
+<li><strong>RTF</strong> أقل شهرة لكن نفس خطورة Office documents، وبتتكشف بسهولة عن طريق Magic Bytes.</li>
+<li><strong>PDF</strong> غالبًا بيحتوي روابط Phishing، وممكن يشغّل JavaScript أو Flash تلقائيًا.</li>
+<li>ملفات نادرة زي الصور والخطوط ممكن تكون خطيرة لو فيه ثغرة في الـ Reader نفسه.</li>
+<li><strong>Hashing</strong> طريقة سريعة لكن مش مضمونة 100%؛ الـ Hash المعروف كـ &quot;سليم&quot; ممكن يتغيّر لاحقًا.</li>
+<li><strong>التوقيع الرقمي</strong> بيديك ضمان أقوى، لكن مش مضمون بالكامل، لأن ممكن يُسرق أو يُزوّر أو يُنشأ Collision.</li>
+<li>الفحص البصري والـ Strings analysis والـ Sandbox testing كلهم أدوات أساسية للفرز السريع.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>The goal of this section:</strong><br>We&#39;ll understand how to handle suspicious files safely, which safe analysis environment to choose, and how to move malicious files without putting anyone at risk. We&#39;ll get to know the most common file types that get weaponized, and finally we&#39;ll learn quick ways to tell a benign file from a malicious one, such as Hashing, Digital Signatures, and Static/Dynamic Analysis.</p>
+</blockquote>
+
+<h2>Introduction</h2>
+<p>One of the most important tasks you&#39;ll face as a member of the Blue Team is deciding whether a particular file is malicious or not. In the previous section we talked about how to identify a file&#39;s type, but now we&#39;ll go deeper and talk about <strong>quick triage</strong> and how to handle these files with complete safety, without infecting ourselves or anyone else.</p>
+<h2>Safely Handling Malicious Files</h2>
+<h3>Basic Rules for Malware Analysis</h3>
+<ol>
+<li><strong>Don&#39;t use a system that has important data on it</strong> — never use your main machine.</li>
+<li><strong>Use a system disconnected from the network</strong>, or at least a network completely separate from anything you care about.</li>
+<li><strong>Use a secure, Hardened Host Operating System</strong> — Linux is preferred because it&#39;s a less common target than Windows.</li>
+<li><strong>Analyze the Malware inside a Virtual Machine</strong>:<ul>
+<li>Choose the VM carefully! Try to make the operating system <strong>incompatible</strong> with what the virus is supposed to attack (example: analyze Windows viruses on Linux) to get an extra layer of safety.</li>
+<li>Take a <strong>Snapshot</strong> before you start.</li>
+<li>Move the Malware into the VM and start the analysis.</li>
+<li>Revert to the Snapshot when you&#39;re done.</li>
+</ul>
+</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    A[Isolated hardened host OS] --&gt; B[Virtual Machine]
+    B --&gt; C[Take snapshot]
+    C --&gt; D[Move malware into VM and analyze]
+    D --&gt; E[Revert to snapshot]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The main goal is to investigate the file without getting infected yourself. The best answer here: use an operating system that <strong>can&#39;t even execute the code</strong> you&#39;re analyzing (unless you&#39;re deliberately doing Dynamic Analysis).</p>
+</blockquote>
+<h3>Choosing the Right Operating System</h3>
+<table>
+<thead>
+<tr>
+<th>Suspicious File</th>
+<th>Recommended Analysis System</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows Executable, PowerShell, VBS, Office docs, Batch files</td>
+<td>Linux</td>
+<td>These formats simply don&#39;t run on Linux</td>
+</tr>
+<tr>
+<td>Bash Scripts, ELF Binaries</td>
+<td>Windows</td>
+<td>Their content means nothing to Windows</td>
+</tr>
+<tr>
+<td>JavaScript, PDF (dangerous on both)</td>
+<td>Linux</td>
+<td>The exploit is usually designed assuming the victim is running Windows</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+It&#39;s hard (but not impossible) for an attacker to write an exploit that works on more than one operating system at the same time. That&#39;s why, even if the format (like PDF) is dangerous on both, using Linux for analysis provides an extra layer of protection.</p>
+</blockquote>
+<h2>Moving Malicious Files Safely</h2>
+<h3>Problems We Want to Avoid</h3>
+<ol>
+<li>Clicking the file by mistake (Accidental Clicking).</li>
+<li>The AV detecting and deleting it before you finish the analysis.</li>
+<li>Putting someone else at risk if they find the file later and don&#39;t know it&#39;s dangerous.</li>
+</ol>
+<h3>The Solution: Zip the File with a Password</h3>
+<p>The correct way is to put the file in a <strong>Zip archive with the password &quot;infected&quot;</strong>. This method:</p>
+<ul>
+<li>Prevents accidental clicks.</li>
+<li>Stops the AV from recognizing the content and deleting it.</li>
+<li>Lets anyone who finds the file later know immediately that it&#39;s dangerous.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+The wrong way is to move the file with a regular Copy/Paste or Drag and Drop in its executable state. No matter how careful you are, a wrong Tab Complete or a small slip could run the file by mistake and spread the infection.</p>
+</blockquote>
+<h2>Which File Types Can Be Dangerous?</h2>
+<p>The unfortunate truth is that <strong>almost any file type can be weaponized</strong>, but some are easier than others. The most common types:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Executables</td>
+<td>Windows/Linux programs, libraries, drivers</td>
+</tr>
+<tr>
+<td>Scripts</td>
+<td>Bash, batch, VBS, Office macros, JavaScript, Python, PowerShell</td>
+</tr>
+<tr>
+<td>Documents</td>
+<td>Office, RTF, PDF (either through an exploit or by abusing the format&#39;s own &quot;features&quot;)</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>Icons, pictures, video, fonts, email</td>
+</tr>
+</tbody></table>
+<h2>Executables</h2>
+<p>One of the most common forms of malicious files, but <strong>not just .exe files</strong>!</p>
+<h3>Other &quot;PE&quot; Formats</h3>
+<p>All of these formats share the same Format and Magic Bytes as an .exe file:</p>
+<pre><code>.acm, .ax, .cpl, .dll, .drv, .efi, .mui, .ocx, .scr, .sys, .tsp
+</code></pre>
+<h3>Other Formats</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Installers</td>
+<td>.msi, .msp</td>
+</tr>
+<tr>
+<td>Self-Extracting Archives</td>
+<td>.sfx, .sea</td>
+</tr>
+<tr>
+<td>Java Applications</td>
+<td>.jar</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+You probably already block the .exe format in email and at the Proxy, but that&#39;s not enough. Attackers use these less familiar formats as an alternative precisely to get past the filters.</p>
+</blockquote>
+<h2>Scripts</h2>
+<p>Just as dangerous as any Executable, but with a Lower Profile as far as Filters are concerned.</p>
+<h3>Common Formats</h3>
+<pre><code>ps1, vbs, js, bat, wsf, hta, bash
+</code></pre>
+<p>Languages like <strong>Python, Ruby, Perl</strong> also count here.</p>
+<h3>Their Advantages for the Attacker</h3>
+<ul>
+<li>Windows runs them natively through <strong>cscript.exe</strong> and <strong>wscript.exe</strong>.</li>
+<li><strong>Application Control</strong> rarely blocks them.</li>
+<li>They&#39;re easy to hide inside other formats such as Office or PDF.</li>
+</ul>
+<h2>Microsoft Office Documents</h2>
+<p>One of the most common attack methods, because companies use these documents every day, so they can&#39;t be blocked completely.</p>
+<h3>The Two Main Types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Format</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pre-Office 2007</td>
+<td>.doc, .xls</td>
+<td>Binary Format, preferred by attackers because it has no &quot;x&quot; in the name and makes it easier to hide Macros</td>
+</tr>
+<tr>
+<td>Post-Office 2007</td>
+<td>.docx, .xlsx</td>
+<td>XML Format; if they contain Macros, they end in &quot;m&quot;, like .docm, .xlsm</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+Post-2007 Office documents are actually <strong>ZIP files</strong>; you can change the extension, extract them, and see their internal components.</p>
+</blockquote>
+<h3>Ways to Weaponize an Office Document</h3>
+<ol>
+<li><strong>Malicious Link</strong> — the hardest to detect, because many benign documents contain Links.</li>
+<li><strong>Embedded Object</strong> — embedding a malicious file (exe, script) inside the document itself.</li>
+<li><strong>A direct exploit against Office itself</strong> — rarer, but very dangerous when it happens.</li>
+<li><strong>The Macro</strong> — runs automatically (Autorun) when the document is opened, if the user agrees to enable it.</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+Microsoft announced that it would block Macros from running automatically in documents downloaded from the internet starting with <strong>Office Version 2203</strong>, which is a big step in the right direction.</p>
+</blockquote>
+<h2>Rich Text Format (.rtf)</h2>
+<p>Many people think RTF is less dangerous than Office documents, but <strong>that&#39;s not true at all</strong>.</p>
+<h3>Characteristics</h3>
+<ul>
+<li>It can contain Embedded files and links.</li>
+<li><strong>It doesn&#39;t support Macros</strong> — but that doesn&#39;t mean it&#39;s safe.</li>
+<li>You might find a .doc file named .rtf and vice versa; Word will open them either way.</li>
+</ul>
+<h3>How to Tell Them Apart Easily</h3>
+<p>Since the RTF format is entirely Printable Text, you can easily identify it with hexdump. Its Magic Bytes are <strong>{\rtf1</strong>, unlike Office documents, which start with <strong>PK</strong> because they&#39;re ZIP files.</p>
+<h3>Examples of Real Exploits</h3>
+<table>
+<thead>
+<tr>
+<th>CVE</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CVE-2017-0199</td>
+<td>Runs a malicious script as soon as the document is opened, without any warning to the user</td>
+</tr>
+<tr>
+<td>April 2018 attack</td>
+<td>Used 4 different exploits inside a single RTF to download a RAT, Keylogger, Trojan, or Password Stealer</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+If you see the Magic Bytes of a <strong>Windows Executable</strong> inside an RTF file, that&#39;s something you should never see in an ordinary email document, and it&#39;s a very clear danger indicator.</p>
+</blockquote>
+<h2>PDF Files</h2>
+<p>One of the most commonly targeted formats, because every company uses it.</p>
+<h3>Ways to Weaponize a PDF</h3>
+<ul>
+<li>Links to malicious websites.</li>
+<li>Embedded Files.</li>
+<li><strong>JavaScript</strong> or <strong>Flash</strong> that can run automatically when the document is opened.</li>
+<li>Direct exploits against <strong>Adobe Reader</strong>.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Most of the malicious PDF files you&#39;ll encounter in practice are simply links to Phishing sites that try to imitate Microsoft Office 365 login pages. The fastest way to extract these links <strong>without opening the file</strong> is to run the <strong>strings</strong> command and grep for the word &quot;http&quot;.</p>
+</blockquote>
+<h2>Miscellaneous Files as an Exploitation Vector</h2>
+<h3>Can an Image, Video, or Font Be Dangerous?</h3>
+<p>Yes! Although it&#39;s much rarer and harder to detect. The only way here is to find a vulnerability in <strong>the Reader itself</strong> (the program that opens that format).</p>
+<h3>Real Examples</h3>
+<table>
+<thead>
+<tr>
+<th>CVE</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CVE-2018-8475</td>
+<td>Remote code execution as soon as the user views an image</td>
+</tr>
+<tr>
+<td>CVE-2018-1010</td>
+<td>Remote code execution just by rendering a specific Font</td>
+</tr>
+<tr>
+<td>CVE-2010-2568</td>
+<td>The LNK vulnerability used by the famous Stuxnet virus</td>
+</tr>
+<tr>
+<td>CVE-2020-1349</td>
+<td>Code execution just by previewing an email in the Outlook Preview Pane</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Shortcut (.lnk)</strong> files are also used as an indirect way to run a script. The attacker can point the shortcut at a program like cmd.exe or PowerShell and pass it Arguments containing encoded commands that download and run Malware.</p>
+</blockquote>
+<h2>Quick Triage: Benign vs. Malicious Files</h2>
+<h3>Quick Steps for an Initial Check</h3>
+<ol>
+<li><strong>Look up the Hash online</strong> — for example, on VirusTotal.</li>
+<li><strong>Verify the Digital Signature</strong> — if there is one.</li>
+<li><strong>Visual Inspection</strong> — open the document in a safe environment.</li>
+<li><strong>Check the Strings</strong> — look for anything that&#39;s out of place, such as:<ul>
+<li>The phrase &quot;MZ...This program cannot be run in DOS mode&quot; inside a file that isn&#39;t an .exe.</li>
+<li>A script hidden inside an image.</li>
+<li>Strange links inside a PDF.</li>
+</ul>
+</li>
+<li><strong>Scripts</strong> — are there garbled/random (Obfuscated) variable names?</li>
+<li><strong>The ultimate solution</strong> — test the file in a Sandbox and see what actually happens.</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    A[Suspicious File] --&gt; B[Check hash online]
+    A --&gt; C[Check digital signature]
+    A --&gt; D[Visual inspection in safe VM]
+    A --&gt; E[Strings analysis]
+    A --&gt; F[Sandbox dynamic test]
+</code></pre>
+<h2>Hashing</h2>
+<h3>The Basic Idea</h3>
+<p><strong>Hashing</strong> is one of the fastest ways to detect something malicious. You can feed any sequence of Bytes, no matter how long, into a Hash algorithm (such as <strong>md5, sha1, sha256</strong>) and get a unique &quot;Fingerprint&quot; out of it.</p>
+<h3>Properties of a Good Hash</h3>
+<ul>
+<li><strong>One-way</strong> — you can&#39;t derive the Input from the Output.</li>
+<li>It&#39;s hard to find <strong>Collisions</strong> (two different inputs that produce the same Output).</li>
+</ul>
+<h3>Example</h3>
+<pre><code>MD5    = 7E4E84B9D84E4AAD5B4AD4A5E6708C99
+SHA1   = 002153184A13BCB7F7BF0EB8D4053D76DD442B16
+SHA256 = 3AAD58CACA4CC2230FFED4F033317856D255C042F1ABD0D7E37229C2444BC1DD
+</code></pre>
+<h3>Limitations of Hash Verification</h3>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The Hash is known and marked as &quot;not malicious&quot;</td>
+<td>Not a definitive guarantee; the AV Vendors may not have discovered how dangerous it is yet</td>
+</tr>
+<tr>
+<td>The Hash is completely unknown</td>
+<td>Not proof of malice, but suspicious in itself, because most common software has already been uploaded to VirusTotal</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+If the file was uploaded to VirusTotal long ago and is still marked as &quot;clean,&quot; that&#39;s the strongest indicator that it really is clean. But if it was uploaded recently, the verdict may change after 24-48 hours once the Vendors update their rules.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+You can send <strong>just the Hash</strong> (not the whole file) to VirusTotal with complete safety, because that won&#39;t leak any sensitive information about you or the file&#39;s content — unless someone has already uploaded the same file from a known user account.</p>
+</blockquote>
+<h2>Digital Signatures</h2>
+<h3>The Idea</h3>
+<p><strong>Code Signing</strong> gives you a stronger guarantee than the Hash alone, because it proves:</p>
+<ol>
+<li><strong>Integrity</strong> — the file hasn&#39;t changed since it was created.</li>
+<li><strong>Authenticity</strong> — the identity of whoever created the program.</li>
+</ol>
+<h3>How Authenticode (Microsoft&#39;s Algorithm) Works</h3>
+<ol>
+<li>The developer obtains a Certificate from a trusted issuer (Certificate Authority).</li>
+<li>A Hash of the program is generated and then encrypted with the Private Key.</li>
+<li>The signature and certificate details are appended to the end of the program file.</li>
+<li>The user verifies it using the Public Key found in the <strong>Trusted Publisher Certificate Store</strong>.</li>
+</ol>
+<blockquote>
+<p>[!IMPORTANT]
+Any modification to the program or the signature itself will completely invalidate the signature. If a file is signed by Microsoft, the likelihood of it being malicious is very low. But if it&#39;s signed by an unknown company, that doesn&#39;t tell you much beyond giving you a starting point for the investigation.</p>
+</blockquote>
+<h3>The Sigcheck Tool</h3>
+<p>One of the best <strong>Sysinternals</strong> tools for quickly verifying a signature. It gives you:</p>
+<ul>
+<li>Signature and Hash verification.</li>
+<li>Developer details.</li>
+<li>Multiple Hash formats.</li>
+<li>An Entropy measurement.</li>
+<li>VirusTotal results directly.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+Even a legitimate program like <strong>calc.exe</strong> can be classified as &quot;Unsafe&quot; by just one vendor based on AI Detection. This is a living example that AV isn&#39;t perfect and can produce both False Positives and False Negatives.</p>
+</blockquote>
+<h2>Does a Digital Signature Guarantee Safety?</h2>
+<p><strong>Not at all!</strong> The main ways an attacker can get a valid signature:</p>
+<ol>
+<li><strong>Getting their own certificate and signing the Malware with it</strong> — the signer details will be an unknown company/person.</li>
+<li><strong>Stealing someone else&#39;s certificate</strong> — example: <strong>HermeticWiper</strong> in 2022 was signed with a genuinely valid certificate belonging to Hermetica Digital Ltd.</li>
+<li><strong>Creating a Hash Collision</strong> — carried out in practice in 2009 against the weak MD5 algorithm.</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+Research showed that 189 Malware samples used 11 different digitally signed certificates, and that a signature (even an invalid one) can cause AV engines to wrongly classify a known malicious program as clean.</p>
+</blockquote>
+<h2>Visual Inspection</h2>
+<p>Sometimes all you need is to <strong>open the file</strong> in a safe environment. The problem isn&#39;t &quot;what to do&quot; but &quot;how to do it safely.&quot;</p>
+<h3>The Safe Solution</h3>
+<p>Since you don&#39;t know whether the document contains an exploit or just a link/macro that needs enabling, it&#39;s best to assume it will infect you immediately, and use:</p>
+<ul>
+<li>A <strong>Malware Detonation Engine</strong> that generates a Screenshot for you.</li>
+<li>A <strong>Virtual Machine</strong> that can be Reverted after the check.</li>
+<li>Free online tools such as <strong>malwr.com</strong> or <strong>hybrid-analysis.com</strong> if you&#39;re not worried about uploading the sample publicly.</li>
+</ul>
+<h2>Detecting Malicious Scripts</h2>
+<h3>Signs of a Suspicious Script</h3>
+<ul>
+<li>The content is <strong>very simple and minimal</strong> — limited to downloading and running additional code from a link, especially if the domain is strange.</li>
+<li><strong>Heavy Obfuscation</strong> — completely unintelligible function and variable names.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Malicious scripts are usually Minimal to slip past automated scanning tools, and it&#39;s very easy for the human eye to notice that code has been Obfuscated, even when the automated tools miss it.</p>
+</blockquote>
+<h2>Files That Indirectly Contribute to Malicious Behavior</h2>
+<h3>The Idea</h3>
+<p>Not all &quot;malicious&quot; files are directly malicious; some of them hide <strong>instructions for Malware that&#39;s already running</strong>. Images, for example, are used to pass Configuration data or C2 (Command and Control) commands.</p>
+<h3>The Two Main Methods</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Steganography</td>
+<td>Encoding the message inside the image data itself; very hard to detect</td>
+</tr>
+<tr>
+<td>Metadata Fields</td>
+<td>Storing plain text (URLs, IPs) in the image&#39;s normal Metadata fields (such as the camera location or GPS)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+There&#39;s no legitimate reason for JavaScript or Visual Basic code to be stored inside an image&#39;s Metadata, so if you discover something like that with the <strong>strings</strong> command, it&#39;s an immediate sign that something is wrong.</p>
+</blockquote>
+<h2>Section Summary</h2>
+<ul>
+<li>Always use an <strong>isolated, hardened system</strong> and a VM that supports <strong>Snapshot/Revert</strong> when analyzing any suspicious file.</li>
+<li>Move malicious files in a <strong>ZIP archive protected with the password &quot;infected&quot;</strong> to protect yourself and others.</li>
+<li><strong>Executables</strong> aren&#39;t just .exe; many PE formats such as .cpl, .scr, .dll can be just as malicious.</li>
+<li><strong>Scripts</strong> have a lower profile than Executables and often get past Application Control.</li>
+<li><strong>Office documents</strong> are exploited through links, Embedded Objects, exploits, or Macros.</li>
+<li><strong>RTF</strong> is less well known but just as dangerous as Office documents, and it&#39;s easy to identify by its Magic Bytes.</li>
+<li><strong>PDF</strong> files often contain Phishing links and can run JavaScript or Flash automatically.</li>
+<li>Rare files such as images and fonts can be dangerous if there&#39;s a vulnerability in the Reader itself.</li>
+<li><strong>Hashing</strong> is a quick method but not 100% reliable; a Hash known as &quot;clean&quot; may change later.</li>
+<li>A <strong>digital signature</strong> gives you a stronger guarantee, but not a complete one, because it can be stolen, forged, or defeated by a Collision.</li>
+<li>Visual inspection, Strings analysis, and Sandbox testing are all essential tools for quick triage.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/how-windows-logging-works/"><small>Previous</small>How Windows Logging Works</a>
+        <a class="next" href="notes/sec450/interpreting-important-events/"><small>Next</small>Interpreting Important Events</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

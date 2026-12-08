@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Access Control Models | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how organizations decide, in practice, exactly who can touch what. You&#39;ll compare the different access control models (DAC, MAC, RBAC,…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/access-control-models/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/access-control-models/">
+<meta property="og:title" content="Access Control Models | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how organizations decide, in practice, exactly who can touch what. You&#39;ll compare the different access control models (DAC, MAC, RBAC,…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/access-control-models.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Access Control Models, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Access Control Models","description":"You'll understand how organizations decide, in practice, exactly who can touch what. You'll compare the different access control models (DAC, MAC, RBAC,…","url":"https://ammaryasser28.github.io/notes/essentials/access-control-models/","image":"https://ammaryasser28.github.io/og/essentials/access-control-models.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-09-27"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Access Control Models","item":"https://ammaryasser28.github.io/notes/essentials/access-control-models/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Access Control Models</li></ol></nav>
+      <header class="note-head"><h1>Access Control Models</h1>
+        <p class="meta">Cybersecurity Essentials · Zero Trust &amp; Access Management · Note 17 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Access Control Models</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Identity and Access Management (IAM)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي المؤسسات بتقرر عملياً مين يقدر يلمس إيه بالظبط، وهتقارن بين نماذج التحكم في الوصول المختلفة (DAC, MAC, RBAC, ABAC)، وهتشوف إزاي حتى الوصول البسيط ممكن يبقى خطر لو محدش راقبه.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the principle of <strong>least privilege</strong> and describe a real scenario where least privilege alone is not enough.</li>
+<li>Explain <strong>separation of duties</strong> and why it protects against both accidents and malicious intent.</li>
+<li>Differentiate between <strong>DAC (Discretionary)</strong> and <strong>MAC (Mandatory)</strong> access control, with concrete examples of each.</li>
+<li>Describe <strong>RBAC (Role-Based Access Control)</strong> and explain why it reduces administrative overhead.</li>
+<li>Differentiate between <strong>ABAC (Attribute-Based)</strong> and <strong>Rule-Based Access Control</strong>, and give a concrete example rule.</li>
+<li>Explain what <strong>Privileged Access Management (PAM)</strong> protects, including credential vaulting and <strong>Just-In-Time (JIT)</strong> access.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/access-control-models/#discretionary-and-mandatory-access-control">Discretionary and Mandatory Access Control</a><ul>
+<li><a href="notes/essentials/access-control-models/#dac-discretionary-access-control">DAC: Discretionary Access Control</a></li>
+<li><a href="notes/essentials/access-control-models/#mac-mandatory-access-control">MAC: Mandatory Access Control</a></li>
+<li><a href="notes/essentials/access-control-models/#dac-versus-mac-compared">DAC Versus MAC Compared</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/access-control-models/#role-based-access-control-rbac">Role-Based Access Control (RBAC)</a><ul>
+<li><a href="notes/essentials/access-control-models/#the-core-idea">The Core Idea</a></li>
+<li><a href="notes/essentials/access-control-models/#a-hospital-example">A Hospital Example</a></li>
+<li><a href="notes/essentials/access-control-models/#the-main-benefit">The Main Benefit</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/access-control-models/#abac-and-privileged-access-management">ABAC and Privileged Access Management</a><ul>
+<li><a href="notes/essentials/access-control-models/#attribute-based-access-control-abac">Attribute-Based Access Control (ABAC)</a></li>
+<li><a href="notes/essentials/access-control-models/#rule-based-access-control">Rule-Based Access Control</a></li>
+<li><a href="notes/essentials/access-control-models/#privileged-access-management-pam">Privileged Access Management (PAM)</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/access-control-models/#choosing-the-right-model">Choosing the Right Model</a></li>
+<li><a href="notes/essentials/access-control-models/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/access-control-models/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/access-control-models/#summary">Summary</a></li>
+</ul>
+<h2>Least Privilege and Separation of Duties</h2>
+<h3>The Principle of Least Privilege</h3>
+<p><strong>مبدأ الـ least privilege</strong> بسيط: <strong>ادّي كل شخص الحد الأدنى من الوصول اللازم لأداء شغله، ومش أكتر من كده</strong>.</p>
+<p>ده المبدأ الأساسي اللي بيبني عليه أي نموذج access control تاني هنشرحه في الملف ده.</p>
+<blockquote>
+<p>[!TIP]
+الـ Least Privilege اتشرح لأول مرة مع الـ CIA والـ AAA في <a href="https://ammaryasser28.github.io/?t=intro&n=01%20-%20Security%20Foundations%2F02%20-%20Security%20Fundamentals%20%E2%80%94%20CIA%2C%20AAA%20%26%20Access%20Control.md">Security Fundamentals — CIA, AAA &amp; Access Control</a>. هنا هنبني عليه بنماذج access control كاملة.</p>
+</blockquote>
+<h3>When Least Privilege Is Not Enough</h3>
+<p>في بعض الحالات، <strong>حتى الوصول الأدنى بيفضل خطر</strong> بما يكفي إنه يحتاج حماية إضافية. مثال: موظف واحد موثوق فيه جداً بيوافق لوحده على معاملات مالية ضخمة.</p>
+<p>المشكلة هنا مش إن الموظف عنده وصول أكتر من اللازم، المشكلة إنه <strong>الشخص الوحيد</strong> القادر على تنفيذ إجراء حساس بالكامل.</p>
+<h3>Separation of Duties</h3>
+<p><strong>Separation of duties</strong> بتحل المشكلة دي: مهمة حساسة <strong>بتتقسم بين أكتر من شخص</strong>، بحيث محدش لوحده يقدر يكمّلها، سواء بالغلط أو بنية سيئة.</p>
+<p>مثال ملموس: في قسم الـ Finance، الشخص اللي <strong>بينشئ</strong> طلب دفع لازم <strong>مايكونش نفس الشخص</strong> اللي <strong>بيوافق</strong> عليه. ده بيمنع موظف واحد من إنه ينشئ ويوافق على دفعة احتيالية لوحده.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Employee A: creates payment request&quot;] --&gt; B{&quot;Approval required&quot;}
+    B --&gt; C[&quot;Employee B: approves payment&quot;]
+    C --&gt; D[&quot;Payment executed&quot;]
+    A -.-&gt;|&quot;Cannot approve their own request&quot;| C
+</code></pre>
+<h3>Why This Matters for Credentials</h3>
+<p>لو كل الواجبات الحرجة قاعدة عند شخص واحد بمهارة عالية، <strong>account واحد اتخترق</strong> بيتحول لـ <strong>single point of failure كارثي</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Least privilege limits what one compromised account can do. Separation of duties limits what one trusted person, even acting alone with legitimate access, can do. They solve two related but different problems, and a mature access control strategy needs both.</p>
+</blockquote>
+<h2>Discretionary and Mandatory Access Control</h2>
+<h3>DAC: Discretionary Access Control</h3>
+<p>في <strong>DAC</strong>، <strong>مالك المورد نفسه</strong> هو اللي بيقرر مين يقدر يوصله، زي صلاحيات الملفات على جهاز شخصي.</p>
+<p>مرن وسهل الفهم، لكن الوصول ممكن <strong>ينتشر بشكل غير منضبط</strong>: بمجرد ما تدي حد تحكم، هو يقدر ينقله لناس إنت أصلاً معتمدتهمش.</p>
+<p>أمثلة على DAC:</p>
+<ul>
+<li>أنظمة الملفات التقليدية (<strong>Windows NTFS</strong>, <strong>Linux permissions</strong>).</li>
+<li>مشاركة <strong>Google Drive</strong>، حيث أي حد معاه اللينك يقدر يصبح editor.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Resource owner&quot;] --&gt;|&quot;Grants access&quot;| B[&quot;User 1&quot;]
+    B --&gt;|&quot;Can re-share&quot;| C[&quot;User 2, never approved by original owner&quot;]
+</code></pre>
+<h3>MAC: Mandatory Access Control</h3>
+<p>في <strong>MAC</strong>، <strong>النظام نفسه</strong> هو اللي بيفرض قواعد الوصول بناءً على <strong>تصنيفات أمنية ثابتة</strong> المستخدمين مايقدروش يتخطوها، وده شائع في الأنظمة العسكرية والحكومية.</p>
+<p>في التطبيق العملي: المستندات بتتوسم حسب التصنيف (<strong>Top Secret, Secret, Confidential, Unclassified</strong>)، والمستخدمين بيحملوا <strong>clearance label</strong>. النظام بيقارن التوسيمتين <strong>أوتوماتيك</strong> ويمنع الوصول لو الـ clearance مش كافي، <strong>حتى لو</strong> صاحب المستند نفسه عايز يشاركه.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Document labeled: Confidential&quot;] --&gt; B{&quot;User clearance level&quot;}
+    B --&gt;|&quot;Cleared for Confidential or higher&quot;| C[&quot;Access granted&quot;]
+    B --&gt;|&quot;Cleared for Unclassified only&quot;| D[&quot;Access blocked, even if the owner approves&quot;]
+</code></pre>
+<h3>DAC Versus MAC Compared</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>DAC</th>
+<th>MAC</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Who decides access</td>
+<td>The resource owner</td>
+<td>The system, based on fixed classifications</td>
+</tr>
+<tr>
+<td>Flexibility</td>
+<td>High</td>
+<td>Low, by design</td>
+</tr>
+<tr>
+<td>Risk</td>
+<td>Access can spread beyond original intent</td>
+<td>Very controlled, but rigid</td>
+</tr>
+<tr>
+<td>Typical environment</td>
+<td>Personal computers, general file sharing, Google Drive</td>
+<td>Military, government, highly classified systems</td>
+</tr>
+<tr>
+<td>Can the owner override the system?</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+DAC&#39;s flexibility is exactly its weakness: once you grant someone control, they can pass it along to people you never approved. MAC removes that flexibility entirely, trading convenience for guaranteed enforcement.</p>
+</blockquote>
+<h2>Role-Based Access Control (RBAC)</h2>
+<h3>The Core Idea</h3>
+<p>بدل ما تدير صلاحيات كل شخص لوحده واحد واحد، <strong>RBAC</strong> بيربط الصلاحيات بـ <strong>roles</strong>، وبعدين بيحط الأشخاص جوه الـ roles دي.</p>
+<h3>A Hospital Example</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Permissions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Doctor</td>
+<td>يقرا ويكتب سجلات المرضى، ويصف الأدوية</td>
+</tr>
+<tr>
+<td>Nurse</td>
+<td>يقرا السجلات ويحدّث الـ vitals، لكن <strong>مايقدرش يصف أدوية محظورة (controlled substances)</strong></td>
+</tr>
+<tr>
+<td>Receptionist</td>
+<td>يحجز مواعيد ويشوف معلومات أساسية، لكن <strong>مايقدرش يشوف التاريخ الطبي</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    R1[&quot;Role: Doctor&quot;] --&gt; P1[&quot;Read/write records, prescribe medication&quot;]
+    R2[&quot;Role: Nurse&quot;] --&gt; P2[&quot;Read records, update vitals, no controlled substances&quot;]
+    R3[&quot;Role: Receptionist&quot;] --&gt; P3[&quot;Schedule appointments, view basic info only&quot;]
+    D1[&quot;Person: new doctor&quot;] --&gt; R1
+    D2[&quot;Person: new nurse&quot;] --&gt; R2
+</code></pre>
+<h3>The Main Benefit</h3>
+<p>الميزة الأساسية: <strong>الشغل الإداري بيقل بشكل كبير</strong>. لما دكتور جديد ينضم، بيتحطله رول &quot;Doctor&quot; بس، بدل ما تضبط عشرات الصلاحيات الفردية له واحدة واحدة.</p>
+<blockquote>
+<p>[!TIP]
+RBAC scales well when roles are stable and well-defined, like in a hospital. It struggles when access decisions depend on context that changes moment to moment, which is exactly the gap ABAC fills next.</p>
+</blockquote>
+<h2>ABAC and Privileged Access Management</h2>
+<h3>Attribute-Based Access Control (ABAC)</h3>
+<p><strong>ABAC</strong> بيقرر الوصول من <strong>عدة attributes مجتمعة لحظة الطلب</strong>: القسم، وقت اليوم، الجهاز المستخدم، وحساسية الداتا، بدل رول واحد ثابت.</p>
+<p>مثال قاعدة: <strong>اسمح بالوصول بس لو القسم Finance، والطلب بيحصل في ساعات العمل، والجهاز مُدار من الشركة (company-managed)</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Access request&quot;] --&gt; B{&quot;Department = Finance?&quot;}
+    B --&gt;|&quot;No&quot;| X[&quot;Denied&quot;]
+    B --&gt;|&quot;Yes&quot;| C{&quot;Within business hours?&quot;}
+    C --&gt;|&quot;No&quot;| X
+    C --&gt;|&quot;Yes&quot;| D{&quot;Company-managed device?&quot;}
+    D --&gt;|&quot;No&quot;| X
+    D --&gt;|&quot;Yes&quot;| E[&quot;Access granted&quot;]
+</code></pre>
+<h3>Rule-Based Access Control</h3>
+<p>بيطبق <strong>قواعد محددة مسبقاً</strong> على كل طلب بغض النظر عن الرول، بناءً على شروط زي الوقت، عنوان الـ IP، أو نوع الجهاز. دي بالظبط <strong>الآلية اللي بتشتغل ورا Conditional Access policies في Azure</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>RBAC</th>
+<th>ABAC</th>
+<th>Rule-Based</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Decision basis</td>
+<td>Fixed role</td>
+<td>Multiple attributes at request time</td>
+<td>Predefined conditions, regardless of role</td>
+</tr>
+<tr>
+<td>Flexibility</td>
+<td>Low, roles are static</td>
+<td>High, context-aware</td>
+<td>Medium, condition-driven</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>Doctor role sees medical records</td>
+<td>Finance + business hours + managed device</td>
+<td>Block access from unfamiliar IP addresses</td>
+</tr>
+</tbody></table>
+<h3>Privileged Access Management (PAM)</h3>
+<p><strong>PAM</strong> بيؤمّن الـ accounts اللي عندها صلاحيات مرتفعة (زي مديري الأنظمة) عن طريق <strong>credential vaulting</strong>، و<strong>موافقة إلزامية</strong> قبل استخدام أي صلاحية مرتفعة، و<strong>Just-In-Time (JIT) access</strong> (الصلاحيات المرتفعة فعالة بس للوقت اللازم، وبتتلغى أوتوماتيك بعد كده).</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Admin requests elevated access&quot;] --&gt; B{&quot;Mandatory approval&quot;}
+    B --&gt;|&quot;Approved&quot;| C[&quot;Credential retrieved from vault&quot;]
+    C --&gt; D[&quot;JIT access granted for a limited time window&quot;]
+    D --&gt; E[&quot;Access automatically revoked after the window ends&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+PAM is not a replacement for RBAC or ABAC; it is an additional layer specifically for the highest-risk accounts. Even a well-designed RBAC system needs PAM if administrator accounts stay permanently elevated instead of only activating when actually needed.</p>
+</blockquote>
+<p>للتفصيل الكامل عن أدوات الـ PAM (session isolation, credential vaulting, password rotation, break-glass accounts)، شوف الملف المخصص: <strong>Privileged Access Management (PAM)</strong>.</p>
+<h2>Choosing the Right Model</h2>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Best Fit When</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DAC</td>
+<td>Resource owners are trusted to manage their own sharing decisions, and flexibility matters more than strict control</td>
+</tr>
+<tr>
+<td>MAC</td>
+<td>Access must follow fixed, non-negotiable classifications, such as government or military data</td>
+</tr>
+<tr>
+<td>RBAC</td>
+<td>Job functions are stable and well-defined, and administrative simplicity is the priority</td>
+</tr>
+<tr>
+<td>ABAC</td>
+<td>Access decisions depend on dynamic context: time, device, location, or data sensitivity</td>
+</tr>
+<tr>
+<td>PAM</td>
+<td>Specifically for accounts with elevated privileges, regardless of which base model is used</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+These models are not mutually exclusive. A real organization commonly runs RBAC for general access, layers ABAC-style conditional rules on top for sensitive systems, and adds PAM specifically for administrator accounts.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Investigates access anomalies against expected role permissions and flags separation-of-duties violations</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests whether DAC-based sharing has spread access beyond intended boundaries, or whether PAM controls can be bypassed</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Verifies that access control models match regulatory requirements, especially separation of duties in financial systems</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Implements ABAC and Rule-Based Access Control through cloud-native policy engines and Conditional Access</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Least Privilege</td>
+<td>Granting only the minimum access required to perform a job</td>
+</tr>
+<tr>
+<td>Separation of Duties</td>
+<td>Dividing a sensitive task between multiple people so no one person can complete it alone</td>
+</tr>
+<tr>
+<td>DAC</td>
+<td>Discretionary Access Control, where the resource owner decides who can access it</td>
+</tr>
+<tr>
+<td>MAC</td>
+<td>Mandatory Access Control, where the system enforces fixed security classifications</td>
+</tr>
+<tr>
+<td>Clearance Label</td>
+<td>A classification assigned to a user in a MAC system, compared against a resource&#39;s classification</td>
+</tr>
+<tr>
+<td>RBAC</td>
+<td>Role-Based Access Control, where permissions are assigned to roles rather than individuals</td>
+</tr>
+<tr>
+<td>ABAC</td>
+<td>Attribute-Based Access Control, where access decisions use multiple contextual attributes</td>
+</tr>
+<tr>
+<td>Rule-Based Access Control</td>
+<td>Applying predefined conditions to every access request regardless of role</td>
+</tr>
+<tr>
+<td>PAM</td>
+<td>Privileged Access Management, securing elevated-access accounts</td>
+</tr>
+<tr>
+<td>Credential Vault</td>
+<td>A secure central store for privileged credentials</td>
+</tr>
+<tr>
+<td>Just-In-Time (JIT) Access</td>
+<td>Elevated permissions active only for the time needed, then automatically revoked</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Least privilege limits routine exposure:</strong> ادّي كل شخص الحد الأدنى بس، مش أكتر.</li>
+<li><strong>Separation of duties limits concentrated power:</strong> مهمة حساسة بتتقسم بين أكتر من شخص عشان محدش يقدر يستغلها لوحده.</li>
+<li><strong>DAC is flexible but leaky:</strong> المالك بيقرر، لكن التحكم ممكن ينتشر لناس مش موافق عليهم.</li>
+<li><strong>MAC is rigid but guaranteed:</strong> النظام بيفرض القواعد، وحتى المالك مايقدرش يتجاوزها.</li>
+<li><strong>RBAC reduces administrative overhead:</strong> الصلاحيات مرتبطة بالرول، مش بالشخص، فإدارة الوصول بتبسّط جداً.</li>
+<li><strong>ABAC handles dynamic context:</strong> القرار بيتاخد من عدة عوامل لحظة الطلب، مش رول ثابت.</li>
+<li><strong>PAM protects the highest-risk accounts specifically:</strong> credential vault، موافقة إلزامية، وJIT access بتقلل نافذة التعرض للخطر.</li>
+<li><strong>The models complement each other:</strong> مؤسسة حقيقية غالباً بتستخدم مزيج من RBAC وABAC وPAM مع بعض، مش نموذج واحد بس.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Access Control Models</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Identity and Access Management (IAM)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how organizations decide, in practice, exactly who can touch what. You&#39;ll compare the different access control models (DAC, MAC, RBAC, ABAC), and you&#39;ll see how even simple access can become a risk if no one monitors it.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the principle of <strong>least privilege</strong> and describe a real scenario where least privilege alone is not enough.</li>
+<li>Explain <strong>separation of duties</strong> and why it protects against both accidents and malicious intent.</li>
+<li>Differentiate between <strong>DAC (Discretionary)</strong> and <strong>MAC (Mandatory)</strong> access control, with concrete examples of each.</li>
+<li>Describe <strong>RBAC (Role-Based Access Control)</strong> and explain why it reduces administrative overhead.</li>
+<li>Differentiate between <strong>ABAC (Attribute-Based)</strong> and <strong>Rule-Based Access Control</strong>, and give a concrete example rule.</li>
+<li>Explain what <strong>Privileged Access Management (PAM)</strong> protects, including credential vaulting and <strong>Just-In-Time (JIT)</strong> access.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/access-control-models/#discretionary-and-mandatory-access-control">Discretionary and Mandatory Access Control</a><ul>
+<li><a href="notes/essentials/access-control-models/#dac-discretionary-access-control">DAC: Discretionary Access Control</a></li>
+<li><a href="notes/essentials/access-control-models/#mac-mandatory-access-control">MAC: Mandatory Access Control</a></li>
+<li><a href="notes/essentials/access-control-models/#dac-versus-mac-compared">DAC Versus MAC Compared</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/access-control-models/#role-based-access-control-rbac">Role-Based Access Control (RBAC)</a><ul>
+<li><a href="notes/essentials/access-control-models/#the-core-idea">The Core Idea</a></li>
+<li><a href="notes/essentials/access-control-models/#a-hospital-example">A Hospital Example</a></li>
+<li><a href="notes/essentials/access-control-models/#the-main-benefit">The Main Benefit</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/access-control-models/#abac-and-privileged-access-management">ABAC and Privileged Access Management</a><ul>
+<li><a href="notes/essentials/access-control-models/#attribute-based-access-control-abac">Attribute-Based Access Control (ABAC)</a></li>
+<li><a href="notes/essentials/access-control-models/#rule-based-access-control">Rule-Based Access Control</a></li>
+<li><a href="notes/essentials/access-control-models/#privileged-access-management-pam">Privileged Access Management (PAM)</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/access-control-models/#choosing-the-right-model">Choosing the Right Model</a></li>
+<li><a href="notes/essentials/access-control-models/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/access-control-models/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/access-control-models/#summary">Summary</a></li>
+</ul>
+<h2>Least Privilege and Separation of Duties</h2>
+<h3>The Principle of Least Privilege</h3>
+<p><strong>The principle of least privilege</strong> is simple: <strong>give each person the minimum access needed to do their job, and no more than that</strong>.</p>
+<p>This is the core principle that every other access control model we&#39;ll explain in this file builds on.</p>
+<blockquote>
+<p>[!TIP]
+Least privilege was first explained alongside CIA and AAA in <a href="https://ammaryasser28.github.io/?t=intro&n=01%20-%20Security%20Foundations%2F02%20-%20Security%20Fundamentals%20%E2%80%94%20CIA%2C%20AAA%20%26%20Access%20Control.md&lang=en">Security Fundamentals — CIA, AAA &amp; Access Control</a>. Here we build on it with complete access control models.</p>
+</blockquote>
+<h3>When Least Privilege Is Not Enough</h3>
+<p>In some cases, <strong>even minimal access remains risky</strong> enough to need extra protection. Example: a single, highly trusted employee approves large financial transactions alone.</p>
+<p>The problem here isn&#39;t that the employee has more access than necessary; the problem is that they&#39;re <strong>the only person</strong> able to carry out a sensitive action from start to finish.</p>
+<h3>Separation of Duties</h3>
+<p><strong>Separation of duties</strong> solves this problem: a sensitive task <strong>is divided among more than one person</strong>, so no one can complete it alone, whether by mistake or with bad intent.</p>
+<p>A concrete example: in the Finance department, the person who <strong>creates</strong> a payment request must <strong>not be the same person</strong> who <strong>approves</strong> it. This prevents a single employee from creating and approving a fraudulent payment on their own.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Employee A: creates payment request&quot;] --&gt; B{&quot;Approval required&quot;}
+    B --&gt; C[&quot;Employee B: approves payment&quot;]
+    C --&gt; D[&quot;Payment executed&quot;]
+    A -.-&gt;|&quot;Cannot approve their own request&quot;| C
+</code></pre>
+<h3>Why This Matters for Credentials</h3>
+<p>If all the critical duties sit with one highly skilled person, <strong>a single compromised account</strong> becomes <strong>a catastrophic single point of failure</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Least privilege limits what one compromised account can do. Separation of duties limits what one trusted person, even acting alone with legitimate access, can do. They solve two related but different problems, and a mature access control strategy needs both.</p>
+</blockquote>
+<h2>Discretionary and Mandatory Access Control</h2>
+<h3>DAC: Discretionary Access Control</h3>
+<p>In <strong>DAC</strong>, <strong>the resource owner themselves</strong> decides who can access it, like file permissions on a personal computer.</p>
+<p>It&#39;s flexible and easy to understand, but access can <strong>spread in an uncontrolled way</strong>: once you give someone control, they can pass it on to people you never approved.</p>
+<p>Examples of DAC:</p>
+<ul>
+<li>Traditional file systems (<strong>Windows NTFS</strong>, <strong>Linux permissions</strong>).</li>
+<li><strong>Google Drive</strong> sharing, where anyone with the link can become an editor.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Resource owner&quot;] --&gt;|&quot;Grants access&quot;| B[&quot;User 1&quot;]
+    B --&gt;|&quot;Can re-share&quot;| C[&quot;User 2, never approved by original owner&quot;]
+</code></pre>
+<h3>MAC: Mandatory Access Control</h3>
+<p>In <strong>MAC</strong>, <strong>the system itself</strong> enforces the access rules based on <strong>fixed security classifications</strong> that users can&#39;t override. This is common in military and government systems.</p>
+<p>In practice: documents are labeled by classification (<strong>Top Secret, Secret, Confidential, Unclassified</strong>), and users carry a <strong>clearance label</strong>. The system compares the two labels <strong>automatically</strong> and blocks access if the clearance isn&#39;t sufficient, <strong>even if</strong> the document&#39;s owner wants to share it.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Document labeled: Confidential&quot;] --&gt; B{&quot;User clearance level&quot;}
+    B --&gt;|&quot;Cleared for Confidential or higher&quot;| C[&quot;Access granted&quot;]
+    B --&gt;|&quot;Cleared for Unclassified only&quot;| D[&quot;Access blocked, even if the owner approves&quot;]
+</code></pre>
+<h3>DAC Versus MAC Compared</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>DAC</th>
+<th>MAC</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Who decides access</td>
+<td>The resource owner</td>
+<td>The system, based on fixed classifications</td>
+</tr>
+<tr>
+<td>Flexibility</td>
+<td>High</td>
+<td>Low, by design</td>
+</tr>
+<tr>
+<td>Risk</td>
+<td>Access can spread beyond original intent</td>
+<td>Very controlled, but rigid</td>
+</tr>
+<tr>
+<td>Typical environment</td>
+<td>Personal computers, general file sharing, Google Drive</td>
+<td>Military, government, highly classified systems</td>
+</tr>
+<tr>
+<td>Can the owner override the system?</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+DAC&#39;s flexibility is exactly its weakness: once you grant someone control, they can pass it along to people you never approved. MAC removes that flexibility entirely, trading convenience for guaranteed enforcement.</p>
+</blockquote>
+<h2>Role-Based Access Control (RBAC)</h2>
+<h3>The Core Idea</h3>
+<p>Instead of managing each person&#39;s permissions individually, one by one, <strong>RBAC</strong> ties permissions to <strong>roles</strong>, and then places people into those roles.</p>
+<h3>A Hospital Example</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Permissions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Doctor</td>
+<td>Reads and writes patient records, and prescribes medication</td>
+</tr>
+<tr>
+<td>Nurse</td>
+<td>Reads records and updates vitals, but <strong>can&#39;t prescribe controlled substances</strong></td>
+</tr>
+<tr>
+<td>Receptionist</td>
+<td>Schedules appointments and views basic information, but <strong>can&#39;t view the medical history</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    R1[&quot;Role: Doctor&quot;] --&gt; P1[&quot;Read/write records, prescribe medication&quot;]
+    R2[&quot;Role: Nurse&quot;] --&gt; P2[&quot;Read records, update vitals, no controlled substances&quot;]
+    R3[&quot;Role: Receptionist&quot;] --&gt; P3[&quot;Schedule appointments, view basic info only&quot;]
+    D1[&quot;Person: new doctor&quot;] --&gt; R1
+    D2[&quot;Person: new nurse&quot;] --&gt; R2
+</code></pre>
+<h3>The Main Benefit</h3>
+<p>The main advantage: <strong>administrative work drops significantly</strong>. When a new doctor joins, they&#39;re simply assigned the &quot;Doctor&quot; role, instead of configuring dozens of individual permissions for them one by one.</p>
+<blockquote>
+<p>[!TIP]
+RBAC scales well when roles are stable and well-defined, like in a hospital. It struggles when access decisions depend on context that changes moment to moment, which is exactly the gap ABAC fills next.</p>
+</blockquote>
+<h2>ABAC and Privileged Access Management</h2>
+<h3>Attribute-Based Access Control (ABAC)</h3>
+<p><strong>ABAC</strong> decides access from <strong>several attributes combined at the moment of the request</strong>: the department, the time of day, the device being used, and the sensitivity of the data, instead of a single fixed role.</p>
+<p>An example rule: <strong>allow access only if the department is Finance, the request happens during business hours, and the device is company-managed</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Access request&quot;] --&gt; B{&quot;Department = Finance?&quot;}
+    B --&gt;|&quot;No&quot;| X[&quot;Denied&quot;]
+    B --&gt;|&quot;Yes&quot;| C{&quot;Within business hours?&quot;}
+    C --&gt;|&quot;No&quot;| X
+    C --&gt;|&quot;Yes&quot;| D{&quot;Company-managed device?&quot;}
+    D --&gt;|&quot;No&quot;| X
+    D --&gt;|&quot;Yes&quot;| E[&quot;Access granted&quot;]
+</code></pre>
+<h3>Rule-Based Access Control</h3>
+<p>It applies <strong>predefined rules</strong> to every request regardless of role, based on conditions such as the time, the IP address, or the device type. This is exactly <strong>the mechanism behind Conditional Access policies in Azure</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>RBAC</th>
+<th>ABAC</th>
+<th>Rule-Based</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Decision basis</td>
+<td>Fixed role</td>
+<td>Multiple attributes at request time</td>
+<td>Predefined conditions, regardless of role</td>
+</tr>
+<tr>
+<td>Flexibility</td>
+<td>Low, roles are static</td>
+<td>High, context-aware</td>
+<td>Medium, condition-driven</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>Doctor role sees medical records</td>
+<td>Finance + business hours + managed device</td>
+<td>Block access from unfamiliar IP addresses</td>
+</tr>
+</tbody></table>
+<h3>Privileged Access Management (PAM)</h3>
+<p><strong>PAM</strong> secures accounts with elevated privileges (such as system administrators) through <strong>credential vaulting</strong>, <strong>mandatory approval</strong> before any elevated privilege is used, and <strong>Just-In-Time (JIT) access</strong> (elevated privileges are active only for the time needed and are automatically revoked afterward).</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Admin requests elevated access&quot;] --&gt; B{&quot;Mandatory approval&quot;}
+    B --&gt;|&quot;Approved&quot;| C[&quot;Credential retrieved from vault&quot;]
+    C --&gt; D[&quot;JIT access granted for a limited time window&quot;]
+    D --&gt; E[&quot;Access automatically revoked after the window ends&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+PAM is not a replacement for RBAC or ABAC; it is an additional layer specifically for the highest-risk accounts. Even a well-designed RBAC system needs PAM if administrator accounts stay permanently elevated instead of only activating when actually needed.</p>
+</blockquote>
+<p>For full details on PAM tools (session isolation, credential vaulting, password rotation, break-glass accounts), see the dedicated file: <strong>Privileged Access Management (PAM)</strong>.</p>
+<h2>Choosing the Right Model</h2>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Best Fit When</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DAC</td>
+<td>Resource owners are trusted to manage their own sharing decisions, and flexibility matters more than strict control</td>
+</tr>
+<tr>
+<td>MAC</td>
+<td>Access must follow fixed, non-negotiable classifications, such as government or military data</td>
+</tr>
+<tr>
+<td>RBAC</td>
+<td>Job functions are stable and well-defined, and administrative simplicity is the priority</td>
+</tr>
+<tr>
+<td>ABAC</td>
+<td>Access decisions depend on dynamic context: time, device, location, or data sensitivity</td>
+</tr>
+<tr>
+<td>PAM</td>
+<td>Specifically for accounts with elevated privileges, regardless of which base model is used</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+These models are not mutually exclusive. A real organization commonly runs RBAC for general access, layers ABAC-style conditional rules on top for sensitive systems, and adds PAM specifically for administrator accounts.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Investigates access anomalies against expected role permissions and flags separation-of-duties violations</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests whether DAC-based sharing has spread access beyond intended boundaries, or whether PAM controls can be bypassed</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Verifies that access control models match regulatory requirements, especially separation of duties in financial systems</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Implements ABAC and Rule-Based Access Control through cloud-native policy engines and Conditional Access</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Least Privilege</td>
+<td>Granting only the minimum access required to perform a job</td>
+</tr>
+<tr>
+<td>Separation of Duties</td>
+<td>Dividing a sensitive task between multiple people so no one person can complete it alone</td>
+</tr>
+<tr>
+<td>DAC</td>
+<td>Discretionary Access Control, where the resource owner decides who can access it</td>
+</tr>
+<tr>
+<td>MAC</td>
+<td>Mandatory Access Control, where the system enforces fixed security classifications</td>
+</tr>
+<tr>
+<td>Clearance Label</td>
+<td>A classification assigned to a user in a MAC system, compared against a resource&#39;s classification</td>
+</tr>
+<tr>
+<td>RBAC</td>
+<td>Role-Based Access Control, where permissions are assigned to roles rather than individuals</td>
+</tr>
+<tr>
+<td>ABAC</td>
+<td>Attribute-Based Access Control, where access decisions use multiple contextual attributes</td>
+</tr>
+<tr>
+<td>Rule-Based Access Control</td>
+<td>Applying predefined conditions to every access request regardless of role</td>
+</tr>
+<tr>
+<td>PAM</td>
+<td>Privileged Access Management, securing elevated-access accounts</td>
+</tr>
+<tr>
+<td>Credential Vault</td>
+<td>A secure central store for privileged credentials</td>
+</tr>
+<tr>
+<td>Just-In-Time (JIT) Access</td>
+<td>Elevated permissions active only for the time needed, then automatically revoked</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Least privilege limits routine exposure:</strong> give each person only the minimum, no more.</li>
+<li><strong>Separation of duties limits concentrated power:</strong> a sensitive task is divided among more than one person so no one can abuse it alone.</li>
+<li><strong>DAC is flexible but leaky:</strong> the owner decides, but control can spread to people who weren&#39;t approved.</li>
+<li><strong>MAC is rigid but guaranteed:</strong> the system enforces the rules, and even the owner can&#39;t override them.</li>
+<li><strong>RBAC reduces administrative overhead:</strong> permissions are tied to the role, not the person, so access management becomes much simpler.</li>
+<li><strong>ABAC handles dynamic context:</strong> the decision is made from several factors at the moment of the request, not a fixed role.</li>
+<li><strong>PAM protects the highest-risk accounts specifically:</strong> a credential vault, mandatory approval, and JIT access reduce the window of exposure.</li>
+<li><strong>The models complement each other:</strong> a real organization usually uses a mix of RBAC, ABAC, and PAM together, not just one model.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/identity-and-access-management-iam/"><small>Previous</small>Identity &amp; Access Management (IAM)</a>
+        <a class="next" href="notes/essentials/local-identity-and-the-scaling-problem/"><small>Next</small>Local Identity &amp; the Scaling Problem</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

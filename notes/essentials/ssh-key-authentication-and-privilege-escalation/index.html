@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSH Key Authentication &amp; Privilege Escalation | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how SSH verifies that you actually own a particular key, the fundamental difference between the passphrase, the private key, and the…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/ssh-key-authentication-and-privilege-escalation/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/ssh-key-authentication-and-privilege-escalation/">
+<meta property="og:title" content="SSH Key Authentication &amp; Privilege Escalation | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how SSH verifies that you actually own a particular key, the fundamental difference between the passphrase, the private key, and the…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/ssh-key-authentication-and-privilege-escalation.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SSH Key Authentication &amp; Privilege Escalation, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"SSH Key Authentication & Privilege Escalation","description":"You'll understand how SSH verifies that you actually own a particular key, the fundamental difference between the passphrase, the private key, and the…","url":"https://ammaryasser28.github.io/notes/essentials/ssh-key-authentication-and-privilege-escalation/","image":"https://ammaryasser28.github.io/og/essentials/ssh-key-authentication-and-privilege-escalation.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-10-11"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"SSH Key Authentication & Privilege Escalation","item":"https://ammaryasser28.github.io/notes/essentials/ssh-key-authentication-and-privilege-escalation/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">SSH Key Authentication &amp; Privilege Escalation</li></ol></nav>
+      <header class="note-head"><h1>SSH Key Authentication &amp; Privilege Escalation</h1>
+        <p class="meta">Cybersecurity Essentials · Password Security &amp; Authentication · Note 25 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SSH Key Authentication and Privilege Escalation</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Password Cracking Techniques, Linux basics</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي SSH بيتحقق إنك فعلاً صاحب مفتاح معين، وإيه الفرق الجوهري بين الـ passphrase والـ private key والـ public key، وإزاي صلاحيات ملفات Linux بتتحكم في استخدام المفاتيح دي، وإزاي misconfiguration بسيط في صلاحيات sudo ممكن يوصّل لاختراق كامل للنظام.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Determine whether a PEM-format private key is <strong>passphrase-protected</strong> by inspecting its header.</li>
+<li>Explain how tools like <strong>ssh2john</strong> and <strong>John the Ripper</strong> attempt to recover a key&#39;s passphrase offline.</li>
+<li>Describe the <strong>SSH public key authentication handshake</strong>, step by step, from connection to verified signature.</li>
+<li>Explain the critical distinction between a <strong>passphrase</strong>, a <strong>private key</strong>, and a <strong>public key</strong>, and why only one of them ever reaches the server.</li>
+<li>Read and modify <strong>Linux file permissions</strong> using both symbolic notation and <strong>octal notation</strong> (<code>chmod</code>).</li>
+<li>Explain why SSH refuses to use an overly permissive private key file.</li>
+<li>Describe a common <strong>privilege escalation</strong> path caused by a misconfigured <code>sudo</code> rule.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#cracking-a-keys-passphrase-offline">Cracking a Key&#39;s Passphrase Offline</a><ul>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#converting-the-key-to-a-crackable-hash">Converting the Key to a Crackable Hash</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#what-the-cracking-tool-actually-does">What the Cracking Tool Actually Does</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#why-this-works-entirely-offline">Why This Works Entirely Offline</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#how-ssh-public-key-authentication-works">How SSH Public Key Authentication Works</a><ul>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#prerequisite-authorized_keys">Prerequisite: authorized_keys</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#steps-1-through-4-negotiation">Steps 1 Through 4: Negotiation</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#steps-5-through-8-proving-ownership">Steps 5 Through 8: Proving Ownership</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#critical-concept-passphrase-versus-authentication">Critical Concept: Passphrase Versus Authentication</a><ul>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#three-different-roles">Three Different Roles</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#why-encrypt-the-key-at-all">Why Encrypt the Key at All</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#connecting-with-a-cracked-key">Connecting with a Cracked Key</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#linux-file-permissions-the-basics">Linux File Permissions: The Basics</a><ul>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#reading-a-permission-string">Reading a Permission String</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#chmod-and-octal-notation">chmod and Octal Notation</a><ul>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#the-three-numeric-values">The Three Numeric Values</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#combining-values">Combining Values</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#why-ssh-enforces-key-file-permissions">Why SSH Enforces Key File Permissions</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#privilege-escalation-through-misconfigured-sudo-rules">Privilege Escalation Through Misconfigured sudo Rules</a><ul>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#checking-what-you-can-run-as-root">Checking What You Can Run as Root</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#why-an-unrestricted-command-is-dangerous">Why an Unrestricted Command Is Dangerous</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#the-full-attack-chain">The Full Attack Chain</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#summary">Summary</a></li>
+</ul>
+<h2>Recognizing a Passphrase-Protected Key</h2>
+<h3>Reading the PEM Header</h3>
+<p>مفتاح <strong>PEM</strong> غير مشفر بيبدأ بـ:</p>
+<pre><code class="language-text">-----BEGIN RSA PRIVATE KEY-----
+</code></pre>
+<p><strong>مباشرة متبوع</strong> ببيانات المفتاح نفسها.</p>
+<p>أما المفتاح <strong>المشفر بـ passphrase</strong>، فيه <strong>سطرين إضافيين</strong> مباشرة بعد <code>BEGIN</code>:</p>
+<pre><code class="language-text">-----BEGIN RSA PRIVATE KEY-----
+Proc-Type: 4,ENCRYPTED
+DEK-Info: AES-128-CBC,A1B2C3D4E5F6...
+</code></pre>
+<p>السطرين دول بيقولوا إن البايتات اللي تحت دي <strong>هي المفتاح الخام، مشفر بـ symmetric cipher</strong>، باستخدام مفتاح مشتق من <strong>passphrase + الـ salt</strong> الموضح في <code>DEK-Info</code>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;PEM file starts with BEGIN RSA PRIVATE KEY&quot;] --&gt; B{&quot;Proc-Type and DEK-Info lines present?&quot;}
+    B --&gt;|&quot;No&quot;| C[&quot;Key is unencrypted, usable immediately&quot;]
+    B --&gt;|&quot;Yes&quot;| D[&quot;Key is encrypted, needs passphrase to decrypt&quot;]
+</code></pre>
+<h3>Practical Confirmation</h3>
+<p>تأكيد عملي: لو حاولت تستخدم مفتاح مشفر، SSH <strong>هيطلب منك الـ passphrase صراحةً</strong>، بدل ما يدخلك على طول:</p>
+<pre><code class="language-bash">ssh -i mykey.pem user@target
+</code></pre>
+<pre><code class="language-text">Enter passphrase for key &#39;mykey.pem&#39;:
+</code></pre>
+<blockquote>
+<p>[!TIP]
+This single prompt is the fastest way to confirm whether a given key is encrypted, without even opening the file. If SSH logs you in immediately with no prompt, the key is unencrypted.</p>
+</blockquote>
+<h2>Cracking a Key&#39;s Passphrase Offline</h2>
+<h3>Converting the Key to a Crackable Hash</h3>
+<p>أداة <strong>John the Ripper</strong> مش فاهمة بنية ملف الـ PEM مباشرة. فيه أداة مساعدة اسمها <strong>ssh2john</strong> بتستخرج الـ algorithm، والـ salt (من <code>DEK-Info</code>)، وعينة من بيانات المفتاح المشفرة، وتحطهم في <strong>سطر hash واحد</strong> يقدر John يعالجه:</p>
+<pre><code class="language-bash">ssh2john mykey.pem &gt; key_hash.txt
+john --wordlist=/usr/share/wordlists/rockyou.txt key_hash.txt
+</code></pre>
+<h3>What the Cracking Tool Actually Does</h3>
+<p>لكل password مرشّح في الـ wordlist، John بيعمل التالي:</p>
+<ul>
+<li>بيشغّل <strong>نفس دالة اشتقاق المفتاح (key-derivation function)</strong> اللي مواصفات تشفير PEM بتستخدمها، وبيدخّل فيها الـ password المرشّح + الـ salt المستخرج، فينتج <strong>symmetric key مرشّح</strong>.</li>
+<li>بيستخدم المفتاح المرشّح ده في محاولة <strong>فك تشفير جزء فحص (check portion)</strong> من بيانات المفتاح الخاص.</li>
+<li>بيتحقق هل الناتج عنده <strong>بنية RSA key صحيحة</strong> (padding صحيح بصيغة ASN.1/DER). لو صح، يبقى الـ passphrase صحيح. لو كلام غير مفهوم (garbage)، يجرب المرشّح التالي.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Candidate password from wordlist&quot;] --&gt; B[&quot;Run key-derivation function with password + salt&quot;]
+    B --&gt; C[&quot;Candidate symmetric key&quot;]
+    C --&gt; D[&quot;Attempt to decrypt check portion of key data&quot;]
+    D --&gt; E{&quot;Valid RSA structure (ASN.1/DER padding)?&quot;}
+    E --&gt;|&quot;Yes&quot;| F[&quot;Passphrase found&quot;]
+    E --&gt;|&quot;No&quot;| G[&quot;Try next candidate&quot;]
+</code></pre>
+<h3>Why This Works Entirely Offline</h3>
+<p>العملية دي <strong>محلية بالكامل، من غير أي اتصال بأي server</strong>، وده بالظبط سبب إن تسريع الـ GPU بيخليها سريعة جداً. المهاجم مش محتاج يبعت طلبات حقيقية للسيرفر؛ هو بس بيحسب وبيتحقق محلياً، آلاف أو ملايين المرات في الثانية.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Offline cracking is far more dangerous than online brute-forcing because there is no rate limiting, no lockout policy, and no logging on the target system to detect the attempt. The entire attack happens on the attacker&#39;s own machine, against a file they already possess.</p>
+</blockquote>
+<h2>How SSH Public Key Authentication Works</h2>
+<h3>Prerequisite: authorized_keys</h3>
+<p>قبل أي شيء، السيرفر لازم يكون عنده ملف <code>~/.ssh/authorized_keys</code> بيحمل <strong>الـ public keys</strong> المسموحلها تدخل كهذا المستخدم.</p>
+<h3>Steps 1 Through 4: Negotiation</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Connection initiation</td>
+<td>الـ client بيشغّل <code>ssh user@server</code>، وده بيبدأ طلب اتصال</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Capability negotiation</td>
+<td>السيرفر بيرد موضّح أنهي طرق authentication بيدعمها (password, public key, keyboard-interactive)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Client offers public key auth</td>
+<td>الـ client بيقول &quot;عايز أثبت هويتي بـ public key&quot;، وبيبعت الـ public key بتاعه</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Server checks authorized_keys</td>
+<td>مفيش تطابق = رفض فوري. فيه تطابق = يكمل (ده بس بيأكد إن المفتاح <strong>مسجّل</strong>، مش إن الـ client فعلاً مالك الـ private key)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Client: ssh user@server&quot;] --&gt; B[&quot;Server: lists supported auth methods&quot;]
+    B --&gt; C[&quot;Client: offers public key&quot;]
+    C --&gt; D{&quot;Match in authorized_keys?&quot;}
+    D --&gt;|&quot;No&quot;| E[&quot;Rejected immediately&quot;]
+    D --&gt;|&quot;Yes&quot;| F[&quot;Proceed to ownership proof&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Step 4 only confirms that the offered public key is registered. It proves nothing yet about who the client actually is. An attacker who somehow obtained only the public key (which is not secret by design) still cannot pass the next step.</p>
+</blockquote>
+<h3>Steps 5 Through 8: Proving Ownership</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>5</td>
+<td>Challenge issued</td>
+<td>السيرفر بيولّد <strong>challenge عشوائي (nonce)</strong> ويبعته، طالباً إثبات الملكية</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Client must sign the challenge</td>
+<td>الـ client محتاج يستخدم الـ private key بتاعه عشان <strong>يوقّع (sign)</strong> الـ challenge تشفيرياً، ويبعت التوقيع</td>
+</tr>
+<tr>
+<td>7</td>
+<td>The passphrase problem</td>
+<td>لو المفتاح مشفر بـ passphrase، <strong>مايقدرش يوقّع أي حاجة وهو لسه مشفر</strong>؛ الـ passphrase لازم تفك تشفيره <strong>محلياً أولاً</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Signature verification</td>
+<td>السيرفر بيتحقق من التوقيع باستخدام الـ public key المخزّن. التطابق الرياضي الصحيح = إثبات إن الـ client فعلاً عنده الـ private key = نجاح الـ authentication</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Server sends random challenge (nonce)&quot;] --&gt; B{&quot;Is private key encrypted?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Passphrase decrypts it locally first&quot;]
+    B --&gt;|&quot;No&quot;| D[&quot;Key is already usable&quot;]
+    C --&gt; E[&quot;Client signs the challenge with the private key&quot;]
+    D --&gt; E
+    E --&gt; F[&quot;Server verifies signature using stored public key&quot;]
+    F --&gt; G[&quot;Authentication succeeds&quot;]
+</code></pre>
+<h2>Critical Concept: Passphrase Versus Authentication</h2>
+<h3>Three Different Roles</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Passphrase: decrypts key locally&quot;] --&gt; B[&quot;Private key: signs server&#39;s challenge&quot;]
+    B --&gt; C[&quot;Public key: on server, verifies signature&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Role</th>
+<th>Travels to the Server?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Passphrase</td>
+<td>بتفك تشفير المفتاح <strong>محلياً</strong> بس</td>
+<td><strong>لأ، أبداً</strong></td>
+</tr>
+<tr>
+<td>Private key</td>
+<td>بتوقّع الـ challenge</td>
+<td>لأ، بتفضل على جهاز الـ client</td>
+</tr>
+<tr>
+<td>Public key</td>
+<td>بتتحقق من التوقيع</td>
+<td>نعم، مخزّنة مسبقاً في <code>authorized_keys</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+The passphrase does NOT authenticate you to the server. The server never sees it, and it plays no role whatsoever in server-side verification. Its only job is local: decrypting the private key file on your own machine so the key material becomes usable for signing.</p>
+</blockquote>
+<h3>Why Encrypt the Key at All</h3>
+<p>لو كده الـ passphrase ملهاش دور على السيرفر، ليه أصلاً نشفّر المفتاح؟</p>
+<p><strong>مفتاح غير مشفر مسروق</strong> بيخلي المهاجم يقدر <strong>ينتحل هويتك فوراً</strong>، من غير أي عائق. <strong>مفتاح محمي بـ passphrase</strong> بيبقى <strong>عديم الفائدة لأي حرامي</strong> من غير ما يعرف الـ passphrase كمان.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacker steals the private key file&quot;] --&gt; B{&quot;Is it passphrase-protected?&quot;}
+    B --&gt;|&quot;No&quot;| C[&quot;Can impersonate the owner instantly&quot;]
+    B --&gt;|&quot;Yes&quot;| D[&quot;Key alone is useless without the passphrase too&quot;]
+</code></pre>
+<h2>Connecting with a Cracked Key</h2>
+<p>بمجرد معرفة الـ passphrase، تقدر تتصل:</p>
+<pre><code class="language-bash">chmod 600 mykey.pem
+ssh -i mykey.pem user@target
+</code></pre>
+<p>SSH هيطلب الـ passphrase، يفك تشفير المفتاح محلياً، يوقّع الـ challenge، ويكمل الـ handshake.</p>
+<h2>Linux File Permissions: The Basics</h2>
+<blockquote>
+<p>[!TIP]
+ده ملخص سريع يكفي للـ SSH keys. الشرح الكامل للـ permissions والـ ownership والـ special permissions موجود في <a href="https://ammaryasser28.github.io/?t=pre-security&n=07%20-%20Linux%20Fundamentals%2F04%20-%20File%20Permissions.md">File Permissions</a>.</p>
+</blockquote>
+<h3>Reading a Permission String</h3>
+<pre><code class="language-bash">ls -l mykey.pem
+</code></pre>
+<pre><code class="language-text">-rw-r----- 1 alice alice 1679 Oct 11 02:11 mykey.pem
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-</code> (الحرف الأول)</td>
+<td>نوع الملف: <code>-</code> = ملف عادي، <code>d</code> = مجلد، <code>l</code> = symbolic link</td>
+</tr>
+<tr>
+<td><code>rw-</code> (Owner)</td>
+<td>المالك (alice) يقدر يقرا ويكتب، مفيش execute</td>
+</tr>
+<tr>
+<td><code>r--</code> (Group)</td>
+<td>أعضاء المجموعة المالكة للملف يقدروا يقروا بس</td>
+</tr>
+<tr>
+<td><code>---</code> (Others)</td>
+<td>أي حد تاني على النظام <strong>مفيش له أي صلاحية خالص</strong></td>
+</tr>
+</tbody></table>
+<p>كل ملف عنده <strong>بالظبط ثلاث مجموعات صلاحيات</strong>، دايماً بنفس الترتيب: <strong>Owner → Group → Others</strong>. كل مجموعة فيها <strong>3 خانات</strong>: read/write/execute، بتظهر <code>-</code> لو مش موجودة.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Permission string: -rw-r-----&quot;] --&gt; B[&quot;Owner: rw-&quot;]
+    A --&gt; C[&quot;Group: r--&quot;]
+    A --&gt; D[&quot;Others: ---&quot;]
+</code></pre>
+<h2>chmod and Octal Notation</h2>
+<h3>The Three Numeric Values</h3>
+<pre><code class="language-bash">chmod 600 mykey.pem
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>4</code></td>
+<td>Read (r)</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Write (w)</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Execute (x)</td>
+</tr>
+</tbody></table>
+<h3>Combining Values</h3>
+<p>الأمر <code>chmod</code> بياخد <strong>ثلاث أرقام، Owner-Group-Others</strong>، كل واحد هو <strong>مجموع قيم</strong> الصلاحيات المطلوبة:</p>
+<table>
+<thead>
+<tr>
+<th>Digit</th>
+<th>Calculation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>6</code></td>
+<td><code>4 + 2</code></td>
+<td>Read + Write، من غير execute (ده الـ Owner digit في <code>chmod 600</code>)</td>
+</tr>
+<tr>
+<td><code>0</code></td>
+<td>—</td>
+<td>مفيش صلاحيات خالص، مستخدم هنا للـ Group وOthers</td>
+</tr>
+</tbody></table>
+<p><code>chmod 600</code> معناها: <strong>Owner: rw- (6)، Group: --- (0)، Others: --- (0)</strong>. الصيغة الرمزية المقابلة: <code>chmod u=rw,go= mykey.pem</code>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;chmod 600&quot;] --&gt; B[&quot;Owner digit: 6 = read(4) + write(2)&quot;]
+    A --&gt; C[&quot;Group digit: 0 = no permissions&quot;]
+    A --&gt; D[&quot;Others digit: 0 = no permissions&quot;]
+</code></pre>
+<h2>Why SSH Enforces Key File Permissions</h2>
+<p>SSH بيفرض <strong>فحص أمان خاص بيه</strong> على ملفات الـ private key <strong>قبل ما حتى يحاول يستخدمها</strong>.</p>
+<p>لو مفتاح معين <strong>قابل للقراءة أو الكتابة من الـ Group أو الـ Others</strong>، SSH <strong>بيرفض استخدامه</strong>، <strong>ومش حتى هيطلب الـ passphrase</strong>.</p>
+<p><strong>السبب:</strong> على نظام <strong>multi-user</strong>، مفتاح بصلاحيات مفتوحة ممكن <strong>أي مستخدم محلي تاني يقراه</strong>، وده بيسمحله <strong>ينتحل هويتك</strong> على أي سيرفر بيثق في المفتاح ده.</p>
+<pre><code class="language-bash">chmod 600 mykey.pem
+</code></pre>
+<p>ده بيظبط <strong>بالظبط</strong>: Owner يقدر يقرا ويكتب، Group مفيش، Others مفيش، وده اللي SSH بيطلبه.</p>
+<p>بعد ما الفحص ده ينجح بس، <code>ssh -i</code> بيكمل للـ handshake ويطلب الـ passphrase.</p>
+<p>رسالة الرفض النموذجية:</p>
+<pre><code class="language-text">WARNING: UNPROTECTED PRIVATE KEY FILE!
+Permissions 0644 for &#39;mykey.pem&#39; are too open.
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+This permission check happens before the passphrase prompt, not after. A key file with loose permissions gets rejected instantly, regardless of how strong the passphrase is. Permissions and passphrase strength are two separate, independent layers of protection.</p>
+</blockquote>
+<h2>Privilege Escalation Through Misconfigured sudo Rules</h2>
+<h3>Checking What You Can Run as Root</h3>
+<p>بمجرد ما تدخل على جهاز Linux بأي حساب، خطوة مهمة هي تفحص <strong>إيه اللي مسموحلك تشغّله كـ root من غير password</strong>:</p>
+<pre><code class="language-bash">sudo -l
+</code></pre>
+<p>مثال على نتيجة خطيرة:</p>
+<pre><code class="language-text">(ALL) NOPASSWD: /bin/cat
+</code></pre>
+<h3>Why an Unrestricted Command Is Dangerous</h3>
+<p>الأمر <code>cat</code> <strong>مالوش أي قيود مدمجة</strong> على أنهي ملف يقراه. <strong>إديت صلاحية sudo شاملة له</strong> معناها عملياً <strong>إعطاء وصول قراءة بمستوى root لكل نظام الملفات</strong>.</p>
+<pre><code class="language-bash">sudo cat /etc/shadow
+</code></pre>
+<p>الأمر ده بيطلع <strong>password hash كل مستخدم على النظام، بما فيهم root نفسه</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;sudo -l reveals: NOPASSWD /bin/cat&quot;] --&gt; B[&quot;cat has no file restrictions&quot;]
+    B --&gt; C[&quot;sudo cat /etc/shadow&quot;]
+    C --&gt; D[&quot;Reveals password hashes for every user, including root&quot;]
+    D --&gt; E[&quot;Crack the root hash offline, same tools as before&quot;]
+    E --&gt; F[&quot;su root with the cracked password&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Granting unrestricted <code>sudo</code> access to a seemingly harmless command like <code>cat</code>, <code>less</code>, <code>vim</code>, or <code>find</code> is a classic privilege escalation path. The danger is never in the command&#39;s normal purpose; it is in the fact that the command can read (or sometimes write) any file on the system once it runs as root.</p>
+</blockquote>
+<h3>The Full Attack Chain</h3>
+<p>الخطوات دي ممكن تتكامل لتسلسل كامل:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Crack a password-protected private key offline&quot;] --&gt; B[&quot;Authenticate via SSH as a normal user&quot;]
+    B --&gt; C[&quot;Check sudo -l for misconfigured permissions&quot;]
+    C --&gt; D[&quot;Abuse an unrestricted command to read /etc/shadow&quot;]
+    D --&gt; E[&quot;Crack the root password hash offline&quot;]
+    E --&gt; F[&quot;Switch to root with su&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Every stage in this chain reuses the same core idea from earlier in this series: a hash alone, whether it belongs to a user account or a private key, is only as safe as the strength of the password behind it, and offline cracking removes every rate limit or lockout that would normally slow an attacker down.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Monitors for unusual sudo rule usage and SSH authentication attempts as key indicators of post-exploitation activity</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>SSH key cracking and sudo misconfiguration abuse are standard techniques in internal assessments and CTF-style engagements</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>File permission standards and least-privilege sudo policies are direct, auditable security controls</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>SSH key management and least-privilege IAM roles follow the exact same principles in cloud compute environments</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PEM</td>
+<td>A common text-based encoding format for cryptographic keys and certificates</td>
+</tr>
+<tr>
+<td>Passphrase</td>
+<td>A secret that decrypts a private key file locally; it never reaches the server</td>
+</tr>
+<tr>
+<td>Private Key</td>
+<td>The secret half of a key pair, used to sign a server&#39;s authentication challenge</td>
+</tr>
+<tr>
+<td>Public Key</td>
+<td>The non-secret half of a key pair, stored on the server to verify signatures</td>
+</tr>
+<tr>
+<td>authorized_keys</td>
+<td>The file on an SSH server listing public keys permitted to authenticate as a given user</td>
+</tr>
+<tr>
+<td>Nonce</td>
+<td>A random, single-use challenge value generated by the server during authentication</td>
+</tr>
+<tr>
+<td>Key-Derivation Function</td>
+<td>An algorithm that transforms a password and salt into a usable cryptographic key</td>
+</tr>
+<tr>
+<td>ASN.1/DER</td>
+<td>A structured binary encoding format used to validate that decrypted key data is genuine</td>
+</tr>
+<tr>
+<td>chmod</td>
+<td>The Linux command used to change file permission settings</td>
+</tr>
+<tr>
+<td>Octal Notation</td>
+<td>A numeric shorthand (0-7) representing combinations of read, write, and execute permissions</td>
+</tr>
+<tr>
+<td>sudo</td>
+<td>A Linux command allowing a permitted user to run commands with elevated (root) privileges</td>
+</tr>
+<tr>
+<td>Privilege Escalation</td>
+<td>Gaining higher-level access than originally granted, often through misconfiguration</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A PEM header reveals whether a key is encrypted:</strong> <code>Proc-Type</code> و<code>DEK-Info</code> بعد <code>BEGIN</code> معناهم المفتاح محمي بـ passphrase.</li>
+<li><strong>ssh2john bridges PEM and John the Ripper:</strong> بيستخرج الـ algorithm والـ salt وعينة من البيانات المشفرة في صيغة hash واحدة قابلة للكسر.</li>
+<li><strong>Offline cracking tries each candidate independently:</strong> key-derivation، فك تشفير جزئي، والتحقق من بنية ASN.1/DER الصحيحة.</li>
+<li><strong>The SSH handshake has two phases:</strong> تفاوض وتسجيل المفتاح أولاً (خطوات 1-4)، وبعدين إثبات الملكية الفعلية بالتوقيع (خطوات 5-8).</li>
+<li><strong>Only three things matter, with three completely different roles:</strong> الـ passphrase محلية بس، الـ private key بيوقّع، والـ public key بيتحقق على السيرفر.</li>
+<li><strong>The passphrase never reaches the server, ever.</strong> هي دفاع محلي بس ضد سرقة المفتاح نفسه.</li>
+<li><strong>Linux permissions follow Owner-Group-Others, always in that order</strong>، وchmod بياخد ثلاث أرقام octal بتمثل مجموع صلاحيات كل فئة.</li>
+<li><strong>SSH enforces strict key file permissions before even prompting for a passphrase:</strong> مفتاح مفتوح الصلاحيات بيترفض فوراً.</li>
+<li><strong>A single unrestricted sudo rule can compromise an entire system:</strong> أمر &quot;بريء&quot; زي <code>cat</code> بصلاحية root شاملة بيكشف <code>/etc/shadow</code> بالكامل.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SSH Key Authentication and Privilege Escalation</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Password Cracking Techniques, Linux basics</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong><br>You&#39;ll understand how SSH verifies that you actually own a particular key, the fundamental difference between the passphrase, the private key, and the public key, how Linux file permissions control the use of these keys, and how a simple misconfiguration in sudo permissions can lead to a full system compromise.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Determine whether a PEM-format private key is <strong>passphrase-protected</strong> by inspecting its header.</li>
+<li>Explain how tools like <strong>ssh2john</strong> and <strong>John the Ripper</strong> attempt to recover a key&#39;s passphrase offline.</li>
+<li>Describe the <strong>SSH public key authentication handshake</strong>, step by step, from connection to verified signature.</li>
+<li>Explain the critical distinction between a <strong>passphrase</strong>, a <strong>private key</strong>, and a <strong>public key</strong>, and why only one of them ever reaches the server.</li>
+<li>Read and modify <strong>Linux file permissions</strong> using both symbolic notation and <strong>octal notation</strong> (<code>chmod</code>).</li>
+<li>Explain why SSH refuses to use an overly permissive private key file.</li>
+<li>Describe a common <strong>privilege escalation</strong> path caused by a misconfigured <code>sudo</code> rule.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#cracking-a-keys-passphrase-offline">Cracking a Key&#39;s Passphrase Offline</a><ul>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#converting-the-key-to-a-crackable-hash">Converting the Key to a Crackable Hash</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#what-the-cracking-tool-actually-does">What the Cracking Tool Actually Does</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#why-this-works-entirely-offline">Why This Works Entirely Offline</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#how-ssh-public-key-authentication-works">How SSH Public Key Authentication Works</a><ul>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#prerequisite-authorized_keys">Prerequisite: authorized_keys</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#steps-1-through-4-negotiation">Steps 1 Through 4: Negotiation</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#steps-5-through-8-proving-ownership">Steps 5 Through 8: Proving Ownership</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#critical-concept-passphrase-versus-authentication">Critical Concept: Passphrase Versus Authentication</a><ul>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#three-different-roles">Three Different Roles</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#why-encrypt-the-key-at-all">Why Encrypt the Key at All</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#connecting-with-a-cracked-key">Connecting with a Cracked Key</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#linux-file-permissions-the-basics">Linux File Permissions: The Basics</a><ul>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#reading-a-permission-string">Reading a Permission String</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#chmod-and-octal-notation">chmod and Octal Notation</a><ul>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#the-three-numeric-values">The Three Numeric Values</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#combining-values">Combining Values</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#why-ssh-enforces-key-file-permissions">Why SSH Enforces Key File Permissions</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#privilege-escalation-through-misconfigured-sudo-rules">Privilege Escalation Through Misconfigured sudo Rules</a><ul>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#checking-what-you-can-run-as-root">Checking What You Can Run as Root</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#why-an-unrestricted-command-is-dangerous">Why an Unrestricted Command Is Dangerous</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#the-full-attack-chain">The Full Attack Chain</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/ssh-key-authentication-and-privilege-escalation/#summary">Summary</a></li>
+</ul>
+<h2>Recognizing a Passphrase-Protected Key</h2>
+<h3>Reading the PEM Header</h3>
+<p>An unencrypted <strong>PEM</strong> key starts with:</p>
+<pre><code class="language-text">-----BEGIN RSA PRIVATE KEY-----
+</code></pre>
+<p><strong>Immediately followed</strong> by the key data itself.</p>
+<p>A <strong>passphrase-encrypted</strong> key, on the other hand, has <strong>two extra lines</strong> right after <code>BEGIN</code>:</p>
+<pre><code class="language-text">-----BEGIN RSA PRIVATE KEY-----
+Proc-Type: 4,ENCRYPTED
+DEK-Info: AES-128-CBC,A1B2C3D4E5F6...
+</code></pre>
+<p>These two lines say that the bytes below <strong>are the raw key, encrypted with a symmetric cipher</strong>, using a key derived from the <strong>passphrase + the salt</strong> shown in <code>DEK-Info</code>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;PEM file starts with BEGIN RSA PRIVATE KEY&quot;] --&gt; B{&quot;Proc-Type and DEK-Info lines present?&quot;}
+    B --&gt;|&quot;No&quot;| C[&quot;Key is unencrypted, usable immediately&quot;]
+    B --&gt;|&quot;Yes&quot;| D[&quot;Key is encrypted, needs passphrase to decrypt&quot;]
+</code></pre>
+<h3>Practical Confirmation</h3>
+<p>A practical confirmation: if you try to use an encrypted key, SSH <strong>will explicitly ask you for the passphrase</strong> instead of logging you in right away:</p>
+<pre><code class="language-bash">ssh -i mykey.pem user@target
+</code></pre>
+<pre><code class="language-text">Enter passphrase for key &#39;mykey.pem&#39;:
+</code></pre>
+<blockquote>
+<p>[!TIP]
+This single prompt is the fastest way to confirm whether a given key is encrypted, without even opening the file. If SSH logs you in immediately with no prompt, the key is unencrypted.</p>
+</blockquote>
+<h2>Cracking a Key&#39;s Passphrase Offline</h2>
+<h3>Converting the Key to a Crackable Hash</h3>
+<p><strong>John the Ripper</strong> doesn&#39;t understand the structure of a PEM file directly. A helper tool called <strong>ssh2john</strong> extracts the algorithm, the salt (from <code>DEK-Info</code>), and a sample of the encrypted key data, and puts them into <strong>a single hash line</strong> that John can process:</p>
+<pre><code class="language-bash">ssh2john mykey.pem &gt; key_hash.txt
+john --wordlist=/usr/share/wordlists/rockyou.txt key_hash.txt
+</code></pre>
+<h3>What the Cracking Tool Actually Does</h3>
+<p>For each candidate password in the wordlist, John does the following:</p>
+<ul>
+<li>It runs <strong>the same key-derivation function</strong> that the PEM encryption spec uses, feeding it the candidate password + the extracted salt, which produces a <strong>candidate symmetric key</strong>.</li>
+<li>It uses that candidate key to try to <strong>decrypt a check portion</strong> of the private key data.</li>
+<li>It checks whether the result has a <strong>valid RSA key structure</strong> (correct ASN.1/DER padding). If it does, the passphrase is correct. If it&#39;s garbage, it tries the next candidate.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Candidate password from wordlist&quot;] --&gt; B[&quot;Run key-derivation function with password + salt&quot;]
+    B --&gt; C[&quot;Candidate symmetric key&quot;]
+    C --&gt; D[&quot;Attempt to decrypt check portion of key data&quot;]
+    D --&gt; E{&quot;Valid RSA structure (ASN.1/DER padding)?&quot;}
+    E --&gt;|&quot;Yes&quot;| F[&quot;Passphrase found&quot;]
+    E --&gt;|&quot;No&quot;| G[&quot;Try next candidate&quot;]
+</code></pre>
+<h3>Why This Works Entirely Offline</h3>
+<p>This process is <strong>entirely local, without any connection to any server</strong>, and that&#39;s exactly why GPU acceleration makes it so fast. The attacker doesn&#39;t need to send real requests to the server; they just compute and check locally, thousands or millions of times per second.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Offline cracking is far more dangerous than online brute-forcing because there is no rate limiting, no lockout policy, and no logging on the target system to detect the attempt. The entire attack happens on the attacker&#39;s own machine, against a file they already possess.</p>
+</blockquote>
+<h2>How SSH Public Key Authentication Works</h2>
+<h3>Prerequisite: authorized_keys</h3>
+<p>Before anything else, the server must have a <code>~/.ssh/authorized_keys</code> file holding <strong>the public keys</strong> allowed to log in as this user.</p>
+<h3>Steps 1 Through 4: Negotiation</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Connection initiation</td>
+<td>The client runs <code>ssh user@server</code>, which starts a connection request</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Capability negotiation</td>
+<td>The server replies, stating which authentication methods it supports (password, public key, keyboard-interactive)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Client offers public key auth</td>
+<td>The client says &quot;I want to authenticate with a public key&quot; and sends its public key</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Server checks authorized_keys</td>
+<td>No match = immediate rejection. A match = it continues (this only confirms the key is <strong>registered</strong>, not that the client actually owns the private key)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Client: ssh user@server&quot;] --&gt; B[&quot;Server: lists supported auth methods&quot;]
+    B --&gt; C[&quot;Client: offers public key&quot;]
+    C --&gt; D{&quot;Match in authorized_keys?&quot;}
+    D --&gt;|&quot;No&quot;| E[&quot;Rejected immediately&quot;]
+    D --&gt;|&quot;Yes&quot;| F[&quot;Proceed to ownership proof&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Step 4 only confirms that the offered public key is registered. It proves nothing yet about who the client actually is. An attacker who somehow obtained only the public key (which is not secret by design) still cannot pass the next step.</p>
+</blockquote>
+<h3>Steps 5 Through 8: Proving Ownership</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>5</td>
+<td>Challenge issued</td>
+<td>The server generates a <strong>random challenge (nonce)</strong> and sends it, asking for proof of ownership</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Client must sign the challenge</td>
+<td>The client needs to use its private key to cryptographically <strong>sign</strong> the challenge, and sends the signature</td>
+</tr>
+<tr>
+<td>7</td>
+<td>The passphrase problem</td>
+<td>If the key is passphrase-encrypted, <strong>it can&#39;t sign anything while it&#39;s still encrypted</strong>; the passphrase must decrypt it <strong>locally first</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Signature verification</td>
+<td>The server verifies the signature using the stored public key. A correct mathematical match = proof that the client really has the private key = successful authentication</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Server sends random challenge (nonce)&quot;] --&gt; B{&quot;Is private key encrypted?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Passphrase decrypts it locally first&quot;]
+    B --&gt;|&quot;No&quot;| D[&quot;Key is already usable&quot;]
+    C --&gt; E[&quot;Client signs the challenge with the private key&quot;]
+    D --&gt; E
+    E --&gt; F[&quot;Server verifies signature using stored public key&quot;]
+    F --&gt; G[&quot;Authentication succeeds&quot;]
+</code></pre>
+<h2>Critical Concept: Passphrase Versus Authentication</h2>
+<h3>Three Different Roles</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Passphrase: decrypts key locally&quot;] --&gt; B[&quot;Private key: signs server&#39;s challenge&quot;]
+    B --&gt; C[&quot;Public key: on server, verifies signature&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Role</th>
+<th>Travels to the Server?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Passphrase</td>
+<td>Decrypts the key <strong>locally</strong> only</td>
+<td><strong>No, never</strong></td>
+</tr>
+<tr>
+<td>Private key</td>
+<td>Signs the challenge</td>
+<td>No, it stays on the client machine</td>
+</tr>
+<tr>
+<td>Public key</td>
+<td>Verifies the signature</td>
+<td>Yes, stored in advance in <code>authorized_keys</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+The passphrase does NOT authenticate you to the server. The server never sees it, and it plays no role whatsoever in server-side verification. Its only job is local: decrypting the private key file on your own machine so the key material becomes usable for signing.</p>
+</blockquote>
+<h3>Why Encrypt the Key at All</h3>
+<p>If the passphrase plays no role on the server, why encrypt the key at all?</p>
+<p><strong>A stolen unencrypted key</strong> lets the attacker <strong>impersonate you instantly</strong>, with no obstacle at all. <strong>A passphrase-protected key</strong> is <strong>useless to any thief</strong> unless they also know the passphrase.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacker steals the private key file&quot;] --&gt; B{&quot;Is it passphrase-protected?&quot;}
+    B --&gt;|&quot;No&quot;| C[&quot;Can impersonate the owner instantly&quot;]
+    B --&gt;|&quot;Yes&quot;| D[&quot;Key alone is useless without the passphrase too&quot;]
+</code></pre>
+<h2>Connecting with a Cracked Key</h2>
+<p>Once you know the passphrase, you can connect:</p>
+<pre><code class="language-bash">chmod 600 mykey.pem
+ssh -i mykey.pem user@target
+</code></pre>
+<p>SSH will ask for the passphrase, decrypt the key locally, sign the challenge, and complete the handshake.</p>
+<h2>Linux File Permissions: The Basics</h2>
+<blockquote>
+<p>[!TIP]
+This is a quick summary that is enough for SSH keys. The full explanation of permissions, ownership, and special permissions is in <a href="https://ammaryasser28.github.io/?t=pre-security&n=07%20-%20Linux%20Fundamentals%2F04%20-%20File%20Permissions.md&lang=en">File Permissions</a>.</p>
+</blockquote>
+<h3>Reading a Permission String</h3>
+<pre><code class="language-bash">ls -l mykey.pem
+</code></pre>
+<pre><code class="language-text">-rw-r----- 1 alice alice 1679 Oct 11 02:11 mykey.pem
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-</code> (the first character)</td>
+<td>The file type: <code>-</code> = regular file, <code>d</code> = directory, <code>l</code> = symbolic link</td>
+</tr>
+<tr>
+<td><code>rw-</code> (Owner)</td>
+<td>The owner (alice) can read and write, no execute</td>
+</tr>
+<tr>
+<td><code>r--</code> (Group)</td>
+<td>Members of the group that owns the file can only read</td>
+</tr>
+<tr>
+<td><code>---</code> (Others)</td>
+<td>Anyone else on the system <strong>has no permissions at all</strong></td>
+</tr>
+</tbody></table>
+<p>Every file has <strong>exactly three permission sets</strong>, always in the same order: <strong>Owner → Group → Others</strong>. Each set has <strong>3 slots</strong>: read/write/execute, showing <code>-</code> when a permission is absent.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Permission string: -rw-r-----&quot;] --&gt; B[&quot;Owner: rw-&quot;]
+    A --&gt; C[&quot;Group: r--&quot;]
+    A --&gt; D[&quot;Others: ---&quot;]
+</code></pre>
+<h2>chmod and Octal Notation</h2>
+<h3>The Three Numeric Values</h3>
+<pre><code class="language-bash">chmod 600 mykey.pem
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>4</code></td>
+<td>Read (r)</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Write (w)</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Execute (x)</td>
+</tr>
+</tbody></table>
+<h3>Combining Values</h3>
+<p>The <code>chmod</code> command takes <strong>three digits, Owner-Group-Others</strong>, each of which is <strong>the sum of the values</strong> of the permissions you want:</p>
+<table>
+<thead>
+<tr>
+<th>Digit</th>
+<th>Calculation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>6</code></td>
+<td><code>4 + 2</code></td>
+<td>Read + Write, no execute (this is the Owner digit in <code>chmod 600</code>)</td>
+</tr>
+<tr>
+<td><code>0</code></td>
+<td>—</td>
+<td>No permissions at all, used here for Group and Others</td>
+</tr>
+</tbody></table>
+<p><code>chmod 600</code> means: <strong>Owner: rw- (6), Group: --- (0), Others: --- (0)</strong>. The equivalent symbolic form: <code>chmod u=rw,go= mykey.pem</code>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;chmod 600&quot;] --&gt; B[&quot;Owner digit: 6 = read(4) + write(2)&quot;]
+    A --&gt; C[&quot;Group digit: 0 = no permissions&quot;]
+    A --&gt; D[&quot;Others digit: 0 = no permissions&quot;]
+</code></pre>
+<h2>Why SSH Enforces Key File Permissions</h2>
+<p>SSH enforces <strong>its own security check</strong> on private key files <strong>before it even tries to use them</strong>.</p>
+<p>If a key is <strong>readable or writable by the Group or Others</strong>, SSH <strong>refuses to use it</strong>, <strong>and won&#39;t even ask for the passphrase</strong>.</p>
+<p><strong>The reason:</strong> on a <strong>multi-user</strong> system, a key with open permissions could be <strong>read by any other local user</strong>, which would let them <strong>impersonate you</strong> on any server that trusts that key.</p>
+<pre><code class="language-bash">chmod 600 mykey.pem
+</code></pre>
+<p>This sets <strong>exactly</strong>: Owner can read and write, Group nothing, Others nothing, which is what SSH requires.</p>
+<p>Only after this check passes does <code>ssh -i</code> continue to the handshake and ask for the passphrase.</p>
+<p>The typical rejection message:</p>
+<pre><code class="language-text">WARNING: UNPROTECTED PRIVATE KEY FILE!
+Permissions 0644 for &#39;mykey.pem&#39; are too open.
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+This permission check happens before the passphrase prompt, not after. A key file with loose permissions gets rejected instantly, regardless of how strong the passphrase is. Permissions and passphrase strength are two separate, independent layers of protection.</p>
+</blockquote>
+<h2>Privilege Escalation Through Misconfigured sudo Rules</h2>
+<h3>Checking What You Can Run as Root</h3>
+<p>Once you&#39;re logged in to a Linux machine with any account, an important step is to check <strong>what you&#39;re allowed to run as root without a password</strong>:</p>
+<pre><code class="language-bash">sudo -l
+</code></pre>
+<p>An example of a dangerous result:</p>
+<pre><code class="language-text">(ALL) NOPASSWD: /bin/cat
+</code></pre>
+<h3>Why an Unrestricted Command Is Dangerous</h3>
+<p>The <code>cat</code> command <strong>has no built-in restrictions</strong> on which file it reads. <strong>Giving it blanket sudo permission</strong> effectively means <strong>granting root-level read access to the entire filesystem</strong>.</p>
+<pre><code class="language-bash">sudo cat /etc/shadow
+</code></pre>
+<p>This command reveals <strong>the password hash of every user on the system, including root itself</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;sudo -l reveals: NOPASSWD /bin/cat&quot;] --&gt; B[&quot;cat has no file restrictions&quot;]
+    B --&gt; C[&quot;sudo cat /etc/shadow&quot;]
+    C --&gt; D[&quot;Reveals password hashes for every user, including root&quot;]
+    D --&gt; E[&quot;Crack the root hash offline, same tools as before&quot;]
+    E --&gt; F[&quot;su root with the cracked password&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Granting unrestricted <code>sudo</code> access to a seemingly harmless command like <code>cat</code>, <code>less</code>, <code>vim</code>, or <code>find</code> is a classic privilege escalation path. The danger is never in the command&#39;s normal purpose; it is in the fact that the command can read (or sometimes write) any file on the system once it runs as root.</p>
+</blockquote>
+<h3>The Full Attack Chain</h3>
+<p>These steps can be combined into a complete chain:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Crack a password-protected private key offline&quot;] --&gt; B[&quot;Authenticate via SSH as a normal user&quot;]
+    B --&gt; C[&quot;Check sudo -l for misconfigured permissions&quot;]
+    C --&gt; D[&quot;Abuse an unrestricted command to read /etc/shadow&quot;]
+    D --&gt; E[&quot;Crack the root password hash offline&quot;]
+    E --&gt; F[&quot;Switch to root with su&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Every stage in this chain reuses the same core idea from earlier in this series: a hash alone, whether it belongs to a user account or a private key, is only as safe as the strength of the password behind it, and offline cracking removes every rate limit or lockout that would normally slow an attacker down.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Monitors for unusual sudo rule usage and SSH authentication attempts as key indicators of post-exploitation activity</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>SSH key cracking and sudo misconfiguration abuse are standard techniques in internal assessments and CTF-style engagements</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>File permission standards and least-privilege sudo policies are direct, auditable security controls</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>SSH key management and least-privilege IAM roles follow the exact same principles in cloud compute environments</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PEM</td>
+<td>A common text-based encoding format for cryptographic keys and certificates</td>
+</tr>
+<tr>
+<td>Passphrase</td>
+<td>A secret that decrypts a private key file locally; it never reaches the server</td>
+</tr>
+<tr>
+<td>Private Key</td>
+<td>The secret half of a key pair, used to sign a server&#39;s authentication challenge</td>
+</tr>
+<tr>
+<td>Public Key</td>
+<td>The non-secret half of a key pair, stored on the server to verify signatures</td>
+</tr>
+<tr>
+<td>authorized_keys</td>
+<td>The file on an SSH server listing public keys permitted to authenticate as a given user</td>
+</tr>
+<tr>
+<td>Nonce</td>
+<td>A random, single-use challenge value generated by the server during authentication</td>
+</tr>
+<tr>
+<td>Key-Derivation Function</td>
+<td>An algorithm that transforms a password and salt into a usable cryptographic key</td>
+</tr>
+<tr>
+<td>ASN.1/DER</td>
+<td>A structured binary encoding format used to validate that decrypted key data is genuine</td>
+</tr>
+<tr>
+<td>chmod</td>
+<td>The Linux command used to change file permission settings</td>
+</tr>
+<tr>
+<td>Octal Notation</td>
+<td>A numeric shorthand (0-7) representing combinations of read, write, and execute permissions</td>
+</tr>
+<tr>
+<td>sudo</td>
+<td>A Linux command allowing a permitted user to run commands with elevated (root) privileges</td>
+</tr>
+<tr>
+<td>Privilege Escalation</td>
+<td>Gaining higher-level access than originally granted, often through misconfiguration</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A PEM header reveals whether a key is encrypted:</strong> <code>Proc-Type</code> and <code>DEK-Info</code> after <code>BEGIN</code> mean the key is passphrase-protected.</li>
+<li><strong>ssh2john bridges PEM and John the Ripper:</strong> it extracts the algorithm, the salt, and a sample of the encrypted data into a single crackable hash format.</li>
+<li><strong>Offline cracking tries each candidate independently:</strong> key derivation, partial decryption, and checking for a valid ASN.1/DER structure.</li>
+<li><strong>The SSH handshake has two phases:</strong> first negotiation and key registration (steps 1-4), then the actual proof of ownership through the signature (steps 5-8).</li>
+<li><strong>Only three things matter, with three completely different roles:</strong> the passphrase is local only, the private key signs, and the public key verifies on the server.</li>
+<li><strong>The passphrase never reaches the server, ever.</strong> It&#39;s purely a local defense against theft of the key itself.</li>
+<li><strong>Linux permissions follow Owner-Group-Others, always in that order</strong>, and chmod takes three octal digits representing the sum of each category&#39;s permissions.</li>
+<li><strong>SSH enforces strict key file permissions before even prompting for a passphrase:</strong> a key with open permissions is rejected immediately.</li>
+<li><strong>A single unrestricted sudo rule can compromise an entire system:</strong> an &quot;innocent&quot; command like <code>cat</code> with blanket root permission exposes all of <code>/etc/shadow</code>.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/windows-authentication-hashes-lm-ntlm-and-ntlmv2/"><small>Previous</small>Windows Authentication Hashes — LM, NTLM &amp; NTLMv2</a>
+        <a class="next" href="notes/essentials/core-log-types-and-web-server-logs/"><small>Next</small>Core Log Types &amp; Web Server Logs</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

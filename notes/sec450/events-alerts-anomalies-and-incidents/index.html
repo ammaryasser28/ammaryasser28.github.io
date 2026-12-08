@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Events, Alerts, Anomalies, and Incidents | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We&#39;ll learn the difference between an Event, an Alert, and an Incident, and how Logs move through the SOC from the moment they&#39;re recorded until they…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/events-alerts-anomalies-and-incidents/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/events-alerts-anomalies-and-incidents/">
+<meta property="og:title" content="Events, Alerts, Anomalies, and Incidents | Blue Team Notes">
+<meta property="og:description" content="We&#39;ll learn the difference between an Event, an Alert, and an Incident, and how Logs move through the SOC from the moment they&#39;re recorded until they…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/events-alerts-anomalies-and-incidents.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Events, Alerts, Anomalies, and Incidents, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Events, Alerts, Anomalies, and Incidents","description":"We'll learn the difference between an Event, an Alert, and an Incident, and how Logs move through the SOC from the moment they're recorded until they…","url":"https://ammaryasser28.github.io/notes/sec450/events-alerts-anomalies-and-incidents/","image":"https://ammaryasser28.github.io/og/sec450/events-alerts-anomalies-and-incidents.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-05-08","datePublished":"2026-05-08"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Events, Alerts, Anomalies, and Incidents","item":"https://ammaryasser28.github.io/notes/sec450/events-alerts-anomalies-and-incidents/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Events, Alerts, Anomalies, and Incidents</li></ol></nav>
+      <header class="note-head"><h1>Events, Alerts, Anomalies, and Incidents</h1>
+        <p class="meta">SANS SEC450 · 450.1 - Blue Team Tools and Operation · Note 2 of 23 · Updated <time datetime="2026-05-08">8 May 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هنتعلم الفرق بين الـ Event والـ Alert والـ Incident، وإزاي الـ Logs بتتحرك في الـ SOC من لحظة ما بتتسجل لحين ما تبقى Incident كاملة بنتعامل معها. هنفهم كمان الفرق الجوهري بين الـ Signature-based Alerts والـ Anomaly-based Alerts، وإزاي كل نوع بيأثر على شغل الـ Analyst.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>في الـ SOC، الـ Analyst بيغرق في بحر من البيانات كل يوم. السؤال الأهم مش &quot;هل في بيانات؟&quot; — الإجابة دايماً أيوه. السؤال الحقيقي هو:</p>
+<blockquote>
+<p><strong>&quot;من بين كل البيانات دي، إيه اللي يستاهل إن أنا أفتح فيه تحقيق؟&quot;</strong></p>
+</blockquote>
+<p>عشان تجاوب على السؤال ده صح، لازم تفهم التسلسل الهرمي الأساسي في الـ Security Operations:</p>
+<pre><code>Events  →  Alerts  →  Incidents
+</code></pre>
+<p>كل حاجة بتبدأ بـ <strong>Event</strong> عادي، وبعض الـ Events بتتحول لـ <strong>Alert</strong>، وبعض الـ Alerts اللي بيتأكد إنها خطيرة بتبقى <strong>Incident</strong>.</p>
+<hr>
+<h2>Events vs Alerts vs Incidents</h2>
+<h3>ما هو الـ Event؟</h3>
+<p>الـ <strong>Event</strong> هو أي حاجة بتحصل في الـ Network أو الـ System ويتم تسجيلها. التعريف ده مفيهوش حكم — مش لازم تكون حاجة خطيرة.</p>
+<p><strong>أمثلة على Events:</strong></p>
+<ul>
+<li>User عمل Login</li>
+<li>Browser فتح Website</li>
+<li>Service اتشغل على Server</li>
+<li>DNS Query اتبعت</li>
+<li>File اتفتح</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+الـ Event في حد ذاته مش بيقول إن فيه هجوم. هو بس بيقول &quot;الحاجة دي حصلت.&quot; معظم الـ Events اللي بتتجمع في الـ SIEM هي حوادث عادية تماماً.</p>
+</blockquote>
+<hr>
+<h3>ما هو الـ Alert؟</h3>
+<p>الـ <strong>Alert</strong> هو Event اتحدد إنه قد يكون مشبوه أو غير مرخص. لما الـ SIEM يلاقي Event بيطابق Rule معينة، بيرفعه لـ Alert.</p>
+<p><strong>أمثلة على Alerts:</strong></p>
+<ul>
+<li>IDS اكتشف Malware Command and Control Traffic</li>
+<li>User حاول يتلوج من دولة مختلفة</li>
+<li>Port Scan اتعمل على Internal Server</li>
+<li>Firewall Blocked Connection على Port غريب</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Alert مش بيعني أكيد في هجوم — ممكن يكون False Positive. دور الـ Analyst هو يحدد ده.</p>
+</blockquote>
+<hr>
+<h3>ما هو الـ Incident؟</h3>
+<p>الـ <strong>Incident</strong> هو انتهاك فعلي أو تهديد وشيك لـ Security Policies. ده بيعني إن الـ Alert اتأكد وبقى في خطر حقيقي على الـ Confidentiality أو الـ Integrity أو الـ Availability.</p>
+<p><strong>المصدر:</strong> NIST SP800-61</p>
+<p><strong>أمثلة على Incidents:</strong></p>
+<ul>
+<li>Malware اتثبت على Machine</li>
+<li>Data Breach حصلت</li>
+<li>Ransomware بدأ يشفر ملفات</li>
+<li>Attacker عنده Access على Domain Controller</li>
+</ul>
+<hr>
+<h3>الفرق بين الثلاثة في جملة واحدة</h3>
+<table>
+<thead>
+<tr>
+<th>المصطلح</th>
+<th>التعريف</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Event</strong></td>
+<td>أي حاجة بتحصل وبتتسجل</td>
+<td>User عمل Login</td>
+</tr>
+<tr>
+<td><strong>Alert</strong></td>
+<td>Event مشبوه بيحتاج تحقيق</td>
+<td>Login من IP غريب</td>
+</tr>
+<tr>
+<td><strong>Incident</strong></td>
+<td>Alert اتأكد إنه هجوم حقيقي</td>
+<td>Attacker داخل على الـ System</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>التسلسل من Event لـ Incident</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Events - كل حاجة بتحصل] --&gt; B{SIEM Analysis}
+    B --&gt; C[Not Interesting - يتجاهل]
+    B --&gt; D[Alert - مشبوه]
+    D --&gt; E{Analyst Review}
+    E --&gt; F[False Positive - يُغلق]
+    E --&gt; G[Incident - خطر حقيقي]
+    G --&gt; H[Incident Management System]
+</code></pre>
+<hr>
+<h2>Event Collection</h2>
+<h3>الـ Logs هي سجلات الـ Events</h3>
+<p>معظم الـ Logs اللي بنجمعها هي Records لـ Events عادية. مثلاً:</p>
+<p><strong>من Windows Sysmon:</strong></p>
+<pre><code>UtcTime: 2018-09-23 16:16:16.054
+ProcessId: 8012
+Image: C:\Users\user1\AppData\Local\slack\app-3.3.1\slack.exe
+User: win10\user1
+Protocol: tcp
+SourceIp: 10.150.159.161
+DestinationIp: 52.85.81.133
+DestinationPort: 443
+</code></pre>
+<p><strong>من Linux Auth Log:</strong></p>
+<pre><code>Sep 23 08:54:56 ubuntu CRON[16355]: pam_unix(cron:session): session opened for user root
+</code></pre>
+<p><strong>من Apache Web Server:</strong></p>
+<pre><code>117.201.11.139 - - [02/Jan/2017:02:35:54 -0800] &quot;GET / HTTP/1.1&quot; 200 34374
+</code></pre>
+<p>الـ Logs دي في حد ذاتها مش بتقول &quot;في هجوم&quot;. هي بس بتقول &quot;حصل كذا.&quot;</p>
+<blockquote>
+<p>[!TIP]
+اللي بيخلي الـ Log مثيراً للاهتمام هو لما نعملها Correlation مع Logs تانية أو نطابقها على Threat Intelligence Lists في الـ SIEM.</p>
+</blockquote>
+<hr>
+<h3>أنواع الـ Log Sources</h3>
+<p><strong>Network-based Sources:</strong></p>
+<ul>
+<li>Squid Proxy Logs</li>
+<li>Apache/NGINX Access Logs</li>
+<li>BIND DNS Query Logs</li>
+<li>Firewall Logs</li>
+</ul>
+<p><strong>Endpoint-based Sources:</strong></p>
+<ul>
+<li>Windows Event Logs</li>
+<li>Sysmon Logs</li>
+<li>Linux Auth Logs</li>
+<li>Application Logs</li>
+</ul>
+<hr>
+<h2>كام Log نجمع؟</h2>
+<h3>مشكلة &quot;اجمع كل حاجة&quot;</h3>
+<p>فيه إغراء إنك تقول &quot;خليني أجمع كل الـ Logs عشان ميفوتنيش حاجة.&quot; المشكلة إن ده له تكلفة عالية:</p>
+<table>
+<thead>
+<tr>
+<th>المشكلة</th>
+<th>التأثير</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>أكتر Volume في الـ SIEM</td>
+<td>أعلى تكلفة</td>
+</tr>
+<tr>
+<td>أكتر Noise</td>
+<td>صعوبة في إيجاد الـ Signal</td>
+</tr>
+<tr>
+<td>Searches أبطأ</td>
+<td>وقت تحقيق أطول</td>
+</tr>
+<tr>
+<td>More False Positives</td>
+<td>إرهاق الـ Analysts</td>
+</tr>
+</tbody></table>
+<h3>الهدف: Security-Relevant Logs فقط</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[All Available Logs] --&gt; B{Security Relevant?}
+    B --&gt;|Yes| C[Collect - مهم للأمن]
+    B --&gt;|No| D[Skip - مش مفيد للأمن]
+    C --&gt; E[SIEM]
+</code></pre>
+<p><strong>Security-Relevant Log</strong> هو أي Log ممكن يساعدك تكتشف هجوم.</p>
+<blockquote>
+<p>[!WARNING]
+معظم الـ Teams بتعمل غلطتين في نفس الوقت:</p>
+<ul>
+<li>بتجمع <strong>أكتر</strong> مما محتاجة من Logs مش مفيدة للأمن</li>
+<li>بتفوتها <strong>Logs مهمة</strong> زي Process Creation Logs أو PowerShell Logs</li>
+</ul>
+</blockquote>
+<hr>
+<h2>Event Log Flow</h2>
+<h3>إزاي الـ Logs بتتحرك في الـ SOC؟</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Network Events] --&gt; C[SIEM]
+    B[Endpoint Events] --&gt; C
+    C --&gt; D{Analytic Rules + Enrichment}
+    D --&gt;|Interesting Event| E[Alert]
+    D --&gt;|Normal Event| F[Stored - يتخزن بس]
+    E --&gt; G[Triage Queue]
+    G --&gt; H[Analyst Review]
+    H --&gt; I[Incident Management System]
+</code></pre>
+<h3>الخطوات بالتفصيل:</h3>
+<p><strong>الخطوة 1 - Collection:</strong>
+الـ Logs بتتجمع من الـ Network Appliances والـ Endpoints وبتتبعت للـ SIEM.</p>
+<p><strong>الخطوة 2 - SIEM Processing:</strong>
+الـ SIEM بيعمل:</p>
+<ul>
+<li><strong>Parsing:</strong> بيفهم محتوى الـ Log</li>
+<li><strong>Enrichment:</strong> بيضيف معلومات إضافية (IP Reputation, Domain Age, إلخ)</li>
+<li><strong>Rule Matching:</strong> بيطابق الـ Log على Analytics Rules</li>
+</ul>
+<p><strong>الخطوة 3 - Alert Generation:</strong>
+لو الـ Log طابق Rule، بيتحول لـ Alert ويروح لـ Triage Queue.</p>
+<p><strong>الخطوة 4 - Analyst Triage:</strong>
+الـ Analyst بيراجع الـ Alert ويحدد: False Positive ولا Incident حقيقي؟</p>
+<p><strong>الخطوة 5 - Incident Management:</strong>
+لو الـ Alert اتأكد، بيتحول لـ Incident ويتحط في الـ IMS زي TheHive.</p>
+<hr>
+<h2>Alert Collection</h2>
+<h3>الفرق بين Event Log وAlert Log</h3>
+<p>مش كل الـ Logs بتمثل Events عادية. بعض الـ Logs اللي بيجوا من Security Tools بيمثلوا Alerts في حد ذاتها.</p>
+<p><strong>مثال: Snort IDS Alert:</strong></p>
+<pre><code>12/12-06:22:52 [**] [1:2014126:1] ET CURRENT_EVENTS DRIVEBY
+Blackhole Likely Flash Exploit Request /field.swf [**]
+[Classification: A Network Trojan was Detected] [Priority: 1]
+192.168.45.10:1046 -&gt; 78.46.173.138:80
+</code></pre>
+<p>الـ Log ده مش بيقول &quot;حصل Request&quot; — هو بيقول &quot;في Exploit Kit اتكشف!&quot;</p>
+<p><strong>مثال: Palo Alto Firewall Threat Log:</strong></p>
+<pre><code>THREAT,url,... 192.168.0.2 ... block-url,&quot;onlinebrandsecuritys.com/install/ws.zip&quot;,malware-sites
+</code></pre>
+<p>ده بيقول &quot;Blocked URL معروفة إنها Malware Site.&quot;</p>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Alert Logs لازم تتعامل معاها بشكل مختلف في الـ SIEM. هي مش بس بيانات — هي إشارات تحتاج لـ Triage فوري.</p>
+</blockquote>
+<hr>
+<h3>سؤال مهم: الـ Alerts تروح فين؟</h3>
+<p>فيه خيارات متعددة:</p>
+<table>
+<thead>
+<tr>
+<th>الخيار</th>
+<th>المزايا</th>
+<th>العيوب</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Triage في الـ IDS Console نفسه</td>
+<td>Interface متخصص</td>
+<td>قوائم متعددة، صعب تحديد الأولوية</td>
+</tr>
+<tr>
+<td>كل الـ Alerts في الـ SIEM</td>
+<td>Context كامل، Queue واحدة</td>
+<td>مفيش Custom Interface لكل Tool</td>
+</tr>
+<tr>
+<td>SOAR Platform</td>
+<td>Automation كامل</td>
+<td>تعقيد أكبر</td>
+</tr>
+</tbody></table>
+<p><strong>الأفضل في معظم الحالات:</strong> جمع كل الـ Alerts في الـ SIEM عشان:</p>
+<ul>
+<li>Context من كل الـ Data Sources متاح في مكان واحد</li>
+<li>Queue واحدة بدل قوائم متعددة</li>
+<li>ممكن تعمل Correlation بين IDS Alert وEndpoint Event</li>
+<li>High-Fidelity Alerts ممكن تتحول لـ SOAR Automation</li>
+</ul>
+<hr>
+<h2>Alert Triage</h2>
+<h3>الـ Triage Queue</h3>
+<p>كل الـ Alerts بتتجمع في قائمة للـ Triage. الـ Triage Queue المثالية بتوضح:</p>
+<ul>
+<li>شدة الـ Alert (Severity)</li>
+<li>المصدر</li>
+<li>كام مرة اتكرر</li>
+<li>أهمية الـ System المتأثر</li>
+</ul>
+<h3>مفاتيح نجاح الـ Triage:</h3>
+<p><strong>1. Prioritization - تحديد الأولوية:</strong>
+الـ Analyst لازم يشتغل على الأخطر أولاً. المعايير:</p>
+<ul>
+<li>مدى تقدم الهجوم</li>
+<li>أهمية الـ System المستهدف</li>
+<li>نوع الـ Account المتأثر</li>
+<li>هل الهجوم يبان Targeted ولا Random؟</li>
+</ul>
+<p><strong>2. Context:</strong>
+المعلومات الإضافية (User، IP Reputation، Asset Value) بتساعد في اتخاذ القرار بسرعة.</p>
+<p><strong>3. Speed:</strong>
+الهجمات بتتحرك بسرعة. الـ Analyst لازم يتحرك بسرعة مساوية أو أسرع.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[Triage Queue] --&gt; B{Analyst Reviews Alert}
+    B --&gt; C[High Priority - Critical System]
+    B --&gt; D[Medium Priority]
+    B --&gt; E[Low Priority]
+    C --&gt; F[Immediate Investigation]
+    D --&gt; G[Investigate Soon]
+    E --&gt; H[Queue for Later]
+</code></pre>
+<hr>
+<h2>Alert Log Flow Options</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Security Events] --&gt; B[SIEM]
+    A --&gt; C[Point Products - IDS/EDR/etc]
+    C --&gt; D[Tool-specific Alert Console]
+    B --&gt; E{Alert Generated by SIEM}
+    E --&gt; F[Central Alert Queue in SIEM]
+    D --&gt;|Forward to SIEM| F
+    F --&gt; G[Analyst Triage]
+    G --&gt; H[SOAR Automation Optional]
+    H --&gt; I[Incident Ticket in IMS]
+</code></pre>
+<h3>المقارنة بين الخيارين:</h3>
+<p><strong>Option 1: Triage في كل Tool بشكل منفصل</strong></p>
+<p>المزايا:</p>
+<ul>
+<li>كل Tool عنده Interface متخصص لـ Alert Type معينة</li>
+<li>PCAP Tool بيوريك محتوى الـ Packet مباشرة</li>
+</ul>
+<p>العيوب:</p>
+<ul>
+<li>قوائم متعددة = صعوبة في تحديد الأولوية</li>
+<li>Context مفيش بين الـ Tools</li>
+<li>ممكن يفوتك اللي بيجمع Events من مصادر مختلفة</li>
+</ul>
+<p><strong>Option 2: كل الـ Alerts في Queue واحدة في الـ SIEM</strong></p>
+<p>المزايا:</p>
+<ul>
+<li>مكان واحد لكل شيء</li>
+<li>SIEM ممكن يعمل Correlation بين IDS Alert + Endpoint Event + Network Log</li>
+<li>Higher Fidelity Alerts</li>
+<li>تقدر تعمل SOAR Automation على كل حاجة</li>
+</ul>
+<p>العيوب:</p>
+<ul>
+<li>الـ SIEM مش عنده نفس الـ Custom Interface زي كل Tool</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+الحل الهجين: ابعت الـ Alerts للـ SIEM وضيف Links للـ Point Product Console. كده بتاخد أفضل الاتنين.</p>
+</blockquote>
+<hr>
+<h2>Two Types of Alerts</h2>
+<h3>النوع الأول: Signature-Based Alerts (Known-Bad)</h3>
+<p>الـ <strong>Signature-based Alert</strong> بيتولد لما الـ SIEM أو الـ IDS يلاقي حاجة بتطابق Pattern معروف لهجوم.</p>
+<p><strong>منطق الـ Signature:</strong></p>
+<blockquote>
+<p>&quot;الـ Traffic ده شبه ملف Malware معروف / Domain خبيث / IP ظاهر في Threat Intel List&quot;</p>
+</blockquote>
+<p><strong>أمثلة:</strong></p>
+<ul>
+<li>Download لـ File بنفس Hash معروف لـ Malware</li>
+<li>Connection لـ Domain موجود في Threat Intel List</li>
+<li>Exploit Attempt معروف زي Log4j CVE-2021-44228</li>
+</ul>
+<p><strong>كيف تتعامل مع Signature Alert:</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Signature Alert Fires] --&gt; B{Is the Detection Correct?}
+    B --&gt;|Yes - True Positive| C[Open Incident]
+    B --&gt;|No - False Positive| D[Close and Tune Rule]
+</code></pre>
+<hr>
+<h3>النوع الثاني: Anomaly-Based Alerts</h3>
+<p>الـ <strong>Anomaly-based Alert</strong> مش بناءً على حاجة معروفة إنها خبيثة — هو بناءً على إن الحاجة دي <strong>غير اعتيادية</strong> في البيئة.</p>
+<p><strong>منطق الـ Anomaly:</strong></p>
+<blockquote>
+<p>&quot;الـ User ده عمر ما اتلوج من البلد دي قبل كده&quot; أو &quot;الـ Server ده بعت Outbound Traffic أكتر من المعتاد&quot;</p>
+</blockquote>
+<p><strong>أمثلة:</strong></p>
+<ul>
+<li>User اتلوج من Location جديدة</li>
+<li>Process شغالة على Port غير معتاد</li>
+<li>Upload Volume أكبر بكتير من المعتاد</li>
+<li>Login في وقت غير عادي (3 AM مثلاً)</li>
+</ul>
+<p><strong>كيف تتعامل مع Anomaly Alert:</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Anomaly Alert Fires] --&gt; B{Is It Actually Anomalous?}
+    B --&gt;|No - Normal Behavior| C[False Positive - Close]
+    B --&gt;|Yes - Truly Unusual| D{Is It Malicious?}
+    D --&gt;|Yes| E[Open Incident]
+    D --&gt;|No - Benign Anomaly| F[Document and Close]
+</code></pre>
+<p>الـ Anomaly Alert بيحتاج خطوتين للتحقق بدل خطوة واحدة!</p>
+<hr>
+<h3>مقارنة بين النوعين</h3>
+<table>
+<thead>
+<tr>
+<th>الصفة</th>
+<th>Signature-Based</th>
+<th>Anomaly-Based</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>الأساس</strong></td>
+<td>Known-Bad List</td>
+<td>Deviation from Normal</td>
+</tr>
+<tr>
+<td><strong>Fidelity</strong></td>
+<td>عالي عادةً</td>
+<td>منخفض عادةً</td>
+</tr>
+<tr>
+<td><strong>False Positives</strong></td>
+<td>أقل</td>
+<td>أكتر</td>
+</tr>
+<tr>
+<td><strong>يكتشف Zero-Days</strong></td>
+<td>لا</td>
+<td>ممكن</td>
+</tr>
+<tr>
+<td><strong>خطوات التحقق</strong></td>
+<td>خطوة واحدة</td>
+<td>خطوتين</td>
+</tr>
+<tr>
+<td><strong>الـ Tuning</strong></td>
+<td>سهل</td>
+<td>صعب</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+الـ Anomaly-based Alerts رغم إن Fidelity-ها أقل، لكنها الوحيدة القادرة على كشف Zero-Day Attacks اللي مافيش Signature ليها.</p>
+</blockquote>
+<hr>
+<h2>Anomalies vs Signatures</h2>
+<h3>الحقيقة الرياضية</h3>
+<pre><code>كل الـ Malicious Activity → Anomalous (خروج عن المعتاد)
+لكن مش كل Anomaly → Malicious
+</code></pre>
+<p>الـ Anomaly Detection بيعتمد على إن الأنشطة الخبيثة غالباً غير اعتيادية. مش دايماً صح، بس كأداة لتقليل الـ Noise هي معقولة.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[All Activity] --&gt; B{Anomalous?}
+    B --&gt;|Yes| C[Possible Malicious Activity]
+    B --&gt;|No| D[Probably Benign]
+    C --&gt; E{Actually Malicious?}
+    E --&gt;|Yes| F[True Positive Alert]
+    E --&gt;|No| G[False Positive Alert]
+</code></pre>
+<h3>إزاي تحسّن الـ Anomaly Alert Fidelity?</h3>
+<p><strong>Enrichment:</strong> أضف Context للـ Alert (User Role، Asset Criticality، إلخ)</p>
+<p><strong>Correlation:</strong> اربط الـ Anomaly بـ Events تانية من نفس الـ Host أو الـ User</p>
+<p><strong>مثال:</strong></p>
+<pre><code>Anomaly فقط: Login من Paris لأول مرة → منخفض الأهمية
+بعد Correlation: Login من Paris + Failed Login 50 مرة + Port Scan → عالي الأهمية جداً
+</code></pre>
+<hr>
+<h2>Workflow Design</h2>
+<h3>إزاي تصمم الـ Workflow بناءً على نوع الـ Alert؟</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Alert Generated] --&gt; B{Alert Type?}
+    B --&gt;|Signature-Based - Known Bad| C[High Priority Queue]
+    B --&gt;|Anomaly-Based - Unusual| D{Enriched/Correlated?}
+    D --&gt;|Yes - High Context| C
+    D --&gt;|No - Low Context| E[Lower Priority Queue]
+    C --&gt; F[Immediate Investigation]
+    E --&gt; G[Batch Investigation]
+</code></pre>
+<p><strong>القاعدة العامة:</strong></p>
+<ul>
+<li><strong>Signature Alerts</strong> → أولوية عالية، هتشتغل عليها أول</li>
+<li><strong>Anomaly Alerts بـ Context عالي</strong> → نفس أولوية الـ Signature</li>
+<li><strong>Anomaly Alerts بـ Context منخفض</strong> → أولوية أقل، ممكن تتجمع وتتشتغل على دفعات</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+لو Anomaly Alerts كتير جداً بتضيع وقت الـ Analysts، ممكن تعمل ليها Queue منفصلة أو Threshold للتجميع. لكن متعطلهاش خالص — ممكن تفوتك Zero-Day Attack.</p>
+</blockquote>
+<hr>
+<h2>مثال عملي: IDS Rules</h2>
+<h3>Snort Rules — أنهي نوع؟</h3>
+<table>
+<thead>
+<tr>
+<th>Rule Name</th>
+<th>النوع</th>
+<th>السبب</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ET EXPLOIT Apache log4j RCE (CVE-2021-44228)</code></td>
+<td>Signature</td>
+<td>Exploit معروف وله CVE</td>
+</tr>
+<tr>
+<td><code>ET MALWARE Cobalt Strike C2 Response</code></td>
+<td>Signature</td>
+<td>Malware معروف</td>
+</tr>
+<tr>
+<td><code>ET PHISHING ACH Transaction Phishing</code></td>
+<td>Signature</td>
+<td>Pattern معروف للـ Phishing</td>
+</tr>
+<tr>
+<td><code>ET JA3 Hash - Suspected Cobalt Strike</code></td>
+<td>Signature</td>
+<td>Hash معروف لـ C2</td>
+</tr>
+<tr>
+<td><code>ET POLICY ZIPPED EXE in transit</code></td>
+<td>Anomaly</td>
+<td>مش دايماً خبيث</td>
+</tr>
+<tr>
+<td><code>ET POLICY Wget User Agent</code></td>
+<td>Anomaly</td>
+<td>مش دايماً خبيث</td>
+</tr>
+<tr>
+<td><code>ET POLICY TLS on Unusual Port</code></td>
+<td>Anomaly</td>
+<td>Unusual لكن مش بالضرورة خبيث</td>
+</tr>
+<tr>
+<td><code>ET CHAT IRC JOIN command</code></td>
+<td>Anomaly</td>
+<td>IRC مش خبيث في حد ذاته</td>
+</tr>
+<tr>
+<td><code>ET POLICY PDF with JavaScript</code></td>
+<td>Anomaly</td>
+<td>Common في بعض الـ PDFs</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+الـ POLICY Alerts هي Anomaly Alerts. لما تيجي تشتغل على واحدة منها، فكر: &quot;هل ده خروج عن المعتاد في بيئتنا؟ ولو أيوه، هل هو خبيث؟&quot;</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>النقاط الأساسية</h3>
+<ul>
+<li><p><strong>Event:</strong> أي حاجة بتحصل وبتتسجل — بلا حكم</p>
+</li>
+<li><p><strong>Alert:</strong> Event لفت الانتباه لأنه مطابق لـ Rule أو شاذ</p>
+</li>
+<li><p><strong>Incident:</strong> Alert اتأكد إنه هجوم حقيقي بيأثر على الـ CIA Triad</p>
+</li>
+<li><p><strong>الـ SIEM</strong> هو مركز تجميع الـ Events وتحويلها لـ Alerts عبر الـ Analytic Rules والـ Enrichment</p>
+</li>
+<li><p><strong>Signature Alerts:</strong> Fidelity عالية، يشتغل عليها أولاً</p>
+</li>
+<li><p><strong>Anomaly Alerts:</strong> Fidelity أقل، محتاجة خطوتين للتحقق، لكن ضرورية لكشف Zero-Days</p>
+</li>
+<li><p>الـ <strong>Alert Queue الواحدة في الـ SIEM</strong> أفضل من قوائم متعددة في كل Tool</p>
+</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+We&#39;ll learn the difference between an Event, an Alert, and an Incident, and how Logs move through the SOC from the moment they&#39;re recorded until they become a full Incident we have to handle. We&#39;ll also understand the fundamental difference between Signature-based Alerts and Anomaly-based Alerts, and how each type affects the Analyst&#39;s work.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>In the SOC, the Analyst drowns in a sea of data every day. The most important question isn&#39;t &quot;Is there data?&quot; — the answer is always yes. The real question is:</p>
+<blockquote>
+<p><strong>&quot;Out of all this data, what&#39;s worth opening an investigation into?&quot;</strong></p>
+</blockquote>
+<p>To answer that question correctly, you need to understand the basic hierarchy in Security Operations:</p>
+<pre><code>Events  →  Alerts  →  Incidents
+</code></pre>
+<p>Everything starts as an ordinary <strong>Event</strong>. Some Events become an <strong>Alert</strong>, and some Alerts that are confirmed to be dangerous become an <strong>Incident</strong>.</p>
+<hr>
+<h2>Events vs Alerts vs Incidents</h2>
+<h3>What is an Event?</h3>
+<p>An <strong>Event</strong> is anything that happens on the Network or the System and gets recorded. This definition carries no judgment — it doesn&#39;t have to be something dangerous.</p>
+<p><strong>Examples of Events:</strong></p>
+<ul>
+<li>A User logged in</li>
+<li>A Browser opened a Website</li>
+<li>A Service started on a Server</li>
+<li>A DNS Query was sent</li>
+<li>A File was opened</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+An Event on its own doesn&#39;t say there&#39;s an attack. It only says &quot;this thing happened.&quot; Most of the Events collected in the SIEM are completely ordinary occurrences.</p>
+</blockquote>
+<hr>
+<h3>What is an Alert?</h3>
+<p>An <strong>Alert</strong> is an Event that has been flagged as possibly suspicious or unauthorized. When the SIEM finds an Event that matches a specific Rule, it raises it to an Alert.</p>
+<p><strong>Examples of Alerts:</strong></p>
+<ul>
+<li>An IDS detected Malware Command and Control Traffic</li>
+<li>A User tried to log in from a different country</li>
+<li>A Port Scan was run against an Internal Server</li>
+<li>A Firewall Blocked Connection on an unusual Port</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+An Alert doesn&#39;t necessarily mean there&#39;s an attack — it could be a False Positive. The Analyst&#39;s role is to determine that.</p>
+</blockquote>
+<hr>
+<h3>What is an Incident?</h3>
+<p>An <strong>Incident</strong> is an actual violation or imminent threat of violation of Security Policies. This means the Alert has been confirmed and there is a real risk to Confidentiality, Integrity, or Availability.</p>
+<p><strong>Source:</strong> NIST SP800-61</p>
+<p><strong>Examples of Incidents:</strong></p>
+<ul>
+<li>Malware was installed on a Machine</li>
+<li>A Data Breach occurred</li>
+<li>Ransomware started encrypting files</li>
+<li>An Attacker has Access to a Domain Controller</li>
+</ul>
+<hr>
+<h3>The difference between the three in one sentence</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Event</strong></td>
+<td>Anything that happens and is recorded</td>
+<td>A User logged in</td>
+</tr>
+<tr>
+<td><strong>Alert</strong></td>
+<td>A suspicious Event that needs investigation</td>
+<td>A Login from an unusual IP</td>
+</tr>
+<tr>
+<td><strong>Incident</strong></td>
+<td>An Alert confirmed to be a real attack</td>
+<td>An Attacker is inside the System</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>The progression from Event to Incident</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Events - Everything that happens] --&gt; B{SIEM Analysis}
+    B --&gt; C[Not Interesting - Ignored]
+    B --&gt; D[Alert - Suspicious]
+    D --&gt; E{Analyst Review}
+    E --&gt; F[False Positive - Closed]
+    E --&gt; G[Incident - Real threat]
+    G --&gt; H[Incident Management System]
+</code></pre>
+<hr>
+<h2>Event Collection</h2>
+<h3>Logs are records of Events</h3>
+<p>Most of the Logs we collect are Records of ordinary Events. For example:</p>
+<p><strong>From Windows Sysmon:</strong></p>
+<pre><code>UtcTime: 2018-09-23 16:16:16.054
+ProcessId: 8012
+Image: C:\Users\user1\AppData\Local\slack\app-3.3.1\slack.exe
+User: win10\user1
+Protocol: tcp
+SourceIp: 10.150.159.161
+DestinationIp: 52.85.81.133
+DestinationPort: 443
+</code></pre>
+<p><strong>From the Linux Auth Log:</strong></p>
+<pre><code>Sep 23 08:54:56 ubuntu CRON[16355]: pam_unix(cron:session): session opened for user root
+</code></pre>
+<p><strong>From an Apache Web Server:</strong></p>
+<pre><code>117.201.11.139 - - [02/Jan/2017:02:35:54 -0800] &quot;GET / HTTP/1.1&quot; 200 34374
+</code></pre>
+<p>These Logs on their own don&#39;t say &quot;there&#39;s an attack.&quot; They only say &quot;such-and-such happened.&quot;</p>
+<blockquote>
+<p>[!TIP]
+What makes a Log interesting is when we Correlate it with other Logs or match it against Threat Intelligence Lists in the SIEM.</p>
+</blockquote>
+<hr>
+<h3>Types of Log Sources</h3>
+<p><strong>Network-based Sources:</strong></p>
+<ul>
+<li>Squid Proxy Logs</li>
+<li>Apache/NGINX Access Logs</li>
+<li>BIND DNS Query Logs</li>
+<li>Firewall Logs</li>
+</ul>
+<p><strong>Endpoint-based Sources:</strong></p>
+<ul>
+<li>Windows Event Logs</li>
+<li>Sysmon Logs</li>
+<li>Linux Auth Logs</li>
+<li>Application Logs</li>
+</ul>
+<hr>
+<h2>How Many Logs Should We Collect?</h2>
+<h3>The &quot;collect everything&quot; problem</h3>
+<p>There&#39;s a temptation to say, &quot;Let me collect all the Logs so I don&#39;t miss anything.&quot; The problem is that this comes at a high cost:</p>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>More Volume in the SIEM</td>
+<td>Higher cost</td>
+</tr>
+<tr>
+<td>More Noise</td>
+<td>Harder to find the Signal</td>
+</tr>
+<tr>
+<td>Slower Searches</td>
+<td>Longer investigation time</td>
+</tr>
+<tr>
+<td>More False Positives</td>
+<td>Analyst burnout</td>
+</tr>
+</tbody></table>
+<h3>The goal: Security-Relevant Logs only</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[All Available Logs] --&gt; B{Security Relevant?}
+    B --&gt;|Yes| C[Collect - Important for security]
+    B --&gt;|No| D[Skip - Not useful for security]
+    C --&gt; E[SIEM]
+</code></pre>
+<p>A <strong>Security-Relevant Log</strong> is any Log that could help you detect an attack.</p>
+<blockquote>
+<p>[!WARNING]
+Most Teams make two mistakes at the same time:</p>
+<ul>
+<li>They collect <strong>more</strong> Logs than they need that aren&#39;t useful for security</li>
+<li>They miss <strong>important Logs</strong> such as Process Creation Logs or PowerShell Logs</li>
+</ul>
+</blockquote>
+<hr>
+<h2>Event Log Flow</h2>
+<h3>How do Logs move through the SOC?</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Network Events] --&gt; C[SIEM]
+    B[Endpoint Events] --&gt; C
+    C --&gt; D{Analytic Rules + Enrichment}
+    D --&gt;|Interesting Event| E[Alert]
+    D --&gt;|Normal Event| F[Stored - Just stored]
+    E --&gt; G[Triage Queue]
+    G --&gt; H[Analyst Review]
+    H --&gt; I[Incident Management System]
+</code></pre>
+<h3>The steps in detail:</h3>
+<p><strong>Step 1 - Collection:</strong>
+Logs are collected from Network Appliances and Endpoints and sent to the SIEM.</p>
+<p><strong>Step 2 - SIEM Processing:</strong>
+The SIEM performs:</p>
+<ul>
+<li><strong>Parsing:</strong> Understanding the content of the Log</li>
+<li><strong>Enrichment:</strong> Adding extra information (IP Reputation, Domain Age, etc.)</li>
+<li><strong>Rule Matching:</strong> Matching the Log against Analytics Rules</li>
+</ul>
+<p><strong>Step 3 - Alert Generation:</strong>
+If the Log matches a Rule, it becomes an Alert and goes to the Triage Queue.</p>
+<p><strong>Step 4 - Analyst Triage:</strong>
+The Analyst reviews the Alert and decides: False Positive or a real Incident?</p>
+<p><strong>Step 5 - Incident Management:</strong>
+If the Alert is confirmed, it becomes an Incident and is placed in the IMS, such as TheHive.</p>
+<hr>
+<h2>Alert Collection</h2>
+<h3>The difference between an Event Log and an Alert Log</h3>
+<p>Not all Logs represent ordinary Events. Some Logs that come from Security Tools are Alerts in themselves.</p>
+<p><strong>Example: Snort IDS Alert:</strong></p>
+<pre><code>12/12-06:22:52 [**] [1:2014126:1] ET CURRENT_EVENTS DRIVEBY
+Blackhole Likely Flash Exploit Request /field.swf [**]
+[Classification: A Network Trojan was Detected] [Priority: 1]
+192.168.45.10:1046 -&gt; 78.46.173.138:80
+</code></pre>
+<p>This Log doesn&#39;t say &quot;a Request happened&quot; — it says &quot;an Exploit Kit was detected!&quot;</p>
+<p><strong>Example: Palo Alto Firewall Threat Log:</strong></p>
+<pre><code>THREAT,url,... 192.168.0.2 ... block-url,&quot;onlinebrandsecuritys.com/install/ws.zip&quot;,malware-sites
+</code></pre>
+<p>This says &quot;Blocked a URL known to be a Malware Site.&quot;</p>
+<blockquote>
+<p>[!IMPORTANT]
+Alert Logs must be handled differently in the SIEM. They aren&#39;t just data — they are signals that need immediate Triage.</p>
+</blockquote>
+<hr>
+<h3>An important question: where should Alerts go?</h3>
+<p>There are several options:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Advantages</th>
+<th>Disadvantages</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Triage in the IDS Console itself</td>
+<td>A specialized Interface</td>
+<td>Multiple lists, hard to prioritize</td>
+</tr>
+<tr>
+<td>All Alerts in the SIEM</td>
+<td>Full Context, a single Queue</td>
+<td>No Custom Interface for each Tool</td>
+</tr>
+<tr>
+<td>SOAR Platform</td>
+<td>Full Automation</td>
+<td>Greater complexity</td>
+</tr>
+</tbody></table>
+<p><strong>Best in most cases:</strong> Collect all Alerts in the SIEM, because:</p>
+<ul>
+<li>Context from all Data Sources is available in one place</li>
+<li>One Queue instead of multiple lists</li>
+<li>You can Correlate an IDS Alert with an Endpoint Event</li>
+<li>High-Fidelity Alerts can be turned into SOAR Automation</li>
+</ul>
+<hr>
+<h2>Alert Triage</h2>
+<h3>The Triage Queue</h3>
+<p>All Alerts are gathered into a list for Triage. The ideal Triage Queue shows:</p>
+<ul>
+<li>The Alert&#39;s Severity</li>
+<li>The source</li>
+<li>How many times it has repeated</li>
+<li>How important the affected System is</li>
+</ul>
+<h3>Keys to successful Triage:</h3>
+<p><strong>1. Prioritization:</strong>
+The Analyst must work on the most dangerous first. The criteria:</p>
+<ul>
+<li>How far the attack has progressed</li>
+<li>How important the targeted System is</li>
+<li>The type of Account affected</li>
+<li>Whether the attack looks Targeted or Random</li>
+</ul>
+<p><strong>2. Context:</strong>
+Additional information (User, IP Reputation, Asset Value) helps you make decisions quickly.</p>
+<p><strong>3. Speed:</strong>
+Attacks move fast. The Analyst has to move just as fast or faster.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[Triage Queue] --&gt; B{Analyst Reviews Alert}
+    B --&gt; C[High Priority - Critical System]
+    B --&gt; D[Medium Priority]
+    B --&gt; E[Low Priority]
+    C --&gt; F[Immediate Investigation]
+    D --&gt; G[Investigate Soon]
+    E --&gt; H[Queue for Later]
+</code></pre>
+<hr>
+<h2>Alert Log Flow Options</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Security Events] --&gt; B[SIEM]
+    A --&gt; C[Point Products - IDS/EDR/etc]
+    C --&gt; D[Tool-specific Alert Console]
+    B --&gt; E{Alert Generated by SIEM}
+    E --&gt; F[Central Alert Queue in SIEM]
+    D --&gt;|Forward to SIEM| F
+    F --&gt; G[Analyst Triage]
+    G --&gt; H[SOAR Automation Optional]
+    H --&gt; I[Incident Ticket in IMS]
+</code></pre>
+<h3>Comparing the two options:</h3>
+<p><strong>Option 1: Triage in each Tool separately</strong></p>
+<p>Advantages:</p>
+<ul>
+<li>Each Tool has an Interface specialized for a specific Alert Type</li>
+<li>A PCAP Tool shows you the Packet contents directly</li>
+</ul>
+<p>Disadvantages:</p>
+<ul>
+<li>Multiple lists = difficulty prioritizing</li>
+<li>No Context shared between the Tools</li>
+<li>You may miss activity that combines Events from different sources</li>
+</ul>
+<p><strong>Option 2: All Alerts in a single Queue in the SIEM</strong></p>
+<p>Advantages:</p>
+<ul>
+<li>One place for everything</li>
+<li>The SIEM can Correlate an IDS Alert + Endpoint Event + Network Log</li>
+<li>Higher Fidelity Alerts</li>
+<li>You can apply SOAR Automation to everything</li>
+</ul>
+<p>Disadvantages:</p>
+<ul>
+<li>The SIEM doesn&#39;t have the same Custom Interface as each Tool</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+The hybrid solution: send the Alerts to the SIEM and add Links to the Point Product Console. That way you get the best of both.</p>
+</blockquote>
+<hr>
+<h2>Two Types of Alerts</h2>
+<h3>Type one: Signature-Based Alerts (Known-Bad)</h3>
+<p>A <strong>Signature-based Alert</strong> is generated when the SIEM or IDS finds something that matches a known attack Pattern.</p>
+<p><strong>The logic of a Signature:</strong></p>
+<blockquote>
+<p>&quot;This Traffic resembles a known Malware file / a malicious Domain / an IP that appears on a Threat Intel List&quot;</p>
+</blockquote>
+<p><strong>Examples:</strong></p>
+<ul>
+<li>A Download of a File with a Hash known to be Malware</li>
+<li>A Connection to a Domain on a Threat Intel List</li>
+<li>A known Exploit Attempt such as Log4j CVE-2021-44228</li>
+</ul>
+<p><strong>How to handle a Signature Alert:</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Signature Alert Fires] --&gt; B{Is the Detection Correct?}
+    B --&gt;|Yes - True Positive| C[Open Incident]
+    B --&gt;|No - False Positive| D[Close and Tune Rule]
+</code></pre>
+<hr>
+<h3>Type two: Anomaly-Based Alerts</h3>
+<p>An <strong>Anomaly-based Alert</strong> isn&#39;t based on something known to be malicious — it&#39;s based on the fact that something is <strong>unusual</strong> in the environment.</p>
+<p><strong>The logic of an Anomaly:</strong></p>
+<blockquote>
+<p>&quot;This User has never logged in from this country before&quot; or &quot;This Server sent more Outbound Traffic than usual&quot;</p>
+</blockquote>
+<p><strong>Examples:</strong></p>
+<ul>
+<li>A User logged in from a new Location</li>
+<li>A Process running on an unusual Port</li>
+<li>An Upload Volume much larger than usual</li>
+<li>A Login at an unusual time (3 AM, for example)</li>
+</ul>
+<p><strong>How to handle an Anomaly Alert:</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Anomaly Alert Fires] --&gt; B{Is It Actually Anomalous?}
+    B --&gt;|No - Normal Behavior| C[False Positive - Close]
+    B --&gt;|Yes - Truly Unusual| D{Is It Malicious?}
+    D --&gt;|Yes| E[Open Incident]
+    D --&gt;|No - Benign Anomaly| F[Document and Close]
+</code></pre>
+<p>An Anomaly Alert needs two verification steps instead of one!</p>
+<hr>
+<h3>Comparing the two types</h3>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Signature-Based</th>
+<th>Anomaly-Based</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Basis</strong></td>
+<td>Known-Bad List</td>
+<td>Deviation from Normal</td>
+</tr>
+<tr>
+<td><strong>Fidelity</strong></td>
+<td>Usually high</td>
+<td>Usually low</td>
+</tr>
+<tr>
+<td><strong>False Positives</strong></td>
+<td>Fewer</td>
+<td>More</td>
+</tr>
+<tr>
+<td><strong>Detects Zero-Days</strong></td>
+<td>No</td>
+<td>Possibly</td>
+</tr>
+<tr>
+<td><strong>Verification steps</strong></td>
+<td>One step</td>
+<td>Two steps</td>
+</tr>
+<tr>
+<td><strong>Tuning</strong></td>
+<td>Easy</td>
+<td>Difficult</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+Even though Anomaly-based Alerts have lower Fidelity, they are the only ones capable of detecting Zero-Day Attacks that have no Signature.</p>
+</blockquote>
+<hr>
+<h2>Anomalies vs Signatures</h2>
+<h3>The mathematical truth</h3>
+<pre><code>All Malicious Activity → Anomalous (a deviation from the norm)
+But not every Anomaly → Malicious
+</code></pre>
+<p>Anomaly Detection relies on the fact that malicious activity is usually unusual. That isn&#39;t always true, but as a tool for reducing Noise it&#39;s reasonable.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[All Activity] --&gt; B{Anomalous?}
+    B --&gt;|Yes| C[Possible Malicious Activity]
+    B --&gt;|No| D[Probably Benign]
+    C --&gt; E{Actually Malicious?}
+    E --&gt;|Yes| F[True Positive Alert]
+    E --&gt;|No| G[False Positive Alert]
+</code></pre>
+<h3>How do you improve Anomaly Alert Fidelity?</h3>
+<p><strong>Enrichment:</strong> Add Context to the Alert (User Role, Asset Criticality, etc.)</p>
+<p><strong>Correlation:</strong> Link the Anomaly to other Events from the same Host or User</p>
+<p><strong>Example:</strong></p>
+<pre><code>Anomaly only: first-ever Login from Paris → low importance
+After Correlation: Login from Paris + 50 Failed Logins + Port Scan → very high importance
+</code></pre>
+<hr>
+<h2>Workflow Design</h2>
+<h3>How do you design the Workflow based on the Alert type?</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Alert Generated] --&gt; B{Alert Type?}
+    B --&gt;|Signature-Based - Known Bad| C[High Priority Queue]
+    B --&gt;|Anomaly-Based - Unusual| D{Enriched/Correlated?}
+    D --&gt;|Yes - High Context| C
+    D --&gt;|No - Low Context| E[Lower Priority Queue]
+    C --&gt; F[Immediate Investigation]
+    E --&gt; G[Batch Investigation]
+</code></pre>
+<p><strong>The general rule:</strong></p>
+<ul>
+<li><strong>Signature Alerts</strong> → high priority, you&#39;ll work on them first</li>
+<li><strong>Anomaly Alerts with high Context</strong> → the same priority as Signature</li>
+<li><strong>Anomaly Alerts with low Context</strong> → lower priority; they can be grouped and worked on in batches</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+If too many Anomaly Alerts are wasting the Analysts&#39; time, you can give them a separate Queue or a Threshold for grouping. But don&#39;t disable them completely — you could miss a Zero-Day Attack.</p>
+</blockquote>
+<hr>
+<h2>Practical Example: IDS Rules</h2>
+<h3>Snort Rules — which type?</h3>
+<table>
+<thead>
+<tr>
+<th>Rule Name</th>
+<th>Type</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ET EXPLOIT Apache log4j RCE (CVE-2021-44228)</code></td>
+<td>Signature</td>
+<td>A known Exploit with a CVE</td>
+</tr>
+<tr>
+<td><code>ET MALWARE Cobalt Strike C2 Response</code></td>
+<td>Signature</td>
+<td>Known Malware</td>
+</tr>
+<tr>
+<td><code>ET PHISHING ACH Transaction Phishing</code></td>
+<td>Signature</td>
+<td>A known Phishing Pattern</td>
+</tr>
+<tr>
+<td><code>ET JA3 Hash - Suspected Cobalt Strike</code></td>
+<td>Signature</td>
+<td>A known C2 Hash</td>
+</tr>
+<tr>
+<td><code>ET POLICY ZIPPED EXE in transit</code></td>
+<td>Anomaly</td>
+<td>Not always malicious</td>
+</tr>
+<tr>
+<td><code>ET POLICY Wget User Agent</code></td>
+<td>Anomaly</td>
+<td>Not always malicious</td>
+</tr>
+<tr>
+<td><code>ET POLICY TLS on Unusual Port</code></td>
+<td>Anomaly</td>
+<td>Unusual but not necessarily malicious</td>
+</tr>
+<tr>
+<td><code>ET CHAT IRC JOIN command</code></td>
+<td>Anomaly</td>
+<td>IRC isn&#39;t malicious in itself</td>
+</tr>
+<tr>
+<td><code>ET POLICY PDF with JavaScript</code></td>
+<td>Anomaly</td>
+<td>Common in some PDFs</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+POLICY Alerts are Anomaly Alerts. When you work on one of them, ask yourself: &quot;Is this a deviation from the norm in our environment? And if so, is it malicious?&quot;</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>Key points</h3>
+<ul>
+<li><p><strong>Event:</strong> Anything that happens and is recorded — no judgment</p>
+</li>
+<li><p><strong>Alert:</strong> An Event that drew attention because it matched a Rule or was anomalous</p>
+</li>
+<li><p><strong>Incident:</strong> An Alert confirmed to be a real attack affecting the CIA Triad</p>
+</li>
+<li><p><strong>The SIEM</strong> is the hub that collects Events and turns them into Alerts through Analytic Rules and Enrichment</p>
+</li>
+<li><p><strong>Signature Alerts:</strong> High Fidelity; work on them first</p>
+</li>
+<li><p><strong>Anomaly Alerts:</strong> Lower Fidelity, need two verification steps, but are essential for detecting Zero-Days</p>
+</li>
+<li><p><strong>A single Alert Queue in the SIEM</strong> is better than multiple lists in each Tool</p>
+</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/defensible-network-concepts/"><small>Previous</small>Defensible Network Concepts</a>
+        <a class="next" href="notes/sec450/incident-management-systems/"><small>Next</small>Incident Management Systems</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

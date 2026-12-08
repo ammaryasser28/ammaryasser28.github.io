@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAF (Web Application Firewall) | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand exactly what a WAF is, how it decides to block a particular request, and the limits that no WAF can get past.">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/waf-web-application-firewall/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/waf-web-application-firewall/">
+<meta property="og:title" content="WAF (Web Application Firewall) | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand exactly what a WAF is, how it decides to block a particular request, and the limits that no WAF can get past.">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/waf-web-application-firewall.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WAF (Web Application Firewall), a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"WAF (Web Application Firewall)","description":"You'll understand exactly what a WAF is, how it decides to block a particular request, and the limits that no WAF can get past.","url":"https://ammaryasser28.github.io/notes/essentials/waf-web-application-firewall/","image":"https://ammaryasser28.github.io/og/essentials/waf-web-application-firewall.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-09-27"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"WAF (Web Application Firewall)","item":"https://ammaryasser28.github.io/notes/essentials/waf-web-application-firewall/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">WAF (Web Application Firewall)</li></ol></nav>
+      <header class="note-head"><h1>WAF (Web Application Firewall)</h1>
+        <p class="meta">Cybersecurity Essentials · Web Attacks &amp; Injection · Note 39 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WAF (Web Application Firewall)</td>
+<td>Intermediate</td>
+<td>~15 min</td>
+<td>Defense in Depth Model, basic idea of HTTP requests</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إيه هو الـ WAF بالظبط، إزاي بيقرر يمنع طلب معين، وإيه حدوده اللي محدش يقدر يتخطاها.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why a <strong>WAF</strong> exists as a separate control from a traditional firewall, in terms of OSI layers.</li>
+<li>List the three deployment modes of a WAF and explain why cloud-based WAFs became the most common.</li>
+<li>Differentiate between the <strong>negative security model</strong> and the <strong>positive security model</strong> used in WAF detection.</li>
+<li>List concrete attack types a WAF can block, and explain the concept of <strong>virtual patching</strong>.</li>
+<li>Identify what a WAF cannot do, and why those gaps require other Defense in Depth layers.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/waf-web-application-firewall/#what-a-waf-is-and-how-it-is-deployed">What a WAF Is and How It Is Deployed</a><ul>
+<li><a href="notes/essentials/waf-web-application-firewall/#definition">Definition</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#deployment-modes">Deployment Modes</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#how-a-waf-sits-in-the-traffic-path">How a WAF Sits in the Traffic Path</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/waf-web-application-firewall/#how-a-waf-decides-what-to-block">How a WAF Decides What to Block</a><ul>
+<li><a href="notes/essentials/waf-web-application-firewall/#negative-security-model">Negative Security Model</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#positive-security-model">Positive Security Model</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#the-hybrid-approach-in-practice">The Hybrid Approach in Practice</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/waf-web-application-firewall/#what-a-waf-can-and-cannot-do">What a WAF Can and Cannot Do</a><ul>
+<li><a href="notes/essentials/waf-web-application-firewall/#what-it-can-block">What It Can Block</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#what-it-cannot-fix">What It Cannot Fix</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#what-it-cannot-see">What It Cannot See</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#what-it-cannot-stop">What It Cannot Stop</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/waf-web-application-firewall/#a-basic-waf-rule-example">A Basic WAF Rule Example</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#summary">Summary</a></li>
+</ul>
+<h2>Why a WAF Exists</h2>
+<h3>The Layer Gap a Firewall Leaves Open</h3>
+<p>الشبكات منظمة في طبقات (<strong>OSI model</strong>)، والـ firewalls التقليدية بتشتغل على <strong>Layer 3</strong> (عنونة الـ IP) و <strong>Layer 4</strong> (الـ ports وسلوك TCP/UDP). عند الطبقتين دول، الـ firewall يقدر يشوف بس حاجات زي: &quot;حد بيحاول يتصل بـ port 443 من الـ IP ده&quot;. <strong>مالوش أي رؤية لجوة الاتصال نفسه</strong> بمجرد ما بيتسمح بيه.</p>
+<p>الـ <strong>WAF</strong> بيشتغل على <strong>Layer 7</strong> (طبقة الـ application)، يعني بيقدر <strong>يقرا المحتوى الفعلي</strong> لطلب الـ HTTP: الـ URL، الـ parameters، الـ headers، الـ cookies، والـ request body.</p>
+<h3>A Concrete Example</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What It Sees</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Firewall</td>
+<td><code>TCP 443 is ALLOWED</code> — مجرد اتصال ويب يبدو شرعي، فبيسمح بيه</td>
+<td>Passes</td>
+</tr>
+<tr>
+<td>WAF</td>
+<td><code>GET /login.php?user=admin&#39; OR &#39;1&#39;=&#39;1</code> — ده محاولة <strong>SQL Injection</strong> بتحاول تتلاعب في استعلام قاعدة البيانات لتخطي الـ login</td>
+<td>Blocked</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Client sends HTTP request&quot;] --&gt; B{&quot;Firewall: Layer 3 and 4 check&quot;}
+    B --&gt;|&quot;Port 443, allowed&quot;| C{&quot;WAF: Layer 7 content check&quot;}
+    C --&gt;|&quot;SQL Injection pattern detected&quot;| D[&quot;Request blocked before reaching the application&quot;]
+    C --&gt;|&quot;Content looks legitimate&quot;| E[&quot;Request forwarded to the web application&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The firewall&#39;s decision and the WAF&#39;s decision happen at two completely different layers. A connection can be perfectly valid at Layer 3-4 and still be a full attack at Layer 7. This is why the WAF is a genuinely independent layer, not a duplicate of the firewall.</p>
+</blockquote>
+<h2>What a WAF Is and How It Is Deployed</h2>
+<h3>Definition</h3>
+<p>الـ <strong>WAF</strong> هو control أمني بيتحط قدام الـ web applications، وبيفحص الـ HTTP و HTTPS traffic <strong>تحديداً</strong>، وبيبص على محتوى Layer 7 مش metadata طبقة الشبكة بس.</p>
+<h3>Deployment Modes</h3>
+<p>الـ WAF ممكن ينشر بثلاث طرق:</p>
+<table>
+<thead>
+<tr>
+<th>Deployment Mode</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network appliance</td>
+<td>جهاز فيزيائي أو virtual بيتحط قدام الـ data center</td>
+</tr>
+<tr>
+<td>Host-based</td>
+<td>module بيشتغل مباشرة على الـ web server نفسه</td>
+</tr>
+<tr>
+<td>Cloud-based (reverse proxy)</td>
+<td>خدمة cloud بيتوجه ليها الـ traffic قبل ما توصل للـ servers بتاعتك</td>
+</tr>
+</tbody></table>
+<p>الـ <strong>cloud-based WAFs</strong> بقت الأكتر استخداماً في البيئات الحديثة، للأسباب دي:</p>
+<ul>
+<li>سهلة النشر من غير ما تلمس بنية الـ application التحتية أصلاً.</li>
+<li>بتاخد تحديثات مستمرة لـ threat signatures من المزود من غير أي مجهود من طرف العميل.</li>
+</ul>
+<h3>How a WAF Sits in the Traffic Path</h3>
+<pre><code class="language-mermaid">flowchart LR
+    R1[&quot;Request 1: Safe&quot;] --&gt; W[&quot;WAF: Monitor, Block and Filter, Apply Policy&quot;]
+    R2[&quot;Request 2: Unsafe&quot;] --&gt; W
+    R3[&quot;Request 3: Safe&quot;] --&gt; W
+    W --&gt;|&quot;Request 1 passed&quot;| O[&quot;Origin server&quot;]
+    W --&gt;|&quot;Request 2 blocked&quot;| X[&quot;Blocked&quot;]
+    W --&gt;|&quot;Request 3 passed&quot;| O
+</code></pre>
+<p>الرسمة بتوضح إن الـ WAF بيقف زي بوابة بين الـ clients والـ origin server: بيراقب، بيفلتر، وبيطبق policy، وبيبعت للـ server بس الطلبات اللي عدت الفحص.</p>
+<h2>How a WAF Decides What to Block</h2>
+<p>فيه نموذجين أساسيين للـ detection في الـ WAFs، مهم تفرق بينهم بوضوح.</p>
+<h3>Negative Security Model</h3>
+<p>الـ <strong>negative security model (blocklisting)</strong>: الـ WAF عنده قائمة بأنماط معروفة إنها <strong>سيئة</strong> (زي signatures بتاعة SQL Injection أو XSS patterns)، وبيمنع أي طلب بيتطابق معاها.</p>
+<ul>
+<li><strong>الميزة:</strong> سهل النشر.</li>
+<li><strong>العيب:</strong> ممكن يفوّت أنماط هجوم <strong>جديدة تماماً</strong> مش موجودة في القائمة لسه.</li>
+</ul>
+<h3>Positive Security Model</h3>
+<p>الـ <strong>positive security model (allowlisting)</strong>: الـ WAF بيسمح بس بالطلبات اللي بتتطابق مع نمط <strong>معروف وجيد ومحدد بدقة</strong> لتطبيق معين (الـ parameters المتوقعة، أشكال القيم المتوقعة، الأطوال المتوقعة)، ويمنع أي حاجة تانية <strong>افتراضياً</strong>.</p>
+<ul>
+<li><strong>الميزة:</strong> أقوى بكتير.</li>
+<li><strong>العيب:</strong> محتاج مجهود أكبر عشان يتضبط صح لكل تطبيق على حدة.</li>
+</ul>
+<h3>The Hybrid Approach in Practice</h3>
+<p>معظم الـ WAFs الحقيقية بتستخدم <strong>مزيج من الاتنين</strong>: blocklists للـ signatures المعروفة، بالإضافة لبعض قواعد الـ allowlist-style على الـ endpoints الحرجة والمفهومة كويس، زي صفحات الـ login.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Incoming request&quot;] --&gt; B{&quot;Negative model: matches known-bad pattern?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Blocked&quot;]
+    B --&gt;|&quot;No&quot;| D{&quot;Critical endpoint with positive model rule?&quot;}
+    D --&gt;|&quot;Yes, matches expected pattern&quot;| E[&quot;Allowed&quot;]
+    D --&gt;|&quot;Yes, does not match&quot;| C
+    D --&gt;|&quot;No such rule&quot;| E
+</code></pre>
+<blockquote>
+<p>[!TIP]
+When designing WAF policy for a critical endpoint like a login page or a payment form, invest the extra effort in a positive security rule. The cost of configuration is worth it for the endpoints attackers target most.</p>
+</blockquote>
+<h2>What a WAF Can and Cannot Do</h2>
+<h3>What It Can Block</h3>
+<p>الـ WAF يقدر يمنع أنواع هجوم متنوعة:</p>
+<ul>
+<li><strong>SQL Injection</strong></li>
+<li><strong>Cross-Site Scripting (XSS)</strong></li>
+<li><strong>Local and Remote File Inclusion</strong></li>
+<li>بعض أشكال الـ <strong>Cross-Site Request Forgery</strong></li>
+<li>الـ <strong>basic bot traffic</strong></li>
+<li>كمان يقدر يفرض <strong>rate limiting</strong> لإبطاء محاولات الـ <strong>brute-force login</strong></li>
+</ul>
+<h3>What It Cannot Fix</h3>
+<p>الـ WAF <strong>مبيصلحش</strong> ثغرة موجودة فعلياً في كود الـ application نفسه. هو <strong>mitigating control</strong>، مش إصلاح دائم، وبيتسمى أحياناً <strong>virtual patching</strong>، لأنه بيشتري وقت لحد ما الكود الفعلي يتصلح.</p>
+<blockquote>
+<p>[!IMPORTANT]
+A WAF blocking an SQL Injection attempt does not mean the underlying vulnerability in the application code is gone. It means the exploit path is temporarily closed at the edge, while the real fix still needs to happen in the code.</p>
+</blockquote>
+<h3>What It Cannot See</h3>
+<p>الـ WAF <strong>مبيشوفش</strong> الـ traffic المشفر إلا لو اتحط في مكان يقدر فيه <strong>يفك ويعيد تشفير</strong> الاتصال (decrypt and re-encrypt). ده سبب إن الـ WAFs عادةً بتتحط في مكان يقدر ينهي أو يفحص الـ <strong>TLS</strong>.</p>
+<h3>What It Cannot Stop</h3>
+<p>الـ WAF <strong>مبيوقفش</strong> الهجمات اللي مبتعديش من الـ HTTP أصلاً، زي الهجمات على الـ underlying server OS أو طبقة الشبكة. ده شغل الطبقات التانية في الـ Defense in Depth model.</p>
+<table>
+<thead>
+<tr>
+<th>Attack Category</th>
+<th>Does the WAF Cover It?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SQL Injection through a web form</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Cross-Site Scripting</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Brute-force login attempts</td>
+<td>Yes, via rate limiting</td>
+</tr>
+<tr>
+<td>Vulnerability in the application&#39;s own code</td>
+<td>No, only mitigates the exploit path</td>
+</tr>
+<tr>
+<td>Attack against the server&#39;s operating system</td>
+<td>No, this is the Host layer&#39;s job</td>
+</tr>
+<tr>
+<td>Attack against the network itself</td>
+<td>No, this is the Perimeter or Network layer&#39;s job</td>
+</tr>
+</tbody></table>
+<h2>A Basic WAF Rule Example</h2>
+<p>مثال توضيحي لقاعدة <strong>ModSecurity</strong> (أحد أشهر محركات WAF مفتوحة المصدر) بتمنع نمط SQL Injection بسيط في الـ query string:</p>
+<pre><code class="language-text">SecRule ARGS &quot;@rx (?i)(\bunion\b.*\bselect\b|\bor\b\s+1=1)&quot; \
+    &quot;id:1001,phase:2,deny,status:403,msg:&#39;Possible SQL Injection detected&#39;&quot;
+</code></pre>
+<p>القاعدة دي بتفحص الـ arguments (<code>ARGS</code>) بحثاً عن أنماط شائعة في SQLi (زي <code>UNION SELECT</code> أو <code>OR 1=1</code>)، ولو لقت تطابق، بترفض الطلب بـ HTTP 403.</p>
+<blockquote>
+<p>[!WARNING]
+This is a simplified illustrative example for learning purposes, not a production-ready rule. Real WAF rule sets are far more comprehensive and are usually maintained by a dedicated rule set project, such as the OWASP Core Rule Set, rather than written from scratch.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Reviews WAF logs and alerts to confirm whether a blocked request was a genuine attack or a false positive</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests whether WAF rules can be bypassed through encoding tricks or unusual request structures</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>WAF deployment is often a compliance requirement, for example under PCI DSS for organizations handling payment card data</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Configures and tunes cloud-based WAF services such as those offered by major cloud providers</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WAF</td>
+<td>Web Application Firewall, inspects Layer 7 HTTP and HTTPS content for application-layer attacks</td>
+</tr>
+<tr>
+<td>Layer 7</td>
+<td>The application layer of the OSI model, where HTTP content lives</td>
+</tr>
+<tr>
+<td>Reverse Proxy</td>
+<td>A server that sits in front of backend servers and forwards client requests to them</td>
+</tr>
+<tr>
+<td>Negative Security Model</td>
+<td>A WAF detection approach that blocks requests matching known-bad patterns</td>
+</tr>
+<tr>
+<td>Positive Security Model</td>
+<td>A WAF detection approach that only allows requests matching a known-good pattern</td>
+</tr>
+<tr>
+<td>Virtual Patching</td>
+<td>Using a WAF rule to mitigate a known vulnerability without changing the application code</td>
+</tr>
+<tr>
+<td>TLS Termination</td>
+<td>The point where encrypted traffic is decrypted so its content can be inspected</td>
+</tr>
+<tr>
+<td>Rate Limiting</td>
+<td>Restricting how many requests a client can make in a given time period</td>
+</tr>
+<tr>
+<td>SQL Injection</td>
+<td>An attack that manipulates a database query through unvalidated input</td>
+</tr>
+<tr>
+<td>Cross-Site Scripting (XSS)</td>
+<td>An attack that injects malicious scripts into content viewed by other users</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A WAF fills the gap a firewall leaves open:</strong> الـ firewall شايف الـ IP والـ port بس، والـ WAF شايف محتوى الـ HTTP بالكامل.</li>
+<li><strong>Three deployment modes:</strong> network appliance، host-based، أو cloud-based، والأخيرة هي الأكتر انتشاراً حالياً.</li>
+<li><strong>Two detection models:</strong> negative (blocklisting) بيمنع المعروف السيء، وpositive (allowlisting) بيسمح بالمعروف الجيد بس، ومعظم الـ WAFs بتستخدم مزيج من الاتنين.</li>
+<li><strong>A WAF blocks real attack categories:</strong> SQL Injection، XSS، File Inclusion، بعض أشكال CSRF، وbrute-force عبر rate limiting.</li>
+<li><strong>A WAF is a mitigation, not a fix:</strong> الـ virtual patching بيشتري وقت، لكن الثغرة الحقيقية في الكود لازم تتصلح.</li>
+<li><strong>A WAF has real limits:</strong> مبيشوفش traffic مشفر من غير TLS termination، ومبيوقفش هجمات مش عن طريق HTTP، ودي مسؤولية طبقات تانية في الـ Defense in Depth model.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WAF (Web Application Firewall)</td>
+<td>Intermediate</td>
+<td>~15 min</td>
+<td>Defense in Depth Model, basic idea of HTTP requests</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand exactly what a WAF is, how it decides to block a particular request, and the limits that no WAF can get past.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why a <strong>WAF</strong> exists as a separate control from a traditional firewall, in terms of OSI layers.</li>
+<li>List the three deployment modes of a WAF and explain why cloud-based WAFs became the most common.</li>
+<li>Differentiate between the <strong>negative security model</strong> and the <strong>positive security model</strong> used in WAF detection.</li>
+<li>List concrete attack types a WAF can block, and explain the concept of <strong>virtual patching</strong>.</li>
+<li>Identify what a WAF cannot do, and why those gaps require other Defense in Depth layers.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/waf-web-application-firewall/#what-a-waf-is-and-how-it-is-deployed">What a WAF Is and How It Is Deployed</a><ul>
+<li><a href="notes/essentials/waf-web-application-firewall/#definition">Definition</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#deployment-modes">Deployment Modes</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#how-a-waf-sits-in-the-traffic-path">How a WAF Sits in the Traffic Path</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/waf-web-application-firewall/#how-a-waf-decides-what-to-block">How a WAF Decides What to Block</a><ul>
+<li><a href="notes/essentials/waf-web-application-firewall/#negative-security-model">Negative Security Model</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#positive-security-model">Positive Security Model</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#the-hybrid-approach-in-practice">The Hybrid Approach in Practice</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/waf-web-application-firewall/#what-a-waf-can-and-cannot-do">What a WAF Can and Cannot Do</a><ul>
+<li><a href="notes/essentials/waf-web-application-firewall/#what-it-can-block">What It Can Block</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#what-it-cannot-fix">What It Cannot Fix</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#what-it-cannot-see">What It Cannot See</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#what-it-cannot-stop">What It Cannot Stop</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/waf-web-application-firewall/#a-basic-waf-rule-example">A Basic WAF Rule Example</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/waf-web-application-firewall/#summary">Summary</a></li>
+</ul>
+<h2>Why a WAF Exists</h2>
+<h3>The Layer Gap a Firewall Leaves Open</h3>
+<p>Networks are organized in layers (the <strong>OSI model</strong>), and traditional firewalls work at <strong>Layer 3</strong> (IP addressing) and <strong>Layer 4</strong> (ports and TCP/UDP behavior). At those two layers, a firewall can only see things like: &quot;someone is trying to connect to port 443 from this IP&quot;. <strong>It has no visibility inside the connection itself</strong> once the connection is allowed.</p>
+<p>A <strong>WAF</strong> works at <strong>Layer 7</strong> (the application layer), which means it can <strong>read the actual content</strong> of an HTTP request: the URL, the parameters, the headers, the cookies, and the request body.</p>
+<h3>A Concrete Example</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What It Sees</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Firewall</td>
+<td><code>TCP 443 is ALLOWED</code> — just a web connection that looks legitimate, so it lets it through</td>
+<td>Passes</td>
+</tr>
+<tr>
+<td>WAF</td>
+<td><code>GET /login.php?user=admin&#39; OR &#39;1&#39;=&#39;1</code> — this is an <strong>SQL Injection</strong> attempt trying to manipulate the database query to bypass the login</td>
+<td>Blocked</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Client sends HTTP request&quot;] --&gt; B{&quot;Firewall: Layer 3 and 4 check&quot;}
+    B --&gt;|&quot;Port 443, allowed&quot;| C{&quot;WAF: Layer 7 content check&quot;}
+    C --&gt;|&quot;SQL Injection pattern detected&quot;| D[&quot;Request blocked before reaching the application&quot;]
+    C --&gt;|&quot;Content looks legitimate&quot;| E[&quot;Request forwarded to the web application&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The firewall&#39;s decision and the WAF&#39;s decision happen at two completely different layers. A connection can be perfectly valid at Layer 3-4 and still be a full attack at Layer 7. This is why the WAF is a genuinely independent layer, not a duplicate of the firewall.</p>
+</blockquote>
+<h2>What a WAF Is and How It Is Deployed</h2>
+<h3>Definition</h3>
+<p>A <strong>WAF</strong> is a security control placed in front of web applications. It inspects HTTP and HTTPS traffic <strong>specifically</strong>, and it looks at Layer 7 content, not just network-layer metadata.</p>
+<h3>Deployment Modes</h3>
+<p>A WAF can be deployed in three ways:</p>
+<table>
+<thead>
+<tr>
+<th>Deployment Mode</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network appliance</td>
+<td>A physical or virtual appliance placed in front of the data center</td>
+</tr>
+<tr>
+<td>Host-based</td>
+<td>A module that runs directly on the web server itself</td>
+</tr>
+<tr>
+<td>Cloud-based (reverse proxy)</td>
+<td>A cloud service that your traffic is routed through before it reaches your servers</td>
+</tr>
+</tbody></table>
+<p><strong>Cloud-based WAFs</strong> have become the most common in modern environments, for these reasons:</p>
+<ul>
+<li>They are easy to deploy without touching the application&#39;s underlying infrastructure at all.</li>
+<li>They receive continuous threat-signature updates from the provider with no effort on the customer&#39;s side.</li>
+</ul>
+<h3>How a WAF Sits in the Traffic Path</h3>
+<pre><code class="language-mermaid">flowchart LR
+    R1[&quot;Request 1: Safe&quot;] --&gt; W[&quot;WAF: Monitor, Block and Filter, Apply Policy&quot;]
+    R2[&quot;Request 2: Unsafe&quot;] --&gt; W
+    R3[&quot;Request 3: Safe&quot;] --&gt; W
+    W --&gt;|&quot;Request 1 passed&quot;| O[&quot;Origin server&quot;]
+    W --&gt;|&quot;Request 2 blocked&quot;| X[&quot;Blocked&quot;]
+    W --&gt;|&quot;Request 3 passed&quot;| O
+</code></pre>
+<p>The diagram shows the WAF standing like a gate between the clients and the origin server: it monitors, filters, and applies policy, and it only forwards to the server the requests that passed inspection.</p>
+<h2>How a WAF Decides What to Block</h2>
+<p>WAFs use two main detection models, and it&#39;s important to tell them apart clearly.</p>
+<h3>Negative Security Model</h3>
+<p>The <strong>negative security model (blocklisting)</strong>: the WAF has a list of patterns known to be <strong>bad</strong> (such as SQL Injection signatures or XSS patterns), and it blocks any request that matches them.</p>
+<ul>
+<li><strong>Advantage:</strong> easy to deploy.</li>
+<li><strong>Disadvantage:</strong> it can miss <strong>completely new</strong> attack patterns that aren&#39;t on the list yet.</li>
+</ul>
+<h3>Positive Security Model</h3>
+<p>The <strong>positive security model (allowlisting)</strong>: the WAF only allows requests that match a <strong>known-good, precisely defined</strong> pattern for a specific application (the expected parameters, the expected value formats, the expected lengths), and blocks everything else <strong>by default</strong>.</p>
+<ul>
+<li><strong>Advantage:</strong> much stronger.</li>
+<li><strong>Disadvantage:</strong> it takes more effort to configure correctly for each application individually.</li>
+</ul>
+<h3>The Hybrid Approach in Practice</h3>
+<p>Most real-world WAFs use <strong>a mix of both</strong>: blocklists for known signatures, plus some allowlist-style rules on critical, well-understood endpoints, such as login pages.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Incoming request&quot;] --&gt; B{&quot;Negative model: matches known-bad pattern?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Blocked&quot;]
+    B --&gt;|&quot;No&quot;| D{&quot;Critical endpoint with positive model rule?&quot;}
+    D --&gt;|&quot;Yes, matches expected pattern&quot;| E[&quot;Allowed&quot;]
+    D --&gt;|&quot;Yes, does not match&quot;| C
+    D --&gt;|&quot;No such rule&quot;| E
+</code></pre>
+<blockquote>
+<p>[!TIP]
+When designing WAF policy for a critical endpoint like a login page or a payment form, invest the extra effort in a positive security rule. The cost of configuration is worth it for the endpoints attackers target most.</p>
+</blockquote>
+<h2>What a WAF Can and Cannot Do</h2>
+<h3>What It Can Block</h3>
+<p>A WAF can block a variety of attack types:</p>
+<ul>
+<li><strong>SQL Injection</strong></li>
+<li><strong>Cross-Site Scripting (XSS)</strong></li>
+<li><strong>Local and Remote File Inclusion</strong></li>
+<li>Some forms of <strong>Cross-Site Request Forgery</strong></li>
+<li><strong>Basic bot traffic</strong></li>
+<li>It can also enforce <strong>rate limiting</strong> to slow down <strong>brute-force login</strong> attempts</li>
+</ul>
+<h3>What It Cannot Fix</h3>
+<p>A WAF <strong>does not fix</strong> a vulnerability that actually exists in the application&#39;s own code. It is a <strong>mitigating control</strong>, not a permanent fix, and it is sometimes called <strong>virtual patching</strong>, because it buys time until the actual code is fixed.</p>
+<blockquote>
+<p>[!IMPORTANT]
+A WAF blocking an SQL Injection attempt does not mean the underlying vulnerability in the application code is gone. It means the exploit path is temporarily closed at the edge, while the real fix still needs to happen in the code.</p>
+</blockquote>
+<h3>What It Cannot See</h3>
+<p>A WAF <strong>cannot see</strong> encrypted traffic unless it is placed where it can <strong>decrypt and re-encrypt</strong> the connection. This is why WAFs are usually placed where they can terminate or inspect <strong>TLS</strong>.</p>
+<h3>What It Cannot Stop</h3>
+<p>A WAF <strong>does not stop</strong> attacks that don&#39;t go through HTTP at all, such as attacks on the underlying server OS or on the network layer. That is the job of the other layers in the Defense in Depth model.</p>
+<table>
+<thead>
+<tr>
+<th>Attack Category</th>
+<th>Does the WAF Cover It?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SQL Injection through a web form</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Cross-Site Scripting</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Brute-force login attempts</td>
+<td>Yes, via rate limiting</td>
+</tr>
+<tr>
+<td>Vulnerability in the application&#39;s own code</td>
+<td>No, only mitigates the exploit path</td>
+</tr>
+<tr>
+<td>Attack against the server&#39;s operating system</td>
+<td>No, this is the Host layer&#39;s job</td>
+</tr>
+<tr>
+<td>Attack against the network itself</td>
+<td>No, this is the Perimeter or Network layer&#39;s job</td>
+</tr>
+</tbody></table>
+<h2>A Basic WAF Rule Example</h2>
+<p>An illustrative example of a <strong>ModSecurity</strong> rule (one of the best-known open-source WAF engines) that blocks a simple SQL Injection pattern in the query string:</p>
+<pre><code class="language-text">SecRule ARGS &quot;@rx (?i)(\bunion\b.*\bselect\b|\bor\b\s+1=1)&quot; \
+    &quot;id:1001,phase:2,deny,status:403,msg:&#39;Possible SQL Injection detected&#39;&quot;
+</code></pre>
+<p>This rule inspects the arguments (<code>ARGS</code>) for common SQLi patterns (such as <code>UNION SELECT</code> or <code>OR 1=1</code>), and if it finds a match, it rejects the request with HTTP 403.</p>
+<blockquote>
+<p>[!WARNING]
+This is a simplified illustrative example for learning purposes, not a production-ready rule. Real WAF rule sets are far more comprehensive and are usually maintained by a dedicated rule set project, such as the OWASP Core Rule Set, rather than written from scratch.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Reviews WAF logs and alerts to confirm whether a blocked request was a genuine attack or a false positive</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests whether WAF rules can be bypassed through encoding tricks or unusual request structures</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>WAF deployment is often a compliance requirement, for example under PCI DSS for organizations handling payment card data</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Configures and tunes cloud-based WAF services such as those offered by major cloud providers</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WAF</td>
+<td>Web Application Firewall, inspects Layer 7 HTTP and HTTPS content for application-layer attacks</td>
+</tr>
+<tr>
+<td>Layer 7</td>
+<td>The application layer of the OSI model, where HTTP content lives</td>
+</tr>
+<tr>
+<td>Reverse Proxy</td>
+<td>A server that sits in front of backend servers and forwards client requests to them</td>
+</tr>
+<tr>
+<td>Negative Security Model</td>
+<td>A WAF detection approach that blocks requests matching known-bad patterns</td>
+</tr>
+<tr>
+<td>Positive Security Model</td>
+<td>A WAF detection approach that only allows requests matching a known-good pattern</td>
+</tr>
+<tr>
+<td>Virtual Patching</td>
+<td>Using a WAF rule to mitigate a known vulnerability without changing the application code</td>
+</tr>
+<tr>
+<td>TLS Termination</td>
+<td>The point where encrypted traffic is decrypted so its content can be inspected</td>
+</tr>
+<tr>
+<td>Rate Limiting</td>
+<td>Restricting how many requests a client can make in a given time period</td>
+</tr>
+<tr>
+<td>SQL Injection</td>
+<td>An attack that manipulates a database query through unvalidated input</td>
+</tr>
+<tr>
+<td>Cross-Site Scripting (XSS)</td>
+<td>An attack that injects malicious scripts into content viewed by other users</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A WAF fills the gap a firewall leaves open:</strong> the firewall only sees the IP and the port, while the WAF sees the full HTTP content.</li>
+<li><strong>Three deployment modes:</strong> network appliance, host-based, or cloud-based, and the last one is the most widespread today.</li>
+<li><strong>Two detection models:</strong> negative (blocklisting) blocks the known-bad, positive (allowlisting) allows only the known-good, and most WAFs use a mix of both.</li>
+<li><strong>A WAF blocks real attack categories:</strong> SQL Injection, XSS, File Inclusion, some forms of CSRF, and brute force through rate limiting.</li>
+<li><strong>A WAF is a mitigation, not a fix:</strong> virtual patching buys time, but the real vulnerability in the code must still be fixed.</li>
+<li><strong>A WAF has real limits:</strong> it can&#39;t see encrypted traffic without TLS termination, and it doesn&#39;t stop attacks that don&#39;t come through HTTP, which is the responsibility of other layers in the Defense in Depth model.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/owasp-top-10/"><small>Previous</small>OWASP Top 10</a>
+        <a class="next" href="notes/essentials/vulnerability-assessment-and-risk-scoring/"><small>Next</small>Vulnerability Assessment &amp; Risk Scoring</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero Trust Model | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You will understand why modern security assumes that nothing is trusted automatically, not even users who are already inside the network, and how Zero…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/zero-trust-model/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/zero-trust-model/">
+<meta property="og:title" content="Zero Trust Model | Blue Team Notes">
+<meta property="og:description" content="You will understand why modern security assumes that nothing is trusted automatically, not even users who are already inside the network, and how Zero…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/zero-trust-model.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Zero Trust Model, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Zero Trust Model","description":"You will understand why modern security assumes that nothing is trusted automatically, not even users who are already inside the network, and how Zero…","url":"https://ammaryasser28.github.io/notes/essentials/zero-trust-model/","image":"https://ammaryasser28.github.io/og/essentials/zero-trust-model.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-09-27"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Zero Trust Model","item":"https://ammaryasser28.github.io/notes/essentials/zero-trust-model/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Zero Trust Model</li></ol></nav>
+      <header class="note-head"><h1>Zero Trust Model</h1>
+        <p class="meta">Cybersecurity Essentials · Zero Trust &amp; Access Management · Note 15 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Zero Trust Model</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Basic idea of firewalls and network perimeters</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>  هتفهم ليه الأمان الحديث بيفترض إن مفيش حاجة موثوقة تلقائياً، حتى المستخدمين اللي أصلاً جوه الشبكة، وإزاي الـ Zero Trust بيتطبق عملياً بـ trust scoring وفي بيئة الـ cloud.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the core principle of <strong>Zero Trust</strong> and why &quot;no default trust&quot; applies even to users already inside the network.</li>
+<li>Describe why the old <strong>perimeter security model</strong> failed, and how <strong>lateral movement</strong> exploits that weakness.</li>
+<li>List the <strong>NIST Zero Trust tenets (SP 800-207)</strong> and explain what each one changes in practice.</li>
+<li>Describe the three building blocks of a <strong>Zero Trust Architecture</strong>: Policy Engine, Policy Administrator, and Policy Enforcement Point.</li>
+<li>Work through a <strong>trust scoring</strong> example and explain how it connects to Conditional Access and RBAC.</li>
+<li>Explain how Zero Trust is applied in the cloud through <strong>ZTNA</strong>, <strong>microsegmentation</strong>, and <strong>CASB</strong>.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/zero-trust-model/#why-the-old-perimeter-model-failed">Why the Old Perimeter Model Failed</a><ul>
+<li><a href="notes/essentials/zero-trust-model/#the-old-model">The Old Model</a></li>
+<li><a href="notes/essentials/zero-trust-model/#the-core-weakness">The Core Weakness</a></li>
+<li><a href="notes/essentials/zero-trust-model/#lateral-movement">Lateral Movement</a></li>
+<li><a href="notes/essentials/zero-trust-model/#why-it-changed">Why It Changed</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/zero-trust-model/#nist-zero-trust-tenets-sp-800-207">NIST Zero Trust Tenets (SP 800-207)</a></li>
+<li><a href="notes/essentials/zero-trust-model/#zero-trust-architecture-in-practice">Zero Trust Architecture in Practice</a><ul>
+<li><a href="notes/essentials/zero-trust-model/#the-three-building-blocks">The Three Building Blocks</a></li>
+<li><a href="notes/essentials/zero-trust-model/#the-request-flow">The Request Flow</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/zero-trust-model/#trust-scoring-a-concrete-example">Trust Scoring: A Concrete Example</a><ul>
+<li><a href="notes/essentials/zero-trust-model/#how-the-score-is-built">How the Score Is Built</a></li>
+<li><a href="notes/essentials/zero-trust-model/#what-the-score-means-in-practice">What the Score Means in Practice</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/zero-trust-model/#applying-zero-trust-in-the-cloud">Applying Zero Trust in the Cloud</a><ul>
+<li><a href="notes/essentials/zero-trust-model/#zero-trust-network-access-ztna">Zero Trust Network Access (ZTNA)</a></li>
+<li><a href="notes/essentials/zero-trust-model/#microsegmentation">Microsegmentation</a></li>
+<li><a href="notes/essentials/zero-trust-model/#cloud-access-security-broker-casb">Cloud Access Security Broker (CASB)</a></li>
+<li><a href="notes/essentials/zero-trust-model/#continuous-verification-in-the-cloud">Continuous Verification in the Cloud</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/zero-trust-model/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/zero-trust-model/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/zero-trust-model/#summary">Summary</a></li>
+</ul>
+<h2>The Core Principle</h2>
+<h3>No Default Trust</h3>
+<p><strong>Zero Trust</strong> هو نموذج أمني حديث بيقوم على فكرة واحدة بسيطة لكنها جذرية: <strong>مفيش user أو device أو system بيتوثق فيه تلقائياً</strong>، سواء كان بيتصل من جوه الشبكة الداخلية بتاعة الشركة أو من الإنترنت.</p>
+<p>الفرق الجوهري عن النماذج القديمة: مبقاش فيه فرضية &quot;لو إنت جوه، يبقى إنت موثوق&quot;. الموقع الجغرافي أو الشبكي مبقاش دليل على الثقة.</p>
+<h3>Continuous Verification</h3>
+<p>كل طلب وصول (access request) بيتم <strong>التحقق منه والتصريح بيه في لحظة حدوثه</strong>، مش مرة واحدة بس وقت الـ login. يعني حتى لو المستخدم دخل بنجاح الصبح، أي طلب جديد بعد كده بيتفحص من الأول.</p>
+<h3>Assume Breach</h3>
+<p>الأمان بيتصمم على أساس إن <strong>المهاجم ممكن يكون أصلاً موجود جوه الشبكة</strong>، فكل action لسه بيتفحص، حتى لو صادر من داخل الشبكة.</p>
+<p>تخيل الفكرة دي زي مستشفى بيتعامل مع كل شخص، حتى الموظفين، كأنه لازم يوريلك بادج صالح في كل باب يعديه، مش بس عند مدخل المبنى. مجرد إنك جوه المبنى مش دليل إنك مفروض توصل لكل غرفة فيه.</p>
+<h3>Encrypted Internal Traffic</h3>
+<p>حتى الاتصال <strong>بين الأنظمة الداخلية نفسها</strong> (مثلاً فريق الـ IT بيكلم الـ database) بيتشفر. لو مهاجم قاعد في النص (man-in-the-middle)، مش هيقدر يقرا حاجة مفيدة.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Zero Trust is not a single product you buy. It is a set of principles applied across identity, devices, network, applications, and data at the same time. A vendor selling &quot;Zero Trust in a box&quot; is usually selling one piece of a much larger architecture.</p>
+</blockquote>
+<h2>Why the Old Perimeter Model Failed</h2>
+<h3>The Old Model</h3>
+<p>في النموذج القديم، <strong>firewall واحد</strong> كان قاعد عند حافة الشبكة (network edge) وبيفحص الهوية <strong>مرة واحدة بس</strong>. بعد الفحص ده، المستخدم أو الجهاز كان بيتم الوثوق فيه ضمنياً (implicitly trusted) وبيقدر يتحرك بحرية جوه الشبكة.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;User or device&quot;] --&gt; B{&quot;Perimeter firewall: one-time check&quot;}
+    B --&gt;|&quot;Passed once&quot;| C[&quot;Implicit trust granted&quot;]
+    C --&gt; D[&quot;Free movement across internal systems&quot;]
+</code></pre>
+<h3>The Core Weakness</h3>
+<p>نقطة الضعف الأساسية: <strong>لو مهاجم سرق username و password صحيحين</strong>، هو بيعدي <strong>نفس الفحص الواحد</strong> بالظبط زي أي موظف حقيقي. الـ perimeter <strong>مالوش وسيلة يفرق</strong> بين الاتنين.</p>
+<h3>Lateral Movement</h3>
+<p>بمجرد ما المهاجم يبقى جوه، يقدر يتحرك من نظام داخلي لتاني بفحص إضافي قليل جداً. دي التقنية اللي بتقف ورا معظم حوادث <strong>ransomware</strong> و<strong>data breaches</strong> الكبيرة.</p>
+<blockquote>
+<p>[!WARNING]
+Lateral movement is exactly why &quot;trusted once, trusted forever&quot; is dangerous. A single compromised credential, in a perimeter-only model, can become access to the entire internal network.</p>
+</blockquote>
+<h3>Why It Changed</h3>
+<p>المواقع والأنظمة الداخلية بقت <strong>أعقد بكتير</strong>: فرق متعددة، قواعد بيانات متعددة، وخدمات بتتواصل مع بعضها البعض بشكل مستمر. <strong>checkpoint واحد</strong> ماعادش كافي يحمي البيئة كلها.</p>
+<h2>NIST Zero Trust Tenets (SP 800-207)</h2>
+<p>معهد المعايير الأمريكي <strong>NIST</strong> حدد مجموعة مبادئ أساسية للـ Zero Trust في وثيقة <strong>SP 800-207</strong>:</p>
+<ul>
+<li><strong>كل مصادر الداتا والخدمات الداخلية بتتعامل معاها كـ protected resources</strong>، مش حافة الشبكة بس.</li>
+<li><strong>كل التواصل بيتأمن بغض النظر عن الموقع الشبكي</strong>، الـ traffic الداخلي بيتشفر زي الخارجي بالظبط.</li>
+<li><strong>الوصول بيتم منحه لكل session على حدة</strong>، مش بشكل دائم. انتهاء الـ session معناه انتهاء الثقة معاه.</li>
+<li><strong>قرارات الوصول بتاخد في الاعتبار الـ identity، وحالة (health) الجهاز الطالب، والسياق السلوكي</strong> مع بعض، مش عامل واحد بس.</li>
+<li><strong>المؤسسة بتراقب باستمرار</strong> سلامة الأجهزة، والـ network traffic، وطلبات الوصول، عشان تحسّن الـ policy باستمرار.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Tenet</th>
+<th>Old Model Equivalent</th>
+<th>Zero Trust Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Protect all resources, not just the edge</td>
+<td>Only the perimeter was checked</td>
+<td>Every internal service is a protected resource</td>
+</tr>
+<tr>
+<td>Secure all communication</td>
+<td>Only external traffic was encrypted</td>
+<td>Internal traffic is encrypted too</td>
+</tr>
+<tr>
+<td>Per-session access</td>
+<td>Access persisted after one login</td>
+<td>Trust expires with the session</td>
+</tr>
+<tr>
+<td>Multi-factor access decisions</td>
+<td>Identity alone was enough</td>
+<td>Identity, device health, and behavior together</td>
+</tr>
+<tr>
+<td>Continuous monitoring</td>
+<td>Static, rarely reviewed</td>
+<td>Ongoing monitoring feeds policy improvement</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+SP 800-207 is a guideline, not a law. Organizations choose to adopt it, but many regulated sectors (banking, government, critical infrastructure) are expected to align with it to be considered trustworthy by partners and regulators.</p>
+</blockquote>
+<h2>Zero Trust Architecture in Practice</h2>
+<h3>The Three Building Blocks</h3>
+<p>بنية الـ Zero Trust بتتكون من ثلاث مكونات أساسية:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Policy Engine (PE)</td>
+<td>بيفحص كل طلب وبيقرر: يسمح، يمنع، أو يلغي الوصول</td>
+</tr>
+<tr>
+<td>Policy Administrator (PA)</td>
+<td>بينفذ القرار ده، عن طريق فتح أو إغلاق الاتصال</td>
+</tr>
+<tr>
+<td>Policy Enforcement Point (PEP)</td>
+<td>الـ gateway أو الـ agent اللي فعلياً بيطبق القرار على الاتصال نفسه</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;User or device requests access&quot;] --&gt; B[&quot;Policy Engine: evaluates identity, device health, context&quot;]
+    B --&gt; C[&quot;Decision: allow, deny, or request more verification&quot;]
+    C --&gt; D[&quot;Policy Administrator: carries out the decision&quot;]
+    D --&gt; E[&quot;Policy Enforcement Point: applies the decision on the connection&quot;]
+    E --&gt; F{&quot;Session active?&quot;}
+    F --&gt;|&quot;Yes, re-evaluate continuously&quot;| B
+    F --&gt;|&quot;Session ends&quot;| G[&quot;Trust ends with the session&quot;]
+</code></pre>
+<h3>The Request Flow</h3>
+<p>خطوات تدفق الطلب:</p>
+<ul>
+<li>مستخدم أو جهاز بيطلب وصول لمورد معين.</li>
+<li>الـ <strong>Policy Engine</strong> بيفحص الـ identity، وصحة الجهاز (device health)، والسياق، وبعدين بيطلع قرار.</li>
+<li>الـ <strong>Policy Administrator</strong> والـ <strong>Policy Enforcement Point</strong> بيطبقوا القرار ده: يسمح، يمنع، أو يطلب تحقق إضافي.</li>
+<li>القرار ده <strong>بيتم إعادة تقييمه باستمرار</strong>، مش مرة واحدة بس وقت الـ login.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Compare this flow to the old perimeter model diagram above. The key structural difference is the loop back to the Policy Engine: trust is never a one-time gate, it is a continuously re-checked decision.</p>
+</blockquote>
+<h2>Trust Scoring: A Concrete Example</h2>
+<h3>How the Score Is Built</h3>
+<p>بدل ما نعتمد على فحص password واحد بس، أنظمة الـ Zero Trust بتحسب <strong>trust score مجمّع</strong> من عدة إشارات قبل ما تقرر تدي وصول قد إيه.</p>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Correct username and password</td>
+<td>80</td>
+</tr>
+<tr>
+<td>Same device the user normally logs in from</td>
+<td>+5</td>
+</tr>
+<tr>
+<td>Login location matches the user&#39;s usual country</td>
+<td>+5</td>
+</tr>
+<tr>
+<td>Multi-factor authentication code entered correctly</td>
+<td>+10</td>
+</tr>
+<tr>
+<td><strong>Total possible</strong></td>
+<td><strong>100</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Password correct: 80&quot;] --&gt; E[&quot;Combined trust score&quot;]
+    B[&quot;Familiar device: +5&quot;] --&gt; E
+    C[&quot;Familiar location: +5&quot;] --&gt; E
+    D[&quot;MFA verified: +10&quot;] --&gt; E
+    E --&gt; F{&quot;Score reached?&quot;}
+    F --&gt;|&quot;100%&quot;| G[&quot;Full privileges granted, e.g. full admin rights&quot;]
+    F --&gt;|&quot;90%, new device or unusual location&quot;| H[&quot;Basic access allowed, risky actions withheld&quot;]
+</code></pre>
+<h3>What the Score Means in Practice</h3>
+<ul>
+<li><strong>مستخدم وصل لـ 100%</strong> بيتوثق فيه بصلاحيات كاملة (زي full admin rights).</li>
+<li><strong>مستخدم دخل صح لكن من device جديد أو location غير معتاد</strong> ممكن يوصل لـ 90% فقط. ده كافي للدخول، لكن <strong>actions خطيرة</strong> زي حذف الداتا أو استخدام صلاحيات admin بتتحجب لحد ما الخطورة الإضافية دي تتحل.</li>
+</ul>
+<p>الأسلوب ده بيتسمى غالباً <strong>Risk-Based Access</strong> أو <strong>Conditional Access</strong>. في بيئات Microsoft، بيتطبق عن طريق <strong>Conditional Access policies</strong> مدمجة مع <strong>Role-Based Access Control (RBAC)</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+RBAC decides what the role is allowed to do at all. Conditional Access decides whether the current session has earned enough trust to actually use that permission right now. The two work together, not as alternatives.</p>
+</blockquote>
+<h2>Applying Zero Trust in the Cloud</h2>
+<h3>Zero Trust Network Access (ZTNA)</h3>
+<p>الـ <strong>ZTNA</strong> بيحل محل الـ VPN التقليدي. بدل ما تدي وصول للشبكة الداخلية كلها، بيدي وصول <strong>للتطبيق المحدد المطلوب بس</strong>، بعد التحقق من الـ identity وصحة الجهاز.</p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Traditional VPN</th>
+<th>ZTNA</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Access scope</td>
+<td>Entire internal network</td>
+<td>One specific application</td>
+</tr>
+<tr>
+<td>Trust model</td>
+<td>Trusted once connected</td>
+<td>Verified per request</td>
+</tr>
+<tr>
+<td>Lateral movement risk</td>
+<td>High, once inside the VPN</td>
+<td>Low, access is scoped narrowly</td>
+</tr>
+</tbody></table>
+<h3>Microsegmentation</h3>
+<p>شبكة الـ cloud بتتقسم لـ <strong>segments صغيرة ومعزولة</strong>، فاختراق segment واحد <strong>مبيديش وصول أوتوماتيكي</strong> للباقي.</p>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph Cloud[&quot;Cloud network with microsegmentation&quot;]
+        A[&quot;Segment: Application A&quot;]
+        B[&quot;Segment: Application B&quot;]
+        C[&quot;Segment: Database&quot;]
+    end
+    A -.-&gt;|&quot;Blocked without explicit policy&quot;| B
+    A -.-&gt;|&quot;Blocked without explicit policy&quot;| C
+    B -.-&gt;|&quot;Blocked without explicit policy&quot;| C
+</code></pre>
+<h3>Cloud Access Security Broker (CASB)</h3>
+<p>الـ <strong>CASB</strong> بيقعد بين المستخدمين وتطبيقات الـ cloud، وبيفرض الـ policy ويراقب السلوك الخطير عبر عدة خدمات cloud في نفس الوقت.</p>
+<h3>Continuous Verification in the Cloud</h3>
+<p>مزودي الـ identity في الـ cloud (زي <strong>Microsoft Entra ID</strong>) بيعملوا <strong>re-check لصلاحية الـ session</strong> طول مدتها، مش وقت الـ login بس.</p>
+<blockquote>
+<p>[!IMPORTANT]
+ZTNA, microsegmentation, and CASB are not three separate products solving three separate problems. They are the same Zero Trust principles (no default trust, continuous verification, least-privilege scope) applied to three different layers of a cloud environment: connectivity, network topology, and application access.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Monitors Policy Engine decisions and trust score anomalies as signals of compromised credentials</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests whether lateral movement is actually blocked once a foothold is gained, a core Zero Trust promise to verify</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>NIST SP 800-207 alignment is often part of compliance assessments for regulated industries</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Configures ZTNA, microsegmentation, and CASB policies directly in cloud identity and network platforms</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Zero Trust</td>
+<td>A security model where no user, device, or system is trusted by default, regardless of location</td>
+</tr>
+<tr>
+<td>Perimeter Security Model</td>
+<td>An older approach where identity is checked once at the network edge, then trusted implicitly</td>
+</tr>
+<tr>
+<td>Lateral Movement</td>
+<td>An attacker&#39;s movement from one compromised system to others inside the network</td>
+</tr>
+<tr>
+<td>NIST SP 800-207</td>
+<td>The NIST publication defining Zero Trust Architecture tenets</td>
+</tr>
+<tr>
+<td>Policy Engine (PE)</td>
+<td>The component that evaluates a request and decides whether to grant, deny, or revoke access</td>
+</tr>
+<tr>
+<td>Policy Administrator (PA)</td>
+<td>The component that carries out the Policy Engine&#39;s decision</td>
+</tr>
+<tr>
+<td>Policy Enforcement Point (PEP)</td>
+<td>The gateway or agent that applies the access decision on the connection itself</td>
+</tr>
+<tr>
+<td>Trust Score</td>
+<td>A combined score built from multiple signals used to decide how much access to grant</td>
+</tr>
+<tr>
+<td>Conditional Access</td>
+<td>Risk-based access decisions applied dynamically based on signals such as device and location</td>
+</tr>
+<tr>
+<td>ZTNA</td>
+<td>Zero Trust Network Access, grants access to a specific application rather than the whole network</td>
+</tr>
+<tr>
+<td>Microsegmentation</td>
+<td>Dividing a cloud network into small, isolated segments</td>
+</tr>
+<tr>
+<td>CASB</td>
+<td>Cloud Access Security Broker, enforces policy and monitors behavior across cloud applications</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>No default trust, ever:</strong> مفيش user أو device موثوق تلقائياً، سواء جوه الشبكة أو بره.</li>
+<li><strong>Verification is continuous:</strong> كل طلب بيتفحص لحظة حدوثه، مش مرة واحدة عند الـ login.</li>
+<li><strong>The old perimeter model trusted too much, too easily:</strong> فحص واحد وبعده ثقة ضمنية، وده اللي فتح الباب لـ lateral movement.</li>
+<li><strong>NIST SP 800-207 formalizes the principles:</strong> حماية كل الموارد، تشفير كل الاتصال، وصول لكل session، قرارات متعددة العوامل، ومراقبة مستمرة.</li>
+<li><strong>Three components run the architecture:</strong> Policy Engine بيقرر، Policy Administrator بينفذ، وPolicy Enforcement Point بيطبق فعلياً.</li>
+<li><strong>Trust scoring replaces the single password check:</strong> إشارات متعددة (device, location, MFA) بتتجمع في نتيجة واحدة تحدد مستوى الصلاحيات.</li>
+<li><strong>Zero Trust extends fully into the cloud:</strong> ZTNA بدل VPN، microsegmentation بدل الشبكة المسطحة، وCASB لمراقبة تطبيقات الـ cloud.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Zero Trust Model</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Basic idea of firewalls and network perimeters</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+  You will understand why modern security assumes that nothing is trusted automatically, not even users who are already inside the network, and how Zero Trust is applied in practice through trust scoring and in the cloud environment.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the core principle of <strong>Zero Trust</strong> and why &quot;no default trust&quot; applies even to users already inside the network.</li>
+<li>Describe why the old <strong>perimeter security model</strong> failed, and how <strong>lateral movement</strong> exploits that weakness.</li>
+<li>List the <strong>NIST Zero Trust tenets (SP 800-207)</strong> and explain what each one changes in practice.</li>
+<li>Describe the three building blocks of a <strong>Zero Trust Architecture</strong>: Policy Engine, Policy Administrator, and Policy Enforcement Point.</li>
+<li>Work through a <strong>trust scoring</strong> example and explain how it connects to Conditional Access and RBAC.</li>
+<li>Explain how Zero Trust is applied in the cloud through <strong>ZTNA</strong>, <strong>microsegmentation</strong>, and <strong>CASB</strong>.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/zero-trust-model/#why-the-old-perimeter-model-failed">Why the Old Perimeter Model Failed</a><ul>
+<li><a href="notes/essentials/zero-trust-model/#the-old-model">The Old Model</a></li>
+<li><a href="notes/essentials/zero-trust-model/#the-core-weakness">The Core Weakness</a></li>
+<li><a href="notes/essentials/zero-trust-model/#lateral-movement">Lateral Movement</a></li>
+<li><a href="notes/essentials/zero-trust-model/#why-it-changed">Why It Changed</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/zero-trust-model/#nist-zero-trust-tenets-sp-800-207">NIST Zero Trust Tenets (SP 800-207)</a></li>
+<li><a href="notes/essentials/zero-trust-model/#zero-trust-architecture-in-practice">Zero Trust Architecture in Practice</a><ul>
+<li><a href="notes/essentials/zero-trust-model/#the-three-building-blocks">The Three Building Blocks</a></li>
+<li><a href="notes/essentials/zero-trust-model/#the-request-flow">The Request Flow</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/zero-trust-model/#trust-scoring-a-concrete-example">Trust Scoring: A Concrete Example</a><ul>
+<li><a href="notes/essentials/zero-trust-model/#how-the-score-is-built">How the Score Is Built</a></li>
+<li><a href="notes/essentials/zero-trust-model/#what-the-score-means-in-practice">What the Score Means in Practice</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/zero-trust-model/#applying-zero-trust-in-the-cloud">Applying Zero Trust in the Cloud</a><ul>
+<li><a href="notes/essentials/zero-trust-model/#zero-trust-network-access-ztna">Zero Trust Network Access (ZTNA)</a></li>
+<li><a href="notes/essentials/zero-trust-model/#microsegmentation">Microsegmentation</a></li>
+<li><a href="notes/essentials/zero-trust-model/#cloud-access-security-broker-casb">Cloud Access Security Broker (CASB)</a></li>
+<li><a href="notes/essentials/zero-trust-model/#continuous-verification-in-the-cloud">Continuous Verification in the Cloud</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/zero-trust-model/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/zero-trust-model/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/zero-trust-model/#summary">Summary</a></li>
+</ul>
+<h2>The Core Principle</h2>
+<h3>No Default Trust</h3>
+<p><strong>Zero Trust</strong> is a modern security model built on one simple but radical idea: <strong>no user, device, or system is trusted automatically</strong>, whether it connects from inside the company&#39;s internal network or from the internet.</p>
+<p>The fundamental difference from older models: there is no longer an assumption that &quot;if you&#39;re inside, you&#39;re trusted.&quot; Geographic or network location is no longer proof of trust.</p>
+<h3>Continuous Verification</h3>
+<p>Every access request is <strong>verified and authorized at the moment it happens</strong>, not just once at login. Even if the user signed in successfully in the morning, any new request after that is checked from scratch.</p>
+<h3>Assume Breach</h3>
+<p>Security is designed on the assumption that <strong>the attacker may already be inside the network</strong>, so every action is still checked, even if it comes from inside the network.</p>
+<p>Picture this idea like a hospital that treats everyone, even staff, as someone who has to show a valid badge at every door they pass through, not just at the building entrance. Simply being inside the building isn&#39;t proof that you should be able to reach every room in it.</p>
+<h3>Encrypted Internal Traffic</h3>
+<p>Even communication <strong>between internal systems themselves</strong> (for example, the IT team talking to the database) is encrypted. If an attacker is sitting in the middle (man-in-the-middle), they won&#39;t be able to read anything useful.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Zero Trust is not a single product you buy. It is a set of principles applied across identity, devices, network, applications, and data at the same time. A vendor selling &quot;Zero Trust in a box&quot; is usually selling one piece of a much larger architecture.</p>
+</blockquote>
+<h2>Why the Old Perimeter Model Failed</h2>
+<h3>The Old Model</h3>
+<p>In the old model, <strong>a single firewall</strong> sat at the network edge and checked identity <strong>only once</strong>. After that check, the user or device was implicitly trusted and could move freely inside the network.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;User or device&quot;] --&gt; B{&quot;Perimeter firewall: one-time check&quot;}
+    B --&gt;|&quot;Passed once&quot;| C[&quot;Implicit trust granted&quot;]
+    C --&gt; D[&quot;Free movement across internal systems&quot;]
+</code></pre>
+<h3>The Core Weakness</h3>
+<p>The core weakness: <strong>if an attacker steals a valid username and password</strong>, they pass <strong>the exact same single check</strong> as any real employee. The perimeter <strong>has no way to tell</strong> the two apart.</p>
+<h3>Lateral Movement</h3>
+<p>Once the attacker is inside, they can move from one internal system to another with very little additional checking. This is the technique behind most major <strong>ransomware</strong> incidents and <strong>data breaches</strong>.</p>
+<blockquote>
+<p>[!WARNING]
+Lateral movement is exactly why &quot;trusted once, trusted forever&quot; is dangerous. A single compromised credential, in a perimeter-only model, can become access to the entire internal network.</p>
+</blockquote>
+<h3>Why It Changed</h3>
+<p>Internal sites and systems have become <strong>much more complex</strong>: multiple teams, multiple databases, and services constantly communicating with each other. <strong>A single checkpoint</strong> is no longer enough to protect the whole environment.</p>
+<h2>NIST Zero Trust Tenets (SP 800-207)</h2>
+<p>The US standards institute <strong>NIST</strong> defined a set of core principles for Zero Trust in the document <strong>SP 800-207</strong>:</p>
+<ul>
+<li><strong>All data sources and internal services are treated as protected resources</strong>, not just the network edge.</li>
+<li><strong>All communication is secured regardless of network location</strong>; internal traffic is encrypted exactly like external traffic.</li>
+<li><strong>Access is granted per session</strong>, not permanently. When the session ends, the trust ends with it.</li>
+<li><strong>Access decisions take into account the identity, the health of the requesting device, and the behavioral context</strong> together, not just a single factor.</li>
+<li><strong>The organization continuously monitors</strong> device integrity, network traffic, and access requests to keep improving the policy.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Tenet</th>
+<th>Old Model Equivalent</th>
+<th>Zero Trust Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Protect all resources, not just the edge</td>
+<td>Only the perimeter was checked</td>
+<td>Every internal service is a protected resource</td>
+</tr>
+<tr>
+<td>Secure all communication</td>
+<td>Only external traffic was encrypted</td>
+<td>Internal traffic is encrypted too</td>
+</tr>
+<tr>
+<td>Per-session access</td>
+<td>Access persisted after one login</td>
+<td>Trust expires with the session</td>
+</tr>
+<tr>
+<td>Multi-factor access decisions</td>
+<td>Identity alone was enough</td>
+<td>Identity, device health, and behavior together</td>
+</tr>
+<tr>
+<td>Continuous monitoring</td>
+<td>Static, rarely reviewed</td>
+<td>Ongoing monitoring feeds policy improvement</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+SP 800-207 is a guideline, not a law. Organizations choose to adopt it, but many regulated sectors (banking, government, critical infrastructure) are expected to align with it to be considered trustworthy by partners and regulators.</p>
+</blockquote>
+<h2>Zero Trust Architecture in Practice</h2>
+<h3>The Three Building Blocks</h3>
+<p>A Zero Trust architecture consists of three core components:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Policy Engine (PE)</td>
+<td>Evaluates every request and decides: allow, deny, or revoke access</td>
+</tr>
+<tr>
+<td>Policy Administrator (PA)</td>
+<td>Carries out that decision by opening or closing the connection</td>
+</tr>
+<tr>
+<td>Policy Enforcement Point (PEP)</td>
+<td>The gateway or agent that actually applies the decision to the connection itself</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;User or device requests access&quot;] --&gt; B[&quot;Policy Engine: evaluates identity, device health, context&quot;]
+    B --&gt; C[&quot;Decision: allow, deny, or request more verification&quot;]
+    C --&gt; D[&quot;Policy Administrator: carries out the decision&quot;]
+    D --&gt; E[&quot;Policy Enforcement Point: applies the decision on the connection&quot;]
+    E --&gt; F{&quot;Session active?&quot;}
+    F --&gt;|&quot;Yes, re-evaluate continuously&quot;| B
+    F --&gt;|&quot;Session ends&quot;| G[&quot;Trust ends with the session&quot;]
+</code></pre>
+<h3>The Request Flow</h3>
+<p>The steps of the request flow:</p>
+<ul>
+<li>A user or device requests access to a specific resource.</li>
+<li>The <strong>Policy Engine</strong> evaluates the identity, the device health, and the context, and then makes a decision.</li>
+<li>The <strong>Policy Administrator</strong> and the <strong>Policy Enforcement Point</strong> apply that decision: allow, deny, or request additional verification.</li>
+<li>This decision is <strong>continuously re-evaluated</strong>, not just once at login.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Compare this flow to the old perimeter model diagram above. The key structural difference is the loop back to the Policy Engine: trust is never a one-time gate, it is a continuously re-checked decision.</p>
+</blockquote>
+<h2>Trust Scoring: A Concrete Example</h2>
+<h3>How the Score Is Built</h3>
+<p>Instead of relying on a single password check, Zero Trust systems calculate a <strong>combined trust score</strong> from multiple signals before deciding how much access to grant.</p>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Correct username and password</td>
+<td>80</td>
+</tr>
+<tr>
+<td>Same device the user normally logs in from</td>
+<td>+5</td>
+</tr>
+<tr>
+<td>Login location matches the user&#39;s usual country</td>
+<td>+5</td>
+</tr>
+<tr>
+<td>Multi-factor authentication code entered correctly</td>
+<td>+10</td>
+</tr>
+<tr>
+<td><strong>Total possible</strong></td>
+<td><strong>100</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Password correct: 80&quot;] --&gt; E[&quot;Combined trust score&quot;]
+    B[&quot;Familiar device: +5&quot;] --&gt; E
+    C[&quot;Familiar location: +5&quot;] --&gt; E
+    D[&quot;MFA verified: +10&quot;] --&gt; E
+    E --&gt; F{&quot;Score reached?&quot;}
+    F --&gt;|&quot;100%&quot;| G[&quot;Full privileges granted, e.g. full admin rights&quot;]
+    F --&gt;|&quot;90%, new device or unusual location&quot;| H[&quot;Basic access allowed, risky actions withheld&quot;]
+</code></pre>
+<h3>What the Score Means in Practice</h3>
+<ul>
+<li><strong>A user who reaches 100%</strong> is trusted with full privileges (such as full admin rights).</li>
+<li><strong>A user who signed in correctly but from a new device or an unusual location</strong> may only reach 90%. That is enough to sign in, but <strong>risky actions</strong> such as deleting data or using admin privileges are withheld until this additional risk is resolved.</li>
+</ul>
+<p>This approach is often called <strong>Risk-Based Access</strong> or <strong>Conditional Access</strong>. In Microsoft environments, it is implemented through <strong>Conditional Access policies</strong> integrated with <strong>Role-Based Access Control (RBAC)</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+RBAC decides what the role is allowed to do at all. Conditional Access decides whether the current session has earned enough trust to actually use that permission right now. The two work together, not as alternatives.</p>
+</blockquote>
+<h2>Applying Zero Trust in the Cloud</h2>
+<h3>Zero Trust Network Access (ZTNA)</h3>
+<p><strong>ZTNA</strong> replaces the traditional VPN. Instead of granting access to the entire internal network, it grants access <strong>only to the specific application requested</strong>, after verifying the identity and the device health.</p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Traditional VPN</th>
+<th>ZTNA</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Access scope</td>
+<td>Entire internal network</td>
+<td>One specific application</td>
+</tr>
+<tr>
+<td>Trust model</td>
+<td>Trusted once connected</td>
+<td>Verified per request</td>
+</tr>
+<tr>
+<td>Lateral movement risk</td>
+<td>High, once inside the VPN</td>
+<td>Low, access is scoped narrowly</td>
+</tr>
+</tbody></table>
+<h3>Microsegmentation</h3>
+<p>The cloud network is divided into <strong>small, isolated segments</strong>, so compromising one segment <strong>doesn&#39;t automatically grant access</strong> to the rest.</p>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph Cloud[&quot;Cloud network with microsegmentation&quot;]
+        A[&quot;Segment: Application A&quot;]
+        B[&quot;Segment: Application B&quot;]
+        C[&quot;Segment: Database&quot;]
+    end
+    A -.-&gt;|&quot;Blocked without explicit policy&quot;| B
+    A -.-&gt;|&quot;Blocked without explicit policy&quot;| C
+    B -.-&gt;|&quot;Blocked without explicit policy&quot;| C
+</code></pre>
+<h3>Cloud Access Security Broker (CASB)</h3>
+<p>The <strong>CASB</strong> sits between users and cloud applications, enforcing policy and monitoring risky behavior across multiple cloud services at the same time.</p>
+<h3>Continuous Verification in the Cloud</h3>
+<p>Cloud identity providers (such as <strong>Microsoft Entra ID</strong>) <strong>re-check the session&#39;s validity</strong> throughout its lifetime, not just at login.</p>
+<blockquote>
+<p>[!IMPORTANT]
+ZTNA, microsegmentation, and CASB are not three separate products solving three separate problems. They are the same Zero Trust principles (no default trust, continuous verification, least-privilege scope) applied to three different layers of a cloud environment: connectivity, network topology, and application access.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Monitors Policy Engine decisions and trust score anomalies as signals of compromised credentials</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests whether lateral movement is actually blocked once a foothold is gained, a core Zero Trust promise to verify</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>NIST SP 800-207 alignment is often part of compliance assessments for regulated industries</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Configures ZTNA, microsegmentation, and CASB policies directly in cloud identity and network platforms</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Zero Trust</td>
+<td>A security model where no user, device, or system is trusted by default, regardless of location</td>
+</tr>
+<tr>
+<td>Perimeter Security Model</td>
+<td>An older approach where identity is checked once at the network edge, then trusted implicitly</td>
+</tr>
+<tr>
+<td>Lateral Movement</td>
+<td>An attacker&#39;s movement from one compromised system to others inside the network</td>
+</tr>
+<tr>
+<td>NIST SP 800-207</td>
+<td>The NIST publication defining Zero Trust Architecture tenets</td>
+</tr>
+<tr>
+<td>Policy Engine (PE)</td>
+<td>The component that evaluates a request and decides whether to grant, deny, or revoke access</td>
+</tr>
+<tr>
+<td>Policy Administrator (PA)</td>
+<td>The component that carries out the Policy Engine&#39;s decision</td>
+</tr>
+<tr>
+<td>Policy Enforcement Point (PEP)</td>
+<td>The gateway or agent that applies the access decision on the connection itself</td>
+</tr>
+<tr>
+<td>Trust Score</td>
+<td>A combined score built from multiple signals used to decide how much access to grant</td>
+</tr>
+<tr>
+<td>Conditional Access</td>
+<td>Risk-based access decisions applied dynamically based on signals such as device and location</td>
+</tr>
+<tr>
+<td>ZTNA</td>
+<td>Zero Trust Network Access, grants access to a specific application rather than the whole network</td>
+</tr>
+<tr>
+<td>Microsegmentation</td>
+<td>Dividing a cloud network into small, isolated segments</td>
+</tr>
+<tr>
+<td>CASB</td>
+<td>Cloud Access Security Broker, enforces policy and monitors behavior across cloud applications</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>No default trust, ever:</strong> no user or device is trusted automatically, whether inside the network or outside it.</li>
+<li><strong>Verification is continuous:</strong> every request is checked at the moment it happens, not once at login.</li>
+<li><strong>The old perimeter model trusted too much, too easily:</strong> one check followed by implicit trust, which is what opened the door to lateral movement.</li>
+<li><strong>NIST SP 800-207 formalizes the principles:</strong> protect all resources, encrypt all communication, per-session access, multi-factor decisions, and continuous monitoring.</li>
+<li><strong>Three components run the architecture:</strong> the Policy Engine decides, the Policy Administrator carries out, and the Policy Enforcement Point actually applies.</li>
+<li><strong>Trust scoring replaces the single password check:</strong> multiple signals (device, location, MFA) combine into a single score that determines the level of privileges.</li>
+<li><strong>Zero Trust extends fully into the cloud:</strong> ZTNA instead of VPN, microsegmentation instead of the flat network, and CASB to monitor cloud applications.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/dns-sinkhole-how-it-works-and-how-it-can-be-bypassed/"><small>Previous</small>DNS Sinkhole — How It Works &amp; How It Can Be Bypassed</a>
+        <a class="next" href="notes/essentials/identity-and-access-management-iam/"><small>Next</small>Identity &amp; Access Management (IAM)</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

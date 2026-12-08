@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookies — How Websites Remember You | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what a cookie actually is and why websites need one in the first place in order to &quot;remember you.&quot; You&#39;ll see a real, practical example…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/cookies-how-websites-remember-you/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/cookies-how-websites-remember-you/">
+<meta property="og:title" content="Cookies — How Websites Remember You | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what a cookie actually is and why websites need one in the first place in order to &quot;remember you.&quot; You&#39;ll see a real, practical example…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/cookies-how-websites-remember-you.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cookies — How Websites Remember You, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Cookies — How Websites Remember You","description":"You'll understand what a cookie actually is and why websites need one in the first place in order to \"remember you.\" You'll see a real, practical example…","url":"https://ammaryasser28.github.io/notes/intro/cookies-how-websites-remember-you/","image":"https://ammaryasser28.github.io/og/intro/cookies-how-websites-remember-you.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-09-13"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Cookies — How Websites Remember You","item":"https://ammaryasser28.github.io/notes/intro/cookies-how-websites-remember-you/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Cookies — How Websites Remember You</li></ol></nav>
+      <header class="note-head"><h1>Cookies — How Websites Remember You</h1>
+        <p class="meta">Introduction to Cybersecurity · How the Web &amp; Email Work · Note 26 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cookies: How Websites Remember You</td>
+<td>Beginner</td>
+<td>~16 min</td>
+<td>Basic understanding of HTTP and the client-server relationship</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إيه هو الـ Cookie فعليًا، وليه المواقع محتاجاه أصلًا عشان &quot;تفتكرك&quot;، هتشوف مثال عملي حقيقي (عربة تسوق Noon)، وهتتعرف على أنواع الكوكيز المختلفة وأعلام الأمان اللي بتحميها.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define what a <strong>Cookie</strong> actually is at the data level, and explain what it can and cannot do.</li>
+<li>Explain why HTTP being a <strong>stateless protocol</strong> creates the need for cookies in the first place.</li>
+<li>Trace how a cookie lets a site like Noon remember your shopping cart across visits.</li>
+<li>Distinguish between <strong>Session</strong> and <strong>Persistent</strong> cookies, and between <strong>First-Party</strong> and <strong>Third-Party</strong> cookies.</li>
+<li>Explain the security purpose of the <strong>Secure</strong> and <strong>HttpOnly</strong> cookie flags.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/cookies-how-websites-remember-you/#security-flags-secure-and-httponly">Security Flags: Secure and HttpOnly</a></li>
+<li><a href="notes/intro/cookies-how-websites-remember-you/#cookie-lifecycle-diagram">Cookie Lifecycle Diagram</a></li>
+<li><a href="notes/intro/cookies-how-websites-remember-you/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/cookies-how-websites-remember-you/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/cookies-how-websites-remember-you/#summary">Summary</a></li>
+</ul>
+<h2>What Exactly Is a Cookie</h2>
+<p><strong>Cookie</strong> هو قطعة صغيرة من بيانات نصية (<strong>text data</strong>) بيبعتها سيرفر الويب لمتصفحك، والمتصفح بعد كده بيخزّنها على جهازك.</p>
+<blockquote>
+<p>[!IMPORTANT]
+الكوكيز **مش برامج ومقدرش تنفذ كود (execute code)**، هي مقدرش تشغّل سكربتات، تثبّت malware، أو تعرض صور بنفسها. هي بس بتحتفظ بقطع صغيرة من المعلومات (زي user ID، session token، أو إعداد تفضيلي).</p>
+</blockquote>
+<p>الكوكيز بتشتغل كمُعرِّف (<strong>identifier</strong>). هي بتخلي الموقع يتعرف على متصفحك/جهازك بالتحديد في الزيارات المستقبلية، حتى من غير ما تكون مسجّل دخول.</p>
+<h2>Session Cookies vs. Persistent Cookies</h2>
+<p>فيه نوعين أساسيين حسب المدة اللي الكوكي بتفضل موجودة فيها:</p>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Session Cookies</strong></td>
+<td>موجودة مؤقتًا بس في الذاكرة (<strong>RAM</strong>)، وبتتمسح بمجرد ما تقفل المتصفح</td>
+</tr>
+<tr>
+<td><strong>Persistent Cookies</strong></td>
+<td>متخزّنة على القرص الصلب بتاعك وبتفضل موجودة حتى بعد ما تقفل وتشغّل جهازك تاني، لحد ما تنتهي صلاحيتها أو تتمسح يدويًا</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+الكوكيز الـ <strong>Persistent</strong> هي اللي بتسمح بالتتبع طويل المدى (<strong>long-term tracking</strong>)، بتفتكر نشاطك على مدار أيام، أسابيع، أو شهور، وبتستخدم التاريخ ده عشان تعرض محتوى أو توصيات مخصصة.</p>
+</blockquote>
+<h2>Why Do We Even Need Cookies</h2>
+<p>افتراضيًا، **HTTP هو بروتوكول عديم الحالة (stateless protocol)**، ده معناه إن كل طلب المتصفح بيبعته بيتعامل معاه كإنه جديد تمامًا. السيرفر مالوش ذاكرة مدمجة عن مين إنت أو إيه اللي عملته في طلب سابق.</p>
+<p>من غير كوكيز، كل مرة تضغط على صفحة جديدة، السيرفر كان هيعاملك كزائر جديد تمامًا ومش معروف، عربة التسوق بتاعتك كانت هتبقى فاضية، هتحتاج تسجّل دخول تاني، والتفضيلات بتاعتك هتتنسى.</p>
+<blockquote>
+<p>[!TIP]
+الكوكيز بتحل المشكلة دي عن طريق إنها تدّي السيرفر طريقة إنه &quot;يوسم&quot; (<strong>tag</strong>) متصفحك بمُعرِّف، والمتصفح بعد كده بيبعت الكوكي دي تلقائيًا في كل طلب لاحق لنفس الموقع، وده إزاي السيرفر بيفتكرك عبر تحميلات صفحات متعددة.</p>
+</blockquote>
+<h2>Example: Noon Shopping Cart</h2>
+<p>لما تضيف منتج لعربة التسوق بتاعتك على <strong>Noon</strong>، حتى وانت مش مسجّل دخول، الموقع بيقدر يفتكر إيه اللي في العربة بتاعتك. إليك إزاي ده بيشتغل:</p>
+<ol>
+<li>أول ما تزور الموقع، السيرفر بيبعت لمتصفحك كوكي فيها <strong>ID فريد</strong>.</li>
+<li>كل فعل بتعمله (زي إضافة منتجات للعربة) بيترتبط بالـ ID ده من ناحية السيرفر.</li>
+<li>متصفحك تلقائيًا بيبعت نفس الكوكي دي في كل طلب لـ Noon.</li>
+</ol>
+<p>ده السبب اللي لما تدوّر على منتج مرة واحدة، ترجع بعد كام يوم، أو حتى تعيد تشغيل جهازك، Noon لسه يقدر يتعرف على متصفحك من خلال الكوكي المخزّنة دي، ويوريك عربتك، أو يقترح منتجات مرتبطة ببحثك السابق.</p>
+<blockquote>
+<p>[!NOTE]
+من غير الكوكي، السيرفر مكانش هيقدر يربط &quot;الشخص اللي ضاف المنتج X إمبارح&quot; بالشخص اللي بيتصفح دلوقتي، فتكر إن HTTP في حد ذاته مالوش ذاكرة.</p>
+</blockquote>
+<h2>Types of Cookies</h2>
+<h3>First-Party vs. Third-Party Cookies</h3>
+<p>فيه تصنيف تاني حسب &quot;مين اللي حط الكوكي&quot;:</p>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>First-Party Cookies</strong></td>
+<td>متحطوطة من طرف الموقع اللي إنت بتزوره مباشرة (مثلًا، Noon بتحط كوكي لـ <code>noon.com</code>)</td>
+</tr>
+<tr>
+<td><strong>Third-Party Cookies</strong></td>
+<td>متحطوطة من طرف دومين مختلف عن اللي إنت بتزوره، غالبًا بتُستخدم من المعلنين عشان يتتبعوك عبر مواقع مختلفة (مثلًا، شبكة إعلانات مضمّنة في مواقع كتير، بتبني بروفايل لعادات تصفحك عبر كل المواقع دي)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Session مقابل Persistent، وFirst-Party مقابل Third-Party، دول تصنيفين مختلفين تمامًا للكوكيز: الأول بيوصف <strong>المدة</strong> اللي الكوكي بتفضل موجودة فيها، والتاني بيوصف <strong>مين اللي حطها أصلًا</strong>. كوكي واحدة ممكن تكون في نفس الوقت persistent وthird-party.</p>
+</blockquote>
+<h2>Security Flags: Secure and HttpOnly</h2>
+<p>الكوكيز ممكن تتحدد عليها أعلام خاصة (<strong>special flags</strong>) عشان تحميها:</p>
+<table>
+<thead>
+<tr>
+<th>العلم</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Secure</strong></td>
+<td>بتتبعت بس عبر اتصالات <strong>HTTPS</strong></td>
+</tr>
+<tr>
+<td><strong>HttpOnly</strong></td>
+<td>مقدرش تتوصل من طرف <strong>JavaScript</strong>، وده بيساعد في الحماية ضد هجمات معينة (زي <strong>cross-site scripting</strong>)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+علم <strong>HttpOnly</strong> بالتحديد مهم جدًا أمنيًا: لو كوكي فيها session token حساس اتحطلها العلم ده، حتى لو موقع اتخترق وحقن كود JavaScript ضار، الكود ده مقدرش يسرق الكوكي دي مباشرة، لأنها أصلًا مش متاحة للـ JavaScript خالص.</p>
+</blockquote>
+<h2>Cookie Lifecycle Diagram</h2>
+<p>المخطط التالي بيوضح دورة حياة الكوكي، من إنشائها لحد ما بتتستخدم في زيارات مستقبلية:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;User Visits Website First Time&quot;] --&gt; B[&quot;Server Sends Cookie&lt;br/&gt;Containing Unique ID&quot;]
+    B --&gt; C[&quot;Browser Stores Cookie&lt;br/&gt;Session in RAM or Persistent on Disk&quot;]
+    C --&gt; D[&quot;User Performs Actions&lt;br/&gt;e.g. Adding Items to Cart&quot;]
+    D --&gt; E[&quot;Actions Linked to Cookie ID&lt;br/&gt;on Server Side&quot;]
+    E --&gt; F[&quot;Browser Sends Same Cookie&lt;br/&gt;on Every Future Request&quot;]
+    F --&gt; G[&quot;Server Recognizes Returning Browser&lt;br/&gt;Shows Cart or Personalized Content&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>فهم الكوكيز له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>Web Application Security</strong>، فهم أعلام <strong>Secure</strong> و <strong>HttpOnly</strong> أساسي لتقييم مدى حماية جلسات المستخدمين (<strong>user sessions</strong>) من هجمات زي سرقة الجلسة (<strong>session hijacking</strong>).</li>
+<li>في مجال **Privacy Engineering والامتثال (GRC)**، التمييز بين الكوكيز الـ first-party والـ third-party جزء أساسي من الامتثال لقوانين حماية البيانات (زي GDPR).</li>
+<li>في مجال <strong>Pentesting</strong>، فحص إعدادات الكوكيز (زي غياب علم HttpOnly) جزء شائع من تقييم أمان تطبيقات الويب.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Cookie</strong></td>
+<td>قطعة بيانات نصية صغيرة يرسلها السيرفر للمتصفح ليتم تخزينها على جهاز المستخدم.</td>
+</tr>
+<tr>
+<td><strong>Stateless Protocol</strong></td>
+<td>بروتوكول لا يحتفظ بأي ذاكرة عن الطلبات السابقة، مثل HTTP بشكل افتراضي.</td>
+</tr>
+<tr>
+<td><strong>Session Cookie</strong></td>
+<td>كوكي مؤقتة موجودة فقط في الذاكرة، تُحذف عند إغلاق المتصفح.</td>
+</tr>
+<tr>
+<td><strong>Persistent Cookie</strong></td>
+<td>كوكي محفوظة على القرص الصلب، تبقى حتى بعد إعادة تشغيل الجهاز حتى انتهاء صلاحيتها.</td>
+</tr>
+<tr>
+<td><strong>First-Party Cookie</strong></td>
+<td>كوكي يضعها الموقع الذي تزوره مباشرة.</td>
+</tr>
+<tr>
+<td><strong>Third-Party Cookie</strong></td>
+<td>كوكي يضعها دومين مختلف عن الموقع الذي تزوره، غالبًا لأغراض التتبع الإعلاني.</td>
+</tr>
+<tr>
+<td><strong>Secure Flag</strong></td>
+<td>علم يضمن إرسال الكوكي فقط عبر اتصالات HTTPS.</td>
+</tr>
+<tr>
+<td><strong>HttpOnly Flag</strong></td>
+<td>علم يمنع الوصول إلى الكوكي من خلال JavaScript.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Cookie</strong> هي قطعة بيانات نصية صغيرة، مش برنامج ومقدرش تنفذ كود، بتُستخدم كمُعرِّف عشان الموقع يتعرف على متصفحك في الزيارات المستقبلية.</li>
+<li>بما إن **HTTP بروتوكول عديم الحالة (stateless)**، الكوكيز هي الحل اللي بيسمح للسيرفر إنه &quot;يفتكرك&quot; عبر طلبات وصفحات متعددة.</li>
+<li>مثال Noon بيوضح إزاي كوكي واحدة بتربط أفعالك (زي إضافة منتج للعربة) عبر زيارات متعددة، حتى من غير تسجيل دخول.</li>
+<li>فيه تصنيفين مختلفين للكوكيز: <strong>Session</strong> مقابل <strong>Persistent</strong> (حسب المدة)، و <strong>First-Party</strong> مقابل <strong>Third-Party</strong> (حسب مين حطها).</li>
+<li>علما <strong>Secure</strong> و <strong>HttpOnly</strong> بيوفروا حماية أمنية إضافية، الأول بيقصر الإرسال على HTTPS، والتاني بيمنع الوصول من طرف JavaScript.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cookies: How Websites Remember You</td>
+<td>Beginner</td>
+<td>~16 min</td>
+<td>Basic understanding of HTTP and the client-server relationship</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand what a cookie actually is and why websites need one in the first place in order to &quot;remember you.&quot; You&#39;ll see a real, practical example (a Noon shopping cart), and you&#39;ll learn about the different types of cookies and the security flags that protect them.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define what a <strong>Cookie</strong> actually is at the data level, and explain what it can and cannot do.</li>
+<li>Explain why HTTP being a <strong>stateless protocol</strong> creates the need for cookies in the first place.</li>
+<li>Trace how a cookie lets a site like Noon remember your shopping cart across visits.</li>
+<li>Distinguish between <strong>Session</strong> and <strong>Persistent</strong> cookies, and between <strong>First-Party</strong> and <strong>Third-Party</strong> cookies.</li>
+<li>Explain the security purpose of the <strong>Secure</strong> and <strong>HttpOnly</strong> cookie flags.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/cookies-how-websites-remember-you/#security-flags-secure-and-httponly">Security Flags: Secure and HttpOnly</a></li>
+<li><a href="notes/intro/cookies-how-websites-remember-you/#cookie-lifecycle-diagram">Cookie Lifecycle Diagram</a></li>
+<li><a href="notes/intro/cookies-how-websites-remember-you/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/cookies-how-websites-remember-you/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/cookies-how-websites-remember-you/#summary">Summary</a></li>
+</ul>
+<h2>What Exactly Is a Cookie</h2>
+<p>A <strong>Cookie</strong> is a small piece of <strong>text data</strong> that a web server sends to your browser, which the browser then stores on your device.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Cookies <strong>are not programs and can&#39;t execute code</strong>. They can&#39;t run scripts, install malware, or display images on their own. They only hold small pieces of information (such as a user ID, a session token, or a preference setting).</p>
+</blockquote>
+<p>Cookies work as an <strong>identifier</strong>. They let the website recognize your specific browser/device on future visits, even without you being logged in.</p>
+<h2>Session Cookies vs. Persistent Cookies</h2>
+<p>There are two main types, based on how long the cookie stays around:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Session Cookies</strong></td>
+<td>Exist only temporarily in memory (<strong>RAM</strong>) and are deleted as soon as you close the browser</td>
+</tr>
+<tr>
+<td><strong>Persistent Cookies</strong></td>
+<td>Stored on your hard drive and remain even after you shut down and restart your device, until they expire or are deleted manually</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Persistent</strong> cookies are what allow <strong>long-term tracking</strong>: they remember your activity over days, weeks, or months, and use that history to show personalized content or recommendations.</p>
+</blockquote>
+<h2>Why Do We Even Need Cookies</h2>
+<p>By default, <strong>HTTP is a stateless protocol</strong>, which means every request the browser sends is treated as completely new. The server has no built-in memory of who you are or what you did in a previous request.</p>
+<p>Without cookies, every time you clicked on a new page, the server would treat you as a completely new, unknown visitor: your shopping cart would be empty, you&#39;d need to log in again, and your preferences would be forgotten.</p>
+<blockquote>
+<p>[!TIP]
+Cookies solve this problem by giving the server a way to <strong>tag</strong> your browser with an identifier. The browser then automatically sends that cookie with every subsequent request to the same site, and that&#39;s how the server remembers you across multiple page loads.</p>
+</blockquote>
+<h2>Example: Noon Shopping Cart</h2>
+<p>When you add a product to your shopping cart on <strong>Noon</strong>, even when you&#39;re not logged in, the site can remember what&#39;s in your cart. Here&#39;s how that works:</p>
+<ol>
+<li>As soon as you visit the site, the server sends your browser a cookie containing a <strong>unique ID</strong>.</li>
+<li>Every action you take (such as adding products to the cart) is linked to that ID on the server side.</li>
+<li>Your browser automatically sends that same cookie with every request to Noon.</li>
+</ol>
+<p>That&#39;s why when you search for a product once and come back a few days later, or even restart your device, Noon can still recognize your browser through that stored cookie, show you your cart, or suggest products related to your previous search.</p>
+<blockquote>
+<p>[!NOTE]
+Without the cookie, the server wouldn&#39;t be able to link &quot;the person who added product X yesterday&quot; to the person browsing right now; remember that HTTP by itself has no memory.</p>
+</blockquote>
+<h2>Types of Cookies</h2>
+<h3>First-Party vs. Third-Party Cookies</h3>
+<p>There&#39;s another classification, based on &quot;who set the cookie&quot;:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>First-Party Cookies</strong></td>
+<td>Set by the website you&#39;re visiting directly (for example, Noon sets a cookie for <code>noon.com</code>)</td>
+</tr>
+<tr>
+<td><strong>Third-Party Cookies</strong></td>
+<td>Set by a domain different from the one you&#39;re visiting, often used by advertisers to track you across different sites (for example, an ad network embedded in many sites, building a profile of your browsing habits across all of them)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Session vs. Persistent and First-Party vs. Third-Party are two completely different classifications of cookies: the first describes <strong>how long</strong> the cookie stays around, and the second describes <strong>who set it in the first place</strong>. A single cookie can be both persistent and third-party at the same time.</p>
+</blockquote>
+<h2>Security Flags: Secure and HttpOnly</h2>
+<p>Cookies can have <strong>special flags</strong> set on them to protect them:</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Secure</strong></td>
+<td>Sent only over <strong>HTTPS</strong> connections</td>
+</tr>
+<tr>
+<td><strong>HttpOnly</strong></td>
+<td>Can&#39;t be accessed by <strong>JavaScript</strong>, which helps protect against certain attacks (such as <strong>cross-site scripting</strong>)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+The <strong>HttpOnly</strong> flag in particular is very important for security: if a cookie containing a sensitive session token has this flag set, then even if a site is compromised and malicious JavaScript is injected, that code can&#39;t steal the cookie directly, because it isn&#39;t accessible to JavaScript at all.</p>
+</blockquote>
+<h2>Cookie Lifecycle Diagram</h2>
+<p>The following diagram shows the lifecycle of a cookie, from its creation until it&#39;s used on future visits:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;User Visits Website First Time&quot;] --&gt; B[&quot;Server Sends Cookie&lt;br/&gt;Containing Unique ID&quot;]
+    B --&gt; C[&quot;Browser Stores Cookie&lt;br/&gt;Session in RAM or Persistent on Disk&quot;]
+    C --&gt; D[&quot;User Performs Actions&lt;br/&gt;e.g. Adding Items to Cart&quot;]
+    D --&gt; E[&quot;Actions Linked to Cookie ID&lt;br/&gt;on Server Side&quot;]
+    E --&gt; F[&quot;Browser Sends Same Cookie&lt;br/&gt;on Every Future Request&quot;]
+    F --&gt; G[&quot;Server Recognizes Returning Browser&lt;br/&gt;Shows Cart or Personalized Content&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>Understanding cookies has direct applications across several career paths:</p>
+<ul>
+<li>In <strong>Web Application Security</strong>, understanding the <strong>Secure</strong> and <strong>HttpOnly</strong> flags is essential for assessing how well <strong>user sessions</strong> are protected against attacks such as <strong>session hijacking</strong>.</li>
+<li>In <strong>Privacy Engineering and compliance (GRC)</strong>, distinguishing between first-party and third-party cookies is a core part of complying with data protection laws (such as GDPR).</li>
+<li>In <strong>Pentesting</strong>, examining cookie settings (such as a missing HttpOnly flag) is a common part of web application security assessments.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Cookie</strong></td>
+<td>A small piece of text data that the server sends to the browser to be stored on the user&#39;s device.</td>
+</tr>
+<tr>
+<td><strong>Stateless Protocol</strong></td>
+<td>A protocol that keeps no memory of previous requests, such as HTTP by default.</td>
+</tr>
+<tr>
+<td><strong>Session Cookie</strong></td>
+<td>A temporary cookie that exists only in memory and is deleted when the browser is closed.</td>
+</tr>
+<tr>
+<td><strong>Persistent Cookie</strong></td>
+<td>A cookie saved on the hard drive that remains even after the device is restarted, until it expires.</td>
+</tr>
+<tr>
+<td><strong>First-Party Cookie</strong></td>
+<td>A cookie set by the website you&#39;re visiting directly.</td>
+</tr>
+<tr>
+<td><strong>Third-Party Cookie</strong></td>
+<td>A cookie set by a domain different from the website you&#39;re visiting, often for advertising tracking purposes.</td>
+</tr>
+<tr>
+<td><strong>Secure Flag</strong></td>
+<td>A flag that ensures the cookie is sent only over HTTPS connections.</td>
+</tr>
+<tr>
+<td><strong>HttpOnly Flag</strong></td>
+<td>A flag that prevents the cookie from being accessed through JavaScript.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>A <strong>Cookie</strong> is a small piece of text data, not a program, and can&#39;t execute code. It&#39;s used as an identifier so the website can recognize your browser on future visits.</li>
+<li>Since <strong>HTTP is a stateless protocol</strong>, cookies are the solution that lets the server &quot;remember you&quot; across multiple requests and pages.</li>
+<li>The Noon example shows how a single cookie links your actions (such as adding a product to the cart) across multiple visits, even without logging in.</li>
+<li>There are two different classifications of cookies: <strong>Session</strong> vs. <strong>Persistent</strong> (based on duration), and <strong>First-Party</strong> vs. <strong>Third-Party</strong> (based on who set it).</li>
+<li>The <strong>Secure</strong> and <strong>HttpOnly</strong> flags provide additional security protection: the first restricts sending to HTTPS, and the second prevents access by JavaScript.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/how-browsers-talk-to-servers/"><small>Previous</small>How Browsers Talk to Servers</a>
+        <a class="next" href="notes/intro/cdns-multi-server-pages-and-the-full-page-load/"><small>Next</small>CDNs, Multi-Server Pages &amp; the Full Page Load</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

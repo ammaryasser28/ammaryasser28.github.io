@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symmetric Encryption | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how Symmetric Encryption works, which of the Security Properties (CIA + Non-repudiation + Key Exchange) it actually achieves, and why,…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/symmetric-encryption/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/symmetric-encryption/">
+<meta property="og:title" content="Symmetric Encryption | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how Symmetric Encryption works, which of the Security Properties (CIA + Non-repudiation + Key Exchange) it actually achieves, and why,…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/symmetric-encryption.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Symmetric Encryption, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Symmetric Encryption","description":"You'll understand how Symmetric Encryption works, which of the Security Properties (CIA + Non-repudiation + Key Exchange) it actually achieves, and why,…","url":"https://ammaryasser28.github.io/notes/intro/symmetric-encryption/","image":"https://ammaryasser28.github.io/og/intro/symmetric-encryption.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-08-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Symmetric Encryption","item":"https://ammaryasser28.github.io/notes/intro/symmetric-encryption/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Symmetric Encryption</li></ol></nav>
+      <header class="note-head"><h1>Symmetric Encryption</h1>
+        <p class="meta">Introduction to Cybersecurity · Cryptography · Note 12 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم الـ Symmetric Encryption بيشتغل إزاي، وإيه من الـ Security Properties (CIA + Non-repudiation + Key Exchange) اللي بيحققها فعلاً، وليه بالرغم من سرعته وكفاءته، مش قادر يحل مشكلة الـ Key Distribution لوحده. وده أساس تفهم بعده ليه احتجنا Asymmetric Encryption و Diffie-Hellman.</p>
+</blockquote>
+
+<hr>
+<h2>What is Symmetric Encryption?</h2>
+<p>الـ Symmetric Encryption هو أقدم وأبسط شكل من أشكال الـ Cryptography. الفكرة الأساسية فيه إن <strong>نفس الـ Key</strong> بيتستخدم في عمليتين:</p>
+<ul>
+<li>التشفير (Encryption): تحويل الـ Plaintext لـ Ciphertext</li>
+<li>فك التشفير (Decryption): رجوع الـ Ciphertext لـ Plaintext تاني</li>
+</ul>
+<p>يعني الطرفين (المرسل والمستقبل) لازم <strong>يكونوا عارفين نفس الـ Key من الأول</strong> قبل ما تبدأ أي عملية اتصال آمنة.</p>
+<blockquote>
+<p>[!NOTE]
+فكّر فيها كإنها &quot;قفل وباب بمفتاح واحد بس&quot; — أي حد عنده نسخة من المفتاح ده يقدر يقفل ويفتح الباب. مفيش تفرقة بين مين اللي شفّر ومين اللي فك التشفير.</p>
+</blockquote>
+<hr>
+<h2>How Symmetric Encryption Works</h2>
+<p>العملية بتمشي في 4 خطوات أساسية:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Establish Key: Alice and Bob agree on shared secret key] --&gt; B[Encryption: Alice encrypts plaintext using the key]
+    B --&gt; C[Sending: Ciphertext is transmitted over the network]
+    C --&gt; D[Decryption: Bob decrypts ciphertext using the same key]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>الخطوة</th>
+<th>اللي بيحصل</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Establish Key</td>
+<td>أليس وبوب يتفقوا على Key سري (مثلاً Key = 123)</td>
+</tr>
+<tr>
+<td>2. Encryption</td>
+<td>أليس تشفّر كلمة &quot;HELLO&quot; باستخدام الـ Key، فتطلع &quot;XQ9#A&quot;</td>
+</tr>
+<tr>
+<td>3. Sending</td>
+<td>الرسالة المشفرة &quot;XQ9#A&quot; بتتبعت عبر الشبكة</td>
+</tr>
+<tr>
+<td>4. Decryption</td>
+<td>بوب يستلم &quot;XQ9#A&quot; ويستخدم نفس الـ Key (123) عشان يرجعها &quot;HELLO&quot;</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+الشرط الأساسي اللي كل حاجة بتقوم عليه: <strong>الطرفين لازم يكون عندهم نفس الـ Key بالظبط</strong>. لو الـ Key مختلف أو اتغير حرف واحد فيه، فك التشفير هيفشل تماماً.</p>
+</blockquote>
+<p>الصيغة الرياضية المختصرة للعملية:</p>
+<pre><code>Ciphertext = Encrypt(Plaintext, Key)
+Plaintext  = Decrypt(Ciphertext, Key)
+</code></pre>
+<hr>
+<h2>Which Security Properties Does It Achieve?</h2>
+<p>زي ما اتكلمنا في الـ Section بتاعت <strong>Security Properties</strong>، فيه 5 مبادئ أساسية بنقيس عليها أي آلية Cryptographic:
+<strong>Confidentiality, Integrity, Authentication, Non-repudiation, Key Exchange</strong></p>
+<p>السؤال المهم هنا: الـ Symmetric Encryption بيحقق إيه من المبادئ دي فعلاً؟</p>
+<p><strong>الإجابة المباشرة: Symmetric Encryption → بيحقق Confidentiality بشكل أساسي ومباشر.</strong></p>
+<p>ده هو الـ <strong>Primary Design Goal</strong> بتاعه من الأول للآخر. الهدف الوحيد اللي الخوارزمية اتصممت عشانه هو إن البيانات تبقى غير مقروءة لأي حد ملوش الـ Key، سواء وهي متخزنة (Data at Rest) أو وهي بتتنقل (Data in Transit).</p>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>بيحققه؟</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Confidentiality</strong></td>
+<td>نعم — ده الهدف الأساسي</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>لأ (في الوضع العادي)</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>لأ (بشكل موثوق)</td>
+</tr>
+<tr>
+<td>Non-repudiation</td>
+<td>لأ</td>
+</tr>
+<tr>
+<td>Key Exchange</td>
+<td>لأ — دي أصلاً مشكلته مش حله</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+فيه Modern implementations زي <strong>AES-GCM</strong> بتضيف Authentication Tag جوه العملية نفسها، فبتديك Integrity كمان مع الـ Confidentiality (النوع ده بيتسمى AEAD - Authenticated Encryption with Associated Data). بس ده تحسين إضافي فوق الخوارزمية، مش الهدف الأساسي للـ Symmetric Encryption كمبدأ.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+غلطة شائعة: كتير من المبتدئين بيفتكروا إن &quot;التشفير = أمان شامل&quot; يعني بيحقق كل حاجة (Integrity + Authentication + Non-repudiation). ده غلط. الـ Encryption لوحده بيحقق Confidentiality بس، وباقي الخصائص محتاجة آليات تانية (Hashing, HMAC, Digital Signatures) هنشرحها في الـ Sections الجاية.</p>
+</blockquote>
+<hr>
+<h2>Advantages</h2>
+<p>الـ Symmetric Encryption قوي جداً في مجاله، ومميزاته الأساسية:</p>
+<ul>
+<li><strong>Efficiency (كفاءة عالية):</strong> سريع جداً ومحتاج قوة معالجة (Computational Power) قليلة جداً مقارنة بالـ Asymmetric</li>
+<li><strong>Bulk Data:</strong> مثالي لتشفير كميات كبيرة من البيانات — ملفات ضخمة، Streaming Video، قواعد بيانات كاملة</li>
+<li><strong>Low computational cost:</strong> تكلفة حسابية منخفضة، يعني مناسب حتى للأجهزة اللي إمكانياتها محدودة</li>
+</ul>
+<hr>
+<h2>Disadvantages — The Key Distribution Problem</h2>
+<p>بالرغم من كفاءته، الـ Symmetric Encryption بيواجه عقبة كبيرة جداً لما نتكلم عن مقياس الإنترنت الضخم.</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>The Distribution Problem:</strong> لو أليس وبوب على طرفين مختلفين تماماً من العالم، إزاي يتفقوا على Key سري بأمان؟ لو مهاجم (Attacker) قدر يعترض الـ Key وهو بيتوصّل، النظام كله بيبقى مخترق فوراً — مش بس الرسالة دي، كل الرسائل المستقبلية كمان.</p>
+</blockquote>
+<p>المشكلة دي هي بالظبط اللي خلت العالم يحتاج لحل زي <strong>Diffie-Hellman Key Exchange</strong> أو <strong>Asymmetric Encryption</strong>، هنشرحهم في الـ Sections الجاية.</p>
+<p>عيوب إضافية:</p>
+<ul>
+<li>محتاج قناة آمنة منفصلة لتوصيل الـ Key (Out-of-band exchange)</li>
+<li>لو الـ Key واحد بيتستخدم لعدد كبير من الأطراف، صعوبة إدارة (Key Management) بتزيد بشكل كبير</li>
+</ul>
+<hr>
+<h2>Common Symmetric Algorithms</h2>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>الحالة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>DES</strong></td>
+<td>قديم جداً ومكسور (Obsolete) — ماينفعش يتستخدم دلوقتي</td>
+</tr>
+<tr>
+<td><strong>3DES</strong></td>
+<td>تحسين على DES بس متروك برضه غالباً (Mostly Deprecated)</td>
+</tr>
+<tr>
+<td><strong>AES (Advanced Encryption Standard)</strong></td>
+<td>المعيار العالمي الحالي (Global Gold Standard) — آمن وسريع، بيتستخدم في تشفير البيانات المخزنة بشكل خاص</td>
+</tr>
+<tr>
+<td><strong>ChaCha20</strong></td>
+<td>سريع جداً وخفيف على المعالج، بيتستخدم بكثرة في تطبيقات الموبايل والأجهزة محدودة الإمكانيات</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Where Symmetric Encryption Is Used</h2>
+<ul>
+<li><strong>Disk Encryption:</strong> تشفير الهارد ديسك بالكامل (زي BitLocker, FileVault)</li>
+<li><strong>Database Encryption:</strong> تشفير البيانات المخزنة في قواعد البيانات</li>
+<li><strong>HTTPS (after Key Exchange):</strong> بعد ما الـ Browser والـ Server يتفقوا على Session Key عن طريق Asymmetric/Diffie-Hellman، باقي عملية نقل البيانات فعلياً بتتم بالـ Symmetric Encryption عشان السرعة</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+ده بالظبط سر قوة الـ Hybrid Approach اللي بنشوفه في الـ TLS/HTTPS Handshake — بنستخدم Asymmetric للـ Authentication والـ Key Exchange في البداية (بطيء بس آمن)، وبعدين ننتقل لـ Symmetric في نقل البيانات الفعلي (سريع وكفء). هنشرح ده بالتفصيل في Section الـ HTTPS Handshake.</p>
+</blockquote>
+<hr>
+<h2>Limitations &amp; What Comes Next</h2>
+<p>دلوقتي وضحلنا إن الـ Symmetric Encryption بيحقق Confidentiality بس. السؤال المنطقي: طب باقي الـ Security Properties (Integrity, Authentication, Non-repudiation, Key Exchange) هنحققهم إزاي؟</p>
+<p>كل مشكلة من مشاكل الـ Symmetric Encryption كانت سبب مباشر لاختراع تقنية جديدة تحلها. خلينا نفهم السلسلة دي مشكلة مشكلة.</p>
+<h3>المشكلة 1: Key Distribution Problem</h3>
+<p>أليس وبوب محتاجين يتفقوا على Key سري قبل ما يبدأوا أي اتصال. لو حاولوا يبعتوه عبر الإنترنت بشكل عادي، أي مهاجم بينصت (Man-in-the-Middle) يقدر يعترضه، وبعدها كل الاتصال يبقى مكشوف بالكامل — مش رسالة واحدة بس.</p>
+<blockquote>
+<p>[!IMPORTANT]
+احتجنا طريقة نتفق بيها على Key سري <strong>من غير ما نبعته فعلياً</strong> عبر الشبكة، حتى لو حد بينصت على كل حاجة بتتبادل. ده اللي <strong>Diffie-Hellman Key Exchange</strong> بيحله.</p>
+</blockquote>
+<h3>المشكلة 2: مفيش Authentication حقيقي</h3>
+<p>بما إن الطرفين عندهم نفس الـ Key بالظبط، مفيش طريقة رياضية نفرّق بيها &quot;مين بعت الرسالة فعلاً&quot; أو نتأكد إن الطرف التاني هو فعلاً اللي بيدّعي إنه هو.</p>
+<blockquote>
+<p>[!IMPORTANT]
+احتجنا آلية تسمح لطرف يثبت هويته بشكل موثوق، من غير ما يشارك سر بيعرفه الطرف التاني كمان. ده اللي <strong>Asymmetric Encryption (Public/Private Key)</strong> بدأ يحله.</p>
+</blockquote>
+<h3>المشكلة 3: مفيش Integrity موثوقة</h3>
+<p>لو مهاجم عدّل في الـ Ciphertext وهو ماشي في الشبكة، ممكن يوصل للطرف التاني ويتفك تشفيره لحاجة تانية، ومفيش طريقة تلقائية تكتشف إن الداتا اتغيرت من الأساس.</p>
+<blockquote>
+<p>[!IMPORTANT]
+احتجنا طريقة نتأكد بيها إن البيانات ما اتغيرتش من وقت ما اتبعتت لحد ما وصلت. ده اللي <strong>Hashing</strong> بدأ يحله، وبعدين <strong>HMAC</strong> حلّه بشكل أقوى (لأنه بيربط الـ Hash بمفتاح سري فمحدش غير الطرفين يقدر يزوّره).</p>
+</blockquote>
+<h3>المشكلة 4: مفيش Non-repudiation</h3>
+<p>بما إن الطرفين عندهم نفس الـ Key، محدش يقدر يثبت &quot;مين بالظبط بعت الرسالة&quot; — كل طرف يقدر ينكر وبعدين يقول &quot;الطرف التاني هو اللي بعتها مش أنا&quot;، ومفيش دليل قاطع يفصل بينهم.</p>
+<blockquote>
+<p>[!IMPORTANT]
+احتجنا آلية توفر دليل رياضي إن شخص معين وبس هو اللي وقّع أو بعت الرسالة، وميقدرش ينكر بعد كده. ده اللي <strong>Digital Signatures</strong> بيحله بشكل نهائي.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ Symmetric Encryption بيستخدم <strong>نفس الـ Key</strong> للتشفير وفك التشفير</li>
+<li>الهدف الأساسي والوحيد اللي بيحققه بشكل مباشر هو <strong>Confidentiality</strong></li>
+<li>مش بيحقق Integrity أو Authentication أو Non-repudiation بشكل موثوق (إلا لو استخدمنا AEAD modes زي AES-GCM)</li>
+<li>مش بيحل مشكلة الـ Key Exchange — بالعكس، دي أكبر مشكلة بتواجهه (Key Distribution Problem)</li>
+<li>مميزاته: سرعة عالية، كفاءة، تكلفة حسابية منخفضة → مناسب لتشفير كميات كبيرة من البيانات</li>
+<li>عيوبه: صعوبة توصيل الـ Key بأمان بين الأطراف البعيدة</li>
+<li>أشهر الخوارزميات: <strong>AES</strong> (المعيار الحالي)، <strong>ChaCha20</strong> (للموبايل)، بينما <strong>DES</strong> و <strong>3DES</strong> أصبحوا غير آمنين</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>لما تشوف تشفير Symmetric في بيئة العمل (زي Disk Encryption أو Database Encryption)، افتكر إنه بيحمي الـ Confidentiality بس — لو حصل تلاعب في البيانات المشفرة، النظام مش هيكتشفه تلقائياً إلا لو فيه آلية Integrity منفصلة (زي HMAC أو AES-GCM)</li>
+<li>من زاوية الـ Threat Hunting: لو لقيت Key بتاع Symmetric Encryption متسرب أو ظاهر في Logs، ده Critical Incident فوري — لأن أي حد معاه الـ Key يقدر يفك تشفير كل البيانات المرتبطة بيه (مش بس اللي اتسربت وقتها)</li>
+<li>MITRE ATT&amp;CK: تقنيات زي <strong>T1573 (Encrypted Channel)</strong> بتستخدم Symmetric Encryption جوه الـ C2 Communication عشان تخبي المحتوى من أدوات الـ Network Detection — مهم كـ Defender تراقب الـ Traffic Patterns مش بس المحتوى لما التشفير يمنعك من القراءة المباشرة</li>
+<li>أدوات عملية: Wireshark ممكن يساعدك تلاحظ لو فيه Symmetric Key بيتبادل بشكل غير آمن (Plaintext) في الـ Traffic — ده علامة خطر كبيرة (Red Flag) لازم تتصعّد فوراً</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how Symmetric Encryption works, which of the Security Properties (CIA + Non-repudiation + Key Exchange) it actually achieves, and why, despite its speed and efficiency, it can&#39;t solve the Key Distribution problem on its own. This is the foundation for understanding afterward why we needed Asymmetric Encryption and Diffie-Hellman.</p>
+</blockquote>
+
+<hr>
+<h2>What is Symmetric Encryption?</h2>
+<p>Symmetric Encryption is the oldest and simplest form of Cryptography. Its core idea is that <strong>the same Key</strong> is used in two operations:</p>
+<ul>
+<li>Encryption: turning the Plaintext into Ciphertext</li>
+<li>Decryption: turning the Ciphertext back into Plaintext</li>
+</ul>
+<p>This means both parties (the sender and the receiver) must <strong>know the same Key from the start</strong>, before any secure communication can begin.</p>
+<blockquote>
+<p>[!NOTE]
+Think of it as &quot;a lock and a door with only one key&quot; — anyone who has a copy of that key can lock and unlock the door. There&#39;s no distinction between who encrypted and who decrypted.</p>
+</blockquote>
+<hr>
+<h2>How Symmetric Encryption Works</h2>
+<p>The process runs in 4 basic steps:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Establish Key: Alice and Bob agree on shared secret key] --&gt; B[Encryption: Alice encrypts plaintext using the key]
+    B --&gt; C[Sending: Ciphertext is transmitted over the network]
+    C --&gt; D[Decryption: Bob decrypts ciphertext using the same key]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Establish Key</td>
+<td>Alice and Bob agree on a secret Key (for example, Key = 123)</td>
+</tr>
+<tr>
+<td>2. Encryption</td>
+<td>Alice encrypts the word &quot;HELLO&quot; using the Key, producing &quot;XQ9#A&quot;</td>
+</tr>
+<tr>
+<td>3. Sending</td>
+<td>The encrypted message &quot;XQ9#A&quot; is sent across the network</td>
+</tr>
+<tr>
+<td>4. Decryption</td>
+<td>Bob receives &quot;XQ9#A&quot; and uses the same Key (123) to turn it back into &quot;HELLO&quot;</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+The fundamental condition everything rests on: <strong>both parties must have exactly the same Key</strong>. If the Key is different, or even a single character in it changes, decryption will fail completely.</p>
+</blockquote>
+<p>The short mathematical form of the process:</p>
+<pre><code>Ciphertext = Encrypt(Plaintext, Key)
+Plaintext  = Decrypt(Ciphertext, Key)
+</code></pre>
+<hr>
+<h2>Which Security Properties Does It Achieve?</h2>
+<p>As we discussed in the <strong>Security Properties</strong> section, there are 5 core principles we measure any Cryptographic mechanism against:
+<strong>Confidentiality, Integrity, Authentication, Non-repudiation, Key Exchange</strong></p>
+<p>The important question here: which of these principles does Symmetric Encryption actually achieve?</p>
+<p><strong>The direct answer: Symmetric Encryption → primarily and directly achieves Confidentiality.</strong></p>
+<p>That is its <strong>Primary Design Goal</strong>, from start to finish. The only goal the algorithm was designed for is to make data unreadable to anyone who doesn&#39;t have the Key, whether it&#39;s stored (Data at Rest) or being transmitted (Data in Transit).</p>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>Achieved?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Confidentiality</strong></td>
+<td>Yes — this is its main goal</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>No (in the standard mode)</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>No (not reliably)</td>
+</tr>
+<tr>
+<td>Non-repudiation</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Key Exchange</td>
+<td>No — this is actually its problem, not its solution</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+There are Modern implementations such as <strong>AES-GCM</strong> that add an Authentication Tag within the process itself, so they give you Integrity along with Confidentiality (this type is called AEAD - Authenticated Encryption with Associated Data). But that&#39;s an extra enhancement on top of the algorithm, not the core goal of Symmetric Encryption as a principle.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+A common mistake: many beginners think that &quot;encryption = complete security,&quot; meaning it achieves everything (Integrity + Authentication + Non-repudiation). That&#39;s wrong. Encryption on its own achieves only Confidentiality, and the other properties need other mechanisms (Hashing, HMAC, Digital Signatures), which we&#39;ll explain in the upcoming Sections.</p>
+</blockquote>
+<hr>
+<h2>Advantages</h2>
+<p>Symmetric Encryption is very strong in its domain, and its main advantages are:</p>
+<ul>
+<li><strong>Efficiency:</strong> It&#39;s very fast and needs very little Computational Power compared to Asymmetric</li>
+<li><strong>Bulk Data:</strong> Ideal for encrypting large amounts of data — huge files, Streaming Video, entire databases</li>
+<li><strong>Low computational cost:</strong> It&#39;s cheap to compute, which makes it suitable even for devices with limited capabilities</li>
+</ul>
+<hr>
+<h2>Disadvantages — The Key Distribution Problem</h2>
+<p>Despite its efficiency, Symmetric Encryption faces a very big obstacle when we talk about the massive scale of the internet.</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>The Distribution Problem:</strong> If Alice and Bob are on completely opposite sides of the world, how can they securely agree on a secret Key? If an Attacker manages to intercept the Key while it&#39;s being delivered, the whole system is compromised immediately — not just this message, but all future messages too.</p>
+</blockquote>
+<p>This problem is exactly what made the world need a solution such as <strong>Diffie-Hellman Key Exchange</strong> or <strong>Asymmetric Encryption</strong>, which we&#39;ll explain in the upcoming Sections.</p>
+<p>Additional disadvantages:</p>
+<ul>
+<li>It needs a separate secure channel to deliver the Key (Out-of-band exchange)</li>
+<li>If one Key is used by a large number of parties, the difficulty of Key Management grows significantly</li>
+</ul>
+<hr>
+<h2>Common Symmetric Algorithms</h2>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>DES</strong></td>
+<td>Very old and broken (Obsolete) — must not be used today</td>
+</tr>
+<tr>
+<td><strong>3DES</strong></td>
+<td>An improvement on DES, but also largely abandoned (Mostly Deprecated)</td>
+</tr>
+<tr>
+<td><strong>AES (Advanced Encryption Standard)</strong></td>
+<td>The current Global Gold Standard — secure and fast, used especially for encrypting stored data</td>
+</tr>
+<tr>
+<td><strong>ChaCha20</strong></td>
+<td>Very fast and light on the CPU, widely used in mobile apps and devices with limited capabilities</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Where Symmetric Encryption Is Used</h2>
+<ul>
+<li><strong>Disk Encryption:</strong> Encrypting the entire hard disk (such as BitLocker, FileVault)</li>
+<li><strong>Database Encryption:</strong> Encrypting the data stored in databases</li>
+<li><strong>HTTPS (after Key Exchange):</strong> After the Browser and the Server agree on a Session Key through Asymmetric/Diffie-Hellman, the rest of the actual data transfer is done with Symmetric Encryption for speed</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+This is exactly the secret behind the strength of the Hybrid Approach we see in the TLS/HTTPS Handshake — we use Asymmetric for Authentication and Key Exchange at the beginning (slow but secure), and then switch to Symmetric for the actual data transfer (fast and efficient). We&#39;ll explain this in detail in the HTTPS Handshake Section.</p>
+</blockquote>
+<hr>
+<h2>Limitations &amp; What Comes Next</h2>
+<p>We&#39;ve now made it clear that Symmetric Encryption achieves only Confidentiality. The logical question: how do we achieve the remaining Security Properties (Integrity, Authentication, Non-repudiation, Key Exchange)?</p>
+<p>Each of Symmetric Encryption&#39;s problems was a direct reason for inventing a new technology to solve it. Let&#39;s go through this chain one problem at a time.</p>
+<h3>Problem 1: Key Distribution Problem</h3>
+<p>Alice and Bob need to agree on a secret Key before they start any communication. If they try to send it over the internet in the ordinary way, any eavesdropping attacker (Man-in-the-Middle) can intercept it, and after that the entire communication is fully exposed — not just a single message.</p>
+<blockquote>
+<p>[!IMPORTANT]
+We needed a way to agree on a secret Key <strong>without actually sending it</strong> over the network, even if someone is listening to everything being exchanged. That&#39;s what <strong>Diffie-Hellman Key Exchange</strong> solves.</p>
+</blockquote>
+<h3>Problem 2: No real Authentication</h3>
+<p>Since both parties have exactly the same Key, there&#39;s no mathematical way to tell &quot;who actually sent the message&quot; or to confirm that the other party really is who they claim to be.</p>
+<blockquote>
+<p>[!IMPORTANT]
+We needed a mechanism that lets a party prove its identity reliably, without sharing a secret that the other party also knows. That&#39;s what <strong>Asymmetric Encryption (Public/Private Key)</strong> began to solve.</p>
+</blockquote>
+<h3>Problem 3: No reliable Integrity</h3>
+<p>If an attacker modifies the Ciphertext while it&#39;s traveling across the network, it can reach the other party and decrypt into something else, and there&#39;s no automatic way to detect that the data was changed at all.</p>
+<blockquote>
+<p>[!IMPORTANT]
+We needed a way to confirm that the data hadn&#39;t changed between the time it was sent and the time it arrived. That&#39;s what <strong>Hashing</strong> began to solve, and then <strong>HMAC</strong> solved it more robustly (because it ties the Hash to a secret key, so no one but the two parties can forge it).</p>
+</blockquote>
+<h3>Problem 4: No Non-repudiation</h3>
+<p>Since both parties have the same Key, no one can prove &quot;exactly who sent the message&quot; — either party can deny it and say &quot;the other party sent it, not me,&quot; and there&#39;s no conclusive evidence to settle it.</p>
+<blockquote>
+<p>[!IMPORTANT]
+We needed a mechanism that provides mathematical proof that one specific person, and only that person, signed or sent the message, and can&#39;t deny it afterward. That&#39;s what <strong>Digital Signatures</strong> solve definitively.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>Symmetric Encryption uses <strong>the same Key</strong> for encryption and decryption</li>
+<li>The main and only goal it directly achieves is <strong>Confidentiality</strong></li>
+<li>It doesn&#39;t reliably achieve Integrity, Authentication, or Non-repudiation (unless we use AEAD modes such as AES-GCM)</li>
+<li>It doesn&#39;t solve the Key Exchange problem — on the contrary, that&#39;s the biggest problem it faces (the Key Distribution Problem)</li>
+<li>Its advantages: high speed, efficiency, low computational cost → suitable for encrypting large amounts of data</li>
+<li>Its disadvantages: the difficulty of securely delivering the Key between distant parties</li>
+<li>The best-known algorithms: <strong>AES</strong> (the current standard), <strong>ChaCha20</strong> (for mobile), while <strong>DES</strong> and <strong>3DES</strong> are no longer secure</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>When you see Symmetric encryption in the work environment (such as Disk Encryption or Database Encryption), remember that it protects only Confidentiality — if the encrypted data is tampered with, the system won&#39;t detect it automatically unless there&#39;s a separate Integrity mechanism (such as HMAC or AES-GCM)</li>
+<li>From a Threat Hunting angle: if you find a Symmetric Encryption Key leaked or exposed in Logs, that&#39;s an immediate Critical Incident — because anyone with the Key can decrypt all the data associated with it (not just what leaked at that moment)</li>
+<li>MITRE ATT&amp;CK: Techniques such as <strong>T1573 (Encrypted Channel)</strong> use Symmetric Encryption inside C2 Communication to hide the content from Network Detection tools — as a Defender, it&#39;s important to monitor Traffic Patterns, not just the content, when encryption prevents you from reading it directly</li>
+<li>Practical tools: Wireshark can help you notice if a Symmetric Key is being exchanged insecurely (in Plaintext) in the Traffic — that&#39;s a major warning sign (Red Flag) that must be escalated immediately</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/security-properties/"><small>Previous</small>Security Properties</a>
+        <a class="next" href="notes/intro/asymmetric-encryption/"><small>Next</small>Asymmetric Encryption</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

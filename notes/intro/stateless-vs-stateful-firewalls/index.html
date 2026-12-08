@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stateless vs Stateful Firewalls | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand the fundamental difference between a firewall that has no memory ( Stateless ) and one that tracks sessions in full ( Stateful ), and…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/stateless-vs-stateful-firewalls/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/stateless-vs-stateful-firewalls/">
+<meta property="og:title" content="Stateless vs Stateful Firewalls | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand the fundamental difference between a firewall that has no memory ( Stateless ) and one that tracks sessions in full ( Stateful ), and…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/stateless-vs-stateful-firewalls.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Stateless vs Stateful Firewalls, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Stateless vs Stateful Firewalls","description":"You'll understand the fundamental difference between a firewall that has no memory ( Stateless ) and one that tracks sessions in full ( Stateful ), and…","url":"https://ammaryasser28.github.io/notes/intro/stateless-vs-stateful-firewalls/","image":"https://ammaryasser28.github.io/og/intro/stateless-vs-stateful-firewalls.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-09-06"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Stateless vs Stateful Firewalls","item":"https://ammaryasser28.github.io/notes/intro/stateless-vs-stateful-firewalls/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Stateless vs Stateful Firewalls</li></ol></nav>
+      <header class="note-head"><h1>Stateless vs Stateful Firewalls</h1>
+        <p class="meta">Introduction to Cybersecurity · Firewalls · Note 20 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Stateless vs. Stateful Firewalls</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Basic understanding of firewalls, firewall rules, and the TCP 3-Way Handshake</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم الفرق الجوهري بين الفايروول اللي معندوش ذاكرة (<strong>Stateless</strong>) واللي بيتتبع الجلسات بالكامل (<strong>Stateful</strong>)، وهنمشي خطوة بخطوة على مثال حقيقي كامل يوضح إزاي الفايروول الـ Stateful بيدير الـ state table من أول SYN لحد نهاية الاتصال.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define a <strong>Stateless Firewall</strong> and explain why it treats every packet as a stranger.</li>
+<li>Explain what a <strong>Stateful Firewall</strong> is and how it uses a <strong>State Table</strong> to track entire sessions.</li>
+<li>Trace how a state table entry evolves through the stages of a TCP connection: <code>SYN_SENT → ESTABLISHED</code>.</li>
+<li>Explain the specific security benefit stateful firewalls provide that stateless firewalls miss.</li>
+<li>Walk through a complete real-world connection step by step, from the initial SYN packet to the shortcut used for all subsequent packets.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/stateless-vs-stateful-firewalls/#connection-lifecycle-diagram">Connection Lifecycle Diagram</a></li>
+<li><a href="notes/intro/stateless-vs-stateful-firewalls/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/stateless-vs-stateful-firewalls/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/stateless-vs-stateful-firewalls/#16-summary">Summary</a></li>
+</ul>
+<h2>Stateless Firewalls: The Basics</h2>
+<p><strong>Stateless Firewall</strong> هو أبسط نوع فايروول موجود، من غير أي رتوش إضافية (<strong>no-frills</strong>). هو بسيط جدًا لدرجة إن حتى <strong>router</strong> عادي يقدر يتصرف كفايروول لو اتظبط بقواعد فلترة.</p>
+<h2>The Key Concept: No Memory</h2>
+<p>المفهوم الأساسي هنا هو <strong>غياب الذاكرة (no memory)</strong>.</p>
+<p>كلمة <strong>Stateless</strong> حرفيًا معناها &quot;من غير حالة&quot;، يعني الفايروول ده معندوش ذاكرة لأي حركة مرور سابقة.</p>
+<p>كل packet بيوصل بيتحكم عليه بشكل مستقل تمامًا، وكأنه أول packet شافه الفايروول في حياته، حتى لو ده فعليًا الـ packet رقم 500 في محادثة مستمرة بين جهازين.</p>
+<blockquote>
+<p>[!NOTE]
+تخيل حارس أمن عنده فقدان ذاكرة (<strong>amnesia</strong>)، كل 5 ثواني بينسى كل حاجة حصلت. حد بيدخل لابس كارنيه زائر، هو بيشيك على الكارنيه، بيسمحله يدخل. الشخص ده بيمشي وبيرجع تاني بعد ثانيتين، الحارس بيشيك على الكارنيه من الأول تاني، لأنه مش فاكر إنه شافه قبل كده. مفيش ذاكرة، مفيش سياق، مفيش &quot;استنى، أنا سمحتله يدخل قبل كده وهو بس راجع لعربيته.&quot;</p>
+</blockquote>
+<h2>What a Stateless Firewall Can Actually Check</h2>
+<p>الفايروول الـ Stateless بيبص بس على <strong>Layer 3 (IP layer)</strong> و <strong>Layer 4 (Transport layer)</strong> headers.</p>
+<p>ده بيشمل: عنوان IP المصدر، عنوان IP الوجهة، بورت المصدر، بورت الوجهة، والبروتوكول. هي فعليًا نفس قدرة الفلترة اللي شرحناها قبل كده تحت اسم <strong>Shallow Inspection</strong>.</p>
+<h2>The ACL: Naming the Rule List</h2>
+<p>قائمة القواعد المستخدمة في الفلترة دي ليها اسم: <strong>ACL — Access Control List</strong>.</p>
+<p>المصطلح ده شائع جدًا، خصوصًا مع الـ routers (زي Cisco routers مثلًا، اللي بتستخدم ACLs بكثرة).</p>
+<blockquote>
+<p>[!IMPORTANT]
+الفايروولات الـ Stateless سريعة وبسيطة، لكنها بتتعامل مع كل packet كأنه غريب، حتى الـ packets اللي واضح إنها جزء من محادثة اتسمح بيها فعليًا من كام ثانية. القيد ده بالظبط اللي الفايروولات الـ Stateful اتبنت عشان تحله.</p>
+</blockquote>
+<h2>The Limitation of Stateless Firewalls</h2>
+<p>بما إن كل packet بيتحكم عليه لوحده، الفايروول الـ Stateless مقدرش يميّز إذا كان الـ packet ده فعليًا جزء من محادثة شرعية موافق عليها قبل كده، أو حركة مرور عشوائية مش مرتبطة بأي حاجة.</p>
+<h2>Stateful Firewalls: Introducing Memory</h2>
+<p>على عكس الحارس فاقد الذاكرة اللي شرحناه في الفايروول الـ Stateless، الفايروول الـ <strong>Stateful</strong> فعليًا <strong>بيفتكر</strong>.</p>
+<p>عنده كل نفس القدرات الأساسية للفايروول الـ Stateless (يتحقق من IP، بورت، بروتوكول)، بالإضافة لحاجة أذكى بكتير: هو بيتتبع **جلسات كاملة (entire sessions)**، مش بس packets معزولة فردية.</p>
+<blockquote>
+<p>[!IMPORTANT]
+ده بالظبط السبب اللي بيخلي الفايروولات الـ Stateful هي <strong>النوع الأكثر شيوعًا</strong> المستخدم في المؤسسات الحقيقية النهارده.</p>
+</blockquote>
+<h2>The State Table: How the Firewall Remembers</h2>
+<p>إزاي الفايروول بيفتكر؟ عن طريق حاجة اسمها <strong>State Table</strong>.</p>
+<p>تخيلها زي دفتر يومية (<strong>logbook</strong>) أو قائمة ضيوف بتتبع كل محادثة نشطة بتحصل عبر الفايروول في الوقت الفعلي.</p>
+<p><strong>مثال</strong>: لما الـ client عايز يبدأ اتصال، هو بيبعت <strong>SYN packet</strong> الأول (دي الخطوة الأولى من TCP handshake، أساسًا بيقول &quot;أهلًا، عايز أكلمك&quot;). في اللحظة اللي الفايروول بيشوف فيها الـ SYN packet ده، هو بيعمل سجل (<strong>entry</strong>) جديد في الـ state table عشان يبدأ يتتبع المحادثة دي بالتحديد:</p>
+<table>
+<thead>
+<tr>
+<th>Src IP</th>
+<th>Src Port</th>
+<th>Dst IP</th>
+<th>Dst Port</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1.1.1.1</td>
+<td>54236</td>
+<td>2.2.2.2</td>
+<td>80</td>
+<td>SYN_SENT</td>
+</tr>
+</tbody></table>
+<h2>Watching the Conversation Evolve</h2>
+<p>الـ state table مش ثابت، هو بيتحدث كل ما المحادثة بتتقدم.</p>
+<p>اللي بيحصل بعد كده: لما السيرفر يرد بـ <strong>SYN-ACK packet</strong> (الخطوة التانية من الـ handshake)، الفايروول بيحدّث نفس السجل ده عشان يعكس إن الاتصال بيتقدم. بمجرد ما الـ client يبعت الـ <strong>ACK</strong> النهائي ويكتمل الـ TCP 3-way handshake، الفايروول بيغيّر حالة الاتصال لـ <strong>ESTABLISHED</strong>.</p>
+<p>دلوقتي الفايروول عارف إن حركة المرور دي بتطابق اتصال TCP اكتمل بنجاح الـ 3-way handshake العادي بتاعه.</p>
+<h2>Why This Matters: The Security Benefit</h2>
+<p>القدرة دي على التتبع بتخلي الفايروولات الـ Stateful تلاحظ حاجة الفايروولات الـ Stateless بتفوّتها تمامًا: <strong>packets عشوائية غير مرغوب فيها من غير جلسة مطابقة (unsolicited packets with no matching session)</strong>.</p>
+<p><strong>مثال</strong>: تخيل شبكتك فجأة استقبلت <strong>ACK packet</strong> عشوائي من العدم، مفيش SYN سابق، مفيش SYN-ACK سابق، مفيش حاجة. ده ممكن يكون مهاجم بيحاول يهرّب حركة مرور، يمسح شبكتك، أو يستغل حاجة.</p>
+<table>
+<thead>
+<tr>
+<th>نوع الفايروول</th>
+<th>رد الفعل تجاه الـ ACK العشوائي</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Stateless Firewall</strong></td>
+<td>بيتحقق من الـ header، الـ IP يبان تمام، البورت يبان تمام، البروتوكول يبان تمام، فبيسمح بمروره. مفهوش أي فكرة إن الـ packet ده مش بتاع أي محادثة حقيقية جارية.</td>
+</tr>
+<tr>
+<td><strong>Stateful Firewall</strong></td>
+<td>بيتحقق من الـ state table بتاعه الأول، بيلاقي مفيش جلسة نشطة مطابقة لـ ACK packet ده، فبيدرك فورًا إن فيه حاجة غلط ويرفضه (<strong>drops it</strong>).</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+المهاجمين غالبًا بيبعتوا packets غريبة أو خارجة عن التسلسل الطبيعي عشان يفحصوا الشبكات أو يتجاوزوا فلاتر بسيطة، الفايروولات الـ Stateful بتلاحظ ده لأنها عارفة الفرق بين جزء من محادثة حقيقية، وpacket عشوائي بيتظاهر إنه ينتمي ليها.</p>
+</blockquote>
+<h2>Stateless vs. Stateful: In Short</h2>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>Stateless Firewall</th>
+<th>Stateful Firewall</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>السلوك الأساسي</td>
+<td>يفحص كل packet بشكل مستقل، بدون أي ذاكرة</td>
+<td>يتتبع الحالة الكاملة للاتصال ويقرر بناءً على الجلسة كلها</td>
+</tr>
+<tr>
+<td>القرار مبني على</td>
+<td>الـ packet المفرد لوحده</td>
+<td>الجلسة (session) بأكملها</td>
+</tr>
+<tr>
+<td>اكتشاف packets عشوائية</td>
+<td>لا يقدر يميزها عن حركة مرور شرعية</td>
+<td>يكتشفها فورًا لعدم وجود جلسة مطابقة</td>
+</tr>
+</tbody></table>
+<h2>Cleaning Up the State Table</h2>
+<p>تفصيلة إضافية مهمة: الفايروولات الـ Stateful كمان بتنضّف نفسها بعد ما تخلص.</p>
+<p>لما بيشوف <strong>FIN packet</strong> (طبيعي ومهذب، معناه &quot;أنا خلصت الكلام، سلام&quot;)، أو <strong>RST packet</strong> (إعادة ضبط مفاجئة، الاتصال اتنهى بشكل حاد)، الفايروول بيفهم إن الجلسة انتهت وبيشيل السجل ده من الـ state table.</p>
+<p>ده بيخلي الجدول نظيف، وبيمنعه من إنه يتملى بمحادثات ميتة ومنتهية.</p>
+<h2>Full Step-by-Step Walkthrough</h2>
+<p>هنتتبع اتصال حقيقي كامل من البداية للنهاية، خطوة بخطوة، وهنوضح بالظبط إيه اللي الفايروول بيعمله في كل مرحلة. ده بالظبط نوع السيناريو اللي محتاج تتخيله في دماغك كـ <strong>SOC Analyst</strong>.</p>
+<h3>The Request Begins</h3>
+<p><strong>الخطوة 1: الطلب بيبدأ</strong></p>
+<p>جهاز PC عايز يزور موقع إلكتروني، فبيبعت <strong>TCP SYN packet</strong> موجّه لبورت 80 (حركة مرور الويب) على سيرفر ويب خارجي.</p>
+<p><strong>الخطوة 2: الفايروول بيفحص الاتجاه والنية</strong></p>
+<p>الفايروول بيبص على الـ packet ده وبيفهم: &quot;تمام، حركة المرور دي رايحة من <strong>جوه</strong> شبكتنا <strong>لبرة</strong> للإنترنت على بورت 80، ده محاولة تصفح ويب عادية.&quot;</p>
+<h3>Checking the State Table First</h3>
+<p><strong>الخطوة 3: التحقق من الـ state table الأول</strong></p>
+<p>قبل ما يعمل أي حاجة تانية، الفايروول بيتحقق من الـ state table بتاعه: &quot;عندي جلسة نشطة مطابقة لده أصلًا؟&quot; بما إن ده اتصال جديد تمامًا، الإجابة هي &quot;مفيش تطابق موجود&quot;، مفيش حاجة موجودة لسه لمحادثة PC-لسيرفر بالتحديد دي.</p>
+<p><strong>الخطوة 4: الرجوع لقاعدة القواعد الفعلية</strong></p>
+<p>بما إنه مفيش جلسة موجودة، الفايروول دلوقتي بيتحقق من قاعدة القواعد العادية بتاعته (الـ ACL) عشان يشوف: &quot;الـ PC الداخلي ده أصلًا مسموحله يوصل للإنترنت على بورت 80؟&quot; هو بيلاقي rule مطابقة بتقول &quot;أيوه، النوع ده من حركة المرور مسموح بيه.&quot;</p>
+<h3>Creating the Session</h3>
+<p><strong>الخطوة 5: إنشاء الجلسة</strong></p>
+<p>دلوقتي الفايروول بياخد التفاصيل من الـ SYN packet ده (IP المصدر، بورت المصدر، IP الوجهة، بورت الوجهة) وبيعمل سجل جديد تمامًا في الـ state table. الـ packet بعد كده بيتوجّه (<strong>forwarded</strong>) لسيرفر الويب الفعلي.</p>
+<blockquote>
+<p>[!IMPORTANT]
+لاحظ ترتيب العمليات: الـ state table بيتفحص <strong>الأول</strong>، وبس لو مفيش تطابق، <strong>بعد كده</strong> بيتفحص قاعدة القواعد بالكامل. ده مهم جدًا للأداء، لأن فحص الـ state table أسرع بكتير من تقييم قائمة قواعد كاملة كل مرة.</p>
+</blockquote>
+<h3>Completing the Handshake</h3>
+<p><strong>الخطوة 6: السيرفر بيرد</strong></p>
+<p>سيرفر الويب بيرد بـ <strong>SYN-ACK packet</strong>، متوجّه راجع للـ PC الأصلي.</p>
+<p><strong>الخطوة 7: الفايروول بيفحص الرد</strong></p>
+<p>لما الـ SYN-ACK packet ده يوصل للفايروول، هو <strong>مش بس</strong> بيتحقق من قاعدة القواعد تاني، بدل كده، هو بيقارن تفاصيل الـ packet ده بالسجل الموجود أصلًا اللي عمله في الـ state table. هو بيتحقق من حاجات زي: الرد ده جاي من الـ IP الصحيح اللي كان متوقعه؟ رقم البورت صحيح؟ ده بيطابق الجلسة اللي هو بيتتبعها؟</p>
+<p><strong>الخطوة 8: التطابق مؤكد، الجدول بيتحدث</strong></p>
+<p>لو كل حاجة مطابقة صح، الفايروول بيحدّث سجل الـ state table ده بعد ما الاتصال يتأسس ويرد بـ ACK (بيغيّر حالته، زي ما شفنا قبل كده، لـ <strong>ESTABLISHED</strong>).</p>
+<h3>The Big Shortcut</h3>
+<p><strong>الخطوة 9: الاختصار الكبير، ده جوهر الموضوع كله</strong></p>
+<p>من دلوقتي فصاعدًا، <strong>كل الـ packets المستقبلية</strong> بين الـ PC ده والسيرفر ده <strong>مش هتتفحص ضد قواعد الفايروول (ACL) خالص</strong>. بدل كده، الفايروول بس بيفحصها بسرعة ضد سجل الـ state table، وده أسرع بكتير.</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>أهم جملة في القسم كله</strong>: في الفايروول الـ Stateful، بس <strong>الـ packet الأول</strong> بتاع الاتصال هو اللي بيتقيّم بالكامل ضد قاعدة القواعد. أي packet بعد كده بيعتمد على سجل الـ state table بدل كده. ده بالظبط اللي بيخلي الفايروولات الـ Stateful أذكى <strong>وأكفأ</strong> بكتير من إنها تعيد فحص كل packet فردي ضد قائمة طويلة من القواعد كل مرة.</p>
+</blockquote>
+<h2>Connection Lifecycle Diagram</h2>
+<p>المخطط التالي بيوضح دورة حياة اتصال كامل بالتفصيل من خلال فايروول Stateful:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;PC Sends SYN Packet&lt;br/&gt;To Web Server Port 80&quot;] --&gt; B[&quot;Firewall Checks State Table&lt;br/&gt;No Match Found&quot;]
+    B --&gt; C[&quot;Firewall Checks Rule Base ACL&lt;br/&gt;Traffic is Allowed&quot;]
+    C --&gt; D[&quot;New State Table Entry Created&lt;br/&gt;State: SYN_SENT&quot;]
+    D --&gt; E[&quot;Packet Forwarded to Server&quot;]
+    E --&gt; F[&quot;Server Replies With SYN-ACK&quot;]
+    F --&gt; G[&quot;Firewall Compares Reply&lt;br/&gt;Against Existing State Table Entry&quot;]
+    G --&gt; H[&quot;Client Sends Final ACK&lt;br/&gt;State Updated to ESTABLISHED&quot;]
+    H --&gt; I[&quot;All Future Packets&lt;br/&gt;Checked Against State Table Only&lt;br/&gt;Not Against Full Rule Base&quot;]
+    I --&gt; J[&quot;FIN or RST Packet Received&lt;br/&gt;Session Ends, Entry Removed&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>فهم الفرق بين الفايروولات الـ Stateless والـ Stateful له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>SOC</strong>، تخيّل دورة حياة الاتصال كاملة (زي المخطط أعلاه) بيساعد في فهم ليه بعض التنبيهات بتتفعّل، خصوصًا لما packet عشوائي بيتحظر لعدم وجود جلسة مطابقة.</li>
+<li>في مجال <strong>Network Security Engineering</strong>، اختيار نوع الفايروول المناسب (غالبًا Stateful للمؤسسات الحديثة) جزء أساسي من تصميم بنية الشبكة الآمنة.</li>
+<li>في مجال <strong>Pentesting</strong>، فهم إزاي الفايروولات الـ Stateful بتتحقق من الـ state table بيساعد في تصميم اختبارات لمحاولة اكتشاف نقاط ضعف في إعداد الجدول ده نفسه.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Stateless Firewall</strong></td>
+<td>فايروول بسيط يفحص كل حزمة بشكل مستقل تمامًا، بدون أي ذاكرة لحركة المرور السابقة.</td>
+</tr>
+<tr>
+<td><strong>ACL (Access Control List)</strong></td>
+<td>قائمة القواعد المستخدمة لفلترة حركة المرور في الفايروولات الـ stateless والـ routers.</td>
+</tr>
+<tr>
+<td><strong>Stateful Firewall</strong></td>
+<td>فايروول يتتبع الحالة الكاملة للاتصال عبر جلسات كاملة، وليس فقط حزم فردية معزولة.</td>
+</tr>
+<tr>
+<td><strong>State Table</strong></td>
+<td>جدول يسجل كل الجلسات النشطة التي يديرها الفايروول في الوقت الفعلي.</td>
+</tr>
+<tr>
+<td><strong>SYN_SENT</strong></td>
+<td>حالة في الـ state table تشير إلى إرسال حزمة SYN وبدء محاولة اتصال جديدة.</td>
+</tr>
+<tr>
+<td><strong>ESTABLISHED</strong></td>
+<td>حالة في الـ state table تشير إلى اكتمال الـ 3-way handshake بنجاح.</td>
+</tr>
+<tr>
+<td><strong>FIN Packet</strong></td>
+<td>حزمة تشير إلى الإنهاء الطبيعي والمهذب لاتصال TCP.</td>
+</tr>
+<tr>
+<td><strong>RST Packet</strong></td>
+<td>حزمة تشير إلى إنهاء مفاجئ وحاد لاتصال TCP.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Stateless Firewall</strong> بيفحص كل packet بشكل مستقل تمامًا، من غير أي ذاكرة لحركة مرور سابقة، وبيعتمد بس على فحص الـ headers (IP، بورت، بروتوكول) اللي بتتحدد من خلال قائمة قواعد اسمها <strong>ACL</strong>.</li>
+<li><strong>Stateful Firewall</strong> بيتتبع الجلسات الكاملة من خلال <strong>State Table</strong>، بيبدأ بحالة <code>SYN_SENT</code> وبيتقدم لـ <code>ESTABLISHED</code> بمجرد اكتمال الـ 3-way handshake.</li>
+<li>الميزة الأمنية الأساسية للفايروول الـ Stateful إنه يقدر يكتشف ويرفض packets عشوائية (زي ACK بدون SYN سابق) مالهاش أي جلسة مطابقة، وده حاجة الفايروول الـ Stateless مش قادر يعملها.</li>
+<li>الفايروول الـ Stateful كمان بينضّف نفسه، بيشيل سجلات الـ state table لما يشوف <strong>FIN</strong> أو <strong>RST</strong> packet يدل على انتهاء الجلسة.</li>
+<li>في الاتصال الحقيقي، الفايروول بيتحقق من الـ state table <strong>أولًا</strong>، وبس لو مفيش تطابق، بيرجع لقاعدة القواعد الكاملة (<strong>ACL</strong>).</li>
+<li><strong>الجوهر الحقيقي للموضوع</strong>: بس الـ packet الأول من أي اتصال بيتقيّم بالكامل ضد قاعدة القواعد، وكل packet بعد كده بيعتمد على سجل الـ state table بدل كده، وده اللي بيخلي الفايروولات الـ Stateful أذكى وأكفأ في نفس الوقت.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Stateless vs. Stateful Firewalls</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Basic understanding of firewalls, firewall rules, and the TCP 3-Way Handshake</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong><br> You&#39;ll understand the fundamental difference between a firewall that has no memory (<strong>Stateless</strong>) and one that tracks sessions in full (<strong>Stateful</strong>), and we&#39;ll walk step by step through a complete real-world example showing how a Stateful firewall manages the state table from the first SYN until the connection ends.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define a <strong>Stateless Firewall</strong> and explain why it treats every packet as a stranger.</li>
+<li>Explain what a <strong>Stateful Firewall</strong> is and how it uses a <strong>State Table</strong> to track entire sessions.</li>
+<li>Trace how a state table entry evolves through the stages of a TCP connection: <code>SYN_SENT → ESTABLISHED</code>.</li>
+<li>Explain the specific security benefit stateful firewalls provide that stateless firewalls miss.</li>
+<li>Walk through a complete real-world connection step by step, from the initial SYN packet to the shortcut used for all subsequent packets.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/stateless-vs-stateful-firewalls/#connection-lifecycle-diagram">Connection Lifecycle Diagram</a></li>
+<li><a href="notes/intro/stateless-vs-stateful-firewalls/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/stateless-vs-stateful-firewalls/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/stateless-vs-stateful-firewalls/#16-summary">Summary</a></li>
+</ul>
+<h2>Stateless Firewalls: The Basics</h2>
+<p>A <strong>Stateless Firewall</strong> is the simplest type of firewall there is, with no extra bells and whistles (<strong>no-frills</strong>). It&#39;s so simple that even an ordinary <strong>router</strong> can act as a firewall if it&#39;s configured with filtering rules.</p>
+<h2>The Key Concept: No Memory</h2>
+<p>The core concept here is the <strong>absence of memory (no memory)</strong>.</p>
+<p>The word <strong>Stateless</strong> literally means &quot;without state,&quot; meaning this firewall has no memory of any previous traffic.</p>
+<p>Every packet that arrives is judged completely independently, as if it were the first packet the firewall had ever seen, even if it&#39;s actually packet number 500 in an ongoing conversation between two machines.</p>
+<blockquote>
+<p>[!NOTE]
+Imagine a security guard with <strong>amnesia</strong> who forgets everything that happened every 5 seconds. Someone walks in wearing a visitor badge; the guard checks the badge and lets them in. That person walks out and comes back two seconds later, and the guard checks the badge all over again, because he doesn&#39;t remember seeing them before. No memory, no context, no &quot;wait, I already let this person in, and they just went back to their car.&quot;</p>
+</blockquote>
+<h2>What a Stateless Firewall Can Actually Check</h2>
+<p>A Stateless firewall only looks at the <strong>Layer 3 (IP layer)</strong> and <strong>Layer 4 (Transport layer)</strong> headers.</p>
+<p>That includes: the source IP address, the destination IP address, the source port, the destination port, and the protocol. It&#39;s essentially the same filtering capability we covered earlier under the name <strong>Shallow Inspection</strong>.</p>
+<h2>The ACL: Naming the Rule List</h2>
+<p>The list of rules used for this filtering has a name: <strong>ACL — Access Control List</strong>.</p>
+<p>The term is very common, especially with routers (Cisco routers, for example, use ACLs extensively).</p>
+<blockquote>
+<p>[!IMPORTANT]
+Stateless firewalls are fast and simple, but they treat every packet as a stranger, even packets that are clearly part of a conversation that was already allowed a few seconds ago. That&#39;s exactly the limitation Stateful firewalls were built to solve.</p>
+</blockquote>
+<h2>The Limitation of Stateless Firewalls</h2>
+<p>Since every packet is judged on its own, a Stateless firewall can&#39;t tell whether a packet is actually part of a legitimate, previously approved conversation or random traffic unrelated to anything.</p>
+<h2>Stateful Firewalls: Introducing Memory</h2>
+<p>Unlike the amnesiac guard we described for the Stateless firewall, a <strong>Stateful</strong> firewall actually <strong>remembers</strong>.</p>
+<p>It has all the same basic capabilities as a Stateless firewall (checking IP, port, protocol), plus something much smarter: it tracks <strong>entire sessions</strong>, not just isolated individual packets.</p>
+<blockquote>
+<p>[!IMPORTANT]
+That&#39;s exactly why Stateful firewalls are <strong>the most common type</strong> used in real organizations today.</p>
+</blockquote>
+<h2>The State Table: How the Firewall Remembers</h2>
+<p>How does the firewall remember? Through something called the <strong>State Table</strong>.</p>
+<p>Think of it as a <strong>logbook</strong> or a guest list that tracks every active conversation passing through the firewall in real time.</p>
+<p><strong>Example</strong>: when the client wants to start a connection, it first sends a <strong>SYN packet</strong> (the first step of the TCP handshake, basically saying &quot;Hi, I want to talk to you&quot;). The moment the firewall sees that SYN packet, it creates a new <strong>entry</strong> in the state table to start tracking that specific conversation:</p>
+<table>
+<thead>
+<tr>
+<th>Src IP</th>
+<th>Src Port</th>
+<th>Dst IP</th>
+<th>Dst Port</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1.1.1.1</td>
+<td>54236</td>
+<td>2.2.2.2</td>
+<td>80</td>
+<td>SYN_SENT</td>
+</tr>
+</tbody></table>
+<h2>Watching the Conversation Evolve</h2>
+<p>The state table isn&#39;t static; it&#39;s updated as the conversation progresses.</p>
+<p>Here&#39;s what happens next: when the server replies with a <strong>SYN-ACK packet</strong> (the second step of the handshake), the firewall updates that same entry to reflect that the connection is progressing. Once the client sends the final <strong>ACK</strong> and the TCP 3-way handshake is complete, the firewall changes the connection&#39;s state to <strong>ESTABLISHED</strong>.</p>
+<p>Now the firewall knows this traffic matches a TCP connection that successfully completed its normal 3-way handshake.</p>
+<h2>Why This Matters: The Security Benefit</h2>
+<p>This tracking ability lets Stateful firewalls notice something Stateless firewalls miss entirely: <strong>unsolicited packets with no matching session</strong>.</p>
+<p><strong>Example</strong>: imagine your network suddenly receives a random <strong>ACK packet</strong> out of nowhere, with no prior SYN, no prior SYN-ACK, nothing. That could be an attacker trying to sneak traffic through, scan your network, or exploit something.</p>
+<table>
+<thead>
+<tr>
+<th>Firewall Type</th>
+<th>Reaction to the Random ACK</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Stateless Firewall</strong></td>
+<td>It checks the header: the IP looks fine, the port looks fine, the protocol looks fine, so it lets it through. It has no idea this packet doesn&#39;t belong to any real ongoing conversation.</td>
+</tr>
+<tr>
+<td><strong>Stateful Firewall</strong></td>
+<td>It checks its state table first, finds no active session matching this ACK packet, immediately realizes something is wrong, and rejects it (<strong>drops it</strong>).</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Attackers often send odd or out-of-sequence packets to probe networks or bypass simple filters. Stateful firewalls notice this because they know the difference between part of a real conversation and a random packet pretending to belong to one.</p>
+</blockquote>
+<h2>Stateless vs. Stateful: In Short</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Stateless Firewall</th>
+<th>Stateful Firewall</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Core behavior</td>
+<td>Inspects every packet independently, without any memory</td>
+<td>Tracks the full state of the connection and decides based on the whole session</td>
+</tr>
+<tr>
+<td>Decision based on</td>
+<td>The single packet on its own</td>
+<td>The entire session</td>
+</tr>
+<tr>
+<td>Detecting random packets</td>
+<td>Can&#39;t distinguish them from legitimate traffic</td>
+<td>Detects them immediately because there&#39;s no matching session</td>
+</tr>
+</tbody></table>
+<h2>Cleaning Up the State Table</h2>
+<p>An important extra detail: Stateful firewalls also clean up after themselves.</p>
+<p>When the firewall sees a <strong>FIN packet</strong> (normal and polite, meaning &quot;I&#39;m done talking, bye&quot;) or an <strong>RST packet</strong> (an abrupt reset; the connection was ended sharply), it understands the session is over and removes that entry from the state table.</p>
+<p>This keeps the table clean and prevents it from filling up with dead, finished conversations.</p>
+<h2>Full Step-by-Step Walkthrough</h2>
+<p>We&#39;ll trace a complete real connection from start to finish, step by step, and show exactly what the firewall does at each stage. This is exactly the kind of scenario you need to be able to picture in your head as a <strong>SOC Analyst</strong>.</p>
+<h3>The Request Begins</h3>
+<p><strong>Step 1: The request begins</strong></p>
+<p>A PC wants to visit a website, so it sends a <strong>TCP SYN packet</strong> addressed to port 80 (web traffic) on an external web server.</p>
+<p><strong>Step 2: The firewall checks direction and intent</strong></p>
+<p>The firewall looks at this packet and understands: &quot;OK, this traffic is going from <strong>inside</strong> our network <strong>out</strong> to the internet on port 80; it&#39;s a normal web browsing attempt.&quot;</p>
+<h3>Checking the State Table First</h3>
+<p><strong>Step 3: Checking the state table first</strong></p>
+<p>Before doing anything else, the firewall checks its state table: &quot;Do I already have an active session matching this?&quot; Since this is a brand-new connection, the answer is &quot;no match found&quot;; nothing exists yet for this specific PC-to-server conversation.</p>
+<p><strong>Step 4: Falling back to the actual rule base</strong></p>
+<p>Since there&#39;s no existing session, the firewall now checks its regular rule base (the ACL) to see: &quot;Is this internal PC even allowed to reach the internet on port 80?&quot; It finds a matching rule that says &quot;Yes, this type of traffic is allowed.&quot;</p>
+<h3>Creating the Session</h3>
+<p><strong>Step 5: Creating the session</strong></p>
+<p>Now the firewall takes the details from that SYN packet (source IP, source port, destination IP, destination port) and creates a brand-new entry in the state table. The packet is then <strong>forwarded</strong> to the actual web server.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Notice the order of operations: the state table is checked <strong>first</strong>, and only if there&#39;s no match is the full rule base checked <strong>after that</strong>. This is very important for performance, because checking the state table is much faster than evaluating an entire rule list every time.</p>
+</blockquote>
+<h3>Completing the Handshake</h3>
+<p><strong>Step 6: The server replies</strong></p>
+<p>The web server replies with a <strong>SYN-ACK packet</strong> addressed back to the original PC.</p>
+<p><strong>Step 7: The firewall inspects the reply</strong></p>
+<p>When that SYN-ACK packet reaches the firewall, it <strong>doesn&#39;t just</strong> check the rule base again. Instead, it compares the details of this packet with the existing entry it created in the state table. It checks things like: Is this reply coming from the correct IP it was expecting? Is the port number correct? Does it match the session it&#39;s tracking?</p>
+<p><strong>Step 8: Match confirmed, the table is updated</strong></p>
+<p>If everything matches correctly, the firewall updates that state table entry once the connection is established and the client replies with an ACK (changing its state, as we saw earlier, to <strong>ESTABLISHED</strong>).</p>
+<h3>The Big Shortcut</h3>
+<p><strong>Step 9: The big shortcut, the heart of the whole topic</strong></p>
+<p>From now on, <strong>all future packets</strong> between this PC and this server <strong>won&#39;t be checked against the firewall rules (ACL) at all</strong>. Instead, the firewall just quickly checks them against the state table entry, which is much faster.</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>The most important sentence in this whole section</strong>: in a Stateful firewall, only <strong>the first packet</strong> of a connection is fully evaluated against the rule base. Every packet after that relies on the state table entry instead. That&#39;s exactly what makes Stateful firewalls much smarter <strong>and more efficient</strong> than re-checking every individual packet against a long list of rules every time.</p>
+</blockquote>
+<h2>Connection Lifecycle Diagram</h2>
+<p>The following diagram shows the complete lifecycle of a connection through a Stateful firewall in detail:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;PC Sends SYN Packet&lt;br/&gt;To Web Server Port 80&quot;] --&gt; B[&quot;Firewall Checks State Table&lt;br/&gt;No Match Found&quot;]
+    B --&gt; C[&quot;Firewall Checks Rule Base ACL&lt;br/&gt;Traffic is Allowed&quot;]
+    C --&gt; D[&quot;New State Table Entry Created&lt;br/&gt;State: SYN_SENT&quot;]
+    D --&gt; E[&quot;Packet Forwarded to Server&quot;]
+    E --&gt; F[&quot;Server Replies With SYN-ACK&quot;]
+    F --&gt; G[&quot;Firewall Compares Reply&lt;br/&gt;Against Existing State Table Entry&quot;]
+    G --&gt; H[&quot;Client Sends Final ACK&lt;br/&gt;State Updated to ESTABLISHED&quot;]
+    H --&gt; I[&quot;All Future Packets&lt;br/&gt;Checked Against State Table Only&lt;br/&gt;Not Against Full Rule Base&quot;]
+    I --&gt; J[&quot;FIN or RST Packet Received&lt;br/&gt;Session Ends, Entry Removed&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>Understanding the difference between Stateless and Stateful firewalls has direct applications across several career paths:</p>
+<ul>
+<li>In the <strong>SOC</strong>, picturing the complete connection lifecycle (like the diagram above) helps you understand why certain alerts fire, especially when a random packet is blocked because there&#39;s no matching session.</li>
+<li>In <strong>Network Security Engineering</strong>, choosing the right type of firewall (usually Stateful for modern organizations) is a core part of designing a secure network architecture.</li>
+<li>In <strong>Pentesting</strong>, understanding how Stateful firewalls check the state table helps in designing tests that try to uncover weaknesses in how that table itself is configured.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Stateless Firewall</strong></td>
+<td>A simple firewall that inspects each packet completely independently, without any memory of previous traffic.</td>
+</tr>
+<tr>
+<td><strong>ACL (Access Control List)</strong></td>
+<td>The list of rules used to filter traffic in stateless firewalls and routers.</td>
+</tr>
+<tr>
+<td><strong>Stateful Firewall</strong></td>
+<td>A firewall that tracks the full state of a connection across entire sessions, not just isolated individual packets.</td>
+</tr>
+<tr>
+<td><strong>State Table</strong></td>
+<td>A table that records every active session the firewall is managing in real time.</td>
+</tr>
+<tr>
+<td><strong>SYN_SENT</strong></td>
+<td>A state in the state table indicating that a SYN packet was sent and a new connection attempt has started.</td>
+</tr>
+<tr>
+<td><strong>ESTABLISHED</strong></td>
+<td>A state in the state table indicating that the 3-way handshake completed successfully.</td>
+</tr>
+<tr>
+<td><strong>FIN Packet</strong></td>
+<td>A packet indicating the normal, polite termination of a TCP connection.</td>
+</tr>
+<tr>
+<td><strong>RST Packet</strong></td>
+<td>A packet indicating an abrupt, sharp termination of a TCP connection.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>A <strong>Stateless Firewall</strong> inspects every packet completely independently, without any memory of previous traffic, and relies only on inspecting the headers (IP, port, protocol), as defined by a rule list called an <strong>ACL</strong>.</li>
+<li>A <strong>Stateful Firewall</strong> tracks entire sessions through a <strong>State Table</strong>, starting with the <code>SYN_SENT</code> state and moving to <code>ESTABLISHED</code> once the 3-way handshake is complete.</li>
+<li>The main security advantage of a Stateful firewall is that it can detect and reject random packets (such as an ACK with no prior SYN) that have no matching session, something a Stateless firewall can&#39;t do.</li>
+<li>A Stateful firewall also cleans up after itself, removing state table entries when it sees a <strong>FIN</strong> or <strong>RST</strong> packet signaling the end of the session.</li>
+<li>In a real connection, the firewall checks the state table <strong>first</strong>, and only if there&#39;s no match does it fall back to the full rule base (<strong>ACL</strong>).</li>
+<li><strong>The real heart of the topic</strong>: only the first packet of any connection is fully evaluated against the rule base, and every packet after that relies on the state table entry instead, which is what makes Stateful firewalls both smarter and more efficient.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/firewall-rules-and-policies/"><small>Previous</small>Firewall Rules &amp; Policies</a>
+        <a class="next" href="notes/intro/packet-inspection-types/"><small>Next</small>Packet Inspection Types</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

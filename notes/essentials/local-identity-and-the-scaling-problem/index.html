@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Identity &amp; the Scaling Problem | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand exactly what a user account is, why systems distinguish between an admin and a standard user, and why managing identity at the level of…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/local-identity-and-the-scaling-problem/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/local-identity-and-the-scaling-problem/">
+<meta property="og:title" content="Local Identity &amp; the Scaling Problem | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand exactly what a user account is, why systems distinguish between an admin and a standard user, and why managing identity at the level of…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/local-identity-and-the-scaling-problem.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Local Identity &amp; the Scaling Problem, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Local Identity & the Scaling Problem","description":"You'll understand exactly what a user account is, why systems distinguish between an admin and a standard user, and why managing identity at the level of…","url":"https://ammaryasser28.github.io/notes/essentials/local-identity-and-the-scaling-problem/","image":"https://ammaryasser28.github.io/og/essentials/local-identity-and-the-scaling-problem.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-09-30"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Local Identity & the Scaling Problem","item":"https://ammaryasser28.github.io/notes/essentials/local-identity-and-the-scaling-problem/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Local Identity &amp; the Scaling Problem</li></ol></nav>
+      <header class="note-head"><h1>Local Identity &amp; the Scaling Problem</h1>
+        <p class="meta">Cybersecurity Essentials · Active Directory &amp; Privileged Access · Note 18 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Local Identity and the Scaling Problem</td>
+<td>Beginner</td>
+<td>~15 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم إيه هو الـ user account بالظبط، ليه الأنظمة بتفرق بين admin وstandard user، وليه إدارة الهوية على مستوى الجهاز الواحد بتنهار تماماً لما نوصل لشركة فيها مئات الأجهزة.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what a <strong>user account</strong> is and how the operating system uses it to answer &quot;who are you?&quot; at every login.</li>
+<li>Locate and inspect local user accounts on both <strong>Windows</strong> and <strong>Linux</strong>.</li>
+<li>Differentiate between an <strong>administrator/root</strong> account and a <strong>standard user</strong> account, and explain why the separation exists.</li>
+<li>Describe the four core problems that appear when an organization tries to manage identity across hundreds of separate computers.</li>
+<li>Explain what a <strong>Workgroup</strong> is, and why it solves visibility but not identity management.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#why-multiple-accounts-exist">Why Multiple Accounts Exist</a><ul>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#administrator-and-root-versus-standard-user">Administrator and Root Versus Standard User</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#why-the-separation-exists">Why the Separation Exists</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#checking-your-own-account-role">Checking Your Own Account Role</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#scaling-the-problem-one-computer-versus-500">Scaling the Problem: One Computer Versus 500</a><ul>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#problem-1-no-single-login">Problem 1: No Single Login</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#problem-2-no-central-control">Problem 2: No Central Control</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#problem-3-no-consistent-rules">Problem 3: No Consistent Rules</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#problem-4-no-visibility">Problem 4: No Visibility</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#before-active-directory-the-workgroup">Before Active Directory: The Workgroup</a><ul>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#what-a-workgroup-is">What a Workgroup Is</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#why-a-workgroup-is-not-enough-for-a-company">Why a Workgroup Is Not Enough for a Company</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#summary">Summary</a></li>
+</ul>
+<h2>What Is a User Account</h2>
+<h3>The Core Idea</h3>
+<p>كل كمبيوتر محتاج يعرف <strong>مين اللي بيستخدمه</strong>. الـ <strong>user account</strong> هو هوية (identity) على الكمبيوتر: ليه username وpassword، وهو اللي بيحدد إنت مسموحلك تعمل إيه على الجهاز ده.</p>
+<p>Windows وLinux <strong>الاتنين شغالين بنفس المنطق</strong>. لما جهازك يشتغل، هو <strong>مش بيدخل ويسيب أي حد يستخدمه</strong>؛ هو بيسأل: <strong>مين إنت؟</strong> وبيقارن الـ password بتاعك مع اللي محفوظ عنده.</p>
+<p>بمجرد ما تدخل (login)، نظام التشغيل بيفتكر إن <strong>كل حاجة بتحصل في الـ session دي بتاعتك إنت</strong>: ملفاتك، الـ desktop بتاعك، إعدادات التطبيقات المثبتة، وصلاحياتك.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Computer starts&quot;] --&gt; B[&quot;OS asks: Who are you?&quot;]
+    B --&gt; C[&quot;User enters credentials&quot;]
+    C --&gt; D{&quot;Password matches stored value?&quot;}
+    D --&gt;|&quot;Yes&quot;| E[&quot;Session begins: files, desktop, settings, permissions all belong to this user&quot;]
+    D --&gt;|&quot;No&quot;| F[&quot;Access denied&quot;]
+</code></pre>
+<h3>One Machine, Many Accounts</h3>
+<p>جهاز فيزيائي واحد يقدر <strong>يحتوي على أكتر من حساب في نفس الوقت</strong>. تخيل كمبيوتر العيلة: الأب والأم والأولاد، كل واحد منهم يقدر يكون عنده <strong>account منفصل</strong> على نفس الجهاز. كل شخص بياخد <strong>desktop منفصل، مجلد documents منفصل، bookmarks منفصلة في المتصفح</strong>، بشكل منفصل تماماً، رغم إن الـ hardware واحد.</p>
+<h3>Practical Demo: Viewing Local Accounts</h3>
+<p>على <strong>Windows</strong>:</p>
+<pre><code class="language-text">Press Windows + R
+Type: netplwiz
+Press Enter
+</code></pre>
+<p>ده بيفتح <strong>User Accounts</strong> وبيوريك كل حساب موجود على الجهاز ده.</p>
+<p>على <strong>Linux</strong>، افتح terminal وشغّل:</p>
+<pre><code class="language-bash">cat /etc/passwd
+</code></pre>
+<p>الأمر ده بيوريك <strong>كل حساب مستخدم موجود</strong> على نظام Linux ده، سطر واحد لكل account.</p>
+<blockquote>
+<p>[!TIP]
+Try both commands on your own machine right now. On Windows, notice the &quot;Group&quot; column in netplwiz, and on Linux notice how many accounts exist beyond the one you normally log in with, including system accounts you never interact with directly.</p>
+</blockquote>
+<h2>Why Multiple Accounts Exist</h2>
+<h3>Administrator and Root Versus Standard User</h3>
+<p>مش كل الحسابات متساوية. في Windows وLinux، الحسابات ليها <strong>roles</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>System</th>
+<th>Capability</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Administrator</td>
+<td>Windows</td>
+<td>يقدر يعمل أي حاجة: تثبيت software، تغيير إعدادات النظام، إنشاء أو حذف حسابات تانية، الوصول لأي ملف</td>
+</tr>
+<tr>
+<td>Root</td>
+<td>Linux</td>
+<td>نفس الصلاحيات المطلقة، بمسمى مختلف</td>
+</tr>
+<tr>
+<td>Standard User</td>
+<td>Windows and Linux</td>
+<td>يقدر يستخدم الجهاز، يشغّل برامج، ويدير ملفاته الخاصة، لكن <strong>مايقدرش</strong> يغيّر إعدادات النظام العامة أو يثبت معظم الـ software من غير كلمة سر الـ admin</td>
+</tr>
+</tbody></table>
+<h3>Why the Separation Exists</h3>
+<p>الفصل ده <strong>موجود لأسباب أمان</strong>. لو standard user نزّل حاجة ضارة بالغلط، الضرر <strong>محدود</strong>، لأن الحساب ده أصلاً مالوش تحكم كامل في الجهاز.</p>
+<p>لو <strong>كل الناس شغالة كـ administrator طول الوقت</strong>، غلطة واحدة أو قطعة malware واحدة تقدر <strong>تسيطر على الجهاز كله فوراً</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;User downloads something dangerous by mistake&quot;] --&gt; B{&quot;Account type?&quot;}
+    B --&gt;|&quot;Standard user&quot;| C[&quot;Damage limited: no system-wide control&quot;]
+    B --&gt;|&quot;Administrator or root&quot;| D[&quot;Full system compromise possible instantly&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The separation between administrator and standard user is one of the oldest and most effective security controls in computing. It applies the principle of least privilege at the most basic level: the operating system account itself.</p>
+</blockquote>
+<h3>Checking Your Own Account Role</h3>
+<p>على <strong>Windows</strong>، في <code>netplwiz</code>، شوف عمود <strong>Group</strong> — هيكتب <strong>Administrators</strong> أو <strong>Users</strong>.</p>
+<p>على <strong>Linux</strong>، شغّل في الـ terminal:</p>
+<pre><code class="language-bash">groups
+</code></pre>
+<p>الأمر ده بيوريك أنهي groups حسابك عضو فيها. لو شفت <strong><code>sudo</code></strong> في القايمة، ده معناه إن الحساب عنده <strong>صلاحيات admin-level</strong>.</p>
+<h2>Scaling the Problem: One Computer Versus 500</h2>
+<p>كل اللي شرحناه لحد دلوقتي بيشتغل كويس على <strong>جهاز واحد</strong>. لكن تخيل شركة فيها <strong>500 جهاز موظفين</strong>، وكل جهاز عنده <strong>حسابات محلية منفصلة تماماً</strong>، غير متصلة بأي جهاز تاني. أربع مشاكل بتظهر فوراً:</p>
+<h3>Problem 1: No Single Login</h3>
+<p>لو أحمد شغال على <strong>Desk A</strong> النهاردة، وعلى <strong>Desk B</strong> بكرة، هو محتاج <strong>حساب منفصل</strong> يتعمل على كل جهاز ممكن يستخدمه، بـ <strong>password منفصل</strong> يفتكره على كل واحد.</p>
+<h3>Problem 2: No Central Control</h3>
+<p>لو الشركة عايزة تفصل موظف وتقفل الوصول بتاعه <strong>فوراً</strong>، الـ IT محتاجين يروحوا <strong>لكل الـ 500 جهاز واحد واحد</strong> ويمسحوا الحساب، أو يتمنوا إن الشخص ده عمره ما لمس جهاز معين.</p>
+<h3>Problem 3: No Consistent Rules</h3>
+<p>لو الشركة عايزة كل password يكون <strong>10 حروف على الأقل</strong>، حد لازم <strong>يظبط الإعداد ده يدوياً على كل جهاز، 500 مرة</strong>.</p>
+<h3>Problem 4: No Visibility</h3>
+<p>مفيش <strong>مكان واحد</strong> تشوف فيه مين عنده حساب، مين admin، أو مين دخل على أنهي جهاز.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;500 employee computers&quot;] --&gt; B[&quot;Each has its own separate local accounts&quot;]
+    B --&gt; C[&quot;Problem 1: No single login across machines&quot;]
+    B --&gt; D[&quot;Problem 2: No central control to revoke access&quot;]
+    B --&gt; E[&quot;Problem 3: No consistent rules across machines&quot;]
+    B --&gt; F[&quot;Problem 4: No visibility into who has what access&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+This is the core problem Active Directory exists to solve: managing identity and access at scale, from one central place. Every concept in the rest of this series builds on solving exactly these four problems.</p>
+</blockquote>
+<h2>Before Active Directory: The Workgroup</h2>
+<h3>What a Workgroup Is</h3>
+<p>قبل Active Directory، Windows كان عنده طريقة أبسط تخلي الأجهزة تتعرف على بعضها في نفس الشبكة: <strong>Workgroup</strong>.</p>
+<p>الـ <strong>Workgroup</strong> هو مجرد <strong>اسم</strong> بيشترك فيه مجموعة أجهزة Windows، عشان يقدروا يشوفوا بعض على الشبكة المحلية (مثلاً لمشاركة ملفات أو printer).</p>
+<p>ده <strong>كل اللي هو ده فعلاً</strong>: workgroup <strong>مالوش central authority، ولا حسابات مشتركة، ولا password مركزي</strong>. كل جهاز في الـ workgroup <strong>لسه بيدير حساباته المحلية بشكل مستقل تماماً</strong>، بالظبط زي ما شرحنا في القسمين اللي فاتوا.</p>
+<p>اسم الـ workgroup هو مجرد <strong>label للتجميع</strong>، شبه إنك تحط أجهزة في نفس &quot;الحي&quot; المرئي على الشبكة.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph WG[&quot;Workgroup: same network visibility&quot;]
+        A[&quot;Computer A: independent local accounts&quot;]
+        B[&quot;Computer B: independent local accounts&quot;]
+        C[&quot;Computer C: independent local accounts&quot;]
+    end
+    A -.-&gt;|&quot;Can see and share files/printers&quot;| B
+    B -.-&gt;|&quot;Can see and share files/printers&quot;| C
+</code></pre>
+<p>بشكل افتراضي (<strong>by default</strong>)، كل جهاز Windows بيكون أصلاً في workgroup معينة.</p>
+<h3>Why a Workgroup Is Not Enough for a Company</h3>
+<p><strong>السيناريو:</strong> أحمد عنده حساب على اللابتوب بتاعه. هو قاعد على مكتب سارة ويحاول يدخل. <strong>حسابه مش موجود هناك</strong>، لأن الـ workgroups بتشارك <strong>الرؤية على الشبكة بس، مش الحسابات</strong>. كل جهاز لسه <strong>جزيرة منفصلة</strong> بتدير نفسها.</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>بيت أو مكتب صغير بيشارك printer</td>
+<td>مناسب تماماً</td>
+</tr>
+<tr>
+<td>شركة فيها مئات الأجهزة</td>
+<td>بينهار: <strong>مفيش central login، مفيش central control، مفيش central rules</strong> — نفس المشاكل التلاتة من قبل، لسه من غير حل</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+A Workgroup is a networking convenience, not an identity management system. It solves &quot;can these computers see each other?&quot; and does nothing for &quot;can this person log in anywhere with one account?&quot; Confusing the two is a common early misunderstanding.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Understands local account privileges (admin vs standard) when assessing the severity of a compromised endpoint</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Checks local account configurations and privilege separation as an early step in host enumeration</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Password and account policies at scale are a direct compliance concern that Active Directory later addresses</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud identity systems solve the exact same four scaling problems, just for cloud resources instead of physical machines</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>User Account</td>
+<td>An identity on a computer, consisting of a username and password, that determines what a person is allowed to do</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>The period after login during which files, settings, and permissions belong to the logged-in user</td>
+</tr>
+<tr>
+<td>Administrator</td>
+<td>A Windows account role with full control over the machine</td>
+</tr>
+<tr>
+<td>Root</td>
+<td>The Linux equivalent of Administrator, with full control over the system</td>
+</tr>
+<tr>
+<td>Standard User</td>
+<td>An account role that can use the computer but cannot change system-wide settings or install most software</td>
+</tr>
+<tr>
+<td>Principle of Least Privilege</td>
+<td>Granting only the minimum access required, applied here at the operating system account level</td>
+</tr>
+<tr>
+<td>Workgroup</td>
+<td>A shared name that lets Windows computers see each other on a local network, with no central accounts or authority</td>
+</tr>
+<tr>
+<td>Local Account</td>
+<td>An account that exists only on one specific computer, unconnected to any other machine</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A user account answers &quot;who are you?&quot;:</strong> كل login بيتفحص مقابل username وpassword محفوظين، والـ session كله بيتربط بالهوية دي.</li>
+<li><strong>One machine can hold many separate identities:</strong> كل حساب على نفس الجهاز بياخد desktop وملفات وإعدادات منفصلة بالكامل.</li>
+<li><strong>Administrator/root versus standard user is a core safety separation:</strong> بيحد من الضرر لو حصل غلط أو اختراق، بتطبيق مبدأ least privilege من أول لبنة في النظام.</li>
+<li><strong>Scaling to hundreds of machines breaks local account management completely:</strong> أربع مشاكل بتظهر: no single login, no central control, no consistent rules, no visibility.</li>
+<li><strong>A Workgroup solves visibility, not identity:</strong> الأجهزة بتشوف بعض على الشبكة، لكن كل جهاز لسه بيدير حساباته لوحده.</li>
+<li><strong>These four problems are exactly what Active Directory exists to solve:</strong> الملفات الجاية في السلسلة دي هتبني على المشكلة دي مباشرة.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Local Identity and the Scaling Problem</td>
+<td>Beginner</td>
+<td>~15 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll understand exactly what a user account is, why systems distinguish between an admin and a standard user, and why managing identity at the level of a single machine completely breaks down once we reach a company with hundreds of devices.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what a <strong>user account</strong> is and how the operating system uses it to answer &quot;who are you?&quot; at every login.</li>
+<li>Locate and inspect local user accounts on both <strong>Windows</strong> and <strong>Linux</strong>.</li>
+<li>Differentiate between an <strong>administrator/root</strong> account and a <strong>standard user</strong> account, and explain why the separation exists.</li>
+<li>Describe the four core problems that appear when an organization tries to manage identity across hundreds of separate computers.</li>
+<li>Explain what a <strong>Workgroup</strong> is, and why it solves visibility but not identity management.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#why-multiple-accounts-exist">Why Multiple Accounts Exist</a><ul>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#administrator-and-root-versus-standard-user">Administrator and Root Versus Standard User</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#why-the-separation-exists">Why the Separation Exists</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#checking-your-own-account-role">Checking Your Own Account Role</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#scaling-the-problem-one-computer-versus-500">Scaling the Problem: One Computer Versus 500</a><ul>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#problem-1-no-single-login">Problem 1: No Single Login</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#problem-2-no-central-control">Problem 2: No Central Control</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#problem-3-no-consistent-rules">Problem 3: No Consistent Rules</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#problem-4-no-visibility">Problem 4: No Visibility</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#before-active-directory-the-workgroup">Before Active Directory: The Workgroup</a><ul>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#what-a-workgroup-is">What a Workgroup Is</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#why-a-workgroup-is-not-enough-for-a-company">Why a Workgroup Is Not Enough for a Company</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/local-identity-and-the-scaling-problem/#summary">Summary</a></li>
+</ul>
+<h2>What Is a User Account</h2>
+<h3>The Core Idea</h3>
+<p>Every computer needs to know <strong>who is using it</strong>. A <strong>user account</strong> is an identity on the computer: it has a username and password, and it determines what you&#39;re allowed to do on that machine.</p>
+<p>Windows and Linux <strong>both work on the same logic</strong>. When your machine starts, it <strong>doesn&#39;t just let anyone in to use it</strong>; it asks: <strong>who are you?</strong> and compares your password with the one it has stored.</p>
+<p>Once you log in, the operating system considers <strong>everything that happens in that session to be yours</strong>: your files, your desktop, the settings of installed applications, and your permissions.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Computer starts&quot;] --&gt; B[&quot;OS asks: Who are you?&quot;]
+    B --&gt; C[&quot;User enters credentials&quot;]
+    C --&gt; D{&quot;Password matches stored value?&quot;}
+    D --&gt;|&quot;Yes&quot;| E[&quot;Session begins: files, desktop, settings, permissions all belong to this user&quot;]
+    D --&gt;|&quot;No&quot;| F[&quot;Access denied&quot;]
+</code></pre>
+<h3>One Machine, Many Accounts</h3>
+<p>A single physical machine can <strong>hold more than one account at the same time</strong>. Imagine the family computer: the father, the mother, and the kids can each have a <strong>separate account</strong> on the same machine. Each person gets <strong>a separate desktop, a separate documents folder, and separate browser bookmarks</strong>, completely separate, even though the hardware is the same.</p>
+<h3>Practical Demo: Viewing Local Accounts</h3>
+<p>On <strong>Windows</strong>:</p>
+<pre><code class="language-text">Press Windows + R
+Type: netplwiz
+Press Enter
+</code></pre>
+<p>This opens <strong>User Accounts</strong> and shows you every account on this machine.</p>
+<p>On <strong>Linux</strong>, open a terminal and run:</p>
+<pre><code class="language-bash">cat /etc/passwd
+</code></pre>
+<p>This command shows you <strong>every user account</strong> on this Linux system, one line per account.</p>
+<blockquote>
+<p>[!TIP]
+Try both commands on your own machine right now. On Windows, notice the &quot;Group&quot; column in netplwiz, and on Linux notice how many accounts exist beyond the one you normally log in with, including system accounts you never interact with directly.</p>
+</blockquote>
+<h2>Why Multiple Accounts Exist</h2>
+<h3>Administrator and Root Versus Standard User</h3>
+<p>Not all accounts are equal. In Windows and Linux, accounts have <strong>roles</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>System</th>
+<th>Capability</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Administrator</td>
+<td>Windows</td>
+<td>Can do anything: install software, change system settings, create or delete other accounts, access any file</td>
+</tr>
+<tr>
+<td>Root</td>
+<td>Linux</td>
+<td>The same absolute privileges, under a different name</td>
+</tr>
+<tr>
+<td>Standard User</td>
+<td>Windows and Linux</td>
+<td>Can use the machine, run programs, and manage their own files, but <strong>can&#39;t</strong> change system-wide settings or install most software without the admin password</td>
+</tr>
+</tbody></table>
+<h3>Why the Separation Exists</h3>
+<p>This separation <strong>exists for security reasons</strong>. If a standard user downloads something harmful by mistake, the damage is <strong>limited</strong>, because that account doesn&#39;t have full control over the machine in the first place.</p>
+<p>If <strong>everyone works as an administrator all the time</strong>, a single mistake or a single piece of malware can <strong>take over the whole machine instantly</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;User downloads something dangerous by mistake&quot;] --&gt; B{&quot;Account type?&quot;}
+    B --&gt;|&quot;Standard user&quot;| C[&quot;Damage limited: no system-wide control&quot;]
+    B --&gt;|&quot;Administrator or root&quot;| D[&quot;Full system compromise possible instantly&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The separation between administrator and standard user is one of the oldest and most effective security controls in computing. It applies the principle of least privilege at the most basic level: the operating system account itself.</p>
+</blockquote>
+<h3>Checking Your Own Account Role</h3>
+<p>On <strong>Windows</strong>, in <code>netplwiz</code>, look at the <strong>Group</strong> column — it will say <strong>Administrators</strong> or <strong>Users</strong>.</p>
+<p>On <strong>Linux</strong>, run this in the terminal:</p>
+<pre><code class="language-bash">groups
+</code></pre>
+<p>This command shows you which groups your account is a member of. If you see <strong><code>sudo</code></strong> in the list, that means the account has <strong>admin-level privileges</strong>.</p>
+<h2>Scaling the Problem: One Computer Versus 500</h2>
+<p>Everything we&#39;ve explained so far works well on <strong>a single machine</strong>. But imagine a company with <strong>500 employee computers</strong>, where each computer has <strong>completely separate local accounts</strong>, not connected to any other machine. Four problems appear immediately:</p>
+<h3>Problem 1: No Single Login</h3>
+<p>If Ahmed works at <strong>Desk A</strong> today and at <strong>Desk B</strong> tomorrow, he needs a <strong>separate account</strong> created on every machine he might use, with a <strong>separate password</strong> to remember for each one.</p>
+<h3>Problem 2: No Central Control</h3>
+<p>If the company wants to let an employee go and shut off their access <strong>immediately</strong>, IT has to go to <strong>each of the 500 machines one by one</strong> and delete the account, or hope that person never touched a particular machine.</p>
+<h3>Problem 3: No Consistent Rules</h3>
+<p>If the company wants every password to be <strong>at least 10 characters</strong>, someone has to <strong>set that configuration manually on every machine, 500 times</strong>.</p>
+<h3>Problem 4: No Visibility</h3>
+<p>There&#39;s <strong>no single place</strong> where you can see who has an account, who is an admin, or who logged in to which machine.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;500 employee computers&quot;] --&gt; B[&quot;Each has its own separate local accounts&quot;]
+    B --&gt; C[&quot;Problem 1: No single login across machines&quot;]
+    B --&gt; D[&quot;Problem 2: No central control to revoke access&quot;]
+    B --&gt; E[&quot;Problem 3: No consistent rules across machines&quot;]
+    B --&gt; F[&quot;Problem 4: No visibility into who has what access&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+This is the core problem Active Directory exists to solve: managing identity and access at scale, from one central place. Every concept in the rest of this series builds on solving exactly these four problems.</p>
+</blockquote>
+<h2>Before Active Directory: The Workgroup</h2>
+<h3>What a Workgroup Is</h3>
+<p>Before Active Directory, Windows had a simpler way to let machines recognize each other on the same network: the <strong>Workgroup</strong>.</p>
+<p>A <strong>Workgroup</strong> is just a <strong>name</strong> shared by a group of Windows computers so they can see each other on the local network (for example, to share files or a printer).</p>
+<p>That&#39;s <strong>really all it is</strong>: a workgroup <strong>has no central authority, no shared accounts, and no central password</strong>. Each machine in the workgroup <strong>still manages its local accounts completely independently</strong>, exactly as we explained in the previous two sections.</p>
+<p>The workgroup name is just a <strong>grouping label</strong>, like placing machines in the same visible &quot;neighborhood&quot; on the network.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph WG[&quot;Workgroup: same network visibility&quot;]
+        A[&quot;Computer A: independent local accounts&quot;]
+        B[&quot;Computer B: independent local accounts&quot;]
+        C[&quot;Computer C: independent local accounts&quot;]
+    end
+    A -.-&gt;|&quot;Can see and share files/printers&quot;| B
+    B -.-&gt;|&quot;Can see and share files/printers&quot;| C
+</code></pre>
+<p><strong>By default</strong>, every Windows computer is already in some workgroup.</p>
+<h3>Why a Workgroup Is Not Enough for a Company</h3>
+<p><strong>The scenario:</strong> Ahmed has an account on his laptop. He sits at Sara&#39;s desk and tries to log in. <strong>His account doesn&#39;t exist there</strong>, because workgroups share <strong>only visibility on the network, not accounts</strong>. Every machine is still <strong>a separate island</strong> that manages itself.</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A home or small office sharing a printer</td>
+<td>Perfectly suitable</td>
+</tr>
+<tr>
+<td>A company with hundreds of machines</td>
+<td>Breaks down: <strong>no central login, no central control, no central rules</strong> — the same three problems from before, still unsolved</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+A Workgroup is a networking convenience, not an identity management system. It solves &quot;can these computers see each other?&quot; and does nothing for &quot;can this person log in anywhere with one account?&quot; Confusing the two is a common early misunderstanding.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Understands local account privileges (admin vs standard) when assessing the severity of a compromised endpoint</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Checks local account configurations and privilege separation as an early step in host enumeration</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Password and account policies at scale are a direct compliance concern that Active Directory later addresses</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud identity systems solve the exact same four scaling problems, just for cloud resources instead of physical machines</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>User Account</td>
+<td>An identity on a computer, consisting of a username and password, that determines what a person is allowed to do</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>The period after login during which files, settings, and permissions belong to the logged-in user</td>
+</tr>
+<tr>
+<td>Administrator</td>
+<td>A Windows account role with full control over the machine</td>
+</tr>
+<tr>
+<td>Root</td>
+<td>The Linux equivalent of Administrator, with full control over the system</td>
+</tr>
+<tr>
+<td>Standard User</td>
+<td>An account role that can use the computer but cannot change system-wide settings or install most software</td>
+</tr>
+<tr>
+<td>Principle of Least Privilege</td>
+<td>Granting only the minimum access required, applied here at the operating system account level</td>
+</tr>
+<tr>
+<td>Workgroup</td>
+<td>A shared name that lets Windows computers see each other on a local network, with no central accounts or authority</td>
+</tr>
+<tr>
+<td>Local Account</td>
+<td>An account that exists only on one specific computer, unconnected to any other machine</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A user account answers &quot;who are you?&quot;:</strong> every login is checked against a stored username and password, and the whole session is tied to that identity.</li>
+<li><strong>One machine can hold many separate identities:</strong> each account on the same machine gets a completely separate desktop, files, and settings.</li>
+<li><strong>Administrator/root versus standard user is a core safety separation:</strong> it limits the damage if a mistake or a compromise happens, applying the principle of least privilege at the system&#39;s most basic building block.</li>
+<li><strong>Scaling to hundreds of machines breaks local account management completely:</strong> four problems appear: no single login, no central control, no consistent rules, no visibility.</li>
+<li><strong>A Workgroup solves visibility, not identity:</strong> the machines see each other on the network, but each machine still manages its accounts on its own.</li>
+<li><strong>These four problems are exactly what Active Directory exists to solve:</strong> the upcoming files in this series build directly on this problem.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/access-control-models/"><small>Previous</small>Access Control Models</a>
+        <a class="next" href="notes/essentials/active-directory-core-concepts/"><small>Next</small>Active Directory Core Concepts</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

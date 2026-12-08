@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Active Directory Core Concepts | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You will understand exactly what Active Directory is, the difference between a Domain, a Domain Controller, and a Domain Admin, and why compromising just…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/active-directory-core-concepts/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/active-directory-core-concepts/">
+<meta property="og:title" content="Active Directory Core Concepts | Blue Team Notes">
+<meta property="og:description" content="You will understand exactly what Active Directory is, the difference between a Domain, a Domain Controller, and a Domain Admin, and why compromising just…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/active-directory-core-concepts.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Active Directory Core Concepts, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Active Directory Core Concepts","description":"You will understand exactly what Active Directory is, the difference between a Domain, a Domain Controller, and a Domain Admin, and why compromising just…","url":"https://ammaryasser28.github.io/notes/essentials/active-directory-core-concepts/","image":"https://ammaryasser28.github.io/og/essentials/active-directory-core-concepts.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-09-30"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Active Directory Core Concepts","item":"https://ammaryasser28.github.io/notes/essentials/active-directory-core-concepts/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Active Directory Core Concepts</li></ol></nav>
+      <header class="note-head"><h1>Active Directory Core Concepts</h1>
+        <p class="meta">Cybersecurity Essentials · Active Directory &amp; Privileged Access · Note 19 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Active Directory Core Concepts</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Local Identity and the Scaling Problem</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم إيه هو الـ Active Directory بالظبط، وإيه الفرق بين الـ Domain والـ Domain Controller والـ Domain Admin، وليه اختراق سيرفر واحد بس ممكن يبقى معناه اختراق الشركة كلها.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why organizations need <strong>Active Directory (AD)</strong>, and how it solves the four scaling problems from local identity management.</li>
+<li>Describe AD using the three-part model: the phone book, the security guard, and the rule book.</li>
+<li>Define a <strong>Domain</strong> and explain how joining one changes a computer&#39;s trust relationship.</li>
+<li>Define a <strong>Domain Controller (DC)</strong> and explain why it is the single most sensitive machine in the network.</li>
+<li>Define a <strong>Domain Admin</strong> account and list the scope of control it holds.</li>
+<li>Explain why the Domain Controller is a <strong>single point of failure</strong>, and how organizations mitigate that risk with redundancy and a disaster recovery site.</li>
+<li>Explain, step by step, why compromising a Domain Controller can mean compromising an entire organization.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/active-directory-core-concepts/#what-is-active-directory">What Is Active Directory</a><ul>
+<li><a href="notes/essentials/active-directory-core-concepts/#the-three-part-model">The Three-Part Model</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#the-key-shift">The Key Shift</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/active-directory-core-concepts/#what-is-a-domain">What Is a Domain</a><ul>
+<li><a href="notes/essentials/active-directory-core-concepts/#the-organizations-territory">The Organization&#39;s Territory</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#joining-a-domain">Joining a Domain</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/active-directory-core-concepts/#what-is-a-domain-controller-dc">What Is a Domain Controller (DC)</a><ul>
+<li><a href="notes/essentials/active-directory-core-concepts/#concept-versus-machine">Concept Versus Machine</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#why-every-request-goes-through-it">Why Every Request Goes Through It</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/active-directory-core-concepts/#what-is-a-domain-admin">What Is a Domain Admin</a><ul>
+<li><a href="notes/essentials/active-directory-core-concepts/#the-scope-of-control">The Scope of Control</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#the-master-key-scaled-up">The Master Key, Scaled Up</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/active-directory-core-concepts/#why-the-domain-controller-is-a-single-point-of-failure">Why the Domain Controller Is a Single Point of Failure</a><ul>
+<li><a href="notes/essentials/active-directory-core-concepts/#if-the-dc-goes-down">If the DC Goes Down</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#the-fix-redundancy">The Fix: Redundancy</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#disaster-recovery-dr-site">Disaster Recovery (DR) Site</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/active-directory-core-concepts/#what-if-an-attacker-reaches-the-domain-controller">What If an Attacker Reaches the Domain Controller</a><ul>
+<li><a href="notes/essentials/active-directory-core-concepts/#the-attack-path">The Attack Path</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#game-over">Game Over</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/active-directory-core-concepts/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#summary">Summary</a></li>
+</ul>
+<h2>Why We Need Active Directory</h2>
+<p>فاكر الأربع مشاكل من الملف اللي فات: no single login, no central control, no consistent rules, no visibility؟ الـ <strong>Active Directory (AD)</strong> هو الحل المباشر ليهم.</p>
+<h3>Five Things Active Directory Provides</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Capability</th>
+<th>What It Solves</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Store every account in one place</td>
+<td>بدل ما تدير حسابات منفصلة على كل جهاز</td>
+</tr>
+<tr>
+<td>2</td>
+<td>One login, everywhere</td>
+<td>أي موظف يقدر يدخل على أي جهاز في الشركة بنفس الحساب</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Instant, central changes</td>
+<td>إنشاء أو تعطيل أو حذف حساب مرة واحدة، وبيتطبق فوراً في كل مكان</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Push rules from one place</td>
+<td>متطلبات الـ password، الـ wallpaper، التطبيقات المحظورة، كلها بتتظبط مركزياً</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Full organizational visibility</td>
+<td>تتبع كل جهاز ومستخدم وطابعة في هيكل واحد منظم</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Active Directory&quot;] --&gt; B[&quot;Store every account centrally&quot;]
+    A --&gt; C[&quot;One login across all computers&quot;]
+    A --&gt; D[&quot;Instant central changes&quot;]
+    A --&gt; E[&quot;Push rules from one place&quot;]
+    A --&gt; F[&quot;Full organizational visibility&quot;]
+</code></pre>
+<p><strong>Active Directory (AD)</strong> هو إجابة <strong>Microsoft</strong> من سنة <strong>2000</strong>، وبيتستخدم في <strong>تقريباً كل شركة متوسطة أو كبيرة</strong> لإدارة أجهزة Windows والحسابات بتاعتها.</p>
+<h2>What Is Active Directory</h2>
+<h3>The Three-Part Model</h3>
+<p>أسهل طريقة تفهم AD هي إنك تشوفه كتلات مفاهيم مرتبطة:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>What It Represents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>The Phone Book</strong></td>
+<td>بيخزن كل user account وcomputer وprinter وgroup، بتفاصيل زي الاسم، القسم، password hash، وأنهي جهاز الحساب ده بيتبعله</td>
+</tr>
+<tr>
+<td><strong>The Security Guard</strong></td>
+<td>كل login على أي جهاز في الشركة بيسأل AD: هل الـ password صح، وهل الحساب ده مسموحله يدخل هنا؟</td>
+</tr>
+<tr>
+<td><strong>The Rule Book</strong></td>
+<td>بيدفع الإعدادات والقيود أوتوماتيك لكل جهاز ومستخدم، ده اللي اسمه <strong>Group Policy</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Login attempt&quot;] --&gt; B[&quot;The Security Guard: AD checks password and permission&quot;]
+    B --&gt; C[&quot;The Phone Book: AD looks up account details&quot;]
+    C --&gt; D[&quot;The Rule Book: Group Policy applies settings&quot;]
+</code></pre>
+<h3>The Key Shift</h3>
+<p>التحول الأساسي هنا: <strong>الحسابات ماعادتش تخص جهاز واحد بس</strong>، هي بقت تخص <strong>المؤسسة كلها</strong>، وكل جهاز ببساطة <strong>بيثق في Active Directory</strong> إنه يقول مين هو مين.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Active Directory (AD) is a centralized database and management system for a company&#39;s users, computers, and resources. This single sentence is the definition worth memorizing; everything else in this file explains how that definition is implemented.</p>
+</blockquote>
+<h2>What Is a Domain</h2>
+<h3>The Organization&#39;s Territory</h3>
+<p>الـ <strong>Domain</strong> هو <strong>الأرض (territory) اللي بيديرها Active Directory</strong>، وهو الاسم للمجموعة المنظمة الكاملة من المستخدمين والأجهزة اللي كلهم <strong>بيثقوا في نفس الـ Active Directory</strong>.</p>
+<p>هو بيحل محل مفهوم الـ <strong>workgroup</strong> من الملف السابق، لكن بدل ما يكون مجرد label فضفاض، <strong>الانضمام لـ domain</strong> معناه إن الجهاز <strong>بقى فعلياً بيثق في النظام المركزي</strong> للتسجيل والقواعد.</p>
+<p>الـ Domain ليه اسم، عادةً شكله زي عنوان موقع، مثلاً: <code>company.corp</code>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph Domain[&quot;Domain: route.local&quot;]
+        A[&quot;Every user inside this boundary&quot;]
+        B[&quot;Every computer inside this boundary&quot;]
+    end
+    A --&gt;|&quot;Trusts&quot;| C[&quot;Central Active Directory&quot;]
+    B --&gt;|&quot;Trusts&quot;| C
+</code></pre>
+<h3>Joining a Domain</h3>
+<p>الانضمام لـ domain بيقول: <strong>من دلوقتي، مش هتفحص بس قايمتك المحلية الصغيرة من الحسابات، كمان هتثق في أي حاجة Active Directory بيقولها</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+Every user and computer inside this boundary trusts one central Active Directory. This is the practical meaning of &quot;joining a domain&quot;: a shift from local self-management to central trust.</p>
+</blockquote>
+<h2>What Is a Domain Controller (DC)</h2>
+<h3>Concept Versus Machine</h3>
+<p>الفرق ده مهم جداً تتذكره:</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>What It Is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Active Directory</td>
+<td><strong>المفهوم</strong>: الـ phone book، القواعد، التصميم</td>
+</tr>
+<tr>
+<td>Domain Controller (DC)</td>
+<td><strong>السيرفر الفعلي</strong> (فيزيائي أو virtual) اللي النظام ده بيعيش ويشتغل عليه فعلياً</td>
+</tr>
+</tbody></table>
+<p>الـ <strong>Domain Controller</strong> هو السيرفر اللي بيشغّل Active Directory. هو <strong>الجهاز</strong> اللي بيحمل قاعدة البيانات الحقيقية لكل مستخدم، وpassword، وجهاز، وقاعدة.</p>
+<h3>Why Every Request Goes Through It</h3>
+<p>لما أي موظف محتاج يدخل أو يفحص صلاحية، الطلب ده <strong>بيروح للـ Domain Controller</strong>. كل جهاز متصل بالـ domain <strong>بيكلم DC باستمرار</strong>: كل login، كل تغيير password، كل تحديث Group Policy، كله بيعدي عن طريقه.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Employee logs in&quot;] --&gt; B[&quot;Domain Controller&quot;]
+    C[&quot;Password change&quot;] --&gt; B
+    D[&quot;Group Policy update&quot;] --&gt; B
+    E[&quot;Permission check&quot;] --&gt; B
+</code></pre>
+<p>ده اللي بيخلي الـ Domain Controller <strong>أهم وأخطر جهاز في شبكة الشركة كلها</strong>.</p>
+<h2>What Is a Domain Admin</h2>
+<h3>The Scope of Control</h3>
+<p>الـ <strong>Domain Admin</strong> هو حساب خاص عنده <strong>تحكم إداري كامل على الـ domain كله</strong>، مش على جهاز واحد بس، على <strong>كل جهاز، كل حساب مستخدم، والـ Domain Controller نفسه</strong>.</p>
+<p>الـ Domain Admin يقدر:</p>
+<ul>
+<li>ينشئ أو يحذف أي حساب مستخدم في الشركة.</li>
+<li>يثبت software أو يشغّل أوامر على أي جهاز منضم للـ domain.</li>
+<li>يوصل تقريباً لأي file share أو printer أو server في البيئة.</li>
+<li>يعمل reset لأي password، <strong>حتى بتاعة administrators تانيين</strong>.</li>
+<li>يغيّر قواعد الأمان للمؤسسة كلها عن طريق <strong>Group Policy</strong>.</li>
+</ul>
+<h3>The Master Key, Scaled Up</h3>
+<p>نفس فكرة Administrator مقابل Standard User اللي شرحناها في الملف السابق، لكن <strong>متضخمة عشان تتحكم في كل جهاز وحساب في الشركة مرة واحدة</strong>، وهو <strong>أثمن وأكتر حساب محتاج حماية</strong> في أي مؤسسة.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Domain Admin account&quot;] --&gt; B[&quot;Create/delete any user account&quot;]
+    A --&gt; C[&quot;Install software or run commands on any joined machine&quot;]
+    A --&gt; D[&quot;Access nearly any file share, printer, or server&quot;]
+    A --&gt; E[&quot;Reset any password, including other admins&quot;]
+    A --&gt; F[&quot;Change security rules via Group Policy&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+A Domain Admin account is not &quot;an administrator with a bigger scope&quot; in a casual sense. It is the single most valuable target in the entire organization. Losing control of one Domain Admin credential is functionally equivalent to losing control of every computer, every account, and every file share in the company.</p>
+</blockquote>
+<h2>Why the Domain Controller Is a Single Point of Failure</h2>
+<h3>If the DC Goes Down</h3>
+<p>بما إن الـ Domain Controller بيحمل <strong>كل حساب، وكل فحص password، وكل قاعدة</strong>، لو هو وقع أو اتكسر أو اتدمر، العواقب <strong>خطيرة</strong>:</p>
+<ul>
+<li>محدش يقدر يدخل على أي جهاز منضم للـ domain (لو ده الـ DC الوحيد ومفيش cached login).</li>
+<li>الـ file shares والـ printers والخدمات الداخلية المرتبطة بـ AD ممكن تتوقف عن الشغل.</li>
+<li>الشركة ممكن تبقى <strong>عاجزة تماماً عن العمل رقمياً</strong> لحد ما النظام يترجع.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Domain Controller fails&quot;] --&gt; B[&quot;No one can log into domain-joined computers&quot;]
+    A --&gt; C[&quot;File shares, printers, internal services stop working&quot;]
+    A --&gt; D[&quot;Company may be unable to operate digitally&quot;]
+</code></pre>
+<h3>The Fix: Redundancy</h3>
+<p>الشركات بتشغّل <strong>اتنين أو أكتر من Domain Controllers</strong>، غالباً في <strong>مواقع فيزيائية مختلفة</strong>، ومتزامنين أوتوماتيك مع بعض (عملية اسمها <strong>replication</strong>).</p>
+<h3>Disaster Recovery (DR) Site</h3>
+<p><strong>موقع فيزيائي منفصل</strong>، أحياناً في مدينة أو دولة مختلفة، فيه نسخ احتياطية من الأنظمة الحرجة، بما فيها AD، جاهزة تاخد المسؤولية لو الموقع الرئيسي اتدمر بحريقة أو فيضان أو ransomware أو أي حدث كارثي.</p>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DC واحد بس، ووقع</td>
+<td>تشغيل أكتر من DC مع replication تلقائي</td>
+</tr>
+<tr>
+<td>الموقع الرئيسي بالكامل اتدمر</td>
+<td>Disaster Recovery (DR) site في موقع منفصل جغرافياً</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Redundancy answers &quot;what if one server fails?&quot; A DR site answers a bigger question: &quot;what if the entire building or region is unavailable?&quot; Mature organizations plan for both, not just the first.</p>
+</blockquote>
+<h2>What If an Attacker Reaches the Domain Controller</h2>
+<h3>The Attack Path</h3>
+<ul>
+<li>الـ Domain Controller بيحمل <strong>كل حساب وكل سر متعلق بالـ passwords</strong> في الشركة.</li>
+<li>حساب Domain Admin يقدر <strong>يتحكم في كل حاجة، في كل مكان</strong>.</li>
+<li>لو مهاجم اخترق الـ DC، وسرق <strong>credentials بتاعة Domain Admin</strong>، هو بقى <strong>أقوى مستخدم في الشركة كلها</strong>، بنفس صلاحيات الـ god-mode، عبر كل جهاز وحساب.</li>
+<li>المهاجم <strong>مابقاش محتاج يخترق الأجهزة واحد واحد</strong>؛ هو أصلاً بيتحكم في النظام اللي <strong>كل الأجهزة دي بتثق فيه بالكامل</strong>.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacker compromises the Domain Controller&quot;] --&gt; B[&quot;Steals Domain Admin credentials&quot;]
+    B --&gt; C[&quot;Attacker now controls every account and every machine&quot;]
+    C --&gt; D[&quot;No need to breach machines one by one&quot;]
+    D --&gt; E[&quot;Every domain-joined computer already trusts this identity&quot;]
+</code></pre>
+<h3>Game Over</h3>
+<p>الوصف الشائع في مجال الـ cybersecurity للحظة دي: <strong>&quot;Game Over&quot;</strong>. سيرفر واحد اتخترق، والمؤسسة كلها اتخترقت.</p>
+<blockquote>
+<p>[!IMPORTANT]
+This single fact, that compromising one server can compromise an entire organization, is exactly why Domain Controllers and Domain Admin accounts receive the highest level of protection in any serious security program. This is not an exaggeration; it is a direct structural consequence of how trust is centralized in Active Directory.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Treats any alert touching the Domain Controller or a Domain Admin account as Tier 0, the highest priority, connecting directly to asset criticality tiering</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Domain Admin compromise is often the explicit end goal of an internal penetration test or red team engagement</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Domain Controller redundancy and DR planning are standard requirements in business continuity and disaster recovery audits</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud identity providers (such as Microsoft Entra ID) replace the physical DC model but face the same &quot;one identity system, total trust&quot; risk</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Active Directory (AD)</td>
+<td>A centralized database and management system for a company&#39;s users, computers, and resources</td>
+</tr>
+<tr>
+<td>Domain</td>
+<td>The organized group of users and computers that all trust the same Active Directory</td>
+</tr>
+<tr>
+<td>Domain Controller (DC)</td>
+<td>The physical or virtual server that runs Active Directory and holds its database</td>
+</tr>
+<tr>
+<td>Domain Admin</td>
+<td>A user account with full administrative control over the entire domain</td>
+</tr>
+<tr>
+<td>Group Policy</td>
+<td>The rule-book feature of Active Directory that pushes settings automatically to computers and users</td>
+</tr>
+<tr>
+<td>Replication</td>
+<td>The automatic synchronization of data between multiple Domain Controllers</td>
+</tr>
+<tr>
+<td>Disaster Recovery (DR) Site</td>
+<td>A separate physical location with backup copies of critical systems, ready to take over after a catastrophic event</td>
+</tr>
+<tr>
+<td>Single Point of Failure</td>
+<td>A component whose failure disrupts the entire system depending on it</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Active Directory solves the local identity scaling problem:</strong> حساب واحد، مكان واحد، قواعد واحدة، ورؤية كاملة على كل المؤسسة.</li>
+<li><strong>AD works as three connected ideas:</strong> phone book (تخزين)، security guard (التحقق)، rule book (فرض القواعد عبر Group Policy).</li>
+<li><strong>A Domain is the trust boundary:</strong> كل مستخدم وجهاز جواه بيثق في نفس الـ Active Directory المركزي.</li>
+<li><strong>The Domain Controller is the concept made physical:</strong> هو السيرفر اللي AD فعلياً بيشتغل عليه، وكل طلب login أو صلاحية بيعدي عليه.</li>
+<li><strong>Domain Admin is the master key, scaled to the whole company:</strong> تحكم كامل في كل جهاز وحساب، مش جهاز واحد بس.</li>
+<li><strong>The DC is a single point of failure by design:</strong> الحل هو redundancy عبر عدة DCs، بالإضافة لـ DR site في حالة كارثة أكبر.</li>
+<li><strong>Compromising the DC means compromising everything:</strong> لأن كل جهاز في الـ domain بيثق فيه بالكامل، مفيش حاجة يفصل بينهم بعد كده.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Active Directory Core Concepts</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Local Identity and the Scaling Problem</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+ You will understand exactly what Active Directory is, the difference between a Domain, a Domain Controller, and a Domain Admin, and why compromising just one server can mean compromising the entire company.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why organizations need <strong>Active Directory (AD)</strong>, and how it solves the four scaling problems from local identity management.</li>
+<li>Describe AD using the three-part model: the phone book, the security guard, and the rule book.</li>
+<li>Define a <strong>Domain</strong> and explain how joining one changes a computer&#39;s trust relationship.</li>
+<li>Define a <strong>Domain Controller (DC)</strong> and explain why it is the single most sensitive machine in the network.</li>
+<li>Define a <strong>Domain Admin</strong> account and list the scope of control it holds.</li>
+<li>Explain why the Domain Controller is a <strong>single point of failure</strong>, and how organizations mitigate that risk with redundancy and a disaster recovery site.</li>
+<li>Explain, step by step, why compromising a Domain Controller can mean compromising an entire organization.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/active-directory-core-concepts/#what-is-active-directory">What Is Active Directory</a><ul>
+<li><a href="notes/essentials/active-directory-core-concepts/#the-three-part-model">The Three-Part Model</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#the-key-shift">The Key Shift</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/active-directory-core-concepts/#what-is-a-domain">What Is a Domain</a><ul>
+<li><a href="notes/essentials/active-directory-core-concepts/#the-organizations-territory">The Organization&#39;s Territory</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#joining-a-domain">Joining a Domain</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/active-directory-core-concepts/#what-is-a-domain-controller-dc">What Is a Domain Controller (DC)</a><ul>
+<li><a href="notes/essentials/active-directory-core-concepts/#concept-versus-machine">Concept Versus Machine</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#why-every-request-goes-through-it">Why Every Request Goes Through It</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/active-directory-core-concepts/#what-is-a-domain-admin">What Is a Domain Admin</a><ul>
+<li><a href="notes/essentials/active-directory-core-concepts/#the-scope-of-control">The Scope of Control</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#the-master-key-scaled-up">The Master Key, Scaled Up</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/active-directory-core-concepts/#why-the-domain-controller-is-a-single-point-of-failure">Why the Domain Controller Is a Single Point of Failure</a><ul>
+<li><a href="notes/essentials/active-directory-core-concepts/#if-the-dc-goes-down">If the DC Goes Down</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#the-fix-redundancy">The Fix: Redundancy</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#disaster-recovery-dr-site">Disaster Recovery (DR) Site</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/active-directory-core-concepts/#what-if-an-attacker-reaches-the-domain-controller">What If an Attacker Reaches the Domain Controller</a><ul>
+<li><a href="notes/essentials/active-directory-core-concepts/#the-attack-path">The Attack Path</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#game-over">Game Over</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/active-directory-core-concepts/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/active-directory-core-concepts/#summary">Summary</a></li>
+</ul>
+<h2>Why We Need Active Directory</h2>
+<p>Remember the four problems from the previous file: no single login, no central control, no consistent rules, no visibility? <strong>Active Directory (AD)</strong> is the direct solution to them.</p>
+<h3>Five Things Active Directory Provides</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Capability</th>
+<th>What It Solves</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Store every account in one place</td>
+<td>Instead of managing separate accounts on every machine</td>
+</tr>
+<tr>
+<td>2</td>
+<td>One login, everywhere</td>
+<td>Any employee can sign in to any machine in the company with the same account</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Instant, central changes</td>
+<td>Create, disable, or delete an account once, and it applies instantly everywhere</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Push rules from one place</td>
+<td>Password requirements, the wallpaper, blocked applications: all configured centrally</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Full organizational visibility</td>
+<td>Track every device, user, and printer in one organized structure</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Active Directory&quot;] --&gt; B[&quot;Store every account centrally&quot;]
+    A --&gt; C[&quot;One login across all computers&quot;]
+    A --&gt; D[&quot;Instant central changes&quot;]
+    A --&gt; E[&quot;Push rules from one place&quot;]
+    A --&gt; F[&quot;Full organizational visibility&quot;]
+</code></pre>
+<p><strong>Active Directory (AD)</strong> is <strong>Microsoft&#39;s</strong> answer from <strong>2000</strong>, and it is used in <strong>almost every medium or large company</strong> to manage Windows machines and their accounts.</p>
+<h2>What Is Active Directory</h2>
+<h3>The Three-Part Model</h3>
+<p>The easiest way to understand AD is to see it as three connected concepts:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>What It Represents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>The Phone Book</strong></td>
+<td>It stores every user account, computer, printer, and group, with details such as the name, department, password hash, and which machine the account belongs to</td>
+</tr>
+<tr>
+<td><strong>The Security Guard</strong></td>
+<td>Every login on any machine in the company asks AD: is the password correct, and is this account allowed to sign in here?</td>
+</tr>
+<tr>
+<td><strong>The Rule Book</strong></td>
+<td>It pushes settings and restrictions automatically to every machine and user; this is what&#39;s called <strong>Group Policy</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Login attempt&quot;] --&gt; B[&quot;The Security Guard: AD checks password and permission&quot;]
+    B --&gt; C[&quot;The Phone Book: AD looks up account details&quot;]
+    C --&gt; D[&quot;The Rule Book: Group Policy applies settings&quot;]
+</code></pre>
+<h3>The Key Shift</h3>
+<p>The key shift here: <strong>accounts no longer belong to a single machine</strong>; they now belong to <strong>the entire organization</strong>, and every machine simply <strong>trusts Active Directory</strong> to say who is who.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Active Directory (AD) is a centralized database and management system for a company&#39;s users, computers, and resources. This single sentence is the definition worth memorizing; everything else in this file explains how that definition is implemented.</p>
+</blockquote>
+<h2>What Is a Domain</h2>
+<h3>The Organization&#39;s Territory</h3>
+<p>A <strong>Domain</strong> is <strong>the territory managed by Active Directory</strong>. It is the name for the complete organized group of users and machines that all <strong>trust the same Active Directory</strong>.</p>
+<p>It replaces the concept of the <strong>workgroup</strong> from the previous file, but instead of being just a loose label, <strong>joining a domain</strong> means the machine <strong>now actually trusts the central system</strong> for login and rules.</p>
+<p>A domain has a name, usually shaped like a website address, for example: <code>company.corp</code>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph Domain[&quot;Domain: route.local&quot;]
+        A[&quot;Every user inside this boundary&quot;]
+        B[&quot;Every computer inside this boundary&quot;]
+    end
+    A --&gt;|&quot;Trusts&quot;| C[&quot;Central Active Directory&quot;]
+    B --&gt;|&quot;Trusts&quot;| C
+</code></pre>
+<h3>Joining a Domain</h3>
+<p>Joining a domain says: <strong>from now on, you won&#39;t just check your small local list of accounts; you&#39;ll also trust whatever Active Directory says</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+Every user and computer inside this boundary trusts one central Active Directory. This is the practical meaning of &quot;joining a domain&quot;: a shift from local self-management to central trust.</p>
+</blockquote>
+<h2>What Is a Domain Controller (DC)</h2>
+<h3>Concept Versus Machine</h3>
+<p>This difference is very important to remember:</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>What It Is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Active Directory</td>
+<td><strong>The concept</strong>: the phone book, the rules, the design</td>
+</tr>
+<tr>
+<td>Domain Controller (DC)</td>
+<td><strong>The actual server</strong> (physical or virtual) that this system actually lives and runs on</td>
+</tr>
+</tbody></table>
+<p>The <strong>Domain Controller</strong> is the server that runs Active Directory. It is <strong>the machine</strong> that holds the real database of every user, password, machine, and rule.</p>
+<h3>Why Every Request Goes Through It</h3>
+<p>When any employee needs to sign in or have a permission checked, that request <strong>goes to the Domain Controller</strong>. Every machine connected to the domain <strong>talks to a DC constantly</strong>: every login, every password change, every Group Policy update, all of it passes through it.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Employee logs in&quot;] --&gt; B[&quot;Domain Controller&quot;]
+    C[&quot;Password change&quot;] --&gt; B
+    D[&quot;Group Policy update&quot;] --&gt; B
+    E[&quot;Permission check&quot;] --&gt; B
+</code></pre>
+<p>This is what makes the Domain Controller <strong>the most important and most dangerous machine in the entire company network</strong>.</p>
+<h2>What Is a Domain Admin</h2>
+<h3>The Scope of Control</h3>
+<p>A <strong>Domain Admin</strong> is a special account with <strong>full administrative control over the entire domain</strong>: not over just one machine, but over <strong>every machine, every user account, and the Domain Controller itself</strong>.</p>
+<p>A Domain Admin can:</p>
+<ul>
+<li>Create or delete any user account in the company.</li>
+<li>Install software or run commands on any machine joined to the domain.</li>
+<li>Access almost any file share, printer, or server in the environment.</li>
+<li>Reset any password, <strong>even those of other administrators</strong>.</li>
+<li>Change the security rules for the entire organization through <strong>Group Policy</strong>.</li>
+</ul>
+<h3>The Master Key, Scaled Up</h3>
+<p>It&#39;s the same idea as Administrator versus Standard User that we explained in the previous file, but <strong>scaled up to control every machine and account in the company at once</strong>, and it is <strong>the most valuable account, and the one that most needs protection,</strong> in any organization.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Domain Admin account&quot;] --&gt; B[&quot;Create/delete any user account&quot;]
+    A --&gt; C[&quot;Install software or run commands on any joined machine&quot;]
+    A --&gt; D[&quot;Access nearly any file share, printer, or server&quot;]
+    A --&gt; E[&quot;Reset any password, including other admins&quot;]
+    A --&gt; F[&quot;Change security rules via Group Policy&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+A Domain Admin account is not &quot;an administrator with a bigger scope&quot; in a casual sense. It is the single most valuable target in the entire organization. Losing control of one Domain Admin credential is functionally equivalent to losing control of every computer, every account, and every file share in the company.</p>
+</blockquote>
+<h2>Why the Domain Controller Is a Single Point of Failure</h2>
+<h3>If the DC Goes Down</h3>
+<p>Since the Domain Controller holds <strong>every account, every password check, and every rule</strong>, if it goes down, breaks, or is destroyed, the consequences are <strong>serious</strong>:</p>
+<ul>
+<li>No one can sign in to any machine joined to the domain (if this is the only DC and there is no cached login).</li>
+<li>File shares, printers, and internal services tied to AD may stop working.</li>
+<li>The company may become <strong>completely unable to operate digitally</strong> until the system is restored.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Domain Controller fails&quot;] --&gt; B[&quot;No one can log into domain-joined computers&quot;]
+    A --&gt; C[&quot;File shares, printers, internal services stop working&quot;]
+    A --&gt; D[&quot;Company may be unable to operate digitally&quot;]
+</code></pre>
+<h3>The Fix: Redundancy</h3>
+<p>Companies run <strong>two or more Domain Controllers</strong>, often in <strong>different physical locations</strong>, automatically synchronized with each other (a process called <strong>replication</strong>).</p>
+<h3>Disaster Recovery (DR) Site</h3>
+<p><strong>A separate physical location</strong>, sometimes in a different city or country, holding backup copies of critical systems, including AD, ready to take over if the main site is destroyed by a fire, a flood, ransomware, or any catastrophic event.</p>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Only one DC, and it went down</td>
+<td>Run more than one DC with automatic replication</td>
+</tr>
+<tr>
+<td>The entire main site was destroyed</td>
+<td>A Disaster Recovery (DR) site in a geographically separate location</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Redundancy answers &quot;what if one server fails?&quot; A DR site answers a bigger question: &quot;what if the entire building or region is unavailable?&quot; Mature organizations plan for both, not just the first.</p>
+</blockquote>
+<h2>What If an Attacker Reaches the Domain Controller</h2>
+<h3>The Attack Path</h3>
+<ul>
+<li>The Domain Controller holds <strong>every account and every password-related secret</strong> in the company.</li>
+<li>A Domain Admin account can <strong>control everything, everywhere</strong>.</li>
+<li>If an attacker compromises the DC and steals <strong>Domain Admin credentials</strong>, they become <strong>the most powerful user in the entire company</strong>, with the same god-mode privileges across every machine and account.</li>
+<li>The attacker <strong>no longer needs to compromise machines one by one</strong>; they already control the system that <strong>all of these machines fully trust</strong>.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacker compromises the Domain Controller&quot;] --&gt; B[&quot;Steals Domain Admin credentials&quot;]
+    B --&gt; C[&quot;Attacker now controls every account and every machine&quot;]
+    C --&gt; D[&quot;No need to breach machines one by one&quot;]
+    D --&gt; E[&quot;Every domain-joined computer already trusts this identity&quot;]
+</code></pre>
+<h3>Game Over</h3>
+<p>The common description in cybersecurity for this moment: <strong>&quot;Game Over&quot;</strong>. One server was compromised, and the entire organization was compromised.</p>
+<blockquote>
+<p>[!IMPORTANT]
+This single fact, that compromising one server can compromise an entire organization, is exactly why Domain Controllers and Domain Admin accounts receive the highest level of protection in any serious security program. This is not an exaggeration; it is a direct structural consequence of how trust is centralized in Active Directory.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Treats any alert touching the Domain Controller or a Domain Admin account as Tier 0, the highest priority, connecting directly to asset criticality tiering</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Domain Admin compromise is often the explicit end goal of an internal penetration test or red team engagement</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Domain Controller redundancy and DR planning are standard requirements in business continuity and disaster recovery audits</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud identity providers (such as Microsoft Entra ID) replace the physical DC model but face the same &quot;one identity system, total trust&quot; risk</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Active Directory (AD)</td>
+<td>A centralized database and management system for a company&#39;s users, computers, and resources</td>
+</tr>
+<tr>
+<td>Domain</td>
+<td>The organized group of users and computers that all trust the same Active Directory</td>
+</tr>
+<tr>
+<td>Domain Controller (DC)</td>
+<td>The physical or virtual server that runs Active Directory and holds its database</td>
+</tr>
+<tr>
+<td>Domain Admin</td>
+<td>A user account with full administrative control over the entire domain</td>
+</tr>
+<tr>
+<td>Group Policy</td>
+<td>The rule-book feature of Active Directory that pushes settings automatically to computers and users</td>
+</tr>
+<tr>
+<td>Replication</td>
+<td>The automatic synchronization of data between multiple Domain Controllers</td>
+</tr>
+<tr>
+<td>Disaster Recovery (DR) Site</td>
+<td>A separate physical location with backup copies of critical systems, ready to take over after a catastrophic event</td>
+</tr>
+<tr>
+<td>Single Point of Failure</td>
+<td>A component whose failure disrupts the entire system depending on it</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Active Directory solves the local identity scaling problem:</strong> one account, one place, one set of rules, and full visibility across the entire organization.</li>
+<li><strong>AD works as three connected ideas:</strong> phone book (storage), security guard (verification), rule book (enforcing rules through Group Policy).</li>
+<li><strong>A Domain is the trust boundary:</strong> every user and machine inside it trusts the same central Active Directory.</li>
+<li><strong>The Domain Controller is the concept made physical:</strong> it is the server AD actually runs on, and every login or permission request passes through it.</li>
+<li><strong>Domain Admin is the master key, scaled to the whole company:</strong> full control over every machine and account, not just one machine.</li>
+<li><strong>The DC is a single point of failure by design:</strong> the fix is redundancy through multiple DCs, plus a DR site in case of a bigger disaster.</li>
+<li><strong>Compromising the DC means compromising everything:</strong> because every machine in the domain trusts it completely, nothing stands between them after that.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/local-identity-and-the-scaling-problem/"><small>Previous</small>Local Identity &amp; the Scaling Problem</a>
+        <a class="next" href="notes/essentials/group-policy-and-credential-storage/"><small>Next</small>Group Policy &amp; Credential Storage</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

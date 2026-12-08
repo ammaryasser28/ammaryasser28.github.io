@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Topology | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how Devices connect to each other inside any Network, which different Topologies you might see in any environment, and the advantages…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/network-topology/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/network-topology/">
+<meta property="og:title" content="Network Topology | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how Devices connect to each other inside any Network, which different Topologies you might see in any environment, and the advantages…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/network-topology.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Network Topology, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Network Topology","description":"You'll understand how Devices connect to each other inside any Network, which different Topologies you might see in any environment, and the advantages…","url":"https://ammaryasser28.github.io/notes/pre-security/network-topology/","image":"https://ammaryasser28.github.io/og/pre-security/network-topology.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-10"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Network Topology","item":"https://ammaryasser28.github.io/notes/pre-security/network-topology/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Network Topology</li></ol></nav>
+      <header class="note-head"><h1>Network Topology</h1>
+        <p class="meta">Pre-Security · Network Fundamentals · Note 4 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي الـ Devices بتتوصل ببعض جوا أي Network، إيه الـ Topologies المختلفة اللي ممكن تشوفها في أي بيئة، ومميزات وعيوب كل واحدة فيهم — وده مهم جدًا لـ SOC Analyst عشان لما تشوف Network Diagram تقدر تفهم إزاي الـ Traffic ماشي وفين ممكن تحصل نقطة ضعف أو Single Point of Failure ممكن الـ Attacker يستغلها.</p>
+</blockquote>
+
+</li>
+<li><a href="notes/pre-security/network-topology/#comparison-table">Comparison Table</a></li>
+<li><a href="notes/pre-security/network-topology/#memory-tip">Memory Tip</a></li>
+<li><a href="notes/pre-security/network-topology/#soc-analyst-perspective">SOC Analyst Perspective</a></li>
+<li><a href="notes/pre-security/network-topology/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>Introduction</h2>
+<p>الـ <strong>Network Topology</strong> هي ببساطة الطريقة اللي بيتم بيها ترتيب الـ Devices (Nodes) جوا أي شبكة، وإزاي الـ Data بتتنقل بينهم. تخيل الموضوع زي خريطة مدينة: ممكن الشوارع تبقى مرتبة بشكل معين (شبكة، دايرة، خط مستقيم...) وده اللي بيحدد إزاي العربيات (Data) هتتحرك من مكان للتاني.</p>
+<p>فهم الـ Topology مش بس موضوع نظري — لو انت SOC Analyst وشايف Network Diagram، لازم تعرف تحدد:</p>
+<ul>
+<li>فين ممكن يحصل <strong>Bottleneck</strong>؟</li>
+<li>لو جهاز واحد وقع، هل الشبكة كلها هتقف ولا لأ؟</li>
+<li>فين أنسب مكان أحط فيه <strong>IDS/IPS</strong> أو <strong>Network Sensor</strong> عشان أراقب الـ Traffic؟</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+فهم الـ Topology بيساعدك تحدد الـ <strong>Attack Surface</strong> وتعرف تحط الـ Monitoring Tools في الأماكن الصح.</p>
+</blockquote>
+<hr>
+<h2>Physical vs Logical Topology</h2>
+<p>الـ Network Topology بتنقسم لنوعين رئيسيين:</p>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>التعريف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Physical Topology</strong></td>
+<td>الشكل الفعلي/الحقيقي لترتيب الأجهزة والكابلات على أرض الواقع</td>
+</tr>
+<tr>
+<td><strong>Logical Topology</strong></td>
+<td>الطريقة اللي بتتحرك بيها الـ Data فعليًا، بغض النظر عن الشكل الفيزيائي</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+ممكن الـ Physical Topology تبقى <strong>Star</strong> (كل الأجهزة متوصلة بـ Switch واحد)، لكن الـ Logical Topology تكون <strong>Bus</strong> أو <strong>Ring</strong> حسب إزاي الـ Data بتتحرك فعليًا جوا الشبكة. الفرق ده مهم جدًا تفهمه عشان متتلخبطش وانت بتحلل أي بيئة.</p>
+</blockquote>
+<hr>
+<h2>Key Terms</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Node</strong></td>
+<td>أي جهاز جوا الشبكة (Computer, Server, Router, Switch...)</td>
+</tr>
+<tr>
+<td><strong>Link</strong></td>
+<td>الاتصال بين Node و Node تاني، سواء سلكي (Wired) أو لاسلكي (Wireless)</td>
+</tr>
+<tr>
+<td><strong>Topology</strong></td>
+<td>ترتيب الـ Nodes والـ Links مع بعض جوا الشبكة</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Common Network Topologies</h2>
+<h3>1. Mesh Topology</h3>
+<p>في الـ <strong>Mesh Topology</strong>، كل Node بيتوصل بشكل مباشر مع كل Node تاني في الشبكة.</p>
+<p>فيه نوعين:</p>
+<ul>
+<li><strong>Full Mesh</strong>: كل الأجهزة متوصلة ببعضها البعض مباشرة.</li>
+<li><strong>Partial Mesh</strong>: بس بعض الأجهزة اللي متوصلة ببعض.</li>
+</ul>
+<pre><code class="language-mermaid">graph TD
+    A --- B
+    A --- C
+    A --- D
+    B --- C
+    B --- D
+    C --- D
+</code></pre>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>Fault Isolation ممتاز — لو Link واحد وقع، الباقي مش هيتأثر</li>
+<li>High Security لأن الـ Data بتتبعت مباشرة بين الأطراف</li>
+<li>Reliable Data Transmission</li>
+</ul>
+<p><strong>Disadvantages:</strong></p>
+<ul>
+<li>مكلفة جدًا (Expensive) لأنك محتاج عدد كابلات وPorts كبير</li>
+<li>الـ Maintenance معقدة مع زيادة عدد الأجهزة</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+الـ Mesh Topology بتتستخدم غالبًا في الـ <strong>Backbone Networks</strong> أو الـ <strong>Critical Infrastructure</strong> اللي محتاجة أعلى درجة من الـ Redundancy.</p>
+</blockquote>
+<hr>
+<h3>2. Star Topology</h3>
+<p>كل الأجهزة بتتوصل بجهاز مركزي واحد وهو الـ <strong>Hub</strong> أو الـ <strong>Switch</strong>.</p>
+<pre><code class="language-mermaid">graph TD
+    Hub((Central Hub/Switch))
+    Hub --- A[Node A]
+    Hub --- B[Node B]
+    Hub --- C[Node C]
+    Hub --- D[Node D]
+</code></pre>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>سهلة الإعداد (Easy Setup)</li>
+<li>لو جهاز واحد وقع، الباقي بيفضل شغال عادي</li>
+<li>سهلة في الـ Troubleshooting</li>
+</ul>
+<p><strong>Disadvantages:</strong></p>
+<ul>
+<li>الاعتماد الكلي على الـ Central Hub — لو وقع، الشبكة كلها بتقف</li>
+<li>محتاجة كابلات كتير (More Cabling Required)</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+الـ Central Hub/Switch هنا هو الـ <strong>Single Point of Failure</strong>. من منظور SOC، ده أهم جهاز محتاج تراقبه وتأمّنه لأنه لو اتضرب، الشبكة كلها بتتأثر.</p>
+</blockquote>
+<hr>
+<h3>3. Bus Topology</h3>
+<p>كل الأجهزة بتشارك <strong>Cable واحد</strong> بيسمى الـ Backbone.</p>
+<pre><code class="language-mermaid">graph LR
+    Backbone[Backbone Cable]
+    A[Node A] --- Backbone
+    B[Node B] --- Backbone
+    C[Node C] --- Backbone
+    D[Node D] --- Backbone
+</code></pre>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>تكلفة قليلة (Low Cost)</li>
+<li>تركيب بسيط (Simple Cabling)</li>
+</ul>
+<p><strong>Disadvantages:</strong></p>
+<ul>
+<li>لو الـ Cable الرئيسي اتقطع، الشبكة كلها بتقف</li>
+<li>Limited Security — أي جهاز على نفس الـ Bus ممكن يشوف الـ Traffic</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+بسبب طبيعة الـ Shared Medium، الـ Bus Topology معرضة جدًا لهجمات الـ <strong>Sniffing</strong>، لأن أي جهاز على نفس الخط ممكن يلتقط الـ Packets اللي مش موجهلوه.</p>
+</blockquote>
+<hr>
+<h3>4. Ring Topology</h3>
+<p>الأجهزة بتتوصل في شكل <strong>Closed Loop</strong>، والـ Data بتتنقل بالتسلسل من جهاز للتاني، غالبًا باستخدام تقنية اسمها <strong>Token Passing</strong>.</p>
+<pre><code class="language-mermaid">graph LR
+    A --&gt; B --&gt; C --&gt; D --&gt; A
+</code></pre>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>سرعة نقل عالية (High-Speed Transmission)</li>
+<li>تصادمات قليلة جدًا في الـ Data (Minimal Collisions)</li>
+</ul>
+<p><strong>Disadvantages:</strong></p>
+<ul>
+<li>لو جهاز واحد وقع، ممكن الشبكة كلها تتأثر (حسب نوع الـ Ring)</li>
+<li>الـ Troubleshooting صعب لأنك لازم تتبع الحلقة كلها</li>
+</ul>
+<hr>
+<h3>5. Tree Topology</h3>
+<p>هيكل هرمي (Hierarchical) بيجمع بين مميزات الـ <strong>Star</strong> والـ <strong>Bus</strong>.</p>
+<pre><code class="language-mermaid">graph TD
+    Root[Root Hub]
+    Root --- H1[Sub Hub 1]
+    Root --- H2[Sub Hub 2]
+    H1 --- A[Node A]
+    H1 --- B[Node B]
+    H2 --- C[Node C]
+    H2 --- D[Node D]
+</code></pre>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>أمان عالي (High Security)</li>
+<li>قابلة للتوسع بسهولة (Scalable)</li>
+<li>سهولة اكتشاف الأخطاء (Easy Error Detection)</li>
+</ul>
+<p><strong>Disadvantages:</strong></p>
+<ul>
+<li>لو الـ Central/Root Hub وقع، كل الفروع تحته بتتأثر</li>
+<li>تكلفة كابلات عالية</li>
+</ul>
+<hr>
+<h3>6. Hybrid Topology</h3>
+<p>مزيج من نوعين أو أكتر من الـ Topologies السابقة عشان توصل لأفضل أداء ممكن حسب احتياج الشبكة.</p>
+<pre><code class="language-mermaid">graph TD
+    subgraph Star Segment
+        Hub((Hub)) --- A
+        Hub --- B
+    end
+    subgraph Mesh Segment
+        C --- D
+        C --- E
+        D --- E
+    end
+    Hub --- C
+</code></pre>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>مرنة جدًا (Flexible)</li>
+<li>قوية وموثوقة (Robust)</li>
+<li>أداء محسّن حسب احتياج كل جزء من الشبكة</li>
+</ul>
+<p><strong>Disadvantages:</strong></p>
+<ul>
+<li>تصميم معقد (Complex Design)</li>
+<li>تكلفة بنية تحتية عالية</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+أغلب الشبكات الكبيرة والـ Enterprise Networks في الواقع بتكون <strong>Hybrid</strong>، لأنها بتجمع بين أكتر من نوع حسب احتياج كل قسم (مثلاً Data Center يكون Mesh، والمكاتب تكون Star).</p>
+</blockquote>
+<hr>
+<h2>Comparison Table</h2>
+<table>
+<thead>
+<tr>
+<th>Topology</th>
+<th>Cost</th>
+<th>Fault Tolerance</th>
+<th>Security</th>
+<th>Scalability</th>
+<th>Common Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Mesh</strong></td>
+<td>High</td>
+<td>Very High</td>
+<td>High</td>
+<td>Low</td>
+<td>Critical/Backbone Networks</td>
+</tr>
+<tr>
+<td><strong>Star</strong></td>
+<td>Medium</td>
+<td>Medium (depends on Hub)</td>
+<td>Medium</td>
+<td>High</td>
+<td>Most LANs today</td>
+</tr>
+<tr>
+<td><strong>Bus</strong></td>
+<td>Low</td>
+<td>Low</td>
+<td>Low</td>
+<td>Low</td>
+<td>Legacy/Small Networks</td>
+</tr>
+<tr>
+<td><strong>Ring</strong></td>
+<td>Medium</td>
+<td>Low-Medium</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Legacy Token Ring Networks</td>
+</tr>
+<tr>
+<td><strong>Tree</strong></td>
+<td>High</td>
+<td>Medium</td>
+<td>High</td>
+<td>High</td>
+<td>Large Enterprise Networks</td>
+</tr>
+<tr>
+<td><strong>Hybrid</strong></td>
+<td>Very High</td>
+<td>High</td>
+<td>High</td>
+<td>High</td>
+<td>Enterprise/Complex Environments</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Memory Tip</h2>
+<ul>
+<li><strong>Mesh</strong> → Full connections (كل حاجة متوصلة بكل حاجة)</li>
+<li><strong>Star</strong> → Central hub (كله بيمر على نقطة مركزية)</li>
+<li><strong>Bus</strong> → Single backbone cable (خط واحد للكل)</li>
+<li><strong>Ring</strong> → Circular loop (حلقة مقفولة)</li>
+<li><strong>Tree</strong> → Hierarchy (هرمية)</li>
+<li><strong>Hybrid</strong> → Combination of types (خليط من الأنواع)</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<p>من وجهة نظر SOC Analyst، فهم الـ Topology مش بس نظري — هو أساسي عشان:</p>
+<table>
+<thead>
+<tr>
+<th>النشاط</th>
+<th>ليه مهم</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Placement of Sensors</strong></td>
+<td>تحديد أفضل مكان لـ IDS/IPS أو Network TAP عشان تراقب كل الـ Traffic</td>
+</tr>
+<tr>
+<td><strong>Identifying Single Points of Failure</strong></td>
+<td>معرفة أي جهاز لو وقع ممكن يأثر على الشبكة كلها أو يبقى هدف جذاب للـ Attacker</td>
+</tr>
+<tr>
+<td><strong>Traffic Flow Analysis</strong></td>
+<td>فهم إزاي الـ Data المفروض تتحرك، عشان تقدر تكتشف أي <strong>Anomaly</strong> أو حركة غير طبيعية</td>
+</tr>
+<tr>
+<td><strong>Incident Containment</strong></td>
+<td>لما يحصل Incident، تعرف تعزل الجزء المتأثر من الشبكة بسرعة وبدون ما توقف كل حاجة</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+أي SOC Analyst كويس لازم يقدر يقرا الـ Network Diagram بتاع بيئة العمل بتاعته ويحدد فورًا: فين نقط الضعف، وفين لازم يكون فيه Monitoring، وإزاي الـ Traffic المفروض يتحرك في الحالة الطبيعية.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>Network Topology</strong> بتوضح إزاي الأجهزة (Nodes) متوصلة ببعض وإزاي الـ Data (Traffic) بتتحرك جواها.</li>
+<li>بتنقسم لـ <strong>Physical Topology</strong> (الشكل الفعلي) و <strong>Logical Topology</strong> (طريقة انتقال الـ Data).</li>
+<li>أهم الأنواع: <strong>Mesh, Star, Bus, Ring, Tree, Hybrid</strong> — كل واحدة ليها Advantages و Disadvantages مختلفة.</li>
+<li>الـ <strong>Star Topology</strong> هي الأكتر انتشارًا في الشبكات الحديثة، بينما الـ <strong>Mesh</strong> بتتستخدم للـ Critical/Backbone Networks.</li>
+<li>الـ <strong>Hybrid Topology</strong> هي الأقرب للواقع في أغلب الـ Enterprise Environments.</li>
+<li>من منظور SOC: فهم الـ Topology بيساعدك تحدد أماكن الـ Monitoring، تكتشف الـ Single Points of Failure، وتفهم الـ Traffic الطبيعي عشان تقدر تكتشف أي Anomaly بسرعة.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand how Devices connect to each other inside any Network, which different Topologies you might see in any environment, and the advantages and disadvantages of each one — and that&#39;s very important for a SOC Analyst, so that when you see a Network Diagram you can understand how the Traffic flows and where a weakness or Single Point of Failure might exist that an Attacker could exploit.</p>
+</blockquote>
+
+</li>
+<li><a href="notes/pre-security/network-topology/#comparison-table">Comparison Table</a></li>
+<li><a href="notes/pre-security/network-topology/#memory-tip">Memory Tip</a></li>
+<li><a href="notes/pre-security/network-topology/#soc-analyst-perspective">SOC Analyst Perspective</a></li>
+<li><a href="notes/pre-security/network-topology/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>Introduction</h2>
+<p><strong>Network Topology</strong> is simply the way the Devices (Nodes) are arranged inside a network, and how Data moves between them. Think of it like a city map: the streets can be laid out in a certain way (a grid, a circle, a straight line...), and that determines how the cars (Data) will move from one place to another.</p>
+<p>Understanding Topology isn&#39;t just a theoretical topic — if you&#39;re a SOC Analyst looking at a Network Diagram, you need to be able to identify:</p>
+<ul>
+<li>Where could a <strong>Bottleneck</strong> occur?</li>
+<li>If a single device goes down, will the whole network stop or not?</li>
+<li>Where is the best place to put an <strong>IDS/IPS</strong> or a <strong>Network Sensor</strong> to monitor the Traffic?</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+Understanding Topology helps you identify the <strong>Attack Surface</strong> and put Monitoring Tools in the right places.</p>
+</blockquote>
+<hr>
+<h2>Physical vs Logical Topology</h2>
+<p>Network Topology is divided into two main types:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Physical Topology</strong></td>
+<td>The actual, real-world layout of the devices and cables</td>
+</tr>
+<tr>
+<td><strong>Logical Topology</strong></td>
+<td>The way Data actually moves, regardless of the physical layout</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+The Physical Topology can be a <strong>Star</strong> (all devices connected to a single Switch), while the Logical Topology is a <strong>Bus</strong> or <strong>Ring</strong>, depending on how Data actually moves inside the network. This difference is very important to understand so you don&#39;t get confused when you&#39;re analyzing any environment.</p>
+</blockquote>
+<hr>
+<h2>Key Terms</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Node</strong></td>
+<td>Any device inside the network (Computer, Server, Router, Switch...)</td>
+</tr>
+<tr>
+<td><strong>Link</strong></td>
+<td>The connection between one Node and another, whether Wired or Wireless</td>
+</tr>
+<tr>
+<td><strong>Topology</strong></td>
+<td>The arrangement of the Nodes and Links together inside the network</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Common Network Topologies</h2>
+<h3>1. Mesh Topology</h3>
+<p>In a <strong>Mesh Topology</strong>, every Node is connected directly to every other Node in the network.</p>
+<p>There are two types:</p>
+<ul>
+<li><strong>Full Mesh</strong>: all devices are connected directly to each other.</li>
+<li><strong>Partial Mesh</strong>: only some of the devices are connected to each other.</li>
+</ul>
+<pre><code class="language-mermaid">graph TD
+    A --- B
+    A --- C
+    A --- D
+    B --- C
+    B --- D
+    C --- D
+</code></pre>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>Excellent Fault Isolation — if one Link goes down, the rest won&#39;t be affected</li>
+<li>High Security, because Data is sent directly between the endpoints</li>
+<li>Reliable Data Transmission</li>
+</ul>
+<p><strong>Disadvantages:</strong></p>
+<ul>
+<li>Very Expensive, because you need a large number of cables and Ports</li>
+<li>Maintenance becomes complex as the number of devices grows</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Mesh Topology is mostly used in <strong>Backbone Networks</strong> or <strong>Critical Infrastructure</strong> that needs the highest degree of Redundancy.</p>
+</blockquote>
+<hr>
+<h3>2. Star Topology</h3>
+<p>All devices connect to a single central device, the <strong>Hub</strong> or the <strong>Switch</strong>.</p>
+<pre><code class="language-mermaid">graph TD
+    Hub((Central Hub/Switch))
+    Hub --- A[Node A]
+    Hub --- B[Node B]
+    Hub --- C[Node C]
+    Hub --- D[Node D]
+</code></pre>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>Easy Setup</li>
+<li>If one device goes down, the rest keep working normally</li>
+<li>Easy Troubleshooting</li>
+</ul>
+<p><strong>Disadvantages:</strong></p>
+<ul>
+<li>Complete dependence on the Central Hub — if it goes down, the whole network stops</li>
+<li>More Cabling Required</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+The Central Hub/Switch here is the <strong>Single Point of Failure</strong>. From a SOC perspective, it&#39;s the most important device to monitor and secure, because if it&#39;s hit, the whole network is affected.</p>
+</blockquote>
+<hr>
+<h3>3. Bus Topology</h3>
+<p>All devices share <strong>a single Cable</strong> called the Backbone.</p>
+<pre><code class="language-mermaid">graph LR
+    Backbone[Backbone Cable]
+    A[Node A] --- Backbone
+    B[Node B] --- Backbone
+    C[Node C] --- Backbone
+    D[Node D] --- Backbone
+</code></pre>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>Low Cost</li>
+<li>Simple Cabling</li>
+</ul>
+<p><strong>Disadvantages:</strong></p>
+<ul>
+<li>If the main Cable is cut, the whole network stops</li>
+<li>Limited Security — any device on the same Bus can see the Traffic</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+Because of the nature of the Shared Medium, Bus Topology is highly vulnerable to <strong>Sniffing</strong> attacks, since any device on the same line can capture Packets that aren&#39;t addressed to it.</p>
+</blockquote>
+<hr>
+<h3>4. Ring Topology</h3>
+<p>Devices are connected in a <strong>Closed Loop</strong>, and Data travels sequentially from one device to the next, usually using a technique called <strong>Token Passing</strong>.</p>
+<pre><code class="language-mermaid">graph LR
+    A --&gt; B --&gt; C --&gt; D --&gt; A
+</code></pre>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>High-Speed Transmission</li>
+<li>Minimal Collisions in the Data</li>
+</ul>
+<p><strong>Disadvantages:</strong></p>
+<ul>
+<li>If one device goes down, the whole network may be affected (depending on the type of Ring)</li>
+<li>Troubleshooting is hard because you have to trace the whole loop</li>
+</ul>
+<hr>
+<h3>5. Tree Topology</h3>
+<p>A Hierarchical structure that combines the advantages of <strong>Star</strong> and <strong>Bus</strong>.</p>
+<pre><code class="language-mermaid">graph TD
+    Root[Root Hub]
+    Root --- H1[Sub Hub 1]
+    Root --- H2[Sub Hub 2]
+    H1 --- A[Node A]
+    H1 --- B[Node B]
+    H2 --- C[Node C]
+    H2 --- D[Node D]
+</code></pre>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>High Security</li>
+<li>Scalable</li>
+<li>Easy Error Detection</li>
+</ul>
+<p><strong>Disadvantages:</strong></p>
+<ul>
+<li>If the Central/Root Hub goes down, all the branches beneath it are affected</li>
+<li>High cabling cost</li>
+</ul>
+<hr>
+<h3>6. Hybrid Topology</h3>
+<p>A mix of two or more of the previous Topologies to achieve the best possible performance for the network&#39;s needs.</p>
+<pre><code class="language-mermaid">graph TD
+    subgraph Star Segment
+        Hub((Hub)) --- A
+        Hub --- B
+    end
+    subgraph Mesh Segment
+        C --- D
+        C --- E
+        D --- E
+    end
+    Hub --- C
+</code></pre>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>Flexible</li>
+<li>Robust</li>
+<li>Performance optimized to the needs of each part of the network</li>
+</ul>
+<p><strong>Disadvantages:</strong></p>
+<ul>
+<li>Complex Design</li>
+<li>High infrastructure cost</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+Most large networks and Enterprise Networks in practice are <strong>Hybrid</strong>, because they combine more than one type depending on each department&#39;s needs (for example, the Data Center is a Mesh, while the offices are a Star).</p>
+</blockquote>
+<hr>
+<h2>Comparison Table</h2>
+<table>
+<thead>
+<tr>
+<th>Topology</th>
+<th>Cost</th>
+<th>Fault Tolerance</th>
+<th>Security</th>
+<th>Scalability</th>
+<th>Common Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Mesh</strong></td>
+<td>High</td>
+<td>Very High</td>
+<td>High</td>
+<td>Low</td>
+<td>Critical/Backbone Networks</td>
+</tr>
+<tr>
+<td><strong>Star</strong></td>
+<td>Medium</td>
+<td>Medium (depends on Hub)</td>
+<td>Medium</td>
+<td>High</td>
+<td>Most LANs today</td>
+</tr>
+<tr>
+<td><strong>Bus</strong></td>
+<td>Low</td>
+<td>Low</td>
+<td>Low</td>
+<td>Low</td>
+<td>Legacy/Small Networks</td>
+</tr>
+<tr>
+<td><strong>Ring</strong></td>
+<td>Medium</td>
+<td>Low-Medium</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Legacy Token Ring Networks</td>
+</tr>
+<tr>
+<td><strong>Tree</strong></td>
+<td>High</td>
+<td>Medium</td>
+<td>High</td>
+<td>High</td>
+<td>Large Enterprise Networks</td>
+</tr>
+<tr>
+<td><strong>Hybrid</strong></td>
+<td>Very High</td>
+<td>High</td>
+<td>High</td>
+<td>High</td>
+<td>Enterprise/Complex Environments</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Memory Tip</h2>
+<ul>
+<li><strong>Mesh</strong> → Full connections (everything connected to everything)</li>
+<li><strong>Star</strong> → Central hub (everything passes through a central point)</li>
+<li><strong>Bus</strong> → Single backbone cable (one line for everyone)</li>
+<li><strong>Ring</strong> → Circular loop (a closed loop)</li>
+<li><strong>Tree</strong> → Hierarchy (hierarchical)</li>
+<li><strong>Hybrid</strong> → Combination of types (a mix of types)</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<p>From a SOC Analyst&#39;s point of view, understanding Topology isn&#39;t just theory — it&#39;s essential for:</p>
+<table>
+<thead>
+<tr>
+<th>Activity</th>
+<th>Why It Matters</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Placement of Sensors</strong></td>
+<td>Determining the best place for an IDS/IPS or Network TAP so you can monitor all the Traffic</td>
+</tr>
+<tr>
+<td><strong>Identifying Single Points of Failure</strong></td>
+<td>Knowing which device, if it goes down, could affect the whole network or become an attractive target for the Attacker</td>
+</tr>
+<tr>
+<td><strong>Traffic Flow Analysis</strong></td>
+<td>Understanding how Data is supposed to move, so you can detect any <strong>Anomaly</strong> or abnormal movement</td>
+</tr>
+<tr>
+<td><strong>Incident Containment</strong></td>
+<td>When an Incident happens, knowing how to isolate the affected part of the network quickly without shutting everything down</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Any good SOC Analyst must be able to read their work environment&#39;s Network Diagram and immediately identify: where the weak points are, where Monitoring needs to be, and how Traffic is supposed to move under normal conditions.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>Network Topology</strong> describes how the devices (Nodes) are connected to each other and how Data (Traffic) moves within it.</li>
+<li>It&#39;s divided into <strong>Physical Topology</strong> (the actual layout) and <strong>Logical Topology</strong> (how Data travels).</li>
+<li>The main types: <strong>Mesh, Star, Bus, Ring, Tree, Hybrid</strong> — each one has different Advantages and Disadvantages.</li>
+<li><strong>Star Topology</strong> is the most widespread in modern networks, while <strong>Mesh</strong> is used for Critical/Backbone Networks.</li>
+<li><strong>Hybrid Topology</strong> is the closest to reality in most Enterprise Environments.</li>
+<li>From a SOC perspective: understanding Topology helps you identify Monitoring locations, detect Single Points of Failure, and understand normal Traffic so you can spot any Anomaly quickly.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/types-of-networks-based-on-architecture/"><small>Previous</small>Types of Networks — Based on Architecture</a>
+        <a class="next" href="notes/pre-security/network-devices/"><small>Next</small>Network Devices</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

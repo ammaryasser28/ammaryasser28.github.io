@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HMAC | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what HMAC is, how it differs from ordinary hashing, and how it ensures Integrity + Authentication together. You&#39;ll also see the problem…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/hmac/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/hmac/">
+<meta property="og:title" content="HMAC | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what HMAC is, how it differs from ordinary hashing, and how it ensures Integrity + Authentication together. You&#39;ll also see the problem…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/hmac.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HMAC, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"HMAC","description":"You'll understand what HMAC is, how it differs from ordinary hashing, and how it ensures Integrity + Authentication together. You'll also see the problem…","url":"https://ammaryasser28.github.io/notes/intro/hmac/","image":"https://ammaryasser28.github.io/og/intro/hmac.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-08-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"HMAC","item":"https://ammaryasser28.github.io/notes/intro/hmac/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">HMAC</li></ol></nav>
+      <header class="note-head"><h1>HMAC</h1>
+        <p class="meta">Introduction to Cybersecurity · Cryptography · Note 15 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم HMAC إيه، وإزاي بيختلف عن الـ Hashing العادي، وإزاي بيضمن Integrity + Authentication مع بعض، ولسه هتشوف إيه المشكلة اللي HMAC نفسه مش قادر يحلها — وده اللي هيوصلنا للموضوع الجاي.</p>
+</blockquote>
+</blockquote>
+
+<hr>
+<h2>Why Hashing Alone Is Not Enough</h2>
+<p>زي ما شفنا في موضوع الـ <strong>Hashing</strong>، فيه مشكلة أساسية: لو مهاجم نشط (Active Attacker) قدر يعترض البيانات وهي ماشية، ويعدّل <strong>البيانات نفسها والـ Hash المرفق معاها في نفس الوقت</strong>، الطرف المستقبل مش هيقدر يكتشف التلاعب — لأن الـ Hash الجديد هيتطابق تماماً مع البيانات المعدّلة.</p>
+<blockquote>
+<p>[!IMPORTANT]
+السبب الجذري: أي حد يقدر يحسب Hash عادي لأي بيانات، لأن الـ Hash Function نفسها <strong>مش سرية ومفيهاش Key</strong>. يعني الـ Hashing بيثبت &quot;اتساق البيانات مع نفسها&quot; بس، مش بيثبت <strong>مين</strong> اللي أنتجها فعلاً.</p>
+</blockquote>
+<hr>
+<h2>What is HMAC?</h2>
+<p><strong>HMAC (Hash-based Message Authentication Code)</strong> بيحل المشكلة دي عن طريق دمج حاجتين مع بعض:</p>
+<pre><code>Cryptographic Hash Function + Secret Key
+</code></pre>
+<p>الهدف: ضمان <strong>Integrity + Authenticity</strong> مع بعض في نفس الوقت.</p>
+<blockquote>
+<p>[!NOTE]
+الفرق الجوهري بينه وبين الـ Hashing العادي: HMAC بيستخدم <strong>مفتاح سري (Secret Key)</strong> مشترك بين المرسل والمستقبل، بينما الـ Hashing العادي مالوش أي Key خالص.</p>
+</blockquote>
+<hr>
+<h2>How HMAC Solves the Authentication Gap</h2>
+<p>الـ HMAC بيستخدم Secret Key مشترك بين المرسل والمستقبل. المهاجم في الحالة دي:</p>
+<table>
+<thead>
+<tr>
+<th>المهاجم</th>
+<th>الوضع</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1. Does NOT know the key</strong></td>
+<td>مالوش أي وصول للـ Secret Key المشترك بين الطرفين الشرعيين</td>
+</tr>
+<tr>
+<td><strong>2. Cannot generate valid HMAC</strong></td>
+<td>حتى لو عدّل البيانات، مش هيقدر يحسب HMAC صحيح يتطابق مع البيانات المعدّلة، لأنه محتاج الـ Key عشان يعمل كده</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+ده بالظبط الفرق عن الـ Hashing العادي: في الـ Hashing، أي حد (حتى المهاجم) يقدر يعيد حساب الـ Hash. في الـ HMAC، بس اللي عنده الـ Secret Key يقدر يحسب HMAC صحيح.</p>
+</blockquote>
+<hr>
+<h2>HMAC Formula &amp; Verification Flow</h2>
+<p>الصيغة الأساسية:</p>
+<pre><code>HMAC = hash(key, message)
+</code></pre>
+<p>عملية الإرسال والتحقق بتمشي كده:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Sender: hmac_code = HMAC key message] --&gt; B[Sender sends message and hmac_code together]
+    B --&gt; C[Receiver: recompute_hmac_code = HMAC key message]
+    C --&gt; D{hmac_code equals recompute_hmac_code?}
+    D --&gt;|Yes| E[Valid: message is authentic and unchanged]
+    D --&gt;|No| F[Invalid: tampered or forged]
+</code></pre>
+<p><strong>بالتفصيل:</strong></p>
+<ul>
+<li><strong>Sender:</strong> بيحسب <code>hmac_code = HMAC(key, message)</code> وبيبعت الرسالة مع الـ HMAC code مع بعض</li>
+<li><strong>Receiver:</strong> بيعيد حساب <code>recompute_hmac_code = HMAC(key, message)</code> باستخدام نفس الـ Key</li>
+<li><strong>Compare:</strong> لو <code>hmac_code == recompute_hmac_code</code> يبقى الرسالة صحيحة ومعتمدة (Valid)، ولو مختلفين يبقى فيه تلاعب أو تزوير حصل (Tampered or Forged)</li>
+</ul>
+<hr>
+<h2>Which Security Properties Does It Achieve?</h2>
+<p>نفس الأسلوب اللي مشينا بيه في كل المواضيع اللي فاتت — خلينا نطبق الـ 5 مبادئ على HMAC:</p>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>بيحققه؟</th>
+<th>إزاي</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Confidentiality</td>
+<td>❌</td>
+<td>HMAC مش بيخبي محتوى الرسالة، الرسالة تفضل مقروءة لأي حد</td>
+</tr>
+<tr>
+<td><strong>Integrity</strong></td>
+<td>✅</td>
+<td>أي تغيير في الرسالة هيغيّر نتيجة الـ HMAC بالكامل</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>✅</td>
+<td>بس اللي عنده الـ Secret Key يقدر يحسب HMAC صحيح — ده الفرق الجوهري عن الـ Hashing العادي</td>
+</tr>
+<tr>
+<td>Non-repudiation</td>
+<td>❌</td>
+<td>بما إن الـ Key مشترك بين الطرفين الاثنين، مفيش دليل يثبت مين بالظبط اللي بعت الرسالة</td>
+</tr>
+<tr>
+<td>Key Exchange</td>
+<td>❌</td>
+<td>HMAC مبني على افتراض إن الـ Key اتوصّل بأمان قبل كده (عن طريق Diffie-Hellman أو Asymmetric Encryption)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>HMAC → بيحقق Integrity + Authentication مع بعض.</strong> ده بالظبط الفرق الجوهري عن الـ Hashing العادي اللي بيحقق Integrity بس.</p>
+</blockquote>
+<hr>
+<h2>Hashing vs HMAC — Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Hashing</th>
+<th>HMAC</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Key used</td>
+<td>❌ لأ</td>
+<td>✅ نعم</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>✅ نعم</td>
+<td>✅ نعم</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>❌ لأ</td>
+<td>✅ نعم</td>
+</tr>
+<tr>
+<td>Attacker can recompute</td>
+<td>✅ نعم (مشكلة)</td>
+<td>❌ لأ (لازم يعرف الـ Key)</td>
+</tr>
+<tr>
+<td>Password storage</td>
+<td>✅ نعم (مع Salting)</td>
+<td>❌ لأ (مش الاستخدام المناسب)</td>
+</tr>
+<tr>
+<td>Message authentication</td>
+<td>❌ لأ</td>
+<td>✅ نعم</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+استخدم <strong>Hashing</strong> لما محتاج تتأكد إن ملف أو بيانات ما اتغيرتش (زي فحص سلامة برنامج بعد تحميله). استخدم <strong>HMAC</strong> لما محتاج تتأكد كمان إن الرسالة جاية من مصدر شرعي معروف (زي الـ API Requests أو الـ Session Tokens).</p>
+</blockquote>
+<hr>
+<h2>What HMAC Does NOT Solve</h2>
+<p>بالرغم من إن HMAC حل مشكلة الـ Authentication، فيه 3 مشاكل جديدة ظهرت بسببه، خصوصاً لما نفكر في مقياس أكبر زي الإنترنت كله:</p>
+<h3>Problem 1: No Non-repudiation</h3>
+<blockquote>
+<p>[!IMPORTANT]
+لو أليس وبوب يشاركوا نفس الـ Secret Key: أليس تقدر تدّعي إن بوب هو اللي زوّر الرسالة، وبوب يقدر يدّعي إن أليس هي اللي زوّرتها. <strong>مفيش دليل رياضي قاطع</strong> يثبت مين بالظبط اللي بعتها فعلاً — لأن الاتنين قادرين يحسبوا نفس الـ HMAC.</p>
+</blockquote>
+<h3>Problem 2: No Public Verification</h3>
+<blockquote>
+<p>[!IMPORTANT]
+عشان تتحقق من صحة HMAC، <strong>لازم تعرف الـ Secret Key</strong>. ده معناه إنك مش هتقدر تثبت حاجة لطرف تالت (زي محكمة أو Auditor) من غير ما تكشفله السر نفسه — وده بيلغي فكرة الإثبات المستقل تماماً.</p>
+</blockquote>
+<h3>Problem 3: Poor Scalability</h3>
+<blockquote>
+<p>[!IMPORTANT]
+مشاركة الأسرار بين كل زوج أطراف <strong>مش بتتوسع (Scale)</strong> على مقياس الإنترنت. كل زوج أطراف محتاج قناة آمنة منفصلة لتوصيل الـ Key الخاص بيهم — وده بيرجعنا تاني لمشكلة الـ Key Distribution اللي كنا اتكلمنا عنها في الـ Symmetric Encryption.</p>
+</blockquote>
+<p><strong>المشكلة الكلية:</strong> كنا محتاجين مكانيزم يحقق 3 حاجات مع بعض:</p>
+<ul>
+<li><strong>بس طرف واحد</strong> يقدر ينشئ الإثبات (مش الاتنين)</li>
+<li><strong>أي حد</strong> يقدر يتحقق منه من غير ما يعرف سر</li>
+<li>المرسل <strong>مش يقدر ينكر</strong> إنه بعتها بعد كده</li>
+</ul>
+<p><strong>الحل:</strong> <strong>Digital Signature</strong> — عن طريق استخدام <strong>Asymmetric Cryptography</strong>: التوقيع بيتعمل بالـ <strong>Private Key</strong> (بس صاحبه يقدر يعمله)، والتحقق بيتعمل بالـ <strong>Public Key</strong> (أي حد يقدر يتحقق من غير ما يعرف أي سر).</p>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ HMAC = Cryptographic Hash Function + Secret Key</li>
+<li>الفرق الجوهري عن الـ Hashing العادي: <strong>الـ Key</strong> — من غيره أي حد يقدر يعيد حساب الـ Hash، ومعاه بس اللي عنده الـ Key يقدر ينتج HMAC صحيح</li>
+<li>بيحقق <strong>Integrity + Authentication</strong> مع بعض</li>
+<li>الصيغة: <code>HMAC = hash(key, message)</code></li>
+<li><strong>مش بيحقق Non-repudiation</strong> — لأن الـ Key مشترك بين الطرفين، فمحدش يقدر يثبت مين بالظبط اللي بعت الرسالة</li>
+<li><strong>مش بيسمح بـ Public Verification</strong> — لازم تعرف الـ Secret Key عشان تتحقق، فمش ممكن تثبت حاجة لطرف تالت من غيره</li>
+<li><strong>مش بيتوسع (Scale)</strong> على مقياس كبير زي الإنترنت — كل زوج أطراف محتاج قناة آمنة منفصلة</li>
+<li>الحل لكل المشاكل دي: <strong>Digital Signature</strong> باستخدام Asymmetric Cryptography</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>HMAC بيتستخدم بكثرة في تأمين الـ <strong>API Requests</strong> — لو شفت Header زي <code>X-Signature</code> أو <code>Authorization: HMAC-SHA256</code>، ده معناه إن الطلب متوقّع يكون معتمد بمفتاح سري مشترك بين الـ Client والـ Server</li>
+<li>لو لاحظت في الـ Logs محاولات متكررة لطلبات API بـ HMAC signatures غلط، ده مؤشر قوي على محاولة <strong>Brute-forcing</strong> الـ Secret Key أو محاولة <strong>Replay Attack</strong> — لازم يترصد ويتصعّد</li>
+<li>MITRE ATT&amp;CK: تقنيات زي <strong>T1552 (Unsecured Credentials)</strong> بتغطي حالات لو الـ Secret Key بتاع HMAC اتسرب أو اتخزن بشكل غير آمن — لو حصل ده، كل ضمانات الـ Authentication بتنهار فوراً</li>
+<li>في بيئات الـ Webhooks (زي GitHub, Stripe)، HMAC هو الآلية الأساسية للتأكد إن الطلب جاي فعلاً من المصدر المعتمد — أي SOC Analyst لازم يعرف يتحقق من صحة التوقيع ده أثناء الـ Incident Investigation</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand what HMAC is, how it differs from ordinary hashing, and how it ensures Integrity + Authentication together. You&#39;ll also see the problem HMAC itself can&#39;t solve, which leads us to the next topic.</p>
+</blockquote>
+</blockquote>
+
+<hr>
+<h2>Why Hashing Alone Is Not Enough</h2>
+<p>As we saw in the <strong>Hashing</strong> topic, there&#39;s a fundamental problem: if an active attacker manages to intercept the data in transit and modify <strong>both the data itself and the hash attached to it at the same time</strong>, the receiving party won&#39;t be able to detect the tampering, because the new hash will match the modified data perfectly.</p>
+<blockquote>
+<p>[!IMPORTANT]
+The root cause: anyone can compute an ordinary hash of any data, because the hash function itself is <strong>not secret and has no key</strong>. In other words, hashing only proves that &quot;the data is consistent with itself&quot;; it doesn&#39;t prove <strong>who</strong> actually produced it.</p>
+</blockquote>
+<hr>
+<h2>What is HMAC?</h2>
+<p><strong>HMAC (Hash-based Message Authentication Code)</strong> solves this problem by combining two things:</p>
+<pre><code>Cryptographic Hash Function + Secret Key
+</code></pre>
+<p>The goal: ensuring <strong>Integrity + Authenticity</strong> together at the same time.</p>
+<blockquote>
+<p>[!NOTE]
+The fundamental difference between it and ordinary hashing: HMAC uses a <strong>Secret Key</strong> shared between the sender and the receiver, while ordinary hashing has no key at all.</p>
+</blockquote>
+<hr>
+<h2>How HMAC Solves the Authentication Gap</h2>
+<p>HMAC uses a secret key shared between the sender and the receiver. In this case, the attacker:</p>
+<table>
+<thead>
+<tr>
+<th>Attacker</th>
+<th>Situation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1. Does NOT know the key</strong></td>
+<td>Has no access to the secret key shared between the two legitimate parties</td>
+</tr>
+<tr>
+<td><strong>2. Cannot generate valid HMAC</strong></td>
+<td>Even if they modify the data, they can&#39;t compute a valid HMAC that matches the modified data, because they need the key to do that</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+This is exactly the difference from ordinary hashing: with hashing, anyone (even the attacker) can recompute the hash. With HMAC, only someone who has the secret key can compute a valid HMAC.</p>
+</blockquote>
+<hr>
+<h2>HMAC Formula &amp; Verification Flow</h2>
+<p>The basic formula:</p>
+<pre><code>HMAC = hash(key, message)
+</code></pre>
+<p>The sending and verification process goes like this:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Sender: hmac_code = HMAC key message] --&gt; B[Sender sends message and hmac_code together]
+    B --&gt; C[Receiver: recompute_hmac_code = HMAC key message]
+    C --&gt; D{hmac_code equals recompute_hmac_code?}
+    D --&gt;|Yes| E[Valid: message is authentic and unchanged]
+    D --&gt;|No| F[Invalid: tampered or forged]
+</code></pre>
+<p><strong>In detail:</strong></p>
+<ul>
+<li><strong>Sender:</strong> Computes <code>hmac_code = HMAC(key, message)</code> and sends the message together with the HMAC code</li>
+<li><strong>Receiver:</strong> Recomputes <code>recompute_hmac_code = HMAC(key, message)</code> using the same key</li>
+<li><strong>Compare:</strong> If <code>hmac_code == recompute_hmac_code</code>, the message is correct and authenticated (Valid); if they differ, tampering or forgery has occurred (Tampered or Forged)</li>
+</ul>
+<hr>
+<h2>Which Security Properties Does It Achieve?</h2>
+<p>Following the same approach we&#39;ve used in all the previous topics, let&#39;s apply the 5 principles to HMAC:</p>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>Achieved?</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Confidentiality</td>
+<td>❌</td>
+<td>HMAC doesn&#39;t hide the message content; the message remains readable to anyone</td>
+</tr>
+<tr>
+<td><strong>Integrity</strong></td>
+<td>✅</td>
+<td>Any change to the message completely changes the HMAC result</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>✅</td>
+<td>Only someone who has the secret key can compute a valid HMAC; this is the fundamental difference from ordinary hashing</td>
+</tr>
+<tr>
+<td>Non-repudiation</td>
+<td>❌</td>
+<td>Since the key is shared between both parties, there&#39;s no proof of exactly who sent the message</td>
+</tr>
+<tr>
+<td>Key Exchange</td>
+<td>❌</td>
+<td>HMAC is built on the assumption that the key was already delivered securely beforehand (through Diffie-Hellman or asymmetric encryption)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>HMAC → achieves Integrity + Authentication together.</strong> This is exactly the fundamental difference from ordinary hashing, which achieves Integrity only.</p>
+</blockquote>
+<hr>
+<h2>Hashing vs HMAC — Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Hashing</th>
+<th>HMAC</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Key used</td>
+<td>❌ No</td>
+<td>✅ Yes</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>✅ Yes</td>
+<td>✅ Yes</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>❌ No</td>
+<td>✅ Yes</td>
+</tr>
+<tr>
+<td>Attacker can recompute</td>
+<td>✅ Yes (a problem)</td>
+<td>❌ No (they need to know the key)</td>
+</tr>
+<tr>
+<td>Password storage</td>
+<td>✅ Yes (with salting)</td>
+<td>❌ No (not the right use)</td>
+</tr>
+<tr>
+<td>Message authentication</td>
+<td>❌ No</td>
+<td>✅ Yes</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Use <strong>Hashing</strong> when you need to make sure a file or data hasn&#39;t changed (such as checking the integrity of a program after downloading it). Use <strong>HMAC</strong> when you also need to make sure the message comes from a known, legitimate source (such as API requests or session tokens).</p>
+</blockquote>
+<hr>
+<h2>What HMAC Does NOT Solve</h2>
+<p>Even though HMAC solved the authentication problem, 3 new problems emerged because of it, especially when we think at a larger scale, like the entire internet:</p>
+<h3>Problem 1: No Non-repudiation</h3>
+<blockquote>
+<p>[!IMPORTANT]
+If Alice and Bob share the same secret key, Alice can claim that Bob forged the message, and Bob can claim that Alice forged it. <strong>There&#39;s no conclusive mathematical proof</strong> of exactly who actually sent it, because both of them can compute the same HMAC.</p>
+</blockquote>
+<h3>Problem 2: No Public Verification</h3>
+<blockquote>
+<p>[!IMPORTANT]
+To verify an HMAC, <strong>you need to know the secret key</strong>. This means you can&#39;t prove anything to a third party (such as a court or an auditor) without revealing the secret itself, which completely defeats the idea of independent proof.</p>
+</blockquote>
+<h3>Problem 3: Poor Scalability</h3>
+<blockquote>
+<p>[!IMPORTANT]
+Sharing secrets between every pair of parties <strong>doesn&#39;t scale</strong> to internet size. Every pair of parties needs a separate secure channel to deliver their key, which brings us back to the key distribution problem we discussed in symmetric encryption.</p>
+</blockquote>
+<p><strong>The overall problem:</strong> We needed a mechanism that achieves 3 things together:</p>
+<ul>
+<li><strong>Only one party</strong> can create the proof (not both)</li>
+<li><strong>Anyone</strong> can verify it without knowing a secret</li>
+<li>The sender <strong>can&#39;t deny</strong> having sent it later</li>
+</ul>
+<p><strong>The solution:</strong> <strong>Digital Signature</strong>, using <strong>Asymmetric Cryptography</strong>: signing is done with the <strong>Private Key</strong> (only its owner can do it), and verification is done with the <strong>Public Key</strong> (anyone can verify without knowing any secret).</p>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>HMAC = Cryptographic Hash Function + Secret Key</li>
+<li>The fundamental difference from ordinary hashing: <strong>the key</strong>. Without it, anyone can recompute the hash; with it, only someone who has the key can produce a valid HMAC</li>
+<li>It achieves <strong>Integrity + Authentication</strong> together</li>
+<li>The formula: <code>HMAC = hash(key, message)</code></li>
+<li><strong>It doesn&#39;t achieve Non-repudiation</strong>: because the key is shared between both parties, no one can prove exactly who sent the message</li>
+<li><strong>It doesn&#39;t allow Public Verification</strong>: you need to know the secret key to verify, so you can&#39;t prove anything to a third party without it</li>
+<li><strong>It doesn&#39;t scale</strong> to a large scale like the internet: every pair of parties needs a separate secure channel</li>
+<li>The solution to all these problems: <strong>Digital Signature</strong> using asymmetric cryptography</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>HMAC is widely used to secure <strong>API Requests</strong>. If you see a header such as <code>X-Signature</code> or <code>Authorization: HMAC-SHA256</code>, it means the request is expected to be authenticated with a secret key shared between the client and the server</li>
+<li>If you notice repeated API requests with invalid HMAC signatures in the logs, that&#39;s a strong indicator of an attempt at <strong>Brute-forcing</strong> the secret key or a <strong>Replay Attack</strong> attempt; it should be tracked and escalated</li>
+<li>MITRE ATT&amp;CK: Techniques such as <strong>T1552 (Unsecured Credentials)</strong> cover cases where the HMAC secret key is leaked or stored insecurely. If that happens, all the authentication guarantees collapse immediately</li>
+<li>In webhook environments (such as GitHub and Stripe), HMAC is the primary mechanism for confirming that a request really comes from the authorized source. Every SOC analyst should know how to verify this signature during an incident investigation</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/hashing/"><small>Previous</small>Hashing</a>
+        <a class="next" href="notes/intro/digital-signature/"><small>Next</small>Digital Signature</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

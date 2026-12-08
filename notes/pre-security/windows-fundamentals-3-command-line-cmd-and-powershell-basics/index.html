@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows Fundamentals 3 — Command Line, CMD &amp; PowerShell Basics | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll learn to use the command line in Windows in two ways: classic CMD and PowerShell. You&#39;ll know the most important commands you&#39;ll need in an…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/windows-fundamentals-3-command-line-cmd-and-powershell-basics/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/windows-fundamentals-3-command-line-cmd-and-powershell-basics/">
+<meta property="og:title" content="Windows Fundamentals 3 — Command Line, CMD &amp; PowerShell Basics | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll learn to use the command line in Windows in two ways: classic CMD and PowerShell. You&#39;ll know the most important commands you&#39;ll need in an…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/windows-fundamentals-3-command-line-cmd-and-powershell-basics.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Windows Fundamentals 3 — Command Line, CMD &amp; PowerShell Basics, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Windows Fundamentals 3 — Command Line, CMD & PowerShell Basics","description":"You'll learn to use the command line in Windows in two ways: classic CMD and PowerShell. You'll know the most important commands you'll need in an…","url":"https://ammaryasser28.github.io/notes/pre-security/windows-fundamentals-3-command-line-cmd-and-powershell-basics/","image":"https://ammaryasser28.github.io/og/pre-security/windows-fundamentals-3-command-line-cmd-and-powershell-basics.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-12-04"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Windows Fundamentals 3 — Command Line, CMD & PowerShell Basics","item":"https://ammaryasser28.github.io/notes/pre-security/windows-fundamentals-3-command-line-cmd-and-powershell-basics/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Windows Fundamentals 3 — Command Line, CMD &amp; PowerShell Basics</li></ol></nav>
+      <header class="note-head"><h1>Windows Fundamentals 3 — Command Line, CMD &amp; PowerShell Basics</h1>
+        <p class="meta">Pre-Security · Windows Fundamentals · Note 42 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتتعلم تستخدم الـ Command Line في Windows بطريقتين: الـ CMD التقليدي والـ PowerShell. هتعرف أهم الأوامر اللي هتحتاجها في التحقيق (مين عامل Login، إيه الـ Processes الشغالة، مين بيكلم مين على الشبكة)، وهتفهم ليه الـ PowerShell نفسه من أكتر الأدوات اللي المهاجمين بيستخدموها.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Overview</h2>
+<p>في الـ Linux Fundamentals اتعلمت أوامر زي <code>ls</code> و<code>cd</code> و<code>cat</code>. في Windows عندك اتنين Command Line:</p>
+<ul>
+<li><strong>Command Prompt (CMD):</strong> القديم والبسيط، اكتب <code>cmd</code> في الـ Run.</li>
+<li><strong>PowerShell:</strong> الحديث والأقوى، اكتب <code>powershell</code> في الـ Run.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+عشان تفتح أي واحد فيهم بصلاحيات Admin: دوّر عليه في الـ Start Menu ← كليك يمين ← <strong>Run as administrator</strong>. أوامر كتير (زي <code>netstat -b</code>) محتاجة صلاحيات Admin.</p>
+</blockquote>
+<hr>
+<h2>CMD vs PowerShell</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>CMD</th>
+<th>PowerShell</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>سنة الظهور</strong></td>
+<td>من أيام MS-DOS</td>
+<td>2006</td>
+</tr>
+<tr>
+<td><strong>الأوامر</strong></td>
+<td>أوامر قصيرة زي <code>dir</code> و<code>copy</code></td>
+<td><strong>Cmdlets</strong> بشكل <code>Verb-Noun</code> زي <code>Get-Process</code></td>
+</tr>
+<tr>
+<td><strong>الـ Output</strong></td>
+<td>نص (Text)</td>
+<td><strong>Objects</strong> ليها Properties تقدر تفلتر بيها</td>
+</tr>
+<tr>
+<td><strong>Scripting</strong></td>
+<td>Batch Files (<code>.bat</code>) محدودة</td>
+<td>Scripts (<code>.ps1</code>) قوية جدًا</td>
+</tr>
+<tr>
+<td><strong>بيوصل لـ</strong></td>
+<td>الملفات والأوامر الأساسية</td>
+<td>تقريبًا كل حاجة في Windows: الـ Registry، الـ Event Logs، الـ Services، الـ Active Directory</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+الـ PowerShell بيفهم أغلب أوامر الـ CMD المشهورة (زي <code>dir</code> و<code>cd</code> و<code>ipconfig</code>)، لأن فيه <strong>Aliases</strong> بتربطها بالـ Cmdlets الأصلية. يعني <code>dir</code> في PowerShell هي فعليًا <code>Get-ChildItem</code>.</p>
+</blockquote>
+<hr>
+<h2>Essential CMD Commands</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>الوظيفة</th>
+<th>المقابل في Linux</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>dir</code></td>
+<td>يعرض محتويات الفولدر</td>
+<td><code>ls</code></td>
+</tr>
+<tr>
+<td><code>cd &lt;folder&gt;</code></td>
+<td>يدخل فولدر</td>
+<td><code>cd</code></td>
+</tr>
+<tr>
+<td><code>cd ..</code></td>
+<td>يرجع للفولدر اللي فوق</td>
+<td><code>cd ..</code></td>
+</tr>
+<tr>
+<td><code>type &lt;file&gt;</code></td>
+<td>يعرض محتوى ملف</td>
+<td><code>cat</code></td>
+</tr>
+<tr>
+<td><code>copy &lt;src&gt; &lt;dst&gt;</code></td>
+<td>ينسخ ملف</td>
+<td><code>cp</code></td>
+</tr>
+<tr>
+<td><code>move &lt;src&gt; &lt;dst&gt;</code></td>
+<td>ينقل ملف</td>
+<td><code>mv</code></td>
+</tr>
+<tr>
+<td><code>del &lt;file&gt;</code></td>
+<td>يمسح ملف</td>
+<td><code>rm</code></td>
+</tr>
+<tr>
+<td><code>mkdir &lt;name&gt;</code></td>
+<td>يعمل فولدر</td>
+<td><code>mkdir</code></td>
+</tr>
+<tr>
+<td><code>cls</code></td>
+<td>يمسح الشاشة</td>
+<td><code>clear</code></td>
+</tr>
+<tr>
+<td><code>&lt;command&gt; /?</code></td>
+<td>Help للأمر</td>
+<td><code>man</code> أو <code>--help</code></td>
+</tr>
+</tbody></table>
+<h3>أمثلة</h3>
+<pre><code class="language-cmd">dir C:\Users\ahmed\Downloads
+</code></pre>
+<p>بيعرض كل الملفات في فولدر الـ Downloads. <code>dir</code> هو الأمر، والـ Path بعده هو الفولدر اللي عايز تشوفه.</p>
+<pre><code class="language-cmd">dir /a /r
+</code></pre>
+<ul>
+<li><code>/a</code> بيعرض <strong>كل</strong> الملفات حتى المخفية.</li>
+<li><code>/r</code> بيعرض الـ <strong>Alternate Data Streams</strong> المستخبية جوه الملفات.</li>
+</ul>
+<hr>
+<h2>Investigation Commands in CMD</h2>
+<p>دي الأوامر اللي هتستخدمها فعلًا لما تفتح جهاز مشكوك فيه:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>بيجاوب على سؤال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>whoami</code></td>
+<td>أنا شغال بأنهي مستخدم؟</td>
+</tr>
+<tr>
+<td><code>whoami /priv</code></td>
+<td>الحساب ده عنده أنهي صلاحيات؟</td>
+</tr>
+<tr>
+<td><code>hostname</code></td>
+<td>اسم الجهاز إيه؟</td>
+</tr>
+<tr>
+<td><code>systeminfo</code></td>
+<td>نسخة Windows، آخر تحديثات، وقت آخر Boot</td>
+</tr>
+<tr>
+<td><code>ipconfig /all</code></td>
+<td>الـ IP والـ Subnet والـ Gateway والـ DNS والـ MAC</td>
+</tr>
+<tr>
+<td><code>ipconfig /displaydns</code></td>
+<td>الـ Domains اللي الجهاز سأل عنها قريب (DNS Cache)</td>
+</tr>
+<tr>
+<td><code>netstat -ano</code></td>
+<td>كل الاتصالات المفتوحة والـ PID بتاع كل اتصال</td>
+</tr>
+<tr>
+<td><code>tasklist</code></td>
+<td>كل الـ Processes الشغالة</td>
+</tr>
+<tr>
+<td><code>tasklist /svc</code></td>
+<td>كل Process ومعاها الـ Services اللي جواها</td>
+</tr>
+<tr>
+<td><code>net user</code></td>
+<td>المستخدمين المحليين على الجهاز</td>
+</tr>
+<tr>
+<td><code>net localgroup administrators</code></td>
+<td>مين الـ Admins على الجهاز</td>
+</tr>
+<tr>
+<td><code>schtasks /query /fo LIST /v</code></td>
+<td>كل الـ Scheduled Tasks بالتفاصيل</td>
+</tr>
+</tbody></table>
+<h3>مثال تحقيق: مين بيكلم الإنترنت؟</h3>
+<pre><code class="language-cmd">netstat -ano
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-a</code></td>
+<td>اعرض كل الاتصالات والـ Ports اللي في حالة Listening</td>
+</tr>
+<tr>
+<td><code>-n</code></td>
+<td>اعرض الـ IPs والـ Ports كأرقام (أسرع ومن غير DNS)</td>
+</tr>
+<tr>
+<td><code>-o</code></td>
+<td>اعرض الـ <strong>PID</strong> بتاع الـ Process صاحبة كل اتصال</td>
+</tr>
+</tbody></table>
+<p>لو لقيت اتصال <code>ESTABLISHED</code> لـ IP خارجي غريب على Port زي <code>4444</code>، خد الـ PID بتاعه ودوّر عليه:</p>
+<pre><code class="language-cmd">tasklist /fi &quot;PID eq 4312&quot;
+</code></pre>
+<p><code>/fi</code> معناه Filter، و<code>&quot;PID eq 4312&quot;</code> معناه هات الـ Process اللي الـ PID بتاعها يساوي 4312.</p>
+<hr>
+<h2>PowerShell Basics</h2>
+<p>كل أمر في PowerShell اسمه <strong>Cmdlet</strong> وبيتكتب بشكل <strong>Verb-Noun</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Verb</th>
+<th>المعنى</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Get</code></td>
+<td>هات معلومات</td>
+<td><code>Get-Process</code></td>
+</tr>
+<tr>
+<td><code>Set</code></td>
+<td>غيّر إعداد</td>
+<td><code>Set-ExecutionPolicy</code></td>
+</tr>
+<tr>
+<td><code>New</code></td>
+<td>اعمل حاجة جديدة</td>
+<td><code>New-Item</code></td>
+</tr>
+<tr>
+<td><code>Remove</code></td>
+<td>امسح</td>
+<td><code>Remove-Item</code></td>
+</tr>
+<tr>
+<td><code>Start</code> / <code>Stop</code></td>
+<td>شغّل / وقّف</td>
+<td><code>Stop-Process</code></td>
+</tr>
+</tbody></table>
+<h3>أهم Cmdlets تبدأ بيها</h3>
+<table>
+<thead>
+<tr>
+<th>Cmdlet</th>
+<th>الوظيفة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Get-Help &lt;cmdlet&gt;</code></td>
+<td>شرح أي Cmdlet</td>
+</tr>
+<tr>
+<td><code>Get-Command</code></td>
+<td>كل الـ Cmdlets المتاحة</td>
+</tr>
+<tr>
+<td><code>Get-ChildItem</code></td>
+<td>محتويات فولدر (زي <code>dir</code>)</td>
+</tr>
+<tr>
+<td><code>Get-Content &lt;file&gt;</code></td>
+<td>محتوى ملف (زي <code>type</code>)</td>
+</tr>
+<tr>
+<td><code>Get-Process</code></td>
+<td>الـ Processes الشغالة</td>
+</tr>
+<tr>
+<td><code>Get-Service</code></td>
+<td>الـ Services وحالتها</td>
+</tr>
+<tr>
+<td><code>Get-LocalUser</code></td>
+<td>المستخدمين المحليين</td>
+</tr>
+<tr>
+<td><code>Get-LocalGroupMember Administrators</code></td>
+<td>أعضاء جروب الـ Administrators</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+الـ PowerShell مش حساس لحالة الحروف: <code>get-process</code> زي <code>Get-Process</code>. واستخدم زرار <strong>Tab</strong> عشان يكمّلك اسم الـ Cmdlet أو الـ Path.</p>
+</blockquote>
+<hr>
+<h2>The PowerShell Pipeline</h2>
+<p>القوة الحقيقية في PowerShell إن الـ Output <strong>Objects</strong> مش نص، فتقدر تبعتها من Cmdlet للتاني بالـ Pipe <code>|</code> وتفلتر بالـ Properties.</p>
+<pre><code class="language-powershell">Get-Process | Where-Object { $_.CPU -gt 100 } | Sort-Object CPU -Descending | Select-Object -First 5 Name, Id, CPU
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>الجزء</th>
+<th>بيعمل إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Get-Process</code></td>
+<td>يجيب كل الـ Processes</td>
+</tr>
+<tr>
+<td><code>Where-Object { $_.CPU -gt 100 }</code></td>
+<td>يسيب بس اللي استهلكت أكتر من 100 ثانية CPU. <code>$_</code> معناها &quot;العنصر الحالي&quot;، و<code>-gt</code> معناها Greater Than</td>
+</tr>
+<tr>
+<td><code>Sort-Object CPU -Descending</code></td>
+<td>يرتبهم من الأعلى للأقل</td>
+</tr>
+<tr>
+<td><code>Select-Object -First 5 Name, Id, CPU</code></td>
+<td>ياخد أول 5 ويعرض الاسم والـ PID والـ CPU بس</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Get-Process&lt;br/&gt;All processes&quot;] --&gt; B[&quot;Where-Object&lt;br/&gt;Filter&quot;]
+    B --&gt; C[&quot;Sort-Object&lt;br/&gt;Order&quot;]
+    C --&gt; D[&quot;Select-Object&lt;br/&gt;Pick columns&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-eq</code> / <code>-ne</code></td>
+<td>يساوي / مش يساوي</td>
+</tr>
+<tr>
+<td><code>-gt</code> / <code>-lt</code></td>
+<td>أكبر من / أصغر من</td>
+</tr>
+<tr>
+<td><code>-like</code></td>
+<td>بيطابق نمط بالـ Wildcard، زي <code>&quot;*temp*&quot;</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Investigation Commands in PowerShell</h2>
+<pre><code class="language-powershell">Get-NetTCPConnection -State Established
+</code></pre>
+<p>بيعرض الاتصالات المفتوحة، ومعاها الـ <strong>OwningProcess</strong> (الـ PID). ده المقابل الحديث لـ <code>netstat -ano</code>.</p>
+<pre><code class="language-powershell">Get-Process | Where-Object { $_.Path -like &quot;*\AppData\*&quot; } | Select-Object Name, Id, Path
+</code></pre>
+<p>بيدوّر على أي Process شغالة من فولدر <code>AppData</code>، وده مكان مايفروضش برامج كتير تشتغل منه.</p>
+<pre><code class="language-powershell">Get-WinEvent -LogName Security -MaxEvents 20
+</code></pre>
+<p>بيعرض آخر 20 Event في الـ Security Log (محتاج Admin).</p>
+<pre><code class="language-powershell">Get-ItemProperty &quot;HKCU:\Software\Microsoft\Windows\CurrentVersion\Run&quot;
+</code></pre>
+<p>بيعرض البرامج المسجلة في الـ Run Key بتاع المستخدم الحالي، يعني اللي بتشتغل مع كل Login.</p>
+<hr>
+<h2>Execution Policy</h2>
+<p>الـ <strong>Execution Policy</strong> بتحدد هل PowerShell يسمح بتشغيل Scripts (<code>.ps1</code>) ولا لأ.</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Restricted</strong></td>
+<td>مفيش Scripts خالص (الافتراضي على Windows Client)</td>
+</tr>
+<tr>
+<td><strong>RemoteSigned</strong></td>
+<td>الـ Scripts المحلية تشتغل، واللي نازلة من الإنترنت لازم تكون موقّعة</td>
+</tr>
+<tr>
+<td><strong>AllSigned</strong></td>
+<td>أي Script لازم يكون موقّع</td>
+</tr>
+<tr>
+<td><strong>Bypass</strong></td>
+<td>كل حاجة تشتغل من غير أي تحذير</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+الـ Execution Policy <strong>مش Security Boundary</strong>، ودي حاجة Microsoft نفسها بتقولها. أي مستخدم يقدر يتخطاها بسهولة، زي إنه يشغّل <code>powershell -ExecutionPolicy Bypass</code>. هي موجودة عشان تمنع تشغيل Script بالغلط، مش عشان توقف مهاجم.</p>
+</blockquote>
+<hr>
+<h2>How Attackers Abuse PowerShell</h2>
+<p>الـ PowerShell موجود على كل جهاز Windows وموثوق فيه، فالمهاجمين بيستخدموه بدل ما يجيبوا أدوات من برة. الأسلوب ده اسمه <strong>Living off the Land</strong>.</p>
+<p>أشهر العلامات في الـ Command Line:</p>
+<table>
+<thead>
+<tr>
+<th>العلامة</th>
+<th>مثال</th>
+<th>ليه مشبوهة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Encoded Command</strong></td>
+<td><code>powershell -enc SQBFAFgA...</code></td>
+<td>الأمر متشفّر Base64 عشان محدش يقراه بسهولة</td>
+</tr>
+<tr>
+<td><strong>Hidden Window</strong></td>
+<td><code>-WindowStyle Hidden</code></td>
+<td>المستخدم مايشوفش أي نافذة</td>
+</tr>
+<tr>
+<td><strong>Bypass Policy</strong></td>
+<td><code>-ExecutionPolicy Bypass</code></td>
+<td>تخطي الـ Policy</td>
+</tr>
+<tr>
+<td><strong>Download and Execute</strong></td>
+<td><code>IEX (New-Object Net.WebClient).DownloadString(&#39;http://...&#39;)</code></td>
+<td>بينزّل Script من الإنترنت ويشغّله في الـ Memory على طول</td>
+</tr>
+<tr>
+<td><strong>No Profile</strong></td>
+<td><code>-NoProfile</code> أو <code>-nop</code></td>
+<td>بيتجنب أي إعدادات أو Logging في الـ Profile</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Phishing document&quot;] --&gt; B[&quot;Macro runs powershell.exe&lt;br/&gt;-nop -w hidden -enc ...&quot;]
+    B --&gt; C[&quot;Downloads script from attacker server&quot;]
+    C --&gt; D[&quot;Runs it in memory&lt;br/&gt;No file on disk&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+ده مش معناه إن PowerShell شر. الـ Admins بيستخدموه طول اليوم. اللي بيفرّق هو <strong>مين شغّله</strong> (Parent Process) و<strong>الـ Command Line كان فيه إيه</strong>.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>تشغيل أوامر أو Scripts بالـ PowerShell</td>
+<td>T1059.001 - Command and Scripting Interpreter: PowerShell</td>
+</tr>
+<tr>
+<td>تشغيل أوامر بالـ CMD</td>
+<td>T1059.003 - Command and Scripting Interpreter: Windows Command Shell</td>
+</tr>
+<tr>
+<td>إخفاء الأوامر بالـ Base64 Encoding</td>
+<td>T1027 - Obfuscated Files or Information</td>
+</tr>
+</tbody></table>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>فعّل <strong>PowerShell Script Block Logging</strong>، وراقب <strong>Event ID 4104</strong> في الـ Log اللي اسمه <code>Microsoft-Windows-PowerShell/Operational</code>. ده بيسجّل محتوى الـ Script نفسه حتى لو كان Encoded.</li>
+<li>فعّل <strong>Process Creation Auditing</strong> مع تسجيل الـ Command Line، وراقب <strong>Event ID 4688</strong>.</li>
+<li>اعمل Alert على <code>powershell.exe</code> لما الـ Parent بتاعه يكون <code>winword.exe</code> أو <code>excel.exe</code> أو <code>outlook.exe</code>.</li>
+<li>أي Command Line فيه <code>-enc</code> أو <code>DownloadString</code> أو <code>IEX</code> يستاهل تحقيق فوري.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لما تلاقي أمر <code>-enc</code> في Alert، فك الـ Base64 في أداة زي <strong>CyberChef</strong> (From Base64 وبعدها Decode text بـ UTF-16LE، لأن PowerShell بيستخدم الـ Encoding ده). هتلاقي الأمر الحقيقي اللي المهاجم كان عايز يخبيه.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>Windows فيه Command Line اتنين: <strong>CMD</strong> البسيط و<strong>PowerShell</strong> الحديث اللي بيتعامل مع <strong>Objects</strong>.</li>
+<li>أوامر الـ CMD الأساسية (<code>dir</code>، <code>cd</code>، <code>type</code>، <code>copy</code>، <code>del</code>) ليها مقابل مباشر في Linux.</li>
+<li>أوامر التحقيق الأهم: <code>whoami</code>، <code>systeminfo</code>، <code>ipconfig /all</code>، <code>netstat -ano</code>، <code>tasklist</code>، <code>net localgroup administrators</code>، <code>schtasks</code>.</li>
+<li>الـ PowerShell بيستخدم <strong>Cmdlets</strong> بشكل <strong>Verb-Noun</strong>، والـ <strong>Pipeline</strong> (<code>|</code>) مع <code>Where-Object</code> و<code>Select-Object</code> بيخليك تفلتر بالـ Properties.</li>
+<li>الـ <strong>Execution Policy</strong> بتمنع تشغيل Scripts بالغلط، لكنها <strong>مش Security Boundary</strong> وسهل تتخطى.</li>
+<li>المهاجمين بيستخدموا PowerShell (<strong>Living off the Land</strong>) بأوامر Encoded ومخفية بتنزّل Scripts وتشغّلها في الـ Memory.</li>
+<li>الـ Detection بيعتمد على <strong>Event ID 4104</strong> (Script Block Logging) و<strong>4688</strong> (Process Creation)، وعلى مراقبة الـ Parent Process والـ Command Line.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong><br>You&#39;ll learn to use the command line in Windows in two ways: classic CMD and PowerShell. You&#39;ll know the most important commands you&#39;ll need in an investigation (who is signed in, which processes are running, who is talking to whom on the network), and you&#39;ll understand why PowerShell itself is one of the tools attackers use most.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Overview</h2>
+<p>In Linux Fundamentals you learned commands like <code>ls</code>, <code>cd</code>, and <code>cat</code>. In Windows you have two command lines:</p>
+<ul>
+<li><strong>Command Prompt (CMD):</strong> the old and simple one; type <code>cmd</code> in Run.</li>
+<li><strong>PowerShell:</strong> the modern and more powerful one; type <code>powershell</code> in Run.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+To open either of them with admin rights: search for it in the Start Menu → right-click → <strong>Run as administrator</strong>. Many commands (like <code>netstat -b</code>) need admin rights.</p>
+</blockquote>
+<hr>
+<h2>CMD vs PowerShell</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>CMD</th>
+<th>PowerShell</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Introduced</strong></td>
+<td>Since the MS-DOS days</td>
+<td>2006</td>
+</tr>
+<tr>
+<td><strong>Commands</strong></td>
+<td>Short commands like <code>dir</code> and <code>copy</code></td>
+<td><strong>Cmdlets</strong> in the form <code>Verb-Noun</code> like <code>Get-Process</code></td>
+</tr>
+<tr>
+<td><strong>Output</strong></td>
+<td>Text</td>
+<td><strong>Objects</strong> with properties you can filter on</td>
+</tr>
+<tr>
+<td><strong>Scripting</strong></td>
+<td>Limited batch files (<code>.bat</code>)</td>
+<td>Very powerful scripts (<code>.ps1</code>)</td>
+</tr>
+<tr>
+<td><strong>Reaches</strong></td>
+<td>Files and basic commands</td>
+<td>Almost everything in Windows: the Registry, event logs, services, Active Directory</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+PowerShell understands most well-known CMD commands (like <code>dir</code>, <code>cd</code>, and <code>ipconfig</code>), because it has <strong>aliases</strong> that map them to the original cmdlets. So <code>dir</code> in PowerShell is actually <code>Get-ChildItem</code>.</p>
+</blockquote>
+<hr>
+<h2>Essential CMD Commands</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What It Does</th>
+<th>Linux Equivalent</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>dir</code></td>
+<td>Lists a folder&#39;s contents</td>
+<td><code>ls</code></td>
+</tr>
+<tr>
+<td><code>cd &lt;folder&gt;</code></td>
+<td>Enters a folder</td>
+<td><code>cd</code></td>
+</tr>
+<tr>
+<td><code>cd ..</code></td>
+<td>Goes up one folder</td>
+<td><code>cd ..</code></td>
+</tr>
+<tr>
+<td><code>type &lt;file&gt;</code></td>
+<td>Shows a file&#39;s content</td>
+<td><code>cat</code></td>
+</tr>
+<tr>
+<td><code>copy &lt;src&gt; &lt;dst&gt;</code></td>
+<td>Copies a file</td>
+<td><code>cp</code></td>
+</tr>
+<tr>
+<td><code>move &lt;src&gt; &lt;dst&gt;</code></td>
+<td>Moves a file</td>
+<td><code>mv</code></td>
+</tr>
+<tr>
+<td><code>del &lt;file&gt;</code></td>
+<td>Deletes a file</td>
+<td><code>rm</code></td>
+</tr>
+<tr>
+<td><code>mkdir &lt;name&gt;</code></td>
+<td>Creates a folder</td>
+<td><code>mkdir</code></td>
+</tr>
+<tr>
+<td><code>cls</code></td>
+<td>Clears the screen</td>
+<td><code>clear</code></td>
+</tr>
+<tr>
+<td><code>&lt;command&gt; /?</code></td>
+<td>Help for the command</td>
+<td><code>man</code> or <code>--help</code></td>
+</tr>
+</tbody></table>
+<h3>Examples</h3>
+<pre><code class="language-cmd">dir C:\Users\ahmed\Downloads
+</code></pre>
+<p>Lists all files in the Downloads folder. <code>dir</code> is the command, and the path after it is the folder you want to see.</p>
+<pre><code class="language-cmd">dir /a /r
+</code></pre>
+<ul>
+<li><code>/a</code> shows <strong>all</strong> files, even hidden ones.</li>
+<li><code>/r</code> shows the <strong>Alternate Data Streams</strong> hidden inside files.</li>
+</ul>
+<hr>
+<h2>Investigation Commands in CMD</h2>
+<p>These are the commands you&#39;ll actually use when you open a suspicious machine:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Answers the Question</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>whoami</code></td>
+<td>Which user am I running as?</td>
+</tr>
+<tr>
+<td><code>whoami /priv</code></td>
+<td>Which privileges does this account have?</td>
+</tr>
+<tr>
+<td><code>hostname</code></td>
+<td>What is the machine&#39;s name?</td>
+</tr>
+<tr>
+<td><code>systeminfo</code></td>
+<td>Windows version, latest updates, last boot time</td>
+</tr>
+<tr>
+<td><code>ipconfig /all</code></td>
+<td>IP, subnet, gateway, DNS, and MAC</td>
+</tr>
+<tr>
+<td><code>ipconfig /displaydns</code></td>
+<td>Domains the machine looked up recently (DNS cache)</td>
+</tr>
+<tr>
+<td><code>netstat -ano</code></td>
+<td>All open connections and the PID of each connection</td>
+</tr>
+<tr>
+<td><code>tasklist</code></td>
+<td>All running processes</td>
+</tr>
+<tr>
+<td><code>tasklist /svc</code></td>
+<td>Each process with the services inside it</td>
+</tr>
+<tr>
+<td><code>net user</code></td>
+<td>Local users on the machine</td>
+</tr>
+<tr>
+<td><code>net localgroup administrators</code></td>
+<td>Who the admins on the machine are</td>
+</tr>
+<tr>
+<td><code>schtasks /query /fo LIST /v</code></td>
+<td>All scheduled tasks in detail</td>
+</tr>
+</tbody></table>
+<h3>Investigation Example: Who Is Talking to the Internet?</h3>
+<pre><code class="language-cmd">netstat -ano
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-a</code></td>
+<td>Show all connections and ports in the Listening state</td>
+</tr>
+<tr>
+<td><code>-n</code></td>
+<td>Show IPs and ports as numbers (faster, and without DNS)</td>
+</tr>
+<tr>
+<td><code>-o</code></td>
+<td>Show the <strong>PID</strong> of the process that owns each connection</td>
+</tr>
+</tbody></table>
+<p>If you find an <code>ESTABLISHED</code> connection to an unusual external IP on a port like <code>4444</code>, take its PID and look it up:</p>
+<pre><code class="language-cmd">tasklist /fi &quot;PID eq 4312&quot;
+</code></pre>
+<p><code>/fi</code> means filter, and <code>&quot;PID eq 4312&quot;</code> means give me the process whose PID equals 4312.</p>
+<hr>
+<h2>PowerShell Basics</h2>
+<p>Every command in PowerShell is called a <strong>cmdlet</strong> and is written in the form <strong>Verb-Noun</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Verb</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Get</code></td>
+<td>Retrieve information</td>
+<td><code>Get-Process</code></td>
+</tr>
+<tr>
+<td><code>Set</code></td>
+<td>Change a setting</td>
+<td><code>Set-ExecutionPolicy</code></td>
+</tr>
+<tr>
+<td><code>New</code></td>
+<td>Create something new</td>
+<td><code>New-Item</code></td>
+</tr>
+<tr>
+<td><code>Remove</code></td>
+<td>Delete</td>
+<td><code>Remove-Item</code></td>
+</tr>
+<tr>
+<td><code>Start</code> / <code>Stop</code></td>
+<td>Start / stop</td>
+<td><code>Stop-Process</code></td>
+</tr>
+</tbody></table>
+<h3>The Most Important Cmdlets to Start With</h3>
+<table>
+<thead>
+<tr>
+<th>Cmdlet</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Get-Help &lt;cmdlet&gt;</code></td>
+<td>Explains any cmdlet</td>
+</tr>
+<tr>
+<td><code>Get-Command</code></td>
+<td>All available cmdlets</td>
+</tr>
+<tr>
+<td><code>Get-ChildItem</code></td>
+<td>A folder&#39;s contents (like <code>dir</code>)</td>
+</tr>
+<tr>
+<td><code>Get-Content &lt;file&gt;</code></td>
+<td>A file&#39;s content (like <code>type</code>)</td>
+</tr>
+<tr>
+<td><code>Get-Process</code></td>
+<td>Running processes</td>
+</tr>
+<tr>
+<td><code>Get-Service</code></td>
+<td>Services and their status</td>
+</tr>
+<tr>
+<td><code>Get-LocalUser</code></td>
+<td>Local users</td>
+</tr>
+<tr>
+<td><code>Get-LocalGroupMember Administrators</code></td>
+<td>Members of the Administrators group</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+PowerShell isn&#39;t case-sensitive: <code>get-process</code> is the same as <code>Get-Process</code>. And use the <strong>Tab</strong> key to complete a cmdlet name or a path.</p>
+</blockquote>
+<hr>
+<h2>The PowerShell Pipeline</h2>
+<p>PowerShell&#39;s real power is that output is <strong>objects</strong>, not text, so you can pass it from one cmdlet to the next with the pipe <code>|</code> and filter by properties.</p>
+<pre><code class="language-powershell">Get-Process | Where-Object { $_.CPU -gt 100 } | Sort-Object CPU -Descending | Select-Object -First 5 Name, Id, CPU
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Get-Process</code></td>
+<td>Gets all processes</td>
+</tr>
+<tr>
+<td><code>Where-Object { $_.CPU -gt 100 }</code></td>
+<td>Keeps only those that used more than 100 seconds of CPU. <code>$_</code> means &quot;the current item&quot;, and <code>-gt</code> means greater than</td>
+</tr>
+<tr>
+<td><code>Sort-Object CPU -Descending</code></td>
+<td>Sorts them from highest to lowest</td>
+</tr>
+<tr>
+<td><code>Select-Object -First 5 Name, Id, CPU</code></td>
+<td>Takes the first 5 and shows only the name, PID, and CPU</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Get-Process&lt;br/&gt;All processes&quot;] --&gt; B[&quot;Where-Object&lt;br/&gt;Filter&quot;]
+    B --&gt; C[&quot;Sort-Object&lt;br/&gt;Order&quot;]
+    C --&gt; D[&quot;Select-Object&lt;br/&gt;Pick columns&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-eq</code> / <code>-ne</code></td>
+<td>Equal / not equal</td>
+</tr>
+<tr>
+<td><code>-gt</code> / <code>-lt</code></td>
+<td>Greater than / less than</td>
+</tr>
+<tr>
+<td><code>-like</code></td>
+<td>Matches a wildcard pattern, like <code>&quot;*temp*&quot;</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Investigation Commands in PowerShell</h2>
+<pre><code class="language-powershell">Get-NetTCPConnection -State Established
+</code></pre>
+<p>Shows open connections, along with the <strong>OwningProcess</strong> (the PID). This is the modern equivalent of <code>netstat -ano</code>.</p>
+<pre><code class="language-powershell">Get-Process | Where-Object { $_.Path -like &quot;*\AppData\*&quot; } | Select-Object Name, Id, Path
+</code></pre>
+<p>Looks for any process running from the <code>AppData</code> folder, a place few programs should run from.</p>
+<pre><code class="language-powershell">Get-WinEvent -LogName Security -MaxEvents 20
+</code></pre>
+<p>Shows the last 20 events in the Security log (needs admin).</p>
+<pre><code class="language-powershell">Get-ItemProperty &quot;HKCU:\Software\Microsoft\Windows\CurrentVersion\Run&quot;
+</code></pre>
+<p>Shows the programs registered in the current user&#39;s Run key, meaning the ones that run at every sign-in.</p>
+<hr>
+<h2>Execution Policy</h2>
+<p>The <strong>execution policy</strong> decides whether PowerShell allows scripts (<code>.ps1</code>) to run.</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Restricted</strong></td>
+<td>No scripts at all (the default on Windows client editions)</td>
+</tr>
+<tr>
+<td><strong>RemoteSigned</strong></td>
+<td>Local scripts run, and scripts downloaded from the internet must be signed</td>
+</tr>
+<tr>
+<td><strong>AllSigned</strong></td>
+<td>Every script must be signed</td>
+</tr>
+<tr>
+<td><strong>Bypass</strong></td>
+<td>Everything runs with no warning</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+The execution policy <strong>is not a security boundary</strong>, and Microsoft itself says so. Any user can easily get around it, for example by running <code>powershell -ExecutionPolicy Bypass</code>. It exists to stop a script from running by accident, not to stop an attacker.</p>
+</blockquote>
+<hr>
+<h2>How Attackers Abuse PowerShell</h2>
+<p>PowerShell is on every Windows machine and is trusted, so attackers use it instead of bringing their own tools. This approach is called <strong>Living off the Land</strong>.</p>
+<p>The most common signs in the command line:</p>
+<table>
+<thead>
+<tr>
+<th>Sign</th>
+<th>Example</th>
+<th>Why It&#39;s Suspicious</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Encoded Command</strong></td>
+<td><code>powershell -enc SQBFAFgA...</code></td>
+<td>The command is Base64-encoded so no one can read it easily</td>
+</tr>
+<tr>
+<td><strong>Hidden Window</strong></td>
+<td><code>-WindowStyle Hidden</code></td>
+<td>The user doesn&#39;t see any window</td>
+</tr>
+<tr>
+<td><strong>Bypass Policy</strong></td>
+<td><code>-ExecutionPolicy Bypass</code></td>
+<td>Getting around the policy</td>
+</tr>
+<tr>
+<td><strong>Download and Execute</strong></td>
+<td><code>IEX (New-Object Net.WebClient).DownloadString(&#39;http://...&#39;)</code></td>
+<td>Downloads a script from the internet and runs it straight in memory</td>
+</tr>
+<tr>
+<td><strong>No Profile</strong></td>
+<td><code>-NoProfile</code> or <code>-nop</code></td>
+<td>Avoids any settings or logging in the profile</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Phishing document&quot;] --&gt; B[&quot;Macro runs powershell.exe&lt;br/&gt;-nop -w hidden -enc ...&quot;]
+    B --&gt; C[&quot;Downloads script from attacker server&quot;]
+    C --&gt; D[&quot;Runs it in memory&lt;br/&gt;No file on disk&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+This doesn&#39;t mean PowerShell is evil. Admins use it all day. What makes the difference is <strong>who started it</strong> (the parent process) and <strong>what was in the command line</strong>.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Running commands or scripts with PowerShell</td>
+<td>T1059.001 - Command and Scripting Interpreter: PowerShell</td>
+</tr>
+<tr>
+<td>Running commands with CMD</td>
+<td>T1059.003 - Command and Scripting Interpreter: Windows Command Shell</td>
+</tr>
+<tr>
+<td>Hiding commands with Base64 encoding</td>
+<td>T1027 - Obfuscated Files or Information</td>
+</tr>
+</tbody></table>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>Enable <strong>PowerShell Script Block Logging</strong>, and watch <strong>Event ID 4104</strong> in the log named <code>Microsoft-Windows-PowerShell/Operational</code>. It records the script content itself, even if it was encoded.</li>
+<li>Enable <strong>process creation auditing</strong> with command-line logging, and watch <strong>Event ID 4688</strong>.</li>
+<li>Alert on <code>powershell.exe</code> when its parent is <code>winword.exe</code>, <code>excel.exe</code>, or <code>outlook.exe</code>.</li>
+<li>Any command line containing <code>-enc</code>, <code>DownloadString</code>, or <code>IEX</code> deserves immediate investigation.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+When you find an <code>-enc</code> command in an alert, decode the Base64 in a tool like <strong>CyberChef</strong> (From Base64, then Decode text as UTF-16LE, because PowerShell uses that encoding). You&#39;ll find the real command the attacker wanted to hide.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>Windows has two command lines: simple <strong>CMD</strong> and modern <strong>PowerShell</strong>, which works with <strong>objects</strong>.</li>
+<li>The basic CMD commands (<code>dir</code>, <code>cd</code>, <code>type</code>, <code>copy</code>, <code>del</code>) have direct Linux equivalents.</li>
+<li>The most important investigation commands: <code>whoami</code>, <code>systeminfo</code>, <code>ipconfig /all</code>, <code>netstat -ano</code>, <code>tasklist</code>, <code>net localgroup administrators</code>, <code>schtasks</code>.</li>
+<li>PowerShell uses <strong>cmdlets</strong> in the form <strong>Verb-Noun</strong>, and the <strong>pipeline</strong> (<code>|</code>) with <code>Where-Object</code> and <code>Select-Object</code> lets you filter by properties.</li>
+<li>The <strong>execution policy</strong> prevents running scripts by accident, but it <strong>isn&#39;t a security boundary</strong> and is easy to get around.</li>
+<li>Attackers use PowerShell (<strong>Living off the Land</strong>) with encoded, hidden commands that download scripts and run them in memory.</li>
+<li>Detection relies on <strong>Event ID 4104</strong> (script block logging) and <strong>4688</strong> (process creation), and on watching the parent process and the command line.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/windows-fundamentals-2-settings-services-task-manager-and-registry/"><small>Previous</small>Windows Fundamentals 2 — Settings, Services, Task Manager &amp; Registry</a>
+        
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

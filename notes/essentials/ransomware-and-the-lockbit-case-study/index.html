@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ransomware &amp; the LockBit Case Study | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how a ransomware attack unfolds stage by stage and the difference between single and double extortion, you&#39;ll get to know the…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/ransomware-and-the-lockbit-case-study/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/ransomware-and-the-lockbit-case-study/">
+<meta property="og:title" content="Ransomware &amp; the LockBit Case Study | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how a ransomware attack unfolds stage by stage and the difference between single and double extortion, you&#39;ll get to know the…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/ransomware-and-the-lockbit-case-study.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ransomware &amp; the LockBit Case Study, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Ransomware & the LockBit Case Study","description":"You'll understand how a ransomware attack unfolds stage by stage and the difference between single and double extortion, you'll get to know the…","url":"https://ammaryasser28.github.io/notes/essentials/ransomware-and-the-lockbit-case-study/","image":"https://ammaryasser28.github.io/og/essentials/ransomware-and-the-lockbit-case-study.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-10-18"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Ransomware & the LockBit Case Study","item":"https://ammaryasser28.github.io/notes/essentials/ransomware-and-the-lockbit-case-study/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Ransomware &amp; the LockBit Case Study</li></ol></nav>
+      <header class="note-head"><h1>Ransomware &amp; the LockBit Case Study</h1>
+        <p class="meta">Cybersecurity Essentials · Ransomware &amp; Backup Resilience · Note 48 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ransomware and the LockBit Case Study</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Data Loss Fundamentals and DLP Operations</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي هجوم الـ ransomware بيتطور مرحلة بمرحلة، وإيه الفرق بين الـ single والـ double extortion، وهتتعرف على نموذج عمل Ransomware-as-a-Service من خلال دراسة حالة حقيقية لمجموعة LockBit وضحيتها المصرية Fawry، وهتعرف العلامات التحذيرية اللي الـ SOC analyst لازم يراقبها.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>ransomware</strong> and list the five typical stages of a ransomware attack, in order.</li>
+<li>Differentiate between <strong>single extortion</strong> and <strong>double extortion</strong>, and explain why the latter defeats good backups.</li>
+<li>Define <strong>Ransomware-as-a-Service (RaaS)</strong> and explain the role split between developers and affiliates.</li>
+<li>Describe <strong>LockBit</strong> as a concrete example: its technical strength, its double extortion model, and why victims trusted it.</li>
+<li>Summarize the <strong>LockBit and Fawry</strong> case study and extract its lessons about incident transparency.</li>
+<li>List five other well-known ransomware groups and what each is known for.</li>
+<li>Identify concrete <strong>warning signs of ransomware</strong> a SOC analyst should watch for in logs and alerts.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#single-versus-double-extortion">Single Versus Double Extortion</a><ul>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#single-extortion">Single Extortion</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#double-extortion">Double Extortion</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#the-legal-dimension">The Legal Dimension</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#ransomware-as-a-service-raas">Ransomware-as-a-Service (RaaS)</a><ul>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#the-business-model">The Business Model</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#the-cloud-analogy">The Cloud Analogy</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#lockbit">LockBit</a><ul>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#technical-strength">Technical Strength</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#affiliates-and-the-cyber-kill-chain">Affiliates and the Cyber Kill Chain</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#double-extortion-in-practice">Double Extortion in Practice</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#profit-sharing">Profit Sharing</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#law-enforcement-disruption">Law Enforcement Disruption</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#why-victims-trusted-lockbit">Why Victims Trusted LockBit</a><ul>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#reliable-criminals">Reliable Criminals</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#why-this-reputation-mattered">Why This Reputation Mattered</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#case-study-lockbit-and-fawry-egypt">Case Study: LockBit and Fawry (Egypt)</a><ul>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#what-happened">What Happened</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#lessons">Lessons</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#other-well-known-attacks-and-groups">Other Well-Known Attacks and Groups</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#warning-signs-of-ransomware-for-soc-analysts">Warning Signs of Ransomware for SOC Analysts</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#summary">Summary</a></li>
+</ul>
+<h2>What Is Ransomware</h2>
+<h3>Core Definition</h3>
+<p><strong>Ransomware</strong> هو malware بيشفّر ملفات الضحية بحيث <strong>مايقدرش يستخدمها</strong>، وبعدين بيطلب دفع (غالباً بعملات رقمية زي <strong>Bitcoin</strong>) مقابل مفتاح فك التشفير.</p>
+<h3>Typical Stages of an Attack</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Stage</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Initial access</strong></td>
+<td>Phishing، passwords مسروقة، أو ثغرة غير محدّثة</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Discovery and spread</strong></td>
+<td>المهاجم بيستكشف الشبكة ويسيطر على حسابات أكتر</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Data theft (exfiltration)</strong></td>
+<td>الملفات القيّمة بتتنسخ لبرّه</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Encryption</strong></td>
+<td>الملفات بتتقفل، والـ backups غالباً بتتمسح الأول</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Ransom note</strong></td>
+<td>الضحية بتتبلّغ بإزاي تدفع، أحياناً بـ countdown وتهديد</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;1. Initial access&quot;] --&gt; B[&quot;2. Discovery and spread&quot;]
+    B --&gt; C[&quot;3. Data theft (exfiltration)&quot;]
+    C --&gt; D[&quot;4. Encryption&quot;]
+    D --&gt; E[&quot;5. Ransom note&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Notice that exfiltration (stage 3) happens before encryption (stage 4). This ordering is deliberate and is exactly what makes double extortion possible: the attacker secures a copy of the data before the victim even knows anything is wrong.</p>
+</blockquote>
+<h2>Single Versus Double Extortion</h2>
+<h3>Single Extortion</h3>
+<p>المهاجم <strong>بيشفّر بس</strong>. لو عند الضحية <strong>backups كويسة</strong>، تقدر تسترجع وترفض تدفع.</p>
+<h3>Double Extortion</h3>
+<p>المهاجم <strong>بيسرق الداتا الأول، وبعدين يشفّرها</strong>. دلوقتي فيه <strong>تهديدين منفصلين</strong>:</p>
+<ul>
+<li>مش هتقدر تستخدم داتاك.</li>
+<li>هننشرها.</li>
+</ul>
+<p>رسالة المهاجمين عملياً: <strong>&quot;شفّرنا داتاك، وعندنا نسخة منها.&quot;</strong></p>
+<p>حتى ضحية عندها <strong>backups ممتازة</strong> ممكن تدفع عشان تمنع تسريب عام.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker steals data first&quot;] --&gt; B[&quot;Then encrypts it&quot;]
+    B --&gt; C[&quot;Threat 1: You cannot use your data&quot;]
+    B --&gt; D[&quot;Threat 2: We will publish your data&quot;]
+    D --&gt; E[&quot;Good backups no longer guarantee refusal to pay&quot;]
+</code></pre>
+<h3>The Legal Dimension</h3>
+<p>الـ double extortion كمان بيحط الضحية في <strong>مشاكل قانونية</strong>، لأن تسريب بيانات عملاء ممكن يعني <strong>غرامات من الجهات التنظيمية</strong> (شوف ملف Backup Strategies and Data Recovery لتفاصيل GDPR).</p>
+<blockquote>
+<p>[!NOTE]
+This legal consequence is why ransomware defense cannot stop at backup resilience alone. It must also include exfiltration detection, covered in the Data Exfiltration and DNS Tunneling file, since preventing the leak itself is now a separate, independent goal.</p>
+</blockquote>
+<h2>Ransomware-as-a-Service (RaaS)</h2>
+<h3>The Business Model</h3>
+<p><strong>Ransomware-as-a-Service (RaaS)</strong> هو <strong>نموذج عمل إجرامي</strong>: المطورين بيكتبوا الـ ransomware ويؤجروه لـ <strong>affiliates</strong>، واللي بينفذوا الهجمات فعلياً. الفدية بتتقسم بينهم.</p>
+<ul>
+<li>المطورين غالباً <strong>ماهرين في كتابة الكود</strong>.</li>
+<li>الـ affiliates غالباً <strong>ماهرين في اختراق الشبكات</strong>.</li>
+</ul>
+<p><strong>مثال: LockBit.</strong></p>
+<h3>The Cloud Analogy</h3>
+<p>كلمة <strong>&quot;as a service&quot;</strong> شائعة في عالم الـ cloud (<strong>SaaS, IaaS</strong>): بتستلم خدمة جاهزة بدل ما تبنيها إنت بنفسك. الـ <strong>RaaS هي نفس الفكرة مطبّقة على الجريمة</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Developers: write the ransomware&quot;] --&gt; B[&quot;Lease it to affiliates&quot;]
+    B --&gt; C[&quot;Affiliates: breach networks, deploy ransomware&quot;]
+    C --&gt; D[&quot;Ransom paid&quot;]
+    D --&gt; E[&quot;Split between developers and affiliates&quot;]
+</code></pre>
+<h2>LockBit</h2>
+<p><strong>LockBit</strong> كانت من <strong>أكتر مجموعات الـ ransomware نشاطاً ونجاحاً مالياً</strong> في السنوات الأخيرة.</p>
+<h3>Technical Strength</h3>
+<p>هما طوّروا الـ ransomware <strong>من الصفر</strong>، وده صعب. معظم الـ ransomware الهاوي مكتوب بشكل سيء و<strong>مايقدرش يفك التشفير بعد الدفع</strong>. أداة LockBit كانت <strong>قوية وموثوقة</strong>.</p>
+<h3>Affiliates and the Cyber Kill Chain</h3>
+<p>هما اشتغلوا مع <strong>affiliates</strong> بيوصّلوا الـ ransomware لشبكات الضحايا. في <strong>cyber kill chain</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Who Handles It</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Delivery وInstallation</td>
+<td>Affiliates</td>
+</tr>
+<tr>
+<td>Weaponization (تجهيز الكود الضار)</td>
+<td>Developers</td>
+</tr>
+</tbody></table>
+<h3>Double Extortion in Practice</h3>
+<p>استخدموا الـ <strong>double extortion</strong>: سرقة أولاً، وبعدين تشفير. رسالتهم للضحايا عملياً: <strong>&quot;متثقش بس إننا شفرناها؛ إحنا كمان ماسكين داتاكم.&quot;</strong></p>
+<h3>Profit Sharing</h3>
+<p>الأرباح بتتقسم <strong>بالاتفاق</strong>. مثلاً لو شركة دفعت <strong>10 مليون دولار</strong>، المطورين والـ affiliates بيقسموها <strong>بنسب متفق عليها</strong>.</p>
+<h3>Law Enforcement Disruption</h3>
+<p>اتقبضوا و<strong>اتعطلوا من جهات إنفاذ القانون في 2024</strong>. مع ذلك، <strong>مجموعات الـ ransomware غالباً بترجع بأسماء جديدة أو بتستبدلها مجموعات تانية</strong>، فالتهديد <strong>مستمر</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;LockBit: strong proprietary ransomware&quot;] --&gt; B[&quot;Affiliates deliver and install&quot;]
+    A --&gt; C[&quot;Developers handle weaponization&quot;]
+    B --&gt; D[&quot;Double extortion: steal then encrypt&quot;]
+    C --&gt; D
+    D --&gt; E[&quot;Profit split by agreement&quot;]
+    E --&gt; F[&quot;2024: disrupted by law enforcement&quot;]
+    F --&gt; G[&quot;Threat continues under new names or successor groups&quot;]
+</code></pre>
+<h2>Why Victims Trusted LockBit</h2>
+<h3>Reliable Criminals</h3>
+<p>LockBit كان عنده <strong>سمعة غريبة إنهم مجرمين موثوقين</strong>:</p>
+<ul>
+<li>لما الضحية تدفع، LockBit <strong>فعلاً بيدي مفتاح فك التشفير</strong>.</li>
+<li>كانوا بيسمحوا للضحايا <strong>يجربوا فك تشفير عينة ملف</strong> عشان يثبتوا إنها شغالة.</li>
+<li>كان عندهم <strong>فريق دعم عملاء وchat</strong>، وصفه بعض الضحايا بإنه <strong>أحسن من دعم شركة التليفونات بتاعتهم</strong>.</li>
+</ul>
+<h3>Why This Reputation Mattered</h3>
+<p>المصداقية دي <strong>زودت عدد الضحايا المستعدين يدفعوا</strong>، وده خلّى المجموعة <strong>أغنى</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+This &quot;customer service&quot; reputation is counterintuitive but structurally important: it was not a side effect, it was a deliberate business strategy. A ransomware group that reliably delivers decryption after payment increases its own revenue, because victims who believe payment &quot;works&quot; are far more likely to pay.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+This knowledge is directly useful in interviews. If asked &quot;What is the most well-known ransomware group you have heard of?&quot;, describe LockBit: its RaaS model, and its double extortion technique.</p>
+</blockquote>
+<h2>Case Study: LockBit and Fawry (Egypt)</h2>
+<h3>What Happened</h3>
+<p>في <strong>أواخر 2023</strong>، مجموعة <strong>LockBit 3.0</strong> شفّرت ملفات وسرقت، بحسب تقارير، بعض الداتا من <strong>Fawry</strong>، منصة مدفوعات رقمية مصرية.</p>
+<ul>
+<li>عيّنات من داتا شخصية مسروقة <strong>اتنشرت على leak site بتاع LockBit</strong>.</li>
+<li>بنوك نصحت بعض العملاء إن معلوماتهم ممكن تكون <strong>اتأثرت</strong>.</li>
+<li>Fawry صرّحت إن <strong>بيئة الإنتاج (production environment) مالهاش دخل بالاختراق</strong>، وأكملوا الاستجابة للحادث والتنظيف مع خبراء أمن سيبراني.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;LockBit 3.0 attack, late 2023&quot;] --&gt; B[&quot;Encryption + alleged data theft&quot;]
+    B --&gt; C[&quot;Sample data posted on LockBit leak site&quot;]
+    C --&gt; D[&quot;Banks notify potentially affected customers&quot;]
+    A --&gt; E[&quot;Fawry: production environment not compromised, IR completed&quot;]
+</code></pre>
+<h3>Lessons</h3>
+<ul>
+<li><strong>المهاجمين غالباً بينشروا عينات كدليل عشان يزودوا الضغط.</strong></li>
+<li><strong>الشركات أحياناً بتنكر أو تقلل من الحادث، لكن leak site يقدر يناقضها.</strong> إخفاء الحادث غالباً <strong>بيزود الضرر السمعي</strong>.</li>
+<li><strong>لما شركة مصرية معروفة تتضرب، كل مؤسسة في المنطقة بتقلق من نفس المجموعة.</strong></li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+Companies sometimes minimize incidents publicly, but a ransomware group&#39;s leak site is independent evidence that can directly contradict a company&#39;s official statement. This gap between the public narrative and the leak site is itself a reputational risk, separate from the technical breach.</p>
+</blockquote>
+<h2>Other Well-Known Attacks and Groups</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What It Is</th>
+<th>Why It Matters</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>WannaCry (2017)</strong></td>
+<td>Ransomware worm مستغل ثغرة SMB</td>
+<td>انتشر عالمياً في ساعات، ضرب مستشفيات</td>
+</tr>
+<tr>
+<td><strong>NotPetya (2017)</strong></td>
+<td>Wiper متنكر في شكل ransomware</td>
+<td>دمّر داتا، كلّف Maersk مئات الملايين</td>
+</tr>
+<tr>
+<td><strong>REvil (Sodinokibi)</strong></td>
+<td>مجموعة RaaS</td>
+<td>هاجمت سلاسل توريد software (مثال: Kaseya)</td>
+</tr>
+<tr>
+<td><strong>Conti</strong></td>
+<td>مجموعة RaaS</td>
+<td>ضربت مستشفيات وحكومات</td>
+</tr>
+<tr>
+<td><strong>Clop</strong></td>
+<td>مجموعة ابتزاز</td>
+<td>سرقة داتا جماعية عن طريق ثغرات software نقل الملفات</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+NotPetya is the same attack covered in the Maersk case study in Data Loss Fundamentals and DLP Operations. Notice it is classified here as a wiper disguised as ransomware: its goal was destruction, not profit, which is why no reliable decryption was ever possible, unlike LockBit.</p>
+</blockquote>
+<h2>Warning Signs of Ransomware for SOC Analysts</h2>
+<p>دوّر على العلامات دي في الـ logs والـ alerts:</p>
+<ul>
+<li><strong>ملفات كتير اتسمت أسماء جديدة أو اتعدّلت في وقت قصير</strong>، غالباً بامتداد جديد.</li>
+<li><strong>حذف shadow copies أو backup catalogs.</strong></li>
+<li><strong>أدوات أمنية بتتعطل.</strong></li>
+<li><strong>زيادة مفاجئة في حجم الداتا الصادرة (exfiltration).</strong></li>
+<li><strong>Logins من حسابات غير معتادة، في ساعات غير معتادة، أو لعدة أجهزة بسرعة.</strong></li>
+<li><strong>ملفات ransom note</strong> (زي <code>README.txt</code>) <strong>بتظهر على أجهزة كتير.</strong></li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Ransomware Warning Signs&quot;] --&gt; B[&quot;Mass file renaming/modification, new extension&quot;]
+    A --&gt; C[&quot;Shadow copy or backup catalog deletion&quot;]
+    A --&gt; D[&quot;Security tools disabled&quot;]
+    A --&gt; E[&quot;Sudden spike in outbound data volume&quot;]
+    A --&gt; F[&quot;Unusual account logins: time, location, speed across machines&quot;]
+    A --&gt; G[&quot;Ransom note files appearing widely&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The earlier you catch the first signs, data theft or lateral movement, the more damage you prevent. By the time ransom note files appear across many machines, encryption has already completed; the real opportunity to limit damage is detecting stages 2 and 3 of the attack chain, not stage 4.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>The warning signs list above represents core daily detection responsibilities for ransomware-in-progress</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Understanding RaaS, affiliate roles, and extortion models informs realistic ransomware simulation during authorized engagements</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Incident transparency (the Fawry lesson) and legal exposure from double extortion are direct governance and regulatory concerns</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud environments face the same extortion dynamics, with cloud storage often becoming both the target and the exfiltration channel</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ransomware</td>
+<td>Malware that encrypts a victim&#39;s files and demands payment for the decryption key</td>
+</tr>
+<tr>
+<td>Single Extortion</td>
+<td>A ransomware model where only encryption is used, defeated by good backups</td>
+</tr>
+<tr>
+<td>Double Extortion</td>
+<td>A ransomware model combining data theft with encryption, threatening both unusability and public leak</td>
+</tr>
+<tr>
+<td>RaaS</td>
+<td>Ransomware-as-a-Service, a criminal business model splitting development and deployment between developers and affiliates</td>
+</tr>
+<tr>
+<td>Affiliate</td>
+<td>The party in a RaaS model who breaches networks and deploys the ransomware</td>
+</tr>
+<tr>
+<td>Cyber Kill Chain</td>
+<td>A framework describing the stages of an attack, including weaponization, delivery, and installation</td>
+</tr>
+<tr>
+<td>Leak Site</td>
+<td>A website operated by a ransomware group to publish stolen data as pressure or proof</td>
+</tr>
+<tr>
+<td>Shadow Copy</td>
+<td>A Windows feature that can hold recoverable file versions, often deleted by ransomware to prevent easy recovery</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Ransomware follows five predictable stages:</strong> initial access، discovery/spread، data theft، encryption، وransom note، وexfiltration بتحصل قبل التشفير عمداً.</li>
+<li><strong>Double extortion defeats &quot;just restore from backup&quot;:</strong> تهديدين مستقلين بيضغطوا على الضحية حتى مع backups ممتازة.</li>
+<li><strong>RaaS mirrors the cloud &quot;as a service&quot; model, applied to crime:</strong> developers بيكتبوا، affiliates بينفذوا، والأرباح بتتقسم.</li>
+<li><strong>LockBit combined strong technical execution with a trustworthy criminal reputation:</strong> فك تشفير موثوق وsupport chat فعلي زودوا معدل الدفع.</li>
+<li><strong>The Fawry case shows the gap between official statements and leak-site evidence:</strong> إخفاء الحادث غالباً بيزود الضرر السمعي.</li>
+<li><strong>Other major groups illustrate different motives:</strong> WannaCry (انتشار سريع)، NotPetya (تدمير متنكر)، REvil/Conti (RaaS)، وClop (سرقة جماعية).</li>
+<li><strong>Early detection targets stages 2 and 3, not stage 4:</strong> بحلول ظهور ransom notes، التشفير أصلاً اكتمل.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ransomware and the LockBit Case Study</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Data Loss Fundamentals and DLP Operations</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how a ransomware attack unfolds stage by stage and the difference between single and double extortion, you&#39;ll get to know the Ransomware-as-a-Service business model through a real case study of the LockBit group and its Egyptian victim Fawry, and you&#39;ll learn the warning signs a SOC analyst needs to watch for.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>ransomware</strong> and list the five typical stages of a ransomware attack, in order.</li>
+<li>Differentiate between <strong>single extortion</strong> and <strong>double extortion</strong>, and explain why the latter defeats good backups.</li>
+<li>Define <strong>Ransomware-as-a-Service (RaaS)</strong> and explain the role split between developers and affiliates.</li>
+<li>Describe <strong>LockBit</strong> as a concrete example: its technical strength, its double extortion model, and why victims trusted it.</li>
+<li>Summarize the <strong>LockBit and Fawry</strong> case study and extract its lessons about incident transparency.</li>
+<li>List five other well-known ransomware groups and what each is known for.</li>
+<li>Identify concrete <strong>warning signs of ransomware</strong> a SOC analyst should watch for in logs and alerts.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#single-versus-double-extortion">Single Versus Double Extortion</a><ul>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#single-extortion">Single Extortion</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#double-extortion">Double Extortion</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#the-legal-dimension">The Legal Dimension</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#ransomware-as-a-service-raas">Ransomware-as-a-Service (RaaS)</a><ul>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#the-business-model">The Business Model</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#the-cloud-analogy">The Cloud Analogy</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#lockbit">LockBit</a><ul>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#technical-strength">Technical Strength</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#affiliates-and-the-cyber-kill-chain">Affiliates and the Cyber Kill Chain</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#double-extortion-in-practice">Double Extortion in Practice</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#profit-sharing">Profit Sharing</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#law-enforcement-disruption">Law Enforcement Disruption</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#why-victims-trusted-lockbit">Why Victims Trusted LockBit</a><ul>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#reliable-criminals">Reliable Criminals</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#why-this-reputation-mattered">Why This Reputation Mattered</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#case-study-lockbit-and-fawry-egypt">Case Study: LockBit and Fawry (Egypt)</a><ul>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#what-happened">What Happened</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#lessons">Lessons</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#other-well-known-attacks-and-groups">Other Well-Known Attacks and Groups</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#warning-signs-of-ransomware-for-soc-analysts">Warning Signs of Ransomware for SOC Analysts</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/ransomware-and-the-lockbit-case-study/#summary">Summary</a></li>
+</ul>
+<h2>What Is Ransomware</h2>
+<h3>Core Definition</h3>
+<p><strong>Ransomware</strong> is malware that encrypts the victim&#39;s files so they <strong>can&#39;t use them</strong>, and then demands payment (usually in cryptocurrency such as <strong>Bitcoin</strong>) in exchange for the decryption key.</p>
+<h3>Typical Stages of an Attack</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Stage</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Initial access</strong></td>
+<td>Phishing, stolen passwords, or an unpatched vulnerability</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Discovery and spread</strong></td>
+<td>The attacker explores the network and takes over more accounts</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Data theft (exfiltration)</strong></td>
+<td>Valuable files are copied out</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Encryption</strong></td>
+<td>The files are locked, and the backups are often deleted first</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Ransom note</strong></td>
+<td>The victim is told how to pay, sometimes with a countdown and a threat</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;1. Initial access&quot;] --&gt; B[&quot;2. Discovery and spread&quot;]
+    B --&gt; C[&quot;3. Data theft (exfiltration)&quot;]
+    C --&gt; D[&quot;4. Encryption&quot;]
+    D --&gt; E[&quot;5. Ransom note&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Notice that exfiltration (stage 3) happens before encryption (stage 4). This ordering is deliberate and is exactly what makes double extortion possible: the attacker secures a copy of the data before the victim even knows anything is wrong.</p>
+</blockquote>
+<h2>Single Versus Double Extortion</h2>
+<h3>Single Extortion</h3>
+<p>The attacker <strong>only encrypts</strong>. If the victim has <strong>good backups</strong>, they can restore and refuse to pay.</p>
+<h3>Double Extortion</h3>
+<p>The attacker <strong>steals the data first, and then encrypts it</strong>. Now there are <strong>two separate threats</strong>:</p>
+<ul>
+<li>You won&#39;t be able to use your data.</li>
+<li>We&#39;ll publish it.</li>
+</ul>
+<p>The attackers&#39; message, in effect: <strong>&quot;We&#39;ve encrypted your data, and we have a copy of it.&quot;</strong></p>
+<p>Even a victim with <strong>excellent backups</strong> may pay to prevent a public leak.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker steals data first&quot;] --&gt; B[&quot;Then encrypts it&quot;]
+    B --&gt; C[&quot;Threat 1: You cannot use your data&quot;]
+    B --&gt; D[&quot;Threat 2: We will publish your data&quot;]
+    D --&gt; E[&quot;Good backups no longer guarantee refusal to pay&quot;]
+</code></pre>
+<h3>The Legal Dimension</h3>
+<p>Double extortion also puts the victim in <strong>legal trouble</strong>, because leaking customer data can mean <strong>fines from regulators</strong> (see the Backup Strategies and Data Recovery note for GDPR details).</p>
+<blockquote>
+<p>[!NOTE]
+This legal consequence is why ransomware defense cannot stop at backup resilience alone. It must also include exfiltration detection, covered in the Data Exfiltration and DNS Tunneling file, since preventing the leak itself is now a separate, independent goal.</p>
+</blockquote>
+<h2>Ransomware-as-a-Service (RaaS)</h2>
+<h3>The Business Model</h3>
+<p><strong>Ransomware-as-a-Service (RaaS)</strong> is a <strong>criminal business model</strong>: developers write the ransomware and rent it out to <strong>affiliates</strong>, who actually carry out the attacks. The ransom is split between them.</p>
+<ul>
+<li>The developers are usually <strong>skilled at writing code</strong>.</li>
+<li>The affiliates are usually <strong>skilled at breaking into networks</strong>.</li>
+</ul>
+<p><strong>Example: LockBit.</strong></p>
+<h3>The Cloud Analogy</h3>
+<p>The phrase <strong>&quot;as a service&quot;</strong> is common in the cloud world (<strong>SaaS, IaaS</strong>): you receive a ready-made service instead of building it yourself. <strong>RaaS is the same idea applied to crime</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Developers: write the ransomware&quot;] --&gt; B[&quot;Lease it to affiliates&quot;]
+    B --&gt; C[&quot;Affiliates: breach networks, deploy ransomware&quot;]
+    C --&gt; D[&quot;Ransom paid&quot;]
+    D --&gt; E[&quot;Split between developers and affiliates&quot;]
+</code></pre>
+<h2>LockBit</h2>
+<p><strong>LockBit</strong> was one of the <strong>most active and financially successful ransomware groups</strong> in recent years.</p>
+<h3>Technical Strength</h3>
+<p>They developed the ransomware <strong>from scratch</strong>, which is hard. Most amateur ransomware is poorly written and <strong>can&#39;t decrypt after payment</strong>. LockBit&#39;s tool was <strong>powerful and reliable</strong>.</p>
+<h3>Affiliates and the Cyber Kill Chain</h3>
+<p>They worked with <strong>affiliates</strong> who delivered the ransomware into victims&#39; networks. In the <strong>cyber kill chain</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Who Handles It</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Delivery and Installation</td>
+<td>Affiliates</td>
+</tr>
+<tr>
+<td>Weaponization (preparing the malicious code)</td>
+<td>Developers</td>
+</tr>
+</tbody></table>
+<h3>Double Extortion in Practice</h3>
+<p>They used <strong>double extortion</strong>: theft first, then encryption. Their message to victims, in effect: <strong>&quot;Don&#39;t just trust that we encrypted it; we&#39;re also holding your data.&quot;</strong></p>
+<h3>Profit Sharing</h3>
+<p>The profits are split <strong>by agreement</strong>. For example, if a company paid <strong>$10 million</strong>, the developers and the affiliates would divide it <strong>according to agreed percentages</strong>.</p>
+<h3>Law Enforcement Disruption</h3>
+<p>They were arrested and <strong>disrupted by law enforcement in 2024</strong>. Even so, <strong>ransomware groups often come back under new names or are replaced by other groups</strong>, so the threat is <strong>ongoing</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;LockBit: strong proprietary ransomware&quot;] --&gt; B[&quot;Affiliates deliver and install&quot;]
+    A --&gt; C[&quot;Developers handle weaponization&quot;]
+    B --&gt; D[&quot;Double extortion: steal then encrypt&quot;]
+    C --&gt; D
+    D --&gt; E[&quot;Profit split by agreement&quot;]
+    E --&gt; F[&quot;2024: disrupted by law enforcement&quot;]
+    F --&gt; G[&quot;Threat continues under new names or successor groups&quot;]
+</code></pre>
+<h2>Why Victims Trusted LockBit</h2>
+<h3>Reliable Criminals</h3>
+<p>LockBit had a <strong>strange reputation as trustworthy criminals</strong>:</p>
+<ul>
+<li>When the victim paid, LockBit <strong>actually provided the decryption key</strong>.</li>
+<li>They let victims <strong>test-decrypt a sample file</strong> to prove it worked.</li>
+<li>They had a <strong>customer support team and chat</strong>, which some victims described as <strong>better than their phone company&#39;s support</strong>.</li>
+</ul>
+<h3>Why This Reputation Mattered</h3>
+<p>This credibility <strong>increased the number of victims willing to pay</strong>, which made the group <strong>richer</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+This &quot;customer service&quot; reputation is counterintuitive but structurally important: it was not a side effect, it was a deliberate business strategy. A ransomware group that reliably delivers decryption after payment increases its own revenue, because victims who believe payment &quot;works&quot; are far more likely to pay.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+This knowledge is directly useful in interviews. If asked &quot;What is the most well-known ransomware group you have heard of?&quot;, describe LockBit: its RaaS model, and its double extortion technique.</p>
+</blockquote>
+<h2>Case Study: LockBit and Fawry (Egypt)</h2>
+<h3>What Happened</h3>
+<p>In <strong>late 2023</strong>, the <strong>LockBit 3.0</strong> group encrypted files and reportedly stole some data from <strong>Fawry</strong>, an Egyptian digital payments platform.</p>
+<ul>
+<li>Samples of stolen personal data were <strong>published on LockBit&#39;s leak site</strong>.</li>
+<li>Banks advised some customers that their information might have been <strong>affected</strong>.</li>
+<li>Fawry stated that its <strong>production environment was not involved in the breach</strong>, and it carried out incident response and cleanup with cybersecurity experts.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;LockBit 3.0 attack, late 2023&quot;] --&gt; B[&quot;Encryption + alleged data theft&quot;]
+    B --&gt; C[&quot;Sample data posted on LockBit leak site&quot;]
+    C --&gt; D[&quot;Banks notify potentially affected customers&quot;]
+    A --&gt; E[&quot;Fawry: production environment not compromised, IR completed&quot;]
+</code></pre>
+<h3>Lessons</h3>
+<ul>
+<li><strong>Attackers often publish samples as proof to increase the pressure.</strong></li>
+<li><strong>Companies sometimes deny or downplay the incident, but a leak site can contradict them.</strong> Hiding the incident often <strong>increases the reputational damage</strong>.</li>
+<li><strong>When a well-known Egyptian company is hit, every organization in the region worries about the same group.</strong></li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+Companies sometimes minimize incidents publicly, but a ransomware group&#39;s leak site is independent evidence that can directly contradict a company&#39;s official statement. This gap between the public narrative and the leak site is itself a reputational risk, separate from the technical breach.</p>
+</blockquote>
+<h2>Other Well-Known Attacks and Groups</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What It Is</th>
+<th>Why It Matters</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>WannaCry (2017)</strong></td>
+<td>A ransomware worm exploiting an SMB vulnerability</td>
+<td>Spread worldwide within hours, hit hospitals</td>
+</tr>
+<tr>
+<td><strong>NotPetya (2017)</strong></td>
+<td>A wiper disguised as ransomware</td>
+<td>Destroyed data, cost Maersk hundreds of millions</td>
+</tr>
+<tr>
+<td><strong>REvil (Sodinokibi)</strong></td>
+<td>A RaaS group</td>
+<td>Attacked software supply chains (example: Kaseya)</td>
+</tr>
+<tr>
+<td><strong>Conti</strong></td>
+<td>A RaaS group</td>
+<td>Hit hospitals and governments</td>
+</tr>
+<tr>
+<td><strong>Clop</strong></td>
+<td>An extortion group</td>
+<td>Mass data theft through vulnerabilities in file transfer software</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+NotPetya is the same attack covered in the Maersk case study in Data Loss Fundamentals and DLP Operations. Notice it is classified here as a wiper disguised as ransomware: its goal was destruction, not profit, which is why no reliable decryption was ever possible, unlike LockBit.</p>
+</blockquote>
+<h2>Warning Signs of Ransomware for SOC Analysts</h2>
+<p>Look for these signs in the logs and alerts:</p>
+<ul>
+<li><strong>Many files renamed or modified in a short time</strong>, often with a new extension.</li>
+<li><strong>Deletion of shadow copies or backup catalogs.</strong></li>
+<li><strong>Security tools being disabled.</strong></li>
+<li><strong>A sudden increase in the volume of outbound data (exfiltration).</strong></li>
+<li><strong>Logins from unusual accounts, at unusual hours, or to several machines in quick succession.</strong></li>
+<li><strong>Ransom note files</strong> (such as <code>README.txt</code>) <strong>appearing on many machines.</strong></li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Ransomware Warning Signs&quot;] --&gt; B[&quot;Mass file renaming/modification, new extension&quot;]
+    A --&gt; C[&quot;Shadow copy or backup catalog deletion&quot;]
+    A --&gt; D[&quot;Security tools disabled&quot;]
+    A --&gt; E[&quot;Sudden spike in outbound data volume&quot;]
+    A --&gt; F[&quot;Unusual account logins: time, location, speed across machines&quot;]
+    A --&gt; G[&quot;Ransom note files appearing widely&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The earlier you catch the first signs, data theft or lateral movement, the more damage you prevent. By the time ransom note files appear across many machines, encryption has already completed; the real opportunity to limit damage is detecting stages 2 and 3 of the attack chain, not stage 4.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>The warning signs list above represents core daily detection responsibilities for ransomware-in-progress</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Understanding RaaS, affiliate roles, and extortion models informs realistic ransomware simulation during authorized engagements</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Incident transparency (the Fawry lesson) and legal exposure from double extortion are direct governance and regulatory concerns</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud environments face the same extortion dynamics, with cloud storage often becoming both the target and the exfiltration channel</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ransomware</td>
+<td>Malware that encrypts a victim&#39;s files and demands payment for the decryption key</td>
+</tr>
+<tr>
+<td>Single Extortion</td>
+<td>A ransomware model where only encryption is used, defeated by good backups</td>
+</tr>
+<tr>
+<td>Double Extortion</td>
+<td>A ransomware model combining data theft with encryption, threatening both unusability and public leak</td>
+</tr>
+<tr>
+<td>RaaS</td>
+<td>Ransomware-as-a-Service, a criminal business model splitting development and deployment between developers and affiliates</td>
+</tr>
+<tr>
+<td>Affiliate</td>
+<td>The party in a RaaS model who breaches networks and deploys the ransomware</td>
+</tr>
+<tr>
+<td>Cyber Kill Chain</td>
+<td>A framework describing the stages of an attack, including weaponization, delivery, and installation</td>
+</tr>
+<tr>
+<td>Leak Site</td>
+<td>A website operated by a ransomware group to publish stolen data as pressure or proof</td>
+</tr>
+<tr>
+<td>Shadow Copy</td>
+<td>A Windows feature that can hold recoverable file versions, often deleted by ransomware to prevent easy recovery</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Ransomware follows five predictable stages:</strong> initial access, discovery/spread, data theft, encryption, and the ransom note, with exfiltration deliberately happening before encryption.</li>
+<li><strong>Double extortion defeats &quot;just restore from backup&quot;:</strong> two independent threats pressure the victim even with excellent backups.</li>
+<li><strong>RaaS mirrors the cloud &quot;as a service&quot; model, applied to crime:</strong> developers write, affiliates execute, and the profits are split.</li>
+<li><strong>LockBit combined strong technical execution with a trustworthy criminal reputation:</strong> reliable decryption and a real support chat increased the payment rate.</li>
+<li><strong>The Fawry case shows the gap between official statements and leak-site evidence:</strong> hiding the incident often increases the reputational damage.</li>
+<li><strong>Other major groups illustrate different motives:</strong> WannaCry (rapid spread), NotPetya (disguised destruction), REvil/Conti (RaaS), and Clop (mass theft).</li>
+<li><strong>Early detection targets stages 2 and 3, not stage 4:</strong> by the time ransom notes appear, the encryption is already complete.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/interview-questions-review-data-loss-and-exfiltration/"><small>Previous</small>Interview Questions Review — Data Loss &amp; Exfiltration</a>
+        <a class="next" href="notes/essentials/redundancy-high-availability-and-raid/"><small>Next</small>Redundancy, High Availability &amp; RAID</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

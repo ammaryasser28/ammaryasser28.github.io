@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCP | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand TCP in detail - how it opens a connection, how it closes it safely, and what&#39;s inside its Header, and you&#39;ll be able to link each step…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/tcp/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/tcp/">
+<meta property="og:title" content="TCP | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand TCP in detail - how it opens a connection, how it closes it safely, and what&#39;s inside its Header, and you&#39;ll be able to link each step…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/tcp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TCP, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TCP","description":"You'll understand TCP in detail - how it opens a connection, how it closes it safely, and what's inside its Header, and you'll be able to link each step…","url":"https://ammaryasser28.github.io/notes/pre-security/tcp/","image":"https://ammaryasser28.github.io/og/pre-security/tcp.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"TCP","item":"https://ammaryasser28.github.io/notes/pre-security/tcp/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">TCP</li></ol></nav>
+      <header class="note-head"><h1>TCP</h1>
+        <p class="meta">Pre-Security · The OSI Model — Transport &amp; Upper Layers · Note 14 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم TCP بالتفصيل - إزاي بيفتح الاتصال، إزاي بيقفله بأمان، وإيه اللي جوه الـ Header بتاعه، وهتقدر تربط كل خطوة بأنواع الهجمات والـ Scanning Techniques اللي بتستغل الـ TCP Flags نفسها.</p>
+</blockquote>
+<h1>Transmission Control Protocol (TCP)</h1>
+
+</li>
+<li><a href="notes/pre-security/tcp/#tcp-header">TCP Header</a></li>
+<li><a href="notes/pre-security/tcp/#common-uses-of-tcp">Common Uses of TCP</a></li>
+<li><a href="notes/pre-security/tcp/#soc-analyst-perspective">SOC Analyst Perspective</a></li>
+<li><a href="notes/pre-security/tcp/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>Overview</h2>
+<p><strong>Transmission Control Protocol (TCP)</strong> هو بروتوكول شبكات أساسي بيشتغل على <strong>Layer 4 (Transport Layer)</strong> في الـ OSI Model. اتصمم عشان يوفر توصيل موثوق (Reliable)، مرتب (Ordered)، ومتحقق من الأخطاء (Error-Checked) للبيانات بين الـ Applications الشغالة على أجهزة مختلفة عبر الشبكة.</p>
+<p>TCP جزء أساسي من <strong>TCP/IP Protocol Suite</strong>، ومستخدم بشكل واسع في خدمات الإنترنت زي تصفح المواقع، والإيميل، ونقل الملفات.</p>
+<hr>
+<h2>Key Characteristics of TCP</h2>
+<ul>
+<li><strong>Connection-Oriented</strong>: A connection must be established before data transmission begins</li>
+<li><strong>Reliable Data Transfer</strong>: Ensures that all data reaches the destination without loss or corruption</li>
+<li><strong>Ordered Delivery</strong>: Data is received in the same sequence in which it was sent</li>
+<li><strong>Error Detection and Recovery</strong>: Lost or damaged segments are detected and retransmitted</li>
+<li><strong>Flow Control</strong>: Prevents the sender from overwhelming the receiver</li>
+<li><strong>Congestion Control</strong>: Adjusts transmission speed based on network conditions</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+الفرق بين <strong>Flow Control</strong> و <strong>Congestion Control</strong>: الأول بيحمي الـ <strong>Receiver</strong> من إنه يتغرق ببيانات أسرع من قدرته على معالجتها، والتاني بيحمي <strong>الشبكة نفسها</strong> من الازدحام عن طريق تعديل سرعة الإرسال حسب حالة الشبكة.</p>
+</blockquote>
+<hr>
+<h2>How TCP Works</h2>
+<h3>1. Connection Establishment (Three-Way Handshake)</h3>
+<p>قبل ما تتبعث أي بيانات، TCP بيفتح اتصال باستخدام عملية من 3 خطوات:</p>
+<ul>
+<li><strong>SYN (Synchronize)</strong>: The sender requests a connection</li>
+<li><strong>SYN-ACK (Synchronize-Acknowledge)</strong>: The receiver agrees and acknowledges the request</li>
+<li><strong>ACK (Acknowledge)</strong>: The sender confirms, and the connection is established</li>
+</ul>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant Server
+
+    Client-&gt;&gt;Server: SYN (Seq = X)
+    Server-&gt;&gt;Client: SYN-ACK (Seq = Y, Ack = X+1)
+    Client-&gt;&gt;Server: ACK (Ack = Y+1)
+    Note over Client,Server: Connection Established
+</code></pre>
+<p>العملية دي بتضمن إن الجهازين جاهزين للتواصل ومتزامنين (Synchronized) مع بعض.</p>
+<blockquote>
+<p>[!IMPORTANT]
+الـ <strong>Sequence Numbers</strong> في الـ Handshake مش بس شكليات - هي اللي بتضمن إن الطرفين متفقين على &quot;نقطة البداية&quot; لترقيم البيانات، وده أساسي عشان الـ Reassembly الصحيح للبيانات لاحقًا.</p>
+</blockquote>
+<h3>2. Data Transmission</h3>
+<ul>
+<li>Data is divided into smaller units called <strong>segments</strong></li>
+<li>Each segment includes <strong>sequence numbers</strong> and <strong>port information</strong></li>
+<li>The receiver sends <strong>acknowledgements (ACKs)</strong> for received segments</li>
+<li>If a segment is lost, TCP automatically <strong>retransmits</strong> it</li>
+</ul>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant Server
+
+    Client-&gt;&gt;Server: Segment 1 (Seq=1)
+    Client-&gt;&gt;Server: Segment 2 (Seq=2)
+    Server-&gt;&gt;Client: ACK (Received Seq=1,2)
+    Client-&gt;&gt;Server: Segment 3 (Seq=3) - Lost
+    Note over Server: Segment 3 not received
+    Server-&gt;&gt;Client: ACK requesting retransmission
+    Client-&gt;&gt;Server: Segment 3 (Retransmitted)
+</code></pre>
+<h3>3. Connection Termination (Four-Way Handshake)</h3>
+<p>TCP بيقفل الاتصال بأمان باستخدام عملية من 4 خطوات:</p>
+<ol>
+<li><strong>FIN</strong>: One side requests to close the connection</li>
+<li><strong>ACK</strong>: The other side acknowledges the request</li>
+<li><strong>FIN</strong>: The second side signals it is ready to close</li>
+<li><strong>ACK</strong>: Final acknowledgement, and the connection is terminated</li>
+</ol>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant Server
+
+    Client-&gt;&gt;Server: FIN
+    Server-&gt;&gt;Client: ACK
+    Server-&gt;&gt;Client: FIN
+    Client-&gt;&gt;Server: ACK
+    Note over Client,Server: Connection Terminated
+</code></pre>
+<p>ده بيضمن إن كل البيانات المتبقية اتوصلت قبل قطع الاتصال.</p>
+<blockquote>
+<p>[!NOTE]
+ليه القفل محتاج 4 خطوات بدل 3 زي الفتح؟ لأن كل طرف لازم يقفل الاتجاه بتاعه بشكل منفصل (TCP هو Full-Duplex)، فمينفعش الطرفين يقفلوا في خطوة واحدة مشتركة زي الفتح.</p>
+</blockquote>
+<hr>
+<h2>TCP Header</h2>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph TCPHeader[&quot;TCP Header Fields&quot;]
+        direction LR
+        F1[&quot;Source Port (16 bits)&quot;]
+        F2[&quot;Destination Port (16 bits)&quot;]
+        F3[&quot;Sequence Number (32 bits)&quot;]
+        F4[&quot;Acknowledgment Number (32 bits)&quot;]
+        F5[&quot;Header Length + Reserved&quot;]
+        F6[&quot;Flags: URG, ACK, PSH, RST, SYN, FIN&quot;]
+        F7[&quot;Window Size&quot;]
+        F8[&quot;Checksum&quot;]
+        F9[&quot;Urgent Pointer&quot;]
+        F10[&quot;Options (Variable, if present)&quot;]
+    end
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source / Destination Port</td>
+<td>تحديد الـ Application على كل طرف من الاتصال</td>
+</tr>
+<tr>
+<td>Sequence Number</td>
+<td>ترقيم البيانات لضمان إعادة تجميعها بالترتيب الصحيح</td>
+</tr>
+<tr>
+<td>Acknowledgment Number</td>
+<td>تأكيد استلام البيانات لغاية رقم معين</td>
+</tr>
+<tr>
+<td>Flags</td>
+<td>التحكم في حالة الاتصال (SYN لفتح الاتصال، FIN لقفله، RST لإنهائه فجأة، ACK للتأكيد، PSH لدفع البيانات فورًا، URG للبيانات العاجلة)</td>
+</tr>
+<tr>
+<td>Window Size</td>
+<td>كمية البيانات اللي ممكن تتبعت قبل انتظار Acknowledgment (جزء من Flow Control)</td>
+</tr>
+<tr>
+<td>Checksum</td>
+<td>التحقق من سلامة البيانات وعدم تلفها أثناء النقل</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+حقل الـ <strong>Flags</strong> هو أهم جزء بالنسبة للـ SOC Analyst، لأنه بيوضح حالة كل Segment - وده بالظبط اللي بيتستخدم في تحليل أي Traffic مشبوه.</p>
+</blockquote>
+<hr>
+<h2>Common Uses of TCP</h2>
+<ul>
+<li>Web applications (HTTP / HTTPS)</li>
+<li>Email services (SMTP, POP3, IMAP)</li>
+<li>File transfers (FTP)</li>
+<li>Remote access (SSH)</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+كل مرحلة من مراحل TCP (Handshake، نقل البيانات، الإغلاق) عندها طريقة استغلال خاصة بيها، فمهم تفهم كل مرحلة عشان تقدر تكتشف الشذوذ (Anomalies) فيها.</p>
+</blockquote>
+<h3>Attacks Exploiting TCP Mechanics</h3>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Exploits</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SYN Flood</td>
+<td>إغراق الـ Server بـ SYN Packets كتير من غير إكمال الـ Handshake، فيحجز موارد للاتصالات &quot;نصف المفتوحة&quot; (Half-Open) لحد ما تنفد الموارد</td>
+<td>T1499 - Endpoint Denial of Service</td>
+</tr>
+<tr>
+<td>TCP Reset (RST) Attack</td>
+<td>بعت حزمة RST مزيفة عشان تقفل اتصال قائم بين طرفين بالقوة (Connection Hijacking/Disruption)</td>
+<td>T1498 / T1557</td>
+</tr>
+<tr>
+<td>TCP Session Hijacking</td>
+<td>التنبؤ أو سرقة الـ Sequence Numbers بتاعة اتصال قائم عشان ينتحل شخصية أحد الأطراف</td>
+<td>T1557 - Adversary-in-the-Middle</td>
+</tr>
+<tr>
+<td>Port Scanning (SYN/FIN/NULL/XMAS Scan)</td>
+<td>إرسال Segments بـ Flags مختلفة (زي SYN بس، أو FIN بس، أو من غير Flags خالص) لفحص حالة الـ Ports من غير ما يكمل اتصال كامل</td>
+<td>T1046 - Network Service Discovery</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+تقنيات الـ Scanning زي <strong>FIN Scan</strong> و <strong>NULL Scan</strong> و <strong>XMAS Scan</strong> بتستغل إن بعض الأنظمة بترد بشكل مختلف على Segments غريبة الـ Flags (زي Segment فيها FIN بس من غير SYN سابق)، وده بيدي المهاجم معلومات عن حالة الـ Port من غير ما يعمل اتصال كامل يظهر بسهولة في logs التقليدية.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+لما تحلل Traffic في Wireshark أو أي IDS، راقب أنماط زي:</p>
+<ul>
+<li>عدد كبير من SYN Packets من غير ACK يكمل بعدها (مؤشر SYN Flood أو Scanning)</li>
+<li>RST Packets كتيرة وغير متوقعة في اتصال كان شغال طبيعي</li>
+<li>Segments بـ Flags غير منطقية (زي SYN+FIN مع بعض في نفس الوقت) وده غالبًا مؤشر على Scanning Tool أو Traffic معدَّل يدويًا (Crafted Packets)</li>
+</ul>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>TCP</strong> هو بروتوكول Connection-Oriented موثوق، بيضمن التوصيل الكامل والمرتب للبيانات، ويشتغل على <strong>Layer 4</strong></li>
+<li>بيفتح الاتصال بـ <strong>Three-Way Handshake</strong> (SYN, SYN-ACK, ACK) وبيقفله بـ <strong>Four-Way Handshake</strong> (FIN, ACK, FIN, ACK)</li>
+<li>بيستخدم <strong>Sequence Numbers</strong> و<strong>Acknowledgments</strong> لضمان وصول البيانات كاملة وبالترتيب الصح، ويعيد إرسال أي Segment مفقود</li>
+<li>الـ <strong>TCP Header</strong> بيحتوي على حقول أساسية زي Ports، Sequence/Acknowledgment Numbers، وأهمهم للـ SOC هو حقل الـ <strong>Flags</strong></li>
+<li>مستخدم في تطبيقات تحتاج دقة أكتر من سرعة: <strong>HTTP/HTTPS, SMTP/POP3/IMAP, FTP, SSH</strong></li>
+<li>من ناحية الـ SOC: آلية الـ Handshake نفسها بتتعرض لاستغلال في **SYN Flood (T1499)**، والـ Flags بتتستخدم في تقنيات <strong>Port Scanning (T1046)</strong> زي FIN/NULL/XMAS Scans، وده يخلي تحليل الـ TCP Flags جزء أساسي من أي Traffic Analysis</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll understand TCP in detail - how it opens a connection, how it closes it safely, and what&#39;s inside its Header, and you&#39;ll be able to link each step to the types of attacks and Scanning Techniques that exploit the TCP Flags themselves.</p>
+</blockquote>
+<h1>Transmission Control Protocol (TCP)</h1>
+
+</li>
+<li><a href="notes/pre-security/tcp/#tcp-header">TCP Header</a></li>
+<li><a href="notes/pre-security/tcp/#common-uses-of-tcp">Common Uses of TCP</a></li>
+<li><a href="notes/pre-security/tcp/#soc-analyst-perspective">SOC Analyst Perspective</a></li>
+<li><a href="notes/pre-security/tcp/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>Overview</h2>
+<p><strong>Transmission Control Protocol (TCP)</strong> is a core networking protocol that operates at <strong>Layer 4 (Transport Layer)</strong> of the OSI Model. It was designed to provide Reliable, Ordered, and Error-Checked delivery of data between Applications running on different devices across the network.</p>
+<p>TCP is a core part of the <strong>TCP/IP Protocol Suite</strong>, and it&#39;s widely used in internet services such as web browsing, email, and file transfer.</p>
+<hr>
+<h2>Key Characteristics of TCP</h2>
+<ul>
+<li><strong>Connection-Oriented</strong>: A connection must be established before data transmission begins</li>
+<li><strong>Reliable Data Transfer</strong>: Ensures that all data reaches the destination without loss or corruption</li>
+<li><strong>Ordered Delivery</strong>: Data is received in the same sequence in which it was sent</li>
+<li><strong>Error Detection and Recovery</strong>: Lost or damaged segments are detected and retransmitted</li>
+<li><strong>Flow Control</strong>: Prevents the sender from overwhelming the receiver</li>
+<li><strong>Congestion Control</strong>: Adjusts transmission speed based on network conditions</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The difference between <strong>Flow Control</strong> and <strong>Congestion Control</strong>: the first protects the <strong>Receiver</strong> from being flooded with data faster than it can process it, and the second protects <strong>the network itself</strong> from congestion by adjusting the sending rate according to network conditions.</p>
+</blockquote>
+<hr>
+<h2>How TCP Works</h2>
+<h3>1. Connection Establishment (Three-Way Handshake)</h3>
+<p>Before any data is sent, TCP opens a connection using a 3-step process:</p>
+<ul>
+<li><strong>SYN (Synchronize)</strong>: The sender requests a connection</li>
+<li><strong>SYN-ACK (Synchronize-Acknowledge)</strong>: The receiver agrees and acknowledges the request</li>
+<li><strong>ACK (Acknowledge)</strong>: The sender confirms, and the connection is established</li>
+</ul>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant Server
+
+    Client-&gt;&gt;Server: SYN (Seq = X)
+    Server-&gt;&gt;Client: SYN-ACK (Seq = Y, Ack = X+1)
+    Client-&gt;&gt;Server: ACK (Ack = Y+1)
+    Note over Client,Server: Connection Established
+</code></pre>
+<p>This process ensures that both devices are ready to communicate and are Synchronized with each other.</p>
+<blockquote>
+<p>[!IMPORTANT]
+The <strong>Sequence Numbers</strong> in the Handshake aren&#39;t just a formality - they&#39;re what ensure both sides agree on the &quot;starting point&quot; for numbering the data, which is essential for correctly Reassembling the data later.</p>
+</blockquote>
+<h3>2. Data Transmission</h3>
+<ul>
+<li>Data is divided into smaller units called <strong>segments</strong></li>
+<li>Each segment includes <strong>sequence numbers</strong> and <strong>port information</strong></li>
+<li>The receiver sends <strong>acknowledgements (ACKs)</strong> for received segments</li>
+<li>If a segment is lost, TCP automatically <strong>retransmits</strong> it</li>
+</ul>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant Server
+
+    Client-&gt;&gt;Server: Segment 1 (Seq=1)
+    Client-&gt;&gt;Server: Segment 2 (Seq=2)
+    Server-&gt;&gt;Client: ACK (Received Seq=1,2)
+    Client-&gt;&gt;Server: Segment 3 (Seq=3) - Lost
+    Note over Server: Segment 3 not received
+    Server-&gt;&gt;Client: ACK requesting retransmission
+    Client-&gt;&gt;Server: Segment 3 (Retransmitted)
+</code></pre>
+<h3>3. Connection Termination (Four-Way Handshake)</h3>
+<p>TCP closes the connection safely using a 4-step process:</p>
+<ol>
+<li><strong>FIN</strong>: One side requests to close the connection</li>
+<li><strong>ACK</strong>: The other side acknowledges the request</li>
+<li><strong>FIN</strong>: The second side signals it is ready to close</li>
+<li><strong>ACK</strong>: Final acknowledgement, and the connection is terminated</li>
+</ol>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant Server
+
+    Client-&gt;&gt;Server: FIN
+    Server-&gt;&gt;Client: ACK
+    Server-&gt;&gt;Client: FIN
+    Client-&gt;&gt;Server: ACK
+    Note over Client,Server: Connection Terminated
+</code></pre>
+<p>This ensures that all remaining data has been delivered before the connection is terminated.</p>
+<blockquote>
+<p>[!NOTE]
+Why does closing need 4 steps instead of 3 like opening? Because each side has to close its own direction separately (TCP is Full-Duplex), so the two sides can&#39;t close in a single shared step the way they open.</p>
+</blockquote>
+<hr>
+<h2>TCP Header</h2>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph TCPHeader[&quot;TCP Header Fields&quot;]
+        direction LR
+        F1[&quot;Source Port (16 bits)&quot;]
+        F2[&quot;Destination Port (16 bits)&quot;]
+        F3[&quot;Sequence Number (32 bits)&quot;]
+        F4[&quot;Acknowledgment Number (32 bits)&quot;]
+        F5[&quot;Header Length + Reserved&quot;]
+        F6[&quot;Flags: URG, ACK, PSH, RST, SYN, FIN&quot;]
+        F7[&quot;Window Size&quot;]
+        F8[&quot;Checksum&quot;]
+        F9[&quot;Urgent Pointer&quot;]
+        F10[&quot;Options (Variable, if present)&quot;]
+    end
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source / Destination Port</td>
+<td>Identifies the Application on each end of the connection</td>
+</tr>
+<tr>
+<td>Sequence Number</td>
+<td>Numbers the data so it can be reassembled in the correct order</td>
+</tr>
+<tr>
+<td>Acknowledgment Number</td>
+<td>Confirms receipt of the data up to a specific number</td>
+</tr>
+<tr>
+<td>Flags</td>
+<td>Control the state of the connection (SYN to open the connection, FIN to close it, RST to terminate it abruptly, ACK to acknowledge, PSH to push data immediately, URG for urgent data)</td>
+</tr>
+<tr>
+<td>Window Size</td>
+<td>The amount of data that can be sent before waiting for an Acknowledgment (part of Flow Control)</td>
+</tr>
+<tr>
+<td>Checksum</td>
+<td>Verifies the integrity of the data and that it wasn&#39;t corrupted in transit</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+The <strong>Flags</strong> field is the most important part for a SOC Analyst, because it shows the state of each Segment - and that&#39;s exactly what&#39;s used when analyzing any suspicious Traffic.</p>
+</blockquote>
+<hr>
+<h2>Common Uses of TCP</h2>
+<ul>
+<li>Web applications (HTTP / HTTPS)</li>
+<li>Email services (SMTP, POP3, IMAP)</li>
+<li>File transfers (FTP)</li>
+<li>Remote access (SSH)</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+Each phase of TCP (the Handshake, data transfer, closing) has its own way of being exploited, so it&#39;s important to understand each phase in order to detect Anomalies in it.</p>
+</blockquote>
+<h3>Attacks Exploiting TCP Mechanics</h3>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Exploits</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SYN Flood</td>
+<td>Flooding the Server with many SYN Packets without completing the Handshake, so it reserves resources for &quot;Half-Open&quot; connections until its resources run out</td>
+<td>T1499 - Endpoint Denial of Service</td>
+</tr>
+<tr>
+<td>TCP Reset (RST) Attack</td>
+<td>Sending a spoofed RST packet to forcibly close an existing connection between two parties (Connection Hijacking/Disruption)</td>
+<td>T1498 / T1557</td>
+</tr>
+<tr>
+<td>TCP Session Hijacking</td>
+<td>Predicting or stealing the Sequence Numbers of an existing connection in order to impersonate one of the parties</td>
+<td>T1557 - Adversary-in-the-Middle</td>
+</tr>
+<tr>
+<td>Port Scanning (SYN/FIN/NULL/XMAS Scan)</td>
+<td>Sending Segments with different Flags (such as SYN only, FIN only, or no Flags at all) to probe the state of Ports without completing a full connection</td>
+<td>T1046 - Network Service Discovery</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Scanning techniques such as the <strong>FIN Scan</strong>, <strong>NULL Scan</strong>, and <strong>XMAS Scan</strong> exploit the fact that some systems respond differently to Segments with unusual Flags (such as a Segment containing only FIN without a preceding SYN), which gives the attacker information about the Port&#39;s state without making a full connection that would easily show up in traditional logs.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+When you analyze Traffic in Wireshark or any IDS, watch for patterns such as:</p>
+<ul>
+<li>A large number of SYN Packets with no ACK following to complete them (an indicator of a SYN Flood or Scanning)</li>
+<li>Many unexpected RST Packets in a connection that was working normally</li>
+<li>Segments with illogical Flags (such as SYN+FIN together at the same time), which is usually an indicator of a Scanning Tool or manually modified Traffic (Crafted Packets)</li>
+</ul>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>TCP</strong> is a reliable, Connection-Oriented protocol that guarantees complete, ordered delivery of data, and it operates at <strong>Layer 4</strong></li>
+<li>It opens the connection with the <strong>Three-Way Handshake</strong> (SYN, SYN-ACK, ACK) and closes it with the <strong>Four-Way Handshake</strong> (FIN, ACK, FIN, ACK)</li>
+<li>It uses <strong>Sequence Numbers</strong> and <strong>Acknowledgments</strong> to make sure the data arrives complete and in the right order, and it retransmits any lost Segment</li>
+<li>The <strong>TCP Header</strong> contains core fields such as Ports and Sequence/Acknowledgment Numbers, and the most important one for the SOC is the <strong>Flags</strong> field</li>
+<li>Used in applications that need accuracy more than speed: <strong>HTTP/HTTPS, SMTP/POP3/IMAP, FTP, SSH</strong></li>
+<li>From the SOC&#39;s perspective: the Handshake mechanism itself is exploited in a <strong>SYN Flood (T1499)</strong>, and the Flags are used in <strong>Port Scanning (T1046)</strong> techniques such as FIN/NULL/XMAS Scans, which makes TCP Flag analysis an essential part of any Traffic Analysis</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/port-numbers/"><small>Previous</small>Port Numbers</a>
+        <a class="next" href="notes/pre-security/udp/"><small>Next</small>UDP</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

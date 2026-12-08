@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure Network Design — Case Study | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll learn how to design a secure network for a small business from scratch — you&#39;ll know where to place each security device, how to separate the…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/secure-network-design-case-study/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/secure-network-design-case-study/">
+<meta property="og:title" content="Secure Network Design — Case Study | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll learn how to design a secure network for a small business from scratch — you&#39;ll know where to place each security device, how to separate the…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/secure-network-design-case-study.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Secure Network Design — Case Study, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Secure Network Design — Case Study","description":"You'll learn how to design a secure network for a small business from scratch — you'll know where to place each security device, how to separate the…","url":"https://ammaryasser28.github.io/notes/essentials/secure-network-design-case-study/","image":"https://ammaryasser28.github.io/og/essentials/secure-network-design-case-study.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-05-16"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Secure Network Design — Case Study","item":"https://ammaryasser28.github.io/notes/essentials/secure-network-design-case-study/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Secure Network Design — Case Study</li></ol></nav>
+      <header class="note-head"><h1>Secure Network Design — Case Study</h1>
+        <p class="meta">Cybersecurity Essentials · Network Security Architecture · Note 13 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتتعلم إزاي تصمم شبكة آمنة لشركة صغيرة من الصفر — هتعرف تحدد فين تحط كل Device أمني، وإزاي تفصل بين الـ Networks المختلفة، وتحمي الـ Data الحساسة من الـ Attackers سواء من برة أو من جوه الشبكة.</p>
+</blockquote>
+<hr>
+<h1>Secure Network Design for Small Business (50 Employees)</h1>
+
+</li>
+<li><a href="notes/essentials/secure-network-design-case-study/#placement-summary">Security Devices Placement Summary</a></li>
+<li><a href="notes/essentials/secure-network-design-case-study/#traffic-flow">Traffic Flow Analysis</a></li>
+<li><a href="notes/essentials/secure-network-design-case-study/#ip-addressing-scheme">IP Addressing Scheme</a></li>
+<li><a href="notes/essentials/secure-network-design-case-study/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>Introduction</h2>
+<p>تخيل إن الشبكة زي البيت — محتاج أبواب وشبابيك وكاميرات مراقبة. مش كل الناس المفروض يدخلوا كل أوضة، وفيه أوضة فيها حاجات تمانها عالي (زي خزنة الفلوس) محتاجة حماية أكتر.</p>
+<p>الشركة اللي عندنا فيها <strong>50 موظف</strong> ومحتاجين يوفروا:</p>
+<table>
+<thead>
+<tr>
+<th>الاحتياج</th>
+<th>المعنى العملي</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Public Services</strong></td>
+<td>مواقع أو APIs الناس من الإنترنت بتوصلها</td>
+</tr>
+<tr>
+<td><strong>Internal Network</strong></td>
+<td>شبكة الموظفين الداخلية — مش لأي حد تاني</td>
+</tr>
+<tr>
+<td><strong>Servers</strong></td>
+<td>فيها Data حساسة محتاجة أعلى درجات الحماية</td>
+</tr>
+<tr>
+<td><strong>Remote Workers</strong></td>
+<td>موظفين بيشتغلوا من البيت ومحتاجين يوصلوا للشبكة</td>
+</tr>
+<tr>
+<td><strong>Guest WiFi</strong></td>
+<td>زوار أو عملاء محتاجين إنترنت بس مش شبكتنا الداخلية</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Network Requirements</h2>
+<p>قبل ما نبدأ نصمم، لازم نفهم الـ <strong>Threats</strong> اللي بنحارب:</p>
+<pre><code>من برة (External Threats):
+  - Hackers من الإنترنت يحاولوا يخترقوا الـ Servers
+  - DDoS Attacks على الـ Public Services
+  - Man-in-the-Middle على الـ Remote Workers
+
+من جوه (Internal Threats):
+  - موظف يحاول يوصل لـ Data مش من حقه
+  - ضيف على الـ Guest WiFi يحاول يدخل الشبكة الداخلية
+  - Malware انتشر جوه الشبكة
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+مبدأ <strong>&quot;Zero Trust&quot;</strong> بيقول: متثقش في أي حد تلقائيًا — حتى لو كان جوه الشبكة. كل Device وكل User لازم يتحقق منه قبل ما يوصل لأي Resource.</p>
+</blockquote>
+<hr>
+<h2>Security Devices</h2>
+<p>دي الأجهزة اللي هنستخدمها في التصميم:</p>
+<h3>🔥 Firewall</h3>
+<p>الجدار الناري — بيفحص كل الـ Traffic الداخل والخارج وبيقرر يسمحله يعدي أو لأ، بناءً على <strong>Rules</strong> إنت بتحددها.</p>
+<pre><code>Firewall Rule Example:
+  ALLOW  TCP  from ANY         to DMZ:80,443   (HTTP/HTTPS للعامة)
+  ALLOW  TCP  from Internal    to Servers:3306 (MySQL للموظفين بس)
+  DENY   ALL  from Guest_WiFi  to Internal     (الـ Guest مش يدخل الداخلي)
+  DENY   ALL  from ANY         to Servers      (default: امنع كل حاجة)
+</code></pre>
+<h3>🛡️ IDS / IPS (Intrusion Detection/Prevention System)</h3>
+<ul>
+<li><strong>IDS</strong> = يكشف الهجوم ويبعت Alert</li>
+<li><strong>IPS</strong> = يكشف الهجوم ويوقفه تلقائيًا</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+الـ IDS زي الكاميرا — بتسجل وتبلّغ. الـ IPS زي الحارس — بيتصرف فورًا. في شركة صغيرة، غالبًا الـ IPS مدمج جوه الـ Firewall الحديث (Next-Gen Firewall).</p>
+</blockquote>
+<h3>🌐 Router</h3>
+<p>بيوجّه الـ Traffic بين الشبكات المختلفة وبين الشبكة والإنترنت.</p>
+<h3>🔀 Switch</h3>
+<p>بيوصل الأجهزة ببعض جوه نفس الشبكة. الـ <strong>Managed Switch</strong> بيسمح بعمل <strong>VLANs</strong> لتقسيم الشبكة منطقيًا.</p>
+<h3>📡 Wireless Access Point (WAP)</h3>
+<p>بيوفر الـ WiFi — محتاجين نفصل بين الـ Employee WiFi والـ Guest WiFi.</p>
+<h3>🔐 VPN Gateway</h3>
+<p>بيسمح للـ Remote Workers يتصلوا بالشبكة الداخلية بشكل آمن ومشفر.</p>
+<h3>⚖️ Load Balancer <em>(اختياري للـ Public Services)</em></h3>
+<p>لو عندنا أكتر من Server للـ Public Services، الـ Load Balancer بيوزع الـ Traffic عليهم.</p>
+<hr>
+<h2>Network Segmentation</h2>
+<p>أهم مبدأ في الـ Network Security هو الـ <strong>Segmentation</strong> — تقسيم الشبكة لـ Zones منفصلة. لو Hacker دخل Zone واحدة، مش هيقدر يتحرك لباقي الشبكة بسهولة.</p>
+<pre><code>الـ Zones اللي هنعملها:
+  ┌─────────────────────────────────────┐
+  │         INTERNET (Untrusted)        │
+  └─────────────────────────────────────┘
+              ↕ (Firewall 1)
+  ┌─────────────────────────────────────┐
+  │     DMZ — Demilitarized Zone        │
+  │   (Web Server, Mail Server, etc.)   │
+  └─────────────────────────────────────┘
+              ↕ (Firewall 2)
+  ┌──────────────┬──────────────────────┐
+  │ Internal LAN │    Server Zone       │
+  │  (Employees) │  (Database, Files)   │
+  └──────────────┴──────────────────────┘
+  ┌──────────────┬──────────────────────┐
+  │  Guest WiFi  │   VPN (Remote)       │
+  └──────────────┴──────────────────────┘
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+<strong>لا تحطش الـ Servers في نفس الـ Segment بتاع الموظفين!</strong> لو Malware وصل لجهاز موظف، هيوصل للـ Servers على طول. الـ Segmentation بيمنع الـ Lateral Movement.</p>
+</blockquote>
+<hr>
+<h2>Topology Diagram</h2>
+<pre><code class="language-mermaid">graph TB
+    INTERNET[INTERNET&lt;br/&gt;Untrusted Zone]
+
+    subgraph EDGE[Internet Edge]
+        ROUTER[Edge Router&lt;br/&gt;ISP Gateway]
+        FW1[Firewall 1&lt;br/&gt;External Firewall]
+        IPS1[IPS&lt;br/&gt;Intrusion Prevention]
+    end
+
+    subgraph DMZ[DMZ - Demilitarized Zone]
+        WEB[Web Server&lt;br/&gt;Port 80/443]
+        MAIL[Mail Server&lt;br/&gt;Port 25/587]
+        DNS_PUB[Public DNS Server&lt;br/&gt;Port 53]
+    end
+
+    subgraph INTERNAL[Internal Firewall Layer]
+        FW2[Firewall 2&lt;br/&gt;Internal Firewall]
+    end
+
+    subgraph CORE[Core Switch Layer]
+        CORESWITCH[Core Managed Switch&lt;br/&gt;VLAN Controller]
+    end
+
+    subgraph EMPLOYEE[VLAN 10 - Employee Network]
+        SW_EMP[Employee Switch]
+        PC1[Workstation 1]
+        PC2[Workstation 2]
+        PC3[Workstation N]
+        WAP_EMP[Employee WiFi AP&lt;br/&gt;WPA3-Enterprise]
+        LAPTOP[Employee Laptop]
+        PRINT[Network Printer]
+    end
+
+    subgraph SERVERS[VLAN 20 - Server Zone]
+        SW_SRV[Server Switch]
+        DB[Database Server&lt;br/&gt;MySQL/PostgreSQL]
+        FILE[File Server&lt;br/&gt;SMB/NFS]
+        AD[Active Directory&lt;br/&gt;LDAP/Kerberos]
+        BACKUP[Backup Server]
+    end
+
+    subgraph GUEST[VLAN 30 - Guest WiFi]
+        WAP_GUEST[Guest WiFi AP&lt;br/&gt;Isolated SSID]
+        GUEST1[Guest Device 1]
+        GUEST2[Guest Device 2]
+    end
+
+    subgraph REMOTE[Remote Workers]
+        VPN_GW[VPN Gateway&lt;br/&gt;IPSec/SSL-VPN]
+        REMOTE1[Remote Worker 1&lt;br/&gt;Home PC + VPN Client]
+        REMOTE2[Remote Worker 2&lt;br/&gt;Laptop + VPN Client]
+    end
+
+    INTERNET --&gt; ROUTER
+    ROUTER --&gt; FW1
+    FW1 --&gt; IPS1
+    IPS1 --&gt; DMZ
+    IPS1 --&gt; FW2
+    IPS1 --&gt; VPN_GW
+
+    WEB --- SW_EMP
+    MAIL --- SW_EMP
+    DNS_PUB --- SW_EMP
+
+    FW2 --&gt; CORESWITCH
+    CORESWITCH --&gt; SW_EMP
+    CORESWITCH --&gt; SW_SRV
+
+    SW_EMP --&gt; PC1
+    SW_EMP --&gt; PC2
+    SW_EMP --&gt; PC3
+    SW_EMP --&gt; WAP_EMP
+    SW_EMP --&gt; PRINT
+    WAP_EMP --&gt; LAPTOP
+
+    SW_SRV --&gt; DB
+    SW_SRV --&gt; FILE
+    SW_SRV --&gt; AD
+    SW_SRV --&gt; BACKUP
+
+    CORESWITCH --&gt; WAP_GUEST
+    WAP_GUEST --&gt; GUEST1
+    WAP_GUEST --&gt; GUEST2
+
+    VPN_GW --&gt; CORESWITCH
+    REMOTE1 -.-&gt;|Encrypted VPN Tunnel| VPN_GW
+    REMOTE2 -.-&gt;|Encrypted VPN Tunnel| VPN_GW
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+الـ Dashed Lines في الـ Diagram بتمثل الـ <strong>Encrypted VPN Tunnels</strong> — الـ Remote Workers بيتصلوا عبر الإنترنت بس الـ Connection مشفر بالكامل.</p>
+</blockquote>
+<hr>
+<h2>Zone Deep Dive</h2>
+<h3>Internet Edge</h3>
+<p>ده أول خط دفاع — نقطة الدخول الوحيدة من الإنترنت.</p>
+<pre><code class="language-mermaid">graph LR
+    NET[Internet] --&gt; R[Edge Router]
+    R --&gt; F[External Firewall]
+    F --&gt; I[IPS Engine]
+    I --&gt; D{Traffic&lt;br/&gt;Destination?}
+    D --&gt;|Port 80/443| DMZ_W[DMZ Web Server]
+    D --&gt;|Port 25| DMZ_M[DMZ Mail Server]
+    D --&gt;|VPN Port| VPN[VPN Gateway]
+    D --&gt;|Internal| BLOCK[BLOCKED]
+</code></pre>
+<p><strong>الـ Edge Router</strong> بيعمل:</p>
+<ul>
+<li><strong>NAT</strong> (Network Address Translation) — بيخبّي الـ Internal IP Addresses</li>
+<li><strong>Basic ACLs</strong> — يمنع الـ Traffic الواضح إنه ضار</li>
+<li><strong>BGP/OSPF</strong> routing مع الـ ISP</li>
+</ul>
+<p><strong>الـ External Firewall</strong> بيعمل:</p>
+<ul>
+<li>يفتح بس الـ Ports المطلوبة (80, 443, 25, VPN Port)</li>
+<li>يمنع أي حاجة تانية</li>
+<li><strong>Stateful Inspection</strong> — يتابع حالة كل Connection</li>
+</ul>
+<p><strong>الـ IPS</strong> بيعمل:</p>
+<ul>
+<li>يكشف الـ Attack Signatures</li>
+<li>يوقف الـ DDoS و SQL Injection وغيرهم</li>
+<li>يسجل كل الأحداث في الـ Logs</li>
+</ul>
+<hr>
+<h3>DMZ Zone</h3>
+<p>الـ DMZ هي منطقة &quot;محايدة&quot; — مش من الإنترنت ومش من الشبكة الداخلية تمامًا. الـ Public Services بتتحط هنا.</p>
+<pre><code class="language-mermaid">graph TB
+    subgraph DMZ[DMZ Zone - Semi-Trusted]
+        WEB[Web Server&lt;br/&gt;Nginx / Apache&lt;br/&gt;Port 80, 443]
+        MAIL[Mail Server&lt;br/&gt;Postfix / Exchange&lt;br/&gt;Port 25, 587, 993]
+        DNS[Public DNS&lt;br/&gt;BIND&lt;br/&gt;Port 53]
+    end
+
+    EXT[External Firewall] --&gt;|Allow 80,443| WEB
+    EXT --&gt;|Allow 25,587| MAIL
+    EXT --&gt;|Allow 53| DNS
+
+    WEB --&gt;|Needs DB Query| FW2[Internal Firewall]
+    FW2 --&gt;|Allow only DB Port| DB[Internal DB Server]
+
+    MAIL --&gt;|Block| INT[Internal Network]
+    DNS --&gt;|Block| INT
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>قاعدة الـ DMZ:</strong> الـ Servers في الـ DMZ مسموحلهم يتكلموا مع الإنترنت، ومسموحلهم يطلبوا Data من الـ Internal Servers (زي الـ Database) لكن <strong>عن طريق Firewall Rule محدد جدًا</strong>. الـ DMZ Servers مش المفروض يقدروا يبدأوا Connection جديد للشبكة الداخلية من غير إذن.</p>
+</blockquote>
+<p><strong>ليه الـ DMZ مهمة؟</strong></p>
+<p>لو Hacker اخترق الـ Web Server في الـ DMZ، مش هيقدر يتحرك للشبكة الداخلية لأن في <strong>Firewall تاني</strong> (Firewall 2) بيمنعه.</p>
+<hr>
+<h3>Internal Network</h3>
+<p>شبكة الموظفين على <strong>VLAN 10</strong> — معزولة عن الـ Guest WiFi وعن الـ Servers.</p>
+<pre><code class="language-mermaid">graph LR
+    FW2[Internal Firewall] --&gt; CSW[Core Switch]
+    CSW --&gt;|VLAN 10| ESW[Employee Switch]
+
+    ESW --&gt; PC[Workstations x50]
+    ESW --&gt; WAP[Employee WiFi AP&lt;br/&gt;WPA3-Enterprise]
+    ESW --&gt; PRT[Printers]
+    WAP --&gt; LT[Laptops]
+
+    ESW --&gt;|Allowed: SMB, RDP| SRV[Server VLAN 20]
+    ESW --&gt;|Blocked| GUEST[Guest VLAN 30]
+    ESW --&gt;|Allowed: HTTP/HTTPS| DMZ[DMZ]
+    ESW --&gt;|Allowed: HTTPS| INT[Internet via FW1]
+</code></pre>
+<p><strong>إعدادات مهمة للـ Employee Network:</strong></p>
+<table>
+<thead>
+<tr>
+<th>الإعداد</th>
+<th>القيمة</th>
+<th>السبب</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>DHCP Range</strong></td>
+<td>192.168.10.10 – 192.168.10.200</td>
+<td>تخصيص IPs تلقائي</td>
+</tr>
+<tr>
+<td><strong>Gateway</strong></td>
+<td>192.168.10.1</td>
+<td>الـ Core Switch</td>
+</tr>
+<tr>
+<td><strong>DNS</strong></td>
+<td>Internal AD DNS</td>
+<td>يحوّل للـ Public DNS لو محتاج</td>
+</tr>
+<tr>
+<td><strong>WiFi Auth</strong></td>
+<td>WPA3-Enterprise (802.1X)</td>
+<td>Authentication عن طريق الـ AD</td>
+</tr>
+<tr>
+<td><strong>Network Access Control</strong></td>
+<td>مفعّل</td>
+<td>بيتأكد إن الجهاز سليم قبل ما يدخل</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+استخدم <strong>802.1X Authentication</strong> على الـ Employee WiFi — ده معناه إن كل موظف بيتوثق بـ Username وPassword بتاعه من الـ Active Directory، مش بـ Password مشترك. لو موظف اتفصل، تلغي اكونته وعلى طول مش هيقدر يتصل.</p>
+</blockquote>
+<hr>
+<h3>Server Zone</h3>
+<p>أحرص نقطة في الشبكة — فيها أهم البيانات.</p>
+<pre><code class="language-mermaid">graph TB
+    FW2[Internal Firewall] --&gt; CSW[Core Switch]
+    CSW --&gt;|VLAN 20| SSW[Server Switch]
+
+    SSW --&gt; DB[(Database Server&lt;br/&gt;Port 3306/5432)]
+    SSW --&gt; FILE[File Server&lt;br/&gt;Port 445/139]
+    SSW --&gt; AD[Active Directory&lt;br/&gt;Port 389/636/88]
+    SSW --&gt; BACKUP[Backup Server&lt;br/&gt;Offline Backup]
+
+    EMP[Employee VLAN 10] --&gt;|Allow: File Access, Auth| SSW
+    EMP --&gt;|Block: Direct DB Access| DB
+    WEB[DMZ Web Server] --&gt;|Allow: DB Query only Port 3306| DB
+    GUEST[Guest VLAN 30] --&gt;|Block ALL| SSW
+    ADMIN[Admin Workstation] --&gt;|Allow: Full Admin Access| SSW
+</code></pre>
+<p><strong>ليه الـ Servers في VLAN منفصلة؟</strong></p>
+<ul>
+<li><strong>Least Privilege</strong>: كل حاجة ممنوعة الأصل إلا اللي مسموح بيها صراحة</li>
+<li><strong>Breach Containment</strong>: لو موظف اتاخترق جهازه، الـ Attacker مش هيوصل للـ DB مباشرة</li>
+<li><strong>Monitoring</strong>: سهل تراقب كل الـ Traffic الداخل والخارج من الـ Servers</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+<strong>مش المفروض أي موظف عادي يوصل للـ Database Server مباشرة.</strong> الـ DB بتستقبل Queries بس من الـ Application Server (أو الـ Web Server في الـ DMZ). حتى الـ Developers لازم يستخدموا Bastion Host أو Jump Server للوصول الإداري.</p>
+</blockquote>
+<hr>
+<h3>Guest WiFi</h3>
+<p>الضيوف والعملاء محتاجين إنترنت — بس مش شبكتنا الداخلية.</p>
+<pre><code class="language-mermaid">graph LR
+    CSW[Core Switch&lt;br/&gt;VLAN 30] --&gt; WAP_G[Guest WiFi AP&lt;br/&gt;Isolated SSID]
+    WAP_G --&gt; G1[Guest Phone]
+    WAP_G --&gt; G2[Guest Laptop]
+    WAP_G --&gt; G3[Guest Tablet]
+
+    G1 --&gt;|Allowed| INT[Internet]
+    G2 --&gt;|Allowed| INT
+    G1 --&gt;|BLOCKED| EMP[Employee Network]
+    G1 --&gt;|BLOCKED| SRV[Server Zone]
+    G1 --&gt;|BLOCKED| DMZ[DMZ Servers]
+</code></pre>
+<p><strong>إعدادات الـ Guest WiFi:</strong></p>
+<pre><code>SSID Name:    &quot;CompanyName-Guest&quot;
+Security:     WPA2/WPA3-Personal (password يتغير كل أسبوع)
+VLAN:         VLAN 30 (معزول تمامًا)
+DHCP Range:   192.168.30.10 – 192.168.30.100
+Gateway:      192.168.30.1
+Firewall:     Allow ONLY port 80, 443 to Internet
+              Block EVERYTHING to Internal Networks
+Client Isolation: ON  ← مهم! يمنع الـ Guests يشوفوا بعض
+</code></pre>
+<blockquote>
+<p>[!TIP]
+فعّل <strong>Client Isolation</strong> على الـ Guest WiFi — ده بيمنع أي Guest Device يتكلم مع Guest Device تاني على نفس الـ WiFi. لو حد حاول يعمل هجوم من الشبكة، مش هيقدر يوصل لأجهزة الباقيين.</p>
+</blockquote>
+<hr>
+<h3>Remote Workers</h3>
+<p>الموظفين اللي بيشتغلوا من البيت محتاجين يوصلوا للشبكة الداخلية بشكل آمن.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant RW as Remote Worker (Home)
+    participant INT as Internet
+    participant VPN as VPN Gateway
+    participant FW as Internal Firewall
+    participant RES as Internal Resources
+
+    RW-&gt;&gt;INT: يبعت VPN Connection Request
+    INT-&gt;&gt;VPN: يوصل الطلب للـ VPN Gateway
+    VPN-&gt;&gt;RW: يطلب Username + Password + MFA Code
+    RW-&gt;&gt;VPN: يبعت Credentials
+    VPN-&gt;&gt;FW: يتحقق من الصلاحيات
+    FW-&gt;&gt;VPN: Approved
+    VPN-&gt;&gt;RW: Encrypted Tunnel Established
+    RW-&gt;&gt;VPN: كل الـ Traffic بيعدي عبر الـ Tunnel
+    VPN-&gt;&gt;RES: يوصل للـ Resources المسموح بيها بس
+</code></pre>
+<p><strong>إعدادات الـ VPN:</strong></p>
+<table>
+<thead>
+<tr>
+<th>الإعداد</th>
+<th>الخيار المفضل</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Protocol</strong></td>
+<td>IPSec/IKEv2 أو WireGuard</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Username + Password + <strong>MFA</strong> (Multi-Factor Authentication)</td>
+</tr>
+<tr>
+<td><strong>Split Tunneling</strong></td>
+<td>Disabled — كل الـ Traffic يعدي عبر الـ VPN</td>
+</tr>
+<tr>
+<td><strong>Access Level</strong></td>
+<td>بناءً على Role الموظف — مش كل Remote Worker يوصل لكل حاجة</td>
+</tr>
+<tr>
+<td><strong>Session Timeout</strong></td>
+<td>8 ساعات — لو الموظف سيب الجهاز، الـ Session تنتهي</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+لازم تفعّل <strong>MFA (Multi-Factor Authentication)</strong> على الـ VPN. لو Hacker سرق Password موظف، مش هيقدر يدخل من غير الـ Second Factor (الموبايل أو Token). ده أهم إجراء أمني للـ Remote Access.</p>
+</blockquote>
+<hr>
+<h2>Placement Summary</h2>
+<table>
+<thead>
+<tr>
+<th>الجهاز</th>
+<th>مكانه في الشبكة</th>
+<th>وظيفته</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Edge Router</strong></td>
+<td>بين الـ ISP والـ Firewall</td>
+<td>توجيه الـ Traffic + NAT</td>
+</tr>
+<tr>
+<td><strong>External Firewall (FW1)</strong></td>
+<td>بعد الـ Router مباشرة</td>
+<td>أول خط دفاع ضد الإنترنت</td>
+</tr>
+<tr>
+<td><strong>IPS</strong></td>
+<td>بعد FW1، قبل الـ DMZ والداخلي</td>
+<td>كشف ومنع الهجمات</td>
+</tr>
+<tr>
+<td><strong>DMZ Switch</strong></td>
+<td>داخل الـ DMZ</td>
+<td>توصيل الـ Public Servers</td>
+</tr>
+<tr>
+<td><strong>Internal Firewall (FW2)</strong></td>
+<td>بين الـ DMZ والشبكة الداخلية</td>
+<td>عزل الداخلي عن الـ DMZ</td>
+</tr>
+<tr>
+<td><strong>Core Managed Switch</strong></td>
+<td>قلب الشبكة الداخلية</td>
+<td>توزيع الـ VLANs</td>
+</tr>
+<tr>
+<td><strong>Employee Switch</strong></td>
+<td>داخل VLAN 10</td>
+<td>توصيل أجهزة الموظفين</td>
+</tr>
+<tr>
+<td><strong>Server Switch</strong></td>
+<td>داخل VLAN 20</td>
+<td>توصيل الـ Servers</td>
+</tr>
+<tr>
+<td><strong>Employee WiFi AP</strong></td>
+<td>في مناطق العمل</td>
+<td>WiFi للموظفين (WPA3-Enterprise)</td>
+</tr>
+<tr>
+<td><strong>Guest WiFi AP</strong></td>
+<td>في الاستقبال/غرف الاجتماعات</td>
+<td>WiFi للزوار (معزول)</td>
+</tr>
+<tr>
+<td><strong>VPN Gateway</strong></td>
+<td>خلف FW1، قبل FW2</td>
+<td>استقبال اتصالات الـ Remote Workers</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Traffic Flow</h2>
+<h3>Scenario 1: زبون بيفتح الموقع من الإنترنت</h3>
+<pre><code class="language-mermaid">graph LR
+    C[Customer Browser] --&gt;|HTTPS Port 443| R[Edge Router]
+    R --&gt;|Allows 443| FW1[External Firewall]
+    FW1 --&gt;|IPS Check| IPS[IPS Clean]
+    IPS --&gt;|Forward to DMZ| WEB[Web Server DMZ]
+    WEB --&gt;|DB Query Port 3306| FW2[Internal FW]
+    FW2 --&gt;|Allowed Rule| DB[Database Server]
+    DB --&gt;|Response| WEB
+    WEB --&gt;|HTTPS Response| C
+</code></pre>
+<h3>Scenario 2: موظف بيفتح ملف من الـ File Server</h3>
+<pre><code class="language-mermaid">graph LR
+    EMP[Employee PC&lt;br/&gt;VLAN 10] --&gt;|SMB Port 445| CSW[Core Switch]
+    CSW --&gt;|VLAN Routing| FW2[Internal FW]
+    FW2 --&gt;|Rule: Allow Employee to File Server| FILE[File Server&lt;br/&gt;VLAN 20]
+    FILE --&gt;|File Data| EMP
+</code></pre>
+<h3>Scenario 3: Guest بيحاول يدخل الشبكة الداخلية</h3>
+<pre><code class="language-mermaid">graph LR
+    G[Guest Device&lt;br/&gt;VLAN 30] --&gt;|Attempts connection| CSW[Core Switch]
+    CSW --&gt;|VLAN ACL Check| BLOCK[BLOCKED - Drop Packet]
+    G --&gt;|Only Allowed| INT[Internet Port 80/443]
+</code></pre>
+<h3>Scenario 4: Remote Worker بيتصل بالـ VPN</h3>
+<pre><code class="language-mermaid">graph LR
+    RW[Remote Worker] --&gt;|IKEv2 + MFA| VPN[VPN Gateway]
+    VPN --&gt;|Authenticated| FW2[Internal Firewall]
+    FW2 --&gt;|Limited Access per Role| INT[Internal Network]
+    RW -.-&gt;|Encrypted Tunnel| VPN
+</code></pre>
+<hr>
+<h2>IP Addressing Scheme</h2>
+<p>جدول عشان نحدد الـ IP Ranges لكل Zone:</p>
+<table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Network</th>
+<th>Range</th>
+<th>Devices</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>DMZ</strong></td>
+<td>10.0.1.0/24</td>
+<td>10.0.1.1 – 10.0.1.50</td>
+<td>Public Servers</td>
+</tr>
+<tr>
+<td><strong>Employee LAN (VLAN 10)</strong></td>
+<td>192.168.10.0/24</td>
+<td>192.168.10.10 – 192.168.10.200</td>
+<td>50 Workstations + WiFi</td>
+</tr>
+<tr>
+<td><strong>Server Zone (VLAN 20)</strong></td>
+<td>192.168.20.0/24</td>
+<td>192.168.20.10 – 192.168.20.50</td>
+<td>Servers</td>
+</tr>
+<tr>
+<td><strong>Guest WiFi (VLAN 30)</strong></td>
+<td>192.168.30.0/24</td>
+<td>192.168.30.10 – 192.168.30.100</td>
+<td>Guest Devices</td>
+</tr>
+<tr>
+<td><strong>VPN Pool</strong></td>
+<td>10.8.0.0/24</td>
+<td>10.8.0.10 – 10.8.0.50</td>
+<td>Remote Workers</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+الـ DMZ بتاخد Range مختلف تمامًا (10.0.1.x) عشان نفرق بينها وبين الـ Internal Networks (192.168.x.x) بسهولة في الـ Firewall Rules والـ Logs.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>ملخص التصميم</h3>
+<p>في التصميم ده، بنيّنا شبكة آمنة لشركة 50 موظف باستخدام المبادئ الأساسية للـ Network Security:</p>
+<p><strong>المبادئ المستخدمة:</strong></p>
+<ul>
+<li><strong>Defense in Depth</strong> — طبقات متعددة من الحماية (FW1 → IPS → FW2 → VLANs)</li>
+<li><strong>Network Segmentation</strong> — كل Zone معزولة وليها صلاحياتها الخاصة</li>
+<li><strong>Least Privilege</strong> — كل حاجة ممنوعة الأصل إلا المسموح بيها صراحة</li>
+<li><strong>Zero Trust</strong> — حتى الموظفين الداخليين بيتحققوا من هويتهم دايمًا</li>
+</ul>
+<p><strong>الـ Zones اللي عملناها:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>الحماية</th>
+<th>من الداخل</th>
+<th>للخارج</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>DMZ</strong></td>
+<td>بين FW1 و FW2</td>
+<td>Web, Mail, DNS Servers</td>
+<td>موصولة بالإنترنت</td>
+</tr>
+<tr>
+<td><strong>Employee Network (VLAN 10)</strong></td>
+<td>FW2 + VLAN ACL</td>
+<td>50 موظف + Laptops</td>
+<td>وصول محدود للـ Servers</td>
+</tr>
+<tr>
+<td><strong>Server Zone (VLAN 20)</strong></td>
+<td>FW2 + Strict Rules</td>
+<td>DBs, Files, AD</td>
+<td>لا يوصلوا للإنترنت</td>
+</tr>
+<tr>
+<td><strong>Guest WiFi (VLAN 30)</strong></td>
+<td>Client Isolation + VLAN</td>
+<td>Guests فقط</td>
+<td>إنترنت بس</td>
+</tr>
+<tr>
+<td><strong>Remote Workers</strong></td>
+<td>VPN + MFA</td>
+<td>Authenticated Users</td>
+<td>وصول محدود حسب الـ Role</td>
+</tr>
+</tbody></table>
+<p><strong>أهم الأجهزة ومواضعها:</strong></p>
+<ul>
+<li><strong>FW1</strong>: بين الإنترنت والـ DMZ/VPN</li>
+<li><strong>IPS</strong>: يحمي كل الـ Traffic الداخل</li>
+<li><strong>FW2</strong>: يفصل الـ DMZ عن الـ Internal Network</li>
+<li><strong>Core Managed Switch</strong>: يتحكم في الـ VLANs الداخلية</li>
+<li><strong>VPN Gateway</strong>: يستقبل الـ Remote Workers بشكل آمن ومشفر</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+التصميم ده مش نهاية المطاف — الأمن عملية مستمرة. لازم تراجع الـ Firewall Rules بانتظام، تحدّث الـ IPS Signatures، وتراقب الـ Logs يوميًا عشان تكشف أي نشاط غريب.</p>
+</blockquote>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll learn how to design a secure network for a small business from scratch — you&#39;ll know where to place each security device, how to separate the different networks, and how to protect sensitive data from attackers, whether they&#39;re outside or inside the network.</p>
+</blockquote>
+<hr>
+<h1>Secure Network Design for Small Business (50 Employees)</h1>
+
+</li>
+<li><a href="notes/essentials/secure-network-design-case-study/#placement-summary">Security Devices Placement Summary</a></li>
+<li><a href="notes/essentials/secure-network-design-case-study/#traffic-flow">Traffic Flow Analysis</a></li>
+<li><a href="notes/essentials/secure-network-design-case-study/#ip-addressing-scheme">IP Addressing Scheme</a></li>
+<li><a href="notes/essentials/secure-network-design-case-study/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>Introduction</h2>
+<p>Imagine the network is like a house — it needs doors, windows, and security cameras. Not everyone should be able to enter every room, and some rooms hold valuable things (like the safe) that need more protection.</p>
+<p>Our company has <strong>50 employees</strong> and needs to provide:</p>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>What It Means in Practice</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Public Services</strong></td>
+<td>Websites or APIs that people on the internet access</td>
+</tr>
+<tr>
+<td><strong>Internal Network</strong></td>
+<td>The employees&#39; internal network — not for anyone else</td>
+</tr>
+<tr>
+<td><strong>Servers</strong></td>
+<td>Hold sensitive data that needs the highest level of protection</td>
+</tr>
+<tr>
+<td><strong>Remote Workers</strong></td>
+<td>Employees who work from home and need to reach the network</td>
+</tr>
+<tr>
+<td><strong>Guest WiFi</strong></td>
+<td>Visitors or customers who need internet but not our internal network</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Network Requirements</h2>
+<p>Before we start designing, we need to understand the <strong>Threats</strong> we&#39;re fighting:</p>
+<pre><code>From outside (External Threats):
+  - Hackers on the internet trying to break into the Servers
+  - DDoS Attacks on the Public Services
+  - Man-in-the-Middle against the Remote Workers
+
+From inside (Internal Threats):
+  - An employee trying to access data they&#39;re not entitled to
+  - A guest on the Guest WiFi trying to get into the internal network
+  - Malware spreading inside the network
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The <strong>&quot;Zero Trust&quot;</strong> principle says: don&#39;t trust anyone automatically — even if they&#39;re inside the network. Every device and every user must be verified before accessing any resource.</p>
+</blockquote>
+<hr>
+<h2>Security Devices</h2>
+<p>These are the devices we&#39;ll use in the design:</p>
+<h3>🔥 Firewall</h3>
+<p>The firewall — it inspects all incoming and outgoing traffic and decides whether to let it through or not, based on <strong>Rules</strong> you define.</p>
+<pre><code>Firewall Rule Example:
+  ALLOW  TCP  from ANY         to DMZ:80,443   (HTTP/HTTPS for the public)
+  ALLOW  TCP  from Internal    to Servers:3306 (MySQL for employees only)
+  DENY   ALL  from Guest_WiFi  to Internal     (Guests can&#39;t access internal)
+  DENY   ALL  from ANY         to Servers      (default: block everything)
+</code></pre>
+<h3>🛡️ IDS / IPS (Intrusion Detection/Prevention System)</h3>
+<ul>
+<li><strong>IDS</strong> = detects the attack and sends an alert</li>
+<li><strong>IPS</strong> = detects the attack and stops it automatically</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+An IDS is like a camera — it records and reports. An IPS is like a guard — it acts immediately. In a small business, the IPS is usually built into the modern firewall (Next-Gen Firewall).</p>
+</blockquote>
+<h3>🌐 Router</h3>
+<p>Routes traffic between different networks and between the network and the internet.</p>
+<h3>🔀 Switch</h3>
+<p>Connects devices to each other within the same network. A <strong>Managed Switch</strong> lets you create <strong>VLANs</strong> to divide the network logically.</p>
+<h3>📡 Wireless Access Point (WAP)</h3>
+<p>Provides WiFi — we need to separate the Employee WiFi from the Guest WiFi.</p>
+<h3>🔐 VPN Gateway</h3>
+<p>Lets Remote Workers connect to the internal network securely and with encryption.</p>
+<h3>⚖️ Load Balancer <em>(optional for Public Services)</em></h3>
+<p>If we have more than one server for the Public Services, the Load Balancer distributes the traffic across them.</p>
+<hr>
+<h2>Network Segmentation</h2>
+<p>The most important principle in Network Security is <strong>Segmentation</strong> — dividing the network into separate zones. If a hacker gets into one zone, they can&#39;t easily move to the rest of the network.</p>
+<pre><code>The zones we&#39;ll create:
+  ┌─────────────────────────────────────┐
+  │         INTERNET (Untrusted)        │
+  └─────────────────────────────────────┘
+              ↕ (Firewall 1)
+  ┌─────────────────────────────────────┐
+  │     DMZ — Demilitarized Zone        │
+  │   (Web Server, Mail Server, etc.)   │
+  └─────────────────────────────────────┘
+              ↕ (Firewall 2)
+  ┌──────────────┬──────────────────────┐
+  │ Internal LAN │    Server Zone       │
+  │  (Employees) │  (Database, Files)   │
+  └──────────────┴──────────────────────┘
+  ┌──────────────┬──────────────────────┐
+  │  Guest WiFi  │   VPN (Remote)       │
+  └──────────────┴──────────────────────┘
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+<strong>Don&#39;t put the Servers in the same segment as the employees!</strong> If malware reaches an employee&#39;s machine, it will reach the Servers right away. Segmentation prevents Lateral Movement.</p>
+</blockquote>
+<hr>
+<h2>Topology Diagram</h2>
+<pre><code class="language-mermaid">graph TB
+    INTERNET[INTERNET&lt;br/&gt;Untrusted Zone]
+
+    subgraph EDGE[Internet Edge]
+        ROUTER[Edge Router&lt;br/&gt;ISP Gateway]
+        FW1[Firewall 1&lt;br/&gt;External Firewall]
+        IPS1[IPS&lt;br/&gt;Intrusion Prevention]
+    end
+
+    subgraph DMZ[DMZ - Demilitarized Zone]
+        WEB[Web Server&lt;br/&gt;Port 80/443]
+        MAIL[Mail Server&lt;br/&gt;Port 25/587]
+        DNS_PUB[Public DNS Server&lt;br/&gt;Port 53]
+    end
+
+    subgraph INTERNAL[Internal Firewall Layer]
+        FW2[Firewall 2&lt;br/&gt;Internal Firewall]
+    end
+
+    subgraph CORE[Core Switch Layer]
+        CORESWITCH[Core Managed Switch&lt;br/&gt;VLAN Controller]
+    end
+
+    subgraph EMPLOYEE[VLAN 10 - Employee Network]
+        SW_EMP[Employee Switch]
+        PC1[Workstation 1]
+        PC2[Workstation 2]
+        PC3[Workstation N]
+        WAP_EMP[Employee WiFi AP&lt;br/&gt;WPA3-Enterprise]
+        LAPTOP[Employee Laptop]
+        PRINT[Network Printer]
+    end
+
+    subgraph SERVERS[VLAN 20 - Server Zone]
+        SW_SRV[Server Switch]
+        DB[Database Server&lt;br/&gt;MySQL/PostgreSQL]
+        FILE[File Server&lt;br/&gt;SMB/NFS]
+        AD[Active Directory&lt;br/&gt;LDAP/Kerberos]
+        BACKUP[Backup Server]
+    end
+
+    subgraph GUEST[VLAN 30 - Guest WiFi]
+        WAP_GUEST[Guest WiFi AP&lt;br/&gt;Isolated SSID]
+        GUEST1[Guest Device 1]
+        GUEST2[Guest Device 2]
+    end
+
+    subgraph REMOTE[Remote Workers]
+        VPN_GW[VPN Gateway&lt;br/&gt;IPSec/SSL-VPN]
+        REMOTE1[Remote Worker 1&lt;br/&gt;Home PC + VPN Client]
+        REMOTE2[Remote Worker 2&lt;br/&gt;Laptop + VPN Client]
+    end
+
+    INTERNET --&gt; ROUTER
+    ROUTER --&gt; FW1
+    FW1 --&gt; IPS1
+    IPS1 --&gt; DMZ
+    IPS1 --&gt; FW2
+    IPS1 --&gt; VPN_GW
+
+    WEB --- SW_EMP
+    MAIL --- SW_EMP
+    DNS_PUB --- SW_EMP
+
+    FW2 --&gt; CORESWITCH
+    CORESWITCH --&gt; SW_EMP
+    CORESWITCH --&gt; SW_SRV
+
+    SW_EMP --&gt; PC1
+    SW_EMP --&gt; PC2
+    SW_EMP --&gt; PC3
+    SW_EMP --&gt; WAP_EMP
+    SW_EMP --&gt; PRINT
+    WAP_EMP --&gt; LAPTOP
+
+    SW_SRV --&gt; DB
+    SW_SRV --&gt; FILE
+    SW_SRV --&gt; AD
+    SW_SRV --&gt; BACKUP
+
+    CORESWITCH --&gt; WAP_GUEST
+    WAP_GUEST --&gt; GUEST1
+    WAP_GUEST --&gt; GUEST2
+
+    VPN_GW --&gt; CORESWITCH
+    REMOTE1 -.-&gt;|Encrypted VPN Tunnel| VPN_GW
+    REMOTE2 -.-&gt;|Encrypted VPN Tunnel| VPN_GW
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+The dashed lines in the diagram represent the <strong>Encrypted VPN Tunnels</strong> — Remote Workers connect over the internet, but the connection is fully encrypted.</p>
+</blockquote>
+<hr>
+<h2>Zone Deep Dive</h2>
+<h3>Internet Edge</h3>
+<p>This is the first line of defense — the only entry point from the internet.</p>
+<pre><code class="language-mermaid">graph LR
+    NET[Internet] --&gt; R[Edge Router]
+    R --&gt; F[External Firewall]
+    F --&gt; I[IPS Engine]
+    I --&gt; D{Traffic&lt;br/&gt;Destination?}
+    D --&gt;|Port 80/443| DMZ_W[DMZ Web Server]
+    D --&gt;|Port 25| DMZ_M[DMZ Mail Server]
+    D --&gt;|VPN Port| VPN[VPN Gateway]
+    D --&gt;|Internal| BLOCK[BLOCKED]
+</code></pre>
+<p><strong>The Edge Router</strong> does:</p>
+<ul>
+<li><strong>NAT</strong> (Network Address Translation) — hides the internal IP addresses</li>
+<li><strong>Basic ACLs</strong> — blocks obviously malicious traffic</li>
+<li><strong>BGP/OSPF</strong> routing with the ISP</li>
+</ul>
+<p><strong>The External Firewall</strong> does:</p>
+<ul>
+<li>Opens only the required ports (80, 443, 25, VPN Port)</li>
+<li>Blocks everything else</li>
+<li><strong>Stateful Inspection</strong> — tracks the state of every connection</li>
+</ul>
+<p><strong>The IPS</strong> does:</p>
+<ul>
+<li>Detects attack signatures</li>
+<li>Stops DDoS, SQL Injection, and others</li>
+<li>Records every event in the logs</li>
+</ul>
+<hr>
+<h3>DMZ Zone</h3>
+<p>The DMZ is a &quot;neutral&quot; zone — not quite the internet and not quite the internal network. The Public Services are placed here.</p>
+<pre><code class="language-mermaid">graph TB
+    subgraph DMZ[DMZ Zone - Semi-Trusted]
+        WEB[Web Server&lt;br/&gt;Nginx / Apache&lt;br/&gt;Port 80, 443]
+        MAIL[Mail Server&lt;br/&gt;Postfix / Exchange&lt;br/&gt;Port 25, 587, 993]
+        DNS[Public DNS&lt;br/&gt;BIND&lt;br/&gt;Port 53]
+    end
+
+    EXT[External Firewall] --&gt;|Allow 80,443| WEB
+    EXT --&gt;|Allow 25,587| MAIL
+    EXT --&gt;|Allow 53| DNS
+
+    WEB --&gt;|Needs DB Query| FW2[Internal Firewall]
+    FW2 --&gt;|Allow only DB Port| DB[Internal DB Server]
+
+    MAIL --&gt;|Block| INT[Internal Network]
+    DNS --&gt;|Block| INT
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>The DMZ rule:</strong> Servers in the DMZ are allowed to talk to the internet, and they&#39;re allowed to request data from the internal servers (such as the database), but <strong>only through a very specific firewall rule</strong>. DMZ servers shouldn&#39;t be able to start a new connection to the internal network without permission.</p>
+</blockquote>
+<p><strong>Why is the DMZ important?</strong></p>
+<p>If a hacker breaches the Web Server in the DMZ, they won&#39;t be able to move into the internal network, because there&#39;s <strong>a second firewall</strong> (Firewall 2) blocking them.</p>
+<hr>
+<h3>Internal Network</h3>
+<p>The employee network is on <strong>VLAN 10</strong> — isolated from the Guest WiFi and from the Servers.</p>
+<pre><code class="language-mermaid">graph LR
+    FW2[Internal Firewall] --&gt; CSW[Core Switch]
+    CSW --&gt;|VLAN 10| ESW[Employee Switch]
+
+    ESW --&gt; PC[Workstations x50]
+    ESW --&gt; WAP[Employee WiFi AP&lt;br/&gt;WPA3-Enterprise]
+    ESW --&gt; PRT[Printers]
+    WAP --&gt; LT[Laptops]
+
+    ESW --&gt;|Allowed: SMB, RDP| SRV[Server VLAN 20]
+    ESW --&gt;|Blocked| GUEST[Guest VLAN 30]
+    ESW --&gt;|Allowed: HTTP/HTTPS| DMZ[DMZ]
+    ESW --&gt;|Allowed: HTTPS| INT[Internet via FW1]
+</code></pre>
+<p><strong>Important settings for the Employee Network:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>DHCP Range</strong></td>
+<td>192.168.10.10 – 192.168.10.200</td>
+<td>Automatic IP assignment</td>
+</tr>
+<tr>
+<td><strong>Gateway</strong></td>
+<td>192.168.10.1</td>
+<td>The Core Switch</td>
+</tr>
+<tr>
+<td><strong>DNS</strong></td>
+<td>Internal AD DNS</td>
+<td>Forwards to the Public DNS if needed</td>
+</tr>
+<tr>
+<td><strong>WiFi Auth</strong></td>
+<td>WPA3-Enterprise (802.1X)</td>
+<td>Authentication through AD</td>
+</tr>
+<tr>
+<td><strong>Network Access Control</strong></td>
+<td>Enabled</td>
+<td>Makes sure the device is healthy before it&#39;s allowed in</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Use <strong>802.1X Authentication</strong> on the Employee WiFi — this means each employee authenticates with their own username and password from Active Directory, not with a shared password. If an employee leaves, you disable their account and they immediately can&#39;t connect.</p>
+</blockquote>
+<hr>
+<h3>Server Zone</h3>
+<p>The most sensitive point in the network — it holds the most important data.</p>
+<pre><code class="language-mermaid">graph TB
+    FW2[Internal Firewall] --&gt; CSW[Core Switch]
+    CSW --&gt;|VLAN 20| SSW[Server Switch]
+
+    SSW --&gt; DB[(Database Server&lt;br/&gt;Port 3306/5432)]
+    SSW --&gt; FILE[File Server&lt;br/&gt;Port 445/139]
+    SSW --&gt; AD[Active Directory&lt;br/&gt;Port 389/636/88]
+    SSW --&gt; BACKUP[Backup Server&lt;br/&gt;Offline Backup]
+
+    EMP[Employee VLAN 10] --&gt;|Allow: File Access, Auth| SSW
+    EMP --&gt;|Block: Direct DB Access| DB
+    WEB[DMZ Web Server] --&gt;|Allow: DB Query only Port 3306| DB
+    GUEST[Guest VLAN 30] --&gt;|Block ALL| SSW
+    ADMIN[Admin Workstation] --&gt;|Allow: Full Admin Access| SSW
+</code></pre>
+<p><strong>Why are the Servers in a separate VLAN?</strong></p>
+<ul>
+<li><strong>Least Privilege</strong>: everything is blocked by default except what&#39;s explicitly allowed</li>
+<li><strong>Breach Containment</strong>: if an employee&#39;s machine is compromised, the attacker won&#39;t reach the DB directly</li>
+<li><strong>Monitoring</strong>: it&#39;s easy to monitor all traffic going into and out of the Servers</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+<strong>No regular employee should be able to reach the Database Server directly.</strong> The DB only accepts queries from the Application Server (or the Web Server in the DMZ). Even developers must use a Bastion Host or Jump Server for administrative access.</p>
+</blockquote>
+<hr>
+<h3>Guest WiFi</h3>
+<p>Guests and customers need internet — but not our internal network.</p>
+<pre><code class="language-mermaid">graph LR
+    CSW[Core Switch&lt;br/&gt;VLAN 30] --&gt; WAP_G[Guest WiFi AP&lt;br/&gt;Isolated SSID]
+    WAP_G --&gt; G1[Guest Phone]
+    WAP_G --&gt; G2[Guest Laptop]
+    WAP_G --&gt; G3[Guest Tablet]
+
+    G1 --&gt;|Allowed| INT[Internet]
+    G2 --&gt;|Allowed| INT
+    G1 --&gt;|BLOCKED| EMP[Employee Network]
+    G1 --&gt;|BLOCKED| SRV[Server Zone]
+    G1 --&gt;|BLOCKED| DMZ[DMZ Servers]
+</code></pre>
+<p><strong>Guest WiFi settings:</strong></p>
+<pre><code>SSID Name:    &quot;CompanyName-Guest&quot;
+Security:     WPA2/WPA3-Personal (password changes every week)
+VLAN:         VLAN 30 (fully isolated)
+DHCP Range:   192.168.30.10 – 192.168.30.100
+Gateway:      192.168.30.1
+Firewall:     Allow ONLY port 80, 443 to Internet
+              Block EVERYTHING to Internal Networks
+Client Isolation: ON  ← Important! Prevents guests from seeing each other
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Enable <strong>Client Isolation</strong> on the Guest WiFi — this prevents any guest device from talking to another guest device on the same WiFi. If someone tries to launch an attack from the network, they won&#39;t be able to reach the other devices.</p>
+</blockquote>
+<hr>
+<h3>Remote Workers</h3>
+<p>Employees who work from home need to reach the internal network securely.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant RW as Remote Worker (Home)
+    participant INT as Internet
+    participant VPN as VPN Gateway
+    participant FW as Internal Firewall
+    participant RES as Internal Resources
+
+    RW-&gt;&gt;INT: Sends a VPN Connection Request
+    INT-&gt;&gt;VPN: Delivers the request to the VPN Gateway
+    VPN-&gt;&gt;RW: Requests Username + Password + MFA Code
+    RW-&gt;&gt;VPN: Sends Credentials
+    VPN-&gt;&gt;FW: Checks the permissions
+    FW-&gt;&gt;VPN: Approved
+    VPN-&gt;&gt;RW: Encrypted Tunnel Established
+    RW-&gt;&gt;VPN: All traffic passes through the Tunnel
+    VPN-&gt;&gt;RES: Reaches only the allowed Resources
+</code></pre>
+<p><strong>VPN settings:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Preferred Option</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Protocol</strong></td>
+<td>IPSec/IKEv2 or WireGuard</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Username + Password + <strong>MFA</strong> (Multi-Factor Authentication)</td>
+</tr>
+<tr>
+<td><strong>Split Tunneling</strong></td>
+<td>Disabled — all traffic goes through the VPN</td>
+</tr>
+<tr>
+<td><strong>Access Level</strong></td>
+<td>Based on the employee&#39;s role — not every Remote Worker can reach everything</td>
+</tr>
+<tr>
+<td><strong>Session Timeout</strong></td>
+<td>8 hours — if the employee leaves the device, the session ends</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+You must enable <strong>MFA (Multi-Factor Authentication)</strong> on the VPN. If a hacker steals an employee&#39;s password, they won&#39;t be able to get in without the second factor (the phone or a token). This is the most important security measure for Remote Access.</p>
+</blockquote>
+<hr>
+<h2>Placement Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Location in the Network</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Edge Router</strong></td>
+<td>Between the ISP and the Firewall</td>
+<td>Traffic routing + NAT</td>
+</tr>
+<tr>
+<td><strong>External Firewall (FW1)</strong></td>
+<td>Directly after the Router</td>
+<td>The first line of defense against the internet</td>
+</tr>
+<tr>
+<td><strong>IPS</strong></td>
+<td>After FW1, before the DMZ and internal network</td>
+<td>Detecting and preventing attacks</td>
+</tr>
+<tr>
+<td><strong>DMZ Switch</strong></td>
+<td>Inside the DMZ</td>
+<td>Connecting the Public Servers</td>
+</tr>
+<tr>
+<td><strong>Internal Firewall (FW2)</strong></td>
+<td>Between the DMZ and the internal network</td>
+<td>Isolating the internal network from the DMZ</td>
+</tr>
+<tr>
+<td><strong>Core Managed Switch</strong></td>
+<td>The heart of the internal network</td>
+<td>Distributing the VLANs</td>
+</tr>
+<tr>
+<td><strong>Employee Switch</strong></td>
+<td>Inside VLAN 10</td>
+<td>Connecting employee devices</td>
+</tr>
+<tr>
+<td><strong>Server Switch</strong></td>
+<td>Inside VLAN 20</td>
+<td>Connecting the Servers</td>
+</tr>
+<tr>
+<td><strong>Employee WiFi AP</strong></td>
+<td>In work areas</td>
+<td>WiFi for employees (WPA3-Enterprise)</td>
+</tr>
+<tr>
+<td><strong>Guest WiFi AP</strong></td>
+<td>In reception/meeting rooms</td>
+<td>WiFi for visitors (isolated)</td>
+</tr>
+<tr>
+<td><strong>VPN Gateway</strong></td>
+<td>Behind FW1, before FW2</td>
+<td>Receiving Remote Worker connections</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Traffic Flow</h2>
+<h3>Scenario 1: A Customer Opens the Website from the Internet</h3>
+<pre><code class="language-mermaid">graph LR
+    C[Customer Browser] --&gt;|HTTPS Port 443| R[Edge Router]
+    R --&gt;|Allows 443| FW1[External Firewall]
+    FW1 --&gt;|IPS Check| IPS[IPS Clean]
+    IPS --&gt;|Forward to DMZ| WEB[Web Server DMZ]
+    WEB --&gt;|DB Query Port 3306| FW2[Internal FW]
+    FW2 --&gt;|Allowed Rule| DB[Database Server]
+    DB --&gt;|Response| WEB
+    WEB --&gt;|HTTPS Response| C
+</code></pre>
+<h3>Scenario 2: An Employee Opens a File from the File Server</h3>
+<pre><code class="language-mermaid">graph LR
+    EMP[Employee PC&lt;br/&gt;VLAN 10] --&gt;|SMB Port 445| CSW[Core Switch]
+    CSW --&gt;|VLAN Routing| FW2[Internal FW]
+    FW2 --&gt;|Rule: Allow Employee to File Server| FILE[File Server&lt;br/&gt;VLAN 20]
+    FILE --&gt;|File Data| EMP
+</code></pre>
+<h3>Scenario 3: A Guest Tries to Get into the Internal Network</h3>
+<pre><code class="language-mermaid">graph LR
+    G[Guest Device&lt;br/&gt;VLAN 30] --&gt;|Attempts connection| CSW[Core Switch]
+    CSW --&gt;|VLAN ACL Check| BLOCK[BLOCKED - Drop Packet]
+    G --&gt;|Only Allowed| INT[Internet Port 80/443]
+</code></pre>
+<h3>Scenario 4: A Remote Worker Connects to the VPN</h3>
+<pre><code class="language-mermaid">graph LR
+    RW[Remote Worker] --&gt;|IKEv2 + MFA| VPN[VPN Gateway]
+    VPN --&gt;|Authenticated| FW2[Internal Firewall]
+    FW2 --&gt;|Limited Access per Role| INT[Internal Network]
+    RW -.-&gt;|Encrypted Tunnel| VPN
+</code></pre>
+<hr>
+<h2>IP Addressing Scheme</h2>
+<p>A table to define the IP ranges for each zone:</p>
+<table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Network</th>
+<th>Range</th>
+<th>Devices</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>DMZ</strong></td>
+<td>10.0.1.0/24</td>
+<td>10.0.1.1 – 10.0.1.50</td>
+<td>Public Servers</td>
+</tr>
+<tr>
+<td><strong>Employee LAN (VLAN 10)</strong></td>
+<td>192.168.10.0/24</td>
+<td>192.168.10.10 – 192.168.10.200</td>
+<td>50 Workstations + WiFi</td>
+</tr>
+<tr>
+<td><strong>Server Zone (VLAN 20)</strong></td>
+<td>192.168.20.0/24</td>
+<td>192.168.20.10 – 192.168.20.50</td>
+<td>Servers</td>
+</tr>
+<tr>
+<td><strong>Guest WiFi (VLAN 30)</strong></td>
+<td>192.168.30.0/24</td>
+<td>192.168.30.10 – 192.168.30.100</td>
+<td>Guest Devices</td>
+</tr>
+<tr>
+<td><strong>VPN Pool</strong></td>
+<td>10.8.0.0/24</td>
+<td>10.8.0.10 – 10.8.0.50</td>
+<td>Remote Workers</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+The DMZ gets a completely different range (10.0.1.x) so we can easily tell it apart from the internal networks (192.168.x.x) in the firewall rules and logs.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>Design Summary</h3>
+<p>In this design, we built a secure network for a 50-employee company using the core principles of Network Security:</p>
+<p><strong>The principles used:</strong></p>
+<ul>
+<li><strong>Defense in Depth</strong> — multiple layers of protection (FW1 → IPS → FW2 → VLANs)</li>
+<li><strong>Network Segmentation</strong> — every zone is isolated and has its own permissions</li>
+<li><strong>Least Privilege</strong> — everything is blocked by default except what&#39;s explicitly allowed</li>
+<li><strong>Zero Trust</strong> — even internal employees always have their identity verified</li>
+</ul>
+<p><strong>The zones we created:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Protection</th>
+<th>Inside</th>
+<th>External Access</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>DMZ</strong></td>
+<td>Between FW1 and FW2</td>
+<td>Web, Mail, DNS Servers</td>
+<td>Connected to the internet</td>
+</tr>
+<tr>
+<td><strong>Employee Network (VLAN 10)</strong></td>
+<td>FW2 + VLAN ACL</td>
+<td>50 employees + Laptops</td>
+<td>Limited access to the Servers</td>
+</tr>
+<tr>
+<td><strong>Server Zone (VLAN 20)</strong></td>
+<td>FW2 + Strict Rules</td>
+<td>DBs, Files, AD</td>
+<td>No internet access</td>
+</tr>
+<tr>
+<td><strong>Guest WiFi (VLAN 30)</strong></td>
+<td>Client Isolation + VLAN</td>
+<td>Guests only</td>
+<td>Internet only</td>
+</tr>
+<tr>
+<td><strong>Remote Workers</strong></td>
+<td>VPN + MFA</td>
+<td>Authenticated Users</td>
+<td>Limited access based on role</td>
+</tr>
+</tbody></table>
+<p><strong>The key devices and their locations:</strong></p>
+<ul>
+<li><strong>FW1</strong>: between the internet and the DMZ/VPN</li>
+<li><strong>IPS</strong>: protects all incoming traffic</li>
+<li><strong>FW2</strong>: separates the DMZ from the Internal Network</li>
+<li><strong>Core Managed Switch</strong>: controls the internal VLANs</li>
+<li><strong>VPN Gateway</strong>: receives Remote Workers securely, with encryption</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+This design isn&#39;t the end of the road — security is a continuous process. You need to review the firewall rules regularly, update the IPS signatures, and monitor the logs daily to detect any unusual activity.</p>
+</blockquote>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/network-access-control-and-honeypots/"><small>Previous</small>Network Access Control &amp; Honeypots</a>
+        <a class="next" href="notes/essentials/dns-sinkhole-how-it-works-and-how-it-can-be-bypassed/"><small>Next</small>DNS Sinkhole — How It Works &amp; How It Can Be Bypassed</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

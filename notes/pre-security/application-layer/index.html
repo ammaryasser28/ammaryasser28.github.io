@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application Layer | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how the Application Layer is the layer closest to the end user and how protocols such as HTTP, DNS, and SMTP work on it, and you&#39;ll be…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/application-layer/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/application-layer/">
+<meta property="og:title" content="Application Layer | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how the Application Layer is the layer closest to the end user and how protocols such as HTTP, DNS, and SMTP work on it, and you&#39;ll be…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/application-layer.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Application Layer, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Application Layer","description":"You'll understand how the Application Layer is the layer closest to the end user and how protocols such as HTTP, DNS, and SMTP work on it, and you'll be…","url":"https://ammaryasser28.github.io/notes/pre-security/application-layer/","image":"https://ammaryasser28.github.io/og/pre-security/application-layer.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-19"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Application Layer","item":"https://ammaryasser28.github.io/notes/pre-security/application-layer/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Application Layer</li></ol></nav>
+      <header class="note-head"><h1>Application Layer</h1>
+        <p class="meta">Pre-Security · The OSI Model — Transport &amp; Upper Layers · Note 20 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي الـ Application Layer هي أقرب طبقة للمستخدم النهائي، إزاي بروتوكولات زي HTTP وDNS وSMTP بتشتغل عليها، وهتقدر تربط ده بإزاي أغلب الهجمات اللي بتقابلها كـ SOC Analyst (زي Phishing وWeb Attacks) فعليًا بتحصل عند الطبقة دي.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>الـ <strong>Application Layer</strong> هي أعلى طبقة (Layer 7) في الـ OSI Model، وبتمكّن التفاعل المباشر بين تطبيقات المستخدم النهائي والشبكة. بتشتغل كواجهة (Interface) بين برامج المستخدم والشبكة.</p>
+<pre><code class="language-mermaid">flowchart LR
+    User[&quot;End User&quot;] --&gt; App[&quot;Application (Browser, Email Client, FTP Client)&quot;]
+    App --&gt; AppLayer[&quot;Application Layer - Layer 7&quot;]
+    AppLayer --&gt; Network[&quot;Rest of the Network Stack&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+دي أقرب طبقة للمستخدم، لكن مهم توضيح إنها مش الـ Application نفسها (زي Chrome أو Outlook) - دي الطبقة اللي بتوفر الخدمات اللي الـ Application بيستخدمها عشان يتواصل مع الشبكة.</p>
+</blockquote>
+<hr>
+<h2>Key Features</h2>
+<ul>
+<li>Closest layer to the end user</li>
+<li>Provides network services to applications</li>
+<li>Enables file transfer, email, web access, and remote login</li>
+<li>Acts as an interface between user software and the network</li>
+</ul>
+<hr>
+<h2>Functions of Application Layer</h2>
+<h3>Data Representation</h3>
+<ul>
+<li>Ensures data is in a format both sender and receiver can understand</li>
+<li>Converts user-entered information into network-compatible formats (ASCII, JPEG, HTML)</li>
+</ul>
+<h3>Network Service Access</h3>
+<ul>
+<li>Provides direct access to network services</li>
+<li>Example: Using email clients or FTP to send/receive files</li>
+</ul>
+<h3>Application Protocols</h3>
+<ul>
+<li>Defines rules and procedures for communication between applications</li>
+<li>Examples: <strong>HTTP</strong> (web), <strong>FTP</strong> (file transfer), <strong>SMTP</strong> (email), <strong>DNS</strong> (domain resolution)</li>
+</ul>
+<h3>Session Management</h3>
+<ul>
+<li>Establishes, manages, and terminates communication sessions between applications</li>
+<li>Maintains synchronization during data exchange</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+لاحظ إن &quot;Session Management&quot; هنا بتحصل على مستوى الـ Application نفسها (زي Login Session في موقع ويب)، وده مختلف عن الـ Session Layer (Layer 5) اللي بتدير الـ Session على مستوى الاتصال الأساسي بين الجهازين.</p>
+</blockquote>
+<hr>
+<h2>How the Application Layer Works</h2>
+<ol>
+<li>The client sends a command to the server</li>
+<li>The server assigns a port number to the client</li>
+<li>The client sends a connection initiation request; the server replies with an ACK</li>
+<li>The client can now request files or upload data to the server</li>
+<li>Once communication is complete, the session is gracefully terminated</li>
+</ol>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant Server
+
+    Client-&gt;&gt;Server: Send Command
+    Server-&gt;&gt;Client: Assign Port Number
+    Client-&gt;&gt;Server: Connection Initiation Request
+    Server-&gt;&gt;Client: ACK
+    Client-&gt;&gt;Server: Request Files / Upload Data
+    Server-&gt;&gt;Client: Respond with Data
+    Note over Client,Server: Session Gracefully Terminated
+</code></pre>
+<hr>
+<h2>Services Provided by Application Layer Protocols</h2>
+<ul>
+<li>Defines processes for both communicating parties</li>
+<li>Specifies the type of messages sent/received</li>
+<li>Sets the basic syntax and formatting of messages</li>
+<li>Manages sending, receiving, and expected responses</li>
+<li>Coordinates interaction with lower layers</li>
+</ul>
+<hr>
+<h2>Common Application Layer Protocols</h2>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Purpose</th>
+<th>Default Port</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP</td>
+<td>Web browsing (unencrypted)</td>
+<td>80</td>
+</tr>
+<tr>
+<td>HTTPS</td>
+<td>Secure web browsing (encrypted via TLS)</td>
+<td>443</td>
+</tr>
+<tr>
+<td>FTP</td>
+<td>File transfer</td>
+<td>20/21</td>
+</tr>
+<tr>
+<td>SMTP</td>
+<td>Sending email</td>
+<td>25</td>
+</tr>
+<tr>
+<td>POP3</td>
+<td>Retrieving email (downloads and removes from server)</td>
+<td>110</td>
+</tr>
+<tr>
+<td>IMAP</td>
+<td>Retrieving email (syncs with server)</td>
+<td>143</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>Domain name resolution</td>
+<td>53</td>
+</tr>
+<tr>
+<td>DHCP</td>
+<td>Automatic IP address assignment</td>
+<td>67/68</td>
+</tr>
+<tr>
+<td>Telnet</td>
+<td>Remote login (unencrypted)</td>
+<td>23</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>Secure remote login (encrypted)</td>
+<td>22</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+لاحظ الفرق بين <strong>Telnet</strong> و<strong>SSH</strong>: الاتنين بيوفروا Remote Login، لكن Telnet بيبعت البيانات (بما فيها الـ Credentials) <strong>من غير تشفير</strong>، بينما SSH بيشفر كل حاجة. استخدام Telnet في بيئة العمل الحديثة بيعتبر <strong>Red Flag</strong> أمني كبير.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Application Layer هي <strong>أكتر طبقة</strong> بيحصل عندها هجمات فعليًا في الواقع العملي، لأنها أقرب طبقة للمستخدم وللبيانات الحساسة، وأغلب الـ Attack Surface بتتركز هنا.</p>
+</blockquote>
+<h3>Common Threats at the Application Layer</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Phishing</td>
+<td>رسائل بريد إلكتروني مزيفة (بتستغل SMTP) بتخدع المستخدم عشان يفتح رابط أو ملف ضار</td>
+<td>T1566 - Phishing</td>
+</tr>
+<tr>
+<td>Web Application Attacks (SQLi, XSS)</td>
+<td>استغلال ثغرات في تطبيقات الويب (بتستغل HTTP/HTTPS) لسرقة بيانات أو تنفيذ كود ضار</td>
+<td>T1190 - Exploit Public-Facing Application</td>
+</tr>
+<tr>
+<td>DNS Tunneling / DNS Spoofing</td>
+<td>استغلال بروتوكول DNS لتهريب بيانات أو توجيه المستخدم لموقع ضار</td>
+<td>T1071.004 - Application Layer Protocol: DNS</td>
+</tr>
+<tr>
+<td>C2 Communication over HTTP/HTTPS</td>
+<td>استخدام بروتوكولات الويب العادية للتواصل مع Command and Control Servers لتفادي الكشف</td>
+<td>T1071.001 - Application Layer Protocol: Web Protocols</td>
+</tr>
+<tr>
+<td>Credential Harvesting via Fake Login Pages</td>
+<td>صفحات تسجيل دخول مزيفة بتستخدم HTTP/HTTPS لسرقة بيانات الدخول</td>
+<td>T1056.003 - Input Capture: Web Portal Capture</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+استخدام بروتوكولات الويب العادية زي <strong>HTTP/HTTPS</strong> في اتصالات الـ <strong>Command and Control (C2)</strong> بقى شائع جدًا بين المهاجمين، لأن الـ Traffic ده بيندمج بسهولة وسط حركة الويب الطبيعية ويصعب تمييزه من غير أدوات تحليل متقدمة.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>استخدام <strong>Web Application Firewall (WAF)</strong> لحماية تطبيقات الويب من هجمات زي SQL Injection وXSS</li>
+<li>مراقبة <strong>DNS Query Logs</strong> لاكتشاف أنماط غير طبيعية (زي Queries طويلة جدًا أو متكررة بشكل غريب) قد تشير لـ DNS Tunneling</li>
+<li>تحليل الـ <strong>Email Gateway Logs</strong> لاكتشاف محاولات Phishing قبل ما توصل لصندوق المستخدم</li>
+<li>مراقبة الـ <strong>User-Agent</strong> والـ <strong>Traffic Patterns</strong> في اتصالات HTTP/HTTPS، لأن أدوات الـ Malware غالبًا بيكون ليها بصمة مختلفة عن المتصفحات الحقيقية</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لما تحلل أي Incident، اسأل نفسك: &quot;الهجوم ده استغل أنهي بروتوكول من بروتوكولات الـ Application Layer؟&quot; لأن الإجابة هتوجهك مباشرة لمصدر الـ Logs الصح (Email Gateway لو Phishing، Web Server/WAF Logs لو Web Attack، DNS Logs لو Tunneling).</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>Application Layer</strong> (Layer 7) هي أقرب طبقة للمستخدم النهائي، وبتوفر الواجهة بين البرامج والشبكة</li>
+<li>أهم وظائفها: <strong>Data Representation, Network Service Access, Application Protocols, Session Management</strong></li>
+<li>أشهر بروتوكولاتها: <strong>HTTP/HTTPS, FTP, SMTP, POP3/IMAP, DNS, DHCP, Telnet, SSH</strong></li>
+<li>من ناحية الـ SOC: الطبقة دي هي <strong>الأكثر عرضة للهجمات فعليًا</strong>، وتشمل <strong>Phishing (T1566), Web Application Attacks (T1190), DNS Tunneling (T1071.004), وC2 over HTTP/HTTPS (T1071.001)</strong></li>
+<li>أدوات الحماية الأساسية: <strong>WAF, Email Gateway Filtering, DNS Monitoring,</strong> وتحليل أنماط الـ Traffic غير الطبيعية</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how the Application Layer is the layer closest to the end user and how protocols such as HTTP, DNS, and SMTP work on it, and you&#39;ll be able to connect this to how most of the attacks you face as a SOC Analyst (such as phishing and web attacks) actually happen at this layer.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>The <strong>Application Layer</strong> is the top layer (Layer 7) of the OSI Model, and it enables direct interaction between end-user applications and the network. It acts as the interface between user programs and the network.</p>
+<pre><code class="language-mermaid">flowchart LR
+    User[&quot;End User&quot;] --&gt; App[&quot;Application (Browser, Email Client, FTP Client)&quot;]
+    App --&gt; AppLayer[&quot;Application Layer - Layer 7&quot;]
+    AppLayer --&gt; Network[&quot;Rest of the Network Stack&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This is the layer closest to the user, but it&#39;s important to clarify that it isn&#39;t the application itself (such as Chrome or Outlook) - it&#39;s the layer that provides the services the application uses to communicate with the network.</p>
+</blockquote>
+<hr>
+<h2>Key Features</h2>
+<ul>
+<li>Closest layer to the end user</li>
+<li>Provides network services to applications</li>
+<li>Enables file transfer, email, web access, and remote login</li>
+<li>Acts as an interface between user software and the network</li>
+</ul>
+<hr>
+<h2>Functions of Application Layer</h2>
+<h3>Data Representation</h3>
+<ul>
+<li>Ensures data is in a format both sender and receiver can understand</li>
+<li>Converts user-entered information into network-compatible formats (ASCII, JPEG, HTML)</li>
+</ul>
+<h3>Network Service Access</h3>
+<ul>
+<li>Provides direct access to network services</li>
+<li>Example: Using email clients or FTP to send/receive files</li>
+</ul>
+<h3>Application Protocols</h3>
+<ul>
+<li>Defines rules and procedures for communication between applications</li>
+<li>Examples: <strong>HTTP</strong> (web), <strong>FTP</strong> (file transfer), <strong>SMTP</strong> (email), <strong>DNS</strong> (domain resolution)</li>
+</ul>
+<h3>Session Management</h3>
+<ul>
+<li>Establishes, manages, and terminates communication sessions between applications</li>
+<li>Maintains synchronization during data exchange</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+Note that &quot;Session Management&quot; here happens at the level of the application itself (such as a login session on a website), which is different from the Session Layer (Layer 5), which manages the session at the level of the underlying connection between the two devices.</p>
+</blockquote>
+<hr>
+<h2>How the Application Layer Works</h2>
+<ol>
+<li>The client sends a command to the server</li>
+<li>The server assigns a port number to the client</li>
+<li>The client sends a connection initiation request; the server replies with an ACK</li>
+<li>The client can now request files or upload data to the server</li>
+<li>Once communication is complete, the session is gracefully terminated</li>
+</ol>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant Server
+
+    Client-&gt;&gt;Server: Send Command
+    Server-&gt;&gt;Client: Assign Port Number
+    Client-&gt;&gt;Server: Connection Initiation Request
+    Server-&gt;&gt;Client: ACK
+    Client-&gt;&gt;Server: Request Files / Upload Data
+    Server-&gt;&gt;Client: Respond with Data
+    Note over Client,Server: Session Gracefully Terminated
+</code></pre>
+<hr>
+<h2>Services Provided by Application Layer Protocols</h2>
+<ul>
+<li>Defines processes for both communicating parties</li>
+<li>Specifies the type of messages sent/received</li>
+<li>Sets the basic syntax and formatting of messages</li>
+<li>Manages sending, receiving, and expected responses</li>
+<li>Coordinates interaction with lower layers</li>
+</ul>
+<hr>
+<h2>Common Application Layer Protocols</h2>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Purpose</th>
+<th>Default Port</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP</td>
+<td>Web browsing (unencrypted)</td>
+<td>80</td>
+</tr>
+<tr>
+<td>HTTPS</td>
+<td>Secure web browsing (encrypted via TLS)</td>
+<td>443</td>
+</tr>
+<tr>
+<td>FTP</td>
+<td>File transfer</td>
+<td>20/21</td>
+</tr>
+<tr>
+<td>SMTP</td>
+<td>Sending email</td>
+<td>25</td>
+</tr>
+<tr>
+<td>POP3</td>
+<td>Retrieving email (downloads and removes from server)</td>
+<td>110</td>
+</tr>
+<tr>
+<td>IMAP</td>
+<td>Retrieving email (syncs with server)</td>
+<td>143</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>Domain name resolution</td>
+<td>53</td>
+</tr>
+<tr>
+<td>DHCP</td>
+<td>Automatic IP address assignment</td>
+<td>67/68</td>
+</tr>
+<tr>
+<td>Telnet</td>
+<td>Remote login (unencrypted)</td>
+<td>23</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>Secure remote login (encrypted)</td>
+<td>22</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Notice the difference between <strong>Telnet</strong> and <strong>SSH</strong>: both provide remote login, but Telnet sends data (including credentials) <strong>without encryption</strong>, while SSH encrypts everything. Using Telnet in a modern work environment is considered a major security <strong>Red Flag</strong>.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+The Application Layer is <strong>the layer where attacks most often</strong> actually happen in practice, because it&#39;s the layer closest to the user and to sensitive data, and most of the attack surface is concentrated here.</p>
+</blockquote>
+<h3>Common Threats at the Application Layer</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Phishing</td>
+<td>Fake emails (abusing SMTP) that trick the user into opening a malicious link or file</td>
+<td>T1566 - Phishing</td>
+</tr>
+<tr>
+<td>Web Application Attacks (SQLi, XSS)</td>
+<td>Exploiting vulnerabilities in web applications (abusing HTTP/HTTPS) to steal data or execute malicious code</td>
+<td>T1190 - Exploit Public-Facing Application</td>
+</tr>
+<tr>
+<td>DNS Tunneling / DNS Spoofing</td>
+<td>Abusing the DNS protocol to smuggle data out or redirect the user to a malicious site</td>
+<td>T1071.004 - Application Layer Protocol: DNS</td>
+</tr>
+<tr>
+<td>C2 Communication over HTTP/HTTPS</td>
+<td>Using ordinary web protocols to communicate with command and control servers to avoid detection</td>
+<td>T1071.001 - Application Layer Protocol: Web Protocols</td>
+</tr>
+<tr>
+<td>Credential Harvesting via Fake Login Pages</td>
+<td>Fake login pages served over HTTP/HTTPS to steal login credentials</td>
+<td>T1056.003 - Input Capture: Web Portal Capture</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Using ordinary web protocols such as <strong>HTTP/HTTPS</strong> for <strong>Command and Control (C2)</strong> communication has become very common among attackers, because this traffic blends in easily with normal web traffic and is hard to distinguish without advanced analysis tools.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>Use a <strong>Web Application Firewall (WAF)</strong> to protect web applications from attacks such as SQL injection and XSS</li>
+<li>Monitor <strong>DNS Query Logs</strong> to detect abnormal patterns (such as very long or unusually repetitive queries) that may indicate DNS tunneling</li>
+<li>Analyze <strong>Email Gateway Logs</strong> to detect phishing attempts before they reach the user&#39;s inbox</li>
+<li>Monitor the <strong>User-Agent</strong> and <strong>Traffic Patterns</strong> in HTTP/HTTPS connections, because malware tools often have a different fingerprint from real browsers</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+When you analyze any incident, ask yourself: &quot;Which Application Layer protocol did this attack abuse?&quot; The answer will point you directly to the right log source (Email Gateway for phishing, Web Server/WAF logs for a web attack, DNS logs for tunneling).</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>The <strong>Application Layer</strong> (Layer 7) is the layer closest to the end user, and it provides the interface between programs and the network</li>
+<li>Its most important functions: <strong>Data Representation, Network Service Access, Application Protocols, Session Management</strong></li>
+<li>Its best-known protocols: <strong>HTTP/HTTPS, FTP, SMTP, POP3/IMAP, DNS, DHCP, Telnet, SSH</strong></li>
+<li>From a SOC standpoint: this layer is <strong>the most exposed to attacks in practice</strong>, including <strong>Phishing (T1566), Web Application Attacks (T1190), DNS Tunneling (T1071.004), and C2 over HTTP/HTTPS (T1071.001)</strong></li>
+<li>The core protection tools: <strong>WAF, Email Gateway Filtering, DNS Monitoring,</strong> and analysis of abnormal traffic patterns</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/presentation-layer/"><small>Previous</small>Presentation Layer</a>
+        <a class="next" href="notes/pre-security/tcp-ip-model/"><small>Next</small>TCP-IP Model</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

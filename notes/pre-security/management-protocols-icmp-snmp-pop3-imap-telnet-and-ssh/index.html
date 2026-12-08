@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Management Protocols — ICMP, SNMP, POP3, IMAP, Telnet &amp; SSH | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll get to know the most important network management and monitoring protocols (ICMP, SNMP, POP3, IMAP, Telnet, SSH), which don&#39;t carry user data but…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/management-protocols-icmp-snmp-pop3-imap-telnet-and-ssh/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/management-protocols-icmp-snmp-pop3-imap-telnet-and-ssh/">
+<meta property="og:title" content="Management Protocols — ICMP, SNMP, POP3, IMAP, Telnet &amp; SSH | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll get to know the most important network management and monitoring protocols (ICMP, SNMP, POP3, IMAP, Telnet, SSH), which don&#39;t carry user data but…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/management-protocols-icmp-snmp-pop3-imap-telnet-and-ssh.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Management Protocols — ICMP, SNMP, POP3, IMAP, Telnet &amp; SSH, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Management Protocols — ICMP, SNMP, POP3, IMAP, Telnet & SSH","description":"You'll get to know the most important network management and monitoring protocols (ICMP, SNMP, POP3, IMAP, Telnet, SSH), which don't carry user data but…","url":"https://ammaryasser28.github.io/notes/pre-security/management-protocols-icmp-snmp-pop3-imap-telnet-and-ssh/","image":"https://ammaryasser28.github.io/og/pre-security/management-protocols-icmp-snmp-pop3-imap-telnet-and-ssh.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-25"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Management Protocols — ICMP, SNMP, POP3, IMAP, Telnet & SSH","item":"https://ammaryasser28.github.io/notes/pre-security/management-protocols-icmp-snmp-pop3-imap-telnet-and-ssh/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Management Protocols — ICMP, SNMP, POP3, IMAP, Telnet &amp; SSH</li></ol></nav>
+      <header class="note-head"><h1>Management Protocols — ICMP, SNMP, POP3, IMAP, Telnet &amp; SSH</h1>
+        <p class="meta">Pre-Security · Network Protocols &amp; Services · Note 31 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتتعرف على أهم بروتوكولات إدارة ومراقبة الشبكة (ICMP, SNMP, POP3, IMAP, Telnet, SSH) اللي مش بتنقل بيانات المستخدم لكنها أساسية لتشغيل ومراقبة الشبكة، وهتفهم ليه بعضها (زي Telnet) بقى خطر أمني حقيقي لازم يتستبدل فورًا.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>بروتوكولات إدارة الشبكة (Network Management Protocols) <strong>مش بتستخدم لنقل بيانات المستخدم</strong>. وظيفتها الأساسية إنها تراقب (Monitor)، تدير (Manage)، وتحافظ (Maintain) على الشبكة عشان تضمن إن كل حاجة شغالة صح.</p>
+<p>بتساعد فرق الشبكات والأمن على اكتشاف المشاكل، وتحسين الأداء، وتأمين البنية التحتية.</p>
+<pre><code class="language-mermaid">flowchart LR
+    Mgmt[&quot;Network Management Protocols&quot;]
+    Mgmt --&gt; Diag[&quot;Diagnostics - ICMP&quot;]
+    Mgmt --&gt; Monitor[&quot;Monitoring - SNMP&quot;]
+    Mgmt --&gt; Email[&quot;Email Access - POP3/IMAP&quot;]
+    Mgmt --&gt; Remote[&quot;Remote Access - Telnet/SSH&quot;]
+</code></pre>
+<hr>
+<h2>1. ICMP – Internet Control Message Protocol</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Network Layer (Layer 3)</td>
+</tr>
+<tr>
+<td>Port</td>
+<td>N/A (not TCP/UDP)</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Network diagnostics</td>
+</tr>
+</tbody></table>
+<h3>How it works</h3>
+<p>ICMP مش بينقل بيانات، هو بيبلغ عن الأخطاء (Reports Errors) وبيساعد في تشخيص الشبكة (Diagnose the Network).</p>
+<h3>Common uses</h3>
+<p><strong>Ping</strong>: بيتأكد إن الجهاز شغال أونلاين</p>
+<pre><code>ping google.com
+</code></pre>
+<ul>
+<li><code>Reply from 142.250.185.46</code> → الجهاز يمكن الوصول ليه (Reachable)</li>
+<li><code>Request timed out</code> → الجهاز مش بيرد</li>
+</ul>
+<p><strong>Traceroute</strong>: بيتتبع مسار الحزم من جهازك للوجهة النهائية</p>
+<pre><code>1. 192.168.1.1 (Home Router)
+2. 10.0.0.1 (ISP)
+3. 72.14.204.1 (Google Network)
+4. 142.250.185.46 (google.com)
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Device
+    participant Router1 as Home Router
+    participant ISP
+    participant Google as Google Network
+
+    Device-&gt;&gt;Router1: ICMP Echo Request (TTL=1)
+    Router1-&gt;&gt;Device: TTL Exceeded (Hop 1 identified)
+    Device-&gt;&gt;ISP: ICMP Echo Request (TTL=2)
+    ISP-&gt;&gt;Device: TTL Exceeded (Hop 2 identified)
+    Device-&gt;&gt;Google: ICMP Echo Request (TTL=3)
+    Google-&gt;&gt;Device: Echo Reply (Destination Reached)
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+الـ Traceroute بيشتغل عن طريق التلاعب بحقل الـ <strong>TTL (Time To Live)</strong> في كل حزمة - بيبدأ بـ TTL=1 وكل ما يزيد بواحد، بيقدر يحدد الـ Router التالي في المسار.</p>
+</blockquote>
+<hr>
+<h2>2. SNMP – Simple Network Management Protocol</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Application Layer (Layer 7)</td>
+</tr>
+<tr>
+<td>Ports</td>
+<td>161 (queries) / 162 (traps)</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Monitor and manage network devices</td>
+</tr>
+</tbody></table>
+<h3>Components</h3>
+<pre><code class="language-mermaid">flowchart LR
+    Manager[&quot;SNMP Manager - Monitoring Software&quot;]
+    Agent[&quot;SNMP Agent - Runs on Devices&quot;]
+    Devices[&quot;Managed Devices - Switches, Routers, Servers&quot;]
+
+    Manager --&gt;|Query on Port 161| Agent
+    Agent --&gt;|Trap Alert on Port 162| Manager
+    Agent --- Devices
+</code></pre>
+<ul>
+<li><strong>SNMP Manager</strong>: Monitoring software</li>
+<li><strong>SNMP Agent</strong>: Runs on devices, collects and sends data</li>
+<li><strong>Managed Devices</strong>: Switches, routers, servers</li>
+</ul>
+<h3>Monitored metrics</h3>
+<ul>
+<li>CPU and RAM usage</li>
+<li>Device temperature</li>
+<li>Port status</li>
+<li>Network errors</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>SNMP</strong> هو الأساس اللي أدوات المراقبة الشهيرة زي <strong>Zabbix, PRTG, وSolarWinds</strong> مبنية عليه.</p>
+</blockquote>
+<hr>
+<h2>3. POP3 – Post Office Protocol v3</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Application Layer (Layer 7)</td>
+</tr>
+<tr>
+<td>Ports</td>
+<td>110 (normal) / 995 (SSL)</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Receive email on a single device</td>
+</tr>
+</tbody></table>
+<h3>Behavior</h3>
+<ul>
+<li>Downloads emails from the server</li>
+<li>Deletes emails from the server after download</li>
+</ul>
+<h3>Use case</h3>
+<p>مناسب للوصول للإيميل من جهاز واحد بس، مش مثالي للأجهزة المتعددة.</p>
+<hr>
+<h2>4. IMAP – Internet Message Access Protocol</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Application Layer (Layer 7)</td>
+</tr>
+<tr>
+<td>Ports</td>
+<td>143 (normal) / 993 (SSL)</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Receive and synchronize email across multiple devices</td>
+</tr>
+</tbody></table>
+<h3>Behavior</h3>
+<ul>
+<li>Emails remain on the server</li>
+<li>Changes are synchronized across all devices</li>
+</ul>
+<h3>Use case</h3>
+<p>مثالي للوصول للإيميل من أجهزة متعددة (Desktop, Mobile, Tablet).</p>
+<hr>
+<h2>POP3 vs IMAP</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>POP3</th>
+<th>IMAP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Email after download</td>
+<td>Deleted from server</td>
+<td>Remains on server</td>
+</tr>
+<tr>
+<td>Multi-device access</td>
+<td>❌ No</td>
+<td>✅ Yes</td>
+</tr>
+<tr>
+<td>Synchronization</td>
+<td>❌ No</td>
+<td>✅ Yes</td>
+</tr>
+<tr>
+<td>Suitable for</td>
+<td>Single device</td>
+<td>Multiple devices</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph POP3Flow[&quot;POP3&quot;]
+        P1[&quot;Client&quot;] --&gt;|Download &amp; Delete| P2[&quot;Server&quot;]
+    end
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph IMAPFlow[&quot;IMAP&quot;]
+        I1[&quot;Client A&quot;] &lt;--&gt;|Sync| I2[&quot;Server - Emails Stay&quot;]
+        I3[&quot;Client B&quot;] &lt;--&gt;|Sync| I2
+    end
+</code></pre>
+<hr>
+<h2>5. Telnet</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Application Layer (Layer 7)</td>
+</tr>
+<tr>
+<td>Port</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Remote device control via command line</td>
+</tr>
+</tbody></table>
+<h3>Problem</h3>
+<p>كل الاتصال بيكون <strong>Plaintext</strong> بالكامل:</p>
+<ul>
+<li>Username</li>
+<li>Password</li>
+<li>Commands</li>
+</ul>
+<h3>Risk</h3>
+<p>أي Network Sniffer يقدر يلتقط المعلومات الحساسة دي.</p>
+<h3>Recommendation</h3>
+<p>Telnet بروتوكول قديم؛ استخدم <strong>SSH</strong> بدل منه.</p>
+<blockquote>
+<p>[!WARNING]
+استخدام Telnet في أي بيئة عمل حديثة يعتبر <strong>Red Flag أمني فوري</strong>. لو لقيت أي جهاز لسه شغال عليه Telnet (Port 23 مفتوح)، ده أول حاجة لازم تتصلح في أي Assessment أمني.</p>
+</blockquote>
+<hr>
+<h2>6. SSH – Secure Shell</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Application Layer (Layer 7)</td>
+</tr>
+<tr>
+<td>Port</td>
+<td>22</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Secure remote device management</td>
+</tr>
+</tbody></table>
+<h3>Advantages over Telnet</h3>
+<ul>
+<li>Fully encrypted connection</li>
+<li>Supports <strong>SFTP</strong> for secure file transfer</li>
+<li>Supports tunneling of other protocols securely</li>
+<li>Key-based authentication supported</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+SSH هو المعيار القياسي (Standard) للوصول الآمن عن بُعد. الـ <strong>Key-Based Authentication</strong> أقوى بكتير من الـ Password Authentication العادي لأنه بيعتمد على زوج مفاتيح (Public/Private Key) بدل كلمة سر ممكن تتخمن أو تتسرق.</p>
+</blockquote>
+<hr>
+<h2>Comparison Table</h2>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Purpose</th>
+<th>Layer</th>
+<th>Port</th>
+<th>Security</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ICMP</td>
+<td>Network diagnostics</td>
+<td>3</td>
+<td>N/A</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td>SNMP</td>
+<td>Device monitoring</td>
+<td>7</td>
+<td>161/162</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>POP3</td>
+<td>Receive email</td>
+<td>7</td>
+<td>110/995</td>
+<td>Weak (without SSL)</td>
+</tr>
+<tr>
+<td>IMAP</td>
+<td>Email sync</td>
+<td>7</td>
+<td>143/993</td>
+<td>Good (with SSL)</td>
+</tr>
+<tr>
+<td>Telnet</td>
+<td>Remote control</td>
+<td>7</td>
+<td>23</td>
+<td>Very weak</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>Secure remote control</td>
+<td>7</td>
+<td>22</td>
+<td>Excellent</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Takeaways</h2>
+<ul>
+<li><strong>Monitoring &amp; Diagnostics</strong>: ICMP (ping, traceroute), SNMP (device metrics)</li>
+<li><strong>Email Protocols</strong>: POP3 (single-device) vs IMAP (multi-device, preferred)</li>
+<li><strong>Remote Access</strong>: SSH is secure; Telnet is insecure</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Security Rule</strong>: أي بروتوكول بينقل بيانات من غير تشفير (زي Telnet, FTP, POP3 بدون SSL) لازم يتستبدل بنسخة آمنة أو يتقفل خالص.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Common Threat</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ICMP</td>
+<td>Ping Flood / ICMP Flood (DoS)، وكمان استخدامه في Network/Host Discovery أثناء الـ Reconnaissance</td>
+<td>T1499 - Network Denial of Service / T1018 - Remote System Discovery</td>
+</tr>
+<tr>
+<td>SNMP</td>
+<td>استغلال <strong>Default Community Strings</strong> (زي &quot;public&quot;/&quot;private&quot;) لسحب معلومات حساسة عن أجهزة الشبكة</td>
+<td>T1552 - Unsecured Credentials</td>
+</tr>
+<tr>
+<td>Telnet</td>
+<td>التقاط بيانات الدخول والأوامر بالكامل عن طريق Network Sniffing لأنه Plaintext</td>
+<td>T1040 - Network Sniffing</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>محاولات <strong>Brute Force</strong> على كلمات السر، خصوصًا لو الـ Key-Based Authentication مش مفعّل</td>
+<td>T1110 - Brute Force / T1021.004 - Remote Services: SSH</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+<strong>SNMP</strong> لو اتسيب على الإعدادات الافتراضية (Default Community Strings زي &quot;public&quot; للقراءة و&quot;private&quot; للكتابة)، بيبقى نقطة ضعف خطيرة جدًا، لأن أي حد يعرف الـ Community String الافتراضية يقدر يسحب معلومات تفصيلية عن أجهزة الشبكة، وفي بعض الحالات حتى يعدل إعداداتها.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>تغيير الـ <strong>SNMP Community Strings</strong> الافتراضية فورًا، والانتقال لـ <strong>SNMPv3</strong> اللي بيدعم Authentication وEncryption</li>
+<li>تعطيل <strong>Telnet بالكامل</strong> واستبداله بـ <strong>SSH</strong> في كل الأجهزة</li>
+<li>تفعيل <strong>Fail2Ban</strong> أو آليات مشابهة على SSH لمنع محاولات الـ Brute Force المتكررة</li>
+<li>مراقبة حجم غير طبيعي من الـ <strong>ICMP Traffic</strong> لأنه ممكن يكون مؤشر Ping Flood أو حتى استخدامه كقناة تهريب بيانات (<strong>ICMP Tunneling</strong>)</li>
+<li>استخدام <strong>IMAP/POP3 over SSL</strong> فقط (Ports 993/995)، ومنع الاتصالات غير المشفرة تمامًا</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لو لاحظت عدد كبير من محاولات SSH الفاشلة (Failed Login Attempts) من نفس الـ IP في وقت قصير، ده مؤشر كلاسيكي على <strong>SSH Brute Force</strong>، ولازم يتفعل Rate Limiting أو IP Blocking فورًا.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>بروتوكولات إدارة الشبكة مش بتنقل بيانات المستخدم، لكنها أساسية للمراقبة والصيانة والتشخيص</li>
+<li><strong>ICMP</strong>: تشخيص الشبكة عن طريق Ping وTraceroute، بيشتغل على Layer 3 من غير Port محدد</li>
+<li><strong>SNMP</strong>: مراقبة أجهزة الشبكة (CPU, RAM, Temperature)، أساس أدوات زي Zabbix وPRTG وSolarWinds</li>
+<li><strong>POP3 vs IMAP</strong>: POP3 بينزل ويمسح الإيميل من السيرفر (جهاز واحد)، IMAP بيخلي الإيميل على السيرفر ويزامنه (أجهزة متعددة - مفضل)</li>
+<li><strong>Telnet vs SSH</strong>: Telnet قديم وغير مشفر بالكامل (خطر أمني)، SSH هو البديل الآمن والمعياري</li>
+<li>من ناحية الـ SOC: أهم المخاطر هي **SNMP Default Credentials (T1552)**، **Telnet Sniffing (T1040)**، <strong>SSH Brute Force (T1110)<strong>، و</strong>ICMP Flood/Discovery (T1499/T1018)</strong></li>
+<li><strong>القاعدة الذهبية</strong>: أي بروتوكول غير مشفر لازم يتستبدل بنسخة آمنة أو يتقفل تمامًا</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll get to know the most important network management and monitoring protocols (ICMP, SNMP, POP3, IMAP, Telnet, SSH), which don&#39;t carry user data but are essential for operating and monitoring the network, and you&#39;ll understand why some of them (such as Telnet) have become a real security risk that must be replaced immediately.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>Network management protocols <strong>aren&#39;t used to transfer user data</strong>. Their main job is to monitor, manage, and maintain the network to make sure everything is working correctly.</p>
+<p>They help network and security teams detect problems, improve performance, and secure the infrastructure.</p>
+<pre><code class="language-mermaid">flowchart LR
+    Mgmt[&quot;Network Management Protocols&quot;]
+    Mgmt --&gt; Diag[&quot;Diagnostics - ICMP&quot;]
+    Mgmt --&gt; Monitor[&quot;Monitoring - SNMP&quot;]
+    Mgmt --&gt; Email[&quot;Email Access - POP3/IMAP&quot;]
+    Mgmt --&gt; Remote[&quot;Remote Access - Telnet/SSH&quot;]
+</code></pre>
+<hr>
+<h2>1. ICMP – Internet Control Message Protocol</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Network Layer (Layer 3)</td>
+</tr>
+<tr>
+<td>Port</td>
+<td>N/A (not TCP/UDP)</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Network diagnostics</td>
+</tr>
+</tbody></table>
+<h3>How it works</h3>
+<p>ICMP doesn&#39;t carry data; it reports errors and helps diagnose the network.</p>
+<h3>Common uses</h3>
+<p><strong>Ping</strong>: Checks whether a device is online</p>
+<pre><code>ping google.com
+</code></pre>
+<ul>
+<li><code>Reply from 142.250.185.46</code> → the device is reachable</li>
+<li><code>Request timed out</code> → the device isn&#39;t responding</li>
+</ul>
+<p><strong>Traceroute</strong>: Traces the path packets take from your device to the final destination</p>
+<pre><code>1. 192.168.1.1 (Home Router)
+2. 10.0.0.1 (ISP)
+3. 72.14.204.1 (Google Network)
+4. 142.250.185.46 (google.com)
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Device
+    participant Router1 as Home Router
+    participant ISP
+    participant Google as Google Network
+
+    Device-&gt;&gt;Router1: ICMP Echo Request (TTL=1)
+    Router1-&gt;&gt;Device: TTL Exceeded (Hop 1 identified)
+    Device-&gt;&gt;ISP: ICMP Echo Request (TTL=2)
+    ISP-&gt;&gt;Device: TTL Exceeded (Hop 2 identified)
+    Device-&gt;&gt;Google: ICMP Echo Request (TTL=3)
+    Google-&gt;&gt;Device: Echo Reply (Destination Reached)
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Traceroute works by manipulating the <strong>TTL (Time To Live)</strong> field in each packet. It starts with TTL=1, and each time it increases it by one, it can identify the next router along the path.</p>
+</blockquote>
+<hr>
+<h2>2. SNMP – Simple Network Management Protocol</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Application Layer (Layer 7)</td>
+</tr>
+<tr>
+<td>Ports</td>
+<td>161 (queries) / 162 (traps)</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Monitor and manage network devices</td>
+</tr>
+</tbody></table>
+<h3>Components</h3>
+<pre><code class="language-mermaid">flowchart LR
+    Manager[&quot;SNMP Manager - Monitoring Software&quot;]
+    Agent[&quot;SNMP Agent - Runs on Devices&quot;]
+    Devices[&quot;Managed Devices - Switches, Routers, Servers&quot;]
+
+    Manager --&gt;|Query on Port 161| Agent
+    Agent --&gt;|Trap Alert on Port 162| Manager
+    Agent --- Devices
+</code></pre>
+<ul>
+<li><strong>SNMP Manager</strong>: Monitoring software</li>
+<li><strong>SNMP Agent</strong>: Runs on devices, collects and sends data</li>
+<li><strong>Managed Devices</strong>: Switches, routers, servers</li>
+</ul>
+<h3>Monitored metrics</h3>
+<ul>
+<li>CPU and RAM usage</li>
+<li>Device temperature</li>
+<li>Port status</li>
+<li>Network errors</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>SNMP</strong> is the foundation that popular monitoring tools such as <strong>Zabbix, PRTG, and SolarWinds</strong> are built on.</p>
+</blockquote>
+<hr>
+<h2>3. POP3 – Post Office Protocol v3</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Application Layer (Layer 7)</td>
+</tr>
+<tr>
+<td>Ports</td>
+<td>110 (normal) / 995 (SSL)</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Receive email on a single device</td>
+</tr>
+</tbody></table>
+<h3>Behavior</h3>
+<ul>
+<li>Downloads emails from the server</li>
+<li>Deletes emails from the server after download</li>
+</ul>
+<h3>Use case</h3>
+<p>Suitable for accessing email from a single device only; not ideal for multiple devices.</p>
+<hr>
+<h2>4. IMAP – Internet Message Access Protocol</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Application Layer (Layer 7)</td>
+</tr>
+<tr>
+<td>Ports</td>
+<td>143 (normal) / 993 (SSL)</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Receive and synchronize email across multiple devices</td>
+</tr>
+</tbody></table>
+<h3>Behavior</h3>
+<ul>
+<li>Emails remain on the server</li>
+<li>Changes are synchronized across all devices</li>
+</ul>
+<h3>Use case</h3>
+<p>Ideal for accessing email from multiple devices (Desktop, Mobile, Tablet).</p>
+<hr>
+<h2>POP3 vs IMAP</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>POP3</th>
+<th>IMAP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Email after download</td>
+<td>Deleted from server</td>
+<td>Remains on server</td>
+</tr>
+<tr>
+<td>Multi-device access</td>
+<td>❌ No</td>
+<td>✅ Yes</td>
+</tr>
+<tr>
+<td>Synchronization</td>
+<td>❌ No</td>
+<td>✅ Yes</td>
+</tr>
+<tr>
+<td>Suitable for</td>
+<td>Single device</td>
+<td>Multiple devices</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph POP3Flow[&quot;POP3&quot;]
+        P1[&quot;Client&quot;] --&gt;|Download &amp; Delete| P2[&quot;Server&quot;]
+    end
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph IMAPFlow[&quot;IMAP&quot;]
+        I1[&quot;Client A&quot;] &lt;--&gt;|Sync| I2[&quot;Server - Emails Stay&quot;]
+        I3[&quot;Client B&quot;] &lt;--&gt;|Sync| I2
+    end
+</code></pre>
+<hr>
+<h2>5. Telnet</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Application Layer (Layer 7)</td>
+</tr>
+<tr>
+<td>Port</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Remote device control via command line</td>
+</tr>
+</tbody></table>
+<h3>Problem</h3>
+<p>The entire connection is in <strong>Plaintext</strong>:</p>
+<ul>
+<li>Username</li>
+<li>Password</li>
+<li>Commands</li>
+</ul>
+<h3>Risk</h3>
+<p>Any network sniffer can capture this sensitive information.</p>
+<h3>Recommendation</h3>
+<p>Telnet is a legacy protocol; use <strong>SSH</strong> instead.</p>
+<blockquote>
+<p>[!WARNING]
+Using Telnet in any modern work environment is an <strong>immediate security red flag</strong>. If you find any device still running Telnet (port 23 open), it&#39;s the first thing that needs to be fixed in any security assessment.</p>
+</blockquote>
+<hr>
+<h2>6. SSH – Secure Shell</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Application Layer (Layer 7)</td>
+</tr>
+<tr>
+<td>Port</td>
+<td>22</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Secure remote device management</td>
+</tr>
+</tbody></table>
+<h3>Advantages over Telnet</h3>
+<ul>
+<li>Fully encrypted connection</li>
+<li>Supports <strong>SFTP</strong> for secure file transfer</li>
+<li>Supports tunneling of other protocols securely</li>
+<li>Key-based authentication supported</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+SSH is the standard for secure remote access. <strong>Key-Based Authentication</strong> is much stronger than ordinary password authentication because it relies on a key pair (Public/Private Key) instead of a password that could be guessed or stolen.</p>
+</blockquote>
+<hr>
+<h2>Comparison Table</h2>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Purpose</th>
+<th>Layer</th>
+<th>Port</th>
+<th>Security</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ICMP</td>
+<td>Network diagnostics</td>
+<td>3</td>
+<td>N/A</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td>SNMP</td>
+<td>Device monitoring</td>
+<td>7</td>
+<td>161/162</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>POP3</td>
+<td>Receive email</td>
+<td>7</td>
+<td>110/995</td>
+<td>Weak (without SSL)</td>
+</tr>
+<tr>
+<td>IMAP</td>
+<td>Email sync</td>
+<td>7</td>
+<td>143/993</td>
+<td>Good (with SSL)</td>
+</tr>
+<tr>
+<td>Telnet</td>
+<td>Remote control</td>
+<td>7</td>
+<td>23</td>
+<td>Very weak</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>Secure remote control</td>
+<td>7</td>
+<td>22</td>
+<td>Excellent</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Takeaways</h2>
+<ul>
+<li><strong>Monitoring &amp; Diagnostics</strong>: ICMP (ping, traceroute), SNMP (device metrics)</li>
+<li><strong>Email Protocols</strong>: POP3 (single-device) vs IMAP (multi-device, preferred)</li>
+<li><strong>Remote Access</strong>: SSH is secure; Telnet is insecure</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Security Rule</strong>: Any protocol that transfers data without encryption (such as Telnet, FTP, or POP3 without SSL) must be replaced with a secure version or shut down completely.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Common Threat</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ICMP</td>
+<td>Ping Flood / ICMP Flood (DoS), as well as its use for network/host discovery during reconnaissance</td>
+<td>T1499 - Network Denial of Service / T1018 - Remote System Discovery</td>
+</tr>
+<tr>
+<td>SNMP</td>
+<td>Exploiting <strong>Default Community Strings</strong> (such as &quot;public&quot;/&quot;private&quot;) to pull sensitive information about network devices</td>
+<td>T1552 - Unsecured Credentials</td>
+</tr>
+<tr>
+<td>Telnet</td>
+<td>Capturing login credentials and commands in full through network sniffing, because it&#39;s plaintext</td>
+<td>T1040 - Network Sniffing</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td><strong>Brute Force</strong> attempts against passwords, especially if key-based authentication isn&#39;t enabled</td>
+<td>T1110 - Brute Force / T1021.004 - Remote Services: SSH</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+If <strong>SNMP</strong> is left on its default settings (default community strings such as &quot;public&quot; for read and &quot;private&quot; for write), it becomes a very serious weakness, because anyone who knows the default community string can pull detailed information about network devices and, in some cases, even modify their configuration.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>Change the default <strong>SNMP Community Strings</strong> immediately, and move to <strong>SNMPv3</strong>, which supports authentication and encryption</li>
+<li>Disable <strong>Telnet completely</strong> and replace it with <strong>SSH</strong> on all devices</li>
+<li>Enable <strong>Fail2Ban</strong> or similar mechanisms on SSH to block repeated brute-force attempts</li>
+<li>Monitor for abnormal volumes of <strong>ICMP Traffic</strong>, because it could indicate a ping flood or even its use as a data exfiltration channel (<strong>ICMP Tunneling</strong>)</li>
+<li>Use only <strong>IMAP/POP3 over SSL</strong> (ports 993/995), and block unencrypted connections entirely</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+If you notice a large number of failed SSH login attempts from the same IP within a short time, that&#39;s a classic indicator of <strong>SSH Brute Force</strong>, and rate limiting or IP blocking should be enabled immediately.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>Network management protocols don&#39;t carry user data, but they are essential for monitoring, maintenance, and diagnostics</li>
+<li><strong>ICMP</strong>: Network diagnostics through Ping and Traceroute; it operates at Layer 3 without a specific port</li>
+<li><strong>SNMP</strong>: Monitoring network devices (CPU, RAM, Temperature); the foundation of tools such as Zabbix, PRTG, and SolarWinds</li>
+<li><strong>POP3 vs IMAP</strong>: POP3 downloads email and deletes it from the server (single device); IMAP keeps email on the server and synchronizes it (multiple devices, preferred)</li>
+<li><strong>Telnet vs SSH</strong>: Telnet is legacy and completely unencrypted (a security risk); SSH is the secure, standard alternative</li>
+<li>From the SOC perspective: the key risks are <strong>SNMP Default Credentials (T1552)</strong>, <strong>Telnet Sniffing (T1040)</strong>, <strong>SSH Brute Force (T1110)</strong>, and <strong>ICMP Flood/Discovery (T1499/T1018)</strong></li>
+<li><strong>The golden rule</strong>: Any unencrypted protocol must be replaced with a secure version or shut down completely</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/ftp-and-sftp/"><small>Previous</small>FTP &amp; SFTP</a>
+        <a class="next" href="notes/pre-security/remote-access-vpn-rdp-and-ssh/"><small>Next</small>Remote Access — VPN, RDP &amp; SSH</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

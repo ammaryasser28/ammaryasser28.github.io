@@ -9,7 +9,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(path.join(process.cwd(), 'package.json'));
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const _launch = chromium.launch.bind(chromium); chromium.launch = (o = {}) => _launch({ ...o, ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}) });
 const ROOT = process.cwd();
 const OUT = process.env.OUT_DIR ? path.join(path.resolve(process.env.OUT_DIR), 'diagrams') : path.join(ROOT, 'diagrams');
 const META = process.env.OUT_DIR ? path.join(path.resolve(process.env.OUT_DIR), 'meta.json') : path.join(OUT, 'meta.json');

@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLS &amp; HTTPS Handshake — Where It All Comes Together | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how all the topics we&#39;ve studied from the start (Symmetric, Asymmetric, Hashing, HMAC, Digital Signature, Digital Certificate) actually…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/tls-and-https-handshake-where-it-all-comes-together/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/tls-and-https-handshake-where-it-all-comes-together/">
+<meta property="og:title" content="TLS &amp; HTTPS Handshake — Where It All Comes Together | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how all the topics we&#39;ve studied from the start (Symmetric, Asymmetric, Hashing, HMAC, Digital Signature, Digital Certificate) actually…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/tls-and-https-handshake-where-it-all-comes-together.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TLS &amp; HTTPS Handshake — Where It All Comes Together, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"TLS & HTTPS Handshake — Where It All Comes Together","description":"You'll understand how all the topics we've studied from the start (Symmetric, Asymmetric, Hashing, HMAC, Digital Signature, Digital Certificate) actually…","url":"https://ammaryasser28.github.io/notes/intro/tls-and-https-handshake-where-it-all-comes-together/","image":"https://ammaryasser28.github.io/og/intro/tls-and-https-handshake-where-it-all-comes-together.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-08-17"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"TLS & HTTPS Handshake — Where It All Comes Together","item":"https://ammaryasser28.github.io/notes/intro/tls-and-https-handshake-where-it-all-comes-together/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">TLS &amp; HTTPS Handshake — Where It All Comes Together</li></ol></nav>
+      <header class="note-head"><h1>TLS &amp; HTTPS Handshake — Where It All Comes Together</h1>
+        <p class="meta">Introduction to Cybersecurity · Cryptography · Note 18 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي كل المواضيع اللي درسناها من الأول (Symmetric, Asymmetric, Hashing, HMAC, Digital Signature, Digital Certificate) بتشتغل مع بعضها فعلياً في بروتوكول واحد حقيقي بيشتغل كل ما تفتح أي موقع بـ HTTPS. ده الخاتمة العملية للسلسلة كلها.</p>
+</blockquote>
+
+<hr>
+<h2>Why Do We Need a Handshake?</h2>
+<p>كل مرة تفتح فيها موقع بـ <strong>HTTPS</strong> وتشوف علامة القفل (Padlock) جوه المتصفح، فيه عملية اسمها <strong>TLS Handshake</strong> بتحصل في الخلفية، قبل ما أي بيانات فعلية (زي محتوى الصفحة) تتنقل بينك وبين السيرفر.</p>
+<blockquote>
+<p>[!IMPORTANT]
+السؤال الأساسي اللي الـ Handshake بيجاوب عليه: <strong>إزاي طرفين (المتصفح والسيرفر) يقدروا يتواصلوا بأمان كامل، مع إنهم أول مرة &quot;يتقابلوا&quot; على الإنترنت، وممكن يكون فيه مهاجم بيراقب كل حاجة بينهم؟</strong></p>
+</blockquote>
+<p>الإجابة مش تقنية واحدة — هي <strong>كل المواضيع اللي درسناها من الأول لحد دلوقتي، شغالة مع بعضها في تناسق كامل.</strong></p>
+<hr>
+<h2>The Hybrid Design Principle</h2>
+<p>قبل ما ندخل في التفاصيل، لازم تفهم المبدأ الأساسي اللي TLS مبني عليه:</p>
+<table>
+<thead>
+<tr>
+<th>المرحلة</th>
+<th>المهمة</th>
+<th>نوع التشفير المستخدم</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>البداية (Startup)</strong></td>
+<td>إثبات الهوية + الاتفاق على مفتاح</td>
+<td>Asymmetric (بطيء لكن آمن)</td>
+</tr>
+<tr>
+<td><strong>النقل الفعلي (Transfer)</strong></td>
+<td>نقل بيانات الصفحة الفعلية</td>
+<td>Symmetric (سريع وكفء)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+ده التصميم الهجين (<strong>Hybrid Design</strong>) اللي اتكلمنا عنه في نهاية موضوع الـ Symmetric Encryption. السبب: الـ Asymmetric Encryption آمن جداً لإثبات الهوية والاتفاق على سر، لكنه بطيء ومكلف حسابياً — فمش منطقي تستخدمه لنقل صفحة كاملة فيها صور وفيديوهات. الحل: استخدمه في اللحظة الحرجة بس (البداية)، وبعدين انتقل للـ Symmetric عشان السرعة.</p>
+</blockquote>
+<hr>
+<h2>The TLS Handshake — Step by Step</h2>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Browser
+    participant Server
+
+    Browser-&gt;&gt;Server: Client Hello - supported algorithms and random number
+    Server-&gt;&gt;Browser: Server Hello - certificate and public key
+    Browser-&gt;&gt;Browser: Verification - check certificate against trusted CA
+    Browser-&gt;&gt;Server: Key Exchange using Diffie-Hellman
+    Server-&gt;&gt;Browser: Key Exchange using Diffie-Hellman
+    Note over Browser,Server: Both sides now share the same Symmetric Session Key
+    Browser-&gt;&gt;Server: Encrypted data using Symmetric Encryption
+    Server-&gt;&gt;Browser: Encrypted data using Symmetric Encryption
+</code></pre>
+<h3>1. Client Hello</h3>
+<p>المتصفح بيبعت للسيرفر:</p>
+<ul>
+<li>الخوارزميات اللي بيدعمها (Supported Algorithms)</li>
+<li>رقم عشوائي (Random Number) هيتستخدم لاحقاً في حساب الـ Session Key</li>
+</ul>
+<h3>2. Server Hello</h3>
+<p>السيرفر بيرد بـ:</p>
+<ul>
+<li><strong>شهادته الرقمية (Digital Certificate)</strong> — عشان يثبت هويته</li>
+<li><strong>الـ Public Key</strong> بتاعه</li>
+</ul>
+<h3>3. Verification</h3>
+<p>المتصفح بيتحقق من صحة الشهادة اللي وصلته:</p>
+<ul>
+<li>هل هي موقّعة من <strong>Certificate Authority (CA)</strong> موثوقة وموجودة في الـ Trust Store؟</li>
+<li>هل صلاحيتها لسه سارية؟</li>
+<li>هل اسم الدومين مطابق للي بتصفحه فعلاً؟</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+لو أي شرط من دول فشل، المتصفح بيوقف الاتصال فوراً ويطلعلك تحذير زي &quot;Your connection is not private&quot; — ده بالظبط تطبيق عملي لكل اللي اتكلمنا عنه في موضوع الـ Digital Certificate &amp; CA.</p>
+</blockquote>
+<h3>4. Key Exchange</h3>
+<p>المتصفح والسيرفر بيستخدموا <strong>Diffie-Hellman</strong> (أو خوارزمية Key Exchange مشابهة) عشان يوصلوا لـ <strong>Symmetric Session Key</strong> مشترك، من غير ما يبعتوه فعلياً عبر الشبكة — حتى لو مهاجم بيراقب كل حاجة، مش هيقدر يحسب نفس المفتاح.</p>
+<p>بعد الخطوة دي، الطرفين عندهم نفس الـ Session Key، ومن هنا فصاعداً بيتحولوا للـ <strong>Symmetric Encryption</strong> عشان السرعة.</p>
+<hr>
+<h2>Mapping Each Step to What You Already Learned</h2>
+<p>عشان تشوف بوضوح إزاي كل موضوع درسناه بياخد دوره بالظبط:</p>
+<table>
+<thead>
+<tr>
+<th>خطوة في الـ Handshake</th>
+<th>الموضوع اللي درسناه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Server يقدّم شهادته</td>
+<td><strong>Digital Certificate &amp; CA</strong></td>
+</tr>
+<tr>
+<td>المتصفح بيتحقق من الشهادة والتوقيع عليها</td>
+<td><strong>Digital Signature</strong> (توقيع الـ CA على الشهادة)</td>
+</tr>
+<tr>
+<td>الاتفاق الآمن على الـ Session Key</td>
+<td><strong>Asymmetric Encryption + Diffie-Hellman (Key Exchange)</strong></td>
+</tr>
+<tr>
+<td>نقل بيانات الصفحة الفعلية بسرعة</td>
+<td><strong>Symmetric Encryption</strong></td>
+</tr>
+<tr>
+<td>التأكد إن البيانات ما اتغيرتش أثناء الجلسة</td>
+<td><strong>Hashing / HMAC</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+لو رجعت بالذاكرة لكل الـ Sections اللي درسناها، هتلاقي إن كل واحد فيهم كان بيحل مشكلة معينة ظهرت في اللي قبله — والـ TLS Handshake هو المكان اللي كل الحلول دي بتتجمع فيه سوا في نظام واحد متكامل وشغال فعلياً في كل موقع بتزوره يومياً.</p>
+</blockquote>
+<hr>
+<h2>Which Security Properties Does the Full Handshake Achieve?</h2>
+<p>بعكس كل موضوع لوحده اللي كان بيحقق جزء من الـ 5 مبادئ، الـ TLS Handshake ككل (كمنظومة متكاملة) بيحقق كل الخمسة مع بعض:</p>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>بيحققه؟</th>
+<th>من فين جاي</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Confidentiality</strong></td>
+<td>✅</td>
+<td>Symmetric Encryption (بعد الـ Key Exchange)</td>
+</tr>
+<tr>
+<td><strong>Integrity</strong></td>
+<td>✅</td>
+<td>Hashing / HMAC طول الجلسة</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>✅</td>
+<td>Digital Certificate + Digital Signature</td>
+</tr>
+<tr>
+<td><strong>Non-repudiation</strong></td>
+<td>✅ (للسيرفر)</td>
+<td>توقيع الـ CA على الشهادة</td>
+</tr>
+<tr>
+<td><strong>Key Exchange</strong></td>
+<td>✅</td>
+<td>Asymmetric Encryption + Diffie-Hellman</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+ده بالظبط سبب قوة الـ TLS كبروتوكول — مفيش تقنية واحدة بتحقق كل حاجة لوحدها، لكن <strong>التركيبة الصحيحة من كل التقنيات اللي درسناها</strong> بتغطي كل الـ 5 مبادئ مع بعضها.</p>
+</blockquote>
+<hr>
+<h2>What Happens After the Handshake</h2>
+<p>بمجرد ما الـ Handshake يخلص:</p>
+<ul>
+<li>كل البيانات (HTML, صور, فيديوهات, طلبات API) بتتشفّر بالـ <strong>Symmetric Session Key</strong> المتفق عليه</li>
+<li>كل رسالة بيتضاف لها <strong>HMAC أو آلية مشابهة</strong> للتأكد من سلامتها</li>
+<li>الجلسة دي بتفضل شغالة لحد ما تقفل المتصفح أو تنتهي صلاحية الجلسة، وبعدين لو فتحت اتصال جديد، الـ Handshake بيتعاد من الأول</li>
+</ul>
+<hr>
+<h2>What Can Still Go Wrong</h2>
+<p>حتى مع نظام متكامل زي ده، فيه نقط ضعف حقيقية لازم تكون واعي بيها كـ Defender:</p>
+<table>
+<thead>
+<tr>
+<th>السيناريو</th>
+<th>الخطر</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Certificate Errors تتجاهل</strong></td>
+<td>لو المستخدم ضغط &quot;Proceed anyway&quot; على تحذير شهادة، كل ضمانات الـ Authentication بتنهار</td>
+</tr>
+<tr>
+<td><strong>Weak/Deprecated Algorithms</strong></td>
+<td>لو السيرفر لسه بيدعم خوارزميات قديمة (زي SSL 3.0 أو TLS 1.0)، المهاجم يقدر يجبر الاتصال ينزل لمستوى أضعف (Downgrade Attack)</td>
+</tr>
+<tr>
+<td><strong>Compromised CA</strong></td>
+<td>لو الـ CA نفسها اتخترقت أو أصدرت شهادة غلط، المتصفح هيثق في شهادة مزوّرة بالكامل</td>
+</tr>
+<tr>
+<td><strong>Malicious Root CA على الجهاز</strong></td>
+<td>زي ما اتكلمنا في موضوع الشهادات، ده بيسمح بـ MITM كامل من غير أي تحذير</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>TLS 1.3</h2>
+<table>
+<thead>
+<tr>
+<th>Improvement</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Faster</strong></td>
+<td>الـ handshake محتاج <strong>round trip واحد</strong></td>
+</tr>
+<tr>
+<td><strong>Safer</strong></td>
+<td>الـ <strong>ciphers والخوارزميات الضعيفة اتشالت</strong>، و<strong>forward secrecy إجباري</strong>، فـ <strong>مفتاح السيرفر المسروق مايقدرش يفك تشفير traffic قديم</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+الـ <strong>Forward Secrecy</strong> معناه إن كل Session بتاخد مفاتيح مؤقتة (Ephemeral Keys) بتتمسح بعد ما الـ Session تخلص. فحتى لو الـ Private Key بتاع السيرفر اتسرق بعد سنة، المهاجم مش هيقدر يفك Traffic قديم كان مسجّله.</p>
+</blockquote>
+<hr>
+<h2>Attacks on TLS and How to Defend</h2>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Man-in-the-middle with a fake certificate</strong></td>
+<td>المهاجم يقدم شهادة مزيفة</td>
+</tr>
+<tr>
+<td><strong>Downgrade</strong></td>
+<td><strong>إجبار الاتصال على إصدار قديم وضعيف</strong></td>
+</tr>
+<tr>
+<td><strong>SSL stripping</strong></td>
+<td><strong>بيخلي الضحية على HTTP</strong></td>
+</tr>
+<tr>
+<td><strong>Flaws such as Heartbleed and POODLE</strong></td>
+<td>ثغرات في تنفيذ أو تصميم البروتوكول</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacks on TLS&quot;] --&gt; B[&quot;Man-in-the-middle: fake certificate&quot;]
+    A --&gt; C[&quot;Downgrade: force an old, weak version&quot;]
+    A --&gt; D[&quot;SSL stripping: keep the victim on HTTP&quot;]
+    A --&gt; E[&quot;Implementation flaws: Heartbleed, POODLE&quot;]
+</code></pre>
+<p><strong>نصيحة للـ analyst:</strong> <strong>متدوسش على تحذير شهادة أبداً</strong> (منتهية أو self-signed أو domain غلط). <strong>فعّل HSTS وعطّل إصدارات البروتوكول القديمة.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Primary Defence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Fake-certificate man-in-the-middle</td>
+<td><strong>ماتتخطاش تحذيرات الشهادة</strong>؛ الشهادة المزيفة هي اللي بتظهر كتحذير</td>
+</tr>
+<tr>
+<td>Downgrade</td>
+<td><strong>عطّل SSL وTLS 1.0 وTLS 1.1</strong> عند السيرفر</td>
+</tr>
+<tr>
+<td>SSL stripping</td>
+<td><strong>HSTS</strong>، اللي بيجبر المتصفح على HTTPS</td>
+</tr>
+<tr>
+<td>Heartbleed / POODLE style flaws</td>
+<td><strong>تحديث المكتبات</strong>، واستخدام TLS 1.2 أو 1.3</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+A certificate warning is the browser telling you that one of the handshake checks in step 3 failed: expired, wrong domain, or untrusted issuer. Clicking through it removes the authentication property of TLS, which is exactly the property that stops a man-in-the-middle, so a user who accepts the warning gets encryption to the attacker.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+TLS protects data in transit only. It does not protect against a vulnerable application, so an SQL injection or XSS payload sent over HTTPS arrives just as intact as one sent over HTTP. HTTPS also makes inspection harder for defenders, which is why inspection devices such as a WAF or an IDS must sit where traffic is decrypted.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+الـ <strong>HSTS</strong> بيتبعت كـ Response Header من السيرفر، وهتشوفه بالتفصيل في Essentials مع الـ HTTP Headers. والـ <strong>Heartbleed</strong> كان Over-read في مكتبة OpenSSL، يعني Memory-safety bug من عيلة الـ Buffer Overflow.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ TLS/HTTPS Handshake هو التطبيق العملي الحقيقي لكل مواضيع الـ Cryptography اللي درسناها من الأول للآخر</li>
+<li>بيعتمد على <strong>Hybrid Design</strong>: Asymmetric في البداية للهوية والـ Key Exchange، وSymmetric بعد كده لنقل البيانات بسرعة</li>
+<li>خطواته: <strong>Client Hello → Server Hello (Certificate) → Verification → Key Exchange → Symmetric Communication</strong></li>
+<li>كل خطوة فيه مرتبطة مباشرة بموضوع درسناه: Digital Certificate, Digital Signature, Asymmetric Encryption, Diffie-Hellman, Symmetric Encryption, Hashing/HMAC</li>
+<li>الـ Handshake ككل بيحقق <strong>كل الـ 5 Security Properties مع بعضها</strong> — حاجة محدش من التقنيات المفردة قدر يحققها لوحده</li>
+<li>برغم قوة النظام، لسه فيه نقط ضعف حقيقية (Downgrade Attacks, Compromised CA, تجاهل تحذيرات الشهادات) لازم أي SOC Analyst يكون واعي بيها</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>أي تحليل لـ Network Traffic فيه HTTPS، لازم تفحص تفاصيل الـ <strong>TLS Handshake</strong> نفسه مش بس المحتوى المشفر بعده — إصدار الـ TLS، الخوارزميات المستخدمة، وتفاصيل الشهادة كلها معلومات قيّمة أثناء الـ Incident Investigation</li>
+<li>MITRE ATT&amp;CK: تقنية <strong>T1557 (Adversary-in-the-Middle)</strong> بتغطي هجمات بتستهدف كسر أو تجاوز الـ TLS Handshake، وتقنية <strong>T1600 (Weaken Encryption)</strong> بتوصف محاولات إجبار الاتصال يستخدم خوارزميات أضعف (Downgrade Attacks)</li>
+<li>علامات تحذير مهمة في الـ Logs: شهادات <strong>Self-Signed</strong> غير متوقعة، اتصالات بتستخدم <strong>TLS 1.0/1.1</strong> القديمة، أو محاولات اتصال متكررة بـ Certificate Errors — كل دول مؤشرات يستاهلوا تصعيد</li>
+<li>أدوات عملية: <strong>Wireshark</strong> (لتحليل TLS Handshake بالتفصيل)، <strong>SSL Labs (ssllabs.com)</strong> لفحص قوة إعدادات TLS لأي سيرفر، و<strong>OpenSSL</strong> (<code>openssl s_client -connect domain:443</code>) للفحص اليدوي المباشر من الـ Terminal</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how all the topics we&#39;ve studied from the start (Symmetric, Asymmetric, Hashing, HMAC, Digital Signature, Digital Certificate) actually work together in one real protocol that runs every time you open any site over HTTPS. This is the practical conclusion to the whole series.</p>
+</blockquote>
+
+<hr>
+<h2>Why Do We Need a Handshake?</h2>
+<p>Every time you open a site over <strong>HTTPS</strong> and see the padlock in the browser, a process called the <strong>TLS Handshake</strong> happens in the background, before any actual data (such as the page content) is transferred between you and the server.</p>
+<blockquote>
+<p>[!IMPORTANT]
+The core question the Handshake answers: <strong>how can two parties (the browser and the server) communicate with complete security, even though it&#39;s the first time they&#39;ve &quot;met&quot; on the internet, and there may be an attacker watching everything between them?</strong></p>
+</blockquote>
+<p>The answer isn&#39;t a single technique — it&#39;s <strong>all the topics we&#39;ve studied from the start until now, working together in perfect harmony.</strong></p>
+<hr>
+<h2>The Hybrid Design Principle</h2>
+<p>Before we get into the details, you need to understand the core principle TLS is built on:</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Task</th>
+<th>Type of Encryption Used</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Startup</strong></td>
+<td>Proving identity + agreeing on a key</td>
+<td>Asymmetric (slow but secure)</td>
+</tr>
+<tr>
+<td><strong>Transfer</strong></td>
+<td>Transferring the actual page data</td>
+<td>Symmetric (fast and efficient)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+This is the <strong>Hybrid Design</strong> we talked about at the end of the Symmetric Encryption topic. The reason: Asymmetric Encryption is very secure for proving identity and agreeing on a secret, but it&#39;s slow and computationally expensive — so it doesn&#39;t make sense to use it to transfer a full page with images and videos. The solution: use it only at the critical moment (the start), then switch to Symmetric for speed.</p>
+</blockquote>
+<hr>
+<h2>The TLS Handshake — Step by Step</h2>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Browser
+    participant Server
+
+    Browser-&gt;&gt;Server: Client Hello - supported algorithms and random number
+    Server-&gt;&gt;Browser: Server Hello - certificate and public key
+    Browser-&gt;&gt;Browser: Verification - check certificate against trusted CA
+    Browser-&gt;&gt;Server: Key Exchange using Diffie-Hellman
+    Server-&gt;&gt;Browser: Key Exchange using Diffie-Hellman
+    Note over Browser,Server: Both sides now share the same Symmetric Session Key
+    Browser-&gt;&gt;Server: Encrypted data using Symmetric Encryption
+    Server-&gt;&gt;Browser: Encrypted data using Symmetric Encryption
+</code></pre>
+<h3>1. Client Hello</h3>
+<p>The browser sends the server:</p>
+<ul>
+<li>The algorithms it supports (Supported Algorithms)</li>
+<li>A random number that will be used later to calculate the Session Key</li>
+</ul>
+<h3>2. Server Hello</h3>
+<p>The server responds with:</p>
+<ul>
+<li><strong>Its Digital Certificate</strong> — to prove its identity</li>
+<li>Its <strong>Public Key</strong></li>
+</ul>
+<h3>3. Verification</h3>
+<p>The browser verifies the validity of the certificate it received:</p>
+<ul>
+<li>Is it signed by a trusted <strong>Certificate Authority (CA)</strong> that&#39;s in the Trust Store?</li>
+<li>Is it still valid (not expired)?</li>
+<li>Does the domain name match the one you&#39;re actually browsing?</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+If any of these conditions fails, the browser stops the connection immediately and shows you a warning such as &quot;Your connection is not private&quot; — this is exactly the practical application of everything we discussed in the Digital Certificate &amp; CA topic.</p>
+</blockquote>
+<h3>4. Key Exchange</h3>
+<p>The browser and the server use <strong>Diffie-Hellman</strong> (or a similar key exchange algorithm) to arrive at a shared <strong>Symmetric Session Key</strong> without actually sending it over the network — even if an attacker is watching everything, they won&#39;t be able to calculate the same key.</p>
+<p>After this step, both parties have the same Session Key, and from here on they switch to <strong>Symmetric Encryption</strong> for speed.</p>
+<hr>
+<h2>Mapping Each Step to What You Already Learned</h2>
+<p>To see clearly how each topic we studied plays its exact role:</p>
+<table>
+<thead>
+<tr>
+<th>Handshake Step</th>
+<th>The Topic We Studied</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The server presents its certificate</td>
+<td><strong>Digital Certificate &amp; CA</strong></td>
+</tr>
+<tr>
+<td>The browser verifies the certificate and its signature</td>
+<td><strong>Digital Signature</strong> (the CA&#39;s signature on the certificate)</td>
+</tr>
+<tr>
+<td>Securely agreeing on the Session Key</td>
+<td><strong>Asymmetric Encryption + Diffie-Hellman (Key Exchange)</strong></td>
+</tr>
+<tr>
+<td>Transferring the actual page data quickly</td>
+<td><strong>Symmetric Encryption</strong></td>
+</tr>
+<tr>
+<td>Making sure the data wasn&#39;t changed during the session</td>
+<td><strong>Hashing / HMAC</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+If you think back over all the sections we&#39;ve studied, you&#39;ll find that each one solved a specific problem that appeared in the one before it — and the TLS Handshake is the place where all these solutions come together in one integrated system that actually runs on every site you visit every day.</p>
+</blockquote>
+<hr>
+<h2>Which Security Properties Does the Full Handshake Achieve?</h2>
+<p>Unlike each topic on its own, which achieved only part of the 5 principles, the TLS Handshake as a whole (as an integrated system) achieves all five together:</p>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>Achieved?</th>
+<th>Where It Comes From</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Confidentiality</strong></td>
+<td>✅</td>
+<td>Symmetric Encryption (after the Key Exchange)</td>
+</tr>
+<tr>
+<td><strong>Integrity</strong></td>
+<td>✅</td>
+<td>Hashing / HMAC throughout the session</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>✅</td>
+<td>Digital Certificate + Digital Signature</td>
+</tr>
+<tr>
+<td><strong>Non-repudiation</strong></td>
+<td>✅ (for the server)</td>
+<td>The CA&#39;s signature on the certificate</td>
+</tr>
+<tr>
+<td><strong>Key Exchange</strong></td>
+<td>✅</td>
+<td>Asymmetric Encryption + Diffie-Hellman</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+This is exactly why TLS is such a strong protocol — no single technique achieves everything on its own, but <strong>the right combination of all the techniques we studied</strong> covers all 5 principles together.</p>
+</blockquote>
+<hr>
+<h2>What Happens After the Handshake</h2>
+<p>As soon as the Handshake is complete:</p>
+<ul>
+<li>All data (HTML, images, videos, API requests) is encrypted with the agreed <strong>Symmetric Session Key</strong></li>
+<li>Every message gets an <strong>HMAC or a similar mechanism</strong> added to ensure its integrity</li>
+<li>This session stays active until you close the browser or the session expires; then, if you open a new connection, the Handshake starts over from the beginning</li>
+</ul>
+<hr>
+<h2>What Can Still Go Wrong</h2>
+<p>Even with an integrated system like this, there are real weak points you need to be aware of as a defender:</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>The Risk</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Ignored Certificate Errors</strong></td>
+<td>If the user clicks &quot;Proceed anyway&quot; on a certificate warning, all the Authentication guarantees collapse</td>
+</tr>
+<tr>
+<td><strong>Weak/Deprecated Algorithms</strong></td>
+<td>If the server still supports old algorithms (such as SSL 3.0 or TLS 1.0), the attacker can force the connection down to a weaker level (Downgrade Attack)</td>
+</tr>
+<tr>
+<td><strong>Compromised CA</strong></td>
+<td>If the CA itself is breached or issues a wrong certificate, the browser will trust a completely forged certificate</td>
+</tr>
+<tr>
+<td><strong>Malicious Root CA on the device</strong></td>
+<td>As we discussed in the certificates topic, this allows a full MITM without any warning</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>TLS 1.3</h2>
+<table>
+<thead>
+<tr>
+<th>Improvement</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Faster</strong></td>
+<td>The handshake needs <strong>a single round trip</strong></td>
+</tr>
+<tr>
+<td><strong>Safer</strong></td>
+<td><strong>Weak ciphers and algorithms were removed</strong>, and <strong>forward secrecy is mandatory</strong>, so <strong>a stolen server key can&#39;t decrypt old traffic</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+<strong>Forward secrecy</strong> means every session gets temporary (ephemeral) keys that are thrown away when the session ends. So even if the server&#39;s private key is stolen a year later, an attacker who recorded old traffic still cannot decrypt it.</p>
+</blockquote>
+<hr>
+<h2>Attacks on TLS and How to Defend</h2>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Man-in-the-middle with a fake certificate</strong></td>
+<td>The attacker presents a forged certificate</td>
+</tr>
+<tr>
+<td><strong>Downgrade</strong></td>
+<td><strong>Forcing the connection onto an old, weak version</strong></td>
+</tr>
+<tr>
+<td><strong>SSL stripping</strong></td>
+<td><strong>Keeps the victim on HTTP</strong></td>
+</tr>
+<tr>
+<td><strong>Flaws such as Heartbleed and POODLE</strong></td>
+<td>Vulnerabilities in the protocol&#39;s implementation or design</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacks on TLS&quot;] --&gt; B[&quot;Man-in-the-middle: fake certificate&quot;]
+    A --&gt; C[&quot;Downgrade: force an old, weak version&quot;]
+    A --&gt; D[&quot;SSL stripping: keep the victim on HTTP&quot;]
+    A --&gt; E[&quot;Implementation flaws: Heartbleed, POODLE&quot;]
+</code></pre>
+<p><strong>Advice for the analyst:</strong> <strong>never click through a certificate warning</strong> (expired, self-signed, or wrong domain). <strong>Enable HSTS and disable old protocol versions.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Primary Defence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Fake-certificate man-in-the-middle</td>
+<td><strong>Don&#39;t bypass certificate warnings</strong>; the fake certificate is exactly what shows up as the warning</td>
+</tr>
+<tr>
+<td>Downgrade</td>
+<td><strong>Disable SSL, TLS 1.0, and TLS 1.1</strong> on the server</td>
+</tr>
+<tr>
+<td>SSL stripping</td>
+<td><strong>HSTS</strong>, which forces the browser onto HTTPS</td>
+</tr>
+<tr>
+<td>Heartbleed / POODLE style flaws</td>
+<td><strong>Update the libraries</strong>, and use TLS 1.2 or 1.3</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+A certificate warning is the browser telling you that one of the handshake checks in step 3 failed: expired, wrong domain, or untrusted issuer. Clicking through it removes the authentication property of TLS, which is exactly the property that stops a man-in-the-middle, so a user who accepts the warning gets encryption to the attacker.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+TLS protects data in transit only. It does not protect against a vulnerable application, so an SQL injection or XSS payload sent over HTTPS arrives just as intact as one sent over HTTP. HTTPS also makes inspection harder for defenders, which is why inspection devices such as a WAF or an IDS must sit where traffic is decrypted.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+<strong>HSTS</strong> is sent by the server as a response header, and you will see it in detail in Essentials with the HTTP headers. <strong>Heartbleed</strong> was an over-read in the OpenSSL library, a memory-safety bug from the same family as the buffer overflow.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>The TLS/HTTPS Handshake is the real practical application of all the Cryptography topics we&#39;ve studied from start to finish</li>
+<li>It relies on a <strong>Hybrid Design</strong>: Asymmetric at the start for identity and the Key Exchange, then Symmetric to transfer data quickly</li>
+<li>Its steps: <strong>Client Hello → Server Hello (Certificate) → Verification → Key Exchange → Symmetric Communication</strong></li>
+<li>Each of its steps is directly tied to a topic we studied: Digital Certificate, Digital Signature, Asymmetric Encryption, Diffie-Hellman, Symmetric Encryption, Hashing/HMAC</li>
+<li>The Handshake as a whole achieves <strong>all 5 Security Properties together</strong> — something none of the individual techniques could achieve on its own</li>
+<li>Despite the system&#39;s strength, there are still real weak points (Downgrade Attacks, Compromised CA, ignored certificate warnings) that every SOC analyst must be aware of</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>In any analysis of network traffic that contains HTTPS, you need to examine the details of the <strong>TLS Handshake</strong> itself, not just the encrypted content after it — the TLS version, the algorithms used, and the certificate details are all valuable information during an incident investigation</li>
+<li>MITRE ATT&amp;CK: technique <strong>T1557 (Adversary-in-the-Middle)</strong> covers attacks that aim to break or bypass the TLS Handshake, and technique <strong>T1600 (Weaken Encryption)</strong> describes attempts to force the connection to use weaker algorithms (Downgrade Attacks)</li>
+<li>Important warning signs in the logs: unexpected <strong>Self-Signed</strong> certificates, connections using the old <strong>TLS 1.0/1.1</strong>, or repeated connection attempts with certificate errors — all of these are indicators worth escalating</li>
+<li>Practical tools: <strong>Wireshark</strong> (to analyze the TLS Handshake in detail), <strong>SSL Labs (ssllabs.com)</strong> to test the strength of any server&#39;s TLS configuration, and <strong>OpenSSL</strong> (<code>openssl s_client -connect domain:443</code>) for direct manual testing from the terminal</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/digital-certificate-and-certificate-authority-ca/"><small>Previous</small>Digital Certificate &amp; Certificate Authority (CA)</a>
+        <a class="next" href="notes/intro/firewall-rules-and-policies/"><small>Next</small>Firewall Rules &amp; Policies</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

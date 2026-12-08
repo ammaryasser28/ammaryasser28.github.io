@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log Collection, Parsing, and Normalization | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We&#39;ll understand the full journey of a log, from the moment it&#39;s created on the endpoint until it&#39;s stored and indexed in the SIEM. We&#39;ll get to know the…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/log-collection-parsing-and-normalization/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/log-collection-parsing-and-normalization/">
+<meta property="og:title" content="Log Collection, Parsing, and Normalization | Blue Team Notes">
+<meta property="og:description" content="We&#39;ll understand the full journey of a log, from the moment it&#39;s created on the endpoint until it&#39;s stored and indexed in the SIEM. We&#39;ll get to know the…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/log-collection-parsing-and-normalization.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Log Collection, Parsing, and Normalization, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Log Collection, Parsing, and Normalization","description":"We'll understand the full journey of a log, from the moment it's created on the endpoint until it's stored and indexed in the SIEM. We'll get to know the…","url":"https://ammaryasser28.github.io/notes/sec450/log-collection-parsing-and-normalization/","image":"https://ammaryasser28.github.io/og/sec450/log-collection-parsing-and-normalization.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-07-14","datePublished":"2026-07-14"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Log Collection, Parsing, and Normalization","item":"https://ammaryasser28.github.io/notes/sec450/log-collection-parsing-and-normalization/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Log Collection, Parsing, and Normalization</li></ol></nav>
+      <header class="note-head"><h1>Log Collection, Parsing, and Normalization</h1>
+        <p class="meta">SANS SEC450 · 450.3 - Understanding Hosts, Logs, and Files · Note 23 of 23 · Updated <time datetime="2026-07-14">14 Jul 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هنفهم رحلة الـ Log الكاملة من لحظة إنشائه على الـ Endpoint لغاية ما يوصل يتخزن ويتفهرس في الـ SIEM، وهنتعرف على طرق الـ Collection المختلفة، وأنواع الـ Log Formats، وأهمية الـ Structure في الـ Parsing، ومفهومي الـ Enrichment و Normalization، وأخيرًا هنفهم دورة حياة الـ Log جوه الـ Storage.</p>
+</blockquote>
+
+<h2>Introduction</h2>
+<p>في الـ Module ده هندرس الـ <strong>Logging Pipeline</strong> بتفاصيل أكتر. حتى لو دورك الوظيفي مش شغل SIEM Engineering، فهمك لمصدر الـ Logs والمراحل اللي بتعديها مهم جدًا. هنشوف إزاي الـ Logs بتتجمع، بتتنقل، بتتحلل (Parsed)، بتتخزن، وبتتفهرس (Indexed)، وإزاي ده كله بيأثر على اللي بنشوفه في الـ SIEM.</p>
+<p>كمان هندرس عمليتين مهمتين جدًا: <strong>Normalization</strong> و <strong>Enrichment</strong>. العمليتين دول بيضيفوا Context مهم للـ Logs، لكن ممكن يسببوا لخبطة لو مش فاهم ليه وإزاي بيحصلوا. كـ Analyst، لازم تفرّق بين المعلومة الأصلية (Original Source Info) والمعلومة اللي اتضافت بعد كده.</p>
+<blockquote>
+<p>[!NOTE]
+من غير فهم شامل لدورة حياة الـ Log، هتتلخبط بسهولة وقت التحقيق، أو هتفوّت فرصة تحسّن جودة الـ Logs بتاعتك، وده هيأدي لفقدان قدرات كشف مهمة (Detection Capabilities).</p>
+</blockquote>
+<h2>الـ Logging Pipeline</h2>
+<p>بعد ما الـ Log بيتولد على الـ Host أو الـ Appliance، لازم ينتقل لـ <strong>Log Aggregator</strong>.</p>
+<h3>دور الـ Aggregator</h3>
+<p>الـ Aggregator وظيفته الأساسية إنه يستقبل كميات كبيرة من الـ Logs بسرعة عالية وبصيغ (Formats) متعددة من أجهزة كتير في نفس الوقت. في بعض الـ SIEM Solutions، ممكن يكون فيه أكتر من Host بيقوم بدور الـ Aggregation، وده بيساعد على التوسع (Scaling) وتوزيع الحمل جغرافيًا.</p>
+<p>بشكل عام، الـ Aggregator بيستقبل الـ Logs، وممكن يعمل:</p>
+<ul>
+<li>Parsing (تحليل).</li>
+<li>تنظيف (Cleaning).</li>
+<li>إثراء (Enrichment).</li>
+<li>فلترة (Filtering).</li>
+</ul>
+<p>وبعدين بيخرّجها لنظام التخزين بصيغة موحدة أكتر.</p>
+<h3>دور نظام التخزين والفهرسة</h3>
+<p>بعد الـ Aggregator، الـ Logs بتتحرك لـ Host مسؤول عن التخزين والفهرسة. النظام ده بيعمل معظم الشغل الشاق عشان يخلي الـ Logs متاحة للبحث بسهولة، وبيقوم بـ:</p>
+<ol>
+<li>الـ Parsing والـ Enrichment والـ Normalization (لو الـ Aggregator ماعملهاش).</li>
+<li>حفظ البيانات بشكل دائم.</li>
+<li>فهرسة (Indexing) المحتوى في هيكل شبه قاعدة بيانات عشان يسهّل البحث والاسترجاع.</li>
+</ol>
+<p>كمان ممكن نفس النظام يقوم بدور الـ <strong>Reporting</strong> و <strong>Alerting</strong>، لأن الاتنين في الأساس عبارة عن عمليات بحث في البيانات.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Log Sources] --&gt; B[Log Aggregator]
+    B --&gt; C[Parsing / Enrichment]
+    C --&gt; D[Indexing / Storage]
+    D --&gt; E[Search / Reporting]
+    D --&gt; F[Alerting]
+</code></pre>
+<h2>طرق جمع الـ Logs</h2>
+<p>فيه طريقتان أساسيتان لجمع الـ Logs من أي Endpoint:</p>
+<h3>Agent</h3>
+<p>برنامج منفصل بيشتغل بشكل مستمر في الخلفية، وظيفته الوحيدة إنه يجمع الـ Logs بشكل موثوق ويبعتها عبر الشبكة للـ Log Aggregator. مصادره:</p>
+<ul>
+<li>أدوات مدمجة في الـ Operating System.</li>
+<li>أدوات من الـ SIEM Vendor نفسه.</li>
+<li>أدوات Third-Party.</li>
+</ul>
+<h3>مميزات استخدام الـ Agent</h3>
+<ul>
+<li>بيقدر يلتقط أكتر من مصدر Log بسهولة.</li>
+<li>بيقدر يفلتر الرسائل حسب المحتوى.</li>
+<li>بيقدر يعمل Buffering للرسائل.</li>
+<li>بيبعت البيانات بشكل مضغوط (Compressed) ومشفّر (Encrypted).</li>
+</ul>
+<h3>Agentless</h3>
+<p>مش محتاج تثبيت أي برنامج منفصل على الـ Endpoint، وبتتقسم لطريقتين:</p>
+<ul>
+<li><strong>Pull</strong> — النظام المركزي بيعمل Login على الجهاز البعيد ويسحب البيانات بنفسه.</li>
+<li><strong>Push</strong> — سكريبت مجدول (Scheduled Script) بيشتغل بشكل دوري على الـ Host ويبعت الـ Logs بره.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[Log Collection Methods] --&gt; B[Agent: OS built-in or third party]
+    A --&gt; C[Agentless: Push via script]
+    A --&gt; D[Agentless: Pull via remote tool]
+    B --&gt; E[Log Aggregator]
+    C --&gt; E
+    D --&gt; E
+</code></pre>
+<blockquote>
+<p>[!TIP]
+فهم طريقة جمع الـ Logs عندك هي أول خطوة لفهم دورة حياة الـ Logging عندك، لأنها أول مرحلة ممكن تغيّر شكل الـ Log عن طريق تحويل الصيغة (Format Conversion) أو تطبيق قواعد فلترة.</p>
+</blockquote>
+<h2>خيارات جمع الـ Logs في Windows</h2>
+<p>فيه عدة خيارات لجمع الـ Logs من أنظمة Windows:</p>
+<h3>SIEM Vendor Agents</h3>
+<table>
+<thead>
+<tr>
+<th>الأداة</th>
+<th>الملاحظة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Elastic Beats</td>
+<td>من Elastic</td>
+</tr>
+<tr>
+<td>LogRhythm SysMon</td>
+<td>من LogRhythm</td>
+</tr>
+<tr>
+<td>McAfee SIEM Collector</td>
+<td>من McAfee</td>
+</tr>
+<tr>
+<td>QRadar WinCollect</td>
+<td>من IBM QRadar</td>
+</tr>
+<tr>
+<td>Splunk Universal Forwarder</td>
+<td>من Splunk</td>
+</tr>
+</tbody></table>
+<h3>الـ Built-in Windows Agent — Windows Event Forwarding (WEF)</h3>
+<ul>
+<li>موجود على كل الأجهزة، ويتحكم فيه عن طريق <strong>GPO</strong>.</li>
+<li>بيدعم Push/Pull، ومشفّر ومضغوط.</li>
+<li>بيبعت الـ Events بصيغة الـ <strong>XML الأصلية</strong> لجهاز مخصص اسمه <strong>Windows Event Collector</strong>.</li>
+<li>الـ Events المُحوّلة بتظهر في Channel اسمها <strong>Forwarded Events</strong>، ولسه محتاجين Agent يجمعها من الـ Collector ويبعتها للـ SIEM.</li>
+</ul>
+<h3>Third-Party Agents</h3>
+<p>مثل <strong>NXLog</strong>, <strong>Fluentd</strong>, <strong>Snare</strong> — بتُستخدم لو محتاج تخصيص (Customization) أكتر من اللي الـ Vendor Solution بيوفّره.</p>
+<h3>Agentless</h3>
+<p>بيستخدم <strong>PowerShell</strong>, <strong>WMI</strong>, أو <strong>MSRPC</strong>. أسرع في النشر لكن أصعب في الضبط (Configuration) الصحيح، ومحتاج قواعد Firewall وحسابات تسمح بـ Remote Login.</p>
+<blockquote>
+<p>[!IMPORTANT]
+بما إن الـ Windows logs أصلًا XML منظم جدًا، <strong>مش نصيحة</strong> إنك تحوّلها لصيغة زي Syslog لأن ده ممكن يفقد جزء من الدقة (Fidelity). الأفضل هو التحويل لـ <strong>JSON</strong> لأنه بيدعم الحقول المتداخلة (Nested Fields) والـ Arrays زي الـ XML بالظبط.</p>
+</blockquote>
+<h2>خيارات جمع الـ Logs في Linux</h2>
+<p>الخيارات شبه Windows، لكن مع اختلاف في الأداة الأكتر شيوعًا:</p>
+<ol>
+<li><strong>Syslog Daemon المدمج</strong> — زي <strong>Rsyslog</strong>, <strong>Syslog-ng</strong>, <strong>syslogd</strong>. أكتر خيار شائع لأنه موجود بالفعل على النظام، وسهل جدًا تضيف IP في سطر واحد بالإعدادات عشان تبعت الـ Logs بره.</li>
+<li><strong>SIEM Vendor أو Third-Party Agents</strong> — زي Beats, Universal Forwarder, NXLog, Fluentd, NiFi.</li>
+<li><strong>Agentless</strong> — Push/Pull بالسكريبتات أو الـ Remote Login.</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+على عكس Windows، حل الـ <strong>WEF</strong> معقّد جدًا في الإعداد (يحتاج Event Sources, Collectors, GPOs)، لكن في Linux مجرد تعديل سطر واحد في ملف الإعدادات بيخلي الـ Daemon يبعت الـ Logs بره، وده اللي بيخلي استخدام الـ Syslog Daemon المدمج أكتر شيوعًا بكتير من أي حل تاني.</p>
+</blockquote>
+<h2>الـ Logs غير المنظمة (Unstructured)</h2>
+<p>من أهم العوامل اللي بتأثر على الـ Logging Pipeline هي <strong>صيغة الـ Log (Format)</strong>.</p>
+<h3>المشكلة</h3>
+<p>كتير من الـ Logs بتبدأ بـ Syslog Header، لكن جزء الـ Message نفسه بيختلف بشكل كبير. أسوأ حالة هي الـ <strong>Unstructured &quot;Sentence&quot; Type Log</strong>.</p>
+<h3>مثال</h3>
+<pre><code>Dec 29 07:23:51 ubuntu dhclient[75879]: bound to 192.168.42.161 -- renewal in 703 seconds.
+Dec 29 08:17:59 ubuntu CRON[55171]: pam_unix(cron:session): session opened for user root by (uid=0)
+Dec 29 09:08:01 ubuntu sudo: student : TTY=pts/2 ; PWD=/var/log ; USER=root ; COMMAND=/usr/sbin/service sshd start
+</code></pre>
+<p>عشان تعمل Parser للمثال ده، لازم تعرف كل رسالة ممكنة يكتبها كل برنامج، وفين المعلومة المهمة، وإزاي تستخرجها بشكل موثوق، وتاخد بالك من الحقول الاختيارية (Optional Fields) وأي تغيير مستقبلي في شكل الـ Log. النتيجة النهائية غالبًا Parsing غير موثوق وفقدان بيانات مهمة.</p>
+<blockquote>
+<p>[!WARNING]
+لما أكتر من برنامج بيكتب Logs بصيغ مختلفة في نفس الملف، الرسائل بتختلط مع بعض زي المثال فوق، وده بيصعّب الـ Parsing بشكل كبير جدًا.</p>
+</blockquote>
+<h2>صيغ الـ Logs المنظمة (Structured)</h2>
+<p>الصيغ المفضلة هي اللي بيكون فيها هيكل (Structure) متوقع. أشهر ثلاث صيغ:</p>
+<h3>Comma Separated Value (CSV)</h3>
+<pre><code>192.168.1.1,8.8.8.8,55001,53,udp
+</code></pre>
+<ul>
+<li>الأكتر كفاءة (Efficient) لأنها أقل صيغة فيها Formatting.</li>
+<li>عيبها إنها <strong>هشّة (Fragile)</strong> لأي تغيير في ترتيب أو عدد الأعمدة.</li>
+</ul>
+<h3>Key-Value Pairs</h3>
+<pre><code>source_ip=192.168.1.1, destination_ip=8.8.8.8, source_port=55001, destination_port=53, protocol=udp
+</code></pre>
+<ul>
+<li>أكتر مرونة، تقدر تضيف أو تشيل أو ترتّب الحقول من غير ما تأثر على الـ Parsing.</li>
+<li>حل وسط جيد بين الكفاءة والموثوقية.</li>
+</ul>
+<h3>JSON</h3>
+<pre><code class="language-json">{ &quot;source_ip&quot;: &quot;192.168.1.1&quot;, &quot;destination_ip&quot;: &quot;8.8.8.8&quot;, &quot;source_port&quot;: &quot;55001&quot;, &quot;destination_port&quot;: &quot;53&quot;, &quot;protocol&quot;: &quot;udp&quot; }
+</code></pre>
+<ul>
+<li>الأكتر موثوقية في الـ Parsing، وبيدعم الحقول المتداخلة (Nested Objects) والـ Arrays.</li>
+<li>الأقل كفاءة من ناحية الحجم، لكن ده مش مشكلة كبيرة مقارنة بالفايدة.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>الصيغة</th>
+<th>الكفاءة</th>
+<th>الموثوقية</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CSV</td>
+<td>الأعلى</td>
+<td>الأقل (هش لأي تغيير)</td>
+</tr>
+<tr>
+<td>Key-Value Pairs</td>
+<td>متوسطة</td>
+<td>جيدة</td>
+</tr>
+<tr>
+<td>JSON</td>
+<td>الأقل</td>
+<td>الأعلى (يدعم Nested Data)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+بما إن سهولة الـ Parsing لازم تكون الأولوية القصوى في أي نظام هدفه الـ Detection، فـ <strong>JSON هو الخيار المفضل</strong> بشكل عام.</p>
+</blockquote>
+<h2>صيغ خاصة بالـ SIEM: CEF و LEEF</h2>
+<p>بعض الـ SIEMs عرّفوا صيغ خاصة عشان يضمنوا Structure موحد وينسبوا (Attribution) كل رسالة للنظام اللي كتبها.</p>
+<h3>CEF — Common Event Format</h3>
+<p>صيغة مفتوحة بتُستخدم غالبًا مع <strong>ArcSight</strong>.</p>
+<pre><code>Header: CEF:Version|Device Vendor|Device Product|Device Version|Signature ID|Name|Severity|Extension
+</code></pre>
+<h3>LEEF — Log Event Extended Format</h3>
+<p>مستخدمة أساسًا مع <strong>IBM QRadar</strong>.</p>
+<pre><code>Header: LEEF:2.0|Vendor|Product|Version|EventID|Delimiter|Extension
+</code></pre>
+<p>الاتنين بيبدأوا بـ Syslog Header، متبوع بمجموعة حقول مفصولة بعلامة <strong>Pipe (|)</strong> بتحدد النظام المصدر، وبعد كده الرسالة نفسها بصيغة Key-Value.</p>
+<h2>ليه الـ Structure مهم جدًا</h2>
+<p>الـ Structure مهم لسببين رئيسيين:</p>
+<h3>1. سرعة وموثوقية الـ Parsing</h3>
+<p>الـ SIEM مايعملش نسخة من كل Log ويدور فيه زي أمر <strong>grep</strong> كل مرة تبحث؛ ده بيتسمى <strong>Full Text Search</strong> وهو غير كفء جدًا. الطريقة الأفضل إن الـ SIEM يستخرج الحقول المهمة ويكتبها في قاعدة بيانات قابلة للاستعلام بسرعة عالية.</p>
+<h3>2. الـ Rule Matching</h3>
+<p>لو الحقول ماتقدرش تتفصل (Parsed) من الـ Log، فالقواعد (Rules) مش هتقدر تطابقها، وده معناه إن الـ Alert مش هيتفعّل، وده أسوأ نوع خطأ ممكن يحصل: <strong>False Negative</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+من غير Parsing سليم، القواعد مش هتشتغل والبحث هيفشل. لو مفيش سبب قوي لتوفير الـ Bandwidth، اختيار صيغة أكتر Structure دايمًا قرار أفضل.</p>
+</blockquote>
+<h2>الـ SIEM مش زي Google</h2>
+<p>من أهم الدروس اللي لازم تتعلمها كـ Analyst: <strong>البحث في الـ SIEM لازم يكون مُحدد النطاق (Scoped)</strong>.</p>
+<h3>مثال: عايز تدور على &quot;Sara&quot; في لوجات الـ Proxy</h3>
+<table>
+<thead>
+<tr>
+<th>البحث</th>
+<th>الكفاءة</th>
+<th>السبب</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>sara</code></td>
+<td>الأسوأ</td>
+<td>بحث Full Text في كل الحقول وكل أنواع الـ Logs</td>
+</tr>
+<tr>
+<td><code>logs = proxy AND sara</code></td>
+<td>متوسط</td>
+<td>مُحدد بنوع الـ Log بس، لكن بيدور في كل الحقول (URL, HTTP method, إلخ)</td>
+</tr>
+<tr>
+<td><code>logs = proxy AND user=sara</code></td>
+<td>الأفضل</td>
+<td>مُحدد بنوع الـ Log والحقل الصحيح، أسرع بحث ممكن</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+مش كل الحقول بتتفهرس (Indexed) في بعض الـ SIEMs، لأن ده مكلّف جدًا من ناحية الموارد. لازم تعرف أنهي حقول متفهرسة عندك، وتحاول تبحث بيها بس عشان تضمن أسرع نتيجة.</p>
+</blockquote>
+<h2>الـ Log Enrichment</h2>
+<h3>التعريف</h3>
+<p>الـ <strong>Enrichment</strong> هو إضافة معلومات للـ Log لم تكن موجودة أصلًا فيه، بهدف إعطاء Context بيساعد في تفسير الحدث.</p>
+<h3>مثال</h3>
+<pre><code>domain=xyzsite.com, query_type=&quot;A&quot;, source_ip=10.0.10.3
+</code></pre>
+<p>من المعلومة دي بس، صعب تحكم هل الموقع خطر ولا لا. لكن لو الـ SIEM أضاف المعلومات دي تلقائيًا:</p>
+<ul>
+<li>Status = newly observed domain</li>
+<li>Top1M rank = unranked</li>
+<li>Domain created = &lt; 7 days ago</li>
+<li>System status = unpatched</li>
+<li>User = Kyle</li>
+<li>Role = Domain admin</li>
+</ul>
+<p>بقيت الصورة أوضح بكتير، وقدرت تاخد قرار أسرع.</p>
+<blockquote>
+<p>[!TIP]
+الـ Enrichment من أكبر القيم المضافة (Value-adds) اللي الـ SIEM بيقدمها، لأنه بياخد المعلومة الأساسية القليلة ويحولها لصورة كاملة تسهّل عليك الـ Triage السريع. من غير Parsing سليم، الـ Enrichment أصلًا مش هيقدر يشتغل.</p>
+</blockquote>
+<h2>الـ Log Field Normalization</h2>
+<h3>المشكلة</h3>
+<p>مصادر مختلفة للـ Logs بتستخدم أسماء مختلفة لنفس الحقل، زي:</p>
+<ul>
+<li><code>src_ip</code></li>
+<li><code>sourceIP</code></li>
+<li><code>source.ip</code></li>
+</ul>
+<p>كل دول معناهم واحد، لكن مش هتقدر تدور عليهم مرة واحدة من غير Normalization.</p>
+<h3>الحل: Common Information Model (CIM)</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[src_ip] --&gt; D[Common Information Model]
+    B[sourceIP] --&gt; D
+    C[source.ip] --&gt; D
+    D --&gt; E[source_ip]
+</code></pre>
+<p>بدل ما تكتب بحث معقد زي:</p>
+<pre><code>src_ip=1.1.1.1 or sourceIP=1.1.1.1 or source.ip=1.1.1.1
+</code></pre>
+<p>الـ Normalization بيخلي كل المصادر تتوحد تحت اسم موحّد زي <code>source_ip</code>، فتقدر تكتب بحث واحد بس:</p>
+<pre><code>source_ip=1.1.1.1
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+لما تشوف اسم حقل في الـ SIEM، ده ممكن يكون مش نفس الاسم اللي كان مكتوب في الـ Log الخام (Raw Log) بسبب الـ Normalization. لو حاولت تدور على الاسم الموحد جوه الـ Raw Log ومكانش موجود، السبب غالبًا هو ده.</p>
+</blockquote>
+<h2>الـ Normalization عن طريق Categorization</h2>
+<p>نوع تاني من الـ Normalization بياخد Log بيمثل حدث شائع زي &quot;Login&quot; ويحطله <strong>Category</strong> موحدة.</p>
+<h3>مثال: عايز تدور على كل محاولات دخول &quot;Mike&quot;</h3>
+<p><strong>من غير Normalization:</strong></p>
+<pre><code>Windows: event_id=4624 or event_id=4625 AND user:mike
+Linux: &quot;Started session for&quot; AND user:Mike AND process:sshd
+</code></pre>
+<p>وممكن كمان تحتاج تدور في Cloud logs, Appliance logs, وService logs بطرق مختلفة تمامًا.</p>
+<p><strong>مع Normalization:</strong></p>
+<pre><code>category:login AND user:mike
+</code></pre>
+<p>وكل الأحداث من كل المصادر هتظهر فورًا، بغض النظر عن نوع الـ Log الأصلي.</p>
+<blockquote>
+<p>[!TIP]
+لو الـ SIEM بتاعك مش بيدعم الـ Categorization تلقائيًا، فيه طريقة بديلة اسمها <strong>Tagging</strong>: تتأكد إن كل حدث Login بييجي عليه Tag اسمه &quot;login&quot;، وبعدين تقدر تدور بـ <code>tag=login</code> بسهولة.</p>
+</blockquote>
+<h2>تخزين الـ Logs (Log Storage)</h2>
+<p>المرحلة الأخيرة في الـ Pipeline. عمومًا، معظم الحلول بتخزن الـ Logs المتشابهة مع بعض (زي كل الـ Firewall logs في مكان، وكل الـ Windows logs في مكان تاني).</p>
+<h3>مفهوم الـ Index</h3>
+<p>في Splunk مثلًا، بتستخدم مصطلح زي <code>index=ids_logs</code> أو <code>index=windows</code> عشان تحدد مكان البحث. لو ماحددتش، الـ SIEM هيدور في كل الأماكن الممكنة، وده بيبطّئ البحث جدًا.</p>
+<h3>فترات الاحتفاظ (Retention Periods)</h3>
+<p>كل نوع Log ممكن يكون له فترة احتفاظ مختلفة على حسب متطلبات الـ Compliance، زي: &quot;Firewall logs تتمسح بعد أسبوع&quot; لكن &quot;IDS logs تفضل شهر&quot;.</p>
+<h3>مراحل التخزين (Hot/Warm/Cold)</h3>
+<table>
+<thead>
+<tr>
+<th>المرحلة</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SSD (Hot)</td>
+<td>تخزين سريع، بحث سريع جدًا</td>
+</tr>
+<tr>
+<td>Spinning Disk (Warm)</td>
+<td>تخزين أرخص، بحث أبطأ</td>
+</tr>
+<tr>
+<td>Archive/Cold Storage</td>
+<td>أرشفة، غالبًا محتاج إعادة تحميل قبل البحث</td>
+</tr>
+<tr>
+<td>Deletion</td>
+<td>الحذف النهائي</td>
+</tr>
+</tbody></table>
+<h2>دورة حياة الـ Log</h2>
+<p>بمجرد إنشاء الـ Log، بيمر بدورة حياة شبه ثابتة:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Log Written] --&gt; B[New Data: fresh and interesting]
+    B --&gt; C[Old Data: less relevant]
+    C --&gt; D[Archived]
+    D --&gt; E[Deletion]
+</code></pre>
+<ol>
+<li>الـ Log بيتكتب.</li>
+<li>البيانات جديدة ومهمة جدًا للـ Alerting والـ Threat Hunting والـ Incident Response.</li>
+<li>مع مرور الوقت، البيانات بتقل أهميتها وبتقل احتمالية البحث فيها.</li>
+<li>البيانات جدًا قديمة، ممكن تتحول لأرشيف.</li>
+<li>في النهاية، البيانات بتتمسح.</li>
+</ol>
+<blockquote>
+<p>[!IMPORTANT]
+كل ما الـ Log يكبر في العمر، كل ما هيكون أصعب تدور عليه بسرعة، وممكن محتاج خطوات إضافية عشان تسترجعه أصلًا (زي إعادة تحميله من الـ Archive).</p>
+</blockquote>
+<h2>أسئلة لازم تسألها لمهندس الـ SIEM بتاعك</h2>
+<p>عشان تشتغل بأقصى كفاءة كـ Analyst، لازم تعرف إجابات الأسئلة دي:</p>
+<h3>Data Collection</h3>
+<ul>
+<li>إحنا بنجمع Logs من أنهي أنظمة؟ كلها ولا جزء منها؟</li>
+<li>أنهي Channels/Files اللي بنجمعها من كل نوع نظام؟</li>
+<li>إيه الفلاتر المطبّقة، وفين إعداداتها محفوظة؟</li>
+</ul>
+<h3>Data Usage</h3>
+<ul>
+<li>إيه الحقول المتاحة في الـ Common Information Model بتاع الـ SIEM؟</li>
+<li>أنهي حقول متفهرسة (Indexed) وأنهي لأ؟</li>
+</ul>
+<h3>Data Storage</h3>
+<ul>
+<li>إيه فترات الاحتفاظ (Retention Periods) لكل نوع بيانات؟</li>
+<li>إد إيه البيانات بتفضل على Hot Storage قبل ما تنتقل لـ Cold؟</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+واحدة من أخطر الأخطاء إنك تفتكر هجوم معين &quot;ماحصلش&quot; لمجرد إنك مالقيتش Log بيثبته، مع إن السبب الحقيقي إنك أصلًا مش بتجمع الـ Log ده بسبب إعدادات الـ Agent أو الفلترة.</p>
+</blockquote>
+<h2>ملخص الـ Section</h2>
+<ul>
+<li>الـ <strong>Logging Pipeline</strong> بيتكون من: Collection → Parsing/Enrichment → Indexing/Storage → Search/Reporting/Alerting.</li>
+<li>جمع الـ Logs بيتم إما بـ <strong>Agent</strong> أو <strong>Agentless</strong>، وكل طريقة ليها مميزات وعيوب.</li>
+<li>في Windows، أفضل صيغة للتحويل هي <strong>JSON</strong> للحفاظ على دقة البيانات، وأشهر أداة مدمجة هي <strong>WEF</strong>.</li>
+<li>في Linux، الطريقة الأكتر شيوعًا هي استخدام الـ <strong>Syslog Daemon</strong> المدمج زي rsyslog.</li>
+<li>الصيغ المنظمة (CSV, Key-Value, JSON) أفضل بكتير من الـ Unstructured logs، و <strong>JSON هو الأفضل</strong> للـ Parsing.</li>
+<li><strong>CEF</strong> و <strong>LEEF</strong> صيغ خاصة بالـ SIEM بتوفر Attribution واضح للمصدر.</li>
+<li>الـ Structure الجيد هو أساس الـ <strong>Indexing</strong> والـ <strong>Rule Matching</strong>، ومن غيره هتحصل على <strong>False Negatives</strong>.</li>
+<li>البحث في الـ SIEM لازم يكون <strong>مُحدد النطاق (Scoped)</strong> بنوع الـ Log والحقل عشان يكون سريع وفعّال.</li>
+<li><strong>Enrichment</strong> بيضيف Context للـ Log، و <strong>Normalization</strong> بيوحّد أسماء الحقول والفئات (Categories).</li>
+<li>الـ Logs بتمر بدورة حياة من New → Old → Archived → Deleted، وده بيأثر على سرعة البحث فيها.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+We&#39;ll understand the full journey of a log, from the moment it&#39;s created on the endpoint until it&#39;s stored and indexed in the SIEM. We&#39;ll get to know the different collection methods, the types of log formats, the importance of structure in parsing, and the concepts of Enrichment and Normalization, and finally we&#39;ll understand the log&#39;s lifecycle inside storage.</p>
+</blockquote>
+
+<h2>Introduction</h2>
+<p>In this module we&#39;ll study the <strong>Logging Pipeline</strong> in more detail. Even if your job role isn&#39;t SIEM engineering, understanding where logs come from and the stages they pass through is very important. We&#39;ll see how logs are collected, transported, parsed, stored, and indexed, and how all of that affects what we see in the SIEM.</p>
+<p>We&#39;ll also study two very important processes: <strong>Normalization</strong> and <strong>Enrichment</strong>. These two processes add important context to logs, but they can cause confusion if you don&#39;t understand why and how they happen. As an analyst, you need to distinguish between the original source info and the information that was added later.</p>
+<blockquote>
+<p>[!NOTE]
+Without a thorough understanding of the log lifecycle, you&#39;ll easily get confused during an investigation, or you&#39;ll miss a chance to improve the quality of your logs, which leads to losing important detection capabilities.</p>
+</blockquote>
+<h2>The Logging Pipeline</h2>
+<p>After a log is generated on the host or appliance, it has to be moved to a <strong>Log Aggregator</strong>.</p>
+<h3>The Aggregator&#39;s Role</h3>
+<p>The aggregator&#39;s main job is to receive large volumes of logs at high speed, in multiple formats, from many devices at the same time. In some SIEM solutions, more than one host may perform the aggregation role, which helps with scaling and distributing the load geographically.</p>
+<p>In general, the aggregator receives the logs and may perform:</p>
+<ul>
+<li>Parsing.</li>
+<li>Cleaning.</li>
+<li>Enrichment.</li>
+<li>Filtering.</li>
+</ul>
+<p>Then it outputs them to the storage system in a more uniform format.</p>
+<h3>The Role of the Storage and Indexing System</h3>
+<p>After the aggregator, logs move to a host responsible for storage and indexing. This system does most of the heavy lifting to make logs easily searchable, and it performs:</p>
+<ol>
+<li>Parsing, Enrichment, and Normalization (if the aggregator didn&#39;t do them).</li>
+<li>Persistent storage of the data.</li>
+<li>Indexing the content in a database-like structure to make searching and retrieval easier.</li>
+</ol>
+<p>The same system may also handle <strong>Reporting</strong> and <strong>Alerting</strong>, since both are basically searches over the data.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Log Sources] --&gt; B[Log Aggregator]
+    B --&gt; C[Parsing / Enrichment]
+    C --&gt; D[Indexing / Storage]
+    D --&gt; E[Search / Reporting]
+    D --&gt; F[Alerting]
+</code></pre>
+<h2>Log Collection Methods</h2>
+<p>There are two main ways to collect logs from any endpoint:</p>
+<h3>Agent</h3>
+<p>A separate program that runs continuously in the background, whose only job is to reliably collect logs and send them over the network to the Log Aggregator. Its sources:</p>
+<ul>
+<li>Tools built into the Operating System.</li>
+<li>Tools from the SIEM vendor itself.</li>
+<li>Third-party tools.</li>
+</ul>
+<h3>Advantages of Using an Agent</h3>
+<ul>
+<li>It can easily capture more than one log source.</li>
+<li>It can filter messages based on content.</li>
+<li>It can buffer messages.</li>
+<li>It sends data compressed and encrypted.</li>
+</ul>
+<h3>Agentless</h3>
+<p>It doesn&#39;t require installing any separate program on the endpoint, and it comes in two forms:</p>
+<ul>
+<li><strong>Pull</strong> — the central system logs in to the remote device and pulls the data itself.</li>
+<li><strong>Push</strong> — a scheduled script runs periodically on the host and sends the logs out.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[Log Collection Methods] --&gt; B[Agent: OS built-in or third party]
+    A --&gt; C[Agentless: Push via script]
+    A --&gt; D[Agentless: Pull via remote tool]
+    B --&gt; E[Log Aggregator]
+    C --&gt; E
+    D --&gt; E
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Understanding how your logs are collected is the first step to understanding your logging lifecycle, because it&#39;s the first stage that can change the shape of a log through format conversion or by applying filtering rules.</p>
+</blockquote>
+<h2>Log Collection Options in Windows</h2>
+<p>There are several options for collecting logs from Windows systems:</p>
+<h3>SIEM Vendor Agents</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Elastic Beats</td>
+<td>By Elastic</td>
+</tr>
+<tr>
+<td>LogRhythm SysMon</td>
+<td>By LogRhythm</td>
+</tr>
+<tr>
+<td>McAfee SIEM Collector</td>
+<td>By McAfee</td>
+</tr>
+<tr>
+<td>QRadar WinCollect</td>
+<td>By IBM QRadar</td>
+</tr>
+<tr>
+<td>Splunk Universal Forwarder</td>
+<td>By Splunk</td>
+</tr>
+</tbody></table>
+<h3>The Built-in Windows Agent — Windows Event Forwarding (WEF)</h3>
+<ul>
+<li>Present on every machine, and controlled through <strong>GPO</strong>.</li>
+<li>Supports Push/Pull, and is encrypted and compressed.</li>
+<li>Sends events in their <strong>original XML</strong> format to a dedicated machine called the <strong>Windows Event Collector</strong>.</li>
+<li>Forwarded events appear in a channel called <strong>Forwarded Events</strong>, and we still need an agent to collect them from the collector and send them to the SIEM.</li>
+</ul>
+<h3>Third-Party Agents</h3>
+<p>Such as <strong>NXLog</strong>, <strong>Fluentd</strong>, and <strong>Snare</strong> — used if you need more customization than the vendor solution provides.</p>
+<h3>Agentless</h3>
+<p>Uses <strong>PowerShell</strong>, <strong>WMI</strong>, or <strong>MSRPC</strong>. Faster to deploy but harder to configure correctly, and it requires firewall rules and accounts that allow remote login.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Since Windows logs are already highly structured XML, <strong>it&#39;s not advisable</strong> to convert them to a format like Syslog, because that could lose some fidelity. The best option is converting to <strong>JSON</strong>, because it supports nested fields and arrays just like XML.</p>
+</blockquote>
+<h2>Log Collection Options in Linux</h2>
+<p>The options are similar to Windows, but the most common tool is different:</p>
+<ol>
+<li><strong>The built-in Syslog daemon</strong> — such as <strong>Rsyslog</strong>, <strong>Syslog-ng</strong>, and <strong>syslogd</strong>. The most common option, because it&#39;s already on the system, and it&#39;s very easy to add an IP in one line of the configuration to send the logs out.</li>
+<li><strong>SIEM vendor or third-party agents</strong> — such as Beats, Universal Forwarder, NXLog, Fluentd, and NiFi.</li>
+<li><strong>Agentless</strong> — Push/Pull with scripts or remote login.</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+Unlike Windows, where the <strong>WEF</strong> solution is very complex to set up (it needs Event Sources, Collectors, and GPOs), in Linux just editing one line in the configuration file makes the daemon send logs out. That&#39;s why using the built-in Syslog daemon is far more common than any other solution.</p>
+</blockquote>
+<h2>Unstructured Logs</h2>
+<p>One of the most important factors affecting the Logging Pipeline is the <strong>log format</strong>.</p>
+<h3>The Problem</h3>
+<p>Many logs start with a Syslog header, but the message part itself varies a lot. The worst case is the <strong>Unstructured &quot;Sentence&quot; Type Log</strong>.</p>
+<h3>Example</h3>
+<pre><code>Dec 29 07:23:51 ubuntu dhclient[75879]: bound to 192.168.42.161 -- renewal in 703 seconds.
+Dec 29 08:17:59 ubuntu CRON[55171]: pam_unix(cron:session): session opened for user root by (uid=0)
+Dec 29 09:08:01 ubuntu sudo: student : TTY=pts/2 ; PWD=/var/log ; USER=root ; COMMAND=/usr/sbin/service sshd start
+</code></pre>
+<p>To build a parser for this example, you&#39;d need to know every possible message each program might write, where the important information is, and how to extract it reliably, while watching out for optional fields and any future change in the log&#39;s format. The end result is usually unreliable parsing and the loss of important data.</p>
+<blockquote>
+<p>[!WARNING]
+When more than one program writes logs in different formats to the same file, the messages get mixed together like the example above, which makes parsing much, much harder.</p>
+</blockquote>
+<h2>Structured Log Formats</h2>
+<p>The preferred formats are those with a predictable structure. The three most popular formats are:</p>
+<h3>Comma Separated Value (CSV)</h3>
+<pre><code>192.168.1.1,8.8.8.8,55001,53,udp
+</code></pre>
+<ul>
+<li>The most efficient, because it&#39;s the format with the least formatting.</li>
+<li>Its downside is that it&#39;s <strong>fragile</strong> to any change in the order or number of columns.</li>
+</ul>
+<h3>Key-Value Pairs</h3>
+<pre><code>source_ip=192.168.1.1, destination_ip=8.8.8.8, source_port=55001, destination_port=53, protocol=udp
+</code></pre>
+<ul>
+<li>More flexible: you can add, remove, or reorder fields without affecting parsing.</li>
+<li>A good compromise between efficiency and reliability.</li>
+</ul>
+<h3>JSON</h3>
+<pre><code class="language-json">{ &quot;source_ip&quot;: &quot;192.168.1.1&quot;, &quot;destination_ip&quot;: &quot;8.8.8.8&quot;, &quot;source_port&quot;: &quot;55001&quot;, &quot;destination_port&quot;: &quot;53&quot;, &quot;protocol&quot;: &quot;udp&quot; }
+</code></pre>
+<ul>
+<li>The most reliable for parsing, and it supports nested objects and arrays.</li>
+<li>The least efficient in terms of size, but that&#39;s not a big problem compared to the benefit.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Efficiency</th>
+<th>Reliability</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CSV</td>
+<td>Highest</td>
+<td>Lowest (fragile to any change)</td>
+</tr>
+<tr>
+<td>Key-Value Pairs</td>
+<td>Medium</td>
+<td>Good</td>
+</tr>
+<tr>
+<td>JSON</td>
+<td>Lowest</td>
+<td>Highest (supports nested data)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Since ease of parsing should be the top priority in any system whose goal is detection, <strong>JSON is the preferred choice</strong> overall.</p>
+</blockquote>
+<h2>SIEM-Specific Formats: CEF and LEEF</h2>
+<p>Some SIEMs defined their own formats to guarantee a uniform structure and to attribute each message to the system that wrote it.</p>
+<h3>CEF — Common Event Format</h3>
+<p>An open format, mostly used with <strong>ArcSight</strong>.</p>
+<pre><code>Header: CEF:Version|Device Vendor|Device Product|Device Version|Signature ID|Name|Severity|Extension
+</code></pre>
+<h3>LEEF — Log Event Extended Format</h3>
+<p>Used mainly with <strong>IBM QRadar</strong>.</p>
+<pre><code>Header: LEEF:2.0|Vendor|Product|Version|EventID|Delimiter|Extension
+</code></pre>
+<p>Both start with a Syslog header, followed by a set of fields separated by a <strong>Pipe (|)</strong> that identify the source system, and then the message itself in key-value format.</p>
+<h2>Why Structure Matters So Much</h2>
+<p>Structure matters for two main reasons:</p>
+<h3>1. Parsing Speed and Reliability</h3>
+<p>The SIEM doesn&#39;t keep a copy of every log and scan through it like the <strong>grep</strong> command every time you search; that&#39;s called <strong>Full Text Search</strong>, and it&#39;s very inefficient. The better approach is for the SIEM to extract the important fields and write them into a database that can be queried at high speed.</p>
+<h3>2. Rule Matching</h3>
+<p>If fields can&#39;t be parsed out of the log, rules won&#39;t be able to match them, which means the alert won&#39;t fire — and that&#39;s the worst kind of error there is: a <strong>False Negative</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Without proper parsing, rules won&#39;t work and searches will fail. Unless there&#39;s a strong reason to save bandwidth, choosing a more structured format is always the better decision.</p>
+</blockquote>
+<h2>The SIEM Is Not Google</h2>
+<p>One of the most important lessons to learn as an analyst: <strong>searches in the SIEM must be scoped</strong>.</p>
+<h3>Example: You Want to Look for &quot;Sara&quot; in the Proxy Logs</h3>
+<table>
+<thead>
+<tr>
+<th>Search</th>
+<th>Efficiency</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>sara</code></td>
+<td>Worst</td>
+<td>Full text search across all fields and all log types</td>
+</tr>
+<tr>
+<td><code>logs = proxy AND sara</code></td>
+<td>Medium</td>
+<td>Scoped to the log type only, but searches all fields (URL, HTTP method, etc.)</td>
+</tr>
+<tr>
+<td><code>logs = proxy AND user=sara</code></td>
+<td>Best</td>
+<td>Scoped to the log type and the correct field — the fastest search possible</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Not all fields are indexed in some SIEMs, because that&#39;s very costly in terms of resources. You need to know which fields are indexed in your environment and try to search using only those to get the fastest results.</p>
+</blockquote>
+<h2>Log Enrichment</h2>
+<h3>Definition</h3>
+<p><strong>Enrichment</strong> is adding information to a log that wasn&#39;t originally in it, in order to provide context that helps interpret the event.</p>
+<h3>Example</h3>
+<pre><code>domain=xyzsite.com, query_type=&quot;A&quot;, source_ip=10.0.10.3
+</code></pre>
+<p>From this information alone, it&#39;s hard to judge whether the site is dangerous or not. But if the SIEM automatically adds this information:</p>
+<ul>
+<li>Status = newly observed domain</li>
+<li>Top1M rank = unranked</li>
+<li>Domain created = &lt; 7 days ago</li>
+<li>System status = unpatched</li>
+<li>User = Kyle</li>
+<li>Role = Domain admin</li>
+</ul>
+<p>The picture becomes much clearer, and you can make a decision faster.</p>
+<blockquote>
+<p>[!TIP]
+Enrichment is one of the biggest value-adds the SIEM provides, because it takes the small amount of basic information and turns it into a complete picture that makes quick triage easier for you. Without proper parsing, enrichment can&#39;t work at all.</p>
+</blockquote>
+<h2>Log Field Normalization</h2>
+<h3>The Problem</h3>
+<p>Different log sources use different names for the same field, such as:</p>
+<ul>
+<li><code>src_ip</code></li>
+<li><code>sourceIP</code></li>
+<li><code>source.ip</code></li>
+</ul>
+<p>All of these mean the same thing, but you won&#39;t be able to search for them all at once without normalization.</p>
+<h3>The Solution: Common Information Model (CIM)</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[src_ip] --&gt; D[Common Information Model]
+    B[sourceIP] --&gt; D
+    C[source.ip] --&gt; D
+    D --&gt; E[source_ip]
+</code></pre>
+<p>Instead of writing a complex search like:</p>
+<pre><code>src_ip=1.1.1.1 or sourceIP=1.1.1.1 or source.ip=1.1.1.1
+</code></pre>
+<p>Normalization unifies all sources under a single name such as <code>source_ip</code>, so you can write just one search:</p>
+<pre><code>source_ip=1.1.1.1
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+When you see a field name in the SIEM, it may not be the same name that was written in the raw log, because of normalization. If you try to search for the normalized name inside the raw log and it isn&#39;t there, that&#39;s most likely the reason.</p>
+</blockquote>
+<h2>Normalization Through Categorization</h2>
+<p>Another type of normalization takes a log that represents a common event, such as a &quot;Login,&quot; and assigns it a unified <strong>Category</strong>.</p>
+<h3>Example: You Want to Find All of &quot;Mike&#39;s&quot; Login Attempts</h3>
+<p><strong>Without normalization:</strong></p>
+<pre><code>Windows: event_id=4624 or event_id=4625 AND user:mike
+Linux: &quot;Started session for&quot; AND user:Mike AND process:sshd
+</code></pre>
+<p>And you may also need to search Cloud logs, Appliance logs, and Service logs in completely different ways.</p>
+<p><strong>With normalization:</strong></p>
+<pre><code>category:login AND user:mike
+</code></pre>
+<p>And all the events from every source will show up instantly, regardless of the original log type.</p>
+<blockquote>
+<p>[!TIP]
+If your SIEM doesn&#39;t support categorization automatically, there&#39;s an alternative called <strong>Tagging</strong>: you make sure every login event gets a tag called &quot;login,&quot; and then you can easily search with <code>tag=login</code>.</p>
+</blockquote>
+<h2>Log Storage</h2>
+<p>The final stage in the pipeline. In general, most solutions store similar logs together (for example, all Firewall logs in one place and all Windows logs in another).</p>
+<h3>The Concept of an Index</h3>
+<p>In Splunk, for example, you use a term like <code>index=ids_logs</code> or <code>index=windows</code> to specify where to search. If you don&#39;t specify one, the SIEM will search every possible location, which slows the search down a lot.</p>
+<h3>Retention Periods</h3>
+<p>Each log type may have a different retention period depending on compliance requirements, such as &quot;Firewall logs are deleted after a week&quot; but &quot;IDS logs are kept for a month.&quot;</p>
+<h3>Storage Tiers (Hot/Warm/Cold)</h3>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SSD (Hot)</td>
+<td>Fast storage, very fast search</td>
+</tr>
+<tr>
+<td>Spinning Disk (Warm)</td>
+<td>Cheaper storage, slower search</td>
+</tr>
+<tr>
+<td>Archive/Cold Storage</td>
+<td>Archiving; usually needs to be reloaded before searching</td>
+</tr>
+<tr>
+<td>Deletion</td>
+<td>Permanent deletion</td>
+</tr>
+</tbody></table>
+<h2>The Log Lifecycle</h2>
+<p>Once a log is created, it goes through a fairly fixed lifecycle:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Log Written] --&gt; B[New Data: fresh and interesting]
+    B --&gt; C[Old Data: less relevant]
+    C --&gt; D[Archived]
+    D --&gt; E[Deletion]
+</code></pre>
+<ol>
+<li>The log is written.</li>
+<li>The data is new and very important for Alerting, Threat Hunting, and Incident Response.</li>
+<li>Over time, the data becomes less important and less likely to be searched.</li>
+<li>Very old data may be moved to an archive.</li>
+<li>Eventually, the data is deleted.</li>
+</ol>
+<blockquote>
+<p>[!IMPORTANT]
+The older a log gets, the harder it is to search for it quickly, and you may need extra steps just to retrieve it (such as reloading it from the archive).</p>
+</blockquote>
+<h2>Questions to Ask Your SIEM Engineer</h2>
+<p>To work at maximum efficiency as an analyst, you need to know the answers to these questions:</p>
+<h3>Data Collection</h3>
+<ul>
+<li>Which systems are we collecting logs from? All of them, or only some?</li>
+<li>Which channels/files are we collecting from each type of system?</li>
+<li>What filters are applied, and where are their settings stored?</li>
+</ul>
+<h3>Data Usage</h3>
+<ul>
+<li>What fields are available in the SIEM&#39;s Common Information Model?</li>
+<li>Which fields are indexed and which aren&#39;t?</li>
+</ul>
+<h3>Data Storage</h3>
+<ul>
+<li>What are the retention periods for each type of data?</li>
+<li>How long does data stay on Hot Storage before it moves to Cold?</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+One of the most dangerous mistakes is thinking a particular attack &quot;didn&#39;t happen&quot; just because you didn&#39;t find a log proving it, when the real reason is that you&#39;re not collecting that log in the first place because of the agent&#39;s settings or filtering.</p>
+</blockquote>
+<h2>Section Summary</h2>
+<ul>
+<li>The <strong>Logging Pipeline</strong> consists of: Collection → Parsing/Enrichment → Indexing/Storage → Search/Reporting/Alerting.</li>
+<li>Logs are collected either with an <strong>Agent</strong> or <strong>Agentless</strong>, and each method has its pros and cons.</li>
+<li>In Windows, the best format to convert to is <strong>JSON</strong> to preserve data fidelity, and the most popular built-in tool is <strong>WEF</strong>.</li>
+<li>In Linux, the most common method is using the built-in <strong>Syslog Daemon</strong>, such as rsyslog.</li>
+<li>Structured formats (CSV, Key-Value, JSON) are much better than unstructured logs, and <strong>JSON is the best</strong> for parsing.</li>
+<li><strong>CEF</strong> and <strong>LEEF</strong> are SIEM-specific formats that provide clear attribution of the source.</li>
+<li>Good structure is the foundation of <strong>Indexing</strong> and <strong>Rule Matching</strong>; without it you&#39;ll get <strong>False Negatives</strong>.</li>
+<li>Searches in the SIEM must be <strong>scoped</strong> by log type and field to be fast and effective.</li>
+<li><strong>Enrichment</strong> adds context to the log, and <strong>Normalization</strong> unifies field names and categories.</li>
+<li>Logs go through a lifecycle of New → Old → Archived → Deleted, which affects how fast they can be searched.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/interpreting-important-events/"><small>Previous</small>Interpreting Important Events</a>
+        
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

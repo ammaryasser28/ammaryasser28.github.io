@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnostic Tools — Ping &amp; Traceroute | Pre-Security | Bn Yasser</title>
+<meta name="description" content="An explanation of the basic diagnostic tools, such as ping, traceroute, and loopback, that help you understand the state of the network, test…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/diagnostic-tools-ping-and-traceroute/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/diagnostic-tools-ping-and-traceroute/">
+<meta property="og:title" content="Diagnostic Tools — Ping &amp; Traceroute | Blue Team Notes">
+<meta property="og:description" content="An explanation of the basic diagnostic tools, such as ping, traceroute, and loopback, that help you understand the state of the network, test…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/diagnostic-tools-ping-and-traceroute.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Diagnostic Tools — Ping &amp; Traceroute, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Diagnostic Tools — Ping & Traceroute","description":"An explanation of the basic diagnostic tools, such as ping, traceroute, and loopback, that help you understand the state of the network, test…","url":"https://ammaryasser28.github.io/notes/pre-security/diagnostic-tools-ping-and-traceroute/","image":"https://ammaryasser28.github.io/og/pre-security/diagnostic-tools-ping-and-traceroute.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-12-04"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Diagnostic Tools — Ping & Traceroute","item":"https://ammaryasser28.github.io/notes/pre-security/diagnostic-tools-ping-and-traceroute/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Diagnostic Tools — Ping &amp; Traceroute</li></ol></nav>
+      <header class="note-head"><h1>Diagnostic Tools — Ping &amp; Traceroute</h1>
+        <p class="meta">Pre-Security · TCP-IP &amp; the Packet Journey · Note 26 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>شرح أدوات التشخيص الأساسية زي ping وtraceroute وloopback اللي بتساعدك تفهم حالة الشبكة، تختبر الاتصال، وتحدد مكان المشكلة بسرعة.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Diagnostic Tools</h2>
+<h3>Ping</h3>
+<p>الـ <strong>Ping</strong> هو أبسط Tool لاختبار الاتصال بين جهازين أو للتأكد إن جهاز معين متاح.</p>
+<p><strong>بيشتغل إزاي؟</strong></p>
+<ol>
+<li>بيعمل <strong>ICMP Echo Request</strong> Packet ويبعته للـ Target</li>
+<li>الـ Target بيرد بـ <strong>ICMP Echo Reply</strong></li>
+<li>الـ Tool بيحسب الـ Round-Trip Time (RTT)</li>
+</ol>
+<pre><code class="language-bash"># مثال
+ping google.com
+ping 8.8.8.8
+</code></pre>
+<p><strong>الاستخدامات:</strong></p>
+<ul>
+<li>اختبار إن الجهاز متاح</li>
+<li>قياس الـ Latency (التأخير)</li>
+<li>Troubleshooting مشاكل الشبكة</li>
+</ul>
+<hr>
+<h3>Traceroute / Tracert</h3>
+<p>الـ <strong>Traceroute</strong> (Linux/Mac) أو <strong>Tracert</strong> (Windows) بيساعدك تكتشف <strong>المسار الفعلي</strong> اللي الـ Packets بتأخده بين جهازين.</p>
+<p><strong>إزاي بيشتغل؟</strong></p>
+<p>بيعبث بالـ <strong>TTL Field</strong> في الـ IP Header:</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant PC as Your PC
+    participant R1 as Router 1
+    participant R2 as Router 2
+    participant Dest as Destination
+
+    PC-&gt;&gt;R1: Packet TTL=1
+    R1-&gt;&gt;PC: ICMP Time Exceeded (من IP بتاع R1)
+    PC-&gt;&gt;R2: Packet TTL=2
+    R2-&gt;&gt;PC: ICMP Time Exceeded (من IP بتاع R2)
+    PC-&gt;&gt;Dest: Packet TTL=3
+    Dest-&gt;&gt;PC: ICMP Echo Reply (وصلنا!)
+</code></pre>
+<ol>
+<li>بيبعت Packet بـ TTL=1 → الأول Router يحذفه ويبعت ICMP Time Exceeded مع IP بتاعه</li>
+<li>بيبعت Packet بـ TTL=2 → التاني Router يحذفه ويبعت ICMP Time Exceeded مع IP بتاعه</li>
+<li>وهكذا لحد ما يوصل للـ Destination</li>
+</ol>
+<pre><code class="language-bash"># Windows
+tracert google.com
+
+# Linux / Mac
+traceroute google.com
+</code></pre>
+<blockquote>
+<p>[!TIP]
+الـ Traceroute مفيد جداً كـ Security Analyst عشان تشوف لو في Hop غريب في المسار أو لو الـ Traffic بيعدي على شبكة مش المفروض تعدي عليها.</p>
+</blockquote>
+<hr>
+<h3>Loopback Address</h3>
+<p>الـ <strong>Loopback Address</strong> هو <code>127.0.0.1</code> — أي Packet بتبعته لده بيتبعت لنفس جهازك.</p>
+<p><strong>الاستخدامات:</strong></p>
+<ul>
+<li>الـ Services الداخلية في جهازك بتتكلم مع بعض باستخدامه</li>
+<li>Testing التطبيقات محلياً من غير ما تحتاج شبكة</li>
+</ul>
+<pre><code class="language-bash">ping 127.0.0.1
+# لو رجعت رد = الـ Network Stack على جهازك شغّال صح
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+الـ Loopback Address هو <strong>أكتر IP Address استخداماً في العالم</strong> لأن أي كومبيوتر شغّال بيستخدمه داخلياً.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<p><strong>Category 7 — Diagnostic Tools:</strong></p>
+<ul>
+<li><code>ping</code> لاختبار الاتصال</li>
+<li><code>traceroute</code> / <code>tracert</code> لمعرفة مسار الـ Packets</li>
+<li><code>127.0.0.1</code> هو الـ Loopback Address لجهازك</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+An explanation of the basic diagnostic tools, such as ping, traceroute, and loopback, that help you understand the state of the network, test connectivity, and quickly pinpoint where a problem is.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Diagnostic Tools</h2>
+<h3>Ping</h3>
+<p><strong>Ping</strong> is the simplest tool for testing connectivity between two devices or for confirming that a specific device is available.</p>
+<p><strong>How does it work?</strong></p>
+<ol>
+<li>It creates an <strong>ICMP Echo Request</strong> packet and sends it to the target</li>
+<li>The target replies with an <strong>ICMP Echo Reply</strong></li>
+<li>The tool calculates the Round-Trip Time (RTT)</li>
+</ol>
+<pre><code class="language-bash"># Example
+ping google.com
+ping 8.8.8.8
+</code></pre>
+<p><strong>Uses:</strong></p>
+<ul>
+<li>Testing whether a device is available</li>
+<li>Measuring latency (delay)</li>
+<li>Troubleshooting network problems</li>
+</ul>
+<hr>
+<h3>Traceroute / Tracert</h3>
+<p><strong>Traceroute</strong> (Linux/Mac) or <strong>Tracert</strong> (Windows) helps you discover the <strong>actual path</strong> packets take between two devices.</p>
+<p><strong>How does it work?</strong></p>
+<p>It manipulates the <strong>TTL Field</strong> in the IP header:</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant PC as Your PC
+    participant R1 as Router 1
+    participant R2 as Router 2
+    participant Dest as Destination
+
+    PC-&gt;&gt;R1: Packet TTL=1
+    R1-&gt;&gt;PC: ICMP Time Exceeded (from the IP of R1)
+    PC-&gt;&gt;R2: Packet TTL=2
+    R2-&gt;&gt;PC: ICMP Time Exceeded (from the IP of R2)
+    PC-&gt;&gt;Dest: Packet TTL=3
+    Dest-&gt;&gt;PC: ICMP Echo Reply (Arrived!)
+</code></pre>
+<ol>
+<li>It sends a packet with TTL=1 → the first router drops it and sends back ICMP Time Exceeded with its IP</li>
+<li>It sends a packet with TTL=2 → the second router drops it and sends back ICMP Time Exceeded with its IP</li>
+<li>And so on, until it reaches the destination</li>
+</ol>
+<pre><code class="language-bash"># Windows
+tracert google.com
+
+# Linux / Mac
+traceroute google.com
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Traceroute is very useful for a security analyst, because it lets you see whether there&#39;s a strange hop in the path or whether the traffic is passing through a network it shouldn&#39;t be passing through.</p>
+</blockquote>
+<hr>
+<h3>Loopback Address</h3>
+<p>The <strong>Loopback Address</strong> is <code>127.0.0.1</code>: any packet you send to it is sent back to your own device.</p>
+<p><strong>Uses:</strong></p>
+<ul>
+<li>Internal services on your device use it to talk to each other</li>
+<li>Testing applications locally without needing a network</li>
+</ul>
+<pre><code class="language-bash">ping 127.0.0.1
+# If you get a reply = the network stack on your device is working correctly
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+The Loopback Address is <strong>the most used IP address in the world</strong>, because every running computer uses it internally.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<p><strong>Category 7 — Diagnostic Tools:</strong></p>
+<ul>
+<li><code>ping</code> for testing connectivity</li>
+<li><code>traceroute</code> / <code>tracert</code> for finding the path packets take</li>
+<li><code>127.0.0.1</code> is your device&#39;s Loopback Address</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/lan-wan-routers-switches-and-arp/"><small>Previous</small>LAN, WAN, Routers, Switches &amp; ARP</a>
+        <a class="next" href="notes/pre-security/dhcp/"><small>Next</small>DHCP</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

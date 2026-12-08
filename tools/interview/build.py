@@ -66,5 +66,12 @@ print('unused diagrams', set(DG) - seen - DROP)
 print(collections.Counter(x['topic'] for x in out)); print(collections.Counter(x['level'] for x in out)); print(collections.Counter(x['src'] for x in out))
 data = {'updated': '2026-12-06', 'topics': [{'id': a, 'en': b, 'ar': c} for a, b, c in TOPICS], 'questions': out}
 assert {x['topic'] for x in out} <= {t[0] for t in TOPICS}
-json.dump(data, open(os.path.join(ROOT, 'data/interview.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-import os; print(os.path.getsize(os.path.join(ROOT, 'data/interview.json')))
+# Three files, so a visitor downloads one language, not both: data/interview.json (topics, and each question
+# without its text), data/interview.en.json and data/interview.ar.json (each question's text, by id).
+# assets/app.js loads the core and the language on screen, and the other language only for a search.
+core = {**data, 'questions': [{k: v for k, v in q.items() if k not in ('en', 'ar')} for q in out]}
+json.dump(core, open(os.path.join(ROOT, 'data/interview.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+for lang in ('en', 'ar'):
+    json.dump({q['id']: q[lang] for q in out}, open(os.path.join(ROOT, f'data/interview.{lang}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+for f in ('interview.json', 'interview.en.json', 'interview.ar.json'):
+    print(f, os.path.getsize(os.path.join(ROOT, 'data', f)))

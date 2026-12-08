@@ -7,6 +7,7 @@
   const PHOTO = 'https://github.com/ammaryasser28.png?size=240';
   let DATA = null;
   let INDEX = [];
+  let WRITEUPS = []; // data/writeups.json: investigation and lab write-ups, shown once there is at least one
   let DIAGRAMS = 658; // replaced by the sum of each course repo's .site/meta.json, or the site's diagrams/meta.json
   const noteCache = new Map();
   const V = window.Visuals;
@@ -15,6 +16,8 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const enc = (path) => path.split('/').map(encodeURIComponent).join('/');
   const minutes = (w) => Math.max(1, Math.round(w / 200));
+  // "2026-12-04" as "4 Dec 2026"
+  const fmtDate = (d) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
   const trackBy = (slug) => DATA.tracks.find((t) => t.slug === slug);
   // "You are here": a home button, then a pill for each level above this page, then the page itself.
   // Always left to right, also on an Arabic note. `extra` is anything to put at the far end.
@@ -27,7 +30,21 @@
         </ol>${extra}
       </nav>`;
   const courseCrumb = (t) => ({ href: `?t=${t.slug}`, label: t.name, c: t.slug, num: DATA.tracks.indexOf(t) + 1 });
-  const noteHref = (t, path) => `?t=${t.slug}&n=${encodeURIComponent(path)}`;
+  // every note has its own page, /notes/<course>/<slug>/ (tools/pages.mjs writes a ready-made copy for
+  // search engines and link previews); a note the index has no slug for yet keeps the ?t=&n= address
+  const SLUG = new Map(), BYSLUG = new Map();
+  const NOTE_PATH = /^\/notes\/([a-z0-9-]+)\/([a-z0-9-]+)\/?$/;
+  const noteHref = (t, path) => { const s = SLUG.get(`${t.slug}|${path}`); return s ? `notes/${t.slug}/${s}/` : `?t=${t.slug}&n=${encodeURIComponent(path)}`; };
+  // the page's parameters, read from ?t=&n= or from a note's own address
+  function qp() {
+    const p = new URLSearchParams(location.search);
+    const m = NOTE_PATH.exec(location.pathname);
+    if (m && !p.get('n')) {
+      const path = BYSLUG.get(`${m[1]}|${m[2]}`);
+      if (path) { p.set('t', m[1]); p.set('n', path); } else if (DATA) p.set('t', '-missing');
+    }
+    return p;
+  }
   // an "Overview" note is named after its folder ("Transport Layer"), wherever the note is named on its own
   const nameOf = (n) => (n && /^overview$/i.test(String(n.title).trim()) && n.sub && n.sub.length ? n.sub[n.sub.length - 1] : n.title);
   const flatNotes = (t) => t.sections.flatMap((s) => s.notes.map((n) => ({ ...n, section: s.name })));
@@ -55,7 +72,7 @@
   document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.lang === LANG) return;
     LANG = b.dataset.lang; store.set('lang', LANG); setLangUI();
-    if (DATA) { const y = scrollY; route(true); if (!new URLSearchParams(location.search).get('n')) setTimeout(() => scrollTo(0, y), 0); }
+    if (DATA) { const y = scrollY; route(true); if (!qp().get('n')) setTimeout(() => scrollTo(0, y), 0); }
   }));
   const key = (t, path) => `${t.slug}|${path}`;
 
@@ -95,7 +112,7 @@
     STARS = had ? STARS.filter((x) => x.k !== k) : [{ ...e, k, at: Date.now() }, ...STARS];
     store.set('stars', STARS);
     renderNav();
-    const p = new URLSearchParams(location.search);
+    const p = qp();
     if (p.has('starred') || (!p.get('t') && !p.has('courses') && !p.has('whoami') && !p.has('interview'))) { const y = scrollY; route(true); scrollTo(0, y); return; }
     document.querySelectorAll('[data-star]').forEach((x) => {
       if (x.dataset.star !== k) return;
@@ -137,6 +154,8 @@
 
   function buildIndex() {
     TITLES = null;
+    SLUG.clear(); BYSLUG.clear();
+    DATA.tracks.forEach((t) => flatNotes(t).forEach((n) => { if (n.slug) { SLUG.set(`${t.slug}|${n.path}`, n.slug); BYSLUG.set(`${t.slug}|${n.slug}`, n.path); } }));
     INDEX = DATA.tracks.flatMap((t) => flatNotes(t).map((n) => ({
       track: t, note: n, hay: [nameOf(n), n.section, ...n.sub, t.name].join(' ').toLowerCase(),
     })));
@@ -174,6 +193,9 @@
     chev: '<path d="m15 6-6 6 6 6"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/>',
+    pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+    quote: '<path d="M9 7H6a2 2 0 0 0-2 2v3h5v5H4M20 7h-3a2 2 0 0 0-2 2v3h5v5h-5"/>',
     layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
     diagram: '<rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M6 9v3h12V9M12 12v3"/>',
     notes: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
@@ -245,13 +267,15 @@
   }
   function renderNav() {
     if (!DATA) return;
-    const p = new URLSearchParams(location.search);
+    const p = qp();
     const cur = p.get('t'), curNote = p.get('n');
     const onCourses = p.has('courses') && !cur;
     const onMe = p.has('whoami') && !cur;
     const onStars = p.has('starred') && !cur;
     const onIv = p.has('interview') && !cur;
-    const onHome = !cur && !onCourses && !onMe && !onStars && !onIv;
+    const onNew = p.has('new') && !cur;
+    const onWu = p.has('writeups') && !cur;
+    const onHome = !cur && !onCourses && !onMe && !onStars && !onIv && !onNew && !onWu;
     if (!onCourses) coursesFold = null;
     const open = coursesFold === null ? (onCourses || !!cur) : !coursesFold;
     const animate = open && !coursesWasOpen;
@@ -283,6 +307,8 @@
         }).join('')}
         </div></div>
         <a class="nav-item nav-iv${onIv ? ' active' : ''}" href="?interview" title="Interview questions from the notes and real SOC interviews">${ic('qa')}<span>Interview Questions</span></a>
+        ${WRITEUPS.length ? `<a class="nav-item nav-wu${onWu ? ' active' : ''}" href="?writeups" title="Investigations and lab write-ups">${ic('pen')}<span>Write-ups</span><span class="nc-count">${WRITEUPS.length}</span></a>` : ''}
+        <a class="nav-item nav-new${onNew ? ' active' : ''}" href="?new" title="The newest and most recently updated notes">${ic('spark')}<span>What's new</span></a>
       </nav>`;
     navEl.querySelector('.collapse').addEventListener('click', () => {
       const c = document.body.classList.toggle('nav-collapsed');
@@ -330,21 +356,33 @@
     const next = curT === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('theme', next); } catch (e) { /* storage unavailable */ }
-    if (DATA && new URLSearchParams(location.search).get('n') && document.querySelector('.diagram')) {
+    if (DATA && qp().get('n') && document.querySelector('.diagram')) {
       const y = scrollY; route(); setTimeout(() => scrollTo(0, y), 60);
     }
   });
 
   /* ---------- routing ---------- */
-  function go(href) { history.pushState({}, '', new URL(href, location.href)); route(); }
+  function go(href) { history.pushState({}, '', new URL(href, document.baseURI)); route(); }
+  // the pages this script draws: the dashboard with its ?parameters, and each note's own address
+  const ownPage = (u) => u.origin === location.origin && (u.pathname === '/' || u.pathname === '/index.html' || NOTE_PATH.test(u.pathname));
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a');
-    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
-    const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || url.pathname !== location.pathname) return;
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return;
+    const raw = a.getAttribute('href') || '';
+    // a link to a part of this page ("#section") stays on this page, whatever the page's address
+    if (raw.startsWith('#')) {
+      e.preventDefault();
+      closeNav();
+      if (raw === '#main') { main.focus(); scrollTo(0, 0); return; }
+      scrollToHash(raw);
+      history.replaceState(history.state, '', location.pathname + location.search + raw);
+      return;
+    }
+    const url = new URL(a.href, document.baseURI);
+    if (!ownPage(url)) return;
     e.preventDefault();
     closeNav();
-    if (url.search === location.search && url.hash) { scrollToHash(url.hash); history.replaceState({}, '', url); return; }
+    if (url.pathname === location.pathname && url.search === location.search && url.hash) { scrollToHash(url.hash); history.replaceState({}, '', url); return; }
     go(url.href);
   });
   addEventListener('popstate', () => route());
@@ -394,7 +432,9 @@
 
   function route(quiet) {
     if (!quiet) setTimeout(track, 0);
-    const p = new URLSearchParams(location.search);
+    // an address the site doesn't have (404.html serves the site for any of them)
+    if (!ownPage(location)) { canonical('./'); renderNav(); return renderMissing(); }
+    const p = qp();
     const to = p.get('t') && p.get('n') && MOVED[`${p.get('t')}|${p.get('n')}`];
     if (to && !(trackBy(p.get('t')) && flatNotes(trackBy(p.get('t'))).some((x) => x.path === p.get('n')))) {
       const [mt, ...rest] = to.split('|');
@@ -403,6 +443,10 @@
     }
     const t = p.get('t') && trackBy(p.get('t'));
     const n = p.get('n');
+    // an old ?t=&n= link moves to the note's own address, the one worth sharing
+    const pretty = t && n && SLUG.get(`${t.slug}|${n}`);
+    if (pretty && !NOTE_PATH.test(location.pathname)) history.replaceState(history.state, '', new URL(`notes/${t.slug}/${pretty}/${location.hash}`, document.baseURI));
+    canonical(pretty ? `notes/${t.slug}/${pretty}/` : canonicalSearch(p));
     renderNav();
     if (t && n) return renderNote(t, n);
     if (t) return renderTrack(t);
@@ -410,8 +454,21 @@
     if (p.has('courses')) return renderCourses();
     if (p.has('whoami')) return renderWhoami();
     if (p.has('interview')) return renderInterview();
+    if (p.has('new')) return renderNew();
+    if (p.has('writeups')) return renderWriteups();
     if (p.has('starred')) return renderStarred();
     renderHome();
+  }
+  // tells search engines which address is the real one for this page
+  function canonical(rel) {
+    let l = document.querySelector('link[rel="canonical"]');
+    if (!l) { l = document.createElement('link'); l.rel = 'canonical'; document.head.appendChild(l); }
+    l.href = new URL(rel, 'https://ammaryasser28.github.io/').href;
+  }
+  function canonicalSearch(p) {
+    const keep = ['t', 'courses', 'whoami', 'interview', 'new', 'writeups'].filter((k) => p.has(k));
+    if (!keep.length || (p.get('t') && !trackBy(p.get('t')))) return './';
+    return `?${keep.map((k) => (p.get(k) ? `${k}=${encodeURIComponent(p.get(k))}` : k)).join('&')}`;
   }
   function setTitle(s) { document.title = s ? `${s} | Bn Yasser` : 'Bn Yasser | Blue Team Notes'; }
 
@@ -492,9 +549,96 @@ ${trail([], 'Courses')}
           </li>`; }).join('')}
         </ul>`;
   let starFilter = '';
+  /* ---------- what's new: the newest notes and the latest edits, from the course repos' history ---------- */
+  function renderNew() {
+    setTitle("What's new");
+    const all = DATA.tracks.flatMap((t) => flatNotes(t).map((n) => ({ t, n })));
+    const dated = all.filter((x) => x.n.updated);
+    const added = [...dated].sort((a, b) => (b.n.added || '').localeCompare(a.n.added || '') || nameOf(a.n).localeCompare(nameOf(b.n))).slice(0, 12);
+    const shown = new Set(added.map((x) => x.n));
+    const edited = [...dated].filter((x) => !shown.has(x.n) && x.n.updated !== x.n.added)
+      .sort((a, b) => b.n.updated.localeCompare(a.n.updated) || nameOf(a.n).localeCompare(nameOf(b.n))).slice(0, 12);
+    const last = dated.map((x) => x.n.updated).sort().pop();
+    const row = ({ t, n }, d, k) => `
+        <li class="reveal" style="--d:${Math.min(k, 8)}"><a class="wn-row" data-c="${t.slug}" href="${noteHref(t, n.path)}">
+          <time datetime="${d}">${fmtDate(d)}</time>
+          <span class="wn-text"><b dir="auto">${esc(nameOf(n))}</b><small>${esc(t.name)} · ${esc(n.section)}</small></span>
+          ${ic('chev', 'i wn-go')}
+        </a></li>`;
+    main.innerHTML = `
+    <div class="page new-page">
+${trail([], "What's new")}
+      <header class="cp-head reveal">
+        <div class="cp-text">
+          <h1>What's new</h1>
+          <p>The newest notes and the latest edits, taken from each course's history on GitHub. The site updates itself within minutes of every change.</p>
+        </div>
+        <div class="ch-stats cp-stats">
+          <div><b data-count="${all.length}">${all.length}</b><span>Notes</span></div>
+          ${last ? `<div><b class="wn-last">${fmtDate(last)}</b><span>Last update</span></div>` : ''}
+        </div>
+      </header>
+      ${dated.length ? `
+      <section class="wn-sec"><h2 class="reveal">${ic('spark')}Newest notes</h2><ul class="wn-list">${added.map((x, k) => row(x, x.n.added || x.n.updated, k)).join('')}</ul></section>
+      ${edited.length ? `<section class="wn-sec"><h2 class="reveal">${ic('pen')}Recently updated</h2><ul class="wn-list">${edited.map((x, k) => row(x, x.n.updated, k)).join('')}</ul></section>` : ''}` : `
+      <div class="state"><h1>No dates yet</h1><p>The dates appear after the next site update.</p></div>`}
+    </div>`;
+    V.enhance(main);
+    scrollTo(0, 0);
+  }
+
+  /* ---------- write-ups: investigations and labs, each a Markdown file in writeups/ ---------- */
+  // data/writeups.json: {"writeups": [{"slug", "title", "date": "YYYY-MM-DD", "summary", "tags": [...], "file": "writeups/<slug>.md"}]}
+  async function renderWriteups() {
+    const p = qp(), one = p.get('writeups');
+    const w = one && WRITEUPS.find((x) => x.slug === one);
+    if (!w) {
+      setTitle('Write-ups');
+      main.innerHTML = `
+      <div class="page wu-page">
+${trail([], 'Write-ups')}
+        <header class="cp-head reveal"><div class="cp-text"><h1>Write-ups</h1>
+          <p>Investigations and hands-on labs, written up the way a SOC analyst reports them: the evidence, what it shows, and how the attack was stopped.</p></div></header>
+        ${WRITEUPS.length ? `<div class="wu-grid">${WRITEUPS.map((x, k) => `
+          <a class="panel reveal wu-card" style="--d:${Math.min(k, 6)}" href="?writeups=${encodeURIComponent(x.slug)}">
+            ${x.date ? `<time datetime="${esc(x.date)}">${fmtDate(x.date)}</time>` : ''}
+            <h2>${esc(x.title)}</h2>
+            ${x.summary ? `<p>${esc(x.summary)}</p>` : ''}
+            ${(x.tags || []).length ? `<ul class="chips sm">${x.tags.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
+          </a>`).join('')}</div>` : `<div class="state"><h1>The first write-ups are on the way</h1><p>Meanwhile, <a href="?courses">the notes</a> cover the theory behind every lab.</p></div>`}
+      </div>`;
+      V.enhance(main);
+      scrollTo(0, 0);
+      return;
+    }
+    setTitle(w.title);
+    main.innerHTML = `
+    <div class="page wu-page">
+${trail([{ href: '?writeups', label: 'Write-ups' }], esc(w.title))}
+      <article class="note wu-note">
+        <header class="note-head"><h1>${esc(w.title)}</h1>
+          <div class="meta">${w.date ? `<span><time datetime="${esc(w.date)}">${fmtDate(w.date)}</time></span>` : ''}${(w.tags || []).map((g) => `<span>${esc(g)}</span>`).join('')}</div>
+        </header>
+        <div class="prose" id="wu-prose"><div class="skeleton" role="status" aria-label="Loading the write-up"><i></i><i></i><i></i></div></div>
+      </article>
+    </div>`;
+    scrollTo(0, 0);
+    const box = document.getElementById('wu-prose');
+    try {
+      const r = await fetch(w.file || `writeups/${w.slug}.md`);
+      if (!r.ok) throw new Error(r.status);
+      const md = await r.text();
+      if (qp().get('writeups') !== one) return;
+      box.innerHTML = DOMPurify.sanitize(marked.parse(md, { gfm: true, headerIds: false, mangle: false }));
+      box.setAttribute('dir', 'auto');
+    } catch (e) {
+      box.innerHTML = '<div class="state"><h1>This write-up didn\'t load</h1><p>Check your connection and reload the page.</p></div>';
+    }
+  }
+
   function renderStarred() {
     setTitle('Starred');
-    if (!HEADS.size) loadHeads()?.then(() => { if (HEADS.size && new URLSearchParams(location.search).has('starred') && STARS.some((e) => e.kind !== 'note')) { const y = scrollY; renderStarred(); scrollTo(0, y); } });
+    if (!HEADS.size) loadHeads()?.then(() => { if (HEADS.size && qp().has('starred') && STARS.some((e) => e.kind !== 'note')) { const y = scrollY; renderStarred(); scrollTo(0, y); } });
     const live = STARS.filter((e) => trackBy(e.t) && flatNotes(trackBy(e.t)).some((x) => x.path === e.n));
     const count = (k) => live.filter((e) => e.kind === k).length;
     if (starFilter && !count(starFilter)) starFilter = '';
@@ -544,7 +688,20 @@ ${trail([], 'Starred')}
   /* ---------- interview: questions built from the notes and from real SOC interviews ---------- */
   let IV = null, ivLevel = '', ivQuery = '', ivRevOnly = false;
   const ivOpen = new Set();
-  const loadInterview = () => IV ? Promise.resolve(IV) : fetch('data/interview.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => (IV = d));
+  // data/interview.json has the topics and the questions' details; each language's text is its own file,
+  // so a visitor downloads only the language on screen (the other one follows quietly, for search)
+  let ivCore = null;
+  const ivGot = {};
+  const ivLang = () => (LANG === 'en' ? 'en' : 'ar');
+  const ivFetch = (lang) => ivGot[lang] || (ivGot[lang] = fetch(`data/interview.${lang}.json`, { cache: 'no-cache' })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((m) => { IV.questions.forEach((q) => { q[lang] = m[q.id]; delete q._t; }); IV.has[lang] = true; })
+    .catch((e) => { delete ivGot[lang]; throw e; }));
+  const loadInterview = (lang = ivLang()) => (ivCore || (ivCore = fetch('data/interview.json', { cache: 'no-cache' })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => { IV = { ...d, has: {} }; })
+    .catch((e) => { ivCore = null; throw e; })))
+    .then(() => ivFetch(lang)).then(() => IV);
   const ivFmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
   const ivReview = () => new Set(store.get('iv-review', []));
   const ivSaveReview = (set) => store.set('iv-review', [...set]);
@@ -573,13 +730,13 @@ ${trail([], 'Starred')}
   }
   function renderInterview() {
     setTitle('Interview Questions');
-    if (!IV) {
+    if (!IV || !IV.has[ivLang()]) {
       main.innerHTML = `<div class="page iv-page">${trail([], 'Interview Questions')}<p class="iv-loading">Loading the questions…</p></div>`;
-      loadInterview().then(() => { if (new URLSearchParams(location.search).has('interview')) renderInterview(); })
+      loadInterview().then(() => { if (qp().has('interview')) renderInterview(); })
         .catch(() => { const el = main.querySelector('.iv-loading'); if (el) el.textContent = 'The questions could not be loaded. Check your connection and refresh the page.'; });
       return;
     }
-    const p = new URLSearchParams(location.search);
+    const p = qp();
     const topics = IV.topics;
     let topic = p.get('topic') || '';
     if (topic && !topics.some((x) => x.id === topic)) topic = '';
@@ -619,7 +776,11 @@ ${trail([], 'Interview Questions')}
     </div>`;
     const list = main.querySelector('#iv-list'), tabs = main.querySelector('.iv-topics');
     const xText = (x) => x ? `${x.s} ${x.m} ${x.p.flat().join(' ')} ${(x.t || []).flat().join(' ')}` : '';
-    const textOf = (q) => q._t || (q._t = `${q.en.q} ${q.en.a} ${xText(q.en.x)} ${q.ar.q} ${q.ar.a} ${xText(q.ar.x)}`.toLowerCase());
+    // search covers both languages once both are here; until then, the one on screen
+    const both = () => IV.has.en && IV.has.ar;
+    const langText = (L) => (L ? `${L.q} ${L.a} ${xText(L.x)}` : '');
+    const textOf = (q) => q._t || (both() ? (q._t = `${langText(q.en)} ${langText(q.ar)}`.toLowerCase()) : `${langText(q.en)} ${langText(q.ar)}`.toLowerCase());
+    if (!both()) setTimeout(() => ivFetch(ivLang() === 'en' ? 'ar' : 'en').then(() => { if (ivQuery.trim() && qp().has('interview') && main.contains(list)) draw(); }).catch(() => {}), 1200);
     let rev = ivReview();
     const shown = () => {
       const s = ivQuery.trim().toLowerCase();
@@ -804,7 +965,7 @@ ${trail([], 'Interview Questions')}
 
   /* ---------- whoami: the author's profile ---------- */
   const ME = {
-    name: 'Bn Yasser', legal: 'Amr Yasser', role: 'Cybersecurity Instructor · Blue Team & SOC', place: 'Cairo, Egypt',
+    name: 'Bn Yasser', legal: 'Amr Yasser', role: 'SOC Analyst & Cybersecurity Instructor', place: 'Cairo, Egypt',
     email: 'amry02077@gmail.com',
     linkedin: 'https://www.linkedin.com/in/bn-yasser/', github: 'https://github.com/ammaryasser28',
     cv: 'assets/Amr_Yasser_SOC_Analyst_CV.pdf',
@@ -847,6 +1008,10 @@ ${trail([], 'Interview Questions')}
       ['Security', ['SANS SEC450 (Blue Team Fundamentals)', 'CompTIA Security+', 'Fortinet FortiGate Firewall']],
       ['Networking & Systems', ['Cisco CCNA Routing & Switching', 'CompTIA Network+', 'CompTIA A+', 'Linux Admin I']],
     ],
+    // what students and colleagues said, word for word, with their permission:
+    // { quote: '...', name: '...', role: 'Cybersecurity Diploma student, Route Academy', url: 'https://www.linkedin.com/...' }
+    // The section shows only once there is at least one.
+    testimonials: [],
     certs: [
       { id: 'thm-soc-level-1', t: 'SOC Level 1', sub: 'Learning Path', by: 'TryHackMe', when: 'Jul 2026', meta: '65 hours', cred: 'THM-WVSXPXHGHY', url: 'https://tryhackme.com/certificate/THM-WVSXPXHGHY' },
       { id: 'thm-cyber-security-101', t: 'Cyber Security 101', sub: 'Learning Path', by: 'TryHackMe', when: 'Jun 2026', meta: '45 hours', cred: 'THM-3DOLGSALWQ', url: 'https://tryhackme.com/certificate/THM-3DOLGSALWQ' },
@@ -857,7 +1022,7 @@ ${trail([], 'Interview Questions')}
   let whoTimer = 0;
   let whoScroll = null;
   function renderWhoami() {
-    document.title = `${ME.name} (${ME.legal}) | Cybersecurity Instructor`;
+    document.title = `${ME.name} (${ME.legal}) | ${ME.role}`;
     const total = DATA.tracks.reduce((a, t) => a + t.count, 0);
     const issuers = [...new Set(ME.certs.map((c) => c.by))];
     const sec = (id, icon, title, sub, body, cls = '') => `
@@ -895,7 +1060,7 @@ ${trail([], '<code>whoami</code>')}
       </header>
 
       <nav class="who-nav reveal" aria-label="Sections of this page">
-        ${[['about', 'About'], ['skills', 'Skills'], ['experience', 'Experience'], ['projects', 'Projects'], ['education', 'Education'], ['certifications', 'Certifications'], ['contact', 'Contact']].map(([h, l]) => `<a href="#${h}">${l}</a>`).join('')}
+        ${[['about', 'About'], ['skills', 'Skills'], ['experience', 'Experience'], ['projects', 'Projects'], ['education', 'Education'], ['certifications', 'Certifications'], ...(ME.testimonials.length ? [['testimonials', 'Testimonials']] : []), ['contact', 'Contact']].map(([h, l]) => `<a href="#${h}">${l}</a>`).join('')}
       </nav>
 
       ${sec('about', 'user', 'About', '', `
@@ -966,6 +1131,7 @@ ${trail([], '<code>whoami</code>')}
           </div>
           <div class="panel reveal who-courses" style="--d:1">
             <h3>Courses completed</h3>
+            <p class="cg-note">Training courses I completed. These are not certification exams.</p>
             ${ME.courses.map(([g, list]) => `<p class="cg">${esc(g)}</p><ul class="chips">${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}
           </div>
         </div>`)}
@@ -989,6 +1155,14 @@ ${trail([], '<code>whoami</code>')}
         </ul>
         <dialog class="lightbox" aria-label="Certificate"><button type="button" class="lb-close" aria-label="Close">${ic('close')}</button><img alt=""></dialog>`)}
 
+      ${ME.testimonials.length ? sec('testimonials', 'quote', 'Testimonials', 'What students and colleagues say.', `
+        <div class="who-quotes">${ME.testimonials.map((q, k) => `
+          <figure class="panel reveal tq" style="--d:${Math.min(k, 4)}">
+            <blockquote dir="auto">${esc(q.quote)}</blockquote>
+            <figcaption>${q.url ? `<a href="${esc(q.url)}" target="_blank" rel="noopener"><b>${esc(q.name)}</b></a>` : `<b>${esc(q.name)}</b>`}${q.role ? `<span>${esc(q.role)}</span>` : ''}</figcaption>
+          </figure>`).join('')}
+        </div>`) : ''}
+
       ${sec('contact', 'mail', 'Contact', 'The fastest way to reach me is email or LinkedIn.', `
         <div class="who-contact">
           <a class="panel reveal ct" href="mailto:${ME.email}"><span class="panel-ico">${ic('mail')}</span><span><small>Email</small><b>${ME.email}</b></span></a>
@@ -1005,7 +1179,7 @@ ${trail([], '<code>whoami</code>')}
     // the terminal types its commands once, then stays
     clearTimeout(whoTimer);
     const term = document.getElementById('term');
-    const lines = [['whoami', 'bn_yasser'], ['cat role.txt', 'Cybersecurity Instructor · Cairo, Egypt'], ['ls skills/', 'siem/  log-analysis/  incident-response/\nactive-directory/  network-security/'], ['cat status.txt', 'open to SOC Analyst roles']];
+    const lines = [['whoami', 'bn_yasser'], ['cat role.txt', 'SOC Analyst & Cybersecurity Instructor\nCairo, Egypt'], ['ls skills/', 'siem/  log-analysis/  incident-response/\nactive-directory/  network-security/'], ['cat status.txt', 'open to SOC Analyst roles']];
     const prompt = '<span class="t-p">bnyasser@blue-team</span><span class="t-c">:</span><span class="t-d">~</span><span class="t-c">$</span> ';
     const row = (cmd, out) => `<div class="t-row">${prompt}<span class="t-cmd">${esc(cmd)}</span></div>${out === null ? '' : `<div class="t-out">${esc(out)}</div>`}`;
     // then it keeps watching: a quiet tail of the alert log, the way a SOC screen never stops
@@ -1120,7 +1294,7 @@ ${trail([], '<code>whoami</code>')}
           <div class="welcome-text">
             <p class="hello">Welcome, I'm</p>
             <h1>Bn Yasser</h1>
-            <p class="role">Cybersecurity Instructor</p>
+            <p class="role">SOC Analyst &amp; Cybersecurity Instructor</p>
             <p class="tagline">Documenting everything I learn in blue team, so others can learn it faster.</p>
             <p class="bio">${total} notes across four security courses, from networking basics to SANS SEC450, each with interactive diagrams and a full English version.</p>
             <div class="actions">
@@ -1740,6 +1914,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
             <span id="read-chip" class="read-chip${read ? ' done' : ''}">${read ? 'Read' : `${minutes(n.words || 200)} min read`}</span>
             ${starBtn({ kind: 'note', t: t.slug, n: path, title: nameOf(n) }, 'star-note', true)}
             <span>Note ${i + 1} of ${all.length}</span>
+            ${n.updated ? `<span class="upd" title="Last changed on ${fmtDate(n.updated)}">Updated <time datetime="${n.updated}">${fmtDate(n.updated)}</time></span>` : ''}
             <span id="lang-chip">${LANG === 'en' ? 'English' : 'Arabic, with English terms'}</span>
           </div>
         </header>
@@ -1774,7 +1949,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
     const prose = document.getElementById('prose');
     try {
       const [got] = await Promise.all([fetchNote(t, path), loadLessons()]);
-      if (new URLSearchParams(location.search).get('n') !== path) return;
+      if (qp().get('n') !== path) return;
       if (i < 0) {
         const v = topicOf(got.text);
         if (v) { n.title = v; setTitle(v); main.querySelectorAll('.note-head h1, .tr-note span[dir="auto"]').forEach((el) => { el.textContent = v; }); }
@@ -1816,7 +1991,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
       const sm = /^#~s(\d+)$/.exec(location.hash);
       if (sm) {
         const h = prose.querySelector(`[data-j="${sm[1]}"]`) || prose.querySelector(`.lesson[data-jx~="${sm[1]}"]`);
-        if (h) { if (!h.id) h.id = 'lesson'; history.replaceState({}, '', `${location.search}#${encodeURIComponent(h.id)}`); }
+        if (h) { if (!h.id) h.id = 'lesson'; history.replaceState({}, '', `${location.pathname}${location.search}#${encodeURIComponent(h.id)}`); }
       }
       if (location.hash) settleHash(location.hash);
       // the note counts as read once its last part has been on screen
@@ -2061,16 +2236,15 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
 
   function renderMissing() {
     setTitle('Not found');
-    main.innerHTML = `<div class="page"><div class="state"><h1>That course isn't here</h1>
-      <p>The link may be from an older version of the site. <a href="?courses">See all four courses</a>.</p></div></div>`;
+    main.innerHTML = `<div class="page"><div class="state"><p class="state-code">404</p><h1>This page isn't here</h1>
+      <p>The link may be from an older version of the site, or the note was renamed. Search for it with the box above, or <a href="?courses">browse all ${DATA.tracks.length} courses</a>.</p>
+      <div class="actions"><a class="btn primary" href="./">${ic('home')}Go to the dashboard</a><a class="btn" href="?courses">${ic('layers')}Browse the courses</a></div></div></div>`;
   }
 
-  /* ---------- the notes index, read live from the course repos on GitHub ---------- */
-  // Each course is rebuilt from its repo with the same rules as tools/manifest.py, so a note pushed
-  // to GitHub shows up on the next visit, in its folder's topic and in alphabetical order, and a
-  // deleted or renamed note disappears. If GitHub's API can't be reached (offline, rate limit),
-  // data/manifest.json is used as it is; a workflow refreshes it a few minutes after every push.
-  const API = 'https://api.github.com/repos';
+  /* ---------- the notes index ---------- */
+  // data/manifest.json lists every note. .github/workflows/diagrams.yml rebuilds it within about ten minutes
+  // of a push to a course repo, so the site never calls GitHub's API (which allows a visitor's network
+  // only 60 calls an hour).
   const SMALL = new Set(['and', 'of', 'the', 'a', 'vs', 'to', 'in', 'for', 'on']);
   const UPPER = { vpn: 'VPN', dlp: 'DLP', siem: 'SIEM', mdm: 'MDM', raid: 'RAID', lockbit: 'LockBit', ssh: 'SSH', dns: 'DNS' };
   function pretty(name, isFile = true) {
@@ -2082,42 +2256,6 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
       .map((w, i) => UPPER[w.toLowerCase()] || (i && SMALL.has(w.toLowerCase()) ? w : w.slice(0, 1).toUpperCase() + w.slice(1)))
       .join(' ');
   }
-  // the order a folder walk gives: a folder's own files first, then its subfolders, each A to Z ignoring case
-  const walkKey = (p) => { const a = p.split('/'); return a.map((x, i) => (i === a.length - 1 ? '0' : '1') + x); };
-  function walkCmp(a, b) {
-    const x = walkKey(a), y = walkKey(b);
-    for (let i = 0; i < Math.min(x.length, y.length); i++) {
-      const p = x[i].toLowerCase(), q = y[i].toLowerCase();
-      if (p !== q) return p < q ? -1 : 1;
-      if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
-    }
-    return x.length - y.length;
-  }
-  function fromTree(t, tree) {
-    const known = new Map(flatNotes(t).map((n) => [n.path, n.words]));
-    const named = new Map(flatNotes(t).map((n) => [n.path, n.title]));
-    const files = tree
-      .filter((x) => x.type === 'blob' && /\.md$/i.test(x.path) && x.path.split('/').pop().toLowerCase() !== 'readme.md'
-        && !x.path.split('/').slice(0, -1).some((d) => d.startsWith('.')))
-      .sort((a, b) => walkCmp(a.path, b.path));
-    const secs = new Map();
-    const loose = [];
-    files.forEach((f) => {
-      const parts = f.path.split('/');
-      const note = {
-        path: f.path, title: named.get(f.path) || pretty(parts[parts.length - 1]), sub: parts.slice(1, -1).map((p) => pretty(p, false)),
-        words: known.has(f.path) ? known.get(f.path) : Math.max(1, Math.round((f.size || 0) / 6)),
-      };
-      if (parts.length === 1) { loose.push(note); return; }
-      const k = pretty(parts[0], false);
-      if (!secs.has(k)) secs.set(k, []);
-      secs.get(k).push(note);
-    });
-    const sections = [...secs].map(([name, notes]) => ({ name, notes }));
-    if (loose.length) sections.push({ name: 'More topics', notes: loose });
-    const all = sections.flatMap((s) => s.notes);
-    return { sections, count: all.length, words: all.reduce((a, n) => a + n.words, 0) };
-  }
   // the Topic cell of the info table at the top of a note (tools/manifest.py reads it the same way)
   function topicOf(md) {
     const ls = String(md).replace(/^\ufeff/, '').split('\n').slice(0, 12);
@@ -2127,63 +2265,27 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
     const hs = cells(ls[i]).map((c) => c.toLowerCase()), vs = cells(ls[i + 2]);
     return hs.includes('topic') && vs.length === hs.length ? vs[hs.indexOf('topic')].replace(/[*_`]/g, '').trim() : '';
   }
-  async function liveTrack(t) {
-    const r = await fetch(`${API}/${DATA.owner}/${t.repo}/commits/${DATA.branch}`, { headers: { Accept: 'application/vnd.github.sha' } });
-    if (!r.ok) return false;
-    const sha = (await r.text()).trim();
-    if (!/^[0-9a-f]{40}$/.test(sha)) return false;
-    t.ref = sha;
-    if (sha === t.sha) return false; // the manifest was built from this very commit
-    const tr = await fetch(`${API}/${DATA.owner}/${t.repo}/git/trees/${sha}?recursive=1`);
-    if (!tr.ok) return false;
-    const tree = await tr.json();
-    if (tree.truncated || !Array.isArray(tree.tree)) return false;
-    const next = fromTree(t, tree.tree);
-    if (!next.count) return false;
-    // a new dashed file name ("log4shell-case-study.md") is named by its Topic cell, as the manifest does
-    const had = new Set(flatNotes(t).map((n) => n.path));
-    await Promise.all(next.sections.flatMap((x) => x.notes).filter((n) => !had.has(n.path) && /-/.test(n.path.split('/').pop()) && !/\s/.test(n.path.split('/').pop()))
-      .map((n) => fetch(`${RAW}/${DATA.owner}/${t.repo}/${sha}/${n.path.split('/').map(encodeURIComponent).join('/')}`).then((r) => (r.ok ? r.text() : ''))
-        .then((md) => { const v = topicOf(md); if (v) n.title = v; }).catch(() => {})));
-    const changed = JSON.stringify(next.sections) !== JSON.stringify(t.sections);
-    Object.assign(t, next);
-    return changed;
-  }
 
   /* ---------- boot ---------- */
+  document.querySelectorAll('[data-year]').forEach((e) => { e.textContent = String(new Date().getFullYear()); });
   const movedP = fetch('data/moved.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const wuP = fetch('data/writeups.json').then((r) => (r.ok ? r.json() : null)).then((d) => (d && Array.isArray(d.writeups) ? d.writeups : [])).catch(() => []);
+  const metaP = fetch('diagrams/meta.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   fetch('data/manifest.json')
     .then((r) => r.json())
     .then(async (d) => {
       DATA = d;
       MOVED = await movedP;
       migrateMoved();
-      const live = Promise.allSettled(DATA.tracks.map(liveTrack));
-      const meta = live.then(() => Promise.all(DATA.tracks.map((t) => fetch(`${RAW}/${DATA.owner}/${t.repo}/${refOf(t)}/.site/meta.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null))))
-        .then(async (ms) => {
-          if (ms.every((m) => m && m.diagrams >= 0)) { DIAGRAMS = ms.reduce((a, m) => a + m.diagrams, 0); return; }
-          const m = await fetch('diagrams/meta.json').then((r) => r.json()).catch(() => null);
-          if (m && m.diagrams > 0) DIAGRAMS = m.diagrams;
-        });
-      // wait briefly so the first screen is already up to date; a slow API never holds the page
-      const inTime = await Promise.race([Promise.all([live, meta]).then(() => true), new Promise((r) => setTimeout(() => r(false), 1500))]);
+      // the number of diagrams on the site, which the workflow counts when it draws them
+      const m = await metaP;
+      if (m && m.diagrams > 0) DIAGRAMS = m.diagrams;
+      WRITEUPS = (await wuP).filter((w) => w && w.slug && w.title).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
       buildIndex();
-      const q0 = new URLSearchParams(location.search), t0 = q0.get('t') && trackBy(q0.get('t'));
-      const wasKnown = !!(t0 && flatNotes(t0).some((x) => x.path === q0.get('n')));
       route();
-      if (inTime) return;
-      // the real diagram count can arrive after the first screen: redraw a page that shows it (home, whoami)
-      meta.then(() => { const p = new URLSearchParams(location.search); if (!p.get('n') && !location.hash) route(true); });
-      const res = await live;
-      if (!res.some((x) => x.status === 'fulfilled' && x.value)) return;
-      buildIndex();
-      renderNav();
-      const p = new URLSearchParams(location.search);
-      // a note being read is never redrawn under the reader, unless it is new and the first screen didn't know it yet
-      const known = (q) => { const t = q.get('t') && trackBy(q.get('t')); return !!(t && flatNotes(t).some((x) => x.path === q.get('n'))); };
-      if ((!p.get('n') && !location.hash) || (p.get('n') && !wasKnown && known(p))) route(true);
     })
-    .catch(() => {
+    .catch((e) => {
+      console.error('Blue Team Notes:', e);
       main.innerHTML = `<div class="page"><div class="state"><h1>The notes index didn't load</h1>
         <p>Check your connection and reload the page.</p></div></div>`;
     });

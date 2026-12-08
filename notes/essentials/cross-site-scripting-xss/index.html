@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross-Site Scripting (XSS) | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how XSS attacks the application&#39;s users rather than the server, the difference between the three main types (reflected, stored, and…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/cross-site-scripting-xss/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/cross-site-scripting-xss/">
+<meta property="og:title" content="Cross-Site Scripting (XSS) | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how XSS attacks the application&#39;s users rather than the server, the difference between the three main types (reflected, stored, and…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/cross-site-scripting-xss.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cross-Site Scripting (XSS), a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Cross-Site Scripting (XSS)","description":"You'll understand how XSS attacks the application's users rather than the server, the difference between the three main types (reflected, stored, and…","url":"https://ammaryasser28.github.io/notes/essentials/cross-site-scripting-xss/","image":"https://ammaryasser28.github.io/og/essentials/cross-site-scripting-xss.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-11-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Cross-Site Scripting (XSS)","item":"https://ammaryasser28.github.io/notes/essentials/cross-site-scripting-xss/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Cross-Site Scripting (XSS)</li></ol></nav>
+      <header class="note-head"><h1>Cross-Site Scripting (XSS)</h1>
+        <p class="meta">Cybersecurity Essentials · Web Attacks &amp; Injection · Note 35 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cross-Site Scripting (XSS)</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Input Attacks Fundamentals</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي الـ XSS بيهاجم مستخدمي التطبيق مش السيرفر، وإيه الفرق بين الأنواع التلاتة الأساسية (reflected وstored وDOM-based) والأنواع الخاصة، وإيه اللي المهاجم يقدر يعمله بسكربت شغال في متصفح الضحية، وإزاي الـ output encoding هو الدفاع الأساسي، وإزاي الـ CSP والـ HttpOnly بيحدّوا الضرر لو حاجة فلتت.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>XSS</strong>, state its root cause, and contrast it with SQL injection.</li>
+<li>Compare <strong>reflected</strong>, <strong>stored</strong>, and <strong>DOM-based</strong> XSS by payload location, who is affected, and persistence.</li>
+<li>Explain why <strong>stored XSS</strong> is usually the most dangerous and why DOM-based XSS can bypass server-side filters.</li>
+<li>Describe the special variants: <strong>blind XSS</strong>, <strong>self-XSS</strong>, <strong>mutation XSS</strong>, and <strong>universal XSS</strong>.</li>
+<li>List what an attacker can do with XSS.</li>
+<li>Apply the defences: <strong>context-aware output encoding</strong>, auto-escaping frameworks, sanitization, <strong>HttpOnly cookies</strong>, safe DOM APIs, and <strong>Content Security Policy</strong>.</li>
+<li>Recognize SOC clues for reflected XSS in request URLs.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#types-of-xss-overview">Types of XSS: Overview</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#reflected-xss">Reflected XSS</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#stored-persistent-xss">Stored (Persistent) XSS</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#dom-based-xss">DOM-Based XSS</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#other-xss-variants">Other XSS Variants</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#what-can-an-attacker-do-with-xss">What Can an Attacker Do with XSS</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#preventing-xss">Preventing XSS</a><ul>
+<li><a href="notes/essentials/cross-site-scripting-xss/#encode-the-output">Encode the Output</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#validate-sanitize-and-limit-access">Validate, Sanitize, and Limit Access</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#content-security-policy">Content Security Policy</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#summary">Summary</a></li>
+</ul>
+<h2>What Is XSS</h2>
+<h3>Definition and Root Cause</h3>
+<p>الـ <strong>Cross-Site Scripting (XSS)</strong> هي ثغرة فيها المهاجم <strong>بيحقن client-side script خبيث</strong> (غالباً JavaScript) في صفحة ويب <strong>المستخدمين التانيين بيشوفوها.</strong></p>
+<p><strong>متصفح الضحية بيثق في الصفحة</strong>، فبيشغّل الـ script <strong>بصلاحيات الـ origin بتاع الموقع ده.</strong> الـ script يقدر <strong>يقرا محتوى الصفحة والـ cookies والـ tokens</strong>، ويتصرف <strong>نيابة عن المستخدم.</strong></p>
+<p><strong>السبب الجذري:</strong> التطبيق <strong>بيحط مدخل غير موثوق في HTML output من غير ما يعمله encoding</strong> لسياقه.</p>
+<h3>SQLi Versus XSS</h3>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>SQLi</strong></td>
+<td><strong>قاعدة بيانات السيرفر</strong></td>
+</tr>
+<tr>
+<td><strong>XSS</strong></td>
+<td><strong>مستخدمي التطبيق</strong></td>
+</tr>
+</tbody></table>
+<h3>Proof of Concept</h3>
+<pre><code class="language-html">&lt;script&gt;alert(1)&lt;/script&gt;
+</code></pre>
+<p><strong>لو الـ popup ظهر، يبقى كود المهاجم بيشتغل.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Untrusted input placed in HTML output without encoding&quot;] --&gt; B[&quot;Victim&#39;s browser trusts the page&quot;]
+    B --&gt; C[&quot;Script runs with the privileges of the site&#39;s origin&quot;]
+    C --&gt; D[&quot;Reads page content, cookies, tokens; acts as the user&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This is the same data-versus-instructions root cause as every other attack in this category, but with a different victim. In SQL injection the input becomes part of a query run by the database; in XSS it becomes part of a page run by the browser. The output-encoding defence below is the XSS version of the parameterized query.</p>
+</blockquote>
+<h2>Types of XSS: Overview</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Where the Payload Lives</th>
+<th>Who Is Affected</th>
+<th>Persistence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Reflected</strong></td>
+<td>في الـ request (URL أو form)، والسيرفر بيرجّعه في الرد</td>
+<td>الضحية اللي بتدوس على اللينك المصنوع</td>
+<td>Non-persistent</td>
+</tr>
+<tr>
+<td><strong>Stored</strong></td>
+<td><strong>محفوظ على السيرفر</strong>، زي قاعدة البيانات</td>
+<td><strong>كل مستخدم بيشوف الصفحة</strong></td>
+<td>Persistent</td>
+</tr>
+<tr>
+<td><strong>DOM-based</strong></td>
+<td>بيتعالج بـ <strong>client-side JavaScript بس</strong></td>
+<td>الضحية اللي بتفتح اللينك المصنوع</td>
+<td>Non-persistent؛ <strong>الـ URL fragment مابيوصلش للسيرفر</strong></td>
+</tr>
+</tbody></table>
+<p>الأنواع الخاصة (Blind وSelf وMutation وUniversal) بتتشرح بعد الأنواع التلاتة.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;XSS&quot;] --&gt; B[&quot;Reflected: payload in the request, echoed back&quot;]
+    A --&gt; C[&quot;Stored: payload saved on the server, hits every viewer&quot;]
+    A --&gt; D[&quot;DOM-based: payload handled only by client-side JavaScript&quot;]
+</code></pre>
+<h2>Reflected XSS</h2>
+<h3>How It Works</h3>
+<p>التطبيق <strong>بياخد مدخل من الـ request وبيحطه في الرد فوراً من غير encoding.</strong> صفحة بحث زي <code>shop.example/search?q=shoes</code> بتعرض &quot;Results for: shoes&quot;.</p>
+<p>المهاجم <strong>بيصنع لينك الـ parameter فيه script</strong> وبيبعته بالإيميل أو الشات أو السوشيال ميديا. لما الضحية تدوس عليه، <strong>السيرفر بيعكس الـ script في الصفحة والمتصفح بينفذه.</strong></p>
+<pre><code class="language-text">https://shop.example/search?q=&lt;script&gt;/* attacker code */&lt;/script&gt;
+</code></pre>
+<h3>Needs Social Engineering</h3>
+<p><strong>الضحية لازم تدوس على اللينك.</strong> المهاجمين <strong>بيخبّوا الـ payload</strong> بـ URL shorteners أو encoding. الأماكن المعتادة: search boxes ورسايل الأخطاء وlogin redirects.</p>
+<h3>SOC Clue</h3>
+<p>دوّر على <code>&lt;script</code> و<code>%3Cscript</code> و<code>onerror=</code> و<code>javascript:</code> <strong>جوه الـ request URLs.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker crafts a link with a script in the parameter&quot;] --&gt; B[&quot;Sends it by email, chat, or social media&quot;]
+    B --&gt; C[&quot;Victim clicks&quot;]
+    C --&gt; D[&quot;Server reflects the script into the page&quot;]
+    D --&gt; E[&quot;Browser executes it&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+The SOC clue is simple but effective: the encoded form <code>%3Cscript</code> is the same attack as <code>&lt;script</code>, so a rule that only matches the raw angle bracket misses most real requests. This mirrors the encoded-quote point in the SQL injection files.</p>
+</blockquote>
+<h2>Stored (Persistent) XSS</h2>
+<h3>How It Works</h3>
+<p>الـ script الخبيث <strong>بيتحفظ على السيرفر</strong> (في قاعدة بيانات أو log أو ملف) <strong>وبيتسلم لكل مستخدم بيشوف المحتوى المتأثر.</strong></p>
+<p><strong>أماكن معتادة:</strong> التعليقات وposts المنتديات وreviews المنتجات وبروفايلات المستخدمين وأسماء العرض وتذاكر الدعم ورسايل الشات.</p>
+<p><strong>مثال:</strong> المهاجم بينشر تعليق فيه script. الموقع بيحفظه كما هو. <strong>كل زائر بيفتح الصفحة بيشغّل الـ script أوتوماتيك، من غير أي click.</strong></p>
+<h3>The Most Dangerous Type</h3>
+<p><strong>بيوصل لضحايا كتير</strong>، بما فيهم <strong>الـ administrators اللي بيفتحوا قايمة التعليقات</strong>، وممكن يتحول لـ <strong>worm.</strong></p>
+<h3>Defence Emphasis</h3>
+<p><strong>اعمل encode على الـ output في كل مرة الداتا المخزنة بتتعرض</strong>: ممكن تكون اتخزنت من زمان أو جت من نظام تاني.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker posts a comment containing a script&quot;] --&gt; B[&quot;Server stores it as-is&quot;]
+    B --&gt; C[&quot;Every visitor opens the page&quot;]
+    C --&gt; D[&quot;Script runs automatically, no click needed&quot;]
+    D --&gt; E[&quot;Includes administrators opening the comment queue&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Stored XSS is dangerous precisely because of who it reaches. A reflected attack needs one victim to click one link; a stored attack waits on a page and fires for everyone, including the highest-privileged user who reviews content. This is also why the output-encoding rule applies to data read back from your own database, the same lesson as second-order SQL injection.</p>
+</blockquote>
+<h2>DOM-Based XSS</h2>
+<h3>How It Happens</h3>
+<p>العيب في <strong>JavaScript الـ client-side، مش في رد السيرفر.</strong> <strong>السيرفر ممكن مايشوفش الـ payload أبداً.</strong></p>
+<p>الداتا بتجري من <strong>source بيتحكم فيه المهاجم</strong> (<code>location.hash</code> و<code>location.search</code> و<code>document.referrer</code> و<code>postMessage</code>) لـ <strong>dangerous sink</strong> (<code>innerHTML</code> و<code>document.write</code> و<code>eval</code> و<code>setTimeout</code> مع string).</p>
+<pre><code class="language-javascript">el.innerHTML = location.hash.substring(1);
+</code></pre>
+<h3>Attack and Fix</h3>
+<pre><code class="language-text">https://example.com/page#&lt;img src=x onerror=alert(1)&gt;
+</code></pre>
+<p><strong>الجزء اللي بعد <code>#</code> مابيتبعتش للسيرفر أبداً</strong>، فـ <strong>فلاتر الـ server-side وكتير من الـ WAFs مايقدروش يشوفوه.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Fix</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>استخدم <code>textContent</code> بدل <code>innerHTML</code></td>
+<td>بيعامل النص كنص</td>
+</tr>
+<tr>
+<td>تجنب <code>eval</code></td>
+<td></td>
+</tr>
+<tr>
+<td>نضّف بمكتبة زي <strong>DOMPurify</strong></td>
+<td>لما HTML لازم يتحط</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Source attacker controls: location.hash, location.search, document.referrer, postMessage&quot;] --&gt; B[&quot;Dangerous sink: innerHTML, document.write, eval, setTimeout with a string&quot;]
+    B --&gt; C[&quot;Script executes in the browser&quot;]
+    D[&quot;The fragment after hash never reaches the server&quot;] -.-&gt; A
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+DOM-based XSS is the case where server-side defences are structurally blind. A WAF inspects requests that arrive at the server, but the fragment after <code>#</code> is never sent, so the payload never appears in any server or WAF log. The fix has to be in the client-side code itself, which is a limit of the WAF noted in the WAF file.</p>
+</blockquote>
+<h2>Other XSS Variants</h2>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Blind XSS</strong></td>
+<td>stored XSS <strong>الـ payload بتاعه بيشتغل بعدين، في مكان المهاجم مايقدرش يشوفه</strong>، زي admin dashboard أو log viewer. <strong>callback لسيرفر المهاجم بيأكد التنفيذ</strong></td>
+</tr>
+<tr>
+<td><strong>Self-XSS</strong></td>
+<td>الضحية <strong>بتتخدع تلزق كود خبيث في الـ console بتاع متصفحها</strong> أو في form. <strong>هندسة اجتماعية صرفة</strong>، والمتصفحات بتعرض تحذيرات عنه</td>
+</tr>
+<tr>
+<td><strong>Mutation XSS (mXSS)</strong></td>
+<td>payload <strong>شكله بريء للـ sanitizer</strong> لكن <strong>الـ HTML parser بتاع المتصفح بيغيّره (mutate) لكود قابل للتنفيذ</strong>، فبيتخطى الفلتر</td>
+</tr>
+<tr>
+<td><strong>Universal XSS (UXSS)</strong></td>
+<td>عيب <strong>في المتصفح نفسه</strong> بيسمح لسكربتات تشتغل <strong>عبر مواقع مختلفة</strong>، متخطياً حماية same-origin</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Other variants&quot;] --&gt; B[&quot;Blind: fires later where the attacker cannot see, confirmed by callback&quot;]
+    A --&gt; C[&quot;Self-XSS: victim pastes code themselves, social engineering&quot;]
+    A --&gt; D[&quot;Mutation: harmless to the sanitizer, executable after the browser parses it&quot;]
+    A --&gt; E[&quot;Universal: a browser flaw crossing sites, bypassing same-origin&quot;]
+</code></pre>
+<h2>What Can an Attacker Do with XSS</h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Session hijacking</strong></td>
+<td>سرقة session cookies (إلا لو <code>HttpOnly</code>) وانتحال المستخدم</td>
+</tr>
+<tr>
+<td><strong>Account actions</strong></td>
+<td>التصرف كالضحية، مثلاً تغيير الإيميل أو الـ password أو تحويل فلوس</td>
+</tr>
+<tr>
+<td><strong>Credential theft</strong></td>
+<td>حقن login form مزيف في الصفحة الحقيقية</td>
+</tr>
+<tr>
+<td><strong>Keylogging</strong></td>
+<td>التقاط كل اللي الضحية بتكتبه في الصفحة</td>
+</tr>
+<tr>
+<td><strong>Defacement</strong></td>
+<td>تغيير المحتوى المعروض لنشر معلومات مضللة</td>
+</tr>
+<tr>
+<td><strong>Malware and redirection</strong></td>
+<td>توجيه المستخدمين لمواقع خبيثة</td>
+</tr>
+<tr>
+<td><strong>Data theft</strong></td>
+<td>قراءة المعلومات الشخصية الظاهرة في الصفحة</td>
+</tr>
+<tr>
+<td><strong>Pivoting</strong></td>
+<td>قراءة <strong>anti-CSRF tokens</strong> لتخطي حماية CSRF</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Script running in the victim&#39;s browser&quot;] --&gt; B[&quot;Session hijacking&quot;]
+    A --&gt; C[&quot;Account actions&quot;]
+    A --&gt; D[&quot;Credential theft via fake login form&quot;]
+    A --&gt; E[&quot;Keylogging&quot;]
+    A --&gt; F[&quot;Defacement&quot;]
+    A --&gt; G[&quot;Malware and redirection&quot;]
+    A --&gt; H[&quot;Data theft&quot;]
+    A --&gt; I[&quot;Reading anti-CSRF tokens&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Session hijacking is where this connects to identity investigations. A stolen session cookie lets an attacker act as the user without ever knowing the password, which is the kind of token theft that produces an impossible-travel alert, as covered in Impossible Travel and VPN Detection.</p>
+</blockquote>
+<h2>Preventing XSS</h2>
+<h3>Encode the Output</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Defence</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Context-aware output encoding</strong> (الدفاع الأساسي)</td>
+<td>اعمل encode حسب مكان الداتا: HTML body أو HTML attribute أو JavaScript أو URL أو CSS. <strong>كل سياق محتاج encoding مختلف</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Auto-escaping frameworks</strong></td>
+<td>React وAngular وVue وDjango وJinja2 <strong>بتعمل escape افتراضياً.</strong> <strong>تجنب الـ bypasses</strong> زي <code>dangerouslySetInnerHTML</code> أو الـ <code>|safe</code> filter</td>
+</tr>
+</tbody></table>
+<p>مثال في الـ HTML body:</p>
+<pre><code class="language-text">&lt;script&gt;   becomes   &amp;lt;script&amp;gt;
+</code></pre>
+<p><strong>المتصفح بعدها بيعرض النص بدل ما ينفذه.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Untrusted data&quot;] --&gt; B{&quot;Where is it placed?&quot;}
+    B --&gt;|&quot;HTML body&quot;| C[&quot;HTML-encode&quot;]
+    B --&gt;|&quot;HTML attribute&quot;| D[&quot;Attribute-encode&quot;]
+    B --&gt;|&quot;JavaScript&quot;| E[&quot;JavaScript-encode&quot;]
+    B --&gt;|&quot;URL&quot;| F[&quot;URL-encode&quot;]
+    B --&gt;|&quot;CSS&quot;| G[&quot;CSS-encode&quot;]
+    C --&gt; H[&quot;Browser displays text instead of executing it&quot;]
+    D --&gt; H
+    E --&gt; H
+    F --&gt; H
+    G --&gt; H
+</code></pre>
+<h3>Validate, Sanitize, and Limit Access</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Defence</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>3</td>
+<td><strong>Input validation</strong></td>
+<td>بالـ allowlist. <strong>مفيدة، لكن مش كافية لوحدها</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Sanitize rich HTML</strong></td>
+<td>لما المستخدمين لازم يبعتوا HTML، نضّفه بمكتبة معتمدة زي <strong>DOMPurify</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>HttpOnly cookies</strong></td>
+<td><strong>JavaScript مايقدرش يقراها</strong>، فالـ XSS <strong>مايقدرش يسرق الـ session مباشرة</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Safe DOM APIs</strong></td>
+<td>استخدم <code>textContent</code>، واستخدم <code>setAttribute</code> بحذر، واعتمد <strong>Trusted Types</strong></td>
+</tr>
+</tbody></table>
+<h3>Content Security Policy</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Defence</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>7</td>
+<td><strong>Content Security Policy (CSP)</strong></td>
+<td><strong>response header بيحدد أنهي أماكن السكربتات تتحمّل منها.</strong> سياسة قوية <strong>بتحجب inline scripts</strong>، فـ script tag محقون <strong>مابيشتغلش</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Avoid risky placements</strong></td>
+<td>متحطش داتا غير موثوقة في script blocks أو event handlers أو <code>javascript:</code> URLs</td>
+</tr>
+</tbody></table>
+<pre><code class="language-text">Content-Security-Policy: default-src &#39;self&#39;; script-src &#39;self&#39;
+</code></pre>
+<p><strong>Defence in depth:</strong> الـ output encoding هو <strong>التحكم الأساسي.</strong> الـ CSP والـ HttpOnly <strong>بيحدّوا الضرر لو حاجة فلتت.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Primary: context-aware output encoding&quot;] --&gt; B[&quot;If something slips through&quot;]
+    B --&gt; C[&quot;CSP blocks inline and unauthorized scripts&quot;]
+    B --&gt; D[&quot;HttpOnly stops direct session cookie theft&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Notice the shape of this defence: encoding prevents the injection, while CSP and HttpOnly are damage-limiting layers for when prevention fails. Relying on either damage limiter instead of encoding leaves the vulnerability in place. CSP and HttpOnly are covered further in HTTP Requests, Responses, and Headers and Cookies and Session Security.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Searches request URLs for <code>&lt;script</code>, <code>%3Cscript</code>, <code>onerror=</code>, and <code>javascript:</code>, and correlates XSS with later session misuse</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests every reflected parameter and stored field, and checks DOM sinks, since server-side tools miss DOM-based cases</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Output encoding, CSP, and secure cookie flags are standard web application security requirements</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud-hosted web apps and admin consoles are common stored and blind XSS targets, so headers like CSP are part of the baseline</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>XSS</td>
+<td>Cross-Site Scripting, injecting a client-side script into a page that other users view</td>
+</tr>
+<tr>
+<td>Origin</td>
+<td>The combination of scheme, host, and port that defines a site&#39;s security boundary in the browser</td>
+</tr>
+<tr>
+<td>Reflected XSS</td>
+<td>XSS where the payload is in the request and echoed back immediately</td>
+</tr>
+<tr>
+<td>Stored XSS</td>
+<td>XSS where the payload is saved on the server and delivered to every viewer</td>
+</tr>
+<tr>
+<td>DOM-Based XSS</td>
+<td>XSS caused by client-side JavaScript moving attacker data from a source to a dangerous sink</td>
+</tr>
+<tr>
+<td>Source / Sink</td>
+<td>Where attacker-controlled data enters client-side code, and where it is dangerously used</td>
+</tr>
+<tr>
+<td>Blind XSS</td>
+<td>A stored XSS that fires later somewhere the attacker cannot see</td>
+</tr>
+<tr>
+<td>Output Encoding</td>
+<td>Converting special characters so the browser treats them as text, chosen per output context</td>
+</tr>
+<tr>
+<td>HttpOnly</td>
+<td>A cookie flag preventing JavaScript from reading the cookie</td>
+</tr>
+<tr>
+<td>CSP</td>
+<td>Content Security Policy, a response header restricting where scripts can load from</td>
+</tr>
+<tr>
+<td>DOMPurify</td>
+<td>A maintained library for sanitizing HTML</td>
+</tr>
+<tr>
+<td>Trusted Types</td>
+<td>A browser feature restricting dangerous DOM sink usage</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>XSS injects client-side script into a page other users view:</strong> السبب الجذري عدم encode المدخل لسياق الـ output.</li>
+<li><strong>SQLi attacks the database, XSS attacks the users.</strong></li>
+<li><strong>Reflected XSS needs a click; stored XSS fires for everyone; DOM-based XSS lives in client-side code.</strong></li>
+<li><strong>Stored XSS is usually the most dangerous:</strong> بيوصل لضحايا كتير بما فيهم الـ admins، وممكن يتحول لـ worm.</li>
+<li><strong>DOM-based XSS can bypass server-side filters:</strong> لأن الـ fragment بعد <code>#</code> مابيوصلش للسيرفر.</li>
+<li><strong>Four special variants exist:</strong> blind وself وmutation وuniversal.</li>
+<li><strong>XSS enables session hijacking, credential theft, keylogging, and more.</strong></li>
+<li><strong>Output encoding is the primary defence:</strong> حسب السياق، مع frameworks بتعمل auto-escape.</li>
+<li><strong>CSP and HttpOnly limit the damage when something slips through.</strong></li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cross-Site Scripting (XSS)</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Input Attacks Fundamentals</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand how XSS attacks the application&#39;s users rather than the server, the difference between the three main types (reflected, stored, and DOM-based) and the special variants, what an attacker can do with a script running in the victim&#39;s browser, how output encoding is the primary defence, and how CSP and HttpOnly limit the damage if something slips through.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>XSS</strong>, state its root cause, and contrast it with SQL injection.</li>
+<li>Compare <strong>reflected</strong>, <strong>stored</strong>, and <strong>DOM-based</strong> XSS by payload location, who is affected, and persistence.</li>
+<li>Explain why <strong>stored XSS</strong> is usually the most dangerous and why DOM-based XSS can bypass server-side filters.</li>
+<li>Describe the special variants: <strong>blind XSS</strong>, <strong>self-XSS</strong>, <strong>mutation XSS</strong>, and <strong>universal XSS</strong>.</li>
+<li>List what an attacker can do with XSS.</li>
+<li>Apply the defences: <strong>context-aware output encoding</strong>, auto-escaping frameworks, sanitization, <strong>HttpOnly cookies</strong>, safe DOM APIs, and <strong>Content Security Policy</strong>.</li>
+<li>Recognize SOC clues for reflected XSS in request URLs.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#types-of-xss-overview">Types of XSS: Overview</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#reflected-xss">Reflected XSS</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#stored-persistent-xss">Stored (Persistent) XSS</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#dom-based-xss">DOM-Based XSS</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#other-xss-variants">Other XSS Variants</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#what-can-an-attacker-do-with-xss">What Can an Attacker Do with XSS</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#preventing-xss">Preventing XSS</a><ul>
+<li><a href="notes/essentials/cross-site-scripting-xss/#encode-the-output">Encode the Output</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#validate-sanitize-and-limit-access">Validate, Sanitize, and Limit Access</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#content-security-policy">Content Security Policy</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/cross-site-scripting-xss/#summary">Summary</a></li>
+</ul>
+<h2>What Is XSS</h2>
+<h3>Definition and Root Cause</h3>
+<p><strong>Cross-Site Scripting (XSS)</strong> is a vulnerability where the attacker <strong>injects a malicious client-side script</strong> (usually JavaScript) into a web page <strong>that other users view.</strong></p>
+<p><strong>The victim&#39;s browser trusts the page</strong>, so it runs the script <strong>with the privileges of that site&#39;s origin.</strong> The script can <strong>read the page content, cookies, and tokens</strong>, and act <strong>on behalf of the user.</strong></p>
+<p><strong>The root cause:</strong> the application <strong>puts untrusted input into HTML output without encoding it</strong> for its context.</p>
+<h3>SQLi Versus XSS</h3>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>SQLi</strong></td>
+<td><strong>The server&#39;s database</strong></td>
+</tr>
+<tr>
+<td><strong>XSS</strong></td>
+<td><strong>The application&#39;s users</strong></td>
+</tr>
+</tbody></table>
+<h3>Proof of Concept</h3>
+<pre><code class="language-html">&lt;script&gt;alert(1)&lt;/script&gt;
+</code></pre>
+<p><strong>If the popup appears, the attacker&#39;s code is running.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Untrusted input placed in HTML output without encoding&quot;] --&gt; B[&quot;Victim&#39;s browser trusts the page&quot;]
+    B --&gt; C[&quot;Script runs with the privileges of the site&#39;s origin&quot;]
+    C --&gt; D[&quot;Reads page content, cookies, tokens; acts as the user&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This is the same data-versus-instructions root cause as every other attack in this category, but with a different victim. In SQL injection the input becomes part of a query run by the database; in XSS it becomes part of a page run by the browser. The output-encoding defence below is the XSS version of the parameterized query.</p>
+</blockquote>
+<h2>Types of XSS: Overview</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Where the Payload Lives</th>
+<th>Who Is Affected</th>
+<th>Persistence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Reflected</strong></td>
+<td>In the request (URL or form), and the server echoes it in the response</td>
+<td>The victim who clicks the crafted link</td>
+<td>Non-persistent</td>
+</tr>
+<tr>
+<td><strong>Stored</strong></td>
+<td><strong>Saved on the server</strong>, such as in the database</td>
+<td><strong>Every user who views the page</strong></td>
+<td>Persistent</td>
+</tr>
+<tr>
+<td><strong>DOM-based</strong></td>
+<td>Processed by <strong>client-side JavaScript only</strong></td>
+<td>The victim who opens the crafted link</td>
+<td>Non-persistent; <strong>the URL fragment never reaches the server</strong></td>
+</tr>
+</tbody></table>
+<p>The special variants (Blind, Self, Mutation, and Universal) are explained after the three main types.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;XSS&quot;] --&gt; B[&quot;Reflected: payload in the request, echoed back&quot;]
+    A --&gt; C[&quot;Stored: payload saved on the server, hits every viewer&quot;]
+    A --&gt; D[&quot;DOM-based: payload handled only by client-side JavaScript&quot;]
+</code></pre>
+<h2>Reflected XSS</h2>
+<h3>How It Works</h3>
+<p>The application <strong>takes input from the request and puts it in the response immediately without encoding.</strong> A search page such as <code>shop.example/search?q=shoes</code> shows &quot;Results for: shoes&quot;.</p>
+<p>The attacker <strong>crafts a link whose parameter contains a script</strong> and sends it by email, chat, or social media. When the victim clicks it, <strong>the server reflects the script into the page and the browser runs it.</strong></p>
+<pre><code class="language-text">https://shop.example/search?q=&lt;script&gt;/* attacker code */&lt;/script&gt;
+</code></pre>
+<h3>Needs Social Engineering</h3>
+<p><strong>The victim has to click the link.</strong> Attackers <strong>hide the payload</strong> with URL shorteners or encoding. Typical places: search boxes, error messages, and login redirects.</p>
+<h3>SOC Clue</h3>
+<p>Look for <code>&lt;script</code>, <code>%3Cscript</code>, <code>onerror=</code>, and <code>javascript:</code> <strong>inside request URLs.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker crafts a link with a script in the parameter&quot;] --&gt; B[&quot;Sends it by email, chat, or social media&quot;]
+    B --&gt; C[&quot;Victim clicks&quot;]
+    C --&gt; D[&quot;Server reflects the script into the page&quot;]
+    D --&gt; E[&quot;Browser executes it&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+The SOC clue is simple but effective: the encoded form <code>%3Cscript</code> is the same attack as <code>&lt;script</code>, so a rule that only matches the raw angle bracket misses most real requests. This mirrors the encoded-quote point in the SQL injection files.</p>
+</blockquote>
+<h2>Stored (Persistent) XSS</h2>
+<h3>How It Works</h3>
+<p>The malicious script <strong>is saved on the server</strong> (in a database, a log, or a file) <strong>and delivered to every user who views the affected content.</strong></p>
+<p><strong>Typical places:</strong> comments, forum posts, product reviews, user profiles, display names, support tickets, and chat messages.</p>
+<p><strong>An example:</strong> the attacker posts a comment containing a script. The site saves it as is. <strong>Every visitor who opens the page runs the script automatically, with no click at all.</strong></p>
+<h3>The Most Dangerous Type</h3>
+<p><strong>It reaches many victims</strong>, including <strong>the administrators who open the comment list</strong>, and it can turn into a <strong>worm.</strong></p>
+<h3>Defence Emphasis</h3>
+<p><strong>Encode the output every time stored data is displayed</strong>: it may have been stored long ago or come from another system.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker posts a comment containing a script&quot;] --&gt; B[&quot;Server stores it as-is&quot;]
+    B --&gt; C[&quot;Every visitor opens the page&quot;]
+    C --&gt; D[&quot;Script runs automatically, no click needed&quot;]
+    D --&gt; E[&quot;Includes administrators opening the comment queue&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Stored XSS is dangerous precisely because of who it reaches. A reflected attack needs one victim to click one link; a stored attack waits on a page and fires for everyone, including the highest-privileged user who reviews content. This is also why the output-encoding rule applies to data read back from your own database, the same lesson as second-order SQL injection.</p>
+</blockquote>
+<h2>DOM-Based XSS</h2>
+<h3>How It Happens</h3>
+<p>The flaw is <strong>in the client-side JavaScript, not in the server&#39;s response.</strong> <strong>The server may never see the payload.</strong></p>
+<p>Data flows from <strong>a source the attacker controls</strong> (<code>location.hash</code>, <code>location.search</code>, <code>document.referrer</code>, and <code>postMessage</code>) to <strong>a dangerous sink</strong> (<code>innerHTML</code>, <code>document.write</code>, <code>eval</code>, and <code>setTimeout</code> with a string).</p>
+<pre><code class="language-javascript">el.innerHTML = location.hash.substring(1);
+</code></pre>
+<h3>Attack and Fix</h3>
+<pre><code class="language-text">https://example.com/page#&lt;img src=x onerror=alert(1)&gt;
+</code></pre>
+<p><strong>The part after <code>#</code> is never sent to the server</strong>, so <strong>server-side filters and many WAFs can&#39;t see it.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Fix</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Use <code>textContent</code> instead of <code>innerHTML</code></td>
+<td>Treats the text as text</td>
+</tr>
+<tr>
+<td>Avoid <code>eval</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Sanitize with a library such as <strong>DOMPurify</strong></td>
+<td>When HTML has to be inserted</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Source attacker controls: location.hash, location.search, document.referrer, postMessage&quot;] --&gt; B[&quot;Dangerous sink: innerHTML, document.write, eval, setTimeout with a string&quot;]
+    B --&gt; C[&quot;Script executes in the browser&quot;]
+    D[&quot;The fragment after hash never reaches the server&quot;] -.-&gt; A
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+DOM-based XSS is the case where server-side defences are structurally blind. A WAF inspects requests that arrive at the server, but the fragment after <code>#</code> is never sent, so the payload never appears in any server or WAF log. The fix has to be in the client-side code itself, which is a limit of the WAF noted in the WAF file.</p>
+</blockquote>
+<h2>Other XSS Variants</h2>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Blind XSS</strong></td>
+<td>Stored XSS <strong>whose payload runs later, somewhere the attacker can&#39;t see</strong>, such as an admin dashboard or a log viewer. <strong>A callback to the attacker&#39;s server confirms execution</strong></td>
+</tr>
+<tr>
+<td><strong>Self-XSS</strong></td>
+<td>The victim <strong>is tricked into pasting malicious code into their own browser console</strong> or into a form. <strong>Pure social engineering</strong>, and browsers show warnings about it</td>
+</tr>
+<tr>
+<td><strong>Mutation XSS (mXSS)</strong></td>
+<td>A payload that <strong>looks harmless to the sanitizer</strong>, but <strong>the browser&#39;s HTML parser mutates it into executable code</strong>, so it bypasses the filter</td>
+</tr>
+<tr>
+<td><strong>Universal XSS (UXSS)</strong></td>
+<td>A flaw <strong>in the browser itself</strong> that lets scripts run <strong>across different sites</strong>, bypassing same-origin protection</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Other variants&quot;] --&gt; B[&quot;Blind: fires later where the attacker cannot see, confirmed by callback&quot;]
+    A --&gt; C[&quot;Self-XSS: victim pastes code themselves, social engineering&quot;]
+    A --&gt; D[&quot;Mutation: harmless to the sanitizer, executable after the browser parses it&quot;]
+    A --&gt; E[&quot;Universal: a browser flaw crossing sites, bypassing same-origin&quot;]
+</code></pre>
+<h2>What Can an Attacker Do with XSS</h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Session hijacking</strong></td>
+<td>Stealing session cookies (unless <code>HttpOnly</code>) and impersonating the user</td>
+</tr>
+<tr>
+<td><strong>Account actions</strong></td>
+<td>Acting as the victim, for example changing the email or password or transferring money</td>
+</tr>
+<tr>
+<td><strong>Credential theft</strong></td>
+<td>Injecting a fake login form into the real page</td>
+</tr>
+<tr>
+<td><strong>Keylogging</strong></td>
+<td>Capturing everything the victim types on the page</td>
+</tr>
+<tr>
+<td><strong>Defacement</strong></td>
+<td>Changing the displayed content to spread misinformation</td>
+</tr>
+<tr>
+<td><strong>Malware and redirection</strong></td>
+<td>Sending users to malicious sites</td>
+</tr>
+<tr>
+<td><strong>Data theft</strong></td>
+<td>Reading the personal information shown on the page</td>
+</tr>
+<tr>
+<td><strong>Pivoting</strong></td>
+<td>Reading <strong>anti-CSRF tokens</strong> to bypass CSRF protection</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Script running in the victim&#39;s browser&quot;] --&gt; B[&quot;Session hijacking&quot;]
+    A --&gt; C[&quot;Account actions&quot;]
+    A --&gt; D[&quot;Credential theft via fake login form&quot;]
+    A --&gt; E[&quot;Keylogging&quot;]
+    A --&gt; F[&quot;Defacement&quot;]
+    A --&gt; G[&quot;Malware and redirection&quot;]
+    A --&gt; H[&quot;Data theft&quot;]
+    A --&gt; I[&quot;Reading anti-CSRF tokens&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Session hijacking is where this connects to identity investigations. A stolen session cookie lets an attacker act as the user without ever knowing the password, which is the kind of token theft that produces an impossible-travel alert, as covered in Impossible Travel and VPN Detection.</p>
+</blockquote>
+<h2>Preventing XSS</h2>
+<h3>Encode the Output</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Defence</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Context-aware output encoding</strong> (the primary defence)</td>
+<td>Encode according to where the data goes: HTML body, HTML attribute, JavaScript, URL, or CSS. <strong>Each context needs different encoding</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Auto-escaping frameworks</strong></td>
+<td>React, Angular, Vue, Django, and Jinja2 <strong>escape by default.</strong> <strong>Avoid the bypasses</strong> such as <code>dangerouslySetInnerHTML</code> or the <code>|safe</code> filter</td>
+</tr>
+</tbody></table>
+<p>An example in the HTML body:</p>
+<pre><code class="language-text">&lt;script&gt;   becomes   &amp;lt;script&amp;gt;
+</code></pre>
+<p><strong>The browser then displays the text instead of running it.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Untrusted data&quot;] --&gt; B{&quot;Where is it placed?&quot;}
+    B --&gt;|&quot;HTML body&quot;| C[&quot;HTML-encode&quot;]
+    B --&gt;|&quot;HTML attribute&quot;| D[&quot;Attribute-encode&quot;]
+    B --&gt;|&quot;JavaScript&quot;| E[&quot;JavaScript-encode&quot;]
+    B --&gt;|&quot;URL&quot;| F[&quot;URL-encode&quot;]
+    B --&gt;|&quot;CSS&quot;| G[&quot;CSS-encode&quot;]
+    C --&gt; H[&quot;Browser displays text instead of executing it&quot;]
+    D --&gt; H
+    E --&gt; H
+    F --&gt; H
+    G --&gt; H
+</code></pre>
+<h3>Validate, Sanitize, and Limit Access</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Defence</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>3</td>
+<td><strong>Input validation</strong></td>
+<td>With an allowlist. <strong>Useful, but not enough on its own</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Sanitize rich HTML</strong></td>
+<td>When users must submit HTML, sanitize it with a trusted library such as <strong>DOMPurify</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>HttpOnly cookies</strong></td>
+<td><strong>JavaScript can&#39;t read them</strong>, so XSS <strong>can&#39;t steal the session directly</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Safe DOM APIs</strong></td>
+<td>Use <code>textContent</code>, use <code>setAttribute</code> with care, and adopt <strong>Trusted Types</strong></td>
+</tr>
+</tbody></table>
+<h3>Content Security Policy</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Defence</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>7</td>
+<td><strong>Content Security Policy (CSP)</strong></td>
+<td><strong>A response header that sets where scripts may be loaded from.</strong> A strong policy <strong>blocks inline scripts</strong>, so an injected script tag <strong>doesn&#39;t run</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Avoid risky placements</strong></td>
+<td>Don&#39;t put untrusted data in script blocks, event handlers, or <code>javascript:</code> URLs</td>
+</tr>
+</tbody></table>
+<pre><code class="language-text">Content-Security-Policy: default-src &#39;self&#39;; script-src &#39;self&#39;
+</code></pre>
+<p><strong>Defence in depth:</strong> output encoding is <strong>the primary control.</strong> CSP and HttpOnly <strong>limit the damage if something slips through.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Primary: context-aware output encoding&quot;] --&gt; B[&quot;If something slips through&quot;]
+    B --&gt; C[&quot;CSP blocks inline and unauthorized scripts&quot;]
+    B --&gt; D[&quot;HttpOnly stops direct session cookie theft&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Notice the shape of this defence: encoding prevents the injection, while CSP and HttpOnly are damage-limiting layers for when prevention fails. Relying on either damage limiter instead of encoding leaves the vulnerability in place. CSP and HttpOnly are covered further in HTTP Requests, Responses, and Headers and Cookies and Session Security.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Searches request URLs for <code>&lt;script</code>, <code>%3Cscript</code>, <code>onerror=</code>, and <code>javascript:</code>, and correlates XSS with later session misuse</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests every reflected parameter and stored field, and checks DOM sinks, since server-side tools miss DOM-based cases</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Output encoding, CSP, and secure cookie flags are standard web application security requirements</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud-hosted web apps and admin consoles are common stored and blind XSS targets, so headers like CSP are part of the baseline</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>XSS</td>
+<td>Cross-Site Scripting, injecting a client-side script into a page that other users view</td>
+</tr>
+<tr>
+<td>Origin</td>
+<td>The combination of scheme, host, and port that defines a site&#39;s security boundary in the browser</td>
+</tr>
+<tr>
+<td>Reflected XSS</td>
+<td>XSS where the payload is in the request and echoed back immediately</td>
+</tr>
+<tr>
+<td>Stored XSS</td>
+<td>XSS where the payload is saved on the server and delivered to every viewer</td>
+</tr>
+<tr>
+<td>DOM-Based XSS</td>
+<td>XSS caused by client-side JavaScript moving attacker data from a source to a dangerous sink</td>
+</tr>
+<tr>
+<td>Source / Sink</td>
+<td>Where attacker-controlled data enters client-side code, and where it is dangerously used</td>
+</tr>
+<tr>
+<td>Blind XSS</td>
+<td>A stored XSS that fires later somewhere the attacker cannot see</td>
+</tr>
+<tr>
+<td>Output Encoding</td>
+<td>Converting special characters so the browser treats them as text, chosen per output context</td>
+</tr>
+<tr>
+<td>HttpOnly</td>
+<td>A cookie flag preventing JavaScript from reading the cookie</td>
+</tr>
+<tr>
+<td>CSP</td>
+<td>Content Security Policy, a response header restricting where scripts can load from</td>
+</tr>
+<tr>
+<td>DOMPurify</td>
+<td>A maintained library for sanitizing HTML</td>
+</tr>
+<tr>
+<td>Trusted Types</td>
+<td>A browser feature restricting dangerous DOM sink usage</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>XSS injects client-side script into a page other users view:</strong> the root cause is not encoding input for the output context.</li>
+<li><strong>SQLi attacks the database, XSS attacks the users.</strong></li>
+<li><strong>Reflected XSS needs a click; stored XSS fires for everyone; DOM-based XSS lives in client-side code.</strong></li>
+<li><strong>Stored XSS is usually the most dangerous:</strong> it reaches many victims, including admins, and can turn into a worm.</li>
+<li><strong>DOM-based XSS can bypass server-side filters:</strong> because the fragment after <code>#</code> never reaches the server.</li>
+<li><strong>Four special variants exist:</strong> blind, self, mutation, and universal.</li>
+<li><strong>XSS enables session hijacking, credential theft, keylogging, and more.</strong></li>
+<li><strong>Output encoding is the primary defence:</strong> according to the context, with frameworks that auto-escape.</li>
+<li><strong>CSP and HttpOnly limit the damage when something slips through.</strong></li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/blind-and-advanced-sql-injection-with-defences/"><small>Previous</small>Blind &amp; Advanced SQL Injection with Defences</a>
+        <a class="next" href="notes/essentials/os-command-injection/"><small>Next</small>OS Command Injection</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

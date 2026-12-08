@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireless Networks | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how Wi-Fi works, why it has to be encrypted, the difference between old and modern security standards, and how attackers exploit…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/wireless-networks/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/wireless-networks/">
+<meta property="og:title" content="Wireless Networks | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how Wi-Fi works, why it has to be encrypted, the difference between old and modern security standards, and how attackers exploit…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/wireless-networks.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wireless Networks, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Wireless Networks","description":"You'll understand how Wi-Fi works, why it has to be encrypted, the difference between old and modern security standards, and how attackers exploit…","url":"https://ammaryasser28.github.io/notes/intro/wireless-networks/","image":"https://ammaryasser28.github.io/og/intro/wireless-networks.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-08-31"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Wireless Networks","item":"https://ammaryasser28.github.io/notes/intro/wireless-networks/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Wireless Networks</li></ol></nav>
+      <header class="note-head"><h1>Wireless Networks</h1>
+        <p class="meta">Introduction to Cybersecurity · Wireless &amp; IoT · Note 41 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Wireless Networks (Wi-Fi Security)</td>
+<td>Beginner</td>
+<td>~18 min</td>
+<td>Basic understanding of networking concepts and encryption fundamentals</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم إزاي الـ Wi-Fi بيشتغل، وليه لازم يتشفّر، والفرق بين معايير الأمان القديمة والحديثة، وإزاي المهاجمين بيستغلوا نقط ضعف زي الـ Rogue Access Points.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain how <strong>Wi-Fi (802.11)</strong> works and why wireless traffic requires encryption.</li>
+<li>Compare deprecated security standards like <strong>WEP</strong> with modern standards like <strong>WPA2</strong> and <strong>WPA3</strong>.</li>
+<li>Describe the role of <strong>SSID broadcasting</strong>, <strong>beacon frames</strong>, and <strong>MAC filtering</strong>, and evaluate why they are not real security controls.</li>
+<li>Identify how a <strong>Rogue Access Point</strong> attack works and how it enables a <strong>Man-in-the-Middle (MITM)</strong> attack.</li>
+<li>Recommend practical mitigations for both individual users and organizations.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/wireless-networks/#management-frames-and-the-limits-of-encryption">Management Frames and the Limits of Encryption</a><ul>
+<li><a href="notes/intro/wireless-networks/#the-role-of-beacon-frames">The Role of Beacon Frames</a></li>
+<li><a href="notes/intro/wireless-networks/#what-remains-visible-even-with-encryption">What Remains Visible Even with Encryption</a></li>
+</ul>
+</li>
+<li><a href="notes/intro/wireless-networks/#common-wi-fi-security-myths">Common Wi-Fi Security Myths</a><ul>
+<li><a href="notes/intro/wireless-networks/#-hiding-the-ssid">Hiding the SSID</a></li>
+<li><a href="notes/intro/wireless-networks/#mac-filtering">MAC Filtering</a></li>
+</ul>
+</li>
+<li><a href="notes/intro/wireless-networks/#rogue-access-points-and-man-in-the-middle-attacks">Rogue Access Points and Man-in-the-Middle Attacks</a></li>
+<li><a href="notes/intro/wireless-networks/#wireless-attack-flow-diagram">Wireless Attack Flow Diagram</a></li>
+<li><a href="notes/intro/wireless-networks/#mitigations-and-best-practices">Mitigations and Best Practices</a></li>
+<li><a href="notes/intro/wireless-networks/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/wireless-networks/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/wireless-networks/#summary">Summary</a></li>
+</ul>
+<h2>Introduction to Wi-Fi and the 802.11 Standard</h2>
+<p><strong>Wi-Fi</strong> بيعتمد على مجموعة معايير الشبكات اللاسلكية المعروفة باسم <strong>IEEE 802.11</strong>. مع مرور الوقت، ظهر نظام تسمية أبسط عشان يسهّل على المستخدمين العاديين فهم الجيل اللي بيستخدموه، فبقينا نسمع مصطلحات زي:</p>
+<table>
+<thead>
+<tr>
+<th>اسم تجاري</th>
+<th>المعيار التقني</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Wi-Fi 4</td>
+<td>802.11n</td>
+</tr>
+<tr>
+<td>Wi-Fi 5</td>
+<td>802.11ac</td>
+</tr>
+<tr>
+<td>Wi-Fi 6</td>
+<td>802.11ax</td>
+</tr>
+</tbody></table>
+<p>الفرق الجوهري بين الشبكات السلكية (wired) واللاسلكية (wireless) هو <strong>وسط النقل (transmission medium)</strong>. في الشبكات السلكية، البيانات بتتنقل جوه كابل، فمحتاج فعليًا توصيل فيزيائي عشان تقدر تعترض البيانات. أما في الـ Wi-Fi، البيانات بتتبعت عبر الهواء (radio waves)، وده معناه إن أي جهاز قريب وموجود في نطاق الإشارة يقدر &quot;يسمع&quot; أو يستقبل الإرسال اللاسلكي، حتى لو مش الهدف المقصود بيه.</p>
+<blockquote>
+<p>[!NOTE]
+الطبيعة &quot;المفتوحة&quot; لوسط النقل في الـ Wi-Fi هي السبب الجذري اللي بيخلي الأمان اللاسلكي موضوع حساس جدًا، لأن أي حد في النطاق يقدر نظريًا يستقبل الإشارة.</p>
+</blockquote>
+<h2>Why Wireless Traffic Needs Encryption</h2>
+<p>بما إن حركة المرور اللاسلكية بتنتقل عبر <strong>shared medium</strong> (وسط مشترك يقدر أي حد قريب يوصله)، فالتشفير (<strong>encryption</strong>) بيبقى أمر أساسي مش اختياري. من غير تشفير، أي جهاز في نطاق الإشارة يقدر يلتقط البيانات المرسلة ويقرأها بسهولة.</p>
+<p>الفكرة الأساسية إن التشفير هنا بيحل مشكلة <strong>Confidentiality</strong>: حتى لو حد قدر يستقبل الإشارة، البيانات نفسها هتكون غير مفهومة (unreadable) من غير المفتاح الصحيح.</p>
+<h2>Evolution of Wi-Fi Security Standards</h2>
+<h3>WEP: A Broken Standard</h3>
+<p><strong>WEP (Wired Equivalent Privacy)</strong> كان أول محاولة رسمية لتأمين شبكات الـ Wi-Fi، لكنه اتكشف إنه معيار <strong>ضعيف ومكسور (broken)</strong> من الناحية التصميمية.</p>
+<p>المشكلة الأساسية في WEP كانت في استخدامه لخوارزمية <strong>RC4</strong> مع طريقة تعامل ضعيفة مع الـ <strong>Initialization Vectors (IVs)</strong>. الضعف ده سمح للمهاجمين بجمع كمية كافية من حركة المرور (traffic) واستخدامها لاستنتاج المفتاح (key) بشكل كامل.</p>
+<blockquote>
+<p>[!WARNING]
+خطأ شائع إن الناس يفتكروا إن زيادة حجم المفتاح (key size) بتحل مشكلة التشفير الضعيف. الحقيقة إن المشكلة في WEP كانت في <strong>التصميم نفسه</strong> (design) وطريقة توليد العشوائية (randomness)، مش في طول المفتاح بس. زيادة الطول من غير إصلاح المشكلة الجذرية مبتحلش حاجة.</p>
+</blockquote>
+<h3>WPA and the Move to WPA2/WPA3</h3>
+<p>بعد اكتشاف عيوب WEP، ظهر <strong>WPA (Wi-Fi Protected Access)</strong> كحل مؤقت، لكنه هو كمان اعتُبر بمرور الوقت معيار غير كافٍ للأمان الحديث.</p>
+<p>المعايير المستخدمة حاليًا والموصى بيها هي:</p>
+<ul>
+<li><strong>WPA2</strong>: بيستخدم خوارزمية تشفير أقوى (AES) بدل RC4.</li>
+<li><strong>WPA3</strong>: أحدث معيار، وبيوفر حماية إضافية ضد هجمات تخمين كلمة المرور (offline dictionary attacks) وتحسينات في عملية الـ handshake.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+الشبكات اللاسلكية الحديثة لازم تستخدم <strong>WPA2</strong> أو <strong>WPA3</strong> حصريًا، مع كلمات مرور قوية (<strong>strong passwords</strong>) وإعدادات آمنة (<strong>secure configuration</strong>). استخدام WEP أو WPA القديم بقى غير مقبول أمنيًا في أي بيئة إنتاجية.</p>
+</blockquote>
+<h2>Management Frames and the Limits of Encryption</h2>
+<h3>The Role of Beacon Frames</h3>
+<p>جهاز الـ Wi-Fi بيستخدم <strong>Destination MAC Address</strong> الموجود في الـ frame عشان يقرر هل الـ frame ده موجّه له فعلًا ولازم يعالجه، ولا لأ.</p>
+<p>لكن مش كل حاجة في شبكة الـ Wi-Fi ممكن تتشفر بالكامل. فيه نوع معين من الـ frames، خصوصًا <strong>802.11 management و control frames</strong>، لازم تفضل واضحة (غير مشفرة بالكامل) عشان الأجهزة تقدر تكتشف الشبكة، تنضم ليها، وتديرها بشكل صحيح.</p>
+<p>مثال على كده هو <strong>Beacon Frames</strong>: دي frames بيبعتها الـ <strong>Access Point (AP)</strong> بشكل دوري ومتكرر، وعادةً بتحتوي على معلومات زي:</p>
+<ul>
+<li>الـ <strong>SSID</strong> (اسم الشبكة).</li>
+<li>الـ <strong>capabilities</strong> المدعومة من الشبكة (زي المعايير والسرعات المتاحة).</li>
+</ul>
+<h3>What Remains Visible Even with Encryption</h3>
+<p>حتى لو الشبكة شغالة بتشفير قوي (زي WPA2/WPA3)، فيه معلومات معينة ممكن تفضل مرئية لأي حد بيراقب حركة المرور، من ضمنها:</p>
+<ul>
+<li>الـ <strong>metadata</strong> الخاصة بالاتصال.</li>
+<li>بعض الـ <strong>unencrypted management information</strong> زي محتوى الـ beacon frames.</li>
+</ul>
+<p>المهم هنا إن البيانات الفعلية المحمية (<strong>protected data</strong>) بتفضل غير قابلة للقراءة، حتى لو المهاجم قادر يشوف إن فيه اتصال شغال، أو يعرف اسم الشبكة، أو معلومات إدارية تانية.</p>
+<p>بمجرد ما حركة المرور المشفرة توصل للـ <strong>Access Point</strong>، بيتم فك تشفيرها (<strong>decrypted</strong>) في النقطة المناسبة، وبعدين بيتم توجيهها (<strong>forwarded</strong>) للشبكة السلكية حسب البنية الأمنية للشبكة.</p>
+<blockquote>
+<p>[!TIP]
+للتطبيقات الحساسة، الاعتماد على تشفير الـ Wi-Fi وحده مش كافي دايمًا. إضافة طبقة تشفير إضافية زي <strong>HTTPS</strong> أو <strong>VPN</strong> بتوفر حماية end-to-end فعلية بغض النظر عن أمان الشبكة اللاسلكية نفسها.</p>
+</blockquote>
+<h2>Common Wi-Fi Security Myths</h2>
+<h3>Hiding the SSID</h3>
+<p>الـ <strong>SSID</strong> هو اسم الشبكة اللاسلكية، وبيتم الإعلان عنه عادةً عن طريق الـ <strong>beacon frames</strong> عشان الأجهزة تقدر تكتشف الشبكات المتاحة.</p>
+<p>فيه اعتقاد شائع إن <strong>إخفاء الـ SSID</strong> (disabling SSID broadcasting) بيخلي الشبكة &quot;غير مرئية&quot; أو أكتر أمانًا. الحقيقة إن ده مش صحيح، لأن الشبكة لسه ممكن تتكتشف من خلال نشاط لاسلكي تاني.</p>
+<p>كمان، لما جهاز عميل (client) يحاول يتصل بشبكة مخفية، الجهاز نفسه ممكن <strong>يفضح اسم الشبكة</strong> أثناء عملية الاتصال، وده بيدي فرصة لمهاجم بيراقب حركة المرور اللاسلكية إنه يكتشف الاسم بسهولة.</p>
+<blockquote>
+<p>[!WARNING]
+إخفاء الـ SSID بيوفر <strong>قدر ضئيل جدًا من الأمان الحقيقي (security through obscurity)</strong> ومينفعش يتعامل معاه كبديل للتشفير الفعلي القوي.</p>
+</blockquote>
+<h3>MAC Filtering</h3>
+<p><strong>MAC Filtering</strong> هو إعداد بيسمح للمسؤول (<strong>administrator</strong>) يحدد إن مين بالظبط، من خلال عناوين الـ MAC، مسموح له بالاتصال بالشبكة.</p>
+<p>المشكلة إن عناوين الـ MAC مش وسيلة أمان موثوقة، لأن المهاجم يقدر يراقب حركة المرور، يلاحظ عنوان MAC مسموح بيه، وبعدين يعمل <strong>spoofing</strong> ليه (يتظاهر إنه نفس الجهاز صاحب العنوان ده).</p>
+<blockquote>
+<p>[!IMPORTANT]
+المصادقة القوية (<strong>strong authentication</strong>) والتشفير عن طريق <strong>WPA2</strong> و <strong>WPA3</strong> أهم بكتير من إخفاء الـ SSID أو الاعتماد على الـ MAC filtering كطبقة حماية أساسية.</p>
+</blockquote>
+<h2>Rogue Access Points and Man-in-the-Middle Attacks</h2>
+<p><strong>Rogue Access Point</strong> هي نقطة وصول لاسلكية غير مصرح بيها، بيقوم المهاجم بوضعها على الشبكة أو بإنشائها بهدف جذب الضحايا للاتصال بيها.</p>
+<p>المهاجم ممكن ينشئ شبكة Wi-Fi وهمية باسم يبدو شرعيًا (زي اسم فندق، مطار، كافيه، أو حتى اسم شبكة الشركة نفسها) عشان يخدع المستخدمين.</p>
+<p>لما الضحية يتصل بالـ Access Point الخاص بالمهاجم، المهاجم يقدر يضع جهازه بين الضحية والإنترنت، وده بيخلق حالة محتملة من الـ <strong>Man-in-the-Middle (MITM)</strong>.</p>
+<p>في الوضع ده، المهاجم يقدر يراقب حركة المرور اللي مش محمية بتشفير إضافي، وممكن يحاول:</p>
+<ul>
+<li>التقاط بيانات الاعتماد (<strong>capture credentials</strong>).</li>
+<li>إعادة توجيه المستخدمين (<strong>redirect users</strong>) لصفحات وهمية.</li>
+<li>التلاعب بحركة المرور (<strong>manipulate traffic</strong>).</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+استخدام <strong>HTTPS</strong> القوي بيساعد في حماية بيانات التطبيقات حتى لو شبكة الـ Wi-Fi نفسها غير موثوقة، لأن التشفير هنا بيحصل على مستوى التطبيق مش على مستوى الشبكة اللاسلكية فقط.</p>
+</blockquote>
+<h2>Wireless Attack Flow Diagram</h2>
+<p>المخطط التالي بيوضح إزاي هجوم الـ Rogue Access Point بيؤدي لحالة Man-in-the-Middle:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Victim Device&quot;] --&gt;|&quot;Connects to fake&lt;br/&gt;SSID that looks legitimate&quot;| B[&quot;Rogue Access Point&lt;br/&gt;Attacker Controlled&quot;]
+    B --&gt;|&quot;Forwards traffic while&lt;br/&gt;positioned in the middle&quot;| C[&quot;Internet&quot;]
+    B -.-&gt;|&quot;Observes unencrypted traffic&lt;br/&gt;Attempts credential capture&quot;| D[&quot;Attacker&quot;]
+</code></pre>
+<p>والمخطط التالي بيوضح مسار حركة المرور اللاسلكية العادية من الجهاز للـ Access Point وبعدين للشبكة السلكية، مع توضيح نقطة فك التشفير:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Wireless Client Device&quot;] --&gt;|&quot;Encrypted Wi-Fi Traffic&lt;br/&gt;WPA2 or WPA3&quot;| B[&quot;Access Point&quot;]
+    B --&gt;|&quot;Decryption Occurs Here&quot;| C[&quot;Wired Network&quot;]
+    C --&gt; D[&quot;Destination Server&quot;]
+</code></pre>
+<h2>Mitigations and Best Practices</h2>
+<p>الجدول التالي بيلخّص أهم الإجراءات الوقائية للمستخدمين والمؤسسات:</p>
+<table>
+<thead>
+<tr>
+<th>الفئة</th>
+<th>الإجراء الموصى به</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>المستخدم العادي</td>
+<td>تجنّب الاتصال التلقائي بشبكات Wi-Fi غير معروفة</td>
+</tr>
+<tr>
+<td>المستخدم العادي</td>
+<td>التأكد من اسم الشبكة الصحيح وطريقة المصادقة قبل الاتصال</td>
+</tr>
+<tr>
+<td>المستخدم العادي</td>
+<td>الاعتماد على HTTPS وVPN كطبقة حماية إضافية</td>
+</tr>
+<tr>
+<td>المؤسسات</td>
+<td>استخدام WPA2/WPA3-Enterprise بدل الأوضاع الشخصية (Personal)</td>
+</tr>
+<tr>
+<td>المؤسسات</td>
+<td>تفعيل المصادقة القائمة على الشهادات (certificate-based authentication)</td>
+</tr>
+<tr>
+<td>المؤسسات</td>
+<td>تنفيذ مراقبة لاسلكية (wireless monitoring) لاكتشاف الـ Rogue APs</td>
+</tr>
+<tr>
+<td>المؤسسات</td>
+<td>تطبيق ضوابط الوصول للشبكة (Network Access Control - NAC)</td>
+</tr>
+</tbody></table>
+<h2>Career Connection</h2>
+<p>فهم أمان الشبكات اللاسلكية له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال **SOC (Security Operations Center)**، بيتم مراقبة تنبيهات اكتشاف الـ Rogue Access Points من أدوات الـ Wireless Intrusion Detection Systems (WIDS).</li>
+<li>في مجال <strong>Pentesting</strong>، اختبار أمان الشبكات اللاسلكية (Wireless Penetration Testing) بيشمل محاولة كسر WPA2/WPA3 واختبار مدى فعالية إعدادات الشبكة.</li>
+<li>في مجال **GRC (Governance, Risk, and Compliance)**، وجود سياسات واضحة لاستخدام الشبكات اللاسلكية جزء أساسي من متطلبات الامتثال في معايير أمنية متعددة.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>802.11</strong></td>
+<td>عائلة المعايير الخاصة بشبكات الاتصال اللاسلكي (Wi-Fi) الصادرة عن IEEE.</td>
+</tr>
+<tr>
+<td><strong>WEP (Wired Equivalent Privacy)</strong></td>
+<td>معيار أمان لاسلكي قديم ومكسور تصميميًا بسبب ضعف في خوارزمية RC4 وتوليد الـ IVs.</td>
+</tr>
+<tr>
+<td><strong>WPA / WPA2 / WPA3</strong></td>
+<td>أجيال متتالية من معايير أمان الـ Wi-Fi، بحيث WPA2 وWPA3 هما الموصى بهما حاليًا.</td>
+</tr>
+<tr>
+<td><strong>SSID (Service Set Identifier)</strong></td>
+<td>اسم الشبكة اللاسلكية المُعلن عادةً عبر beacon frames.</td>
+</tr>
+<tr>
+<td><strong>Beacon Frame</strong></td>
+<td>نوع من إطارات الإدارة (management frames) بيبعتها الـ Access Point بشكل دوري للإعلان عن الشبكة.</td>
+</tr>
+<tr>
+<td><strong>MAC Filtering</strong></td>
+<td>إعداد بيسمح بتحديد عناوين MAC المسموح لها بالاتصال بالشبكة، وغير موثوق كوسيلة أمان مستقلة.</td>
+</tr>
+<tr>
+<td><strong>Rogue Access Point</strong></td>
+<td>نقطة وصول لاسلكية غير مصرح بها، تُستخدم لجذب الضحايا وتنفيذ هجمات.</td>
+</tr>
+<tr>
+<td><strong>Man-in-the-Middle (MITM)</strong></td>
+<td>هجوم يقوم فيه المهاجم بوضع نفسه بين طرفي الاتصال لمراقبته أو التلاعب به.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>Wi-Fi</strong> بيعتمد على معايير <strong>802.11</strong> وبيستخدم الهواء كوسط نقل مشترك، وده بيخلي التشفير أمر ضروري وليس اختياريًا.</li>
+<li><strong>WEP</strong> معيار مكسور بسبب ضعف تصميمي في RC4 وطريقة توليد الـ IVs، ولا يمكن إصلاحه بمجرد زيادة طول المفتاح.</li>
+<li>المعايير الحديثة الموصى بيها هي <strong>WPA2</strong> و <strong>WPA3</strong> مع كلمات مرور قوية وإعدادات آمنة.</li>
+<li>بعض إطارات الإدارة، زي <strong>Beacon Frames</strong>، لازم تفضل غير مشفرة بالكامل عشان تسمح باكتشاف الشبكة وإدارتها، وده بيسمح بتسريب بعض الـ metadata حتى مع وجود تشفير قوي.</li>
+<li><strong>إخفاء الـ SSID</strong> و <strong>MAC Filtering</strong> مش وسائل أمان حقيقية، ولازم دايمًا الاعتماد على تشفير قوي (WPA2/WPA3) كطبقة الحماية الأساسية.</li>
+<li><strong>Rogue Access Points</strong> بتُستخدم لخداع الضحايا وتنفيذ هجمات <strong>Man-in-the-Middle</strong>، ومقاومتها بتحتاج توعية المستخدمين واستخدام HTTPS/VPN بالإضافة لضوابط مؤسسية زي WPA2/WPA3-Enterprise والمراقبة اللاسلكية.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Wireless Networks (Wi-Fi Security)</td>
+<td>Beginner</td>
+<td>~18 min</td>
+<td>Basic understanding of networking concepts and encryption fundamentals</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll understand how Wi-Fi works, why it has to be encrypted, the difference between old and modern security standards, and how attackers exploit weaknesses such as Rogue Access Points.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain how <strong>Wi-Fi (802.11)</strong> works and why wireless traffic requires encryption.</li>
+<li>Compare deprecated security standards like <strong>WEP</strong> with modern standards like <strong>WPA2</strong> and <strong>WPA3</strong>.</li>
+<li>Describe the role of <strong>SSID broadcasting</strong>, <strong>beacon frames</strong>, and <strong>MAC filtering</strong>, and evaluate why they are not real security controls.</li>
+<li>Identify how a <strong>Rogue Access Point</strong> attack works and how it enables a <strong>Man-in-the-Middle (MITM)</strong> attack.</li>
+<li>Recommend practical mitigations for both individual users and organizations.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/wireless-networks/#management-frames-and-the-limits-of-encryption">Management Frames and the Limits of Encryption</a><ul>
+<li><a href="notes/intro/wireless-networks/#the-role-of-beacon-frames">The Role of Beacon Frames</a></li>
+<li><a href="notes/intro/wireless-networks/#what-remains-visible-even-with-encryption">What Remains Visible Even with Encryption</a></li>
+</ul>
+</li>
+<li><a href="notes/intro/wireless-networks/#common-wi-fi-security-myths">Common Wi-Fi Security Myths</a><ul>
+<li><a href="notes/intro/wireless-networks/#-hiding-the-ssid">Hiding the SSID</a></li>
+<li><a href="notes/intro/wireless-networks/#mac-filtering">MAC Filtering</a></li>
+</ul>
+</li>
+<li><a href="notes/intro/wireless-networks/#rogue-access-points-and-man-in-the-middle-attacks">Rogue Access Points and Man-in-the-Middle Attacks</a></li>
+<li><a href="notes/intro/wireless-networks/#wireless-attack-flow-diagram">Wireless Attack Flow Diagram</a></li>
+<li><a href="notes/intro/wireless-networks/#mitigations-and-best-practices">Mitigations and Best Practices</a></li>
+<li><a href="notes/intro/wireless-networks/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/wireless-networks/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/wireless-networks/#summary">Summary</a></li>
+</ul>
+<h2>Introduction to Wi-Fi and the 802.11 Standard</h2>
+<p><strong>Wi-Fi</strong> is based on the family of wireless networking standards known as <strong>IEEE 802.11</strong>. Over time, a simpler naming scheme appeared to make it easier for everyday users to understand which generation they&#39;re using, so we started hearing terms like:</p>
+<table>
+<thead>
+<tr>
+<th>Marketing Name</th>
+<th>Technical Standard</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Wi-Fi 4</td>
+<td>802.11n</td>
+</tr>
+<tr>
+<td>Wi-Fi 5</td>
+<td>802.11ac</td>
+</tr>
+<tr>
+<td>Wi-Fi 6</td>
+<td>802.11ax</td>
+</tr>
+</tbody></table>
+<p>The fundamental difference between wired and wireless networks is the <strong>transmission medium</strong>. In wired networks, data travels inside a cable, so you actually need a physical connection to be able to intercept it. With Wi-Fi, however, data is sent through the air (radio waves), which means any nearby device within range of the signal can &quot;hear&quot; or receive the wireless transmission, even if it isn&#39;t the intended recipient.</p>
+<blockquote>
+<p>[!NOTE]
+The &quot;open&quot; nature of the transmission medium in Wi-Fi is the root reason wireless security is such a sensitive topic, because anyone within range can, in theory, receive the signal.</p>
+</blockquote>
+<h2>Why Wireless Traffic Needs Encryption</h2>
+<p>Since wireless traffic travels over a <strong>shared medium</strong> (one that anyone nearby can reach), <strong>encryption</strong> is essential, not optional. Without encryption, any device within range of the signal can capture the transmitted data and read it easily.</p>
+<p>The key idea is that encryption here solves the <strong>Confidentiality</strong> problem: even if someone manages to receive the signal, the data itself will be unreadable without the correct key.</p>
+<h2>Evolution of Wi-Fi Security Standards</h2>
+<h3>WEP: A Broken Standard</h3>
+<p><strong>WEP (Wired Equivalent Privacy)</strong> was the first official attempt to secure Wi-Fi networks, but it turned out to be a <strong>weak and broken</strong> standard by design.</p>
+<p>The core problem with WEP was its use of the <strong>RC4</strong> algorithm combined with weak handling of <strong>Initialization Vectors (IVs)</strong>. This weakness allowed attackers to collect enough traffic and use it to fully recover the key.</p>
+<blockquote>
+<p>[!WARNING]
+A common mistake is believing that increasing the key size fixes weak encryption. In reality, WEP&#39;s problem was in the <strong>design itself</strong> and in how randomness was generated, not just in the key length. Increasing the length without fixing the root problem doesn&#39;t solve anything.</p>
+</blockquote>
+<h3>WPA and the Move to WPA2/WPA3</h3>
+<p>After WEP&#39;s flaws were discovered, <strong>WPA (Wi-Fi Protected Access)</strong> appeared as a temporary fix, but over time it too came to be considered insufficient for modern security.</p>
+<p>The standards currently in use and recommended are:</p>
+<ul>
+<li><strong>WPA2</strong>: uses a stronger encryption algorithm (AES) instead of RC4.</li>
+<li><strong>WPA3</strong>: the newest standard, offering additional protection against password-guessing attacks (offline dictionary attacks) and improvements to the handshake process.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+Modern wireless networks must use <strong>WPA2</strong> or <strong>WPA3</strong> exclusively, with <strong>strong passwords</strong> and a <strong>secure configuration</strong>. Using WEP or the old WPA is no longer acceptable from a security standpoint in any production environment.</p>
+</blockquote>
+<h2>Management Frames and the Limits of Encryption</h2>
+<h3>The Role of Beacon Frames</h3>
+<p>A Wi-Fi device uses the <strong>Destination MAC Address</strong> in the frame to decide whether the frame is actually meant for it and needs to be processed, or not.</p>
+<p>But not everything in a Wi-Fi network can be fully encrypted. Certain types of frames, especially <strong>802.11 management and control frames</strong>, must remain visible (not fully encrypted) so devices can discover the network, join it, and manage it properly.</p>
+<p>An example of this is <strong>Beacon Frames</strong>: frames that the <strong>Access Point (AP)</strong> sends out periodically and repeatedly, which usually contain information such as:</p>
+<ul>
+<li>The <strong>SSID</strong> (the network name).</li>
+<li>The <strong>capabilities</strong> supported by the network (such as the available standards and speeds).</li>
+</ul>
+<h3>What Remains Visible Even with Encryption</h3>
+<p>Even if the network is running strong encryption (such as WPA2/WPA3), certain information may remain visible to anyone monitoring the traffic, including:</p>
+<ul>
+<li>The connection&#39;s <strong>metadata</strong>.</li>
+<li>Some <strong>unencrypted management information</strong>, such as the contents of beacon frames.</li>
+</ul>
+<p>What matters here is that the actual <strong>protected data</strong> stays unreadable, even if the attacker can see that a connection is active, know the network name, or see other management information.</p>
+<p>Once the encrypted traffic reaches the <strong>Access Point</strong>, it is <strong>decrypted</strong> at the appropriate point and then <strong>forwarded</strong> to the wired network according to the network&#39;s security architecture.</p>
+<blockquote>
+<p>[!TIP]
+For sensitive applications, relying on Wi-Fi encryption alone isn&#39;t always enough. Adding an extra layer of encryption such as <strong>HTTPS</strong> or a <strong>VPN</strong> provides real end-to-end protection regardless of the security of the wireless network itself.</p>
+</blockquote>
+<h2>Common Wi-Fi Security Myths</h2>
+<h3>Hiding the SSID</h3>
+<p>The <strong>SSID</strong> is the name of the wireless network, and it&#39;s usually advertised through <strong>beacon frames</strong> so devices can discover the available networks.</p>
+<p>There&#39;s a common belief that <strong>hiding the SSID</strong> (disabling SSID broadcasting) makes the network &quot;invisible&quot; or more secure. In reality, that isn&#39;t true, because the network can still be discovered through other wireless activity.</p>
+<p>Also, when a client device tries to connect to a hidden network, the device itself may <strong>reveal the network name</strong> during the connection process, which gives an attacker monitoring wireless traffic the chance to discover the name easily.</p>
+<blockquote>
+<p>[!WARNING]
+Hiding the SSID provides <strong>only a tiny amount of real security (security through obscurity)</strong> and must not be treated as a substitute for real, strong encryption.</p>
+</blockquote>
+<h3>MAC Filtering</h3>
+<p><strong>MAC Filtering</strong> is a setting that lets the <strong>administrator</strong> specify exactly who, by MAC address, is allowed to connect to the network.</p>
+<p>The problem is that MAC addresses aren&#39;t a reliable security mechanism, because an attacker can monitor the traffic, notice an allowed MAC address, and then <strong>spoof</strong> it (pretend to be the device that owns that address).</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Strong authentication</strong> and encryption through <strong>WPA2</strong> and <strong>WPA3</strong> are far more important than hiding the SSID or relying on MAC filtering as a primary layer of protection.</p>
+</blockquote>
+<h2>Rogue Access Points and Man-in-the-Middle Attacks</h2>
+<p>A <strong>Rogue Access Point</strong> is an unauthorized wireless access point that an attacker places on the network or creates in order to lure victims into connecting to it.</p>
+<p>The attacker may create a fake Wi-Fi network with a name that looks legitimate (such as the name of a hotel, an airport, a cafe, or even the company&#39;s own network) to trick users.</p>
+<p>When the victim connects to the attacker&#39;s Access Point, the attacker can position their device between the victim and the internet, creating a potential <strong>Man-in-the-Middle (MITM)</strong> situation.</p>
+<p>In this position, the attacker can monitor any traffic that isn&#39;t protected by additional encryption, and may try to:</p>
+<ul>
+<li><strong>Capture credentials</strong>.</li>
+<li><strong>Redirect users</strong> to fake pages.</li>
+<li><strong>Manipulate traffic</strong>.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+Using strong <strong>HTTPS</strong> helps protect application data even if the Wi-Fi network itself is untrusted, because the encryption here happens at the application level, not only at the wireless network level.</p>
+</blockquote>
+<h2>Wireless Attack Flow Diagram</h2>
+<p>The following diagram shows how a Rogue Access Point attack leads to a Man-in-the-Middle situation:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Victim Device&quot;] --&gt;|&quot;Connects to fake&lt;br/&gt;SSID that looks legitimate&quot;| B[&quot;Rogue Access Point&lt;br/&gt;Attacker Controlled&quot;]
+    B --&gt;|&quot;Forwards traffic while&lt;br/&gt;positioned in the middle&quot;| C[&quot;Internet&quot;]
+    B -.-&gt;|&quot;Observes unencrypted traffic&lt;br/&gt;Attempts credential capture&quot;| D[&quot;Attacker&quot;]
+</code></pre>
+<p>And the following diagram shows the path of normal wireless traffic from the device to the Access Point and then to the wired network, highlighting the point where decryption happens:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Wireless Client Device&quot;] --&gt;|&quot;Encrypted Wi-Fi Traffic&lt;br/&gt;WPA2 or WPA3&quot;| B[&quot;Access Point&quot;]
+    B --&gt;|&quot;Decryption Occurs Here&quot;| C[&quot;Wired Network&quot;]
+    C --&gt; D[&quot;Destination Server&quot;]
+</code></pre>
+<h2>Mitigations and Best Practices</h2>
+<p>The following table summarizes the most important preventive measures for users and organizations:</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Recommended Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Everyday user</td>
+<td>Avoid automatically connecting to unknown Wi-Fi networks</td>
+</tr>
+<tr>
+<td>Everyday user</td>
+<td>Verify the correct network name and authentication method before connecting</td>
+</tr>
+<tr>
+<td>Everyday user</td>
+<td>Rely on HTTPS and a VPN as an additional layer of protection</td>
+</tr>
+<tr>
+<td>Organizations</td>
+<td>Use WPA2/WPA3-Enterprise instead of the Personal modes</td>
+</tr>
+<tr>
+<td>Organizations</td>
+<td>Enable certificate-based authentication</td>
+</tr>
+<tr>
+<td>Organizations</td>
+<td>Implement wireless monitoring to detect Rogue APs</td>
+</tr>
+<tr>
+<td>Organizations</td>
+<td>Apply Network Access Control (NAC)</td>
+</tr>
+</tbody></table>
+<h2>Career Connection</h2>
+<p>Understanding wireless network security has direct applications in several career paths:</p>
+<ul>
+<li>In <strong>SOC (Security Operations Center)</strong> work, alerts for detected Rogue Access Points from Wireless Intrusion Detection Systems (WIDS) tools are monitored.</li>
+<li>In <strong>Pentesting</strong>, Wireless Penetration Testing includes attempting to break WPA2/WPA3 and testing how effective the network&#39;s configuration is.</li>
+<li>In <strong>GRC (Governance, Risk, and Compliance)</strong>, having clear policies for the use of wireless networks is an essential part of the compliance requirements in many security standards.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>802.11</strong></td>
+<td>The IEEE family of standards for wireless communication networks (Wi-Fi).</td>
+</tr>
+<tr>
+<td><strong>WEP (Wired Equivalent Privacy)</strong></td>
+<td>An old wireless security standard that is broken by design due to weaknesses in the RC4 algorithm and IV generation.</td>
+</tr>
+<tr>
+<td><strong>WPA / WPA2 / WPA3</strong></td>
+<td>Successive generations of Wi-Fi security standards, with WPA2 and WPA3 being the ones currently recommended.</td>
+</tr>
+<tr>
+<td><strong>SSID (Service Set Identifier)</strong></td>
+<td>The name of the wireless network, usually advertised through beacon frames.</td>
+</tr>
+<tr>
+<td><strong>Beacon Frame</strong></td>
+<td>A type of management frame that the Access Point sends periodically to advertise the network.</td>
+</tr>
+<tr>
+<td><strong>MAC Filtering</strong></td>
+<td>A setting that lets you specify which MAC addresses are allowed to connect to the network; it isn&#39;t reliable as a standalone security measure.</td>
+</tr>
+<tr>
+<td><strong>Rogue Access Point</strong></td>
+<td>An unauthorized wireless access point used to lure victims and carry out attacks.</td>
+</tr>
+<tr>
+<td><strong>Man-in-the-Middle (MITM)</strong></td>
+<td>An attack in which the attacker places themselves between the two parties of a communication to monitor or manipulate it.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Wi-Fi</strong> is based on the <strong>802.11</strong> standards and uses the air as a shared transmission medium, which makes encryption necessary rather than optional.</li>
+<li><strong>WEP</strong> is a broken standard due to a design weakness in RC4 and in how IVs are generated, and it can&#39;t be fixed simply by increasing the key length.</li>
+<li>The modern recommended standards are <strong>WPA2</strong> and <strong>WPA3</strong>, with strong passwords and secure configuration.</li>
+<li>Some management frames, such as <strong>Beacon Frames</strong>, must remain not fully encrypted to allow network discovery and management, which allows some metadata to leak even when strong encryption is in place.</li>
+<li><strong>Hiding the SSID</strong> and <strong>MAC Filtering</strong> aren&#39;t real security measures; you should always rely on strong encryption (WPA2/WPA3) as the primary layer of protection.</li>
+<li><strong>Rogue Access Points</strong> are used to trick victims and carry out <strong>Man-in-the-Middle</strong> attacks; defending against them requires user awareness and the use of HTTPS/VPN, in addition to organizational controls such as WPA2/WPA3-Enterprise and wireless monitoring.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/watering-hole-attack/"><small>Previous</small>Watering Hole Attack</a>
+        <a class="next" href="notes/intro/iot-devices/"><small>Next</small>IoT Devices</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

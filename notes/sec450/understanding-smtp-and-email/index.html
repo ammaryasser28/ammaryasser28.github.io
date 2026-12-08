@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understanding SMTP and Email | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We&#39;ll understand how Email is sent across the Internet from the moment you write it until it arrives, how attackers manipulate Email through Spoofing, and…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/understanding-smtp-and-email/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/understanding-smtp-and-email/">
+<meta property="og:title" content="Understanding SMTP and Email | Blue Team Notes">
+<meta property="og:description" content="We&#39;ll understand how Email is sent across the Internet from the moment you write it until it arrives, how attackers manipulate Email through Spoofing, and…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/understanding-smtp-and-email.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Understanding SMTP and Email, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Understanding SMTP and Email","description":"We'll understand how Email is sent across the Internet from the moment you write it until it arrives, how attackers manipulate Email through Spoofing, and…","url":"https://ammaryasser28.github.io/notes/sec450/understanding-smtp-and-email/","image":"https://ammaryasser28.github.io/og/sec450/understanding-smtp-and-email.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-04-27","datePublished":"2026-04-27"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Understanding SMTP and Email","item":"https://ammaryasser28.github.io/notes/sec450/understanding-smtp-and-email/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Understanding SMTP and Email</li></ol></nav>
+      <header class="note-head"><h1>Understanding SMTP and Email</h1>
+        <p class="meta">SANS SEC450 · 450.2 - Understanding Your Network · Note 11 of 23 · Updated <time datetime="2026-04-27">27 Apr 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong>
+هنفهم إزاي الـ Email بيتبعت على الـ Internet من أول ما تكتبه لحد ما يوصل، وإزاي المهاجمين بيتلاعبوا في الـ Email بالـ Spoofing، وإزاي نحمي نفسنا بـ SPF وـ DKIM وـ DMARC.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>الـ Email هو من أكتر الـ Protocols اللي بيتهاجم عليها، ومن أكتر الـ Vectors المستخدمة في الـ Phishing وـ Spam. عشان كده، لازم تفهم:</p>
+<ul>
+<li>إزاي الـ Email بيتبعت خطوة بخطوة</li>
+<li>مين المسؤول عن كل خطوة (MUA, MTA, MDA)</li>
+<li>إزاي تقرأ الـ Email Headers وتتتبع مصدر الإيميل</li>
+<li>ليه الـ SMTP سهل يتلاعب فيه</li>
+<li>إزاي الـ SPF وـ DKIM وـ DMARC بيحموا من الـ Spoofing</li>
+</ul>
+<hr>
+<h2>Email Delivery Infrastructure</h2>
+<h3>الفكرة الأساسية</h3>
+<p>لما بتبعت إيميل، الموضوع مش بسيط زي ما بيبان. الإيميل بيمر بـ 3 مراحل أساسية:</p>
+<ol>
+<li><strong>Submission</strong> — إرسال الإيميل من جهازك لـ SMTP Server بتاع مزود الخدمة</li>
+<li><strong>Relay</strong> — تمرير الإيميل من Server للـ Server التاني على الـ Internet</li>
+<li><strong>Receiving</strong> — استلام الإيميل وتخزينه في صندوق الواصل</li>
+</ol>
+<h3>تمثيل بسيط</h3>
+<p>تخيل إنك بتبعت جواب بالبريد العادي:</p>
+<ul>
+<li><strong>أنت</strong> = الـ MUA (بتكتب وبتبعت)</li>
+<li><strong>مكتب البريد في مدينتك</strong> = الـ MTA (بيستلم الجواب ويبعته)</li>
+<li><strong>مكتب البريد في مدينة المستلم</strong> = الـ MTA التاني (بيستقبله)</li>
+<li><strong>ساعي البريد</strong> = الـ MDA (بيوصله لصندوق البريد بتاع المستلم)</li>
+</ul>
+<hr>
+<h2>MUA MTA MDA</h2>
+<h3>الـ MUA — Message User Agent</h3>
+<p>الـ MUA هو البرنامج اللي بتستخدمه أنت كـ User عشان تبعت وتستقبل الإيميل.</p>
+<p>أمثلة:</p>
+<ul>
+<li><strong>Gmail</strong> (Web Interface)</li>
+<li><strong>Microsoft Outlook</strong> (Thick Client)</li>
+<li><strong>Thunderbird</strong> (Open Source Client)</li>
+</ul>
+<p>الـ MUA بيبعت الإيميل لـ SMTP Server باستخدام الـ SMTP Protocol (أو أحياناً Submission Port 587).</p>
+<h3>الـ MTA — Message Transfer Agent</h3>
+<p>الـ MTA هو الـ Server المسؤول عن استقبال الإيميل من الـ MUA وتمريره على الـ Internet للـ Server التاني.</p>
+<p>أنواع الـ MTA:</p>
+<ul>
+<li><strong>Submission MTA</strong> — أول Server بيستقبل الإيميل من الـ MUA</li>
+<li><strong>Intermediate MTA</strong> — Servers وسيطة داخل المؤسسة</li>
+<li><strong>Border MTA</strong> — آخر Server في المؤسسة المرسلة (وأول واحد في المؤسسة المستقبلة)</li>
+</ul>
+<p>الـ Border MTA مهم جداً لأنه:</p>
+<ul>
+<li>بيمثل حد الفاصل بين المؤسستين</li>
+<li>الـ IP بتاعه ما ينفعش يتزوّر لأن الاتصال بـ TCP</li>
+<li>هو اللي بيتحقق من الـ SPF records</li>
+</ul>
+<h3>الـ MDA — Message Delivery Agent</h3>
+<p>الـ MDA هو الـ Server المسؤول عن تخزين الإيميل في صندوق الوارد بتاع المستلم.</p>
+<p>بعد ما الـ MDA يخزن الإيميل، الـ MUA بتاع المستلم بيسحبه باستخدام IMAP أو POP3.</p>
+<blockquote>
+<p><strong>ملاحظة مهمة:</strong> في الغالب الـ MTA الأخير والـ MDA بيشتغلوا على نفس الـ Server، بس في الـ Standards هم entities مختلفة.</p>
+</blockquote>
+<hr>
+<h2>SMTP Protocol</h2>
+<h3>إيه هو الـ SMTP؟</h3>
+<p>الـ <strong>SMTP (Simple Mail Transfer Protocol)</strong> هو البروتوكول الأساسي لنقل الإيميل بين الـ Servers. هو بروتوكول نصي بسيط قائم على الـ ASCII، يعني ممكن تشتغل معه بـ telnet!</p>
+<h3>الـ Commands الأساسية</h3>
+<pre><code>EHLO mail.sec450.com          &lt;-- تعريف الـ Server المرسل
+MAIL FROM:&lt;user@sec450.com&gt;   &lt;-- عنوان المرسل
+RCPT TO:&lt;student@gmail.com&gt;   &lt;-- عنوان المستلم
+DATA                          &lt;-- بداية محتوى الإيميل
+To: student@gmail.com
+From: user@sec450.com
+Subject: Hello from SEC450
+[email body here]
+.                             &lt;-- نقطة وحدها على سطر = نهاية الإيميل
+</code></pre>
+<h3>الـ Status Codes</h3>
+<p>الـ Server بيرد بأكواد من 3 أرقام زي الـ HTTP:</p>
+<ul>
+<li><strong>250</strong> = Success</li>
+<li><strong>421</strong> = Service temporarily unavailable</li>
+<li><strong>550</strong> = Mailbox not found</li>
+</ul>
+<h3>ليه الـ SMTP خطير؟</h3>
+<p>لأن الـ SMTP اتكتب سنة <strong>1982</strong> وماكانش في تفكير في الـ Security. النتيجة:</p>
+<ul>
+<li>ممكن تحط أي عنوان في الـ <code>MAIL FROM</code> من غير تحقق</li>
+<li>الـ Server التاني مش هيسأل &quot;أنت مين؟&quot;</li>
+<li>ده اللي بيخلي الـ Email Spoofing سهل جداً!</li>
+</ul>
+<hr>
+<h2>Email Headers</h2>
+<h3>أنواع الـ Headers</h3>
+<p>الإيميل بيتكون من 3 أجزاء:</p>
+<h4>1. Trace Headers</h4>
+<p>دي الـ Headers اللي كل MTA بيضيفها لما يمر عليها الإيميل. بتحتوي على:</p>
+<ul>
+<li>اسم الـ Server المرسل والمستقبل</li>
+<li>الـ IP Address</li>
+<li>التوقيت</li>
+</ul>
+<h4>2. Message Headers</h4>
+<p>دي الـ Headers اللي المستخدم أو الـ MUA بيكتبها:</p>
+<ul>
+<li><code>From:</code> عنوان المرسل</li>
+<li><code>To:</code> عنوان المستلم</li>
+<li><code>Subject:</code> موضوع الإيميل</li>
+<li><code>Date:</code> التاريخ والوقت</li>
+</ul>
+<h4>3. Email Body</h4>
+<p>المحتوى الفعلي للإيميل، ممكن يكون:</p>
+<ul>
+<li>Plaintext</li>
+<li>HTML</li>
+<li>Base64 Encoded Attachments</li>
+</ul>
+<h3>مثال عملي على الـ Headers</h3>
+<pre><code>Return-Path: &lt;user1@gmail.com&gt;
+Received: from Lenovo ([10.20.30.40])
+         by smtp.gmail.com;
+         Tue, 27 Nov 2018 04:59:28 -0800 (PST)
+From: &lt;user1@gmail.com&gt;
+To: &lt;user2@gmail.com&gt;
+Subject: Subject goes here
+Date: Tue, 27 Nov 2018 07:59:26 -0500
+X-Mailer: Microsoft Outlook 16.0
+</code></pre>
+<hr>
+<h2>Tracing an Email</h2>
+<h3>إزاي تتتبع مصدر الإيميل؟</h3>
+<p>الـ Received Headers بتكون مرتبة بـ <strong>Reverse Chronological Order</strong> — يعني:</p>
+<ul>
+<li><strong>أول سطر من تحت</strong> = أول Server بعت منه الإيميل</li>
+<li><strong>آخر سطر من فوق</strong> = آخر Server استلمه</li>
+</ul>
+<h3>تنسيق الـ Received Header</h3>
+<pre><code>Received: from [اسم الـ Server المرسل] ([IP Address])
+          by [اسم الـ Server المستقبل]
+          ; [التاريخ والوقت]
+</code></pre>
+<p>مثال حقيقي:</p>
+<pre><code>Received:
+from zeus.colombiaredes.info (zeus.colombiaredes.info. [213.239.232.149])
+by mx.google.com
+with ESMTP id 922034ljg.134.2020.07.19.03.26.52
+for &lt;user1234@gmail.com&gt;;
+Sun, 19 Jul 2020 03:26:53 -0700 (PDT)
+</code></pre>
+<h3>قراءة الـ Received Header</h3>
+<table>
+<thead>
+<tr>
+<th>الجزء</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>from zeus.colombiaredes.info</code></td>
+<td>الـ EHLO string اللي الـ Server المرسل قدّم نفسه بيه</td>
+</tr>
+<tr>
+<td><code>[213.239.232.149]</code></td>
+<td>الـ IP الحقيقي اللي بعت — <strong>مش ممكن يتزوّر</strong> (TCP)</td>
+</tr>
+<tr>
+<td><code>by mx.google.com</code></td>
+<td>الـ Server اللي كتب الـ Header ده</td>
+</tr>
+<tr>
+<td><code>Sun, 19 Jul 2020</code></td>
+<td>التوقيت</td>
+</tr>
+</tbody></table>
+<h3>ليه الـ IP مش ممكن يتزوّر؟</h3>
+<p>لأن الـ SMTP بيشتغل على الـ <strong>TCP</strong>، والـ TCP محتاج Handshake ثنائي الاتجاه (SYN → SYN-ACK → ACK). مش ممكن تعمل ده باستخدام IP مزوّر.</p>
+<hr>
+<h2>Email Spoofing</h2>
+<h3>المشكلة الأساسية</h3>
+<p>الـ SMTP كتبه الـ RFC 821 سنة 1982 ومش محتاج Authentication أصلاً. أي حد يقدر يعمل:</p>
+<pre><code>MAIL FROM:&lt;ceo@yourcompany.com&gt;   &lt;-- مزوّر تماماً!
+RCPT TO:&lt;employee@yourcompany.com&gt;
+DATA
+From: CEO &lt;ceo@yourcompany.com&gt;
+Subject: Urgent! Transfer $50,000 immediately!
+...
+</code></pre>
+<p>والـ Server ممكن يقبله من غير سؤال!</p>
+<h3>نوعين من الـ Spoofing</h3>
+<h4>1. Direct Injection</h4>
+<p>المهاجم بيتصل مباشرة بالـ Border MTA للمستلم ويبعت الإيميل بدون ما يمر بالـ SMTP Server الحقيقي للمرسل.</p>
+<h4>2. From Address Manipulation</h4>
+<p>الـ RFC بيفرق بين <strong>Envelope From</strong> (اللي الـ SPF بيتحقق منه) وـ <strong>Header From</strong> (اللي المستخدم بيشوفه). المهاجم ممكن يخلي الاتنين مختلفين!</p>
+<hr>
+<h2>SPF - Sender Policy Framework</h2>
+<h3>الفكرة</h3>
+<p>الـ <strong>SPF</strong> بيسمح لصاحب الـ Domain إنه ينشر في الـ DNS قائمة بالـ IP Addresses المسموح لها ترسل إيميل باسم الـ Domain ده.</p>
+<h3>إزاي بيشتغل؟</h3>
+<ol>
+<li>صاحب الـ Domain يضيف <strong>TXT Record</strong> في الـ DNS زي ده:<pre><code>sec450.com IN TXT &quot;v=spf1 ip4:1.1.1.1 -all&quot;
+</code></pre>
+</li>
+<li>لما الـ Receiving Border MTA يستلم إيميل من <code>user@sec450.com</code></li>
+<li>بيعمل DNS Lookup للـ TXT Record بتاع <code>sec450.com</code></li>
+<li>بيقارن الـ IP اللي جاء منه الإيميل بالقائمة</li>
+<li>لو الـ IP مش في القائمة = <strong>SPF Fail</strong></li>
+</ol>
+<h3>نتائج الـ SPF Check</h3>
+<table>
+<thead>
+<tr>
+<th>النتيجة</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Pass</code></td>
+<td>الـ IP في القائمة المسموح بيها</td>
+</tr>
+<tr>
+<td><code>Fail</code></td>
+<td>الـ IP مش مسموح له، إيميل مزوّر على الأرجح</td>
+</tr>
+<tr>
+<td><code>Softfail</code></td>
+<td>مش مسموح رسمياً، بس يُعامَل بشك وليس رفض قاطع</td>
+</tr>
+<tr>
+<td><code>Neutral</code></td>
+<td>مفيش policy واضحة</td>
+</tr>
+<tr>
+<td><code>None</code></td>
+<td>مفيش SPF Record أصلاً</td>
+</tr>
+</tbody></table>
+<h3>مكان نتيجة الـ SPF في الـ Headers</h3>
+<p><strong>مكان 1:</strong> <code>Authentication-Results</code> header</p>
+<pre><code>Authentication-Results: spf=pass (sender IP is 1.2.3.4)
+smtp.mailfrom=sec450.com;
+</code></pre>
+<p><strong>مكان 2:</strong> <code>Received-SPF</code> header</p>
+<pre><code>Received-SPF: Pass (protection.outlook.com: domain of
+sec450.com designates 1.2.3.4 as permitted sender)
+receiver=protection.outlook.com; client-ip=1.2.3.4;
+</code></pre>
+<hr>
+<h2>DKIM - Domain Keys Identified Mail</h2>
+<h3>ليه SPF مش كفاية؟</h3>
+<p>الـ SPF بيتحقق فقط من الـ <strong>Envelope From</strong> (مسار الإرسال)، لكن مش من محتوى الإيميل نفسه. لو المهاجم قدر يسرق IP مسموح له، SPF هيعدي!</p>
+<h3>الفكرة</h3>
+<p>الـ <strong>DKIM</strong> بيستخدم <strong>Digital Signature</strong> عشان يثبت إن الإيميل فعلاً خرج من الـ MTA بتاع المؤسسة المرسلة ومتغيرش في الطريق.</p>
+<h3>إزاي بيشتغل؟</h3>
+<p><strong>من طرف المرسل:</strong></p>
+<ol>
+<li>صاحب الـ Domain بيعمل <strong>Key Pair</strong> (Private Key + Public Key)</li>
+<li>الـ Public Key بينشره في الـ DNS كـ TXT Record</li>
+<li>الـ Private Key بيتحفظ على الـ Border MTA</li>
+<li>كل ما يتبعت إيميل، الـ MTA بيعمل Hash لجزء منه (الـ Selector) ويوقّع عليه بالـ Private Key</li>
+<li>الـ Signature بتتضاف للإيميل في Header اسمه <code>DKIM-Signature</code></li>
+</ol>
+<p><strong>من طرف المستلم:</strong></p>
+<ol>
+<li>الـ Receiving MTA يشوف الـ <code>DKIM-Signature</code> في الإيميل</li>
+<li>يعمل DNS Lookup يجيب الـ Public Key</li>
+<li>يعمل Hash لنفس الجزء</li>
+<li>يفك تشفير الـ Signature بالـ Public Key</li>
+<li>لو الـ Hash متطابق = <strong>DKIM Pass</strong></li>
+</ol>
+<h3>الـ Takeaway</h3>
+<p>دايماً دور في الـ <code>Authentication-Results</code> header على:</p>
+<pre><code>dkim=pass
+</code></pre>
+<p>لو <code>dkim=fail</code> أو <code>dkim=none</code> = في مشكلة!</p>
+<hr>
+<h2>DMARC - Domain-based Message Authentication, Reporting &amp; Conformance</h2>
+<h3>المشكلة اللي DMARC بيحلها</h3>
+<p>حتى لو الـ SPF والـ DKIM بيشتغلوا تمام، في ثغرة! في إيميل فيه <strong>From Address تاني</strong>:</p>
+<ul>
+<li><strong>RFC5321.MailFrom</strong> (Envelope From) = اللي الـ SPF بيتحقق منه</li>
+<li><strong>RFC5322.From</strong> (Header From) = اللي المستخدم بيشوفه في الـ Email Client</li>
+</ul>
+<p>المهاجم ممكن يبعت الإيميل من <code>hacker@legit.com</code> (عشان يعدّي الـ SPF)، لكن يخلي الـ Header From يبان للمستخدم <code>ceo@yourcompany.com</code>!</p>
+<h3>إزاي DMARC بيحل ده؟</h3>
+<p>الـ <strong>DMARC</strong> بيشترط <strong>Alignment</strong> — يعني الـ RFC5322.From لازم يكون متوافق مع:</p>
+<ul>
+<li>الـ RFC5321.MailFrom اللي الـ SPF اتحقق منه، <strong>أو</strong></li>
+<li>الـ Domain اللي الـ DKIM وقّع منه</li>
+</ul>
+<h3>الـ DMARC Policy Actions</h3>
+<p>لما الـ DMARC يفشل، صاحب الـ Domain يقدر يقول:</p>
+<ul>
+<li><code>p=none</code> — اعمل تقرير بس، ماتعملش حاجة</li>
+<li><code>p=quarantine</code> — حط الإيميل في الـ Spam Folder</li>
+<li><code>p=reject</code> — ارفض الإيميل خالص</li>
+</ul>
+<h3>ميزة إضافية: الـ Reporting</h3>
+<p>الـ DMARC بيدي إمكانية إن المستلمين يبعتوا <strong>تقارير</strong> لصاحب الـ Domain لما حد يحاول يزوّر إيميل باسمه — حاجة مش كانت ممكنة قبل كده!</p>
+<hr>
+<h2>Diagrams</h2>
+<h3>رحلة الإيميل من المرسل للمستلم</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[User - MUA] --&gt;|SMTP Submission| B[Submission MTA]
+    B --&gt;|SMTP Relay| C[Border MTA - Sender]
+    C --&gt;|SMTP over Internet| D[Border MTA - Receiver]
+    D --&gt;|Internal Relay| E[Delivery MTA / MDA]
+    E --&gt;|IMAP or POP3| F[Recipient MUA]
+    G[DNS - MX Record] -.-&gt;|Lookup| C
+</code></pre>
+<h3>كيف يعمل الـ SPF</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Attacker
+    participant BorderMTA as Border MTA - Receiver
+    participant DNS
+
+    Attacker-&gt;&gt;BorderMTA: MAIL FROM: user@sec450.com (IP: 6.6.6.6)
+    BorderMTA-&gt;&gt;DNS: TXT Lookup for sec450.com SPF record
+    DNS--&gt;&gt;BorderMTA: v=spf1 ip4:1.1.1.1 -all
+    BorderMTA-&gt;&gt;BorderMTA: Compare 6.6.6.6 with allowed list
+    BorderMTA--&gt;&gt;Attacker: SPF FAIL - IP not authorized
+</code></pre>
+<h3>كيف يعمل الـ DKIM</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant MTA_Sender as Sender MTA
+    participant Internet
+    participant MTA_Receiver as Receiver MTA
+    participant DNS
+
+    MTA_Sender-&gt;&gt;MTA_Sender: Hash email content with Private Key
+    MTA_Sender-&gt;&gt;Internet: Send email with DKIM-Signature header
+    Internet-&gt;&gt;MTA_Receiver: Email arrives
+    MTA_Receiver-&gt;&gt;DNS: Lookup Public Key for domain
+    DNS--&gt;&gt;MTA_Receiver: Public Key returned
+    MTA_Receiver-&gt;&gt;MTA_Receiver: Verify signature
+    MTA_Receiver--&gt;&gt;MTA_Receiver: DKIM Pass or Fail
+</code></pre>
+<h3>مقارنة الـ Three Standards</h3>
+<pre><code class="language-mermaid">flowchart TD
+    SPF[SPF - Verifies sending IP] --&gt; DMARC
+    DKIM[DKIM - Verifies content signature] --&gt; DMARC
+    DMARC[DMARC - Enforces alignment and policy]
+    DMARC --&gt; Action[Reject or Quarantine or None]
+</code></pre>
+<hr>
+<h2>Comparison Tables</h2>
+<h3>مقارنة MUA vs MTA vs MDA</h3>
+<table>
+<thead>
+<tr>
+<th>المكوّن</th>
+<th>الاسم الكامل</th>
+<th>الدور</th>
+<th>أمثلة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MUA</td>
+<td>Message User Agent</td>
+<td>تكتب وتقرأ الإيميل</td>
+<td>Gmail, Outlook, Thunderbird</td>
+</tr>
+<tr>
+<td>MTA</td>
+<td>Message Transfer Agent</td>
+<td>ينقل الإيميل بين الـ Servers</td>
+<td>Postfix, Exchange, Sendmail</td>
+</tr>
+<tr>
+<td>MDA</td>
+<td>Message Delivery Agent</td>
+<td>يخزن الإيميل في الـ Mailbox</td>
+<td>Dovecot, Exchange Store</td>
+</tr>
+</tbody></table>
+<h3>مقارنة SPF vs DKIM vs DMARC</h3>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>ما بيتحقق منه</th>
+<th>أين يُنشر</th>
+<th>ما بيحميش منه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SPF</td>
+<td>IP Address المرسل</td>
+<td>DNS TXT Record</td>
+<td>لا يتحقق من المحتوى</td>
+</tr>
+<tr>
+<td>DKIM</td>
+<td>توقيع المحتوى</td>
+<td>DNS TXT Record (Public Key)</td>
+<td>لا يتحقق من Header From</td>
+</tr>
+<tr>
+<td>DMARC</td>
+<td>Alignment بين SPF/DKIM والـ Header From</td>
+<td>DNS TXT Record</td>
+<td>لا يضمن إن الإيميل آمن المحتوى</td>
+</tr>
+</tbody></table>
+<h3>نتائج SPF وتفسيرها</h3>
+<table>
+<thead>
+<tr>
+<th>النتيجة</th>
+<th>التفسير</th>
+<th>الإجراء المقترح</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pass</td>
+<td>IP مسموح له رسمياً</td>
+<td>قبول الإيميل</td>
+</tr>
+<tr>
+<td>Fail</td>
+<td>IP غير مسموح له</td>
+<td>رفض أو وضع في Spam</td>
+</tr>
+<tr>
+<td>Softfail</td>
+<td>IP مش في القائمة، لكن Policy مش صارمة</td>
+<td>معاملة بحذر</td>
+</tr>
+<tr>
+<td>Neutral</td>
+<td>مش محدد</td>
+<td>قبول مع تحفظ</td>
+</tr>
+<tr>
+<td>None</td>
+<td>مفيش SPF Record</td>
+<td>قبول مع تحفظ</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Notes</h2>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Received Headers بتُكتب بـ <strong>Reverse Chronological Order</strong> — اقرأهم من <strong>تحت لفوق</strong> عشان تتبع مسار الإيميل من المصدر.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+الـ SMTP مش بيتحقق من هوية المرسل بشكل أصيل. بدون SPF وـ DKIM وـ DMARC، أي حد يقدر يبعت إيميل باسمك!</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+الـ IP Address في الـ Received Header (اللي جوه الأقواس المربعة) مش ممكن يتزوّر لأن الـ SMTP بيشتغل على الـ TCP اللي محتاج Two-Way Handshake.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+لما تحلل إيميل مشبوه، أول حاجة دور في الـ <code>Authentication-Results</code> header. لو <code>spf=fail</code> أو <code>dkim=fail</code> — الإيميل على الأرجح مزوّر.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+حتى لو SPF وـ DKIM وـ DMARC كلهم Pass — ده مش معناه إن الإيميل آمن المحتوى! لو حساب موظف اتاخد، المهاجم يقدر يبعت إيميل حقيقي يعدي كل الـ Checks.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+الـ <code>Return-Path</code> هو اللي الـ SPF بيتحقق منه، مش الـ <code>From</code> اللي بتشوفه في الـ Email Client. الفرق ده هو ثغرة DMARC جاي يحلها.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>أهم النقاط</h3>
+<ul>
+<li>الإيميل بيمر بـ 3 مراحل: Submission → Relay → Receiving</li>
+<li>الـ MUA هو البرنامج اللي المستخدم بيشتغل عليه</li>
+<li>الـ MTA هو الـ Server اللي بينقل الإيميل</li>
+<li>الـ MDA هو الـ Server اللي بيخزن الإيميل</li>
+<li>الـ SMTP بروتوكول نصي بسيط اتكتب 1982 بدون Authentication</li>
+<li>الـ Received Headers بتتكتب من تحت لفوق (Reverse Chronological)</li>
+<li>الـ IP في الـ Received Header مش ممكن يتزوّر (TCP Protocol)</li>
+<li>الـ SPF بيتحقق من الـ IP Address ضد قائمة في الـ DNS</li>
+<li>الـ DKIM بيستخدم Digital Signature للتحقق من المحتوى</li>
+<li>الـ DMARC بيضيف Alignment بين Header From وـ SPF/DKIM</li>
+<li>الـ DMARC بيدي إمكانية Reporting لصاحب الـ Domain</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>The goal of this section:</strong>
+We&#39;ll understand how Email is sent across the Internet from the moment you write it until it arrives, how attackers manipulate Email through Spoofing, and how we protect ourselves with SPF, DKIM, and DMARC.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>Email is one of the most attacked Protocols, and one of the most common Vectors used for Phishing and Spam. That&#39;s why you need to understand:</p>
+<ul>
+<li>How Email is sent, step by step</li>
+<li>Who is responsible for each step (MUA, MTA, MDA)</li>
+<li>How to read Email Headers and trace an email&#39;s source</li>
+<li>Why SMTP is easy to manipulate</li>
+<li>How SPF, DKIM, and DMARC protect against Spoofing</li>
+</ul>
+<hr>
+<h2>Email Delivery Infrastructure</h2>
+<h3>The Basic Idea</h3>
+<p>When you send an email, it isn&#39;t as simple as it looks. The email goes through 3 main stages:</p>
+<ol>
+<li><strong>Submission</strong> — sending the email from your device to your provider&#39;s SMTP Server</li>
+<li><strong>Relay</strong> — passing the email from one Server to the next across the Internet</li>
+<li><strong>Receiving</strong> — receiving the email and storing it in the inbox</li>
+</ol>
+<h3>A Simple Analogy</h3>
+<p>Imagine you&#39;re sending a letter through regular mail:</p>
+<ul>
+<li><strong>You</strong> = the MUA (you write and send)</li>
+<li><strong>The post office in your city</strong> = the MTA (it receives the letter and sends it on)</li>
+<li><strong>The post office in the recipient&#39;s city</strong> = the second MTA (it receives it)</li>
+<li><strong>The mail carrier</strong> = the MDA (delivers it to the recipient&#39;s mailbox)</li>
+</ul>
+<hr>
+<h2>MUA MTA MDA</h2>
+<h3>MUA — Message User Agent</h3>
+<p>The MUA is the program you use as a User to send and receive email.</p>
+<p>Examples:</p>
+<ul>
+<li><strong>Gmail</strong> (Web Interface)</li>
+<li><strong>Microsoft Outlook</strong> (Thick Client)</li>
+<li><strong>Thunderbird</strong> (Open Source Client)</li>
+</ul>
+<p>The MUA sends the email to an SMTP Server using the SMTP Protocol (or sometimes Submission Port 587).</p>
+<h3>MTA — Message Transfer Agent</h3>
+<p>The MTA is the Server responsible for receiving the email from the MUA and passing it across the Internet to the next Server.</p>
+<p>Types of MTA:</p>
+<ul>
+<li><strong>Submission MTA</strong> — the first Server that receives the email from the MUA</li>
+<li><strong>Intermediate MTA</strong> — intermediate Servers inside the organization</li>
+<li><strong>Border MTA</strong> — the last Server in the sending organization (and the first one in the receiving organization)</li>
+</ul>
+<p>The Border MTA is very important because:</p>
+<ul>
+<li>It represents the boundary between the two organizations</li>
+<li>Its IP can&#39;t be spoofed because the connection uses TCP</li>
+<li>It&#39;s the one that checks the SPF records</li>
+</ul>
+<h3>MDA — Message Delivery Agent</h3>
+<p>The MDA is the Server responsible for storing the email in the recipient&#39;s inbox.</p>
+<p>After the MDA stores the email, the recipient&#39;s MUA retrieves it using IMAP or POP3.</p>
+<blockquote>
+<p><strong>Important note:</strong> The last MTA and the MDA usually run on the same Server, but in the Standards they&#39;re different entities.</p>
+</blockquote>
+<hr>
+<h2>SMTP Protocol</h2>
+<h3>What Is SMTP?</h3>
+<p><strong>SMTP (Simple Mail Transfer Protocol)</strong> is the main protocol for transferring email between Servers. It&#39;s a simple, ASCII-based text protocol, which means you can even work with it using telnet!</p>
+<h3>Basic Commands</h3>
+<pre><code>EHLO mail.sec450.com          &lt;-- identifies the sending Server
+MAIL FROM:&lt;user@sec450.com&gt;   &lt;-- the sender&#39;s address
+RCPT TO:&lt;student@gmail.com&gt;   &lt;-- the recipient&#39;s address
+DATA                          &lt;-- start of the email content
+To: student@gmail.com
+From: user@sec450.com
+Subject: Hello from SEC450
+[email body here]
+.                             &lt;-- a dot alone on a line = end of the email
+</code></pre>
+<h3>Status Codes</h3>
+<p>The Server replies with 3-digit codes, like HTTP:</p>
+<ul>
+<li><strong>250</strong> = Success</li>
+<li><strong>421</strong> = Service temporarily unavailable</li>
+<li><strong>550</strong> = Mailbox not found</li>
+</ul>
+<h3>Why Is SMTP Dangerous?</h3>
+<p>Because SMTP was written in <strong>1982</strong>, when Security wasn&#39;t a consideration. The result:</p>
+<ul>
+<li>You can put any address in <code>MAIL FROM</code> without verification</li>
+<li>The next Server won&#39;t ask &quot;Who are you?&quot;</li>
+<li>That&#39;s what makes Email Spoofing so easy!</li>
+</ul>
+<hr>
+<h2>Email Headers</h2>
+<h3>Types of Headers</h3>
+<p>An email consists of 3 parts:</p>
+<h4>1. Trace Headers</h4>
+<p>These are the Headers each MTA adds as the email passes through it. They contain:</p>
+<ul>
+<li>The names of the sending and receiving Servers</li>
+<li>The IP Address</li>
+<li>The timestamp</li>
+</ul>
+<h4>2. Message Headers</h4>
+<p>These are the Headers the user or the MUA writes:</p>
+<ul>
+<li><code>From:</code> the sender&#39;s address</li>
+<li><code>To:</code> the recipient&#39;s address</li>
+<li><code>Subject:</code> the email&#39;s subject</li>
+<li><code>Date:</code> the date and time</li>
+</ul>
+<h4>3. Email Body</h4>
+<p>The actual content of the email, which can be:</p>
+<ul>
+<li>Plaintext</li>
+<li>HTML</li>
+<li>Base64 Encoded Attachments</li>
+</ul>
+<h3>A Practical Example of Headers</h3>
+<pre><code>Return-Path: &lt;user1@gmail.com&gt;
+Received: from Lenovo ([10.20.30.40])
+         by smtp.gmail.com;
+         Tue, 27 Nov 2018 04:59:28 -0800 (PST)
+From: &lt;user1@gmail.com&gt;
+To: &lt;user2@gmail.com&gt;
+Subject: Subject goes here
+Date: Tue, 27 Nov 2018 07:59:26 -0500
+X-Mailer: Microsoft Outlook 16.0
+</code></pre>
+<hr>
+<h2>Tracing an Email</h2>
+<h3>How Do You Trace an Email&#39;s Source?</h3>
+<p>Received Headers are arranged in <strong>Reverse Chronological Order</strong>, which means:</p>
+<ul>
+<li><strong>The bottom line</strong> = the first Server the email was sent from</li>
+<li><strong>The top line</strong> = the last Server that received it</li>
+</ul>
+<h3>Received Header Format</h3>
+<pre><code>Received: from [sending Server name] ([IP Address])
+          by [receiving Server name]
+          ; [date and time]
+</code></pre>
+<p>A real example:</p>
+<pre><code>Received:
+from zeus.colombiaredes.info (zeus.colombiaredes.info. [213.239.232.149])
+by mx.google.com
+with ESMTP id 922034ljg.134.2020.07.19.03.26.52
+for &lt;user1234@gmail.com&gt;;
+Sun, 19 Jul 2020 03:26:53 -0700 (PDT)
+</code></pre>
+<h3>Reading the Received Header</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>from zeus.colombiaredes.info</code></td>
+<td>The EHLO string the sending Server introduced itself with</td>
+</tr>
+<tr>
+<td><code>[213.239.232.149]</code></td>
+<td>The real IP that sent it — <strong>cannot be spoofed</strong> (TCP)</td>
+</tr>
+<tr>
+<td><code>by mx.google.com</code></td>
+<td>The Server that wrote this Header</td>
+</tr>
+<tr>
+<td><code>Sun, 19 Jul 2020</code></td>
+<td>The timestamp</td>
+</tr>
+</tbody></table>
+<h3>Why Can&#39;t the IP Be Spoofed?</h3>
+<p>Because SMTP runs over <strong>TCP</strong>, and TCP requires a two-way Handshake (SYN → SYN-ACK → ACK). You can&#39;t complete that using a spoofed IP.</p>
+<hr>
+<h2>Email Spoofing</h2>
+<h3>The Core Problem</h3>
+<p>SMTP was defined in RFC 821 in 1982 and doesn&#39;t require Authentication at all. Anyone can do this:</p>
+<pre><code>MAIL FROM:&lt;ceo@yourcompany.com&gt;   &lt;-- completely spoofed!
+RCPT TO:&lt;employee@yourcompany.com&gt;
+DATA
+From: CEO &lt;ceo@yourcompany.com&gt;
+Subject: Urgent! Transfer $50,000 immediately!
+...
+</code></pre>
+<p>And the Server may accept it without question!</p>
+<h3>Two Types of Spoofing</h3>
+<h4>1. Direct Injection</h4>
+<p>The attacker connects directly to the recipient&#39;s Border MTA and sends the email without going through the sender&#39;s real SMTP Server.</p>
+<h4>2. From Address Manipulation</h4>
+<p>The RFC distinguishes between the <strong>Envelope From</strong> (which SPF checks) and the <strong>Header From</strong> (which the user sees). The attacker can make the two different!</p>
+<hr>
+<h2>SPF - Sender Policy Framework</h2>
+<h3>The Idea</h3>
+<p><strong>SPF</strong> lets the Domain owner publish, in DNS, a list of the IP Addresses allowed to send email on behalf of that Domain.</p>
+<h3>How Does It Work?</h3>
+<ol>
+<li>The Domain owner adds a <strong>TXT Record</strong> in DNS like this:<pre><code>sec450.com IN TXT &quot;v=spf1 ip4:1.1.1.1 -all&quot;
+</code></pre>
+</li>
+<li>When the Receiving Border MTA receives an email from <code>user@sec450.com</code></li>
+<li>It does a DNS Lookup for the TXT Record of <code>sec450.com</code></li>
+<li>It compares the IP the email came from against the list</li>
+<li>If the IP isn&#39;t on the list = <strong>SPF Fail</strong></li>
+</ol>
+<h3>SPF Check Results</h3>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Pass</code></td>
+<td>The IP is on the allowed list</td>
+</tr>
+<tr>
+<td><code>Fail</code></td>
+<td>The IP isn&#39;t allowed; most likely a spoofed email</td>
+</tr>
+<tr>
+<td><code>Softfail</code></td>
+<td>Not officially allowed, but treated with suspicion rather than outright rejected</td>
+</tr>
+<tr>
+<td><code>Neutral</code></td>
+<td>No clear policy</td>
+</tr>
+<tr>
+<td><code>None</code></td>
+<td>No SPF Record at all</td>
+</tr>
+</tbody></table>
+<h3>Where the SPF Result Appears in the Headers</h3>
+<p><strong>Location 1:</strong> <code>Authentication-Results</code> header</p>
+<pre><code>Authentication-Results: spf=pass (sender IP is 1.2.3.4)
+smtp.mailfrom=sec450.com;
+</code></pre>
+<p><strong>Location 2:</strong> <code>Received-SPF</code> header</p>
+<pre><code>Received-SPF: Pass (protection.outlook.com: domain of
+sec450.com designates 1.2.3.4 as permitted sender)
+receiver=protection.outlook.com; client-ip=1.2.3.4;
+</code></pre>
+<hr>
+<h2>DKIM - Domain Keys Identified Mail</h2>
+<h3>Why Isn&#39;t SPF Enough?</h3>
+<p>SPF only checks the <strong>Envelope From</strong> (the sending path), not the content of the email itself. If the attacker manages to steal an allowed IP, SPF will pass!</p>
+<h3>The Idea</h3>
+<p><strong>DKIM</strong> uses a <strong>Digital Signature</strong> to prove that the email really left the sending organization&#39;s MTA and wasn&#39;t changed along the way.</p>
+<h3>How Does It Work?</h3>
+<p><strong>On the sender&#39;s side:</strong></p>
+<ol>
+<li>The Domain owner creates a <strong>Key Pair</strong> (Private Key + Public Key)</li>
+<li>The Public Key is published in DNS as a TXT Record</li>
+<li>The Private Key is kept on the Border MTA</li>
+<li>Every time an email is sent, the MTA Hashes part of it (the Selector) and signs it with the Private Key</li>
+<li>The Signature is added to the email in a Header called <code>DKIM-Signature</code></li>
+</ol>
+<p><strong>On the recipient&#39;s side:</strong></p>
+<ol>
+<li>The Receiving MTA sees the <code>DKIM-Signature</code> in the email</li>
+<li>It does a DNS Lookup to fetch the Public Key</li>
+<li>It Hashes the same part</li>
+<li>It decrypts the Signature with the Public Key</li>
+<li>If the Hashes match = <strong>DKIM Pass</strong></li>
+</ol>
+<h3>The Takeaway</h3>
+<p>Always look in the <code>Authentication-Results</code> header for:</p>
+<pre><code>dkim=pass
+</code></pre>
+<p>If it&#39;s <code>dkim=fail</code> or <code>dkim=none</code> = there&#39;s a problem!</p>
+<hr>
+<h2>DMARC - Domain-based Message Authentication, Reporting &amp; Conformance</h2>
+<h3>The Problem DMARC Solves</h3>
+<p>Even if SPF and DKIM work perfectly, there&#39;s a gap! An email has <strong>a second From Address</strong>:</p>
+<ul>
+<li><strong>RFC5321.MailFrom</strong> (Envelope From) = the one SPF checks</li>
+<li><strong>RFC5322.From</strong> (Header From) = the one the user sees in the Email Client</li>
+</ul>
+<p>The attacker can send the email from <code>hacker@legit.com</code> (to pass SPF), but make the Header From appear to the user as <code>ceo@yourcompany.com</code>!</p>
+<h3>How Does DMARC Solve This?</h3>
+<p><strong>DMARC</strong> requires <strong>Alignment</strong>, meaning the RFC5322.From must match:</p>
+<ul>
+<li>The RFC5321.MailFrom that SPF verified, <strong>or</strong></li>
+<li>The Domain that DKIM signed from</li>
+</ul>
+<h3>DMARC Policy Actions</h3>
+<p>When DMARC fails, the Domain owner can say:</p>
+<ul>
+<li><code>p=none</code> — just generate a report, don&#39;t do anything</li>
+<li><code>p=quarantine</code> — put the email in the Spam Folder</li>
+<li><code>p=reject</code> — reject the email completely</li>
+</ul>
+<h3>An Extra Feature: Reporting</h3>
+<p>DMARC makes it possible for recipients to send <strong>reports</strong> to the Domain owner when someone tries to spoof email in their name — something that wasn&#39;t possible before!</p>
+<hr>
+<h2>Diagrams</h2>
+<h3>The Email&#39;s Journey from Sender to Recipient</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[User - MUA] --&gt;|SMTP Submission| B[Submission MTA]
+    B --&gt;|SMTP Relay| C[Border MTA - Sender]
+    C --&gt;|SMTP over Internet| D[Border MTA - Receiver]
+    D --&gt;|Internal Relay| E[Delivery MTA / MDA]
+    E --&gt;|IMAP or POP3| F[Recipient MUA]
+    G[DNS - MX Record] -.-&gt;|Lookup| C
+</code></pre>
+<h3>How SPF Works</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Attacker
+    participant BorderMTA as Border MTA - Receiver
+    participant DNS
+
+    Attacker-&gt;&gt;BorderMTA: MAIL FROM: user@sec450.com (IP: 6.6.6.6)
+    BorderMTA-&gt;&gt;DNS: TXT Lookup for sec450.com SPF record
+    DNS--&gt;&gt;BorderMTA: v=spf1 ip4:1.1.1.1 -all
+    BorderMTA-&gt;&gt;BorderMTA: Compare 6.6.6.6 with allowed list
+    BorderMTA--&gt;&gt;Attacker: SPF FAIL - IP not authorized
+</code></pre>
+<h3>How DKIM Works</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant MTA_Sender as Sender MTA
+    participant Internet
+    participant MTA_Receiver as Receiver MTA
+    participant DNS
+
+    MTA_Sender-&gt;&gt;MTA_Sender: Hash email content with Private Key
+    MTA_Sender-&gt;&gt;Internet: Send email with DKIM-Signature header
+    Internet-&gt;&gt;MTA_Receiver: Email arrives
+    MTA_Receiver-&gt;&gt;DNS: Lookup Public Key for domain
+    DNS--&gt;&gt;MTA_Receiver: Public Key returned
+    MTA_Receiver-&gt;&gt;MTA_Receiver: Verify signature
+    MTA_Receiver--&gt;&gt;MTA_Receiver: DKIM Pass or Fail
+</code></pre>
+<h3>Comparing the Three Standards</h3>
+<pre><code class="language-mermaid">flowchart TD
+    SPF[SPF - Verifies sending IP] --&gt; DMARC
+    DKIM[DKIM - Verifies content signature] --&gt; DMARC
+    DMARC[DMARC - Enforces alignment and policy]
+    DMARC --&gt; Action[Reject or Quarantine or None]
+</code></pre>
+<hr>
+<h2>Comparison Tables</h2>
+<h3>MUA vs MTA vs MDA Comparison</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Full Name</th>
+<th>Role</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MUA</td>
+<td>Message User Agent</td>
+<td>Writes and reads email</td>
+<td>Gmail, Outlook, Thunderbird</td>
+</tr>
+<tr>
+<td>MTA</td>
+<td>Message Transfer Agent</td>
+<td>Moves email between Servers</td>
+<td>Postfix, Exchange, Sendmail</td>
+</tr>
+<tr>
+<td>MDA</td>
+<td>Message Delivery Agent</td>
+<td>Stores email in the Mailbox</td>
+<td>Dovecot, Exchange Store</td>
+</tr>
+</tbody></table>
+<h3>SPF vs DKIM vs DMARC Comparison</h3>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>What It Verifies</th>
+<th>Where It&#39;s Published</th>
+<th>What It Doesn&#39;t Protect Against</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SPF</td>
+<td>The sender&#39;s IP Address</td>
+<td>DNS TXT Record</td>
+<td>Doesn&#39;t verify the content</td>
+</tr>
+<tr>
+<td>DKIM</td>
+<td>The content signature</td>
+<td>DNS TXT Record (Public Key)</td>
+<td>Doesn&#39;t verify the Header From</td>
+</tr>
+<tr>
+<td>DMARC</td>
+<td>Alignment between SPF/DKIM and the Header From</td>
+<td>DNS TXT Record</td>
+<td>Doesn&#39;t guarantee the email&#39;s content is safe</td>
+</tr>
+</tbody></table>
+<h3>SPF Results and How to Interpret Them</h3>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Interpretation</th>
+<th>Suggested Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pass</td>
+<td>The IP is officially allowed</td>
+<td>Accept the email</td>
+</tr>
+<tr>
+<td>Fail</td>
+<td>The IP isn&#39;t allowed</td>
+<td>Reject or put in Spam</td>
+</tr>
+<tr>
+<td>Softfail</td>
+<td>The IP isn&#39;t on the list, but the Policy isn&#39;t strict</td>
+<td>Treat with caution</td>
+</tr>
+<tr>
+<td>Neutral</td>
+<td>Not specified</td>
+<td>Accept with reservation</td>
+</tr>
+<tr>
+<td>None</td>
+<td>No SPF Record</td>
+<td>Accept with reservation</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Notes</h2>
+<blockquote>
+<p>[!IMPORTANT]
+Received Headers are written in <strong>Reverse Chronological Order</strong> — read them from <strong>bottom to top</strong> to trace the email&#39;s path from its source.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+SMTP doesn&#39;t natively verify the sender&#39;s identity. Without SPF, DKIM, and DMARC, anyone can send email in your name!</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+The IP Address in the Received Header (the one inside the square brackets) can&#39;t be spoofed because SMTP runs over TCP, which requires a Two-Way Handshake.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+When you analyze a suspicious email, the first thing to check is the <code>Authentication-Results</code> header. If it&#39;s <code>spf=fail</code> or <code>dkim=fail</code>, the email is most likely spoofed.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+Even if SPF, DKIM, and DMARC all Pass, that doesn&#39;t mean the email&#39;s content is safe! If an employee&#39;s account is compromised, the attacker can send a genuine email that passes all the Checks.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+The <code>Return-Path</code> is what SPF checks, not the <code>From</code> you see in the Email Client. This difference is the gap DMARC was designed to close.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>Key Points</h3>
+<ul>
+<li>Email goes through 3 stages: Submission → Relay → Receiving</li>
+<li>The MUA is the program the user works with</li>
+<li>The MTA is the Server that moves the email</li>
+<li>The MDA is the Server that stores the email</li>
+<li>SMTP is a simple text protocol written in 1982 without Authentication</li>
+<li>Received Headers are written from bottom to top (Reverse Chronological)</li>
+<li>The IP in the Received Header can&#39;t be spoofed (TCP Protocol)</li>
+<li>SPF checks the IP Address against a list in DNS</li>
+<li>DKIM uses a Digital Signature to verify the content</li>
+<li>DMARC adds Alignment between the Header From and SPF/DKIM</li>
+<li>DMARC gives the Domain owner Reporting capability</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/traffic-capture-and-analysis/"><small>Previous</small>Traffic Capture and Analysis</a>
+        <a class="next" href="notes/sec450/dns-analysis-and-attacks/"><small>Next</small>DNS Analysis and Attacks</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>useradd Command | Pre-Security | Bn Yasser</title>
+<meta name="description" content="Be able to create and manage users on Linux confidently with useradd , understand the difference between it and adduser , and know how to Verify every…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/useradd-command/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/useradd-command/">
+<meta property="og:title" content="useradd Command | Blue Team Notes">
+<meta property="og:description" content="Be able to create and manage users on Linux confidently with useradd , understand the difference between it and adduser , and know how to Verify every…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/useradd-command.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="useradd Command, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"useradd Command","description":"Be able to create and manage users on Linux confidently with useradd , understand the difference between it and adduser , and know how to Verify every…","url":"https://ammaryasser28.github.io/notes/pre-security/useradd-command/","image":"https://ammaryasser28.github.io/og/pre-security/useradd-command.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-08-12"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"useradd Command","item":"https://ammaryasser28.github.io/notes/pre-security/useradd-command/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">useradd Command</li></ol></nav>
+      <header class="note-head"><h1>useradd Command</h1>
+        <p class="meta">Pre-Security · Linux Fundamentals · Note 37 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>تقدر تنشئ وتدير مستخدمين على Linux باستخدام <code>useradd</code> بثقة، تفهم الفرق بينه وبين <code>adduser</code>، وتعرف تتحقق (Verify) من كل خطوة قبل ما تكمل للي بعدها.</p>
+</blockquote>
+
+<hr>
+<h2>Pre-Flight Checklist</h2>
+<ul>
+<li><input disabled="" type="checkbox"> عندك صلاحيات <code>root</code> أو <code>sudo</code> على الجهاز</li>
+<li><input disabled="" type="checkbox"> الجهاز اللي هتجرب عليه بيئة اختبار (VM/Lab)، مش سيرفر Production</li>
+<li><input disabled="" type="checkbox"> عارف اسم المستخدم (Username) اللي هتنشئه مقدمًا</li>
+<li><input disabled="" type="checkbox"> فاتح Terminal جاهز للتنفيذ</li>
+</ul>
+<hr>
+<h2>useradd vs adduser</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th><code>useradd</code></th>
+<th><code>adduser</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Type</td>
+<td>Native binary</td>
+<td>Perl script</td>
+</tr>
+<tr>
+<td>Interaction Level</td>
+<td>Low-level, less interactive</td>
+<td>User-friendly, interactive</td>
+</tr>
+<tr>
+<td>Behavior</td>
+<td>Requires explicit flags for most settings</td>
+<td>Asks for password, full name, etc. automatically</td>
+</tr>
+<tr>
+<td>Relationship</td>
+<td>-</td>
+<td>Uses <code>useradd</code> internally</td>
+</tr>
+<tr>
+<td>Recommended Use</td>
+<td>Servers and scripts</td>
+<td>Manual/interactive desktop use</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+للشغل الاحترافي وفي الامتحانات، الأفضلية دايمًا لـ <code>useradd</code> لأنه الأمر الأساسي (Native)، وفهمه بيديك تحكم كامل في كل تفصيلة بتحصل وقت إنشاء المستخدم.</p>
+</blockquote>
+<hr>
+<h2>What Happens When You Run useradd?</h2>
+<p>الأمر <code>useradd</code> بيعدل ملفات النظام دي مباشرة:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/etc/passwd</code></td>
+<td>stores basic user information</td>
+</tr>
+<tr>
+<td><code>/etc/shadow</code></td>
+<td>stores encrypted passwords</td>
+</tr>
+<tr>
+<td><code>/etc/group</code></td>
+<td>stores primary group info</td>
+</tr>
+<tr>
+<td><code>/etc/gshadow</code></td>
+<td>stores group permissions</td>
+</tr>
+<tr>
+<td><code>/home/username</code></td>
+<td>home directory (if created)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Syntax</h2>
+<pre><code class="language-bash">useradd [options] username
+</code></pre>
+<p><strong>Requirements</strong>: لازم تنفذه كـ <code>root</code> أو باستخدام <code>sudo</code>.</p>
+<hr>
+<h2>Step-by-Step Usage</h2>
+<h3>Step 1: Create a Basic User</h3>
+<pre><code class="language-bash">sudo useradd test_user
+</code></pre>
+<ul>
+<li>Creates a new user</li>
+<li>No password or home directory by default</li>
+<li>User cannot log in until a password is set</li>
+</ul>
+<p><strong>Set password</strong>:</p>
+<pre><code class="language-bash">sudo passwd test_user
+</code></pre>
+<blockquote>
+<p>[!CHECKPOINT]
+تحقق: نفذ <code>id test_user</code> - المفروض يرجعلك UID وGID للمستخدم الجديد، وده يأكد إن الإنشاء نجح قبل ما تكمل.</p>
+</blockquote>
+<h3>Step 2: Specify Home Directory</h3>
+<pre><code class="language-bash">sudo useradd -d /home/test_user test_user
+</code></pre>
+<ul>
+<li>Sets a custom home directory</li>
+<li>Does not create it automatically unless <code>-m</code> is used</li>
+</ul>
+<p><strong>Recommended</strong>:</p>
+<pre><code class="language-bash">sudo useradd -m -d /home/test_user test_user
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+لو نسيت <code>-m</code>، الأمر هيحدد المسار بس <strong>من غير ما ينشئ المجلد فعليًا</strong>. لو المستخدم حاول يعمل Login، ممكن يواجه مشاكل لأن الـ Home Directory مش موجود أصلاً.</p>
+</blockquote>
+<h3>Step 3: Specify User ID (UID)</h3>
+<pre><code class="language-bash">sudo useradd -u 1234 test_user
+</code></pre>
+<ul>
+<li>Assigns a specific UID</li>
+<li>Useful for syncing across servers, LDAP, or NFS</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+الـ UID لازم يكون فريد (Unique)، وعادةً بيكون أكبر من 1000 للمستخدمين العاديين (الأرقام الأقل من كده محجوزة عادةً لحسابات النظام).</p>
+</blockquote>
+<h3>Step 4: Specify Group ID (GID)</h3>
+<pre><code class="language-bash">sudo useradd -g 1000 test_user
+</code></pre>
+<p>بيضيف المستخدم لمجموعة موجودة بالفعل عن طريق الـ GID بتاعها.</p>
+<h3>Step 5: Create User Without Home Directory</h3>
+<pre><code class="language-bash">sudo useradd -M test_user
+</code></pre>
+<ul>
+<li>Useful for service accounts or restricted users</li>
+<li>Enhances system security</li>
+</ul>
+<h3>Step 6: Set Account Expiry Date</h3>
+<pre><code class="language-bash">sudo useradd -e 2020-05-30 test_user
+</code></pre>
+<ul>
+<li>User cannot log in after this date</li>
+<li>Useful for temporary accounts or trainees</li>
+</ul>
+<h3>Step 7: Add Comment / Description</h3>
+<pre><code class="language-bash">sudo useradd -c &quot;This is a test user&quot; test_user
+</code></pre>
+<ul>
+<li>Adds a description in <code>/etc/passwd</code></li>
+<li>Typically includes full name, job title, or employee ID</li>
+</ul>
+<h3>Step 8: Change Login Shell</h3>
+<pre><code class="language-bash">sudo useradd -s /bin/sh test_user
+</code></pre>
+<ul>
+<li>Assigns a specific login shell (default is <code>/bin/bash</code>)</li>
+<li>Useful for restricted shells or service users</li>
+</ul>
+<h3>Step 9: Set Unencrypted Password (⚠️ Not Recommended)</h3>
+<pre><code class="language-bash">sudo useradd -p test_password test_user
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+<strong>Password is plain text</strong>. استخدم <code>sudo passwd test_user</code> بدل منها للأمان.</p>
+</blockquote>
+<h3>Step 10: Display Help</h3>
+<pre><code class="language-bash">sudo useradd --help
+</code></pre>
+<p>أو:</p>
+<pre><code class="language-bash">man useradd
+</code></pre>
+<hr>
+<h2>Verify User</h2>
+<p>بعد أي خطوة إنشاء أو تعديل، تأكد دايمًا باستخدام:</p>
+<pre><code class="language-bash">id test_user
+</code></pre>
+<pre><code class="language-bash">getent passwd test_user
+</code></pre>
+<blockquote>
+<p>[!CHECKPOINT]
+تحقق نهائي: قارن نتيجة <code>getent passwd test_user</code> مع الإعدادات اللي قصدت تحطها (Home Directory، Shell، UID/GID). لو أي حاجة مش متطابقة، ارجع للخطوة اللي عملتها وتأكد من الـ Flags اللي استخدمتها.</p>
+</blockquote>
+<hr>
+<h2>Quick Reference</h2>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>useradd</code></td>
+<td>Create a user</td>
+</tr>
+<tr>
+<td><code>passwd</code></td>
+<td>Always set password after creating a user</td>
+</tr>
+<tr>
+<td><code>-m</code></td>
+<td>Create home directory</td>
+</tr>
+<tr>
+<td><code>-u</code></td>
+<td>Set UID</td>
+</tr>
+<tr>
+<td><code>-g</code></td>
+<td>Set primary GID</td>
+</tr>
+<tr>
+<td><code>-s</code></td>
+<td>Set shell</td>
+</tr>
+<tr>
+<td><code>-e</code></td>
+<td>Set expiry date</td>
+</tr>
+<tr>
+<td><code>-M</code></td>
+<td>Do not create home directory</td>
+</tr>
+<tr>
+<td><code>-c</code></td>
+<td>Add comment/description</td>
+</tr>
+<tr>
+<td><code>-d</code></td>
+<td>Specify home directory path</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Post-Lab Checklist</h2>
+<ul>
+<li><input disabled="" type="checkbox"> المستخدم اتعمل بنجاح وظهر في <code>getent passwd</code></li>
+<li><input disabled="" type="checkbox"> كلمة السر اتظبطت باستخدام <code>passwd</code> (مش عن طريق <code>-p</code>)</li>
+<li><input disabled="" type="checkbox"> الـ Home Directory اتعمل فعليًا لو كان مطلوب (<code>-m</code> استخدمت)</li>
+<li><input disabled="" type="checkbox"> الـ Shell والـ UID/GID مطابقين للمطلوب</li>
+<li><input disabled="" type="checkbox"> لو المستخدم مؤقت، تاريخ الـ Expiry اتظبط صح</li>
+<li><input disabled="" type="checkbox"> لو كان حساب اختبار بس، امسحه بعد الانتهاء باستخدام <code>userdel -r test_user</code></li>
+</ul>
+<hr>
+<h2>Security Notes (SOC / Blue Team)</h2>
+<blockquote>
+<p>[!IMPORTANT]
+أمر <code>useradd</code> بيعدل ملفات حساسة جدًا زي <code>/etc/passwd</code> و <code>/etc/shadow</code>، وأي استخدام غير متوقع ليه على سيرفر Production لازم يترفع كـ Alert فوري.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unauthorized Account Creation</td>
+<td>مهاجم بعد ما يخترق جهاز، ينشئ مستخدم جديد له UID عادي عشان يستخدمه كـ Backdoor دائم</td>
+<td>T1136.001 - Create Account: Local Account</td>
+</tr>
+<tr>
+<td>Plaintext Password via <code>-p</code></td>
+<td>استخدام <code>-p</code> بيسجل الباسورد بشكل ممكن يتلاحظ في الـ Shell History أو الـ Logs</td>
+<td>T1552.003 - Unsecured Credentials: Bash History</td>
+</tr>
+<tr>
+<td>UID 0 Assignment (Privilege Escalation)</td>
+<td>تعيين UID = 0 لمستخدم جديد بيدي له صلاحيات root كاملة من غير ما يكون اسمه &quot;root&quot;</td>
+<td>T1078.003 - Valid Accounts: Local Accounts</td>
+</tr>
+<tr>
+<td>Hidden Service Accounts</td>
+<td>إنشاء حسابات بـ <code>-M</code> (من غير Home Directory) وShell غريب لتقليل الأثر الظاهر وتسهيل الإخفاء</td>
+<td>T1136 - Create Account</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+لو بتحقق في جهاز Linux، شغل الأمر ده عشان تدور على أي مستخدم بـ UID = 0 غير <code>root</code> نفسه (مؤشر خطير جدًا على Privilege Escalation):</p>
+<pre><code class="language-bash">awk -F: &#39;$3 == 0 {print $1}&#39; /etc/passwd
+</code></pre>
+<p>لو رجعلك أي اسم غير <code>root</code>، ده يستاهل تحقيق فوري.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>مراقبة أي تنفيذ لأمر <code>useradd</code> على سيرفرات Production عن طريق Audit Logs (<code>auditd</code> أو <code>/var/log/auth.log</code>)</li>
+<li>مراجعة <code>/etc/passwd</code> دوريًا للتأكد من عدم وجود مستخدمين غير موثقين أو UID = 0 مكرر</li>
+<li>تجنب استخدام <code>-p</code> نهائيًا في أي بيئة حقيقية، والاعتماد فقط على <code>passwd</code> التفاعلي</li>
+<li>تفعيل تنبيهات (Alerts) فورية على أي تعديل لملفات <code>/etc/passwd</code> أو <code>/etc/shadow</code> خارج نافذة الصيانة المعتادة</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+Be able to create and manage users on Linux confidently with <code>useradd</code>, understand the difference between it and <code>adduser</code>, and know how to Verify every step before moving on to the next one.</p>
+</blockquote>
+
+<hr>
+<h2>Pre-Flight Checklist</h2>
+<ul>
+<li><input disabled="" type="checkbox"> You have <code>root</code> or <code>sudo</code> privileges on the machine</li>
+<li><input disabled="" type="checkbox"> The machine you&#39;ll practice on is a test environment (VM/Lab), not a Production server</li>
+<li><input disabled="" type="checkbox"> You know the Username you&#39;ll create in advance</li>
+<li><input disabled="" type="checkbox"> You have a Terminal open and ready</li>
+</ul>
+<hr>
+<h2>useradd vs adduser</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th><code>useradd</code></th>
+<th><code>adduser</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Type</td>
+<td>Native binary</td>
+<td>Perl script</td>
+</tr>
+<tr>
+<td>Interaction Level</td>
+<td>Low-level, less interactive</td>
+<td>User-friendly, interactive</td>
+</tr>
+<tr>
+<td>Behavior</td>
+<td>Requires explicit flags for most settings</td>
+<td>Asks for password, full name, etc. automatically</td>
+</tr>
+<tr>
+<td>Relationship</td>
+<td>-</td>
+<td>Uses <code>useradd</code> internally</td>
+</tr>
+<tr>
+<td>Recommended Use</td>
+<td>Servers and scripts</td>
+<td>Manual/interactive desktop use</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+For professional work and in exams, the preference is always <code>useradd</code>, because it&#39;s the Native command, and understanding it gives you full control over every detail that happens when a user is created.</p>
+</blockquote>
+<hr>
+<h2>What Happens When You Run useradd?</h2>
+<p>The <code>useradd</code> command directly modifies these system files:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/etc/passwd</code></td>
+<td>stores basic user information</td>
+</tr>
+<tr>
+<td><code>/etc/shadow</code></td>
+<td>stores encrypted passwords</td>
+</tr>
+<tr>
+<td><code>/etc/group</code></td>
+<td>stores primary group info</td>
+</tr>
+<tr>
+<td><code>/etc/gshadow</code></td>
+<td>stores group permissions</td>
+</tr>
+<tr>
+<td><code>/home/username</code></td>
+<td>home directory (if created)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Syntax</h2>
+<pre><code class="language-bash">useradd [options] username
+</code></pre>
+<p><strong>Requirements</strong>: You must run it as <code>root</code> or using <code>sudo</code>.</p>
+<hr>
+<h2>Step-by-Step Usage</h2>
+<h3>Step 1: Create a Basic User</h3>
+<pre><code class="language-bash">sudo useradd test_user
+</code></pre>
+<ul>
+<li>Creates a new user</li>
+<li>No password or home directory by default</li>
+<li>User cannot log in until a password is set</li>
+</ul>
+<p><strong>Set password</strong>:</p>
+<pre><code class="language-bash">sudo passwd test_user
+</code></pre>
+<blockquote>
+<p>[!CHECKPOINT]
+Check: Run <code>id test_user</code> - it should return the new user&#39;s UID and GID, which confirms the creation succeeded before you continue.</p>
+</blockquote>
+<h3>Step 2: Specify Home Directory</h3>
+<pre><code class="language-bash">sudo useradd -d /home/test_user test_user
+</code></pre>
+<ul>
+<li>Sets a custom home directory</li>
+<li>Does not create it automatically unless <code>-m</code> is used</li>
+</ul>
+<p><strong>Recommended</strong>:</p>
+<pre><code class="language-bash">sudo useradd -m -d /home/test_user test_user
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+If you forget <code>-m</code>, the command will only set the path <strong>without actually creating the directory</strong>. If the user tries to Log in, they may run into problems because the Home Directory doesn&#39;t exist at all.</p>
+</blockquote>
+<h3>Step 3: Specify User ID (UID)</h3>
+<pre><code class="language-bash">sudo useradd -u 1234 test_user
+</code></pre>
+<ul>
+<li>Assigns a specific UID</li>
+<li>Useful for syncing across servers, LDAP, or NFS</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The UID must be Unique, and it&#39;s usually greater than 1000 for regular users (lower numbers are usually reserved for system accounts).</p>
+</blockquote>
+<h3>Step 4: Specify Group ID (GID)</h3>
+<pre><code class="language-bash">sudo useradd -g 1000 test_user
+</code></pre>
+<p>It adds the user to an existing group using its GID.</p>
+<h3>Step 5: Create User Without Home Directory</h3>
+<pre><code class="language-bash">sudo useradd -M test_user
+</code></pre>
+<ul>
+<li>Useful for service accounts or restricted users</li>
+<li>Enhances system security</li>
+</ul>
+<h3>Step 6: Set Account Expiry Date</h3>
+<pre><code class="language-bash">sudo useradd -e 2020-05-30 test_user
+</code></pre>
+<ul>
+<li>User cannot log in after this date</li>
+<li>Useful for temporary accounts or trainees</li>
+</ul>
+<h3>Step 7: Add Comment / Description</h3>
+<pre><code class="language-bash">sudo useradd -c &quot;This is a test user&quot; test_user
+</code></pre>
+<ul>
+<li>Adds a description in <code>/etc/passwd</code></li>
+<li>Typically includes full name, job title, or employee ID</li>
+</ul>
+<h3>Step 8: Change Login Shell</h3>
+<pre><code class="language-bash">sudo useradd -s /bin/sh test_user
+</code></pre>
+<ul>
+<li>Assigns a specific login shell (default is <code>/bin/bash</code>)</li>
+<li>Useful for restricted shells or service users</li>
+</ul>
+<h3>Step 9: Set Unencrypted Password (⚠️ Not Recommended)</h3>
+<pre><code class="language-bash">sudo useradd -p test_password test_user
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+<strong>Password is plain text</strong>. Use <code>sudo passwd test_user</code> instead for security.</p>
+</blockquote>
+<h3>Step 10: Display Help</h3>
+<pre><code class="language-bash">sudo useradd --help
+</code></pre>
+<p>Or:</p>
+<pre><code class="language-bash">man useradd
+</code></pre>
+<hr>
+<h2>Verify User</h2>
+<p>After any creation or modification step, always verify using:</p>
+<pre><code class="language-bash">id test_user
+</code></pre>
+<pre><code class="language-bash">getent passwd test_user
+</code></pre>
+<blockquote>
+<p>[!CHECKPOINT]
+Final check: Compare the output of <code>getent passwd test_user</code> with the settings you intended to apply (Home Directory, Shell, UID/GID). If anything doesn&#39;t match, go back to the step you performed and double-check the Flags you used.</p>
+</blockquote>
+<hr>
+<h2>Quick Reference</h2>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>useradd</code></td>
+<td>Create a user</td>
+</tr>
+<tr>
+<td><code>passwd</code></td>
+<td>Always set password after creating a user</td>
+</tr>
+<tr>
+<td><code>-m</code></td>
+<td>Create home directory</td>
+</tr>
+<tr>
+<td><code>-u</code></td>
+<td>Set UID</td>
+</tr>
+<tr>
+<td><code>-g</code></td>
+<td>Set primary GID</td>
+</tr>
+<tr>
+<td><code>-s</code></td>
+<td>Set shell</td>
+</tr>
+<tr>
+<td><code>-e</code></td>
+<td>Set expiry date</td>
+</tr>
+<tr>
+<td><code>-M</code></td>
+<td>Do not create home directory</td>
+</tr>
+<tr>
+<td><code>-c</code></td>
+<td>Add comment/description</td>
+</tr>
+<tr>
+<td><code>-d</code></td>
+<td>Specify home directory path</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Post-Lab Checklist</h2>
+<ul>
+<li><input disabled="" type="checkbox"> The user was created successfully and appears in <code>getent passwd</code></li>
+<li><input disabled="" type="checkbox"> The password was set using <code>passwd</code> (not via <code>-p</code>)</li>
+<li><input disabled="" type="checkbox"> The Home Directory was actually created if it was required (<code>-m</code> was used)</li>
+<li><input disabled="" type="checkbox"> The Shell and UID/GID match what was required</li>
+<li><input disabled="" type="checkbox"> If the user is temporary, the Expiry date was set correctly</li>
+<li><input disabled="" type="checkbox"> If it was only a test account, delete it when you&#39;re done using <code>userdel -r test_user</code></li>
+</ul>
+<hr>
+<h2>Security Notes (SOC / Blue Team)</h2>
+<blockquote>
+<p>[!IMPORTANT]
+The <code>useradd</code> command modifies very sensitive files such as <code>/etc/passwd</code> and <code>/etc/shadow</code>, and any unexpected use of it on a Production server must be raised as an immediate Alert.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unauthorized Account Creation</td>
+<td>An attacker who has compromised a machine creates a new user with a normal UID to use as a persistent Backdoor</td>
+<td>T1136.001 - Create Account: Local Account</td>
+</tr>
+<tr>
+<td>Plaintext Password via <code>-p</code></td>
+<td>Using <code>-p</code> records the password in a way that can be spotted in the Shell History or the Logs</td>
+<td>T1552.003 - Unsecured Credentials: Bash History</td>
+</tr>
+<tr>
+<td>UID 0 Assignment (Privilege Escalation)</td>
+<td>Assigning UID = 0 to a new user gives it full root privileges without its name being &quot;root&quot;</td>
+<td>T1078.003 - Valid Accounts: Local Accounts</td>
+</tr>
+<tr>
+<td>Hidden Service Accounts</td>
+<td>Creating accounts with <code>-M</code> (no Home Directory) and an unusual Shell to reduce the visible footprint and make hiding easier</td>
+<td>T1136 - Create Account</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+If you&#39;re investigating a Linux machine, run this command to look for any user with UID = 0 other than <code>root</code> itself (a very serious indicator of Privilege Escalation):</p>
+<pre><code class="language-bash">awk -F: &#39;$3 == 0 {print $1}&#39; /etc/passwd
+</code></pre>
+<p>If it returns any name other than <code>root</code>, it deserves immediate investigation.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>Monitor any execution of the <code>useradd</code> command on Production servers through Audit Logs (<code>auditd</code> or <code>/var/log/auth.log</code>)</li>
+<li>Review <code>/etc/passwd</code> regularly to make sure there are no undocumented users or duplicate UID = 0 entries</li>
+<li>Avoid using <code>-p</code> entirely in any real environment, and rely only on the interactive <code>passwd</code></li>
+<li>Enable immediate Alerts on any modification to the <code>/etc/passwd</code> or <code>/etc/shadow</code> files outside the usual maintenance window</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/file-permissions/"><small>Previous</small>File Permissions</a>
+        <a class="next" href="notes/pre-security/userdel-command/"><small>Next</small>userdel Command</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

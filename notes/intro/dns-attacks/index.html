@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNS Attacks | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand why DNS is fundamentally built on trust without any real authentication, and how an attacker can exploit this weakness through DNS Cache…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/dns-attacks/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/dns-attacks/">
+<meta property="og:title" content="DNS Attacks | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand why DNS is fundamentally built on trust without any real authentication, and how an attacker can exploit this weakness through DNS Cache…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/dns-attacks.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DNS Attacks, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"DNS Attacks","description":"You'll understand why DNS is fundamentally built on trust without any real authentication, and how an attacker can exploit this weakness through DNS Cache…","url":"https://ammaryasser28.github.io/notes/intro/dns-attacks/","image":"https://ammaryasser28.github.io/og/intro/dns-attacks.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-04-23"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"DNS Attacks","item":"https://ammaryasser28.github.io/notes/intro/dns-attacks/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">DNS Attacks</li></ol></nav>
+      <header class="note-head"><h1>DNS Attacks</h1>
+        <p class="meta">Introduction to Cybersecurity · Network Attacks · Note 38 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DNS Attacks: Cache Poisoning and Domain Hijacking</td>
+<td>Intermediate</td>
+<td>~22 min</td>
+<td>Basic understanding of how DNS resolves domain names to IP addresses</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم ليه DNS مبني بشكل أساسي على الثقة من غير أي authentication حقيقي، وإزاي المهاجم يقدر يستغل الضعف ده عن طريق <strong>DNS Cache Poisoning</strong> أو <strong>Domain Hijacking</strong>.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what <strong>DNS (Domain Name System)</strong> does and why it is essential to how the Internet works.</li>
+<li>Identify the core security weakness in DNS: the absence of built-in authentication.</li>
+<li>Explain how <strong>DNS Cache Poisoning</strong> works and why it can affect many users at once.</li>
+<li>Explain how <strong>Domain Hijacking</strong> exploits weak identity verification at the registrar level.</li>
+<li>Compare the scope and impact of Cache Poisoning versus Domain Hijacking.</li>
+<li>Describe modern defenses, including registrar-level verification and <strong>DNSSEC</strong>.</li>
+</ul>
+
+<h2>DNS: The Internet&#39;s Phonebook</h2>
+<p><strong>DNS (Domain Name System)</strong> هو أساسًا &quot;دليل التليفونات&quot; (<strong>phonebook</strong>) الخاص بالإنترنت. هو اللي بيترجم الأسماء المفهومة للبشر (زي <code>google.com</code>) لعناوين IP اللي الأجهزة فعليًا بتستخدمها عشان تلاقي بعض (زي <code>142.250.190.14</code>).</p>
+<p>كل مرة بتزور موقع إلكتروني، تبعت إيميل، أو تفتح تطبيق متصل بالإنترنت، DNS بيشتغل في الخلفية عشان يخلي ده يحصل.</p>
+<h2>The Core Weakness: No Built-in Authentication</h2>
+<p>المشكلة الأساسية إن DNS اتصمم في الأيام الأولى للإنترنت، وقت ما الأمان مكانش هاجس كبير. نتيجة لكده، هو <strong>معندوش آليات أمان قوية مدمجة (no strong built-in security mechanisms)</strong>.</p>
+<p>بالتحديد:</p>
+<ul>
+<li>مفيش <strong>authentication</strong> للمستخدم اللي بيسأل السؤال.</li>
+<li>مفيش <strong>authentication</strong> للجهاز اللي بيطلب المعلومة.</li>
+<li>مفيش <strong>authentication</strong> لسيرفر الـ DNS اللي بيدّي الإجابة.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+تخيل إنك بتتصل بعامل دليل تليفونات وبتطلب رقم حد، والعامل بيقولك أي رقم هو حاسس إنه صح، من غير ما يتأكد من هويتك، ومن غير ما تقدر إنت تتأكد إن العامل ده نفسه شرعي ومش محتال.</p>
+</blockquote>
+<p>بما إن الثقة مفترضة في كل مكان تقريبًا في النظام ده، DNS بقى أرض خصبة (<strong>prime hunting ground</strong>) للمهاجمين. في الـ section ده هندرس نوعين رئيسيين من هجمات DNS: <strong>DNS Cache Poisoning</strong> و <strong>Domain Hijacking</strong>.</p>
+<h2>DNS Cache Poisoning: The Concept</h2>
+<p><strong>DNS Cache Poisoning</strong> بيحصل لما المهاجم يخدع الـ <strong>DNS resolver</strong> إنه يخزّن عنوان IP مزيف مقابل اسم دومين حقيقي.</p>
+<p>بالعربي البسيط: المهاجم بيتلاعب بالـ DNS cache ويعدّله، بيستبدل الإجابة الصحيحة بواحدة ضارة.</p>
+<blockquote>
+<p>[!NOTE]
+تخيل إنك دخلت خلسة على مخزن دليل تليفونات فيزيائي وغيّرت رقم &quot;Pizza Palace&quot; بحيث الرقم المكتوب دلوقتي فعليًا بيرن على تليفون محتال. أي حد يبص على الدليل ده من دلوقتي وبيدور على Pizza Palace هيتصل بالمحتال من غير ما يعرف.</p>
+</blockquote>
+<h2>DNS Cache Poisoning: Step by Step</h2>
+<p>نتخيل إنك عايز تزور <code>google.com</code>:</p>
+<ol>
+<li>الـ <strong>DNS resolver</strong> بتاع جهازك بيبعت طلب بيسأل: &quot;إيه عنوان الـ IP بتاع <code>google.com</code>؟&quot;</li>
+<li>عادةً، سيرفر الـ DNS كان المفروض يرد بالإجابة الصحيحة، مثلًا <code>8.8.8.8</code> (مثال افتراضي لعنوان Google الحقيقي).</li>
+<li>لكن في السيناريو ده، سيرفر الـ DNS اتلاعب بيه المهاجم مسبقًا.</li>
+<li>المهاجم غيّر الـ cache بحيث بدل ما يرجّع الـ IP الحقيقي، هو دلوقتي بيرجّع <code>5.5.5.5</code>، عنوان الـ IP بتاع الموقع الضار الخاص بالمهاجم.</li>
+<li>فلما الـ resolver بتاعك يسأل &quot;فين <code>google.com</code>؟&quot;، هو بيرجعله الإجابة المسمومة: <code>5.5.5.5</code>.</li>
+<li>متصفحك، ومعندهوش أي سبب إنه يشكك في الإجابة دي، بيوصّلك بسعادة لـ <code>5.5.5.5</code>، وهو موقع مزيف خاضع لسيطرة المهاجم، وممكن يكون مصمم بحيث يبان بالظبط زي صفحة تسجيل دخول Google الحقيقية عشان يسرق بيانات الاعتماد بتاعتك.</li>
+</ol>
+<blockquote>
+<p>[!WARNING]
+الجزء المخيف هو إنك كنت كاتب العنوان الصحيح (<code>google.com</code>) طول الوقت. الهجوم حصل بصمت، غير مرئي بالنسبة لك، على مستوى الـ DNS lookup، قبل ما متصفحك يحمّل أي بكسل واحد من الصفحة أصلًا.</p>
+</blockquote>
+<h2>Why Cache Poisoning Is So Dangerous</h2>
+<p>بما إن الـ DNS resolvers بتخزّن (<strong>cache</strong>) الإجابات مؤقتًا عشان تسرّع الأمور، بمجرد ما سجل مزيف يتسمم جوه الـ cache ده، <strong>كل مستخدم بيستعلم من نفس الـ resolver</strong> بيتحول للموقع الضار، مش ضحية واحدة بس، لكن ممكن آلاف المستخدمين اللي بيعتمدوا على نفس الـ resolver (زي سيرفر DNS مشترك تابع لمزود خدمة إنترنت - ISP).</p>
+<p>ده ممكن يُستخدم في:</p>
+<table>
+<thead>
+<tr>
+<th>الاستخدام</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phishing</strong></td>
+<td>إعادة توجيه المستخدمين لصفحات تسجيل دخول مزيفة لسرقة أسماء المستخدمين وكلمات المرور</td>
+</tr>
+<tr>
+<td><strong>Malware Distribution</strong></td>
+<td>إعادة توجيه دومين تحديث برامج لسيرفر يستضيف ملفات مصابة</td>
+</tr>
+<tr>
+<td><strong>Surveillance</strong></td>
+<td>إعادة توجيه حركة المرور بصمت لمراقبة الوصول</td>
+</tr>
+<tr>
+<td><strong>Censorship</strong></td>
+<td>إعادة توجيه حركة المرور بصمت لمنع الوصول</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+بما إن مفيش authentication مدمج في DNS، الـ resolver مالوش أي طريقة يتحقق بيها إن الإجابة اللي استقبلها حقيقية، هو ببساطة بيثق في أي رد بيرجعله ومطابق للشكل المتوقع.</p>
+</blockquote>
+<h2>Domain Hijacking: The Concept</h2>
+<p>بينما الـ Cache Poisoning بيهاجم الـ DNS resolver، <strong>Domain Hijacking</strong> بيهاجم حلقة ضعف مختلفة تمامًا: <strong>domain registrar</strong> (الشركة اللي رسميًا بتدير مين مالك اسم الدومين، زي GoDaddy أو Namecheap).</p>
+<p>المشكلة الجوهرية: كتير من الـ domain registrars بتعمل تحقق قليل جدًا من هوية أي حد بيطلب تعديل في سجلات دومين معين.</p>
+<blockquote>
+<p>[!NOTE]
+تخيل إن الدومين بتاعك زي بيت مسجل باسمك في السجل العقاري (<strong>city hall</strong>). الـ Domain Hijacking زي حد بيدخل السجل العقاري، وبيبعت خطاب مقنع نسبيًا بيدّعي فيه إنه إنت، وبيقول &quot;من فضلكم غيّروا سند ملكية البيت ده لاسمي أنا&quot;، والسجل العقاري، من غير ما يتحقق من الهويات بعناية، فعليًا... بينفّذ الطلب.</p>
+</blockquote>
+<h2>Domain Hijacking: How the Attack Works</h2>
+<p>المهاجم بيصمم إيميل يبان مقنع، بيتظاهر فيه إنه المالك الشرعي لـ <code>victim.com</code>.</p>
+<p>في الطلب المزيف ده، هو بيطلب من الـ registrar إنه يغيّر سجلات الـ DNS الخاصة بـ <code>victim.com</code> بحيث تشاور دلوقتي على سيرفرات خاضعة لسيطرة المهاجم (أنظمة <code>attacker.com</code> مثلًا).</p>
+<p>بما إن كتير من الـ registrars تاريخيًا بتعمل تحقق قليل جدًا أو معدوم من هوية اللي بيبعت طلبات التغيير دي، ممكن يتم معالجة الطلب بشكل أعمى، من غير مكالمة تليفونية للتأكيد، من غير فحص هوية صارم.</p>
+<p>بمجرد ما التغيير يتم، أي حد يزور <code>victim.com</code> بيتوجّه مباشرة لسيرفرات المهاجم، حتى لو الدومين لسه رسميًا &quot;مملوك&quot; للضحية الأصلية على الورق.</p>
+<blockquote>
+<p>[!WARNING]
+ده خطير بشكل خاص، لأنه على عكس الـ Cache Poisoning (اللي غالبًا بيكون مؤقت ومحلي على resolver واحد)، الـ <strong>Domain Hijacking</strong> ممكن يأثر على <strong>كل مستخدم في العالم</strong> بيحاول يوصل للدومين ده، لحد ما الاختراق يتم اكتشافه وإرجاعه.</p>
+</blockquote>
+<h2>Cache Poisoning vs. Domain Hijacking</h2>
+<p>الجدول التالي بيوضح الفرق الجوهري بين النوعين:</p>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>DNS Cache Poisoning</th>
+<th>Domain Hijacking</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>نقطة الاستهداف</td>
+<td>الـ DNS resolver</td>
+<td>الـ domain registrar</td>
+</tr>
+<tr>
+<td>نطاق التأثير</td>
+<td>محلي، مقتصر على مستخدمي resolver معين</td>
+<td>عالمي، يؤثر على كل من يحاول الوصول للدومين</td>
+</tr>
+<tr>
+<td>مدة التأثير</td>
+<td>غالبًا مؤقت، حتى ينتهي الـ cache أو يُصحح</td>
+<td>يستمر حتى يتم اكتشاف الاختراق وإرجاعه</td>
+</tr>
+<tr>
+<td>آلية الاستغلال</td>
+<td>التلاعب في بيانات مخزنة مؤقتًا</td>
+<td>خداع عملية التحقق من الهوية عند الـ registrar</td>
+</tr>
+</tbody></table>
+<h2>Attack Flow Diagrams</h2>
+<p>المخطط التالي بيوضح تسلسل هجوم DNS Cache Poisoning:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker Poisons&lt;br/&gt;DNS Resolver Cache&quot;] --&gt; B[&quot;User Requests&lt;br/&gt;google.com IP Address&quot;]
+    B --&gt; C[&quot;Resolver Returns&lt;br/&gt;Poisoned Fake IP&quot;]
+    C --&gt; D[&quot;User Connects to&lt;br/&gt;Attacker Controlled Site&quot;]
+    D --&gt; E[&quot;Credentials or Data&lt;br/&gt;Potentially Stolen&quot;]
+</code></pre>
+<p>والمخطط التالي بيوضح تسلسل هجوم Domain Hijacking:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker Sends Convincing&lt;br/&gt;Fake Request to Registrar&quot;] --&gt; B[&quot;Registrar Performs&lt;br/&gt;Weak or No Verification&quot;]
+    B --&gt; C[&quot;DNS Records for victim.com&lt;br/&gt;Changed to Point to Attacker&quot;]
+    C --&gt; D[&quot;All Global Users&lt;br/&gt;Redirected to Attacker Servers&quot;]
+</code></pre>
+<h2>Defenses Against DNS Attacks</h2>
+<p>بعض الـ registrars الأكبر والأكثر رسوخًا بدأت تطبّق آليات authentication أكتر صرامة لأي طلب تغيير في DNS، باستخدام طرق زي:</p>
+<ul>
+<li><strong>Mail Header Checking</strong>: التحقق من إن الطلب فعليًا جاي من مصدر مصرّح به ومتوقع، مش من مرسل مزوّر.</li>
+<li><strong>Passwords (Account Authentication)</strong>: مطالبة الطالب بإثبات إن عنده فعلًا وصول شرعي للحساب.</li>
+<li><strong>Encrypted and Signed Mail</strong>: استخدام توقيعات تشفيرية للتأكد إن الطلب فعلًا جاي من المالك الحقيقي للدومين ولم يتم التلاعب فيه.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+ده مش معيار عالمي (<strong>not universal</strong>). لسه فيه عدد مفاجئ من الـ registrars بتعمل تحقق قليل جدًا أو معدوم، وده بيسيب دومينات عملائها عرضة لنفس نوع الهجوم ده.</p>
+</blockquote>
+<p><strong>أفضل ممارسة لأصحاب الدومينات</strong>: تفعيل ميزات <strong>registrar-lock</strong>، استخدام أمان حساب قوي (<strong>2FA</strong>)، واختيار registrars معروفة بسياسات تحقق صارمة من طلبات التغيير.</p>
+<p>بالإضافة لكده، فيه تقنية حديثة معروفة باسم <strong>DNSSEC</strong>، بتضيف توقيع تشفيري (<strong>cryptographic signing</strong>) لردود DNS، وده بيساعد الـ resolvers إنها تتحقق من صحة الإجابة اللي بتستقبلها. بتُعتبر DNSSEC هي الحل المعياري الحديث في الصناعة لمشكلة غياب الـ authentication في DNS.</p>
+<blockquote>
+<p>[!TIP]
+لاحظ إن الدفاعات ضد Cache Poisoning و Domain Hijacking بتشتغل على مستويين مختلفين تمامًا: DNSSEC بتحمي مستوى الإجابات نفسها، بينما تحقق الهوية عند الـ registrar بيحمي مستوى إدارة الدومين. كلاهما مطلوب للحماية الشاملة.</p>
+</blockquote>
+<h2>Career Connection</h2>
+<p>فهم هجمات DNS مرتبط بشكل مباشر بمسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>SOC</strong>، مراقبة استعلامات DNS غير الطبيعية بتساعد في اكتشاف محاولات cache poisoning مبكرًا.</li>
+<li>في مجال <strong>Cloud Security</strong>، تأمين سجلات DNS للتطبيقات والخدمات السحابية عن طريق تفعيل DNSSEC والـ registrar-lock جزء أساسي من حماية البنية التحتية.</li>
+<li>في مجال <strong>GRC</strong>، وضع سياسات لإدارة الوصول لحسابات الـ registrars جزء من إدارة المخاطر المؤسسية المرتبطة بالأصول الرقمية.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>DNS (Domain Name System)</strong></td>
+<td>نظام يترجم أسماء الدومينات المفهومة للبشر لعناوين IP تستخدمها الأجهزة.</td>
+</tr>
+<tr>
+<td><strong>DNS Resolver</strong></td>
+<td>الجهة المسؤولة عن استقبال طلبات ترجمة الدومين وإعادة عنوان الـ IP المناسب.</td>
+</tr>
+<tr>
+<td><strong>DNS Cache Poisoning</strong></td>
+<td>هجوم يقوم فيه المهاجم بخداع الـ resolver لتخزين عنوان IP مزيف مقابل دومين حقيقي.</td>
+</tr>
+<tr>
+<td><strong>Domain Registrar</strong></td>
+<td>الشركة المسؤولة رسميًا عن إدارة ملكية أسماء الدومينات.</td>
+</tr>
+<tr>
+<td><strong>Domain Hijacking</strong></td>
+<td>هجوم يستغل ضعف التحقق من الهوية عند الـ registrar لتغيير سجلات دومين شرعي.</td>
+</tr>
+<tr>
+<td><strong>DNSSEC</strong></td>
+<td>امتداد أمني لبروتوكول DNS يضيف توقيعًا تشفيريًا للتحقق من صحة الردود.</td>
+</tr>
+<tr>
+<td><strong>Registrar-Lock</strong></td>
+<td>ميزة تمنع تغيير سجلات الدومين دون إجراءات تحقق إضافية.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>DNS</strong> أساسي جدًا لعمل الإنترنت، لكنه اتبنى من غير أي آليات authentication للمستخدمين، الأجهزة، أو السيرفرات، وده بيخليه عرضة للاستغلال بطبيعته.</li>
+<li><strong>DNS Cache Poisoning</strong>: المهاجم بيفسد السجلات المخزنة في resolver معين، وبيحول بصمت أي حد بيدور على دومين شرعي لعنوان IP ضار.</li>
+<li><strong>Domain Hijacking</strong>: المهاجم بيستغل ضعف التحقق من الهوية عند الـ registrar، ويخدعه إنه يحوّل سجلات دومين شرعي لسيرفرات خاضعة لسيطرة المهاجم.</li>
+<li>الهجومين خطيرين لأنهم بيستغلوا <strong>الثقة</strong> مش القوة التقنية الغاشمة، وغالبًا الضحايا مفيش عندهم أي علامة تحذير واضحة، لأن اسم الدومين اللي كتبوه لسه بيبان صحيح تمامًا.</li>
+<li>الـ Cache Poisoning تأثيره غالبًا محلي ومؤقت، بينما الـ Domain Hijacking تأثيره عالمي ومستمر لحد ما يتم اكتشافه وإرجاعه.</li>
+<li>الدفاعات بتشمل تحقق أكتر صرامة عند الـ registrar (كلمات مرور، توقيعات، فحص headers) بالإضافة لتقنيات زي <strong>DNSSEC</strong>، اللي بتُعتبر الحل المعياري الحديث في الصناعة.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DNS Attacks: Cache Poisoning and Domain Hijacking</td>
+<td>Intermediate</td>
+<td>~22 min</td>
+<td>Basic understanding of how DNS resolves domain names to IP addresses</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand why DNS is fundamentally built on trust without any real authentication, and how an attacker can exploit this weakness through <strong>DNS Cache Poisoning</strong> or <strong>Domain Hijacking</strong>.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what <strong>DNS (Domain Name System)</strong> does and why it is essential to how the Internet works.</li>
+<li>Identify the core security weakness in DNS: the absence of built-in authentication.</li>
+<li>Explain how <strong>DNS Cache Poisoning</strong> works and why it can affect many users at once.</li>
+<li>Explain how <strong>Domain Hijacking</strong> exploits weak identity verification at the registrar level.</li>
+<li>Compare the scope and impact of Cache Poisoning versus Domain Hijacking.</li>
+<li>Describe modern defenses, including registrar-level verification and <strong>DNSSEC</strong>.</li>
+</ul>
+
+<h2>DNS: The Internet&#39;s Phonebook</h2>
+<p><strong>DNS (Domain Name System)</strong> is essentially the internet&#39;s <strong>phonebook</strong>. It translates human-readable names (such as <code>google.com</code>) into the IP addresses that devices actually use to find each other (such as <code>142.250.190.14</code>).</p>
+<p>Every time you visit a website, send an email, or open an internet-connected app, DNS works in the background to make it happen.</p>
+<h2>The Core Weakness: No Built-in Authentication</h2>
+<p>The core problem is that DNS was designed in the early days of the internet, when security wasn&#39;t a major concern. As a result, it has <strong>no strong built-in security mechanisms</strong>.</p>
+<p>Specifically:</p>
+<ul>
+<li>There&#39;s no <strong>authentication</strong> of the user asking the question.</li>
+<li>There&#39;s no <strong>authentication</strong> of the device requesting the information.</li>
+<li>There&#39;s no <strong>authentication</strong> of the DNS server giving the answer.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+Imagine calling a phonebook operator and asking for someone&#39;s number, and the operator gives you whatever number they feel is right, without verifying who you are, and without you being able to verify that the operator is legitimate and not a scammer.</p>
+</blockquote>
+<p>Since trust is assumed almost everywhere in this system, DNS has become a <strong>prime hunting ground</strong> for attackers. In this section, we&#39;ll study two main types of DNS attacks: <strong>DNS Cache Poisoning</strong> and <strong>Domain Hijacking</strong>.</p>
+<h2>DNS Cache Poisoning: The Concept</h2>
+<p><strong>DNS Cache Poisoning</strong> happens when an attacker tricks a <strong>DNS resolver</strong> into storing a fake IP address for a real domain name.</p>
+<p>In plain terms: the attacker manipulates and modifies the DNS cache, replacing the correct answer with a malicious one.</p>
+<blockquote>
+<p>[!NOTE]
+Imagine sneaking into a storeroom of physical phonebooks and changing the number for &quot;Pizza Palace&quot; so that the number printed there now actually rings a scammer&#39;s phone. Anyone who looks up Pizza Palace in that phonebook from now on will call the scammer without knowing it.</p>
+</blockquote>
+<h2>DNS Cache Poisoning: Step by Step</h2>
+<p>Let&#39;s imagine you want to visit <code>google.com</code>:</p>
+<ol>
+<li>Your device&#39;s <strong>DNS resolver</strong> sends a request asking: &quot;What&#39;s the IP address of <code>google.com</code>?&quot;</li>
+<li>Normally, the DNS server would reply with the correct answer, for example <code>8.8.8.8</code> (a hypothetical example of Google&#39;s real address).</li>
+<li>But in this scenario, the attacker has already tampered with the DNS server.</li>
+<li>The attacker changed the cache so that instead of returning the real IP, it now returns <code>5.5.5.5</code>, the IP address of the attacker&#39;s malicious site.</li>
+<li>So when your resolver asks &quot;Where is <code>google.com</code>?&quot;, it gets back the poisoned answer: <code>5.5.5.5</code>.</li>
+<li>Your browser, having no reason to doubt this answer, happily connects you to <code>5.5.5.5</code>, a fake site controlled by the attacker, which may be designed to look exactly like Google&#39;s real login page in order to steal your credentials.</li>
+</ol>
+<blockquote>
+<p>[!WARNING]
+The scary part is that you typed the correct address (<code>google.com</code>) the whole time. The attack happened silently, invisible to you, at the DNS lookup level, before your browser loaded a single pixel of the page.</p>
+</blockquote>
+<h2>Why Cache Poisoning Is So Dangerous</h2>
+<p>Because DNS resolvers temporarily <strong>cache</strong> answers to speed things up, once a fake record is poisoned into that cache, <strong>every user querying the same resolver</strong> is redirected to the malicious site. Not just one victim, but potentially thousands of users who rely on the same resolver (such as a shared DNS server run by an internet service provider, or ISP).</p>
+<p>This can be used for:</p>
+<table>
+<thead>
+<tr>
+<th>Use</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phishing</strong></td>
+<td>Redirecting users to fake login pages to steal usernames and passwords</td>
+</tr>
+<tr>
+<td><strong>Malware Distribution</strong></td>
+<td>Redirecting a software update domain to a server hosting infected files</td>
+</tr>
+<tr>
+<td><strong>Surveillance</strong></td>
+<td>Silently redirecting traffic to monitor access</td>
+</tr>
+<tr>
+<td><strong>Censorship</strong></td>
+<td>Silently redirecting traffic to block access</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Since DNS has no built-in authentication, the resolver has no way to verify that the answer it received is genuine; it simply trusts any reply that comes back in the expected format.</p>
+</blockquote>
+<h2>Domain Hijacking: The Concept</h2>
+<p>While Cache Poisoning attacks the DNS resolver, <strong>Domain Hijacking</strong> attacks a completely different weak link: the <strong>domain registrar</strong> (the company that officially manages who owns a domain name, such as GoDaddy or Namecheap).</p>
+<p>The fundamental problem: many domain registrars do very little verification of the identity of anyone requesting a change to a domain&#39;s records.</p>
+<blockquote>
+<p>[!NOTE]
+Imagine your domain is like a house registered in your name at the <strong>city hall</strong> land registry. Domain Hijacking is like someone walking into city hall, submitting a fairly convincing letter claiming to be you, and saying &quot;Please transfer the deed for this house to my name,&quot; and city hall, without carefully checking identities, actually... carries out the request.</p>
+</blockquote>
+<h2>Domain Hijacking: How the Attack Works</h2>
+<p>The attacker crafts a convincing-looking email, pretending to be the legitimate owner of <code>victim.com</code>.</p>
+<p>In this fake request, they ask the registrar to change the DNS records for <code>victim.com</code> so they now point to servers controlled by the attacker (<code>attacker.com</code> systems, for example).</p>
+<p>Since many registrars have historically done little or no verification of the identity of whoever sends these change requests, the request may be processed blindly, with no confirmation phone call and no strict identity check.</p>
+<p>Once the change is made, anyone visiting <code>victim.com</code> is sent straight to the attacker&#39;s servers, even though the domain is still officially &quot;owned&quot; by the original victim on paper.</p>
+<blockquote>
+<p>[!WARNING]
+This is especially dangerous because, unlike Cache Poisoning (which is usually temporary and local to a single resolver), <strong>Domain Hijacking</strong> can affect <strong>every user in the world</strong> trying to reach that domain, until the compromise is discovered and reversed.</p>
+</blockquote>
+<h2>Cache Poisoning vs. Domain Hijacking</h2>
+<p>The following table shows the core difference between the two types:</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>DNS Cache Poisoning</th>
+<th>Domain Hijacking</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Point of attack</td>
+<td>The DNS resolver</td>
+<td>The domain registrar</td>
+</tr>
+<tr>
+<td>Scope of impact</td>
+<td>Local, limited to the users of a specific resolver</td>
+<td>Global, affects everyone trying to reach the domain</td>
+</tr>
+<tr>
+<td>Duration of impact</td>
+<td>Usually temporary, until the cache expires or is corrected</td>
+<td>Persists until the compromise is discovered and reversed</td>
+</tr>
+<tr>
+<td>Exploitation mechanism</td>
+<td>Manipulating temporarily cached data</td>
+<td>Deceiving the registrar&#39;s identity verification process</td>
+</tr>
+</tbody></table>
+<h2>Attack Flow Diagrams</h2>
+<p>The following diagram shows the sequence of a DNS Cache Poisoning attack:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker Poisons&lt;br/&gt;DNS Resolver Cache&quot;] --&gt; B[&quot;User Requests&lt;br/&gt;google.com IP Address&quot;]
+    B --&gt; C[&quot;Resolver Returns&lt;br/&gt;Poisoned Fake IP&quot;]
+    C --&gt; D[&quot;User Connects to&lt;br/&gt;Attacker Controlled Site&quot;]
+    D --&gt; E[&quot;Credentials or Data&lt;br/&gt;Potentially Stolen&quot;]
+</code></pre>
+<p>And the following diagram shows the sequence of a Domain Hijacking attack:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker Sends Convincing&lt;br/&gt;Fake Request to Registrar&quot;] --&gt; B[&quot;Registrar Performs&lt;br/&gt;Weak or No Verification&quot;]
+    B --&gt; C[&quot;DNS Records for victim.com&lt;br/&gt;Changed to Point to Attacker&quot;]
+    C --&gt; D[&quot;All Global Users&lt;br/&gt;Redirected to Attacker Servers&quot;]
+</code></pre>
+<h2>Defenses Against DNS Attacks</h2>
+<p>Some of the larger, more established registrars have started implementing stricter authentication mechanisms for any DNS change request, using methods such as:</p>
+<ul>
+<li><strong>Mail Header Checking</strong>: Verifying that the request actually comes from an authorized, expected source, not a spoofed sender.</li>
+<li><strong>Passwords (Account Authentication)</strong>: Requiring the requester to prove they actually have legitimate access to the account.</li>
+<li><strong>Encrypted and Signed Mail</strong>: Using cryptographic signatures to confirm that the request really comes from the domain&#39;s actual owner and hasn&#39;t been tampered with.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+This is <strong>not universal</strong>. A surprising number of registrars still do little or no verification, which leaves their customers&#39; domains vulnerable to this same type of attack.</p>
+</blockquote>
+<p><strong>Best practice for domain owners</strong>: Enable <strong>registrar-lock</strong> features, use strong account security (<strong>2FA</strong>), and choose registrars known for strict verification policies for change requests.</p>
+<p>In addition, there&#39;s a modern technology known as <strong>DNSSEC</strong>, which adds <strong>cryptographic signing</strong> to DNS responses, helping resolvers verify that the answer they receive is authentic. DNSSEC is considered the modern industry-standard solution to DNS&#39;s lack of authentication.</p>
+<blockquote>
+<p>[!TIP]
+Notice that the defenses against Cache Poisoning and Domain Hijacking work at two completely different levels: DNSSEC protects the level of the answers themselves, while identity verification at the registrar protects the level of domain management. Both are needed for complete protection.</p>
+</blockquote>
+<h2>Career Connection</h2>
+<p>Understanding DNS attacks connects directly to several career paths:</p>
+<ul>
+<li>In <strong>SOC</strong>, monitoring abnormal DNS queries helps detect cache poisoning attempts early.</li>
+<li>In <strong>Cloud Security</strong>, securing DNS records for cloud applications and services by enabling DNSSEC and registrar-lock is a key part of protecting the infrastructure.</li>
+<li>In <strong>GRC</strong>, setting policies for managing access to registrar accounts is part of enterprise risk management for digital assets.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>DNS (Domain Name System)</strong></td>
+<td>A system that translates human-readable domain names into the IP addresses that devices use.</td>
+</tr>
+<tr>
+<td><strong>DNS Resolver</strong></td>
+<td>The component responsible for receiving domain translation requests and returning the appropriate IP address.</td>
+</tr>
+<tr>
+<td><strong>DNS Cache Poisoning</strong></td>
+<td>An attack in which the attacker tricks the resolver into storing a fake IP address for a real domain.</td>
+</tr>
+<tr>
+<td><strong>Domain Registrar</strong></td>
+<td>The company officially responsible for managing the ownership of domain names.</td>
+</tr>
+<tr>
+<td><strong>Domain Hijacking</strong></td>
+<td>An attack that exploits weak identity verification at the registrar to change a legitimate domain&#39;s records.</td>
+</tr>
+<tr>
+<td><strong>DNSSEC</strong></td>
+<td>A security extension to the DNS protocol that adds a cryptographic signature to verify the authenticity of responses.</td>
+</tr>
+<tr>
+<td><strong>Registrar-Lock</strong></td>
+<td>A feature that prevents changes to domain records without additional verification steps.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>DNS</strong> is essential to how the internet works, but it was built without any authentication mechanisms for users, devices, or servers, which makes it inherently vulnerable to exploitation.</li>
+<li><strong>DNS Cache Poisoning</strong>: The attacker corrupts the records cached in a specific resolver and silently redirects anyone looking up a legitimate domain to a malicious IP address.</li>
+<li><strong>Domain Hijacking</strong>: The attacker exploits weak identity verification at the registrar and tricks it into pointing a legitimate domain&#39;s records to servers controlled by the attacker.</li>
+<li>Both attacks are dangerous because they exploit <strong>trust</strong>, not brute technical force, and victims often have no clear warning sign, because the domain name they typed still looks completely correct.</li>
+<li>Cache Poisoning&#39;s impact is usually local and temporary, while Domain Hijacking&#39;s impact is global and persists until it&#39;s discovered and reversed.</li>
+<li>Defenses include stricter verification at the registrar (passwords, signatures, header checks) as well as technologies such as <strong>DNSSEC</strong>, which is considered the modern industry-standard solution.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/arp-and-arp-cache-poisoning/"><small>Previous</small>ARP &amp; ARP Cache Poisoning</a>
+        <a class="next" href="notes/intro/syn-flood-attacks/"><small>Next</small>SYN Flood Attacks</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Websites Are Built and Hosted | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what a website actually is under the hood, the difference between the Front-End and the Back-End, and how a set of files on your machine…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/how-websites-are-built-and-hosted/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/how-websites-are-built-and-hosted/">
+<meta property="og:title" content="How Websites Are Built and Hosted | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what a website actually is under the hood, the difference between the Front-End and the Back-End, and how a set of files on your machine…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/how-websites-are-built-and-hosted.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How Websites Are Built and Hosted, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"How Websites Are Built and Hosted","description":"You'll understand what a website actually is under the hood, the difference between the Front-End and the Back-End, and how a set of files on your machine…","url":"https://ammaryasser28.github.io/notes/intro/how-websites-are-built-and-hosted/","image":"https://ammaryasser28.github.io/og/intro/how-websites-are-built-and-hosted.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-09-13"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"How Websites Are Built and Hosted","item":"https://ammaryasser28.github.io/notes/intro/how-websites-are-built-and-hosted/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">How Websites Are Built and Hosted</li></ol></nav>
+      <header class="note-head"><h1>How Websites Are Built and Hosted</h1>
+        <p class="meta">Introduction to Cybersecurity · How the Web &amp; Email Work · Note 24 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>How Websites Are Built and Hosted</td>
+<td>Beginner</td>
+<td>~14 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إيه هو الموقع الإلكتروني فعليًا من جوه، الفرق بين الـ Front-End والـ Back-End، وإزاي بتتحول مجموعة ملفات على جهازك لموقع تقدر توصله من أي مكان في العالم عن طريق Domain وWeb Server.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what a website actually is at the file level.</li>
+<li>Distinguish between <strong>Back-End</strong> and <strong>Front-End</strong> code and name common languages for each.</li>
+<li>Explain the role of the <strong>Homepage</strong>, <strong>Domain Name</strong>, <strong>Web Server Software</strong>, and <strong>Root Directory</strong> in making a website reachable.</li>
+<li>Explain how a web server listens for incoming connections using ports 80 and 443.</li>
+<li>Distinguish between <strong>HTTP</strong> and <strong>HTTPS</strong> in terms of encryption.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/how-websites-are-built-and-hosted/#how-the-server-listens">How the Server Listens</a></li>
+<li><a href="notes/intro/how-websites-are-built-and-hosted/#http-vs-https">HTTP vs. HTTPS</a></li>
+<li><a href="notes/intro/how-websites-are-built-and-hosted/#from-files-to-a-live-website-diagram">From Files to a Live Website Diagram</a></li>
+<li><a href="notes/intro/how-websites-are-built-and-hosted/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/how-websites-are-built-and-hosted/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/how-websites-are-built-and-hosted/#summary">Summary</a></li>
+</ul>
+<h2>What a Website Actually Is</h2>
+<p><strong>Website</strong> هو أساسًا مجموعة من الملفات: كود، صور، فيديوهات، خطوط (<strong>fonts</strong>)، وموارد تانية.</p>
+<blockquote>
+<p>[!NOTE]
+مفيش أي &quot;سحر&quot; في الموضوع، الموقع الإلكتروني هو بس ملفات، منظّمة في مجلدات، مستنية إنها تُطلب (<strong>requested</strong>) وتتسلّم (<strong>delivered</strong>).</p>
+</blockquote>
+<h2>Two Types of Code</h2>
+<p>بناء موقع إلكتروني معناه كتابة نوعين من الكود:</p>
+<h3>Back-End Code</h3>
+<p>الكود ده بيشتغل على السيرفر، وبيتعامل مع المنطق (<strong>logic</strong>)، قواعد البيانات، حسابات المستخدمين، معالجة الطلبات، إلخ.</p>
+<p>من أمثلة لغات الـ back-end: <strong>PHP</strong>، <strong>Python</strong>، <strong>Node.js</strong>، <strong>Java</strong>.</p>
+<h3>Front-End Code</h3>
+<p>ده اللي المتصفح بينزّله ويعرضه للمستخدم. بيتكون من:</p>
+<ul>
+<li><strong>HTML</strong> (البنية).</li>
+<li><strong>CSS</strong> (التنسيق والشكل).</li>
+<li><strong>JavaScript</strong> (التفاعلية).</li>
+</ul>
+<h2>Where the Files Actually Live</h2>
+<p>كل الملفات دي موجودة سوا على قرص صلب، سواء كان ده جهازك الشخصي، سيرفر شركة، أو مزوّد كلاود زي <strong>AWS</strong> أو <strong>Google Cloud</strong>.</p>
+<blockquote>
+<p>[!TIP]
+مفيش سحر: الموقع هو ملفات، منظّمة في مجلدات، مستنية إنها تتطلب وتتسلّم.</p>
+</blockquote>
+<h2>Making Your Website Reachable</h2>
+<p>عشان موقعك يبقى متاح للعالم، محتاج أربع عناصر أساسية:</p>
+<h3>The Homepage</h3>
+<p>كل موقع محتاج <strong>homepage</strong>، الملف الافتراضي اللي بيتحمّل لما حد يزور الموقع (عادةً بيتسمى <code>index.html</code>).</p>
+<h3>The Domain Name</h3>
+<p>عشان الموقع يبقى قابل للوصول عبر الإنترنت، محتاج <strong>domain name</strong> (مثلًا <code>example.com</code>). الدومين هو بس اسم مفهوم للبشر (<strong>human-friendly</strong>) بيترجم لعنوان IP رقمي عن طريق <strong>DNS</strong>.</p>
+<blockquote>
+<p>[!TIP]
+لو درست موضوع DNS قبل كده، هتفتكر إن ده بالظبط نفس مفهوم &quot;دليل التليفونات&quot; اللي شرحناه هناك، الدومين هو الاسم، والـ IP هو الرقم الفعلي.</p>
+</blockquote>
+<h3>Web Server Software</h3>
+<p>تقدر تحوّل أي كمبيوتر لسيرفر ويب عن طريق تثبيت <strong>web server software</strong>. <strong>Apache</strong> و <strong>Nginx</strong> هما الأشهر، وشغل السوفتوير ده إنه يستمع لاتصالات داخلة ويقدّم الملفات.</p>
+<h3>The Root Directory</h3>
+<p>بتضبط <strong>root directory</strong> على السيرفر ده، ده المجلد اللي فيه ملفات موقعك (بدايةً من الـ homepage). لما حد يزور دومينك، السيرفر بيدوّر جوه المجلد ده عشان يلاقي إيه اللي يبعته.</p>
+<h2>How the Server Listens</h2>
+<p>بمجرد ما السوفتوير يتثبت، هو بيفتح بورتات شبكة (<strong>network ports</strong>) معينة. البورت هو أساسًا &quot;باب&quot; مرقّم على السيرفر بيستمع عليه سوفتوير معين.</p>
+<p>حركة مرور الويب عادةً بتستخدم بورت <strong>80</strong> أو <strong>443</strong>، بينما خدمات تانية بتستخدم بورتات مختلفة (زي 22 لـ SSH، 21 لـ FTP).</p>
+<p>السيرفر باستمرار مستني طلبات داخلة موجّهة لدومينه. لما المتصفح يحاول يوصل لموقعك، هو بيبعت طلبه تحديدًا لبورت 80 أو 443 على عنوان IP بتاع السيرفر.</p>
+<h2>HTTP vs. HTTPS</h2>
+<table>
+<thead>
+<tr>
+<th>البورت</th>
+<th>البروتوكول</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>80</strong></td>
+<td><strong>HTTP</strong></td>
+<td>غير مشفّر (<strong>unencrypted</strong>)</td>
+</tr>
+<tr>
+<td><strong>443</strong></td>
+<td><strong>HTTPS</strong></td>
+<td>مشفّر باستخدام <strong>TLS</strong> (<strong>encrypted using TLS</strong>)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+الفرق بين الاتنين مش بس رقم بورت، هو فرق جوهري في الأمان. حركة مرور HTTP ممكن أي حد يعترضها ويقراها، بينما HTTPS بتحمي محتوى الاتصال عن طريق التشفير.</p>
+</blockquote>
+<h2>From Files to a Live Website Diagram</h2>
+<p>المخطط التالي بيلخّص الرحلة الكاملة من مجرد ملفات على قرص صلب لحد ما تبقى موقع حي قابل للوصول:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Files on a Hard Drive&lt;br/&gt;HTML, CSS, JS, Back-End Code&quot;] --&gt; B[&quot;Web Server Software Installed&lt;br/&gt;Apache or Nginx&quot;]
+    B --&gt; C[&quot;Root Directory Configured&lt;br/&gt;Files Placed Inside&quot;]
+    C --&gt; D[&quot;Domain Name Points to Server IP&lt;br/&gt;via DNS&quot;]
+    D --&gt; E[&quot;Server Listens on Port 80 or 443&quot;]
+    E --&gt; F[&quot;Browser Requests the Domain&quot;]
+    F --&gt; G[&quot;Homepage Delivered&lt;br/&gt;index.html&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>فهم إزاي المواقع بتُبنى وتُستضاف له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>SOC</strong> و <strong>Web Application Security</strong>، فهم بنية الموقع (front-end/back-end، domain، root directory) أساسي لفهم أي هجوم مستهدف تطبيقات الويب.</li>
+<li>في مجال <strong>Cloud Security</strong>، معرفة إزاي السيرفرات بتُستضاف وتتصل بالإنترنت جزء أساسي من تأمين البنية التحتية السحابية.</li>
+<li>في مجال <strong>Pentesting</strong>، فهم مكان الـ root directory وإعدادات السيرفر بيساعد في تحديد نقاط الضعف المحتملة زي الوصول غير المصرح به للملفات.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Back-End Code</strong></td>
+<td>الكود الذي يعمل على السيرفر ويتعامل مع المنطق، قواعد البيانات، والحسابات.</td>
+</tr>
+<tr>
+<td><strong>Front-End Code</strong></td>
+<td>الكود الذي يقوم المتصفح بتنزيله وعرضه للمستخدم (HTML، CSS، JavaScript).</td>
+</tr>
+<tr>
+<td><strong>Homepage</strong></td>
+<td>الملف الافتراضي الذي يتم تحميله عند زيارة الموقع.</td>
+</tr>
+<tr>
+<td><strong>Domain Name</strong></td>
+<td>اسم مفهوم للبشر يُترجم إلى عنوان IP عبر DNS.</td>
+</tr>
+<tr>
+<td><strong>Web Server Software</strong></td>
+<td>برنامج مثل Apache أو Nginx يستمع للاتصالات الداخلة ويقدّم ملفات الموقع.</td>
+</tr>
+<tr>
+<td><strong>Root Directory</strong></td>
+<td>المجلد على السيرفر الذي يحتوي على ملفات الموقع، بدءًا من الصفحة الرئيسية.</td>
+</tr>
+<tr>
+<td><strong>Port</strong></td>
+<td>باب مرقّم على السيرفر يستمع عليه برنامج معين لحركة مرور محددة.</td>
+</tr>
+<tr>
+<td><strong>HTTP / HTTPS</strong></td>
+<td>بروتوكولا نقل النص الفائق، غير المشفر والمشفر (عبر TLS) على التوالي.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Website</strong> هو أساسًا مجموعة ملفات: كود، صور، فيديوهات، وخطوط، مخزّنة سوا على قرص صلب.</li>
+<li>بناء الموقع بيتطلب نوعين من الكود: <strong>Back-End</strong> (بيشتغل على السيرفر) و <strong>Front-End</strong> (بيتنزّل ويتعرض على المتصفح، مبني من HTML، CSS، وJavaScript).</li>
+<li>عشان الموقع يبقى قابل للوصول، محتاج <strong>Homepage</strong>، <strong>Domain Name</strong> (بيترجم لـ IP عن طريق DNS)، <strong>Web Server Software</strong> (زي Apache أو Nginx)، و <strong>Root Directory</strong> فيه الملفات.</li>
+<li>السيرفر بيستمع على بورتات محددة، غالبًا <strong>80</strong> لحركة مرور HTTP غير المشفرة، أو <strong>443</strong> لحركة مرور HTTPS المشفرة باستخدام TLS.</li>
+<li>الفرق بين HTTP وHTTPS جوهري من الناحية الأمنية: الأول غير مشفر وقابل للاعتراض، والتاني محمي بالتشفير.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>How Websites Are Built and Hosted</td>
+<td>Beginner</td>
+<td>~14 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand what a website actually is under the hood, the difference between the Front-End and the Back-End, and how a set of files on your machine becomes a website you can reach from anywhere in the world through a domain and a web server.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what a website actually is at the file level.</li>
+<li>Distinguish between <strong>Back-End</strong> and <strong>Front-End</strong> code and name common languages for each.</li>
+<li>Explain the role of the <strong>Homepage</strong>, <strong>Domain Name</strong>, <strong>Web Server Software</strong>, and <strong>Root Directory</strong> in making a website reachable.</li>
+<li>Explain how a web server listens for incoming connections using ports 80 and 443.</li>
+<li>Distinguish between <strong>HTTP</strong> and <strong>HTTPS</strong> in terms of encryption.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/how-websites-are-built-and-hosted/#how-the-server-listens">How the Server Listens</a></li>
+<li><a href="notes/intro/how-websites-are-built-and-hosted/#http-vs-https">HTTP vs. HTTPS</a></li>
+<li><a href="notes/intro/how-websites-are-built-and-hosted/#from-files-to-a-live-website-diagram">From Files to a Live Website Diagram</a></li>
+<li><a href="notes/intro/how-websites-are-built-and-hosted/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/how-websites-are-built-and-hosted/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/how-websites-are-built-and-hosted/#summary">Summary</a></li>
+</ul>
+<h2>What a Website Actually Is</h2>
+<p>A <strong>Website</strong> is essentially a collection of files: code, images, videos, <strong>fonts</strong>, and other resources.</p>
+<blockquote>
+<p>[!NOTE]
+There&#39;s no &quot;magic&quot; involved: a website is just files, organized in folders, waiting to be <strong>requested</strong> and <strong>delivered</strong>.</p>
+</blockquote>
+<h2>Two Types of Code</h2>
+<p>Building a website means writing two types of code:</p>
+<h3>Back-End Code</h3>
+<p>This code runs on the server and handles the <strong>logic</strong>, databases, user accounts, request processing, and so on.</p>
+<p>Examples of back-end languages: <strong>PHP</strong>, <strong>Python</strong>, <strong>Node.js</strong>, <strong>Java</strong>.</p>
+<h3>Front-End Code</h3>
+<p>This is what the browser downloads and displays to the user. It consists of:</p>
+<ul>
+<li><strong>HTML</strong> (the structure).</li>
+<li><strong>CSS</strong> (the styling and appearance).</li>
+<li><strong>JavaScript</strong> (the interactivity).</li>
+</ul>
+<h2>Where the Files Actually Live</h2>
+<p>All these files live together on a hard drive, whether that&#39;s your personal computer, a company server, or a cloud provider such as <strong>AWS</strong> or <strong>Google Cloud</strong>.</p>
+<blockquote>
+<p>[!TIP]
+No magic: a website is files, organized in folders, waiting to be requested and delivered.</p>
+</blockquote>
+<h2>Making Your Website Reachable</h2>
+<p>For your website to be available to the world, you need four core elements:</p>
+<h3>The Homepage</h3>
+<p>Every website needs a <strong>homepage</strong>, the default file that loads when someone visits the site (usually named <code>index.html</code>).</p>
+<h3>The Domain Name</h3>
+<p>For the website to be reachable over the internet, you need a <strong>domain name</strong> (for example, <code>example.com</code>). The domain is just a <strong>human-friendly</strong> name that is translated into a numeric IP address through <strong>DNS</strong>.</p>
+<blockquote>
+<p>[!TIP]
+If you&#39;ve studied DNS before, you&#39;ll remember this is exactly the same &quot;phonebook&quot; concept we explained there: the domain is the name, and the IP is the actual number.</p>
+</blockquote>
+<h3>Web Server Software</h3>
+<p>You can turn any computer into a web server by installing <strong>web server software</strong>. <strong>Apache</strong> and <strong>Nginx</strong> are the most popular, and this software&#39;s job is to listen for incoming connections and serve the files.</p>
+<h3>The Root Directory</h3>
+<p>You configure a <strong>root directory</strong> on that server, which is the folder that contains your website&#39;s files (starting with the homepage). When someone visits your domain, the server looks inside this folder to find what to send.</p>
+<h2>How the Server Listens</h2>
+<p>Once the software is installed, it opens certain <strong>network ports</strong>. A port is essentially a numbered &quot;door&quot; on the server that a specific piece of software listens on.</p>
+<p>Web traffic usually uses port <strong>80</strong> or <strong>443</strong>, while other services use different ports (such as 22 for SSH and 21 for FTP).</p>
+<p>The server is constantly waiting for incoming requests directed to its domain. When a browser tries to reach your website, it sends its request specifically to port 80 or 443 on the server&#39;s IP address.</p>
+<h2>HTTP vs. HTTPS</h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Protocol</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>80</strong></td>
+<td><strong>HTTP</strong></td>
+<td><strong>Unencrypted</strong></td>
+</tr>
+<tr>
+<td><strong>443</strong></td>
+<td><strong>HTTPS</strong></td>
+<td><strong>Encrypted</strong> using <strong>TLS</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+The difference between the two isn&#39;t just a port number; it&#39;s a fundamental difference in security. HTTP traffic can be intercepted and read by anyone, while HTTPS protects the content of the communication through encryption.</p>
+</blockquote>
+<h2>From Files to a Live Website Diagram</h2>
+<p>The following diagram summarizes the full journey from mere files on a hard drive to a live, reachable website:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Files on a Hard Drive&lt;br/&gt;HTML, CSS, JS, Back-End Code&quot;] --&gt; B[&quot;Web Server Software Installed&lt;br/&gt;Apache or Nginx&quot;]
+    B --&gt; C[&quot;Root Directory Configured&lt;br/&gt;Files Placed Inside&quot;]
+    C --&gt; D[&quot;Domain Name Points to Server IP&lt;br/&gt;via DNS&quot;]
+    D --&gt; E[&quot;Server Listens on Port 80 or 443&quot;]
+    E --&gt; F[&quot;Browser Requests the Domain&quot;]
+    F --&gt; G[&quot;Homepage Delivered&lt;br/&gt;index.html&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>Understanding how websites are built and hosted has direct applications across several career paths:</p>
+<ul>
+<li>In <strong>SOC</strong> and <strong>Web Application Security</strong>, understanding a website&#39;s structure (front-end/back-end, domain, root directory) is essential for understanding any attack that targets web applications.</li>
+<li>In <strong>Cloud Security</strong>, knowing how servers are hosted and connected to the internet is a core part of securing cloud infrastructure.</li>
+<li>In <strong>Pentesting</strong>, understanding where the root directory is and how the server is configured helps identify potential weaknesses such as unauthorized access to files.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Back-End Code</strong></td>
+<td>Code that runs on the server and handles logic, databases, and accounts.</td>
+</tr>
+<tr>
+<td><strong>Front-End Code</strong></td>
+<td>Code that the browser downloads and displays to the user (HTML, CSS, JavaScript).</td>
+</tr>
+<tr>
+<td><strong>Homepage</strong></td>
+<td>The default file that loads when the website is visited.</td>
+</tr>
+<tr>
+<td><strong>Domain Name</strong></td>
+<td>A human-friendly name that is translated into an IP address through DNS.</td>
+</tr>
+<tr>
+<td><strong>Web Server Software</strong></td>
+<td>Software such as Apache or Nginx that listens for incoming connections and serves the website&#39;s files.</td>
+</tr>
+<tr>
+<td><strong>Root Directory</strong></td>
+<td>The folder on the server that contains the website&#39;s files, starting with the homepage.</td>
+</tr>
+<tr>
+<td><strong>Port</strong></td>
+<td>A numbered door on the server that a specific program listens on for specific traffic.</td>
+</tr>
+<tr>
+<td><strong>HTTP / HTTPS</strong></td>
+<td>The Hypertext Transfer Protocols, unencrypted and encrypted (via TLS), respectively.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>A <strong>Website</strong> is essentially a collection of files: code, images, videos, and fonts, stored together on a hard drive.</li>
+<li>Building a website requires two types of code: <strong>Back-End</strong> (runs on the server) and <strong>Front-End</strong> (downloaded and displayed in the browser, built from HTML, CSS, and JavaScript).</li>
+<li>For the website to be reachable, it needs a <strong>Homepage</strong>, a <strong>Domain Name</strong> (translated into an IP through DNS), <strong>Web Server Software</strong> (such as Apache or Nginx), and a <strong>Root Directory</strong> containing the files.</li>
+<li>The server listens on specific ports, usually <strong>80</strong> for unencrypted HTTP traffic or <strong>443</strong> for HTTPS traffic encrypted with TLS.</li>
+<li>The difference between HTTP and HTTPS is fundamental from a security standpoint: the first is unencrypted and can be intercepted, while the second is protected by encryption.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/utm/"><small>Previous</small>UTM</a>
+        <a class="next" href="notes/intro/how-browsers-talk-to-servers/"><small>Next</small>How Browsers Talk to Servers</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

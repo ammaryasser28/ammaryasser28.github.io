@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Router &amp; Switch Attacks | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You will understand how routers and switches are targeted, and the core defenses that shut down each attack.">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/router-and-switch-attacks/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/router-and-switch-attacks/">
+<meta property="og:title" content="Router &amp; Switch Attacks | Blue Team Notes">
+<meta property="og:description" content="You will understand how routers and switches are targeted, and the core defenses that shut down each attack.">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/router-and-switch-attacks.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Router &amp; Switch Attacks, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Router & Switch Attacks","description":"You will understand how routers and switches are targeted, and the core defenses that shut down each attack.","url":"https://ammaryasser28.github.io/notes/essentials/router-and-switch-attacks/","image":"https://ammaryasser28.github.io/og/essentials/router-and-switch-attacks.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-09-24"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Router & Switch Attacks","item":"https://ammaryasser28.github.io/notes/essentials/router-and-switch-attacks/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Router &amp; Switch Attacks</li></ol></nav>
+      <header class="note-head"><h1>Router &amp; Switch Attacks</h1>
+        <p class="meta">Cybersecurity Essentials · Network Security Architecture · Note 8 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Router and Switch Attacks</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Asset Awareness and Traffic Flow, basic idea of what routers and switches do</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي بيتم استهداف الـ routers والـ switches، وإيه الدفاعات الأساسية اللي بتقفل كل هجوم.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why routers and switches are high-value targets that are often overlooked during security testing.</li>
+<li>Differentiate between <strong>DoS</strong> and <strong>DDoS</strong> attacks and describe how each one is mitigated.</li>
+<li>Describe how packet sniffing and routing table poisoning work against a router, including the idea behind <strong>BGP hijacking</strong>.</li>
+<li>Explain how a <strong>MAC flooding</strong> attack forces a switch to behave like a hub, and how <strong>Port Security</strong> stops it.</li>
+<li>Explain what <strong>CDP</strong> reveals to an attacker and why it should be disabled on untrusted ports.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/router-and-switch-attacks/#router-attacks">Router Attacks</a><ul>
+<li><a href="notes/essentials/router-and-switch-attacks/#denial-of-service-attacks-on-routers">Denial of Service Attacks on Routers</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#dos-versus-ddos">DoS Versus DDoS</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#the-mirai-botnet">The Mirai Botnet</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#planned-downtime-versus-attack-downtime">Planned Downtime Versus Attack Downtime</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#mitigating-dos-and-ddos">Mitigating DoS and DDoS</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#packet-sniffing-on-routers">Packet Sniffing on Routers</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#routing-table-poisoning">Routing Table Poisoning</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#bgp-hijacking">BGP Hijacking</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/router-and-switch-attacks/#switch-attacks">Switch Attacks</a><ul>
+<li><a href="notes/essentials/router-and-switch-attacks/#how-switches-normally-work">How Switches Normally Work</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#mac-flooding">MAC Flooding</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#mitigating-mac-flooding-with-port-security">Mitigating MAC Flooding with Port Security</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#cdp-information-disclosure">CDP Information Disclosure</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#securing-cdp">Securing CDP</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/router-and-switch-attacks/#attack-comparison">Attack Comparison</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#summary">Summary</a></li>
+</ul>
+<h2>Why Network Infrastructure Is Overlooked</h2>
+<h3>Servers Get the Attention</h3>
+<p>في الـ penetration tests، معظم المؤسسات بتركز على الـ servers والـ applications، وبتتجاهل الـ network infrastructure devices زي الـ <strong>routers</strong> والـ <strong>switches</strong>. ده منطقي من ناحية إن الـ servers فيها الداتا، لكنه غلطة كبيرة.</p>
+<p>الـ router هو الجهاز اللي بيوصل شبكتك بالشبكات التانية وبيقرر الـ packet يروح فين. والـ switch هو الجهاز اللي بيوصل الأجهزة جوه نفس الشبكة ببعض. تخيل الـ router زي بوابة المدينة اللي كل العربيات بتعدي منها، والـ switch زي موزع البريد جوه المبنى اللي بيعرف كل شقة فين.</p>
+<p>لو اخترقت server واحد، بتتحكم في server واحد. لكن لو اخترقت الـ router، <strong>بتأثر على الشبكة كلها</strong>.</p>
+<h3>Single Point of Failure</h3>
+<p>الـ router القديم (outdated) واللي عليه configuration غلط ممكن يبقى <strong>single point of failure</strong> لاتصال الشركة كلها، يعني نقطة واحدة لو وقعت، كل حاجة تقع معاها.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Compromising a router affects the entire network, not just a single system. Network devices deserve the same security attention as servers.</p>
+</blockquote>
+<h2>Router Attacks</h2>
+<h3>Denial of Service Attacks on Routers</h3>
+<p>هجوم الـ <strong>DoS (Denial of Service)</strong> بيهدف لإغراق الـ router بـ traffic أكتر من قدرته، فيعجز عن معالجة الـ traffic الشرعي. المصدر بيكون <strong>جهاز واحد و IP address واحد</strong>.</p>
+<p>الـ availability بتاعة الـ router مهمة جداً، خصوصاً الـ <strong>perimeter router</strong>، وهو الـ router الموجود على حافة الشبكة (أول نقطة تواصل مع الإنترنت). لو اتضرب، المؤسسة كلها ممكن تفقد الإنترنت، مش server واحد بس.</p>
+<pre><code class="language-mermaid">flowchart LR
+    I[&quot;Internet&quot;] --&gt; R[&quot;Perimeter router&quot;]
+    R --&gt; F[&quot;Firewall&quot;]
+    F --&gt; N[&quot;Internal network and servers&quot;]
+    A[&quot;Flood of attack traffic&quot;] --&gt; R
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Attack Target</th>
+<th>What Goes Down</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Company public website only</td>
+<td>The website</td>
+<td>One service</td>
+</tr>
+<tr>
+<td>Perimeter router</td>
+<td>Every department, every server, every remote employee connection</td>
+<td>The entire organization</td>
+</tr>
+</tbody></table>
+<h3>DoS Versus DDoS</h3>
+<p>الـ <strong>DDoS (Distributed Denial of Service)</strong> هو نفس الفكرة، لكن المصدر <strong>آلاف أو ملايين الـ IP addresses في نفس الوقت</strong>، وغالباً بيتم باستخدام <strong>botnet</strong>، وهي مجموعة أجهزة مخترقة بتشتغل مع بعض تحت سيطرة المهاجم.</p>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph DoS[&quot;DoS: one source&quot;]
+        A1[&quot;Attacker machine, single IP&quot;] --&gt; R1[&quot;Target router&quot;]
+    end
+    subgraph DDoS[&quot;DDoS: many sources&quot;]
+        C[&quot;Botnet controller&quot;] -.-&gt;|&quot;commands&quot;| B1[&quot;Bot 1&quot;]
+        C -.-&gt;|&quot;commands&quot;| B2[&quot;Bot 2&quot;]
+        C -.-&gt;|&quot;commands&quot;| B3[&quot;Bot N&quot;]
+        B1 --&gt; R2[&quot;Target router&quot;]
+        B2 --&gt; R2
+        B3 --&gt; R2
+    end
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>DoS</th>
+<th>DDoS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source</td>
+<td>Single machine, single IP</td>
+<td>Many compromised devices, many IPs</td>
+</tr>
+<tr>
+<td>Blocking difficulty</td>
+<td>Easier, block the one source</td>
+<td>Much harder, no single source to block</td>
+</tr>
+<tr>
+<td>Typical mitigation</td>
+<td>ACL and ISP filtering</td>
+<td>Specialized scrubbing services</td>
+</tr>
+</tbody></table>
+<p>التشبيه: الـ DoS زي شخص واحد بيرن على تليفونك بشكل مستمر، تقدر تحظر رقمه. الـ DDoS زي مليون شخص بيرنوا عليك في نفس اللحظة، حظر رقم واحد مش هيفرق.</p>
+<h3>The Mirai Botnet</h3>
+<p>مثال حقيقي مشهور هو الـ <strong>Mirai botnet</strong>. استخدم آلاف الـ IoT devices المخترقة (كاميرات، routers) لإطلاق DDoS attacks ضخمة. أشهرها الهجوم على <strong>Dyn DNS في 2016</strong>، وده أدى لتعطل مواقع كبيرة زي Twitter و Netflix لساعات.</p>
+<blockquote>
+<p>[!NOTE]
+Mirai spread mainly by scanning for IoT devices that still used default credentials. This is a good reminder that unmanaged devices are part of your attack surface too.</p>
+</blockquote>
+<h3>Planned Downtime Versus Attack Downtime</h3>
+<p>فيه مفارقة مهمة: تطبيق الـ security patches على الـ router هو تقنياً <strong>self-inflicted denial of service</strong>، لأن الـ router لازم يعمل reboot ويفصل مؤقتاً.</p>
+<p>مع ذلك، الـ patching ضروري، لأن الـ routers غير المحدّثة فيها vulnerabilities معروفة بيستغلها المهاجمين. وتكلفة الـ downtime ممكن تبقى ضخمة، وأحياناً بتوصل لملايين الدولارات حسب حجم المؤسسة.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>How It Reduces Impact</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Maintenance windows</td>
+<td>Patching during low-traffic hours, commonly nights and weekends</td>
+</tr>
+<tr>
+<td>Redundant routers</td>
+<td>A backup router takes over automatically, avoiding planned downtime</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Large enterprises often use redundant routers with first-hop redundancy protocols such as HSRP or VRRP, so a patch or failure on one router does not cut connectivity.</p>
+</blockquote>
+<h3>Mitigating DoS and DDoS</h3>
+<p>الـ DoS أسهل في الصد لأن كل الـ traffic الضار جاي من IP واحد:</p>
+<ul>
+<li>تحظر الـ IP ده باستخدام <strong>ACL (Access Control List)</strong>.</li>
+<li>تطلب من الـ <strong>ISP (Internet Service Provider)</strong> يفلتره على مستواه.</li>
+</ul>
+<p>مثال على ACL على Cisco router (الـ IP هنا من الـ range المخصص للتوثيق):</p>
+<pre><code class="language-text">Router(config)# access-list 101 deny ip host 203.0.113.50 any
+Router(config)# access-list 101 permit ip any any
+Router(config)# interface GigabitEthernet0/0
+Router(config-if)# ip access-group 101 in
+</code></pre>
+<p>أما الـ DDoS فأصعب بكتير لأن الـ traffic جاي من عدد ضخم من الـ IPs، فحظر IP واحد ملوش أثر. الحل عادةً بيحتاج خدمات متخصصة زي <strong>traffic scrubbing centers</strong>، وهي بتفلتر الـ traffic الضار قبل ما يوصل لشبكة الشركة. شركات زي <strong>Cloudflare</strong> و <strong>Akamai</strong> متخصصة في امتصاص وفلترة الـ DDoS الضخم قبل وصوله للـ servers الحقيقية.</p>
+<blockquote>
+<p>[!WARNING]
+An ACL on your own router cannot help if the internet link is already saturated, because the flood consumes bandwidth before it reaches the ACL. This is why upstream filtering by the ISP or a scrubbing provider matters. Also, attackers can spoof source IP addresses, so simple IP blocking is not a complete defense.</p>
+</blockquote>
+<h3>Packet Sniffing on Routers</h3>
+<p>كل packet محتاج يتوجه لشبكة تانية <strong>بيعدي من الـ router</strong>. ده بيخلي الـ router من أقيم الأماكن اللي المهاجم يركب فيها <strong>sniffer</strong>، لأنه يقدر يلتقط كمية ضخمة من الـ traffic من مكان واحد بدل ما يستهدف الأجهزة واحد واحد.</p>
+<p>لو مهاجم اخترق core router، ممكن يلتقط:</p>
+<ul>
+<li>Unencrypted login credentials.</li>
+<li>Session tokens.</li>
+<li>Sensitive files أثناء نقلها عبر الشبكة.</li>
+</ul>
+<p>وده كله من نقطة واحدة. الحماية هنا هي <strong>الـ encryption</strong>: HTTPS و VPN tunnels و encrypted DNS. حتى لو المهاجم شم الـ traffic، الداتا المشفرة قيمتها ليه أقل بكتير.</p>
+<blockquote>
+<p>[!NOTE]
+Encryption protects the content, not everything. Metadata such as source and destination IP addresses, packet sizes, and timing can still be visible to a sniffer.</p>
+</blockquote>
+<h3>Routing Table Poisoning</h3>
+<p>الـ <strong>routing table</strong> هو الجدول اللي بيقول للـ router يبعت الـ traffic فين حسب عنوان الوجهة. المهاجم ممكن <strong>يسمم (poison)</strong> الجدول ده، يعني يضيف routes مزيفة، عشان يوجه traffic معين عبر شبكة هو بيتحكم فيها.</p>
+<p>بيتستخدم ده في حالتين:</p>
+<ul>
+<li><strong>Man-in-the-middle attack:</strong> المهاجم يعترض الـ traffic، يقراه أو يعدل عليه، وبعدين يبعته للوجهة الأصلية، فالضحية مبتلاحظش أي حاجة غلط.</li>
+<li><strong>Traffic blackholing:</strong> المهاجم يوجه الـ traffic لشبكة غير موجودة، فالـ traffic بيختفي، وبيتعطل الاتصال لأي حد معتمد عليه.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    V[&quot;Victim network&quot;] --&gt; R[&quot;Router with poisoned routing table&quot;]
+    R --&gt;|&quot;Redirected&quot;| A[&quot;Attacker-controlled network&quot;]
+    A --&gt;|&quot;Forwarded after inspection&quot;| D[&quot;Original destination&quot;]
+    R -.-&gt;|&quot;Normal path, no longer used&quot;| D
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Routing table poisoning is dangerous because the victim often sees no errors. The traffic still arrives, but it took a detour through the attacker.</p>
+</blockquote>
+<h3>BGP Hijacking</h3>
+<p>النسخة الواقعية المشهورة من ده هي <strong>BGP hijacking</strong>. الـ <strong>BGP (Border Gateway Protocol)</strong> هو البروتوكول اللي بتستخدمه الشبكات الكبيرة (والـ ISPs) لتبادل معلومات الـ routing على مستوى الإنترنت. لو حد أعلن routes مزيفة، ممكن يجذب أجزاء كبيرة من traffic الإنترنت عبر servers بيتحكم فيها، وأحياناً بيأثر على شركات كبرى أو حتى دول كاملة.</p>
+<p>أساليب الحماية الشائعة:</p>
+<ul>
+<li>Route filtering: قبول routes معينة بس من الجيران.</li>
+<li>Authentication للـ routing protocols.</li>
+<li><strong>RPKI</strong>: نظام بيتحقق إن الجهة اللي بتعلن عن prefix معين مخولة فعلاً تعلن عنه.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+Not every BGP incident is malicious. Some large outages were caused by accidental misconfigurations. The technical effect on traffic is similar either way.</p>
+</blockquote>
+<h2>Switch Attacks</h2>
+<h3>How Switches Normally Work</h3>
+<p>الـ switch بيوجه الـ traffic بذكاء باستخدام <strong>CAM table (Content Addressable Memory)</strong>. ده سجل بيربط كل <strong>MAC address</strong> بالـ port المحدد اللي متوصل عليه. كده الـ switch بيبعت الـ traffic للـ port اللي فيه الجهاز المقصود بس، مش لكل الـ ports.</p>
+<p>مثال: Computer A على port 1 عايز يبعت لـ Computer B على port 5. الـ switch يبص في الـ CAM table ويبعت الـ traffic من port 5 بس.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Computer A on port 1&quot;] --&gt; S[&quot;Switch with CAM table lookup&quot;]
+    S --&gt;|&quot;Forward only to port 5&quot;| B[&quot;Computer B on port 5&quot;]
+    S -.-&gt;|&quot;Not forwarded&quot;| C[&quot;All other ports&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>MAC Address</th>
+<th>Port</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AAAA.AAAA.AAAA</td>
+<td>1</td>
+</tr>
+<tr>
+<td>BBBB.BBBB.BBBB</td>
+<td>5</td>
+</tr>
+</tbody></table>
+<p>التشبيه: الـ CAM table زي دفتر عند موزع البريد بيربط اسم كل ساكن برقم شقته، فبيوصل الجواب للشقة الصح بدل ما ينادي على العمارة كلها.</p>
+<h3>MAC Flooding</h3>
+<p>في هجوم الـ <strong>MAC flooding</strong>، المهاجم بيغرق الـ switch بعدد ضخم من الـ MAC addresses المزيفة، فيملأ الـ CAM table بالكامل. الـ CAM table ذاكرتها محدودة، فلما تتملي، الـ switch مبقاش قادر يتابع أنهي MAC ليه أنهي port.</p>
+<p>عندها الـ switch بيتصرف بأسلوب <strong>fail open</strong>، يعني بيبدأ يبعت الـ traffic لكل الـ ports (للـ traffic اللي مش عارف وجهته)، زي الـ <strong>hub</strong> القديم تماماً. وده بيسمح للمهاجم يلتقط traffic مش مقصود ليه، بما فيها داتا مستخدمين تانيين.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacker sends thousands of frames with fake source MACs&quot;] --&gt; B[&quot;Switch learns each fake MAC into the CAM table&quot;]
+    B --&gt; C[&quot;CAM table becomes full&quot;]
+    C --&gt; D[&quot;Switch cannot learn legitimate MAC entries&quot;]
+    D --&gt; E[&quot;Switch floods traffic out of all ports&quot;]
+    E --&gt; F[&quot;Attacker captures traffic meant for other users&quot;]
+</code></pre>
+<p>من الأدوات المعروفة اللي بتنفذ الهجوم ده <strong>macof</strong>، وهي جزء من <strong>dsniff toolkit</strong>، وبتولد آلاف الـ MAC addresses المزيفة في الثانية، فبتغرق الـ CAM table تقريباً فوراً.</p>
+<blockquote>
+<p>[!WARNING]
+Tools like macof must only be used in your own lab or with explicit written authorization. Running them on a network you do not own or manage is illegal and can disrupt real users.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+The impact is usually limited to the VLAN where the flooding happens, and the attack needs the attacker to stay connected to the switch. Still, in a flat network with no segmentation, that can mean a lot of exposed traffic.</p>
+</blockquote>
+<h3>Mitigating MAC Flooding with Port Security</h3>
+<p>الحل الأساسي هو <strong>Port Security</strong>. بتحدد عدد الـ MAC addresses المسموح بيه على port واحد، وممكن تقفل الـ port لو الحد اتعدى.</p>
+<pre><code class="language-text">Switch(config)# interface GigabitEthernet0/1
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport port-security
+Switch(config-if)# switchport port-security maximum 2
+Switch(config-if)# switchport port-security mac-address sticky
+Switch(config-if)# switchport port-security violation shutdown
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>switchport port-security</code></td>
+<td>Enables Port Security on the interface</td>
+</tr>
+<tr>
+<td><code>maximum 2</code></td>
+<td>Allows at most two MAC addresses on this port</td>
+</tr>
+<tr>
+<td><code>mac-address sticky</code></td>
+<td>Learns the first MAC addresses seen and saves them</td>
+</tr>
+<tr>
+<td><code>violation shutdown</code></td>
+<td>Puts the port in err-disabled state when the limit is exceeded</td>
+</tr>
+</tbody></table>
+<p>وللتحقق من الإعدادات:</p>
+<pre><code class="language-text">Switch# show port-security interface GigabitEthernet0/1
+Switch# show mac address-table count
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Apply Port Security on access ports facing end users. A port that suddenly shows hundreds of MAC addresses is a strong sign of a flooding attempt, so alert on port-security violations in your monitoring.</p>
+</blockquote>
+<h3>CDP Information Disclosure</h3>
+<p>الـ <strong>CDP (Cisco Discovery Protocol)</strong> بيستخدمه أجهزة Cisco عشان تكتشف وتتعرف على أجهزة Cisco التانية المتوصلة على نفس الشبكة أوتوماتيك. اتصمم للراحة، لأنه بيساعد الـ network administrators يرسموا خريطة البنية التحتية من غير configuration يدوي.</p>
+<p>المشكلة إن نفس الراحة دي بتتحول لنقطة ضعف لو مهاجم دخل الشبكة. بالتقاط الـ CDP packets، المهاجم يقدر يعرف:</p>
+<ul>
+<li>الـ device vendor.</li>
+<li>إصدار الـ operating system بالظبط على الـ switch.</li>
+<li>في بعض الحالات المتعملة غلط، تفاصيل تخص الحسابات الإدارية.</li>
+</ul>
+<p>معرفة إصدار الـ OS بالظبط قيمتها عالية جداً للمهاجم، لأنه يقدر يدور على <strong>CVEs</strong> (ثغرات معروفة علناً) خاصة بالإصدار ده بالتحديد ويستغلها مباشرة.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker on the network&quot;] --&gt; B[&quot;Captures CDP packets&quot;]
+    B --&gt; C[&quot;Learns vendor and exact OS version&quot;]
+    C --&gt; D[&quot;Searches public CVEs for that version&quot;]
+    D --&gt; E[&quot;Exploits a matching vulnerability&quot;]
+</code></pre>
+<p>التشبيه: CDP زي لافتة معلقة على باب الغرفة مكتوب عليها نوع القفل وموديله بالظبط. مريحة للعمال، لكنها هدية للحرامي.</p>
+<h3>Securing CDP</h3>
+<p>أفضل ممارسة هي <strong>تعطيل CDP على الـ ports المواجهة لشبكات أو أجهزة غير موثوقة</strong>، وإبقاؤه شغال بس على الروابط الداخلية الموثوقة بين أجهزة Cisco اللي محتاجاه فعلاً.</p>
+<pre><code class="language-text">! Disable CDP on a single interface facing an untrusted device
+Switch(config)# interface GigabitEthernet0/2
+Switch(config-if)# no cdp enable
+
+! Disable CDP globally on the device
+Switch(config)# no cdp run
+</code></pre>
+<p>ولمراجعة اللي CDP بيكشفه على جهازك:</p>
+<pre><code class="language-text">Switch# show cdp neighbors detail
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+LLDP is the vendor-neutral equivalent of CDP and carries similar information. The same principle applies: disable it on ports that face untrusted devices.</p>
+</blockquote>
+<h2>Attack Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Target</th>
+<th>Layer</th>
+<th>Main Security Goal Affected</th>
+<th>Primary Mitigation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DoS and DDoS</td>
+<td>Router</td>
+<td>Layer 3 and above</td>
+<td>Availability</td>
+<td>ACLs, ISP filtering, scrubbing services</td>
+</tr>
+<tr>
+<td>Packet sniffing</td>
+<td>Router</td>
+<td>Layer 3 device</td>
+<td>Confidentiality</td>
+<td>Encryption (HTTPS, VPN, encrypted DNS)</td>
+</tr>
+<tr>
+<td>Routing table poisoning</td>
+<td>Router</td>
+<td>Layer 3</td>
+<td>Integrity and availability</td>
+<td>Routing authentication, route filtering, RPKI</td>
+</tr>
+<tr>
+<td>MAC flooding</td>
+<td>Switch</td>
+<td>Layer 2</td>
+<td>Confidentiality</td>
+<td>Port Security</td>
+</tr>
+<tr>
+<td>CDP information disclosure</td>
+<td>Switch</td>
+<td>Layer 2</td>
+<td>Confidentiality</td>
+<td>Disable CDP on untrusted ports</td>
+</tr>
+</tbody></table>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Recognizes signs of DDoS, port-security violations, and unexpected routing changes in logs and alerts</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Includes network devices in scope, enumerates CDP information, and tests for weak device configurations</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Requires patch management, maintenance windows, and network device hardening standards</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Same concepts appear as DDoS protection services, route tables, and network security controls in cloud networking</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Router</td>
+<td>A device that forwards packets between different networks based on destination addresses</td>
+</tr>
+<tr>
+<td>Switch</td>
+<td>A device that connects devices within a network and forwards frames using MAC addresses</td>
+</tr>
+<tr>
+<td>Perimeter Router</td>
+<td>The router at the edge of the network, the first point of contact with the internet</td>
+</tr>
+<tr>
+<td>Single Point of Failure</td>
+<td>A component whose failure causes the entire system to fail</td>
+</tr>
+<tr>
+<td>DoS</td>
+<td>Denial of Service, an attack from a single source that overwhelms a target</td>
+</tr>
+<tr>
+<td>DDoS</td>
+<td>Distributed Denial of Service, the same attack launched from many sources at once</td>
+</tr>
+<tr>
+<td>Botnet</td>
+<td>A group of compromised devices controlled by an attacker</td>
+</tr>
+<tr>
+<td>ACL</td>
+<td>Access Control List, a set of rules that permit or deny traffic</td>
+</tr>
+<tr>
+<td>ISP</td>
+<td>Internet Service Provider, the company that provides internet connectivity</td>
+</tr>
+<tr>
+<td>Traffic Scrubbing</td>
+<td>Filtering malicious traffic out of a flood before it reaches the protected network</td>
+</tr>
+<tr>
+<td>Redundant Router</td>
+<td>A backup router that takes over automatically if the primary fails or is offline</td>
+</tr>
+<tr>
+<td>Packet Sniffing</td>
+<td>Capturing network traffic to inspect its contents</td>
+</tr>
+<tr>
+<td>Routing Table</td>
+<td>A table that tells a router where to send traffic for each destination</td>
+</tr>
+<tr>
+<td>Routing Table Poisoning</td>
+<td>Inserting false routes to redirect or disrupt traffic</td>
+</tr>
+<tr>
+<td>Man-in-the-Middle</td>
+<td>An attack where the attacker secretly intercepts and possibly alters communication</td>
+</tr>
+<tr>
+<td>BGP</td>
+<td>Border Gateway Protocol, the routing protocol used between networks on the internet</td>
+</tr>
+<tr>
+<td>BGP Hijacking</td>
+<td>Announcing false BGP routes to redirect internet traffic</td>
+</tr>
+<tr>
+<td>CAM Table</td>
+<td>A switch table mapping MAC addresses to physical ports</td>
+</tr>
+<tr>
+<td>MAC Address</td>
+<td>A hardware identifier assigned to a network interface</td>
+</tr>
+<tr>
+<td>MAC Flooding</td>
+<td>Filling a switch&#39;s CAM table with fake MAC addresses to force it to broadcast traffic</td>
+</tr>
+<tr>
+<td>Fail Open</td>
+<td>A failure mode where a device keeps passing traffic instead of blocking it</td>
+</tr>
+<tr>
+<td>Hub</td>
+<td>A simple device that repeats incoming traffic out of every port</td>
+</tr>
+<tr>
+<td>macof</td>
+<td>A tool in the dsniff toolkit that generates large numbers of fake MAC addresses</td>
+</tr>
+<tr>
+<td>Port Security</td>
+<td>A switch feature that limits and controls which MAC addresses can use a port</td>
+</tr>
+<tr>
+<td>CDP</td>
+<td>Cisco Discovery Protocol, used by Cisco devices to discover each other</td>
+</tr>
+<tr>
+<td>CVE</td>
+<td>Common Vulnerabilities and Exposures, a public identifier for a known vulnerability</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Infrastructure is a target:</strong> الـ routers والـ switches بتتجاهل كتير في الـ pentests، لكن اختراقها بيأثر على الشبكة كلها.</li>
+<li><strong>DoS versus DDoS:</strong> الـ DoS من مصدر واحد وبيتصد بـ ACL أو فلترة الـ ISP، والـ DDoS من مصادر كتير ومحتاج scrubbing services زي Cloudflare و Akamai.</li>
+<li><strong>Mirai example:</strong> استخدم IoT devices مخترقة لضرب Dyn DNS في 2016 وأوقع مواقع كبيرة لساعات.</li>
+<li><strong>Patching is a trade-off:</strong> الـ patch على الـ router بيعمل downtime مخطط، فبيتعمل في maintenance windows، والـ redundant routers بتقلل الأثر.</li>
+<li><strong>Routers are sniffing targets:</strong> كل traffic بين الشبكات بيعدي منهم، والـ encryption هو الدفاع الأساسي.</li>
+<li><strong>Routing table poisoning:</strong> بيسمح بـ man-in-the-middle أو blackholing، و BGP hijacking هو النسخة الواقعية على مستوى الإنترنت.</li>
+<li><strong>MAC flooding:</strong> بيملأ الـ CAM table فالـ switch بيتحول لـ fail open ويتصرف زي الـ hub، والدفاع هو Port Security.</li>
+<li><strong>CDP leaks information:</strong> بيكشف الـ vendor وإصدار الـ OS، فيسهل على المهاجم يلاقي CVEs مناسبة، والحل تعطيله على الـ ports غير الموثوقة.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Router and Switch Attacks</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Asset Awareness and Traffic Flow, basic idea of what routers and switches do</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You will understand how routers and switches are targeted, and the core defenses that shut down each attack.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why routers and switches are high-value targets that are often overlooked during security testing.</li>
+<li>Differentiate between <strong>DoS</strong> and <strong>DDoS</strong> attacks and describe how each one is mitigated.</li>
+<li>Describe how packet sniffing and routing table poisoning work against a router, including the idea behind <strong>BGP hijacking</strong>.</li>
+<li>Explain how a <strong>MAC flooding</strong> attack forces a switch to behave like a hub, and how <strong>Port Security</strong> stops it.</li>
+<li>Explain what <strong>CDP</strong> reveals to an attacker and why it should be disabled on untrusted ports.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/router-and-switch-attacks/#router-attacks">Router Attacks</a><ul>
+<li><a href="notes/essentials/router-and-switch-attacks/#denial-of-service-attacks-on-routers">Denial of Service Attacks on Routers</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#dos-versus-ddos">DoS Versus DDoS</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#the-mirai-botnet">The Mirai Botnet</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#planned-downtime-versus-attack-downtime">Planned Downtime Versus Attack Downtime</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#mitigating-dos-and-ddos">Mitigating DoS and DDoS</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#packet-sniffing-on-routers">Packet Sniffing on Routers</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#routing-table-poisoning">Routing Table Poisoning</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#bgp-hijacking">BGP Hijacking</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/router-and-switch-attacks/#switch-attacks">Switch Attacks</a><ul>
+<li><a href="notes/essentials/router-and-switch-attacks/#how-switches-normally-work">How Switches Normally Work</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#mac-flooding">MAC Flooding</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#mitigating-mac-flooding-with-port-security">Mitigating MAC Flooding with Port Security</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#cdp-information-disclosure">CDP Information Disclosure</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#securing-cdp">Securing CDP</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/router-and-switch-attacks/#attack-comparison">Attack Comparison</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/router-and-switch-attacks/#summary">Summary</a></li>
+</ul>
+<h2>Why Network Infrastructure Is Overlooked</h2>
+<h3>Servers Get the Attention</h3>
+<p>In penetration tests, most organizations focus on servers and applications and ignore network infrastructure devices such as <strong>routers</strong> and <strong>switches</strong>. That makes sense in that the servers hold the data, but it&#39;s a big mistake.</p>
+<p>The router is the device that connects your network to other networks and decides where each packet goes. The switch is the device that connects the devices inside the same network to each other. Think of the router as the city gate that every car passes through, and the switch as the mail carrier inside the building who knows where every apartment is.</p>
+<p>If you compromise a single server, you control a single server. But if you compromise the router, <strong>you affect the entire network</strong>.</p>
+<h3>Single Point of Failure</h3>
+<p>An outdated router with a bad configuration can become a <strong>single point of failure</strong> for the entire company&#39;s connectivity, meaning one point that, if it goes down, takes everything down with it.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Compromising a router affects the entire network, not just a single system. Network devices deserve the same security attention as servers.</p>
+</blockquote>
+<h2>Router Attacks</h2>
+<h3>Denial of Service Attacks on Routers</h3>
+<p>A <strong>DoS (Denial of Service)</strong> attack aims to flood the router with more traffic than it can handle, so it can no longer process legitimate traffic. The source is <strong>a single machine and a single IP address</strong>.</p>
+<p>The router&#39;s availability is very important, especially the <strong>perimeter router</strong>, which is the router at the edge of the network (the first point of contact with the internet). If it gets hit, the entire organization can lose internet access, not just one server.</p>
+<pre><code class="language-mermaid">flowchart LR
+    I[&quot;Internet&quot;] --&gt; R[&quot;Perimeter router&quot;]
+    R --&gt; F[&quot;Firewall&quot;]
+    F --&gt; N[&quot;Internal network and servers&quot;]
+    A[&quot;Flood of attack traffic&quot;] --&gt; R
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Attack Target</th>
+<th>What Goes Down</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Company public website only</td>
+<td>The website</td>
+<td>One service</td>
+</tr>
+<tr>
+<td>Perimeter router</td>
+<td>Every department, every server, every remote employee connection</td>
+<td>The entire organization</td>
+</tr>
+</tbody></table>
+<h3>DoS Versus DDoS</h3>
+<p><strong>DDoS (Distributed Denial of Service)</strong> is the same idea, but the source is <strong>thousands or millions of IP addresses at the same time</strong>, and it is usually carried out using a <strong>botnet</strong>, a group of compromised devices working together under the attacker&#39;s control.</p>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph DoS[&quot;DoS: one source&quot;]
+        A1[&quot;Attacker machine, single IP&quot;] --&gt; R1[&quot;Target router&quot;]
+    end
+    subgraph DDoS[&quot;DDoS: many sources&quot;]
+        C[&quot;Botnet controller&quot;] -.-&gt;|&quot;commands&quot;| B1[&quot;Bot 1&quot;]
+        C -.-&gt;|&quot;commands&quot;| B2[&quot;Bot 2&quot;]
+        C -.-&gt;|&quot;commands&quot;| B3[&quot;Bot N&quot;]
+        B1 --&gt; R2[&quot;Target router&quot;]
+        B2 --&gt; R2
+        B3 --&gt; R2
+    end
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>DoS</th>
+<th>DDoS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source</td>
+<td>Single machine, single IP</td>
+<td>Many compromised devices, many IPs</td>
+</tr>
+<tr>
+<td>Blocking difficulty</td>
+<td>Easier, block the one source</td>
+<td>Much harder, no single source to block</td>
+</tr>
+<tr>
+<td>Typical mitigation</td>
+<td>ACL and ISP filtering</td>
+<td>Specialized scrubbing services</td>
+</tr>
+</tbody></table>
+<p>Analogy: A DoS is like one person calling your phone nonstop; you can block their number. A DDoS is like a million people calling you at the same moment; blocking one number won&#39;t make a difference.</p>
+<h3>The Mirai Botnet</h3>
+<p>A famous real-world example is the <strong>Mirai botnet</strong>. It used thousands of compromised IoT devices (cameras, routers) to launch massive DDoS attacks. The most famous was the attack on <strong>Dyn DNS in 2016</strong>, which took major sites such as Twitter and Netflix offline for hours.</p>
+<blockquote>
+<p>[!NOTE]
+Mirai spread mainly by scanning for IoT devices that still used default credentials. This is a good reminder that unmanaged devices are part of your attack surface too.</p>
+</blockquote>
+<h3>Planned Downtime Versus Attack Downtime</h3>
+<p>There&#39;s an important irony here: applying security patches to the router is technically a <strong>self-inflicted denial of service</strong>, because the router has to reboot and go offline temporarily.</p>
+<p>Even so, patching is essential, because unpatched routers have known vulnerabilities that attackers exploit. And the cost of downtime can be huge, sometimes reaching millions of dollars depending on the size of the organization.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>How It Reduces Impact</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Maintenance windows</td>
+<td>Patching during low-traffic hours, commonly nights and weekends</td>
+</tr>
+<tr>
+<td>Redundant routers</td>
+<td>A backup router takes over automatically, avoiding planned downtime</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Large enterprises often use redundant routers with first-hop redundancy protocols such as HSRP or VRRP, so a patch or failure on one router does not cut connectivity.</p>
+</blockquote>
+<h3>Mitigating DoS and DDoS</h3>
+<p>DoS is easier to block because all the malicious traffic comes from a single IP:</p>
+<ul>
+<li>Block that IP using an <strong>ACL (Access Control List)</strong>.</li>
+<li>Ask the <strong>ISP (Internet Service Provider)</strong> to filter it at their level.</li>
+</ul>
+<p>An example of an ACL on a Cisco router (the IP here is from the range reserved for documentation):</p>
+<pre><code class="language-text">Router(config)# access-list 101 deny ip host 203.0.113.50 any
+Router(config)# access-list 101 permit ip any any
+Router(config)# interface GigabitEthernet0/0
+Router(config-if)# ip access-group 101 in
+</code></pre>
+<p>DDoS, on the other hand, is much harder because the traffic comes from a huge number of IPs, so blocking a single IP has no effect. The solution usually requires specialized services such as <strong>traffic scrubbing centers</strong>, which filter out the malicious traffic before it reaches the company&#39;s network. Companies such as <strong>Cloudflare</strong> and <strong>Akamai</strong> specialize in absorbing and filtering massive DDoS attacks before they reach the real servers.</p>
+<blockquote>
+<p>[!WARNING]
+An ACL on your own router cannot help if the internet link is already saturated, because the flood consumes bandwidth before it reaches the ACL. This is why upstream filtering by the ISP or a scrubbing provider matters. Also, attackers can spoof source IP addresses, so simple IP blocking is not a complete defense.</p>
+</blockquote>
+<h3>Packet Sniffing on Routers</h3>
+<p>Every packet that needs to be routed to another network <strong>passes through the router</strong>. This makes the router one of the most valuable places for an attacker to install a <strong>sniffer</strong>, because they can capture a huge amount of traffic from a single location instead of targeting devices one by one.</p>
+<p>If an attacker compromises a core router, they can capture:</p>
+<ul>
+<li>Unencrypted login credentials.</li>
+<li>Session tokens.</li>
+<li>Sensitive files while they are being transferred across the network.</li>
+</ul>
+<p>All of this from a single point. The protection here is <strong>encryption</strong>: HTTPS, VPN tunnels, and encrypted DNS. Even if the attacker sniffs the traffic, encrypted data is worth far less to them.</p>
+<blockquote>
+<p>[!NOTE]
+Encryption protects the content, not everything. Metadata such as source and destination IP addresses, packet sizes, and timing can still be visible to a sniffer.</p>
+</blockquote>
+<h3>Routing Table Poisoning</h3>
+<p>The <strong>routing table</strong> is the table that tells the router where to send traffic based on the destination address. The attacker can <strong>poison</strong> this table, meaning add fake routes, to redirect certain traffic through a network they control.</p>
+<p>This is used in two cases:</p>
+<ul>
+<li><strong>Man-in-the-middle attack:</strong> The attacker intercepts the traffic, reads or modifies it, and then sends it on to the original destination, so the victim doesn&#39;t notice anything wrong.</li>
+<li><strong>Traffic blackholing:</strong> The attacker directs the traffic to a nonexistent network, so the traffic disappears and the connection breaks for anyone who depends on it.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    V[&quot;Victim network&quot;] --&gt; R[&quot;Router with poisoned routing table&quot;]
+    R --&gt;|&quot;Redirected&quot;| A[&quot;Attacker-controlled network&quot;]
+    A --&gt;|&quot;Forwarded after inspection&quot;| D[&quot;Original destination&quot;]
+    R -.-&gt;|&quot;Normal path, no longer used&quot;| D
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Routing table poisoning is dangerous because the victim often sees no errors. The traffic still arrives, but it took a detour through the attacker.</p>
+</blockquote>
+<h3>BGP Hijacking</h3>
+<p>The famous real-world version of this is <strong>BGP hijacking</strong>. <strong>BGP (Border Gateway Protocol)</strong> is the protocol that large networks (and ISPs) use to exchange routing information across the internet. If someone announces fake routes, they can pull large portions of internet traffic through servers they control, sometimes affecting major companies or even entire countries.</p>
+<p>Common protection methods:</p>
+<ul>
+<li>Route filtering: accepting only specific routes from neighbors.</li>
+<li>Authentication for routing protocols.</li>
+<li><strong>RPKI</strong>: A system that verifies that the party announcing a specific prefix is actually authorized to announce it.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+Not every BGP incident is malicious. Some large outages were caused by accidental misconfigurations. The technical effect on traffic is similar either way.</p>
+</blockquote>
+<h2>Switch Attacks</h2>
+<h3>How Switches Normally Work</h3>
+<p>The switch forwards traffic intelligently using the <strong>CAM table (Content Addressable Memory)</strong>. This is a record that maps each <strong>MAC address</strong> to the specific port it is connected to. That way, the switch sends the traffic only to the port where the intended device is, not to all ports.</p>
+<p>Example: Computer A on port 1 wants to send to Computer B on port 5. The switch looks in the CAM table and sends the traffic out of port 5 only.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Computer A on port 1&quot;] --&gt; S[&quot;Switch with CAM table lookup&quot;]
+    S --&gt;|&quot;Forward only to port 5&quot;| B[&quot;Computer B on port 5&quot;]
+    S -.-&gt;|&quot;Not forwarded&quot;| C[&quot;All other ports&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>MAC Address</th>
+<th>Port</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AAAA.AAAA.AAAA</td>
+<td>1</td>
+</tr>
+<tr>
+<td>BBBB.BBBB.BBBB</td>
+<td>5</td>
+</tr>
+</tbody></table>
+<p>Analogy: The CAM table is like the mail carrier&#39;s notebook that maps each resident&#39;s name to their apartment number, so the letter goes to the right apartment instead of the carrier calling out to the whole building.</p>
+<h3>MAC Flooding</h3>
+<p>In a <strong>MAC flooding</strong> attack, the attacker floods the switch with a huge number of fake MAC addresses, filling up the CAM table completely. The CAM table has limited memory, so once it&#39;s full, the switch can no longer keep track of which MAC belongs to which port.</p>
+<p>At that point, the switch behaves in a <strong>fail open</strong> manner, meaning it starts sending traffic out of all ports (for traffic whose destination it doesn&#39;t know), exactly like an old <strong>hub</strong>. This allows the attacker to capture traffic not meant for them, including other users&#39; data.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacker sends thousands of frames with fake source MACs&quot;] --&gt; B[&quot;Switch learns each fake MAC into the CAM table&quot;]
+    B --&gt; C[&quot;CAM table becomes full&quot;]
+    C --&gt; D[&quot;Switch cannot learn legitimate MAC entries&quot;]
+    D --&gt; E[&quot;Switch floods traffic out of all ports&quot;]
+    E --&gt; F[&quot;Attacker captures traffic meant for other users&quot;]
+</code></pre>
+<p>One of the well-known tools that carries out this attack is <strong>macof</strong>, part of the <strong>dsniff toolkit</strong>. It generates thousands of fake MAC addresses per second, flooding the CAM table almost instantly.</p>
+<blockquote>
+<p>[!WARNING]
+Tools like macof must only be used in your own lab or with explicit written authorization. Running them on a network you do not own or manage is illegal and can disrupt real users.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+The impact is usually limited to the VLAN where the flooding happens, and the attack needs the attacker to stay connected to the switch. Still, in a flat network with no segmentation, that can mean a lot of exposed traffic.</p>
+</blockquote>
+<h3>Mitigating MAC Flooding with Port Security</h3>
+<p>The core solution is <strong>Port Security</strong>. You set the number of MAC addresses allowed on a single port, and you can shut the port down if the limit is exceeded.</p>
+<pre><code class="language-text">Switch(config)# interface GigabitEthernet0/1
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport port-security
+Switch(config-if)# switchport port-security maximum 2
+Switch(config-if)# switchport port-security mac-address sticky
+Switch(config-if)# switchport port-security violation shutdown
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>switchport port-security</code></td>
+<td>Enables Port Security on the interface</td>
+</tr>
+<tr>
+<td><code>maximum 2</code></td>
+<td>Allows at most two MAC addresses on this port</td>
+</tr>
+<tr>
+<td><code>mac-address sticky</code></td>
+<td>Learns the first MAC addresses seen and saves them</td>
+</tr>
+<tr>
+<td><code>violation shutdown</code></td>
+<td>Puts the port in err-disabled state when the limit is exceeded</td>
+</tr>
+</tbody></table>
+<p>And to verify the configuration:</p>
+<pre><code class="language-text">Switch# show port-security interface GigabitEthernet0/1
+Switch# show mac address-table count
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Apply Port Security on access ports facing end users. A port that suddenly shows hundreds of MAC addresses is a strong sign of a flooding attempt, so alert on port-security violations in your monitoring.</p>
+</blockquote>
+<h3>CDP Information Disclosure</h3>
+<p><strong>CDP (Cisco Discovery Protocol)</strong> is used by Cisco devices to automatically discover and identify other Cisco devices connected to the same network. It was designed for convenience, because it helps network administrators map the infrastructure without manual configuration.</p>
+<p>The problem is that this same convenience turns into a weakness if an attacker gets into the network. By capturing CDP packets, the attacker can learn:</p>
+<ul>
+<li>The device vendor.</li>
+<li>The exact operating system version on the switch.</li>
+<li>In some misconfigured cases, details related to administrative accounts.</li>
+</ul>
+<p>Knowing the exact OS version is very valuable to the attacker, because they can search for <strong>CVEs</strong> (publicly known vulnerabilities) specific to that exact version and exploit them directly.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker on the network&quot;] --&gt; B[&quot;Captures CDP packets&quot;]
+    B --&gt; C[&quot;Learns vendor and exact OS version&quot;]
+    C --&gt; D[&quot;Searches public CVEs for that version&quot;]
+    D --&gt; E[&quot;Exploits a matching vulnerability&quot;]
+</code></pre>
+<p>Analogy: CDP is like a sign hanging on the door of a room that states the exact type and model of the lock. Convenient for the workers, but a gift to the thief.</p>
+<h3>Securing CDP</h3>
+<p>The best practice is to <strong>disable CDP on ports facing untrusted networks or devices</strong>, and keep it enabled only on trusted internal links between Cisco devices that actually need it.</p>
+<pre><code class="language-text">! Disable CDP on a single interface facing an untrusted device
+Switch(config)# interface GigabitEthernet0/2
+Switch(config-if)# no cdp enable
+
+! Disable CDP globally on the device
+Switch(config)# no cdp run
+</code></pre>
+<p>And to review what CDP reveals on your device:</p>
+<pre><code class="language-text">Switch# show cdp neighbors detail
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+LLDP is the vendor-neutral equivalent of CDP and carries similar information. The same principle applies: disable it on ports that face untrusted devices.</p>
+</blockquote>
+<h2>Attack Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Target</th>
+<th>Layer</th>
+<th>Main Security Goal Affected</th>
+<th>Primary Mitigation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DoS and DDoS</td>
+<td>Router</td>
+<td>Layer 3 and above</td>
+<td>Availability</td>
+<td>ACLs, ISP filtering, scrubbing services</td>
+</tr>
+<tr>
+<td>Packet sniffing</td>
+<td>Router</td>
+<td>Layer 3 device</td>
+<td>Confidentiality</td>
+<td>Encryption (HTTPS, VPN, encrypted DNS)</td>
+</tr>
+<tr>
+<td>Routing table poisoning</td>
+<td>Router</td>
+<td>Layer 3</td>
+<td>Integrity and availability</td>
+<td>Routing authentication, route filtering, RPKI</td>
+</tr>
+<tr>
+<td>MAC flooding</td>
+<td>Switch</td>
+<td>Layer 2</td>
+<td>Confidentiality</td>
+<td>Port Security</td>
+</tr>
+<tr>
+<td>CDP information disclosure</td>
+<td>Switch</td>
+<td>Layer 2</td>
+<td>Confidentiality</td>
+<td>Disable CDP on untrusted ports</td>
+</tr>
+</tbody></table>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Recognizes signs of DDoS, port-security violations, and unexpected routing changes in logs and alerts</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Includes network devices in scope, enumerates CDP information, and tests for weak device configurations</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Requires patch management, maintenance windows, and network device hardening standards</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Same concepts appear as DDoS protection services, route tables, and network security controls in cloud networking</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Router</td>
+<td>A device that forwards packets between different networks based on destination addresses</td>
+</tr>
+<tr>
+<td>Switch</td>
+<td>A device that connects devices within a network and forwards frames using MAC addresses</td>
+</tr>
+<tr>
+<td>Perimeter Router</td>
+<td>The router at the edge of the network, the first point of contact with the internet</td>
+</tr>
+<tr>
+<td>Single Point of Failure</td>
+<td>A component whose failure causes the entire system to fail</td>
+</tr>
+<tr>
+<td>DoS</td>
+<td>Denial of Service, an attack from a single source that overwhelms a target</td>
+</tr>
+<tr>
+<td>DDoS</td>
+<td>Distributed Denial of Service, the same attack launched from many sources at once</td>
+</tr>
+<tr>
+<td>Botnet</td>
+<td>A group of compromised devices controlled by an attacker</td>
+</tr>
+<tr>
+<td>ACL</td>
+<td>Access Control List, a set of rules that permit or deny traffic</td>
+</tr>
+<tr>
+<td>ISP</td>
+<td>Internet Service Provider, the company that provides internet connectivity</td>
+</tr>
+<tr>
+<td>Traffic Scrubbing</td>
+<td>Filtering malicious traffic out of a flood before it reaches the protected network</td>
+</tr>
+<tr>
+<td>Redundant Router</td>
+<td>A backup router that takes over automatically if the primary fails or is offline</td>
+</tr>
+<tr>
+<td>Packet Sniffing</td>
+<td>Capturing network traffic to inspect its contents</td>
+</tr>
+<tr>
+<td>Routing Table</td>
+<td>A table that tells a router where to send traffic for each destination</td>
+</tr>
+<tr>
+<td>Routing Table Poisoning</td>
+<td>Inserting false routes to redirect or disrupt traffic</td>
+</tr>
+<tr>
+<td>Man-in-the-Middle</td>
+<td>An attack where the attacker secretly intercepts and possibly alters communication</td>
+</tr>
+<tr>
+<td>BGP</td>
+<td>Border Gateway Protocol, the routing protocol used between networks on the internet</td>
+</tr>
+<tr>
+<td>BGP Hijacking</td>
+<td>Announcing false BGP routes to redirect internet traffic</td>
+</tr>
+<tr>
+<td>CAM Table</td>
+<td>A switch table mapping MAC addresses to physical ports</td>
+</tr>
+<tr>
+<td>MAC Address</td>
+<td>A hardware identifier assigned to a network interface</td>
+</tr>
+<tr>
+<td>MAC Flooding</td>
+<td>Filling a switch&#39;s CAM table with fake MAC addresses to force it to broadcast traffic</td>
+</tr>
+<tr>
+<td>Fail Open</td>
+<td>A failure mode where a device keeps passing traffic instead of blocking it</td>
+</tr>
+<tr>
+<td>Hub</td>
+<td>A simple device that repeats incoming traffic out of every port</td>
+</tr>
+<tr>
+<td>macof</td>
+<td>A tool in the dsniff toolkit that generates large numbers of fake MAC addresses</td>
+</tr>
+<tr>
+<td>Port Security</td>
+<td>A switch feature that limits and controls which MAC addresses can use a port</td>
+</tr>
+<tr>
+<td>CDP</td>
+<td>Cisco Discovery Protocol, used by Cisco devices to discover each other</td>
+</tr>
+<tr>
+<td>CVE</td>
+<td>Common Vulnerabilities and Exposures, a public identifier for a known vulnerability</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Infrastructure is a target:</strong> Routers and switches are often ignored in pentests, but compromising them affects the entire network.</li>
+<li><strong>DoS versus DDoS:</strong> DoS comes from a single source and is blocked with an ACL or ISP filtering, while DDoS comes from many sources and needs scrubbing services such as Cloudflare and Akamai.</li>
+<li><strong>Mirai example:</strong> It used compromised IoT devices to hit Dyn DNS in 2016 and took major sites down for hours.</li>
+<li><strong>Patching is a trade-off:</strong> Patching the router causes planned downtime, so it is done during maintenance windows, and redundant routers reduce the impact.</li>
+<li><strong>Routers are sniffing targets:</strong> All traffic between networks passes through them, and encryption is the main defense.</li>
+<li><strong>Routing table poisoning:</strong> It enables man-in-the-middle or blackholing, and BGP hijacking is the real-world version at the internet level.</li>
+<li><strong>MAC flooding:</strong> It fills the CAM table, so the switch fails open and behaves like a hub; the defense is Port Security.</li>
+<li><strong>CDP leaks information:</strong> It reveals the vendor and the OS version, making it easier for the attacker to find matching CVEs; the fix is to disable it on untrusted ports.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/pyramid-of-pain/"><small>Previous</small>Pyramid of Pain</a>
+        <a class="next" href="notes/essentials/vlans-protocols-and-secure-topology-design/"><small>Next</small>VLANs, Protocols &amp; Secure Topology Design</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

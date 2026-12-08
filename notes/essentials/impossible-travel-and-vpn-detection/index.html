@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impossible Travel &amp; VPN Detection | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You will understand how identity systems detect &quot;impossible travel&quot; as a strong sign of account compromise, learn the complete eight investigation steps…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/impossible-travel-and-vpn-detection/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/impossible-travel-and-vpn-detection/">
+<meta property="og:title" content="Impossible Travel &amp; VPN Detection | Blue Team Notes">
+<meta property="og:description" content="You will understand how identity systems detect &quot;impossible travel&quot; as a strong sign of account compromise, learn the complete eight investigation steps…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/impossible-travel-and-vpn-detection.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Impossible Travel &amp; VPN Detection, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Impossible Travel & VPN Detection","description":"You will understand how identity systems detect \"impossible travel\" as a strong sign of account compromise, learn the complete eight investigation steps…","url":"https://ammaryasser28.github.io/notes/essentials/impossible-travel-and-vpn-detection/","image":"https://ammaryasser28.github.io/og/essentials/impossible-travel-and-vpn-detection.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-10-30"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Impossible Travel & VPN Detection","item":"https://ammaryasser28.github.io/notes/essentials/impossible-travel-and-vpn-detection/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Impossible Travel &amp; VPN Detection</li></ol></nav>
+      <header class="note-head"><h1>Impossible Travel &amp; VPN Detection</h1>
+        <p class="meta">Cybersecurity Essentials · Log Analysis &amp; Digital Forensics · Note 28 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Impossible Travel and VPN Detection</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Zero Trust Model</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي أنظمة الهوية بتكتشف &quot;السفر المستحيل&quot; كإشارة قوية على اختراق حساب، وهتتعلم خطوات التحقيق الثمانية كاملة من استلام الـ alert لحد اتخاذ القرار، وأخيراً هتعرف إزاي تحدد هل IP معين بتاع VPN أو proxy باستخدام عدة طبقات من الأدلة.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>impossible travel</strong> and calculate the apparent speed between two sign-ins to judge plausibility.</li>
+<li>Describe the five-step detection algorithm systems use to raise an impossible travel alert.</li>
+<li>Differentiate between <strong>real malicious causes</strong> and <strong>common benign causes</strong> (especially VPN usage) of an impossible travel alert.</li>
+<li>Walk through the full <strong>eight-step investigation process</strong>, from collecting alert details to deciding and acting.</li>
+<li>Identify several independent layers of evidence (ASN, reverse DNS, IP intelligence, Tor lists, behavior) used to determine whether a source IP belongs to a VPN or proxy.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#how-the-detection-works">How the Detection Works</a><ul>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#the-five-step-algorithm">The Five-Step Algorithm</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#products-that-do-this-out-of-the-box">Products That Do This Out of the Box</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#why-it-happens-real-attack-versus-false-positive">Why It Happens: Real Attack Versus False Positive</a><ul>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#real-malicious-causes">Real Malicious Causes</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#benign-causes">Benign Causes</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#investigation-step-by-step">Investigation Step by Step</a><ul>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-1-collect-the-alert-details">Step 1: Collect the Alert Details</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-2-calculate-and-sanity-check">Step 2: Calculate and Sanity Check</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-3-enrich-both-ips">Step 3: Enrich Both IPs</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-4-compare-with-the-users-baseline">Step 4: Compare With the User&#39;s Baseline</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-5-look-at-the-authentication-details">Step 5: Look at the Authentication Details</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-6-ask-the-user-carefully">Step 6: Ask the User, Carefully</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-7-look-at-what-the-second-session-did">Step 7: Look at What the Second Session Did</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-8-decide-and-act">Step 8: Decide and Act</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#how-do-i-know-a-source-ip-belongs-to-a-vpn-or-proxy">How Do I Know a Source IP Belongs to a VPN or Proxy</a><ul>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#asn-and-ownership-lookup">ASN and Ownership Lookup</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#reverse-dns-ptr">Reverse DNS (PTR)</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#commercial-and-free-ip-intelligence-services">Commercial and Free IP Intelligence Services</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#tor-exit-node-list">Tor Exit Node List</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#open-ports-and-services">Open Ports and Services</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#behavioral-clues">Behavioral Clues</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#summary">Summary</a></li>
+</ul>
+<h2>What Is Impossible Travel</h2>
+<p><strong>Impossible travel</strong> هو alert بيتطلق لما <strong>نفس الحساب</strong> يسجّل دخول من <strong>موقعين بعيدين جداً</strong> عن بعض بحيث مستحيل إنسان يسافر بينهم في الوقت اللي مر.</p>
+<h3>A Concrete Example</h3>
+<p><code>jsmith</code> بيعمل login من القاهرة الساعة 09:00، ومن لندن الساعة 09:40. المسافة حوالي <strong>3,500 كم في 40 دقيقة</strong>، يعني سرعة ظاهرية <strong>أكتر من 5,000 كم/ساعة</strong>، أسرع من أي طائرة ركاب. <strong>أحد تسجيلي الدخول على الأرجح مش <code>jsmith</code>.</strong></p>
+<h3>Why It Matters</h3>
+<p>ده <strong>من أوضح علامات سرقة الحساب</strong>، وحسابات الـ cloud (<strong>Microsoft 365, Google, VPN, SaaS</strong>) هدف أساسي للمهاجمين.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Login 1: Cairo, 09:00&quot;] --&gt; C[&quot;Apparent speed: ~5,000+ km/h&quot;]
+    B[&quot;Login 2: London, 09:40&quot;] --&gt; C
+    C --&gt; D[&quot;Faster than any airliner&quot;]
+    D --&gt; E[&quot;Alert: Impossible Travel&quot;]
+</code></pre>
+<h2>How the Detection Works</h2>
+<h3>The Five-Step Algorithm</h3>
+<p>لكل مستخدم، النظام بيبص على عمليات الدخول الناجحة المتتالية وبيعمل التالي:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Geolocate</strong> كل source IP</td>
+<td>الدولة، المدينة، خط العرض والطول، باستخدام <strong>GeoIP database</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>احسب المسافة</strong> بين النقطتين</td>
+<td>Great-circle distance</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>احسب فرق الوقت</strong> بين عمليتي الدخول</td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>السرعة = المسافة ÷ الوقت</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>لو السرعة <strong>تعدّت حد معين</strong> (عادةً حوالي 800-1,000 كم/ساعة، تقريباً سرعة طائرة ركاب)، <strong>أطلق alert</strong></td>
+<td></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Geolocate each sign-in IP&quot;] --&gt; B[&quot;Calculate distance (great-circle)&quot;]
+    B --&gt; C[&quot;Calculate time difference&quot;]
+    C --&gt; D[&quot;Speed = distance / time&quot;]
+    D --&gt; E{&quot;Speed exceeds threshold (~800-1000 km/h)?&quot;}
+    E --&gt;|&quot;Yes&quot;| F[&quot;Alert raised&quot;]
+    E --&gt;|&quot;No&quot;| G[&quot;No alert&quot;]
+</code></pre>
+<h3>Products That Do This Out of the Box</h3>
+<p><strong>Microsoft Entra ID Protection, Microsoft Defender for Cloud Apps, Okta, Splunk, Sentinel, Google Workspace, وVPN gateways.</strong></p>
+<p>مثال <strong>pseudo-query</strong> في SIEM:</p>
+<pre><code class="language-text">For each user:
+   sort successful logins by time
+   compare each login with the previous one
+   if distance_km / hours &gt; 900 → alert
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This detection mechanism is a direct practical implementation of the trust scoring and continuous verification principles from the Zero Trust Model file: the system is not trusting a session just because the login succeeded once, it keeps evaluating context (here, location and time) across the session&#39;s lifetime.</p>
+</blockquote>
+<h2>Why It Happens: Real Attack Versus False Positive</h2>
+<h3>Real Malicious Causes</h3>
+<table>
+<thead>
+<tr>
+<th>Cause</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Credential theft</strong></td>
+<td>عن طريق phishing، تسريب password معاد استخدامه، infostealer malware، أو password spray</td>
+</tr>
+<tr>
+<td><strong>Adversary-in-the-middle phishing</strong></td>
+<td>بيسرق الـ session cookie ويتخطى الـ MFA</td>
+</tr>
+<tr>
+<td><strong>MFA fatigue (push bombing)</strong></td>
+<td>طلبات MFA متكررة لحد ما المستخدم المنهك يوافق</td>
+</tr>
+<tr>
+<td><strong>Stolen tokens أو OAuth app مستغل</strong></td>
+<td></td>
+</tr>
+</tbody></table>
+<h3>Benign Causes</h3>
+<p><strong>(شائعة جداً!)</strong></p>
+<ul>
+<li><strong>الـ VPN بتاع المستخدم نفسه</strong>: بيسجّل دخول بـ VPN exit point في أمريكا بينما عادةً بيظهر في مصر.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Impossible Travel Alert&quot;] --&gt; B{&quot;Real cause&quot;}
+    B --&gt; C[&quot;Credential theft, phishing, AiTM, MFA fatigue, stolen tokens&quot;]
+    B --&gt; D[&quot;Benign: user&#39;s own VPN exit point&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Benign causes, especially employee VPN use, are very common. Jumping straight to &quot;this account is compromised&quot; without investigation produces frequent false positives and erodes trust in the alert system. The eight-step process below exists specifically to separate the two cases reliably.</p>
+</blockquote>
+<h2>Investigation Step by Step</h2>
+<h3>Step 1: Collect the Alert Details</h3>
+<p>المستخدم، عمليتي الدخول (الوقت، الـ IP، الدولة، المدينة)، الـ application، الجهاز، النتيجة.</p>
+<h3>Step 2: Calculate and Sanity Check</h3>
+<p>تحقق من المسافة والوقت، افحص الـ time zones (UTC مقابل local)، وتأكد من دقة الـ GeoIP بالاستعلام عن الـ IP في مصدر ثاني.</p>
+<h3>Step 3: Enrich Both IPs</h3>
+<ul>
+<li>مين مالك الـ IP؟ (<strong>ASN, ISP</strong>) هل ده hosting/data-centre network، residential ISP، أو mobile carrier؟</li>
+<li>هل ده <strong>VPN, proxy, أو Tor exit node</strong> معروف؟ (التفصيل في القسم التالي)</li>
+<li><strong>Threat intelligence</strong>: VirusTotal, AbuseIPDB, Cisco Talos, blocklists داخلية.</li>
+<li>هل الـ IP في قايمة الشركة المعروفة (مكتب، VPN gateway، cloud proxy)؟</li>
+</ul>
+<h3>Step 4: Compare With the User&#39;s Baseline</h3>
+<ul>
+<li>هل المستخدم ده عمل login قبل كده من الدولة دي أو range الـ IP أو الـ ISP ده؟</li>
+<li>أنهي جهاز وbrowser وOS وuser agent بيستخدم عادةً؟</li>
+<li>هل الجهاز <strong>مسجّل/مُدار</strong> (معروف device ID، متوافق حسب MDM) أو غير معروف؟</li>
+<li>هل المستخدم بيشتغل عادةً في الساعة دي؟</li>
+</ul>
+<h3>Step 5: Look at the Authentication Details</h3>
+<ul>
+<li>طريقة الـ authentication: password بس ولا MFA؟ أنهي MFA method؟</li>
+<li>هل فيه محاولات فاشلة كتير قبل النجاح (spray/brute force)؟</li>
+<li>هل فيه MFA fatigue (رفض/timeouts كتير، وبعدين موافقة واحدة)؟</li>
+<li>هل الـ session بدأت بـ <strong>refresh token أو cookie</strong> بدل إدخال password جديد (علامة على سرقة token)؟</li>
+<li>نتيجة الـ Conditional Access ومستوى الخطورة.</li>
+</ul>
+<h3>Step 6: Ask the User, Carefully</h3>
+<p>اتصل بيهم عن طريق <strong>قناة موثوقة</strong> (مكالمة تليفونية، مش الإيميل اللي ممكن يكون مخترق): <strong>&quot;هل كنت في لندن الساعة 09:40؟ هل وافقت على طلب MFA؟&quot;</strong> كتير من الحالات بتتحل هنا باعتبارها <strong>غير خبيثة</strong>. <strong>خلّي التحقق خارج القناة المشبوهة (out-of-band).</strong></p>
+<h3>Step 7: Look at What the Second Session Did</h3>
+<p>ده اللي بيحدد <strong>درجة الخطورة</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What to Check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Mailbox</strong></td>
+<td>قواعد inbox جديدة (auto-forward، نقل لـ RSS/Deleted folders، حذف security alerts)، عناوين forwarding، إيميلات مرسلة، بحث جماعي عن &quot;invoice&quot;, &quot;password&quot;, &quot;wire&quot;</td>
+</tr>
+<tr>
+<td><strong>OAuth</strong></td>
+<td>موافقات تطبيقات جديدة</td>
+</tr>
+<tr>
+<td><strong>MFA</strong></td>
+<td>طريقة authentication جديدة أو رقم تليفون مسجّل، جهاز جديد مسجّل</td>
+</tr>
+<tr>
+<td><strong>Files</strong></td>
+<td>تنزيل أو مشاركة جماعية من SharePoint/OneDrive/Drive</td>
+</tr>
+<tr>
+<td><strong>Privilege</strong></td>
+<td>تغييرات في الـ roles، حسابات admin جديدة</td>
+</tr>
+<tr>
+<td><strong>Phishing داخلي</strong></td>
+<td>مرسل من الحساب نفسه</td>
+</tr>
+<tr>
+<td><strong>VPN</strong></td>
+<td>اتصالات بموارد داخلية</td>
+</tr>
+</tbody></table>
+<h3>Step 8: Decide and Act</h3>
+<table>
+<thead>
+<tr>
+<th>Verdict</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Benign</strong></td>
+<td>وثّق السبب، ضيفه للـ allow-list لو مناسب (زي corporate egress معروف)، أقفل الحالة</td>
+</tr>
+<tr>
+<td><strong>مشبوه أو خبيث</strong></td>
+<td>احتوي أولاً: 1) ألغِ كل الـ sessions النشطة وrefresh tokens، 2) اعمل reset للـ password، 3) راجع وأعد تسجيل طرق الـ MFA (شيل أي حاجة ضافها المهاجم)، 4) عطّل أي inbox rules أو OAuth grants خبيثة، 5) امنع الـ attacker IP/range، 6) افحص حسابات تانية دخلت من نفس الـ IP، 7) افحص lateral movement وفقدان الداتا، أبلغ المالك وفريق الـ IR، 8) لاقِ السبب الجذري (phishing email؟ malware على جهاز المستخدم؟ إعادة استخدام password؟)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Step 8: Decide&quot;] --&gt; B{&quot;Benign or malicious?&quot;}
+    B --&gt;|&quot;Benign&quot;| C[&quot;Document, allow-list if appropriate, close&quot;]
+    B --&gt;|&quot;Suspicious/malicious&quot;| D[&quot;Contain: revoke sessions, reset password, re-register MFA, disable malicious rules, block IP, check lateral movement, find root cause&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Step 7 is often the step that actually decides severity, not step 5 or 6. A session that logged in from a VPN but touched nothing sensitive is very different from one that registered a new MFA method and created a mail-forwarding rule within minutes of logging in.</p>
+</blockquote>
+<h2>How Do I Know a Source IP Belongs to a VPN or Proxy</h2>
+<p><strong>مفيش طريقة مثالية، لكن الـ SOC بيستخدم عدة طبقات.</strong></p>
+<h3>ASN and Ownership Lookup</h3>
+<p>كل IP بيخص <strong>Autonomous System (ASN)</strong>. افحصه بـ <code>whois</code>، <strong>ipinfo.io</strong>, <strong>Team Cymru</strong>, أو <strong>Hurricane Electric BGP Toolkit</strong>.</p>
+<ul>
+<li>المستخدمين العاديين عادةً جايين من <strong>residential أو mobile ISPs</strong> (زي Telecom Egypt, Vodafone, Orange).</li>
+<li>مستخدمي الـ VPN جايين من <strong>hosting/data-centre providers</strong> (زي M247, DataCamp/CDN77, OVH, DigitalOcean, Hetzner, Amazon AWS, Choopa/Vultr, Leaseweb).</li>
+</ul>
+<p><strong>&quot;مستخدم منزلي&quot; بيسجّل دخول من ASN بتاع data-centre هو أمر مريب.</strong></p>
+<h3>Reverse DNS (PTR)</h3>
+<pre><code class="language-bash">nslookup 185.220.101.9
+</code></pre>
+<p>ممكن يطلّع أسماء زي <code>vpn-node-12.provider.com</code>, <code>exit-node.tor...</code>, أو <code>ec2-...amazonaws.com</code>.</p>
+<h3>Commercial and Free IP Intelligence Services</h3>
+<p>خدمات بتحتفظ بقواعد بيانات ضخمة لـ VPN وproxy وhosting وTor IPs، وبتدّي flag زي <strong>&quot;is_vpn / is_proxy / is_tor / is_hosting&quot;</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Commercial</td>
+<td>MaxMind GeoIP2 Anonymous IP database, IPQualityScore, IP2Proxy, Spur, IPinfo Privacy Detection, Neustar, Digital Element</td>
+</tr>
+<tr>
+<td>Free</td>
+<td>AbuseIPDB, VirusTotal, GreyNoise, Shodan</td>
+</tr>
+</tbody></table>
+<p><strong>معظم الـ SIEMs وmudzvdi الهوية (Entra ID, Okta) عندهم detections مدمجة للـ &quot;anonymous IP&quot; بتستخدم الـ feeds دي.</strong></p>
+<h3>Tor Exit Node List</h3>
+<p><strong>Tor Project</strong> بتنشر قايمة exit nodes (<strong>bulk exit list</strong>). طابق الـ IP مقابلها.</p>
+<h3>Open Ports and Services</h3>
+<p>افحص أو دوّر على الـ IP في <strong>Shodan/Censys</strong>. ports شائعة لسيرفرات الـ VPN:</p>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Port</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OpenVPN</td>
+<td>1194 (UDP/TCP)</td>
+</tr>
+<tr>
+<td>WireGuard</td>
+<td>51820 (UDP)</td>
+</tr>
+<tr>
+<td>IPsec</td>
+<td>500 و4500 (UDP)</td>
+</tr>
+<tr>
+<td>PPTP</td>
+<td>1723</td>
+</tr>
+<tr>
+<td>SSTP أو OpenVPN</td>
+<td>over 443</td>
+</tr>
+<tr>
+<td>Proxies</td>
+<td>3128, 8080, 1080 (SOCKS)</td>
+</tr>
+</tbody></table>
+<h3>Behavioral Clues</h3>
+<ul>
+<li>مستخدمين أو حسابات مختلفة كتير جايين من نفس الـ IP في وقت قصير.</li>
+<li>القفز في الموقع بين دول بينما الجهاز/الـ browser ثابت.</li>
+<li>الـ time zone أو لغة الـ browser مش متطابقة مع دولة الـ IP (لتطبيقات ويب بتسجل ده).</li>
+<li><strong>WebRTC/DNS leak</strong> (لتطبيق ويب بتتحكم فيه).</li>
+</ul>
+<p><strong>latency وrouting:</strong> كمون غير معتاد ممكن يشير لـ hop إضافي، رغم إنه <strong>دليل ضعيف</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;VPN/Proxy Detection Layers&quot;] --&gt; B[&quot;ASN and ownership lookup&quot;]
+    A --&gt; C[&quot;Reverse DNS (PTR)&quot;]
+    A --&gt; D[&quot;IP intelligence services&quot;]
+    A --&gt; E[&quot;Tor exit node list&quot;]
+    A --&gt; F[&quot;Open ports (OpenVPN, WireGuard, etc.)&quot;]
+    A --&gt; G[&quot;Behavioral clues&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+No single layer is conclusive on its own. The strength of this approach comes from combining multiple independent signals: an ASN flag alone is suggestive, but an ASN flag plus a matching reverse DNS name plus a known VPN port is much stronger evidence together.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>The eight-step investigation process represents a core, frequently used identity investigation workflow</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Understanding VPN/proxy detection techniques helps assess whether attacker infrastructure would be flagged</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Conditional Access policies and investigation documentation are direct audit evidence for identity governance</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud identity providers implement impossible travel and anonymous IP detection natively as risk signals</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Impossible Travel</td>
+<td>An alert raised when the same account signs in from two locations too far apart to travel between in the elapsed time</td>
+</tr>
+<tr>
+<td>GeoIP Database</td>
+<td>A database mapping IP addresses to approximate geographic locations</td>
+</tr>
+<tr>
+<td>Great-Circle Distance</td>
+<td>The shortest distance between two points on a sphere, used to calculate travel speed</td>
+</tr>
+<tr>
+<td>Adversary-in-the-Middle (AiTM) Phishing</td>
+<td>A phishing technique that steals session cookies to bypass MFA</td>
+</tr>
+<tr>
+<td>MFA Fatigue (Push Bombing)</td>
+<td>Repeatedly triggering MFA prompts until an exhausted user approves one</td>
+</tr>
+<tr>
+<td>ASN</td>
+<td>Autonomous System Number, identifying which network organization owns an IP range</td>
+</tr>
+<tr>
+<td>Reverse DNS (PTR)</td>
+<td>A DNS lookup that resolves an IP address back to a hostname</td>
+</tr>
+<tr>
+<td>Tor Exit Node</td>
+<td>The final server in the Tor network through which traffic reaches the open internet</td>
+</tr>
+<tr>
+<td>Out-of-Band Verification</td>
+<td>Confirming information through a separate, trusted channel from the one potentially compromised</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Impossible travel compares the apparent speed between two sign-ins against physical travel limits.</strong></li>
+<li><strong>Detection follows a five-step algorithm:</strong> geolocate، calculate distance، calculate time، compute speed، وalert if it exceeds a threshold.</li>
+<li><strong>Real causes include credential theft, AiTM phishing, MFA fatigue, and stolen tokens; benign causes are dominated by employee VPN use.</strong></li>
+<li><strong>The eight-step investigation moves from alert collection to containment and root-cause analysis.</strong></li>
+<li><strong>Step 7 (what the second session did) usually determines real severity</strong>، مش بس موقع الدخول.</li>
+<li><strong>No single signal proves an IP is a VPN or proxy:</strong> ASN، reverse DNS، IP intelligence، Tor lists، open ports، وbehavioral clues كلهم طبقات مستقلة بتتجمع مع بعض.</li>
+<li><strong>Treat VPN/proxy detection results as context, not absolute proof.</strong></li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Impossible Travel and VPN Detection</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Zero Trust Model</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You will understand how identity systems detect &quot;impossible travel&quot; as a strong sign of account compromise, learn the complete eight investigation steps from receiving the alert to making a decision, and finally learn how to determine whether a specific IP belongs to a VPN or proxy using several layers of evidence.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>impossible travel</strong> and calculate the apparent speed between two sign-ins to judge plausibility.</li>
+<li>Describe the five-step detection algorithm systems use to raise an impossible travel alert.</li>
+<li>Differentiate between <strong>real malicious causes</strong> and <strong>common benign causes</strong> (especially VPN usage) of an impossible travel alert.</li>
+<li>Walk through the full <strong>eight-step investigation process</strong>, from collecting alert details to deciding and acting.</li>
+<li>Identify several independent layers of evidence (ASN, reverse DNS, IP intelligence, Tor lists, behavior) used to determine whether a source IP belongs to a VPN or proxy.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#how-the-detection-works">How the Detection Works</a><ul>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#the-five-step-algorithm">The Five-Step Algorithm</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#products-that-do-this-out-of-the-box">Products That Do This Out of the Box</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#why-it-happens-real-attack-versus-false-positive">Why It Happens: Real Attack Versus False Positive</a><ul>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#real-malicious-causes">Real Malicious Causes</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#benign-causes">Benign Causes</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#investigation-step-by-step">Investigation Step by Step</a><ul>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-1-collect-the-alert-details">Step 1: Collect the Alert Details</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-2-calculate-and-sanity-check">Step 2: Calculate and Sanity Check</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-3-enrich-both-ips">Step 3: Enrich Both IPs</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-4-compare-with-the-users-baseline">Step 4: Compare With the User&#39;s Baseline</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-5-look-at-the-authentication-details">Step 5: Look at the Authentication Details</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-6-ask-the-user-carefully">Step 6: Ask the User, Carefully</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-7-look-at-what-the-second-session-did">Step 7: Look at What the Second Session Did</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#step-8-decide-and-act">Step 8: Decide and Act</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#how-do-i-know-a-source-ip-belongs-to-a-vpn-or-proxy">How Do I Know a Source IP Belongs to a VPN or Proxy</a><ul>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#asn-and-ownership-lookup">ASN and Ownership Lookup</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#reverse-dns-ptr">Reverse DNS (PTR)</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#commercial-and-free-ip-intelligence-services">Commercial and Free IP Intelligence Services</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#tor-exit-node-list">Tor Exit Node List</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#open-ports-and-services">Open Ports and Services</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#behavioral-clues">Behavioral Clues</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/impossible-travel-and-vpn-detection/#summary">Summary</a></li>
+</ul>
+<h2>What Is Impossible Travel</h2>
+<p><strong>Impossible travel</strong> is an alert raised when <strong>the same account</strong> signs in from <strong>two locations so far apart</strong> that no human could travel between them in the time that has passed.</p>
+<h3>A Concrete Example</h3>
+<p><code>jsmith</code> logs in from Cairo at 09:00 and from London at 09:40. The distance is about <strong>3,500 km in 40 minutes</strong>, an apparent speed of <strong>more than 5,000 km/h</strong>, faster than any passenger airliner. <strong>One of the two sign-ins is most likely not <code>jsmith</code>.</strong></p>
+<h3>Why It Matters</h3>
+<p>This is <strong>one of the clearest signs of account theft</strong>, and cloud accounts (<strong>Microsoft 365, Google, VPN, SaaS</strong>) are a primary target for attackers.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Login 1: Cairo, 09:00&quot;] --&gt; C[&quot;Apparent speed: ~5,000+ km/h&quot;]
+    B[&quot;Login 2: London, 09:40&quot;] --&gt; C
+    C --&gt; D[&quot;Faster than any airliner&quot;]
+    D --&gt; E[&quot;Alert: Impossible Travel&quot;]
+</code></pre>
+<h2>How the Detection Works</h2>
+<h3>The Five-Step Algorithm</h3>
+<p>For each user, the system looks at consecutive successful sign-ins and does the following:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Geolocate</strong> each source IP</td>
+<td>Country, city, latitude and longitude, using a <strong>GeoIP database</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Calculate the distance</strong> between the two points</td>
+<td>Great-circle distance</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Calculate the time difference</strong> between the two sign-ins</td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Speed = distance ÷ time</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>If the speed <strong>exceeds a certain threshold</strong> (usually around 800-1,000 km/h, roughly the speed of a passenger airliner), <strong>raise an alert</strong></td>
+<td></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Geolocate each sign-in IP&quot;] --&gt; B[&quot;Calculate distance (great-circle)&quot;]
+    B --&gt; C[&quot;Calculate time difference&quot;]
+    C --&gt; D[&quot;Speed = distance / time&quot;]
+    D --&gt; E{&quot;Speed exceeds threshold (~800-1000 km/h)?&quot;}
+    E --&gt;|&quot;Yes&quot;| F[&quot;Alert raised&quot;]
+    E --&gt;|&quot;No&quot;| G[&quot;No alert&quot;]
+</code></pre>
+<h3>Products That Do This Out of the Box</h3>
+<p><strong>Microsoft Entra ID Protection, Microsoft Defender for Cloud Apps, Okta, Splunk, Sentinel, Google Workspace, and VPN gateways.</strong></p>
+<p>An example <strong>pseudo-query</strong> in a SIEM:</p>
+<pre><code class="language-text">For each user:
+   sort successful logins by time
+   compare each login with the previous one
+   if distance_km / hours &gt; 900 → alert
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This detection mechanism is a direct practical implementation of the trust scoring and continuous verification principles from the Zero Trust Model file: the system is not trusting a session just because the login succeeded once, it keeps evaluating context (here, location and time) across the session&#39;s lifetime.</p>
+</blockquote>
+<h2>Why It Happens: Real Attack Versus False Positive</h2>
+<h3>Real Malicious Causes</h3>
+<table>
+<thead>
+<tr>
+<th>Cause</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Credential theft</strong></td>
+<td>Through phishing, a leaked reused password, infostealer malware, or password spray</td>
+</tr>
+<tr>
+<td><strong>Adversary-in-the-middle phishing</strong></td>
+<td>Steals the session cookie and bypasses MFA</td>
+</tr>
+<tr>
+<td><strong>MFA fatigue (push bombing)</strong></td>
+<td>Repeated MFA requests until the exhausted user approves</td>
+</tr>
+<tr>
+<td><strong>Stolen tokens or an abused OAuth app</strong></td>
+<td></td>
+</tr>
+</tbody></table>
+<h3>Benign Causes</h3>
+<p><strong>(Very common!)</strong></p>
+<ul>
+<li><strong>The user&#39;s own VPN</strong>: they sign in through a VPN exit point in the US while they normally appear in Egypt.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Impossible Travel Alert&quot;] --&gt; B{&quot;Real cause&quot;}
+    B --&gt; C[&quot;Credential theft, phishing, AiTM, MFA fatigue, stolen tokens&quot;]
+    B --&gt; D[&quot;Benign: user&#39;s own VPN exit point&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Benign causes, especially employee VPN use, are very common. Jumping straight to &quot;this account is compromised&quot; without investigation produces frequent false positives and erodes trust in the alert system. The eight-step process below exists specifically to separate the two cases reliably.</p>
+</blockquote>
+<h2>Investigation Step by Step</h2>
+<h3>Step 1: Collect the Alert Details</h3>
+<p>The user, the two sign-ins (time, IP, country, city), the application, the device, and the result.</p>
+<h3>Step 2: Calculate and Sanity Check</h3>
+<p>Verify the distance and the time, check the time zones (UTC versus local), and confirm the accuracy of the GeoIP by looking up the IP in a second source.</p>
+<h3>Step 3: Enrich Both IPs</h3>
+<ul>
+<li>Who owns the IP? (<strong>ASN, ISP</strong>) Is it a hosting/data-centre network, a residential ISP, or a mobile carrier?</li>
+<li>Is it a known <strong>VPN, proxy, or Tor exit node</strong>? (Details in the next section)</li>
+<li><strong>Threat intelligence</strong>: VirusTotal, AbuseIPDB, Cisco Talos, internal blocklists.</li>
+<li>Is the IP on the company&#39;s list of known IPs (office, VPN gateway, cloud proxy)?</li>
+</ul>
+<h3>Step 4: Compare With the User&#39;s Baseline</h3>
+<ul>
+<li>Has this user logged in before from this country, IP range, or ISP?</li>
+<li>Which device, browser, OS, and user agent do they normally use?</li>
+<li>Is the device <strong>registered/managed</strong> (a known device ID, compliant according to MDM) or unknown?</li>
+<li>Does the user normally work at this hour?</li>
+</ul>
+<h3>Step 5: Look at the Authentication Details</h3>
+<ul>
+<li>Authentication method: password only or MFA? Which MFA method?</li>
+<li>Were there many failed attempts before the success (spray/brute force)?</li>
+<li>Is there MFA fatigue (many denials/timeouts, followed by a single approval)?</li>
+<li>Did the session start with a <strong>refresh token or cookie</strong> instead of a fresh password entry (a sign of token theft)?</li>
+<li>The Conditional Access result and the risk level.</li>
+</ul>
+<h3>Step 6: Ask the User, Carefully</h3>
+<p>Contact them through a <strong>trusted channel</strong> (a phone call, not the email that may be compromised): <strong>&quot;Were you in London at 09:40? Did you approve an MFA request?&quot;</strong> Many cases are resolved here as <strong>benign</strong>. <strong>Keep the verification outside the suspicious channel (out-of-band).</strong></p>
+<h3>Step 7: Look at What the Second Session Did</h3>
+<p>This is what determines the <strong>severity level</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What to Check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Mailbox</strong></td>
+<td>New inbox rules (auto-forward, moving to RSS/Deleted folders, deleting security alerts), forwarding addresses, sent emails, bulk searches for &quot;invoice&quot;, &quot;password&quot;, &quot;wire&quot;</td>
+</tr>
+<tr>
+<td><strong>OAuth</strong></td>
+<td>New application consents</td>
+</tr>
+<tr>
+<td><strong>MFA</strong></td>
+<td>A new authentication method or registered phone number, a new registered device</td>
+</tr>
+<tr>
+<td><strong>Files</strong></td>
+<td>Bulk downloads or sharing from SharePoint/OneDrive/Drive</td>
+</tr>
+<tr>
+<td><strong>Privilege</strong></td>
+<td>Changes to roles, new admin accounts</td>
+</tr>
+<tr>
+<td><strong>Internal phishing</strong></td>
+<td>Sent from the account itself</td>
+</tr>
+<tr>
+<td><strong>VPN</strong></td>
+<td>Connections to internal resources</td>
+</tr>
+</tbody></table>
+<h3>Step 8: Decide and Act</h3>
+<table>
+<thead>
+<tr>
+<th>Verdict</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Benign</strong></td>
+<td>Document the reason, add it to the allow-list if appropriate (such as a known corporate egress), close the case</td>
+</tr>
+<tr>
+<td><strong>Suspicious or malicious</strong></td>
+<td>Contain first: 1) revoke all active sessions and refresh tokens, 2) reset the password, 3) review and re-register the MFA methods (remove anything the attacker added), 4) disable any malicious inbox rules or OAuth grants, 5) block the attacker IP/range, 6) check other accounts that signed in from the same IP, 7) check for lateral movement and data loss, notify the owner and the IR team, 8) find the root cause (a phishing email? malware on the user&#39;s device? password reuse?)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Step 8: Decide&quot;] --&gt; B{&quot;Benign or malicious?&quot;}
+    B --&gt;|&quot;Benign&quot;| C[&quot;Document, allow-list if appropriate, close&quot;]
+    B --&gt;|&quot;Suspicious/malicious&quot;| D[&quot;Contain: revoke sessions, reset password, re-register MFA, disable malicious rules, block IP, check lateral movement, find root cause&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Step 7 is often the step that actually decides severity, not step 5 or 6. A session that logged in from a VPN but touched nothing sensitive is very different from one that registered a new MFA method and created a mail-forwarding rule within minutes of logging in.</p>
+</blockquote>
+<h2>How Do I Know a Source IP Belongs to a VPN or Proxy</h2>
+<p><strong>There&#39;s no perfect method, but the SOC uses several layers.</strong></p>
+<h3>ASN and Ownership Lookup</h3>
+<p>Every IP belongs to an <strong>Autonomous System (ASN)</strong>. Check it with <code>whois</code>, <strong>ipinfo.io</strong>, <strong>Team Cymru</strong>, or the <strong>Hurricane Electric BGP Toolkit</strong>.</p>
+<ul>
+<li>Regular users usually come from <strong>residential or mobile ISPs</strong> (such as Telecom Egypt, Vodafone, Orange).</li>
+<li>VPN users come from <strong>hosting/data-centre providers</strong> (such as M247, DataCamp/CDN77, OVH, DigitalOcean, Hetzner, Amazon AWS, Choopa/Vultr, Leaseweb).</li>
+</ul>
+<p><strong>A &quot;home user&quot; signing in from a data-centre ASN is suspicious.</strong></p>
+<h3>Reverse DNS (PTR)</h3>
+<pre><code class="language-bash">nslookup 185.220.101.9
+</code></pre>
+<p>It may return names such as <code>vpn-node-12.provider.com</code>, <code>exit-node.tor...</code>, or <code>ec2-...amazonaws.com</code>.</p>
+<h3>Commercial and Free IP Intelligence Services</h3>
+<p>Services that maintain huge databases of VPN, proxy, hosting, and Tor IPs, and provide flags such as <strong>&quot;is_vpn / is_proxy / is_tor / is_hosting&quot;</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Commercial</td>
+<td>MaxMind GeoIP2 Anonymous IP database, IPQualityScore, IP2Proxy, Spur, IPinfo Privacy Detection, Neustar, Digital Element</td>
+</tr>
+<tr>
+<td>Free</td>
+<td>AbuseIPDB, VirusTotal, GreyNoise, Shodan</td>
+</tr>
+</tbody></table>
+<p><strong>Most SIEMs and identity providers (Entra ID, Okta) have built-in &quot;anonymous IP&quot; detections that use these feeds.</strong></p>
+<h3>Tor Exit Node List</h3>
+<p>The <strong>Tor Project</strong> publishes a list of exit nodes (the <strong>bulk exit list</strong>). Match the IP against it.</p>
+<h3>Open Ports and Services</h3>
+<p>Scan or look up the IP on <strong>Shodan/Censys</strong>. Common ports for VPN servers:</p>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Port</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OpenVPN</td>
+<td>1194 (UDP/TCP)</td>
+</tr>
+<tr>
+<td>WireGuard</td>
+<td>51820 (UDP)</td>
+</tr>
+<tr>
+<td>IPsec</td>
+<td>500 and 4500 (UDP)</td>
+</tr>
+<tr>
+<td>PPTP</td>
+<td>1723</td>
+</tr>
+<tr>
+<td>SSTP or OpenVPN</td>
+<td>over 443</td>
+</tr>
+<tr>
+<td>Proxies</td>
+<td>3128, 8080, 1080 (SOCKS)</td>
+</tr>
+</tbody></table>
+<h3>Behavioral Clues</h3>
+<ul>
+<li>Many different users or accounts coming from the same IP in a short time.</li>
+<li>Location jumping between countries while the device/browser stays the same.</li>
+<li>The time zone or browser language doesn&#39;t match the IP&#39;s country (for web apps that record this).</li>
+<li><strong>WebRTC/DNS leak</strong> (for a web app you control).</li>
+</ul>
+<p><strong>Latency and routing:</strong> unusual latency may indicate an extra hop, although it is <strong>weak evidence</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;VPN/Proxy Detection Layers&quot;] --&gt; B[&quot;ASN and ownership lookup&quot;]
+    A --&gt; C[&quot;Reverse DNS (PTR)&quot;]
+    A --&gt; D[&quot;IP intelligence services&quot;]
+    A --&gt; E[&quot;Tor exit node list&quot;]
+    A --&gt; F[&quot;Open ports (OpenVPN, WireGuard, etc.)&quot;]
+    A --&gt; G[&quot;Behavioral clues&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+No single layer is conclusive on its own. The strength of this approach comes from combining multiple independent signals: an ASN flag alone is suggestive, but an ASN flag plus a matching reverse DNS name plus a known VPN port is much stronger evidence together.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>The eight-step investigation process represents a core, frequently used identity investigation workflow</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Understanding VPN/proxy detection techniques helps assess whether attacker infrastructure would be flagged</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Conditional Access policies and investigation documentation are direct audit evidence for identity governance</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud identity providers implement impossible travel and anonymous IP detection natively as risk signals</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Impossible Travel</td>
+<td>An alert raised when the same account signs in from two locations too far apart to travel between in the elapsed time</td>
+</tr>
+<tr>
+<td>GeoIP Database</td>
+<td>A database mapping IP addresses to approximate geographic locations</td>
+</tr>
+<tr>
+<td>Great-Circle Distance</td>
+<td>The shortest distance between two points on a sphere, used to calculate travel speed</td>
+</tr>
+<tr>
+<td>Adversary-in-the-Middle (AiTM) Phishing</td>
+<td>A phishing technique that steals session cookies to bypass MFA</td>
+</tr>
+<tr>
+<td>MFA Fatigue (Push Bombing)</td>
+<td>Repeatedly triggering MFA prompts until an exhausted user approves one</td>
+</tr>
+<tr>
+<td>ASN</td>
+<td>Autonomous System Number, identifying which network organization owns an IP range</td>
+</tr>
+<tr>
+<td>Reverse DNS (PTR)</td>
+<td>A DNS lookup that resolves an IP address back to a hostname</td>
+</tr>
+<tr>
+<td>Tor Exit Node</td>
+<td>The final server in the Tor network through which traffic reaches the open internet</td>
+</tr>
+<tr>
+<td>Out-of-Band Verification</td>
+<td>Confirming information through a separate, trusted channel from the one potentially compromised</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Impossible travel compares the apparent speed between two sign-ins against physical travel limits.</strong></li>
+<li><strong>Detection follows a five-step algorithm:</strong> geolocate, calculate distance, calculate time, compute speed, and alert if it exceeds a threshold.</li>
+<li><strong>Real causes include credential theft, AiTM phishing, MFA fatigue, and stolen tokens; benign causes are dominated by employee VPN use.</strong></li>
+<li><strong>The eight-step investigation moves from alert collection to containment and root-cause analysis.</strong></li>
+<li><strong>Step 7 (what the second session did) usually determines real severity</strong>, not just the sign-in location.</li>
+<li><strong>No single signal proves an IP is a VPN or proxy:</strong> ASN, reverse DNS, IP intelligence, Tor lists, open ports, and behavioral clues are all independent layers that add up together.</li>
+<li><strong>Treat VPN/proxy detection results as context, not absolute proof.</strong></li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/network-and-authentication-logs/"><small>Previous</small>Network &amp; Authentication Logs</a>
+        <a class="next" href="notes/essentials/deleted-data-forensics-and-secure-deletion/"><small>Next</small>Deleted Data, Forensics &amp; Secure Deletion</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OS Command Injection | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how an ordinary text field can turn into a shell on the server, which shell metacharacters let the attacker attach a second command to…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/os-command-injection/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/os-command-injection/">
+<meta property="og:title" content="OS Command Injection | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how an ordinary text field can turn into a shell on the server, which shell metacharacters let the attacker attach a second command to…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/os-command-injection.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OS Command Injection, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"OS Command Injection","description":"You'll understand how an ordinary text field can turn into a shell on the server, which shell metacharacters let the attacker attach a second command to…","url":"https://ammaryasser28.github.io/notes/essentials/os-command-injection/","image":"https://ammaryasser28.github.io/og/essentials/os-command-injection.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-11-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"OS Command Injection","item":"https://ammaryasser28.github.io/notes/essentials/os-command-injection/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">OS Command Injection</li></ol></nav>
+      <header class="note-head"><h1>OS Command Injection</h1>
+        <p class="meta">Cybersecurity Essentials · Web Attacks &amp; Injection · Note 36 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OS Command Injection</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Input Attacks Fundamentals</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي حقل نص عادي ممكن يتحول لـ shell على السيرفر، وإيه هي الـ shell metacharacters اللي بتخلي المهاجم يلزق أمر تاني على أمر المطور، وإزاي تفرّق بين الأنواع (in-band وblind وargument injection)، وإزاي تكتب الكود بطريقة آمنة، وإيه اللي الـ SOC يدوّر عليه.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>OS command injection</strong> and explain the three-step path from user input to shell execution.</li>
+<li>List the <strong>shell metacharacters</strong> and what each one does.</li>
+<li>Walk through the <strong>mailbox application</strong> example and explain why the attacker needs metacharacters.</li>
+<li>Differentiate between <strong>in-band</strong>, <strong>blind</strong> (time-based, out-of-band, file-based), and <strong>argument injection</strong>.</li>
+<li>Contrast vulnerable code that launches a shell with safer alternatives: built-in libraries, argument lists with <code>shell=False</code>, and allowlist validation.</li>
+<li>List prevention measures and the SOC detection signals, including a web server process spawning a shell.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/os-command-injection/#how-the-attack-works-shell-metacharacters">How the Attack Works: Shell Metacharacters</a></li>
+<li><a href="notes/essentials/os-command-injection/#example-the-mailbox-application">Example: The Mailbox Application</a></li>
+<li><a href="notes/essentials/os-command-injection/#types-of-command-injection">Types of Command Injection</a><ul>
+<li><a href="notes/essentials/os-command-injection/#in-band-classic">In-Band (Classic)</a></li>
+<li><a href="notes/essentials/os-command-injection/#blind-no-output-returned">Blind (No Output Returned)</a></li>
+<li><a href="notes/essentials/os-command-injection/#argument-injection">Argument Injection</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/os-command-injection/#vulnerable-code-versus-a-built-in-library">Vulnerable Code Versus a Built-In Library</a></li>
+<li><a href="notes/essentials/os-command-injection/#if-system-calls-are-the-only-option">If System Calls Are the Only Option</a></li>
+<li><a href="notes/essentials/os-command-injection/#preventing-and-detecting-command-injection">Preventing and Detecting Command Injection</a><ul>
+<li><a href="notes/essentials/os-command-injection/#prevention">Prevention</a></li>
+<li><a href="notes/essentials/os-command-injection/#soc-detection">SOC Detection</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/os-command-injection/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/os-command-injection/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/os-command-injection/#summary">Summary</a></li>
+</ul>
+<h2>What Is OS Command Injection</h2>
+<h3>Definition</h3>
+<p>الـ <strong>OS command injection</strong> هي ثغرة بتسمح للمهاجم <strong>ينفّذ أوامر نظام تشغيل تحكيمية (arbitrary) على السيرفر</strong> عن طريق تطبيق معرّض للثغرة. بتحصل لما <strong>مدخل المستخدم بيتمرر لأمر shell من غير validation أو sanitization.</strong></p>
+<h3>The Three-Step Path</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;User input&quot;] --&gt; B[&quot;Inserted into a system command&quot;]
+    B --&gt; C[&quot;The shell executes it&quot;]
+</code></pre>
+<h3>Impact</h3>
+<p>قراءة ملفات حساسة، إنشاء مستخدمين، تثبيت malware أو backdoors، الـ pivoting جوه الشبكة الداخلية، وسيطرة كاملة على السيرفر. <strong>الأوامر بتتنفذ بصلاحيات حساب تطبيق الويب.</strong></p>
+<h3>Why Applications Use System Commands</h3>
+<p>عمل ping لـ host، تحويل ملفات، إنشاء مجلدات، إرسال mail، توليد PDFs، أو استدعاء admin utilities. <strong>الاستخدام نفسه مش غلط، الغلط في بناء الأمر من مدخل غير موثوق.</strong></p>
+<blockquote>
+<p>[!NOTE]
+The impact line is why the least-privilege advice in Input Attacks Fundamentals matters so much here: the injected command runs with exactly the privileges of the web application account, so a low-privilege service account turns a full server compromise into a much smaller incident.</p>
+</blockquote>
+<h2>How the Attack Works: Shell Metacharacters</h2>
+<p>الـ <strong>shell metacharacters</strong> بتسمح للمهاجم <strong>يلزّق أمر تاني</strong> على الأمر اللي المطور كان قاصده.</p>
+<table>
+<thead>
+<tr>
+<th>Character</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>;</code></td>
+<td>ينفّذ الأمر التالي <strong>بغض النظر عن نتيجة الأول</strong></td>
+</tr>
+<tr>
+<td><code>&amp;&amp;</code></td>
+<td>ينفّذ الأمر التالي <strong>بس لو الأول نجح</strong></td>
+</tr>
+<tr>
+<td><code>||</code></td>
+<td>ينفّذ الأمر التالي <strong>بس لو الأول فشل</strong></td>
+</tr>
+<tr>
+<td><code>|</code></td>
+<td>يمرر ناتج أمر لأمر تاني (pipe)</td>
+</tr>
+<tr>
+<td><code>` `</code> أو <code>$( )</code></td>
+<td><strong>Command substitution</strong>: الأمر الداخلي بيتنفذ الأول</td>
+</tr>
+<tr>
+<td>newline (<code>%0a</code>)</td>
+<td>يبدأ أمر جديد في السطر اللي بعده</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Metacharacters chain a second command&quot;] --&gt; B[&quot;semicolon: run next regardless&quot;]
+    A --&gt; C[&quot;double ampersand: run next only on success&quot;]
+    A --&gt; D[&quot;double pipe: run next only on failure&quot;]
+    A --&gt; E[&quot;pipe: feed output into another command&quot;]
+    A --&gt; F[&quot;backticks or dollar-parenthesis: inner command runs first&quot;]
+    A --&gt; G[&quot;newline percent 0a: start a new command&quot;]
+</code></pre>
+<h2>Example: The Mailbox Application</h2>
+<p><strong>السيناريو:</strong> تطبيق mailbox بيعمل <strong>مجلد باسم المستخدم</strong> وبيخزن فيه الـ attachments. بيشغّل أمر زي:</p>
+<pre><code class="language-text">mkdir &quot;username&quot;
+</code></pre>
+<p>لو الـ username <strong>مش متعمله sanitize</strong>، المهاجم يقدر يختار username <strong>بيخرج بره الـ quotes</strong> وبيضيف أمر من عنده.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Attacker&#39;s username</strong></td>
+<td><code>x&quot;; cat /etc/passwd; &quot;</code></td>
+</tr>
+<tr>
+<td><strong>Command that actually runs</strong></td>
+<td><code>mkdir &quot;x&quot;; cat /etc/passwd; &quot;&quot;</code></td>
+</tr>
+</tbody></table>
+<p>الأمر التاني (<code>cat /etc/passwd</code>) <strong>بيتنفذ بصلاحيات التطبيق.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Intended: mkdir username&quot;] --&gt; B[&quot;Attacker input breaks out of the quotes&quot;]
+    B --&gt; C[&quot;mkdir x&quot;]
+    B --&gt; D[&quot;cat /etc/passwd runs with the application&#39;s privileges&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Teaching note: simply naming the user <code>cat /etc/passwd</code> would only create a folder with that name. The attacker must use shell metacharacters to escape the intended command. The vulnerability is not &quot;the text contains a command&quot;, it is &quot;the text changes the structure of the command&quot;.</p>
+</blockquote>
+<h2>Types of Command Injection</h2>
+<h3>In-Band (Classic)</h3>
+<p><strong>ناتج الأمر بيظهر مباشرة في رد التطبيق.</strong> ده <strong>الأسهل في الاستغلال والاكتشاف.</strong></p>
+<h3>Blind (No Output Returned)</h3>
+<p>المهاجم <strong>مايقدرش يشوف الناتج</strong> ولازم يستنتج النجاح بشكل غير مباشر:</p>
+<table>
+<thead>
+<tr>
+<th>Sub-type</th>
+<th>How It Works</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Time-based</strong></td>
+<td>حقن تأخير زي <code>; sleep 10</code>. <strong>رد بطيء بيأكد التنفيذ</strong></td>
+</tr>
+<tr>
+<td><strong>Out-of-band</strong></td>
+<td>يخلي السيرفر <strong>يتصل بنظام بيتحكم فيه المهاجم</strong>، مثلاً DNS lookup أو HTTP request بيشيل داتا</td>
+</tr>
+<tr>
+<td><strong>File-based</strong></td>
+<td>يكتب الناتج في <strong>ملف متاح من الويب</strong>، وبعدين يطلب الملف ده</td>
+</tr>
+</tbody></table>
+<h3>Argument Injection</h3>
+<p>المهاجم <strong>مايقدرش يضيف أوامر جديدة</strong>، لكن يقدر <strong>يحقن options أو flags إضافية</strong> في أمر موجود، مثلاً flag بيخلي الأداة تكتب في ملف تحكيمي.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Command injection types&quot;] --&gt; B[&quot;In-band: output visible in the response&quot;]
+    A --&gt; C[&quot;Blind: no output returned&quot;]
+    A --&gt; D[&quot;Argument injection: extra flags into an existing command&quot;]
+    C --&gt; E[&quot;Time-based: sleep and measure the delay&quot;]
+    C --&gt; F[&quot;Out-of-band: server contacts attacker&#39;s system&quot;]
+    C --&gt; G[&quot;File-based: write output to a web-accessible file&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Out-of-band blind injection leaves a DNS or HTTP request from the server to an unfamiliar destination. That is the same kind of unexpected outbound connection that gave away Log4Shell exploitation, and it is why outbound traffic and DNS logs, covered in Network and Authentication Logs, are useful for detecting this class of attack.</p>
+</blockquote>
+<h2>Vulnerable Code Versus a Built-In Library</h2>
+<table>
+<thead>
+<tr>
+<th>Vulnerable: a shell is launched</th>
+<th>Safer: a built-in language library</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>import os</code></td>
+<td><code>from datetime import datetime</code></td>
+</tr>
+<tr>
+<td><code>time = os.popen(&quot;date&quot;).read()</code></td>
+<td><code>now = datetime.now()</code></td>
+</tr>
+<tr>
+<td><code>os.system(&quot;mkdir &quot; + username)</code></td>
+<td><code>print(now)</code></td>
+</tr>
+</tbody></table>
+<p><strong>الأول:</strong> Python بيشغّل <strong>system shell</strong>، والـ shell بينفّذ الـ string، والناتج بيرجع للبرنامج. جلب التاريخ <strong>مش خطر</strong>، لكن <strong>النمط خطر</strong>: السطر التاني <strong>بيبني أمر من مدخل بيتحكم فيه المهاجم.</strong></p>
+<p><strong>التاني:</strong> <strong>مفيش shell</strong> ومفيش system call بتتنفذ، فمفيش حاجة للمهاجم يحقن فيها. ده <strong>تنفيذ أأمن.</strong> معظم المهام الشائعة (تواريخ، ملفات، ضغط، DNS، HTTP) <strong>ليها library جاهزة.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;os.system with string concatenation&quot;] --&gt; B[&quot;Shell parses the whole string&quot;]
+    B --&gt; C[&quot;Attacker input can add commands&quot;]
+    D[&quot;Built-in library call&quot;] --&gt; E[&quot;No shell involved&quot;]
+    E --&gt; F[&quot;Nothing to inject into&quot;]
+</code></pre>
+<h2>If System Calls Are the Only Option</h2>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Pass arguments as a list, with no shell</strong></td>
+<td>يتمرر الـ username كـ argument واحد وماتتفسرش كـ shell syntax، فالـ semicolons والـ pipes <strong>بتفقد معناها الخاص</strong></td>
+</tr>
+<tr>
+<td><strong>Strict allowlist validation</strong></td>
+<td>اقبل بس الحروف والطول المتوقعين. <strong>ارفض كل حاجة تانية بدل ما تحاول تنضّفها</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-python">import subprocess
+
+subprocess.run([&quot;mkdir&quot;, username], shell=False, check=True)
+</code></pre>
+<p>مثال على allowlist لـ username:</p>
+<pre><code class="language-text">^[a-zA-Z0-9_]{3,20}$
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Filtering and sanitization help, but escaping alone should never be the only defence. Escaping rules differ between shells and operating systems, and a single missed character reopens the hole. Argument lists with <code>shell=False</code> remove the problem at its source instead of cleaning up after it.</p>
+</blockquote>
+<h2>Preventing and Detecting Command Injection</h2>
+<h3>Prevention</h3>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Avoid direct system calls</strong></td>
+<td>خصوصاً اللي بتتبني من مدخل المستخدم</td>
+</tr>
+<tr>
+<td><strong>Use built-in libraries and APIs</strong></td>
+<td>بدل أوامر نظام التشغيل</td>
+</tr>
+<tr>
+<td><strong>If you must call the OS</strong></td>
+<td>argument arrays مع <code>shell=False</code>، وallowlist validation صارم، <strong>ومتعتمدش على الـ escaping لوحده</strong></td>
+</tr>
+<tr>
+<td><strong>Minimal privileges</strong></td>
+<td>حساب خدمة <strong>non-root</strong> وصلاحيات ملفات مقيّدة</td>
+</tr>
+<tr>
+<td><strong>SELinux</strong></td>
+<td>عشان الـ injection الناجح <strong>مايلاقيش حاجة كتير يوصلها</strong></td>
+</tr>
+</tbody></table>
+<h3>SOC Detection</h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>What to Look For</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Request parameters</strong></td>
+<td><code>;</code> <code>|</code> <code>&amp;&amp;</code> وbackticks و<code>$(</code> و<code>%0a</code>، أو أوامر زي <code>cat</code> و<code>whoami</code> و<code>wget</code> و<code>curl</code> و<code>nc</code></td>
+</tr>
+<tr>
+<td><strong>Process behavior</strong></td>
+<td><strong>تنبيه لما web-server process يشغّل shell</strong>: <code>sh</code> أو <code>bash</code> أو <code>cmd.exe</code> أو <code>powershell.exe</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Detection&quot;] --&gt; B[&quot;Web layer: metacharacters and commands in parameters&quot;]
+    A --&gt; C[&quot;Host layer: web server process spawning sh, bash, cmd.exe, powershell.exe&quot;]
+    B --&gt; D[&quot;SIEM correlation: parameter match plus child process on the same server&quot;]
+    C --&gt; D
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The second detection signal is the stronger one. A metacharacter in a parameter shows an attempt, but a web server process spawning a shell shows that a command actually ran. This is the same child-process evidence used in the Log4Shell detection, and in both cases correlating web logs with endpoint telemetry separates an attempt from a success.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Hunts for metacharacters in parameters and, more importantly, web server processes spawning shells</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests every parameter that could reach a system call, including blind variants confirmed through delays or outbound requests</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Secure coding standards should require libraries over shell calls and allowlist validation</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Serverless functions and containers that call out to the OS are exposed to the same flaw, with the function role as the privilege boundary</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OS Command Injection</td>
+<td>A vulnerability letting an attacker run arbitrary operating system commands through an application</td>
+</tr>
+<tr>
+<td>Shell Metacharacter</td>
+<td>A character with special meaning to the shell, such as <code>;</code> or <code>|</code>, used to chain commands</td>
+</tr>
+<tr>
+<td>Command Substitution</td>
+<td>Running an inner command first and using its output, written with backticks or <code>$( )</code></td>
+</tr>
+<tr>
+<td>In-Band Injection</td>
+<td>Injection where command output appears in the application&#39;s response</td>
+</tr>
+<tr>
+<td>Blind Injection</td>
+<td>Injection where no output is returned and success is inferred indirectly</td>
+</tr>
+<tr>
+<td>Argument Injection</td>
+<td>Injecting extra options or flags into an existing command</td>
+</tr>
+<tr>
+<td><code>shell=False</code></td>
+<td>A subprocess setting that passes arguments directly without a shell interpreting them</td>
+</tr>
+<tr>
+<td>SELinux</td>
+<td>A Linux security module limiting what a compromised process can access</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Command injection happens when user input reaches a shell:</strong> والأوامر بتتنفذ بصلاحيات حساب التطبيق.</li>
+<li><strong>Metacharacters chain a second command:</strong> <code>;</code> و<code>&amp;&amp;</code> و<code>||</code> و<code>|</code> وcommand substitution وnewline.</li>
+<li><strong>The attacker must change the structure of the command:</strong> مش مجرد كتابة اسم أمر في حقل نص.</li>
+<li><strong>Three families exist:</strong> in-band وblind (time-based وout-of-band وfile-based) وargument injection.</li>
+<li><strong>The safest fix is no shell at all:</strong> built-in libraries تشيل المشكلة من جذرها.</li>
+<li><strong>If the OS call is unavoidable, use argument lists with <code>shell=False</code> plus an allowlist:</strong> الـ escaping لوحده مش كفاية.</li>
+<li><strong>Least privilege and SELinux limit the damage of a successful injection.</strong></li>
+<li><strong>SOC detection pairs web signals with host signals:</strong> metacharacters في الـ parameters، وweb server process بيشغّل shell.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OS Command Injection</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Input Attacks Fundamentals</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand how an ordinary text field can turn into a shell on the server, which shell metacharacters let the attacker attach a second command to the developer&#39;s command, how to tell the types apart (in-band, blind, and argument injection), how to write the code safely, and what the SOC should look for.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>OS command injection</strong> and explain the three-step path from user input to shell execution.</li>
+<li>List the <strong>shell metacharacters</strong> and what each one does.</li>
+<li>Walk through the <strong>mailbox application</strong> example and explain why the attacker needs metacharacters.</li>
+<li>Differentiate between <strong>in-band</strong>, <strong>blind</strong> (time-based, out-of-band, file-based), and <strong>argument injection</strong>.</li>
+<li>Contrast vulnerable code that launches a shell with safer alternatives: built-in libraries, argument lists with <code>shell=False</code>, and allowlist validation.</li>
+<li>List prevention measures and the SOC detection signals, including a web server process spawning a shell.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/os-command-injection/#how-the-attack-works-shell-metacharacters">How the Attack Works: Shell Metacharacters</a></li>
+<li><a href="notes/essentials/os-command-injection/#example-the-mailbox-application">Example: The Mailbox Application</a></li>
+<li><a href="notes/essentials/os-command-injection/#types-of-command-injection">Types of Command Injection</a><ul>
+<li><a href="notes/essentials/os-command-injection/#in-band-classic">In-Band (Classic)</a></li>
+<li><a href="notes/essentials/os-command-injection/#blind-no-output-returned">Blind (No Output Returned)</a></li>
+<li><a href="notes/essentials/os-command-injection/#argument-injection">Argument Injection</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/os-command-injection/#vulnerable-code-versus-a-built-in-library">Vulnerable Code Versus a Built-In Library</a></li>
+<li><a href="notes/essentials/os-command-injection/#if-system-calls-are-the-only-option">If System Calls Are the Only Option</a></li>
+<li><a href="notes/essentials/os-command-injection/#preventing-and-detecting-command-injection">Preventing and Detecting Command Injection</a><ul>
+<li><a href="notes/essentials/os-command-injection/#prevention">Prevention</a></li>
+<li><a href="notes/essentials/os-command-injection/#soc-detection">SOC Detection</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/os-command-injection/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/os-command-injection/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/os-command-injection/#summary">Summary</a></li>
+</ul>
+<h2>What Is OS Command Injection</h2>
+<h3>Definition</h3>
+<p><strong>OS command injection</strong> is a vulnerability that lets an attacker <strong>run arbitrary operating system commands on the server</strong> through a vulnerable application. It happens when <strong>user input is passed to a shell command without validation or sanitization.</strong></p>
+<h3>The Three-Step Path</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;User input&quot;] --&gt; B[&quot;Inserted into a system command&quot;]
+    B --&gt; C[&quot;The shell executes it&quot;]
+</code></pre>
+<h3>Impact</h3>
+<p>Reading sensitive files, creating users, installing malware or backdoors, pivoting inside the internal network, and full control of the server. <strong>The commands run with the permissions of the web application&#39;s account.</strong></p>
+<h3>Why Applications Use System Commands</h3>
+<p>Pinging a host, converting files, creating folders, sending mail, generating PDFs, or calling admin utilities. <strong>The use itself isn&#39;t wrong; the mistake is building the command from untrusted input.</strong></p>
+<blockquote>
+<p>[!NOTE]
+The impact line is why the least-privilege advice in Input Attacks Fundamentals matters so much here: the injected command runs with exactly the privileges of the web application account, so a low-privilege service account turns a full server compromise into a much smaller incident.</p>
+</blockquote>
+<h2>How the Attack Works: Shell Metacharacters</h2>
+<p><strong>Shell metacharacters</strong> let the attacker <strong>attach a second command</strong> to the command the developer intended.</p>
+<table>
+<thead>
+<tr>
+<th>Character</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>;</code></td>
+<td>Runs the next command <strong>regardless of the result of the first</strong></td>
+</tr>
+<tr>
+<td><code>&amp;&amp;</code></td>
+<td>Runs the next command <strong>only if the first one succeeded</strong></td>
+</tr>
+<tr>
+<td><code>||</code></td>
+<td>Runs the next command <strong>only if the first one failed</strong></td>
+</tr>
+<tr>
+<td><code>|</code></td>
+<td>Passes one command&#39;s output to another command (pipe)</td>
+</tr>
+<tr>
+<td><code>` `</code> or <code>$( )</code></td>
+<td><strong>Command substitution</strong>: the inner command runs first</td>
+</tr>
+<tr>
+<td>newline (<code>%0a</code>)</td>
+<td>Starts a new command on the next line</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Metacharacters chain a second command&quot;] --&gt; B[&quot;semicolon: run next regardless&quot;]
+    A --&gt; C[&quot;double ampersand: run next only on success&quot;]
+    A --&gt; D[&quot;double pipe: run next only on failure&quot;]
+    A --&gt; E[&quot;pipe: feed output into another command&quot;]
+    A --&gt; F[&quot;backticks or dollar-parenthesis: inner command runs first&quot;]
+    A --&gt; G[&quot;newline percent 0a: start a new command&quot;]
+</code></pre>
+<h2>Example: The Mailbox Application</h2>
+<p><strong>The scenario:</strong> a mailbox application creates <strong>a folder named after the user</strong> and stores the attachments in it. It runs a command like:</p>
+<pre><code class="language-text">mkdir &quot;username&quot;
+</code></pre>
+<p>If the username <strong>isn&#39;t sanitized</strong>, the attacker can choose a username that <strong>breaks out of the quotes</strong> and adds a command of their own.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Attacker&#39;s username</strong></td>
+<td><code>x&quot;; cat /etc/passwd; &quot;</code></td>
+</tr>
+<tr>
+<td><strong>Command that actually runs</strong></td>
+<td><code>mkdir &quot;x&quot;; cat /etc/passwd; &quot;&quot;</code></td>
+</tr>
+</tbody></table>
+<p>The second command (<code>cat /etc/passwd</code>) <strong>runs with the application&#39;s permissions.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Intended: mkdir username&quot;] --&gt; B[&quot;Attacker input breaks out of the quotes&quot;]
+    B --&gt; C[&quot;mkdir x&quot;]
+    B --&gt; D[&quot;cat /etc/passwd runs with the application&#39;s privileges&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Teaching note: simply naming the user <code>cat /etc/passwd</code> would only create a folder with that name. The attacker must use shell metacharacters to escape the intended command. The vulnerability is not &quot;the text contains a command&quot;, it is &quot;the text changes the structure of the command&quot;.</p>
+</blockquote>
+<h2>Types of Command Injection</h2>
+<h3>In-Band (Classic)</h3>
+<p><strong>The command&#39;s output appears directly in the application&#39;s response.</strong> This is <strong>the easiest to exploit and to detect.</strong></p>
+<h3>Blind (No Output Returned)</h3>
+<p>The attacker <strong>can&#39;t see the output</strong> and has to infer success indirectly:</p>
+<table>
+<thead>
+<tr>
+<th>Sub-type</th>
+<th>How It Works</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Time-based</strong></td>
+<td>Inject a delay such as <code>; sleep 10</code>. <strong>A slow response confirms execution</strong></td>
+</tr>
+<tr>
+<td><strong>Out-of-band</strong></td>
+<td>Make the server <strong>contact a system the attacker controls</strong>, for example a DNS lookup or an HTTP request that carries data</td>
+</tr>
+<tr>
+<td><strong>File-based</strong></td>
+<td>Write the output to <strong>a file reachable from the web</strong>, then request that file</td>
+</tr>
+</tbody></table>
+<h3>Argument Injection</h3>
+<p>The attacker <strong>can&#39;t add new commands</strong>, but can <strong>inject extra options or flags</strong> into an existing command, for example a flag that makes the tool write to an arbitrary file.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Command injection types&quot;] --&gt; B[&quot;In-band: output visible in the response&quot;]
+    A --&gt; C[&quot;Blind: no output returned&quot;]
+    A --&gt; D[&quot;Argument injection: extra flags into an existing command&quot;]
+    C --&gt; E[&quot;Time-based: sleep and measure the delay&quot;]
+    C --&gt; F[&quot;Out-of-band: server contacts attacker&#39;s system&quot;]
+    C --&gt; G[&quot;File-based: write output to a web-accessible file&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Out-of-band blind injection leaves a DNS or HTTP request from the server to an unfamiliar destination. That is the same kind of unexpected outbound connection that gave away Log4Shell exploitation, and it is why outbound traffic and DNS logs, covered in Network and Authentication Logs, are useful for detecting this class of attack.</p>
+</blockquote>
+<h2>Vulnerable Code Versus a Built-In Library</h2>
+<table>
+<thead>
+<tr>
+<th>Vulnerable: a shell is launched</th>
+<th>Safer: a built-in language library</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>import os</code></td>
+<td><code>from datetime import datetime</code></td>
+</tr>
+<tr>
+<td><code>time = os.popen(&quot;date&quot;).read()</code></td>
+<td><code>now = datetime.now()</code></td>
+</tr>
+<tr>
+<td><code>os.system(&quot;mkdir &quot; + username)</code></td>
+<td><code>print(now)</code></td>
+</tr>
+</tbody></table>
+<p><strong>The first:</strong> Python launches a <strong>system shell</strong>, the shell runs the string, and the output comes back to the program. Getting the date <strong>isn&#39;t dangerous</strong>, but <strong>the pattern is</strong>: the second line <strong>builds a command from input the attacker controls.</strong></p>
+<p><strong>The second:</strong> <strong>there is no shell</strong> and no system call runs, so there is nothing for the attacker to inject into. This is <strong>the safer implementation.</strong> Most common tasks (dates, files, compression, DNS, HTTP) <strong>have a ready-made library.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;os.system with string concatenation&quot;] --&gt; B[&quot;Shell parses the whole string&quot;]
+    B --&gt; C[&quot;Attacker input can add commands&quot;]
+    D[&quot;Built-in library call&quot;] --&gt; E[&quot;No shell involved&quot;]
+    E --&gt; F[&quot;Nothing to inject into&quot;]
+</code></pre>
+<h2>If System Calls Are the Only Option</h2>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Pass arguments as a list, with no shell</strong></td>
+<td>The username is passed as a single argument and isn&#39;t interpreted as shell syntax, so semicolons and pipes <strong>lose their special meaning</strong></td>
+</tr>
+<tr>
+<td><strong>Strict allowlist validation</strong></td>
+<td>Accept only the expected characters and length. <strong>Reject everything else instead of trying to clean it</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-python">import subprocess
+
+subprocess.run([&quot;mkdir&quot;, username], shell=False, check=True)
+</code></pre>
+<p>An example of an allowlist for a username:</p>
+<pre><code class="language-text">^[a-zA-Z0-9_]{3,20}$
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Filtering and sanitization help, but escaping alone should never be the only defence. Escaping rules differ between shells and operating systems, and a single missed character reopens the hole. Argument lists with <code>shell=False</code> remove the problem at its source instead of cleaning up after it.</p>
+</blockquote>
+<h2>Preventing and Detecting Command Injection</h2>
+<h3>Prevention</h3>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Avoid direct system calls</strong></td>
+<td>Especially ones built from user input</td>
+</tr>
+<tr>
+<td><strong>Use built-in libraries and APIs</strong></td>
+<td>Instead of operating system commands</td>
+</tr>
+<tr>
+<td><strong>If you must call the OS</strong></td>
+<td>Argument arrays with <code>shell=False</code>, strict allowlist validation, <strong>and never rely on escaping alone</strong></td>
+</tr>
+<tr>
+<td><strong>Minimal privileges</strong></td>
+<td>A <strong>non-root</strong> service account and restricted file permissions</td>
+</tr>
+<tr>
+<td><strong>SELinux</strong></td>
+<td>So that a successful injection <strong>finds little it can reach</strong></td>
+</tr>
+</tbody></table>
+<h3>SOC Detection</h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>What to Look For</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Request parameters</strong></td>
+<td><code>;</code> <code>|</code> <code>&amp;&amp;</code>, backticks, <code>$(</code>, and <code>%0a</code>, or commands such as <code>cat</code>, <code>whoami</code>, <code>wget</code>, <code>curl</code>, and <code>nc</code></td>
+</tr>
+<tr>
+<td><strong>Process behavior</strong></td>
+<td><strong>Alert when a web-server process launches a shell</strong>: <code>sh</code>, <code>bash</code>, <code>cmd.exe</code>, or <code>powershell.exe</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Detection&quot;] --&gt; B[&quot;Web layer: metacharacters and commands in parameters&quot;]
+    A --&gt; C[&quot;Host layer: web server process spawning sh, bash, cmd.exe, powershell.exe&quot;]
+    B --&gt; D[&quot;SIEM correlation: parameter match plus child process on the same server&quot;]
+    C --&gt; D
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The second detection signal is the stronger one. A metacharacter in a parameter shows an attempt, but a web server process spawning a shell shows that a command actually ran. This is the same child-process evidence used in the Log4Shell detection, and in both cases correlating web logs with endpoint telemetry separates an attempt from a success.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Hunts for metacharacters in parameters and, more importantly, web server processes spawning shells</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests every parameter that could reach a system call, including blind variants confirmed through delays or outbound requests</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Secure coding standards should require libraries over shell calls and allowlist validation</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Serverless functions and containers that call out to the OS are exposed to the same flaw, with the function role as the privilege boundary</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OS Command Injection</td>
+<td>A vulnerability letting an attacker run arbitrary operating system commands through an application</td>
+</tr>
+<tr>
+<td>Shell Metacharacter</td>
+<td>A character with special meaning to the shell, such as <code>;</code> or <code>|</code>, used to chain commands</td>
+</tr>
+<tr>
+<td>Command Substitution</td>
+<td>Running an inner command first and using its output, written with backticks or <code>$( )</code></td>
+</tr>
+<tr>
+<td>In-Band Injection</td>
+<td>Injection where command output appears in the application&#39;s response</td>
+</tr>
+<tr>
+<td>Blind Injection</td>
+<td>Injection where no output is returned and success is inferred indirectly</td>
+</tr>
+<tr>
+<td>Argument Injection</td>
+<td>Injecting extra options or flags into an existing command</td>
+</tr>
+<tr>
+<td><code>shell=False</code></td>
+<td>A subprocess setting that passes arguments directly without a shell interpreting them</td>
+</tr>
+<tr>
+<td>SELinux</td>
+<td>A Linux security module limiting what a compromised process can access</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Command injection happens when user input reaches a shell:</strong> and the commands run with the application account&#39;s permissions.</li>
+<li><strong>Metacharacters chain a second command:</strong> <code>;</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>|</code>, command substitution, and newline.</li>
+<li><strong>The attacker must change the structure of the command:</strong> not just type a command name into a text field.</li>
+<li><strong>Three families exist:</strong> in-band, blind (time-based, out-of-band, and file-based), and argument injection.</li>
+<li><strong>The safest fix is no shell at all:</strong> built-in libraries remove the problem at its root.</li>
+<li><strong>If the OS call is unavoidable, use argument lists with <code>shell=False</code> plus an allowlist:</strong> escaping alone is not enough.</li>
+<li><strong>Least privilege and SELinux limit the damage of a successful injection.</strong></li>
+<li><strong>SOC detection pairs web signals with host signals:</strong> metacharacters in the parameters, and a web server process launching a shell.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/cross-site-scripting-xss/"><small>Previous</small>Cross-Site Scripting (XSS)</a>
+        <a class="next" href="notes/essentials/buffer-overflow/"><small>Next</small>Buffer Overflow</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

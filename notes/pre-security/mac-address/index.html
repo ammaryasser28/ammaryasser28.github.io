@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAC Address | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what a MAC Address is and how it differs from an IP Address, how data travels from Router to Router with the MAC Header changing at…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/mac-address/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/mac-address/">
+<meta property="og:title" content="MAC Address | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what a MAC Address is and how it differs from an IP Address, how data travels from Router to Router with the MAC Header changing at…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/mac-address.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MAC Address, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"MAC Address","description":"You'll understand what a MAC Address is and how it differs from an IP Address, how data travels from Router to Router with the MAC Header changing at…","url":"https://ammaryasser28.github.io/notes/pre-security/mac-address/","image":"https://ammaryasser28.github.io/og/pre-security/mac-address.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-14"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"MAC Address","item":"https://ammaryasser28.github.io/notes/pre-security/mac-address/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">MAC Address</li></ol></nav>
+      <header class="note-head"><h1>MAC Address</h1>
+        <p class="meta">Pre-Security · The OSI Model — Lower Layers · Note 10 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم إيه هو الـ MAC Address وإزاي هو مختلف عن الـ IP Address، وإزاي البيانات بتتنقل من Router لـ Router والـ MAC Header بيتغير في كل Hop، وهتتعرف على إزاي الـ SOC Analyst بيستخدم الـ MAC Address في التحقيقات وكشف الأجهزة الغريبة على الشبكة.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>الـ <strong>MAC Address</strong> هو عنوان فيزيائي فريد (Unique Physical Address) بيتحدد لكارت الشبكة (<strong>Network Interface Card - NIC</strong>) وقت التصنيع. بيشتغل على مستوى <strong>Data Link Layer (Layer 2)</strong> في الـ OSI Model، وبيضمن إن كل جهاز على الشبكة له هوية فريدة (Unique Identification) داخل نفس الشبكة.</p>
+<p>الـ MAC Addresses ضرورية لتوصيل البيانات من نقطة لنقطة جوه الشبكة (<strong>Hop-to-Hop Data Delivery</strong>)، وبتشتغل مع الـ IP Addresses اللي مسؤولة عن التوصيل من البداية للنهاية عبر شبكات مختلفة (<strong>End-to-End Delivery</strong>).</p>
+<blockquote>
+<p>[!NOTE]
+فكر في الـ MAC Address زي &quot;الرقم القومي&quot; بتاع الجهاز - ثابت ومحدد وقت التصنيع (مبدئيًا)، بعكس الـ IP Address اللي بيتغير حسب الشبكة اللي الجهاز متصل بيها، وده زي &quot;عنوان السكن&quot; اللي ممكن يتغير.</p>
+</blockquote>
+<hr>
+<h2>MAC Address Format</h2>
+<ul>
+<li><strong>48-bit hardware number</strong> (12 hexadecimal digits)</li>
+<li>Commonly represented in <strong>Colon-Hexadecimal notation</strong>: <code>00:1A:2B:3C:4D:5E</code></li>
+<li>First 6 digits <strong>(OUI)</strong>: Identify the manufacturer (assigned by IEEE)</li>
+<li>Last 6 digits: Identify the specific network interface card (NIC)</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph MAC[&quot;MAC Address - 48 bits / 12 Hex Digits&quot;]
+        direction LR
+        OUI[&quot;OUI - First 6 Digits&lt;br/&gt;Manufacturer (IEEE Assigned)&lt;br/&gt;e.g. CC:46:D6&quot;]
+        NIC[&quot;NIC Specific - Last 6 Digits&lt;br/&gt;Unique Interface Identifier&lt;br/&gt;e.g. 3C:4D:5E&quot;]
+    end
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Linux بيستخدم الـ <strong>Colon Notation</strong> (زي <code>00:1A:2B:3C:4D:5E</code>)، بينما أجهزة Cisco ممكن تستخدم الـ <strong>Period-Separated Notation</strong> (زي <code>001A.2B3C.4D5E</code>).</p>
+</blockquote>
+<hr>
+<h2>Examples of OUI</h2>
+<table>
+<thead>
+<tr>
+<th>OUI</th>
+<th>Manufacturer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CC:46:D6</td>
+<td>Cisco</td>
+</tr>
+<tr>
+<td>3C:5A:B4</td>
+<td>Google</td>
+</tr>
+<tr>
+<td>3C:D9:2B</td>
+<td>Hewlett Packard</td>
+</tr>
+<tr>
+<td>00:9A:CD</td>
+<td>Huawei Technologies</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+معرفة الـ OUI مفيدة جدًا في تحديد نوع الجهاز بسرعة من غير ما تحتاج تدخل عليه فعليًا، وده بيستخدم كتير في عمليات الـ Asset Discovery والـ Network Inventory.</p>
+</blockquote>
+<hr>
+<h2>Types of MAC Addresses</h2>
+<h3>1. Unicast</h3>
+<ul>
+<li>Sent to a single specific device</li>
+<li>Source devices always use unicast</li>
+</ul>
+<h3>2. Multicast</h3>
+<ul>
+<li>Sent to a group of devices</li>
+<li>LSB of the first octet = 1</li>
+</ul>
+<h3>3. Broadcast</h3>
+<ul>
+<li>Sent to all devices on the LAN segment</li>
+<li>MAC address: <code>FF:FF:FF:FF:FF:FF</code></li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    Sender[&quot;Sending Device&quot;]
+    Sender --&gt;|Unicast| Single[&quot;One Specific Device&quot;]
+    Sender --&gt;|Multicast| Group[&quot;Group of Devices&quot;]
+    Sender --&gt;|Broadcast - FF:FF:FF:FF:FF:FF| All[&quot;All Devices on LAN Segment&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+الـ Broadcast Traffic لو زاد بشكل غير طبيعي على الشبكة، ده ممكن يبقى مؤشر على مشكلة (زي Broadcast Storm) أو حتى محاولة هجوم بتستغل الـ Broadcast عشان تجمع معلومات عن الأجهزة الموجودة على الشبكة (زي بعض تقنيات الـ Network Discovery/Reconnaissance).</p>
+</blockquote>
+<hr>
+<h2>MAC vs IP Addresses</h2>
+<ul>
+<li><strong>MAC Address (Layer 2)</strong>: Hop-to-hop delivery within the network</li>
+<li><strong>IP Address (Layer 3)</strong>: End-to-end delivery across networks</li>
+</ul>
+<h3>Example</h3>
+<ol>
+<li>Data is wrapped in an <strong>IP header</strong> (source and destination IP)</li>
+<li>Then wrapped in a <strong>MAC header</strong> (source and destination MAC for the next hop)</li>
+<li>As data moves through routers, <strong>MAC headers are updated for each hop</strong>, <strong>IP header remains until final destination</strong></li>
+</ol>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant PC as PC (Source)
+    participant R1 as Router 1
+    participant R2 as Router 2
+    participant Server as Server (Destination)
+
+    Note over PC,Server: IP Header (Source IP - Destination IP) stays the same throughout the journey
+
+    PC-&gt;&gt;R1: MAC: Source=PC, Destination=R1
+    R1-&gt;&gt;R2: MAC: Source=R1, Destination=R2
+    R2-&gt;&gt;Server: MAC: Source=R2, Destination=Server
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+ده من أهم المفاهيم في فهم الشبكات: الـ <strong>IP Header ثابت طول الرحلة</strong> (لحد ما يوصل للـ Destination النهائي)، لكن الـ <strong>MAC Header بيتغير في كل Hop</strong> لأنه بس بيوصف &quot;الجار القادم&quot; (Next Hop) في الرحلة، مش الوجهة النهائية.</p>
+</blockquote>
+<hr>
+<h2>Importance of Unique MAC Addresses</h2>
+<ul>
+<li>Ensures no confusion between devices in the same LAN</li>
+<li>Guarantees accurate delivery of data to the intended device</li>
+<li>Acts as a unique identifier similar to a personal name in a network</li>
+</ul>
+<hr>
+<h2>Finding Your MAC Address</h2>
+<h3>Windows</h3>
+<ol>
+<li>Open Command Prompt</li>
+<li>Type:</li>
+</ol>
+<pre><code class="language-shell">ipconfig /all
+</code></pre>
+<ol start="3">
+<li>Look for <strong>Physical Address</strong> under your network adapter</li>
+</ol>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+الـ MAC Address بيستخدم بشكل أساسي في التحقيقات الأمنية لتحديد هوية الأجهزة على الشبكة، لكن لازم تاخد بالك إنه مش دايمًا مصدر موثوق 100% لأنه ممكن يتزوّر.</p>
+</blockquote>
+<h3>MAC Address Spoofing</h3>
+<p>المهاجم ممكن يغيّر الـ MAC Address بتاع جهازه (Software-level) عشان:</p>
+<ul>
+<li>يتجاوز آليات الـ Access Control اللي بتعتمد على الـ MAC (زي MAC Filtering على الـ Wi-Fi)</li>
+<li>ينتحل شخصية جهاز موثوق على الشبكة (زي انتحال MAC بتاع الـ Gateway في هجوم ARP Spoofing)</li>
+<li>يخفي هويته الحقيقية أثناء أي نشاط غير مصرح بيه</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+<strong>MAC Filtering لوحدها مش كافية كطبقة حماية</strong>، لأن أي مهاجم بمعرفة بسيطة يقدر يغيّر الـ MAC Address بتاعه (Spoofing) بسهولة، فلازم تتضاف طبقات حماية تانية زي 802.1X Authentication.</p>
+</blockquote>
+<h3>استخدامات الـ MAC في التحقيقات (Investigations)</h3>
+<table>
+<thead>
+<tr>
+<th>Use Case</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Asset Identification</td>
+<td>استخدام الـ OUI لمعرفة نوع/شركة الجهاز بسرعة أثناء عمل Network Inventory</td>
+</tr>
+<tr>
+<td>Rogue Device Detection</td>
+<td>اكتشاف أجهزة جديدة أو غريبة اتوصلت بالشبكة عن طريق مقارنة الـ MAC Addresses بقائمة معروفة (Known Assets List)</td>
+</tr>
+<tr>
+<td>DHCP Logs Correlation</td>
+<td>ربط الـ MAC Address بالـ IP Address المعطى ليه من DHCP Server وقت معين، مفيد جدًا في تتبع نشاط جهاز بعينه بمرور الوقت</td>
+</tr>
+<tr>
+<td>Detecting MAC Spoofing</td>
+<td>مراقبة أي تغيير مفاجئ في الـ MAC Address المرتبط بنفس الجهاز أو نفس الـ Switch Port</td>
+</tr>
+</tbody></table>
+<p>من ناحية الـ MITRE ATT&amp;CK:</p>
+<ul>
+<li><strong>T1200 - Hardware Additions</strong>: أجهزة غير مصرح بيها ممكن تتوصل بالشبكة، ومراقبة الـ MAC Addresses الجديدة أول خطوة لاكتشافها</li>
+<li><strong>T1557 - Adversary-in-the-Middle</strong>: بعض تقنيات الـ MITM (زي ARP Spoofing) بتعتمد على انتحال أو تزييف الـ MAC Address</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لما تحقق في Incident، ماتعتمدش على الـ MAC Address لوحده كدليل قاطع على هوية الجهاز - لازم تربطه بمصادر تانية زي DHCP Logs، Switch Port، وIP History عشان تبني صورة كاملة وموثوقة.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>MAC Address</strong> هو عنوان فيزيائي فريد بيتحدد للـ NIC وقت التصنيع، وبيشتغل على <strong>Layer 2</strong></li>
+<li>بيتكون من <strong>48-bit</strong> مقسمة لـ <strong>OUI</strong> (أول 6 خانات - الشركة المصنعة) و <strong>NIC Identifier</strong> (آخر 6 خانات)</li>
+<li>3 أنواع: <strong>Unicast</strong> (لجهاز واحد)، <strong>Multicast</strong> (لمجموعة)، <strong>Broadcast</strong> (<code>FF:FF:FF:FF:FF:FF</code> لكل الأجهزة على نفس الـ LAN)</li>
+<li>الفرق الأساسي بين MAC وIP: MAC بيتغير في كل <strong>Hop</strong> (Hop-to-Hop)، بينما IP بيفضل ثابت طول الرحلة (End-to-End)</li>
+<li>من ناحية الـ SOC: الـ MAC Address أداة أساسية في <strong>Asset Identification</strong> و<strong>Rogue Device Detection</strong>، لكن عرضة للـ <strong>Spoofing</strong>، فلازم يتربط دايمًا بمصادر تحقق تانية زي DHCP Logs وSwitch Port Mapping (مرتبط بـ MITRE T1200 وT1557)</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll understand what a MAC Address is and how it differs from an IP Address, how data travels from Router to Router with the MAC Header changing at every Hop, and how a SOC Analyst uses the MAC Address in investigations and in detecting unknown devices on the network.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>A <strong>MAC Address</strong> is a Unique Physical Address assigned to the network card (<strong>Network Interface Card - NIC</strong>) at the time of manufacture. It operates at the <strong>Data Link Layer (Layer 2)</strong> of the OSI Model, and it ensures that every device on the network has a Unique Identification within the same network.</p>
+<p>MAC Addresses are essential for delivering data from point to point inside the network (<strong>Hop-to-Hop Data Delivery</strong>), and they work alongside IP Addresses, which are responsible for delivery from start to finish across different networks (<strong>End-to-End Delivery</strong>).</p>
+<blockquote>
+<p>[!NOTE]
+Think of the MAC Address as the device&#39;s &quot;national ID number&quot; - fixed and assigned at the time of manufacture (in principle), unlike the IP Address, which changes depending on the network the device is connected to, much like a &quot;home address&quot; that can change.</p>
+</blockquote>
+<hr>
+<h2>MAC Address Format</h2>
+<ul>
+<li><strong>48-bit hardware number</strong> (12 hexadecimal digits)</li>
+<li>Commonly represented in <strong>Colon-Hexadecimal notation</strong>: <code>00:1A:2B:3C:4D:5E</code></li>
+<li>First 6 digits <strong>(OUI)</strong>: Identify the manufacturer (assigned by IEEE)</li>
+<li>Last 6 digits: Identify the specific network interface card (NIC)</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph MAC[&quot;MAC Address - 48 bits / 12 Hex Digits&quot;]
+        direction LR
+        OUI[&quot;OUI - First 6 Digits&lt;br/&gt;Manufacturer (IEEE Assigned)&lt;br/&gt;e.g. CC:46:D6&quot;]
+        NIC[&quot;NIC Specific - Last 6 Digits&lt;br/&gt;Unique Interface Identifier&lt;br/&gt;e.g. 3C:4D:5E&quot;]
+    end
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Linux uses <strong>Colon Notation</strong> (such as <code>00:1A:2B:3C:4D:5E</code>), while Cisco devices may use <strong>Period-Separated Notation</strong> (such as <code>001A.2B3C.4D5E</code>).</p>
+</blockquote>
+<hr>
+<h2>Examples of OUI</h2>
+<table>
+<thead>
+<tr>
+<th>OUI</th>
+<th>Manufacturer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CC:46:D6</td>
+<td>Cisco</td>
+</tr>
+<tr>
+<td>3C:5A:B4</td>
+<td>Google</td>
+</tr>
+<tr>
+<td>3C:D9:2B</td>
+<td>Hewlett Packard</td>
+</tr>
+<tr>
+<td>00:9A:CD</td>
+<td>Huawei Technologies</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Knowing the OUI is very useful for quickly identifying the type of device without needing to actually log in to it, and it&#39;s used a lot in Asset Discovery and Network Inventory work.</p>
+</blockquote>
+<hr>
+<h2>Types of MAC Addresses</h2>
+<h3>1. Unicast</h3>
+<ul>
+<li>Sent to a single specific device</li>
+<li>Source devices always use unicast</li>
+</ul>
+<h3>2. Multicast</h3>
+<ul>
+<li>Sent to a group of devices</li>
+<li>LSB of the first octet = 1</li>
+</ul>
+<h3>3. Broadcast</h3>
+<ul>
+<li>Sent to all devices on the LAN segment</li>
+<li>MAC address: <code>FF:FF:FF:FF:FF:FF</code></li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    Sender[&quot;Sending Device&quot;]
+    Sender --&gt;|Unicast| Single[&quot;One Specific Device&quot;]
+    Sender --&gt;|Multicast| Group[&quot;Group of Devices&quot;]
+    Sender --&gt;|Broadcast - FF:FF:FF:FF:FF:FF| All[&quot;All Devices on LAN Segment&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+If Broadcast Traffic increases abnormally on the network, it may be an indicator of a problem (such as a Broadcast Storm) or even an attack attempt that exploits Broadcast to gather information about the devices on the network (such as some Network Discovery/Reconnaissance techniques).</p>
+</blockquote>
+<hr>
+<h2>MAC vs IP Addresses</h2>
+<ul>
+<li><strong>MAC Address (Layer 2)</strong>: Hop-to-hop delivery within the network</li>
+<li><strong>IP Address (Layer 3)</strong>: End-to-end delivery across networks</li>
+</ul>
+<h3>Example</h3>
+<ol>
+<li>Data is wrapped in an <strong>IP header</strong> (source and destination IP)</li>
+<li>Then wrapped in a <strong>MAC header</strong> (source and destination MAC for the next hop)</li>
+<li>As data moves through routers, <strong>MAC headers are updated for each hop</strong>, <strong>IP header remains until final destination</strong></li>
+</ol>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant PC as PC (Source)
+    participant R1 as Router 1
+    participant R2 as Router 2
+    participant Server as Server (Destination)
+
+    Note over PC,Server: IP Header (Source IP - Destination IP) stays the same throughout the journey
+
+    PC-&gt;&gt;R1: MAC: Source=PC, Destination=R1
+    R1-&gt;&gt;R2: MAC: Source=R1, Destination=R2
+    R2-&gt;&gt;Server: MAC: Source=R2, Destination=Server
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+This is one of the most important concepts in understanding networks: the <strong>IP Header stays the same throughout the journey</strong> (until it reaches the final Destination), but the <strong>MAC Header changes at every Hop</strong> because it only describes the &quot;next neighbor&quot; (Next Hop) on the journey, not the final destination.</p>
+</blockquote>
+<hr>
+<h2>Importance of Unique MAC Addresses</h2>
+<ul>
+<li>Ensures no confusion between devices in the same LAN</li>
+<li>Guarantees accurate delivery of data to the intended device</li>
+<li>Acts as a unique identifier similar to a personal name in a network</li>
+</ul>
+<hr>
+<h2>Finding Your MAC Address</h2>
+<h3>Windows</h3>
+<ol>
+<li>Open Command Prompt</li>
+<li>Type:</li>
+</ol>
+<pre><code class="language-shell">ipconfig /all
+</code></pre>
+<ol start="3">
+<li>Look for <strong>Physical Address</strong> under your network adapter</li>
+</ol>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+The MAC Address is used primarily in security investigations to identify devices on the network, but you need to keep in mind that it isn&#39;t always a 100% reliable source, because it can be spoofed.</p>
+</blockquote>
+<h3>MAC Address Spoofing</h3>
+<p>An attacker can change their device&#39;s MAC Address (at the Software level) in order to:</p>
+<ul>
+<li>Bypass Access Control mechanisms that rely on the MAC (such as MAC Filtering on Wi-Fi)</li>
+<li>Impersonate a trusted device on the network (such as spoofing the Gateway&#39;s MAC in an ARP Spoofing attack)</li>
+<li>Hide their real identity during any unauthorized activity</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+<strong>MAC Filtering alone isn&#39;t enough as a layer of protection</strong>, because any attacker with basic knowledge can easily change their MAC Address (Spoofing), so other layers of protection such as 802.1X Authentication must be added.</p>
+</blockquote>
+<h3>Uses of the MAC Address in Investigations</h3>
+<table>
+<thead>
+<tr>
+<th>Use Case</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Asset Identification</td>
+<td>Using the OUI to quickly identify the type/vendor of a device while building a Network Inventory</td>
+</tr>
+<tr>
+<td>Rogue Device Detection</td>
+<td>Detecting new or unknown devices connected to the network by comparing MAC Addresses against a Known Assets List</td>
+</tr>
+<tr>
+<td>DHCP Logs Correlation</td>
+<td>Linking the MAC Address to the IP Address assigned to it by the DHCP Server at a specific time, which is very useful for tracking a specific device&#39;s activity over time</td>
+</tr>
+<tr>
+<td>Detecting MAC Spoofing</td>
+<td>Monitoring any sudden change in the MAC Address associated with the same device or the same Switch Port</td>
+</tr>
+</tbody></table>
+<p>From the MITRE ATT&amp;CK perspective:</p>
+<ul>
+<li><strong>T1200 - Hardware Additions</strong>: unauthorized devices may be connected to the network, and monitoring new MAC Addresses is the first step in detecting them</li>
+<li><strong>T1557 - Adversary-in-the-Middle</strong>: some MITM techniques (such as ARP Spoofing) rely on impersonating or spoofing the MAC Address</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+When you investigate an Incident, don&#39;t rely on the MAC Address alone as conclusive proof of a device&#39;s identity - you need to correlate it with other sources such as DHCP Logs, the Switch Port, and IP History to build a complete, reliable picture.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>The <strong>MAC Address</strong> is a unique physical address assigned to the NIC at the time of manufacture, and it operates at <strong>Layer 2</strong></li>
+<li>It consists of <strong>48 bits</strong> divided into the <strong>OUI</strong> (the first 6 digits - the manufacturer) and the <strong>NIC Identifier</strong> (the last 6 digits)</li>
+<li>3 types: <strong>Unicast</strong> (to a single device), <strong>Multicast</strong> (to a group), <strong>Broadcast</strong> (<code>FF:FF:FF:FF:FF:FF</code> to all devices on the same LAN)</li>
+<li>The key difference between MAC and IP: the MAC changes at every <strong>Hop</strong> (Hop-to-Hop), while the IP stays the same throughout the journey (End-to-End)</li>
+<li>From the SOC&#39;s perspective: the MAC Address is an essential tool in <strong>Asset Identification</strong> and <strong>Rogue Device Detection</strong>, but it&#39;s vulnerable to <strong>Spoofing</strong>, so it must always be correlated with other verification sources such as DHCP Logs and Switch Port Mapping (related to MITRE T1200 and T1557)</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/logical-link-control/"><small>Previous</small>Logical Link Control</a>
+        <a class="next" href="notes/pre-security/network-layer/"><small>Next</small>Network Layer</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

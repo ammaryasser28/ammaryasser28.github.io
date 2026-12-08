@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endpoint Defense In Depth | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how we build a multi-layered defense strategy (Defense in Depth) on endpoints, and you&#39;ll get to know each defensive tool that maps to…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/endpoint-defense-in-depth/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/endpoint-defense-in-depth/">
+<meta property="og:title" content="Endpoint Defense In Depth | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how we build a multi-layered defense strategy (Defense in Depth) on endpoints, and you&#39;ll get to know each defensive tool that maps to…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/endpoint-defense-in-depth.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Endpoint Defense In Depth, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Endpoint Defense In Depth","description":"You'll understand how we build a multi-layered defense strategy (Defense in Depth) on endpoints, and you'll get to know each defensive tool that maps to…","url":"https://ammaryasser28.github.io/notes/sec450/endpoint-defense-in-depth/","image":"https://ammaryasser28.github.io/og/sec450/endpoint-defense-in-depth.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-07-10","datePublished":"2026-07-09"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Endpoint Defense In Depth","item":"https://ammaryasser28.github.io/notes/sec450/endpoint-defense-in-depth/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Endpoint Defense In Depth</li></ol></nav>
+      <header class="note-head"><h1>Endpoint Defense In Depth</h1>
+        <p class="meta">SANS SEC450 · 450.3 - Understanding Hosts, Logs, and Files · Note 17 of 23 · Updated <time datetime="2026-07-10">10 Jul 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي بنبني استراتيجية دفاع متعددة الطبقات (Defense in Depth) على الـ Endpoints، وهتتعرف على كل أداة دفاعية بتتماشى مع مراحل الـ Kill Chain، من منع الاستغلال الأولي لحد اكتشاف الأنشطة بعد الاختراق.</p>
+</blockquote>
+
+</li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#virtualization-based-security">Virtualization-Based Security</a><ul>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#windows-credential-guard">Windows Credential Guard</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#microsoft-defender-application-guard">Microsoft Defender Application Guard</a></li>
+</ul>
+</li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#host-firewalls">Host Firewalls</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#preventing-installation">Preventing Installation</a><ul>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#antivirus">Antivirus</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#application-control">Application Control</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#application-control-bypass-methods">Application Control Bypass Methods</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#file-integrity-monitoring">File Integrity Monitoring</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#catching-persistence">Catching Persistence</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#privileged-access-workstations">Privileged Access Workstations</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#windows-permissions-and-privileges">Windows Permissions and Privileges</a></li>
+</ul>
+</li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#command-and-control-defenses">Command and Control Defenses</a><ul>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#edr-endpoint-detection-and-response">EDR: Endpoint Detection and Response</a></li>
+</ul>
+</li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#actions-on-objectives-defenses">Actions on Objectives Defenses</a><ul>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#data-loss-prevention">Data Loss Prevention</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#user-and-entity-behavior-analysis">User and Entity Behavior Analysis</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#audit-policies-and-logging">Audit Policies and Logging</a></li>
+</ul>
+</li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#summary-table-kill-chain-vs-defenses">Summary Table: Kill Chain vs Defenses</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#key-notes">Key Notes</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#summary">Summary</a></li>
+</ul>
+<h2>Introduction</h2>
+<p>في الـ Section ده هنتكلم عن &quot;Endpoint Defense In Depth&quot;، يعني إزاي بنحمي الـ Endpoints (زي اللابتوبات، السيرفرات، الأجهزة) باستخدام أكتر من طبقة دفاعية في نفس الوقت. الفكرة الأساسية إن طبقة دفاع واحدة مش كفاية أبداً ضد مهاجم محترف. لازم يكون عندنا Layers متعددة، كل Layer بتغطي مرحلة معينة من مراحل الهجوم.</p>
+<p>هنستخدم منظور الـ <strong>Kill Chain</strong> عشان نفهم كل أداة دفاعية بتشتغل فين بالظبط، وإيه نوع الهجوم اللي بتوقفه أو تكتشفه. الهدف النهائي إننا نخلي المهاجم يواجه &quot;فخ&quot; (Trap) في كل خطوة، وده بيبطّئه وبيدينا وقت أكتر عشان نمسكه قبل ما يوصل لهدفه.</p>
+<h2>Why One Layer Is Never Enough</h2>
+<p>تخيل إن عندك بيت وعامل له باب واحد بس من غير أسوار أو كاميرات أو أنظمة إنذار. لو حد كسر الباب، خلاص دخل البيت كله بسهولة. نفس الكلام بينطبق على الـ Endpoint Security. لو معتمد بس على الـ Antivirus مثلاً، ولو المهاجم عرف يتخطاه، مفيش حاجة تانية توقفه.</p>
+<p>عشان كده استراتيجية الـ <strong>Defense in Depth</strong> بتعتمد على مبدأ إن كل طبقة دفاعية بتغطي نقطة ضعف الطبقة اللي قبلها. لو حاجة فشلت في المنع (Prevention)، تكون فيه طبقة تانية بتكتشف (Detection) إن حاجة غلط حصلت.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Recon] --&gt; B[Weaponize]
+    B --&gt; C[Delivery]
+    C --&gt; D[Exploitation]
+    D --&gt; E[Installation]
+    E --&gt; F[Command and Control]
+    F --&gt; G[Actions on Objectives]
+</code></pre>
+<p>كل مرحلة من المراحل دي ليها أدوات دفاعية مخصوصة، وهنشرحها واحدة واحدة.</p>
+<h2>Preventing Exploitation</h2>
+<p>المرحلة دي بتركز على منع المهاجم من إنه يستغل أي ثغرة في السيستم من الأساس. فيه أربع أدوات أساسية هنا: الـ Network Scanning، الـ Vulnerability Scanning، الـ Patching، والـ Anti-Exploitation.</p>
+<h3>Network Scanning and Software Inventory</h3>
+<p>أول خطوة في منع أي استغلال هي إنك تعرف إيه اللي شغال عندك أصلاً. مينفعش تحمي حاجة أنت مش عارف إنها موجودة! فيه طريقتين لجمع المعلومات دي:</p>
+<ul>
+<li><strong>Inventory Systems</strong>: بتعمل Login دوري لكل جهاز وتعمل قايمة بالبرامج المثبتة، وتحفظها في قاعدة بيانات مركزية.</li>
+<li><strong>Network Scanning</strong>: باستخدام أدوات زي <strong>Nmap</strong>، بتفحص الأجهزة عن طريق الشبكة نفسها، وتشوف إيه الـ Ports المفتوحة، وتجيب الـ Banners بتاعة الخدمات الشغالة، وتحاول تخمن نوع نظام التشغيل.</li>
+</ul>
+<p>الجمع بين الطريقتين بيدّينا صورة كاملة عن الـ Attack Surface بتاعتنا عشان نقدر نقلله.</p>
+<h3>Continuous Vulnerability Scanning</h3>
+<p>التهديدات السيبرانية بتتغير بسرعة رهيبة، وسيرفر آمن النهارده ممكن يبقى فيه ثغرة خطيرة بكرة! هنا بييجي دور الـ <strong>Vulnerability Scanners</strong>، اللي بتتابع نسخ البرامج على كل جهاز وتساعد في ترتيب أولويات الـ Patching.</p>
+<p>فيه نوعين من الـ Scans:</p>
+<ol>
+<li><strong>Unauthenticated Scans</strong>: بتحاول تجمع معلومات عن طريق التفاعل مع الجهاز من غير Login، ومحدودة جداً في المعلومات اللي بتجيبها.</li>
+<li><strong>Authenticated Scans</strong>: بتعمل Login فعلي للجهاز عشان تعرف بالظبط إيه النسخ المثبتة، وده بيدّي دقة أعلى بكتير.</li>
+</ol>
+<h3>Patching</h3>
+<p>الـ <strong>Patching</strong> هو الطريقة رقم واحد لمنع الاستغلال. حسب قايمة <strong>CIS Top 20 Version 7</strong>، معرفة البرامج (#2) والـ Continuous Patching (#3) من أهم البنود.</p>
+<p>مهم نفهم إن الـ Patching مش بس للبرامج، لازم يشمل:</p>
+<ul>
+<li>تحديثات نظام التشغيل (Operating System)</li>
+<li>تحديثات برامج السيرفرات</li>
+<li>تحديثات لمنع الـ Client-Side Exploits كمان</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+بعض التحديثات بتحتاج Reboot، وده ممكن يسبب توقف مؤقت للخدمة. لازم يكون عندك سياسة واضحة لمتى يستاهل الأمر إيقاف العمل عشان يتم الـ Patch بسرعة، خصوصاً في حالة ثغرة خطيرة (Emergency Patch).</p>
+</blockquote>
+<h3>Anti-Exploitation</h3>
+<p>لو حصل واستخدم مستخدم ملف فيه Exploit (زي ملف PDF خبيث)، إزاي هنعرف إن الحاجة دي حصلت أصلاً؟ هنا بييجي دور أدوات الـ <strong>Anti-Exploitation</strong> زي:</p>
+<ul>
+<li><strong>EMET</strong> (Enhanced Mitigation Experience Toolkit): كان بيشتغل على Windows لحد إصدار 8.1 / Server 2012 R2.</li>
+<li><strong>Exploit Guard</strong>: البديل الحديث في Windows 10 وما بعده.</li>
+</ul>
+<p>الميزة الكبيرة في الأدوات دي إنها مش بس بتوقف الـ Exploit، لكن كمان بتعمل <strong>Log</strong> بمحاولة الاستغلال. يعني حتى لو الهجوم اتوقف، الفريق الأمني (SOC) بيعرف إن فيه محاولة هجوم حصلت.</p>
+<h3>Windows Defender Exploit Guard</h3>
+<p>الـ Exploit Guard هو بديل EMET في Windows 10+ وبيتكون من 4 أجزاء أساسية:</p>
+<table>
+<thead>
+<tr>
+<th>الميزة</th>
+<th>الوظيفة</th>
+<th>الترخيص المطلوب</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Exploit Protection</td>
+<td>حماية تفصيلية للتطبيقات وتسجيل أي محاولة استغلال</td>
+<td>Home/Professional</td>
+</tr>
+<tr>
+<td>Controlled Folder Access</td>
+<td>منع الـ Ransomware من تشفير الملفات في &quot;Protected Folders&quot;</td>
+<td>Home/Professional</td>
+</tr>
+<tr>
+<td>Network Protection</td>
+<td>منع الاتصال بمواقع خبيثة باستخدام SmartScreen</td>
+<td>Enterprise E3</td>
+</tr>
+<tr>
+<td>Attack Surface Reduction</td>
+<td>منع تكتيكات الهجوم الشائعة عبر البريد والـ Scripts والـ Office</td>
+<td>Enterprise E5</td>
+</tr>
+</tbody></table>
+<h2>Virtualization-Based Security</h2>
+<h3>Windows Credential Guard</h3>
+<p>متاح في Windows 10+ Enterprise و Server 2016+. بيعزل الـ Credentials في الذاكرة باستخدام تقنية الـ Virtualization بتاعة الهارد وير نفسه. الهدف الأساسي إنه يمنع أدوات زي <strong>Mimikatz</strong> من الوصول للـ lsass.exe process الحقيقي وسرقة الباسورد.</p>
+<p>يحتاج المتطلبات دي:</p>
+<ul>
+<li>UEFI Native Mode</li>
+<li>64-bit Windows</li>
+<li>SLAT (Second Layer Address Translation)</li>
+<li>Virtualization (VT أو AMD-V)</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+حتى لو المهاجم وصل لأعلى صلاحية ممكنة (Administrator)، Credential Guard بيمنعه من قراءة الـ LSA Process الحقيقي، وده بيرفع صعوبة الـ Credential Dumping بشكل كبير جداً.</p>
+</blockquote>
+<h3>Microsoft Defender Application Guard</h3>
+<p>بيستخدم نفس فكرة الـ Hyper-V Isolation، لكن هنا بيتطبق على:</p>
+<ul>
+<li><strong>MS Edge Browser</strong>: أي موقع غير موثوق فيه بيتفتح في بيئة معزولة.</li>
+<li><strong>Office Applications</strong>: أي ملف Office جاي من الإنترنت أو مكان مشبوه بيتفتح جوه Virtual Machine منفصلة.</li>
+</ul>
+<h2>Host Firewalls</h2>
+<p>الـ <strong>Host Firewalls</strong> ممكن يكونوا من أقوى أدوات اكتشاف ومنع الهجمات، رغم إنهم مش أكتر حاجة مثيرة تكنولوجياً. بيقدروا يمنعوا:</p>
+<ul>
+<li>الـ Exploitation</li>
+<li>الـ Lateral Movement</li>
+<li>الـ Command and Control (C2)</li>
+<li>الـ Exfiltration</li>
+</ul>
+<p>المشكلة الأساسية فيهم إنهم بيولّدوا كمية بيانات هائلة، فلازم سياسة Logging دقيقة جداً تركز بس على الـ Ports الحساسة زي HTTP/HTTPS، SMB، SSH.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[Network Firewall Only] --&gt; B[Exploitation Not Stopped]
+    A --&gt; C[Lateral Movement Not Visible]
+    A --&gt; D[C2 Seen Only At Network Level]
+    E[Network Plus Host Firewalls] --&gt; F[Exploitation Prevented And Logged]
+    E --&gt; G[Lateral Movement Prevented And Logged]
+    E --&gt; H[C2 Stopped At Device Level]
+</code></pre>
+<p>الفايدة الكبيرة من الـ Host Firewall إنه بيحول كل جهاز لـ &quot;Security Sensor&quot; بذاته، فلو جهاز حاول يتواصل مع جهاز تاني في نفس الـ Subnet عن طريق SMB بشكل غير طبيعي، هيتسجل Log واضح بيوصف المحاولة دي بالظبط.</p>
+<h2>Preventing Installation</h2>
+<p>المرحلة دي بتركز على منع تثبيت الـ Malware، حتى لو المهاجم عدّى مرحلة الـ Exploitation.</p>
+<h3>Antivirus</h3>
+<p>الـ <strong>Antivirus</strong> من أقدم أدوات الحماية. تقليدياً كان بيعتمد على الـ <strong>Signatures</strong>، يعني بيتعرف على الملفات الخبيثة المعروفة بس. المشكلة إنه بيفشل مع:</p>
+<ul>
+<li>Malware غير معروف (Zero-Day)</li>
+<li>Malware مموّه (Obfuscated)</li>
+<li>Malware متغيّر (Polymorphic)</li>
+</ul>
+<p>المنتجات الحديثة بقت <strong>Signatureless</strong> وبتعتمد على الـ Machine Learning، يعني بتتعرف على خصائص الملف الخبيث بدل ما تدوّر على توقيع محدد.</p>
+<blockquote>
+<p>[!TIP]
+لو لقيت فيروس بإسم غريب مستني ما شفتوش قبل كده في بيئتك، أو موجود في مكان مش طبيعي، اعتبرها إشارة للتحقيق العميق حتى لو الاسم شكله عادي زي &quot;trojan.generic&quot;.</p>
+</blockquote>
+<h3>Application Control</h3>
+<p>من أفضل أدوات الـ Prevention والـ Detection. الفكرة الأساسية إنه بيشتغل بقايمة Allow List للبرامج المسموح بتشغيلها، وأي حاجة مش في القايمة بتتمنع أو على الأقل بيتعمل لها Log.</p>
+<p>طرق التطبيق:</p>
+<ul>
+<li><strong>Name-based</strong>: بالإسم</li>
+<li><strong>Path-based</strong>: بالمسار</li>
+<li><strong>Signature-based</strong>: بالتوقيع الرقمي</li>
+<li><strong>Hash-based</strong>: بالـ Hash</li>
+</ul>
+<p>أمثلة: <strong>AppLocker/WDAC</strong> في Windows، <strong>Gatekeeper</strong> في macOS، <strong>AppArmor/SELinux</strong> في Linux.</p>
+<h3>Application Control Bypass Methods</h3>
+<p>للأسف الـ Application Control مش حل مثالي 100%. المهاجمين بيتخطوه بطرق زي:</p>
+<table>
+<thead>
+<tr>
+<th>طريقة الـ Bypass</th>
+<th>الشرح</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Malicious Scripts</td>
+<td>بعض الحلول مش بتعتبر الـ Scripts &quot;برامج&quot; فبتتجاهلها</td>
+</tr>
+<tr>
+<td>Living off the Land</td>
+<td>استخدام أدوات موجودة أصلاً في السيستم زي rundll32.exe</td>
+</tr>
+<tr>
+<td>Code Injection</td>
+<td>حقن كود خبيث في Process شغال ومصرح له مسبقاً</td>
+</tr>
+<tr>
+<td>Path-based Bypass</td>
+<td>لو المهاجم قدر يكتب فوق ملف مسموح في نفس المسار</td>
+</tr>
+<tr>
+<td>Hash/Signature Bypass</td>
+<td>نظرياً ممكن، لكن يحتاج جهد ضخم جداً (Google استخدمت 6,610 سنة CPU Time عشان تعمل SHA1 Collision)</td>
+</tr>
+</tbody></table>
+<h3>File Integrity Monitoring</h3>
+<p>الـ <strong>FIM</strong> بيراقب الملفات والمجلدات دورياً عشان يتأكد إنه مفيش تعديلات غير متوقعة. بيتابع:</p>
+<ul>
+<li>الـ Hash والحجم</li>
+<li>الـ Owner/Group</li>
+<li>الصلاحيات (Permissions)</li>
+<li>أي ملفات جديدة اتضافت</li>
+</ul>
+<p>مثال عملي: لو مهاجم استغل موقع WordPress وحط ملف PHP خبيث (Web Shell) في <code>/var/www/html/</code>، الـ FIM هيكتشف الملف الجديد ده فوراً لأن ملفات الموقع مش المفروض تتغير كتير.</p>
+<h3>Catching Persistence</h3>
+<p>الـ Persistence هي طريقة المهاجم للحفاظ على وصوله للسيستم. أشهر الـ <strong>ASEPs</strong> (Auto Start Extensibility Points):</p>
+<ul>
+<li>Autorun Items</li>
+<li>Malicious Services</li>
+<li>Scheduled Tasks</li>
+<li>Browser Extensions</li>
+<li>سرقة Credentials صالحة</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+أداة <strong>Sysinternals Autoruns</strong> المجانية بتساعد كتير في اكتشاف الـ ASEPs المختلفة، وبتدعم التحقق من التوقيع الرقمي وربطها بـ VirusTotal.</p>
+</blockquote>
+<h3>Privileged Access Workstations</h3>
+<p>مبدأ الـ <strong>PAWS</strong> بسيط: المستخدم صاحب الصلاحية العالية (زي الـ Admin) لازم يستخدم جهاز منفصل تماماً لمهامه الإدارية، وميستخدمش حسابه الإداري من جهازه العادي أبداً. ليه؟ لأن لو الجهاز العادي اتخرق، الهاكر هياخد الـ Credentials الإدارية كمان، وده بيدّيه أول خطوة في الـ Privilege Escalation.</p>
+<h3>Windows Permissions and Privileges</h3>
+<p><strong>Permissions</strong> بتتحكم في مين يقدر يقرأ/يكتب ملفات ومجلدات معينة، وده مهم جداً لمنع الـ Privilege Escalation عن طريق منع الكتابة فوق ملفات النظام الأساسية.</p>
+<p><strong>Privileges</strong> بتتحكم في إيه المستخدم يقدر يعمله بعد الـ Login، زي:</p>
+<ul>
+<li>تحميل الـ Drivers</li>
+<li>عمل Debug للـ Processes</li>
+<li>عمل Backup و Restore للملفات</li>
+</ul>
+<h2>Command and Control Defenses</h2>
+<h3>EDR: Endpoint Detection and Response</h3>
+<p>الـ <strong>EDR</strong> زي &quot;Flight Data Recorder&quot; لكل Endpoint. بيسجل كل حاجة تقريباً: Processes، Services، DLLs، Files، Registry Keys، Network Connections. الميزة الأساسية إنه:</p>
+<ol>
+<li>بيدّي Visibility ضخمة لكل نشاط على الجهاز</li>
+<li>بيربط البيانات ببعضها ويعمل Timeline</li>
+<li><strong>الـ &quot;R&quot; (Response)</strong>: بيسمح للمحلل باتخاذ إجراء فوري زي عزل الجهاز، حذف ملفات، أو تشغيل Script للتحقيق</li>
+</ol>
+<p>من أشهر المنتجات: Carbon Black, CrowdStrike, SentinelOne, Cybereason.</p>
+<blockquote>
+<p>[!NOTE]
+فيه فئة أحدث اسمها <strong>XDR</strong> بتضيف بيانات الشبكة كمان مع بيانات الـ Endpoint.</p>
+</blockquote>
+<h2>Actions on Objectives Defenses</h2>
+<h3>Data Loss Prevention</h3>
+<p>الـ <strong>DLP</strong> بيركز على منع تسريب البيانات الحساسة في مراحل الـ Discovery والـ Collection والـ Exfiltration. بيستخدم Rules للتعرف على أنماط زي أرقام الـ Social Security أو بيانات بطاقات الائتمان.</p>
+<p>3 حالات استخدام رئيسية:</p>
+<ol>
+<li><strong>Non-malicious Insider</strong>: منع الأخطاء غير المقصودة للموظفين</li>
+<li><strong>Malicious Insider</strong>: اكتشاف موظف بينوي يسرق أو يدمر بيانات</li>
+<li><strong>Malicious Outsider</strong>: منع المهاجم الخارجي من تصدير البيانات</li>
+</ol>
+<h3>User and Entity Behavior Analysis</h3>
+<p>الـ <strong>UEBA</strong> بيعتمد على الـ Data Science والإحصاء لاكتشاف السلوك الشاذ (Anomalies). الفرضية الأساسية: الشيء الغريب أقرب للشر، لكن مش كل شيء غريب معناه شر بالضرورة، لازم خبرة بشرية عشان تفرق.</p>
+<h3>Audit Policies and Logging</h3>
+<p>الـ <strong>Logging</strong> المركزي من أهم أدوات الدفاع على الإطلاق. بيشمل:</p>
+<ul>
+<li><strong>Event Logs</strong>: سجل بكل الأحداث اللي حصلت</li>
+<li><strong>Audit Policies</strong>: بتتحكم في إيه اللي بيتسجل وإيه اللي لأ</li>
+</ul>
+<p>هنغطي الموضوع ده بتفصيل أكبر في الـ Modules الجاية.</p>
+<h2>Summary Table: Kill Chain vs Defenses</h2>
+<table>
+<thead>
+<tr>
+<th>مرحلة الـ Kill Chain</th>
+<th>الأدوات الدفاعية</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Exploitation</td>
+<td>Network Scanning, Vulnerability Scanning, Patching, Anti-Exploitation</td>
+</tr>
+<tr>
+<td>Installation</td>
+<td>Hardening, Antivirus, FIM, PAWS, Application Control</td>
+</tr>
+<tr>
+<td>Command &amp; Control</td>
+<td>Host Firewalls, HIDS/HIPS, EDR</td>
+</tr>
+<tr>
+<td>Actions on Objectives</td>
+<td>Auditing, UEBA, Encryption, Logging, DLP</td>
+</tr>
+</tbody></table>
+<h2>Key Notes</h2>
+<blockquote>
+<p>[!WARNING]
+الـ Antivirus مش حل مثالي أبداً ضد مهاجمين محترفين، بس ده مش سبب إنك تلغيه — لسه بيوفر حماية قوية ضد الـ Commodity Malware اليومي.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Application Control بيمنع تنفيذ الملفات بس مش كتابتها على الهارد ديسك. يعني الملف الخبيث ممكن يتكتب على الجهاز لكن مش هيقدر يتشغل.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+كل ما زودت عدد الـ &quot;Traps&quot; في كل مرحلة من الـ Kill Chain، كل ما المهاجم اضطر يبطّئ، وده بيدّيك وقت أكتر عشان تمسكه.</p>
+</blockquote>
+<h2>Summary</h2>
+<ul>
+<li>الـ Defense in Depth معناها طبقات متعددة من الحماية، مش الاعتماد على أداة واحدة</li>
+<li>مرحلة الـ Exploitation بتتمنع بالـ Scanning, Patching, Anti-Exploitation</li>
+<li>مرحلة الـ Installation بتتمنع بالـ AV, Application Control, FIM, PAWS</li>
+<li>مرحلة الـ C2 بتتمنع/تتكتشف بالـ Host Firewalls و EDR</li>
+<li>مرحلة الـ Actions on Objectives بتتمنع بالـ DLP, UEBA, Logging</li>
+<li>كل أداة دفاعية ليها نقاط قوة وضعف، ومفيش أداة واحدة كفاية بمفردها</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how we build a multi-layered defense strategy (Defense in Depth) on endpoints, and you&#39;ll get to know each defensive tool that maps to the stages of the Kill Chain, from preventing the initial exploitation to detecting post-compromise activity.</p>
+</blockquote>
+
+</li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#virtualization-based-security">Virtualization-Based Security</a><ul>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#windows-credential-guard">Windows Credential Guard</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#microsoft-defender-application-guard">Microsoft Defender Application Guard</a></li>
+</ul>
+</li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#host-firewalls">Host Firewalls</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#preventing-installation">Preventing Installation</a><ul>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#antivirus">Antivirus</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#application-control">Application Control</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#application-control-bypass-methods">Application Control Bypass Methods</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#file-integrity-monitoring">File Integrity Monitoring</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#catching-persistence">Catching Persistence</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#privileged-access-workstations">Privileged Access Workstations</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#windows-permissions-and-privileges">Windows Permissions and Privileges</a></li>
+</ul>
+</li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#command-and-control-defenses">Command and Control Defenses</a><ul>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#edr-endpoint-detection-and-response">EDR: Endpoint Detection and Response</a></li>
+</ul>
+</li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#actions-on-objectives-defenses">Actions on Objectives Defenses</a><ul>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#data-loss-prevention">Data Loss Prevention</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#user-and-entity-behavior-analysis">User and Entity Behavior Analysis</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#audit-policies-and-logging">Audit Policies and Logging</a></li>
+</ul>
+</li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#summary-table-kill-chain-vs-defenses">Summary Table: Kill Chain vs Defenses</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#key-notes">Key Notes</a></li>
+<li><a href="notes/sec450/endpoint-defense-in-depth/#summary">Summary</a></li>
+</ul>
+<h2>Introduction</h2>
+<p>In this section, we&#39;ll talk about &quot;Endpoint Defense In Depth,&quot; meaning how we protect endpoints (such as laptops, servers, and devices) using more than one defensive layer at the same time. The core idea is that a single layer of defense is never enough against a skilled attacker. We need multiple layers, with each layer covering a specific stage of the attack.</p>
+<p>We&#39;ll use the <strong>Kill Chain</strong> perspective to understand exactly where each defensive tool operates and what kind of attack it stops or detects. The ultimate goal is to make the attacker face a &quot;trap&quot; at every step, which slows them down and gives us more time to catch them before they reach their objective.</p>
+<h2>Why One Layer Is Never Enough</h2>
+<p>Imagine you have a house with just one door and no fences, cameras, or alarm systems. If someone breaks the door, they&#39;re in and can roam the whole house easily. The same applies to endpoint security. If you rely only on antivirus, for example, and the attacker manages to get past it, there&#39;s nothing else to stop them.</p>
+<p>That&#39;s why the <strong>Defense in Depth</strong> strategy is built on the principle that each defensive layer covers the weakness of the layer before it. If something fails at prevention, there&#39;s another layer that detects that something went wrong.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Recon] --&gt; B[Weaponize]
+    B --&gt; C[Delivery]
+    C --&gt; D[Exploitation]
+    D --&gt; E[Installation]
+    E --&gt; F[Command and Control]
+    F --&gt; G[Actions on Objectives]
+</code></pre>
+<p>Each of these stages has its own dedicated defensive tools, and we&#39;ll explain them one by one.</p>
+<h2>Preventing Exploitation</h2>
+<p>This stage focuses on preventing the attacker from exploiting any vulnerability in the system in the first place. There are four main tools here: Network Scanning, Vulnerability Scanning, Patching, and Anti-Exploitation.</p>
+<h3>Network Scanning and Software Inventory</h3>
+<p>The first step in preventing any exploitation is knowing what&#39;s actually running in your environment. You can&#39;t protect something you don&#39;t know exists! There are two ways to collect this information:</p>
+<ul>
+<li><strong>Inventory Systems</strong>: they periodically log in to every machine, build a list of installed software, and store it in a central database.</li>
+<li><strong>Network Scanning</strong>: using tools such as <strong>Nmap</strong>, you probe machines over the network itself, see which ports are open, grab the banners of running services, and try to guess the operating system.</li>
+</ul>
+<p>Combining both methods gives us a complete picture of our attack surface so we can reduce it.</p>
+<h3>Continuous Vulnerability Scanning</h3>
+<p>Cyber threats change incredibly fast, and a server that&#39;s secure today might have a critical vulnerability tomorrow! This is where <strong>Vulnerability Scanners</strong> come in: they track the software versions on every machine and help prioritize patching.</p>
+<p>There are two types of scans:</p>
+<ol>
+<li><strong>Unauthenticated Scans</strong>: they try to gather information by interacting with the machine without logging in, and they are very limited in the information they can get.</li>
+<li><strong>Authenticated Scans</strong>: they actually log in to the machine to find out exactly which versions are installed, which gives much higher accuracy.</li>
+</ol>
+<h3>Patching</h3>
+<p><strong>Patching</strong> is the number one way to prevent exploitation. According to the <strong>CIS Top 20 Version 7</strong> list, knowing your software (#2) and Continuous Patching (#3) are among the most important controls.</p>
+<p>It&#39;s important to understand that patching isn&#39;t just for applications; it must include:</p>
+<ul>
+<li>Operating system updates</li>
+<li>Server software updates</li>
+<li>Updates to prevent client-side exploits as well</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+Some updates require a reboot, which can cause temporary service downtime. You need a clear policy for when it&#39;s worth stopping work to apply a patch quickly, especially in the case of a critical vulnerability (Emergency Patch).</p>
+</blockquote>
+<h3>Anti-Exploitation</h3>
+<p>If a user does open a file containing an exploit (such as a malicious PDF file), how will we even know it happened? This is where <strong>Anti-Exploitation</strong> tools come in, such as:</p>
+<ul>
+<li><strong>EMET</strong> (Enhanced Mitigation Experience Toolkit): it ran on Windows up to version 8.1 / Server 2012 R2.</li>
+<li><strong>Exploit Guard</strong>: the modern replacement in Windows 10 and later.</li>
+</ul>
+<p>The big advantage of these tools is that they don&#39;t just stop the exploit; they also create a <strong>Log</strong> of the exploitation attempt. So even if the attack was stopped, the security team (SOC) knows that an attack attempt took place.</p>
+<h3>Windows Defender Exploit Guard</h3>
+<p>Exploit Guard is the replacement for EMET in Windows 10+ and consists of 4 main components:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Function</th>
+<th>Required License</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Exploit Protection</td>
+<td>Granular protection for applications and logging of any exploitation attempt</td>
+<td>Home/Professional</td>
+</tr>
+<tr>
+<td>Controlled Folder Access</td>
+<td>Prevents ransomware from encrypting files in &quot;Protected Folders&quot;</td>
+<td>Home/Professional</td>
+</tr>
+<tr>
+<td>Network Protection</td>
+<td>Blocks connections to malicious websites using SmartScreen</td>
+<td>Enterprise E3</td>
+</tr>
+<tr>
+<td>Attack Surface Reduction</td>
+<td>Blocks common attack tactics delivered through email, scripts, and Office</td>
+<td>Enterprise E5</td>
+</tr>
+</tbody></table>
+<h2>Virtualization-Based Security</h2>
+<h3>Windows Credential Guard</h3>
+<p>Available in Windows 10+ Enterprise and Server 2016+. It isolates credentials in memory using the hardware&#39;s own virtualization technology. The main goal is to prevent tools like <strong>Mimikatz</strong> from reaching the real lsass.exe process and stealing passwords.</p>
+<p>It requires the following:</p>
+<ul>
+<li>UEFI Native Mode</li>
+<li>64-bit Windows</li>
+<li>SLAT (Second Layer Address Translation)</li>
+<li>Virtualization (VT or AMD-V)</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+Even if the attacker reaches the highest possible privilege (Administrator), Credential Guard prevents them from reading the real LSA process, which makes credential dumping significantly harder.</p>
+</blockquote>
+<h3>Microsoft Defender Application Guard</h3>
+<p>It uses the same Hyper-V isolation idea, but here it is applied to:</p>
+<ul>
+<li><strong>MS Edge Browser</strong>: any untrusted website opens in an isolated environment.</li>
+<li><strong>Office Applications</strong>: any Office file coming from the internet or a suspicious location opens inside a separate virtual machine.</li>
+</ul>
+<h2>Host Firewalls</h2>
+<p><strong>Host Firewalls</strong> can be among the most powerful tools for detecting and preventing attacks, even though they aren&#39;t the most exciting technology. They can block:</p>
+<ul>
+<li>Exploitation</li>
+<li>Lateral Movement</li>
+<li>Command and Control (C2)</li>
+<li>Exfiltration</li>
+</ul>
+<p>Their main problem is that they generate a huge amount of data, so you need a very precise logging policy that focuses only on sensitive ports such as HTTP/HTTPS, SMB, and SSH.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[Network Firewall Only] --&gt; B[Exploitation Not Stopped]
+    A --&gt; C[Lateral Movement Not Visible]
+    A --&gt; D[C2 Seen Only At Network Level]
+    E[Network Plus Host Firewalls] --&gt; F[Exploitation Prevented And Logged]
+    E --&gt; G[Lateral Movement Prevented And Logged]
+    E --&gt; H[C2 Stopped At Device Level]
+</code></pre>
+<p>The big benefit of a host firewall is that it turns every machine into a &quot;Security Sensor&quot; in its own right. So if a machine tries to communicate abnormally with another machine on the same subnet over SMB, a clear log is recorded describing exactly that attempt.</p>
+<h2>Preventing Installation</h2>
+<p>This stage focuses on preventing malware from being installed, even if the attacker has gotten past the exploitation stage.</p>
+<h3>Antivirus</h3>
+<p><strong>Antivirus</strong> is one of the oldest protection tools. Traditionally, it relied on <strong>Signatures</strong>, meaning it only recognized known malicious files. The problem is that it fails against:</p>
+<ul>
+<li>Unknown malware (Zero-Day)</li>
+<li>Obfuscated malware</li>
+<li>Polymorphic malware</li>
+</ul>
+<p>Modern products have become <strong>Signatureless</strong> and rely on machine learning, meaning they recognize the characteristics of a malicious file instead of looking for a specific signature.</p>
+<blockquote>
+<p>[!TIP]
+If you find a virus with an unusual name that you&#39;ve never seen before in your environment, or one located somewhere abnormal, treat it as a signal for a deep investigation, even if the name looks ordinary, like &quot;trojan.generic&quot;.</p>
+</blockquote>
+<h3>Application Control</h3>
+<p>One of the best tools for both prevention and detection. The core idea is that it works with an allow list of programs that are permitted to run, and anything not on the list is blocked, or at least logged.</p>
+<p>Enforcement methods:</p>
+<ul>
+<li><strong>Name-based</strong>: by name</li>
+<li><strong>Path-based</strong>: by path</li>
+<li><strong>Signature-based</strong>: by digital signature</li>
+<li><strong>Hash-based</strong>: by hash</li>
+</ul>
+<p>Examples: <strong>AppLocker/WDAC</strong> on Windows, <strong>Gatekeeper</strong> on macOS, <strong>AppArmor/SELinux</strong> on Linux.</p>
+<h3>Application Control Bypass Methods</h3>
+<p>Unfortunately, application control isn&#39;t a 100% perfect solution. Attackers get around it in ways such as:</p>
+<table>
+<thead>
+<tr>
+<th>Bypass Method</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Malicious Scripts</td>
+<td>Some solutions don&#39;t consider scripts to be &quot;programs,&quot; so they ignore them</td>
+</tr>
+<tr>
+<td>Living off the Land</td>
+<td>Using tools that already exist on the system, such as rundll32.exe</td>
+</tr>
+<tr>
+<td>Code Injection</td>
+<td>Injecting malicious code into a running process that is already allowed</td>
+</tr>
+<tr>
+<td>Path-based Bypass</td>
+<td>If the attacker can overwrite an allowed file in the same path</td>
+</tr>
+<tr>
+<td>Hash/Signature Bypass</td>
+<td>Possible in theory, but requires an enormous effort (Google used 6,610 years of CPU time to produce a SHA1 collision)</td>
+</tr>
+</tbody></table>
+<h3>File Integrity Monitoring</h3>
+<p><strong>FIM</strong> periodically monitors files and folders to make sure there are no unexpected modifications. It tracks:</p>
+<ul>
+<li>The hash and size</li>
+<li>The owner/group</li>
+<li>Permissions</li>
+<li>Any new files that were added</li>
+</ul>
+<p>A practical example: if an attacker exploits a WordPress site and drops a malicious PHP file (a web shell) in <code>/var/www/html/</code>, FIM will detect that new file immediately, because the site&#39;s files aren&#39;t supposed to change much.</p>
+<h3>Catching Persistence</h3>
+<p>Persistence is the attacker&#39;s way of keeping their access to the system. The most common <strong>ASEPs</strong> (Auto Start Extensibility Points):</p>
+<ul>
+<li>Autorun Items</li>
+<li>Malicious Services</li>
+<li>Scheduled Tasks</li>
+<li>Browser Extensions</li>
+<li>Stealing valid credentials</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+The free <strong>Sysinternals Autoruns</strong> tool helps a lot in discovering the various ASEPs, and it supports digital signature verification and VirusTotal lookups.</p>
+</blockquote>
+<h3>Privileged Access Workstations</h3>
+<p>The <strong>PAWS</strong> principle is simple: a highly privileged user (such as an admin) must use a completely separate machine for administrative tasks and should never use their admin account from their regular machine. Why? Because if the regular machine is compromised, the hacker gets the administrative credentials too, which gives them the first step toward privilege escalation.</p>
+<h3>Windows Permissions and Privileges</h3>
+<p><strong>Permissions</strong> control who can read/write specific files and folders, which is very important for preventing privilege escalation by blocking writes to core system files.</p>
+<p><strong>Privileges</strong> control what a user can do after logging in, such as:</p>
+<ul>
+<li>Loading drivers</li>
+<li>Debugging processes</li>
+<li>Backing up and restoring files</li>
+</ul>
+<h2>Command and Control Defenses</h2>
+<h3>EDR: Endpoint Detection and Response</h3>
+<p><strong>EDR</strong> is like a &quot;Flight Data Recorder&quot; for every endpoint. It records almost everything: processes, services, DLLs, files, registry keys, and network connections. Its main advantages are that it:</p>
+<ol>
+<li>Provides huge visibility into all activity on the machine</li>
+<li>Correlates the data and builds a timeline</li>
+<li><strong>The &quot;R&quot; (Response)</strong>: lets the analyst take immediate action, such as isolating the machine, deleting files, or running an investigation script</li>
+</ol>
+<p>Among the best-known products: Carbon Black, CrowdStrike, SentinelOne, Cybereason.</p>
+<blockquote>
+<p>[!NOTE]
+There&#39;s a newer category called <strong>XDR</strong> that adds network data alongside endpoint data.</p>
+</blockquote>
+<h2>Actions on Objectives Defenses</h2>
+<h3>Data Loss Prevention</h3>
+<p><strong>DLP</strong> focuses on preventing sensitive data leakage during the Discovery, Collection, and Exfiltration stages. It uses rules to recognize patterns such as Social Security numbers or credit card data.</p>
+<p>3 main use cases:</p>
+<ol>
+<li><strong>Non-malicious Insider</strong>: preventing unintentional employee mistakes</li>
+<li><strong>Malicious Insider</strong>: detecting an employee who intends to steal or destroy data</li>
+<li><strong>Malicious Outsider</strong>: preventing an external attacker from exporting data</li>
+</ol>
+<h3>User and Entity Behavior Analysis</h3>
+<p><strong>UEBA</strong> relies on data science and statistics to detect abnormal behavior (anomalies). The core assumption: something unusual is more likely to be malicious, but not everything unusual is necessarily malicious; human expertise is needed to tell the difference.</p>
+<h3>Audit Policies and Logging</h3>
+<p>Centralized <strong>Logging</strong> is one of the most important defensive tools of all. It includes:</p>
+<ul>
+<li><strong>Event Logs</strong>: a record of every event that occurred</li>
+<li><strong>Audit Policies</strong>: they control what gets logged and what doesn&#39;t</li>
+</ul>
+<p>We&#39;ll cover this topic in more detail in the upcoming modules.</p>
+<h2>Summary Table: Kill Chain vs Defenses</h2>
+<table>
+<thead>
+<tr>
+<th>Kill Chain Stage</th>
+<th>Defensive Tools</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Exploitation</td>
+<td>Network Scanning, Vulnerability Scanning, Patching, Anti-Exploitation</td>
+</tr>
+<tr>
+<td>Installation</td>
+<td>Hardening, Antivirus, FIM, PAWS, Application Control</td>
+</tr>
+<tr>
+<td>Command &amp; Control</td>
+<td>Host Firewalls, HIDS/HIPS, EDR</td>
+</tr>
+<tr>
+<td>Actions on Objectives</td>
+<td>Auditing, UEBA, Encryption, Logging, DLP</td>
+</tr>
+</tbody></table>
+<h2>Key Notes</h2>
+<blockquote>
+<p>[!WARNING]
+Antivirus is never a perfect solution against skilled attackers, but that&#39;s no reason to get rid of it — it still provides strong protection against everyday commodity malware.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+Application control only prevents files from being executed, not from being written to the hard disk. In other words, a malicious file can be written to the machine, but it won&#39;t be able to run.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+The more &quot;traps&quot; you add at each stage of the Kill Chain, the more the attacker is forced to slow down, which gives you more time to catch them.</p>
+</blockquote>
+<h2>Summary</h2>
+<ul>
+<li>Defense in Depth means multiple layers of protection, not relying on a single tool</li>
+<li>The exploitation stage is prevented with scanning, patching, and anti-exploitation</li>
+<li>The installation stage is prevented with AV, application control, FIM, and PAWS</li>
+<li>The C2 stage is prevented/detected with host firewalls and EDR</li>
+<li>The Actions on Objectives stage is prevented with DLP, UEBA, and logging</li>
+<li>Every defensive tool has strengths and weaknesses, and no single tool is enough on its own</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/endpoint-attack-tactics/"><small>Previous</small>Endpoint Attack Tactics</a>
+        <a class="next" href="notes/sec450/file-contents-and-identification/"><small>Next</small>File Contents and Identification</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

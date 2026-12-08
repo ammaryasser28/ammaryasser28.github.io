@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOC Overview | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what a SOC (Security Operations Center) is and how it works, and the essential components that make it work properly — from People,…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/soc-overview/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/soc-overview/">
+<meta property="og:title" content="SOC Overview | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what a SOC (Security Operations Center) is and how it works, and the essential components that make it work properly — from People,…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/soc-overview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SOC Overview, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"SOC Overview","description":"You'll understand what a SOC (Security Operations Center) is and how it works, and the essential components that make it work properly — from People,…","url":"https://ammaryasser28.github.io/notes/sec450/soc-overview/","image":"https://ammaryasser28.github.io/og/sec450/soc-overview.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-05-10","datePublished":"2026-04-16"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"SOC Overview","item":"https://ammaryasser28.github.io/notes/sec450/soc-overview/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">SOC Overview</li></ol></nav>
+      <header class="note-head"><h1>SOC Overview</h1>
+        <p class="meta">SANS SEC450 · 450.1 - Blue Team Tools and Operation · Note 6 of 23 · Updated <time datetime="2026-05-10">10 May 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إيه هو الـ SOC (Security Operations Center) وإزاي بيشتغل، وإيه المكونات الأساسية اللي بتخليه يشتغل صح — من People وProcess وTechnology، وصولاً للـ Org Charts والـ Metrics.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>الـ SOC هو المركز اللي بيتم فيه مراقبة وتحليل والرد على التهديدات السيبرانية في المنظمة. مش مجرد غرفة بملشات وشاشات — ده نظام متكامل من الناس والأدوات والعمليات.</p>
+<p>الهدف الرئيسي بيتلخص في جملة واحدة من الـ Cyberwire:</p>
+<blockquote>
+<p><strong>&quot;Reduce the probability of material impact to my organization due to a cyber event.&quot;</strong></p>
+</blockquote>
+<p>يعني مش هدفنا نعمل network مثالي مينفعش يتاخترق — ده مستحيل. هدفنا نقلل تأثير أي هجوم قد يحصل.</p>
+<hr>
+<h2>المكونات الثلاثة للـ SOC</h2>
+<p>الـ SOC بيقوم على <strong>3 أرجل</strong> — لو واحدة وقعت، الكرسي وقع:</p>
+<h3>1. People (الناس)</h3>
+<p>الناس هم القلب النابض للـ SOC. مفيش Technology أو Process تعوض عن فريق مُدرَّب وسعيد ومتحفز. اختيار الناس الصح ممكن يصنع أو يدمر الفريق.</p>
+<h3>2. Process (العملية)</h3>
+<p>الـ Process هو التسلسل المحدد من الخطوات اللي بيعمله الناس. بيحدد <strong>إيه</strong> اللي بيتعمل و<strong>إزاي</strong> بيتعمل. بدون Process واضح، كل واحد بيشتغل بطريقته وبتلاقي نتائج مختلفة.</p>
+<h3>3. Technology (التكنولوجيا)</h3>
+<p>التكنولوجيا هي الـ Multiplier — بتخلي الناس أكثر قدرة وأسرع. لكن مهم تعرف: الـ Technology مش بديل للناس، هي أداة في إيد الناس.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[People] --&gt; D[Effective SOC Defense]
+    B[Process] --&gt; D
+    C[Technology] --&gt; D
+    D --&gt; E[Reduced Risk to Organization]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Technology مش بتحل محل الـ People. لو الـ Analyst بيعمل شغل ممكن الـ Automation تعمله، يبقى الـ Analyst مش بيشتغل صح من الأساس.</p>
+</blockquote>
+<hr>
+<h2>الأسئلة الأربعة لتحديد المهمة</h2>
+<p>من كتاب &quot;Crafting the Infosec Playbook&quot; — 4 أسئلة لازم كل SOC يجاوب عليهم:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>السؤال</th>
+<th>الهدف منه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>What are we trying to protect?</strong></td>
+<td>تحديد الـ Assets الحيوية</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>What are the threats?</strong></td>
+<td>فهم المهاجمين وأساليبهم</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>How do we detect them?</strong></td>
+<td>اختيار الـ Tools والـ Sensors المناسبة</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>How will we respond?</strong></td>
+<td>تجهيز خطط الرد والـ Playbooks</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+مش كفاية تقول &quot;بنحمي بيانات الشركة من APTs&quot; — لازم تعرف <strong>أي</strong> APTs، <strong>إزاي</strong> بيهاجموا، <strong>أي</strong> بيانات بالظبط، <strong>فين</strong> بتتخزن. كلما زادت التفاصيل، زادت فرص النجاح.</p>
+</blockquote>
+<hr>
+<h2>SOC Charter والـ Steering Committee</h2>
+<h3>SOC Charter</h3>
+<p>الـ Charter هو الوثيقة التأسيسية للـ SOC — زي الدستور. بيحدد:</p>
+<ul>
+<li><strong>Constituency</strong>: مين اللي بنحميه؟</li>
+<li><strong>Services</strong>: إيه الخدمات اللي بنقدمها؟</li>
+<li><strong>Scope</strong>: إيه حدود صلاحياتنا؟</li>
+<li><strong>Mission Statement</strong>: جملة مختصرة توضح هدف الفريق</li>
+<li><strong>Organizational Structure</strong>: إزاي الفريق منظم؟</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+الـ Charter مش وثيقة جامدة — هي وثيقة حية (Living Document) لازم تتحدث مع تطور التهديدات والمنظمة.</p>
+</blockquote>
+<h3>Steering Committee</h3>
+<p>الـ Steering Committee هو اجتماع دوري مع Stakeholders الأساسيين في المنظمة. هدفه:</p>
+<ul>
+<li>التأكد إن الـ SOC شاغل وقته في اللي يهم المنظمة فعلاً</li>
+<li>محاذاة قدرات الـ SOC مع احتياجات البيزنس</li>
+<li>مناقشة الـ Risk Priorities</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[Business Leadership] --&gt; B[Steering Committee]
+    C[SOC Team] --&gt; B
+    B --&gt; D[Aligned SOC Charter]
+    D --&gt; E[Right Controls Deployed]
+    D --&gt; F[Right Metrics Tracked]
+</code></pre>
+<hr>
+<h2>Risk Appetite</h2>
+<h3>إيه هو الـ Risk Appetite؟</h3>
+<p>الـ Risk Appetite هو مقدار المخاطرة اللي المنظمة مستعدة تتقبله. مش كل المنظمات زي بعض:</p>
+<table>
+<thead>
+<tr>
+<th>نوع المنظمة</th>
+<th>Risk Appetite</th>
+<th>المتوقع</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Military / Government</td>
+<td>منخفض جداً</td>
+<td>Controls صارمة جداً</td>
+</tr>
+<tr>
+<td>Hospital / Healthcare</td>
+<td>منخفض</td>
+<td>بيانات مرضى حساسة جداً</td>
+</tr>
+<tr>
+<td>Enterprise Company</td>
+<td>متوسط</td>
+<td>Balance بين Security وProductivity</td>
+</tr>
+<tr>
+<td>Startup جديد</td>
+<td>مرتفع</td>
+<td>السرعة أهم من الأمان في البداية</td>
+</tr>
+</tbody></table>
+<h3>Risk Appetite Meets Reality — مثال عملي</h3>
+<p>تخيل بتشتغل في شركة أدوية. في ماكينة إنتاج بتشغل Windows XP ومش ممكن تتغير لأسباب قانونية. الماكينة دي بتستخدم FTP مش مشفر وبيها Web Server قديم.</p>
+<p><strong>الحل المغلوط:</strong> تقول للإدارة &quot;الماكينة دي خطرة جداً، لازم نوقفها.&quot;<br>← الرد: &quot;الماكينة دي بتنتج X دولار في الساعة، لأ!&quot;</p>
+<p><strong>الحل الصح:</strong> تطبّق <strong>Compensating Controls</strong> من برّة الجهاز:</p>
+<ul>
+<li>Network Firewall يقفل كل البورتات إلا اللي محتاجها</li>
+<li>Antivirus Network Appliance يفحص الـ Traffic</li>
+<li>Web Application Firewall للـ Web Server القديم</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+دورك كـ Blue Team مش إنك ترفض كل خطر — دورك إنك تفهم الخطر وتشرحه للإدارة وتقترح حلول عملية تتناسب مع متطلبات البيزنس.</p>
+</blockquote>
+<hr>
+<h2>Blue Team Truths</h2>
+<h3>Blue Team Truth #1: الاختراق سيحصل</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Attack Happens] --&gt; B{Detected Early?}
+    B --&gt;|Yes| C[Attacker Fails to Complete Mission]
+    B --&gt;|No| D[Full Breach - Expensive Damage]
+    C --&gt; E[Low Cost Recovery]
+    D --&gt; F[High Cost Recovery + Reputation Damage]
+</code></pre>
+<p>الحقيقة المرة: مفيش دفاع كامل 100%. اللي بيفرق بين SOC كويس وSOC مش كويس هو <strong>سرعة الكشف والرد</strong>.</p>
+<h3>Blue Team Truth #2: الشركة مش موجودة عشان تكون آمنة</h3>
+<p>الـ Cybersecurity هي وظيفة &quot;Loss Prevention&quot; — زي الأمن في المحل. تخيل محل بيعمل تفتيش TSA عند الدخول والخروج — مش هيبيع حاجة!</p>
+<p>اللي عليك تعمله:</p>
+<ul>
+<li>تفهم الـ Risk اللي الشركة مستعدة تتقبله</li>
+<li>توازن بين الأمان ومتطلبات الإنتاجية</li>
+<li>تبلّغ الإدارة بالمخاطر الحقيقية بشكل واضح</li>
+</ul>
+<hr>
+<h2>هيكل الـ SOC والـ Org Chart</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[SOC Lead] --&gt; B[Analysts - Tier 1]
+    A --&gt; C[Analysts - Tier 2 and 3 / SMEs]
+    A --&gt; D[Detection Engineering]
+    A --&gt; E[Incident Response]
+    A --&gt; F[Engineering and Infrastructure]
+    
+    G[SOC-Adjacent Functions] --&gt; H[Threat Intelligence]
+    G --&gt; I[Forensics]
+    G --&gt; J[Vulnerability Management]
+    G --&gt; K[Pen Testing / Red Teams]
+</code></pre>
+<p>مفيش هيكل &quot;مثالي&quot; — كل منظمة بتختار الهيكل اللي بيناسبها. المهم إن الفريق كله يشتغل مع بعض بكفاءة.</p>
+<hr>
+<h2>Tiered vs Tierless SOCs</h2>
+<h3>Tiered SOC (المستويات)</h3>
+<p>الـ Tiered SOC فيه مستويات محددة:</p>
+<table>
+<thead>
+<tr>
+<th>المستوى</th>
+<th>المسمى</th>
+<th>المهام</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Tier 1</strong></td>
+<td>Entry Level Analyst</td>
+<td>Initial Triage، فتح Tickets</td>
+</tr>
+<tr>
+<td><strong>Tier 2</strong></td>
+<td>Mid-Level Analyst</td>
+<td>تحليل أعمق، تحديد نطاق الهجوم</td>
+</tr>
+<tr>
+<td><strong>Tier 3</strong></td>
+<td>Senior Analyst / SME</td>
+<td>تحليل معقد، Threat Hunting، تطوير المنهجية</td>
+</tr>
+</tbody></table>
+<p><strong>مميزات:</strong> مسار واضح للترقي، عمليات منظمة.<br><strong>عيوب:</strong> ممكن يكون محدود للغاية ويؤدي لـ Burnout وارتفاع معدل الاستقالات.</p>
+<h3>Tierless SOC (بدون مستويات)</h3>
+<p>الكل يشتغل مع بعض على كل حاجة — حسب قدراتهم.</p>
+<p><strong>مميزات:</strong> تعلم أسرع، محللين أكثر سعادة، Retention أحسن.<br><strong>عيوب:</strong> محتاج انضباط ذاتي أعلى وإدارة أذكى للـ Alerts.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Alert Comes In] --&gt; B{Tiered SOC}
+    B --&gt; C[Tier 1 handles first]
+    C --&gt; D[Escalate to Tier 2]
+    D --&gt; E[Maybe escalate to Tier 3]
+    
+    A --&gt; F{Tierless SOC}
+    F --&gt; G[Any analyst picks it up based on capability]
+    G --&gt; H[Collaboration as needed]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+استطلاعات الطلاب في SANS بتظهر إن أكتر من نص المنظمات بتشتغل بنموذج Tierless أو قريب منه.</p>
+</blockquote>
+<hr>
+<h2>خطوات عمل الـ SOC</h2>
+<p>الـ SOC بيشتغل في 5 خطوات أساسية:</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[1. Collection] --&gt; B[2. Detection]
+    B --&gt; C[3. Triage]
+    C --&gt; D[4. Investigation / Analysis]
+    D --&gt; E[5. Incident Response]
+    E --&gt; F[Continuous Improvement]
+    F --&gt; A
+</code></pre>
+<h3>شرح كل خطوة</h3>
+<p><strong>1. Collection (جمع البيانات)</strong>
+جمع الـ Logs والـ Network Traffic والـ Endpoint Events من كل مكان في الشبكة.</p>
+<p><strong>2. Detection (الكشف)</strong>
+مراقبة البيانات المجموعة واكتشاف الأنشطة المشبوهة باستخدام SIEM، IDS، Threat Intelligence، وقواعد التحليل.</p>
+<p><strong>3. Triage (الفرز والترتيب)</strong>
+ترتيب الـ Alerts حسب الأولوية — مين اللي أخطر ويحتاج تتعامل معاه الأول؟</p>
+<p><strong>4. Investigation (التحقيق)</strong>
+التعمق في الـ Alert عشان تحدد: هل ده True Positive؟ إيه اللي حصل؟ ما مدى الضرر؟</p>
+<p><strong>5. Incident Response (الرد على الحوادث)</strong>
+Contain الهجوم، Eradicate التهديد، Recover الأنظمة، وتوثيق كل حاجة للتعلم منها.</p>
+<blockquote>
+<p>[!TIP]
+معظم المحللين الجدد بيقضوا وقتهم في الـ Triage والـ Investigation. لكن المحللين المتميزين بيفهموا الـ Collection والـ Detection برضو — عشان يقدروا يحسّنوا العملية كلها.</p>
+</blockquote>
+<hr>
+<h2>وظائف الـ SOC Core vs Specialty</h2>
+<h3>Core SOC Functions (الوظائف الأساسية)</h3>
+<table>
+<thead>
+<tr>
+<th>الوظيفة</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Data Collection</strong></td>
+<td>جمع بيانات الشبكة والـ Endpoints</td>
+</tr>
+<tr>
+<td><strong>Detection</strong></td>
+<td>تحديد الأنشطة المشبوهة من البيانات المجموعة</td>
+</tr>
+<tr>
+<td><strong>Triage and Investigation</strong></td>
+<td>فرز وتحقيق في الـ Alerts المكتشفة</td>
+</tr>
+<tr>
+<td><strong>Incident Response</strong></td>
+<td>الرد على الحوادث وتقليل الأضرار</td>
+</tr>
+</tbody></table>
+<h3>Specialty Functions (الوظائف المتخصصة)</h3>
+<table>
+<thead>
+<tr>
+<th>الوظيفة</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Threat Intelligence</strong></td>
+<td>جمع وتحليل معلومات عن المهاجمين وأساليبهم</td>
+</tr>
+<tr>
+<td><strong>Forensics</strong></td>
+<td>تحليل جنائي دقيق بعد الحوادث</td>
+</tr>
+<tr>
+<td><strong>Self-Assessment</strong></td>
+<td>Vulnerability Assessment وRed Teaming وConfiguration Monitoring</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Core[&quot;Core SOC&quot;]
+        A[Data Collection]
+        B[Detection]
+        C[Triage &amp; Investigation]
+        D[Incident Response]
+    end
+    
+    subgraph Specialty[&quot;Specialty Support&quot;]
+        E[Threat Intelligence]
+        F[Forensics]
+        G[Red Team / Pen Testing]
+    end
+    
+    E --&gt; B
+    F --&gt; D
+    G --&gt; B
+</code></pre>
+<hr>
+<h2>المعلومات الحيوية اللي لازم يكون عندك</h2>
+<p>كل SOC لازم يكون عنده دايماً:</p>
+<table>
+<thead>
+<tr>
+<th>المستند / المعلومة</th>
+<th>الهدف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Network Diagram</strong></td>
+<td>فهم شكل الشبكة ونقاط الرؤية</td>
+</tr>
+<tr>
+<td><strong>Points of Visibility</strong></td>
+<td>تعرف فين ال Taps وSpan Ports والـ PCAP</td>
+</tr>
+<tr>
+<td><strong>Data Flow Diagram</strong></td>
+<td>فهم إزاي الـ Traffic بيتحرك</td>
+</tr>
+<tr>
+<td><strong>Log Flow Diagram</strong></td>
+<td>من فين الـ Logs بتيجي وفين بتروح</td>
+</tr>
+<tr>
+<td><strong>Incident Response Plan</strong></td>
+<td>خطوات الرد على الحوادث الكبيرة</td>
+</tr>
+<tr>
+<td><strong>Communication Plan</strong></td>
+<td>مين تتصل بيه وامتى</td>
+</tr>
+<tr>
+<td><strong>Critical Assets List</strong></td>
+<td>أهم الأصول اللي لازم تحميها</td>
+</tr>
+<tr>
+<td><strong>Disaster Recovery Plan</strong></td>
+<td>خطة الاستمرارية بعد الكوارث</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+لو المحلل دور على Log ملقاهوش وقرر إن الهجوم ماحصلش — ده غلط! ممكن الـ Log موجود بس مش بتجمعه. لازم تعرف <strong>أي</strong> Logs بتجمع وأي مش بتجمع.</p>
+</blockquote>
+<hr>
+<h2>أنواع الوثائق في الـ SOC</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Documentation Hierarchy] --&gt; B[Policies]
+    A --&gt; C[Standards]
+    A --&gt; D[Procedures]
+    A --&gt; E[Guidelines]
+    A --&gt; F[Baselines]
+    A --&gt; G[Playbooks / Use Cases]
+    
+    B --&gt; B1[High-level, Mandatory - What to do]
+    C --&gt; C1[Mandatory - How or how much]
+    D --&gt; D1[Step-by-step instructions]
+    E --&gt; E1[Suggested, not mandatory]
+    F --&gt; F1[Specific settings lists - CIS Benchmarks]
+    G --&gt; G1[SOC-specific detection rules and response steps]
+</code></pre>
+<h3>الفرق بين الوثائق</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الإلزامية</th>
+<th>مستوى التفصيل</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Policy</strong></td>
+<td>إلزامي</td>
+<td>عالي المستوى</td>
+<td>&quot;كل الأجهزة لازم يكون عليها Antivirus&quot;</td>
+</tr>
+<tr>
+<td><strong>Standard</strong></td>
+<td>إلزامي</td>
+<td>متوسط</td>
+<td>&quot;إعدادات الـ Antivirus لازم تكون كالآتي...&quot;</td>
+</tr>
+<tr>
+<td><strong>Procedure</strong></td>
+<td>إلزامي</td>
+<td>تفصيلي جداً</td>
+<td>&quot;خطوات تنصيب الـ Antivirus: 1، 2، 3...&quot;</td>
+</tr>
+<tr>
+<td><strong>Guideline</strong></td>
+<td>اختياري</td>
+<td>متوسط</td>
+<td>&quot;Best Practices لنشر الـ Antivirus&quot;</td>
+</tr>
+<tr>
+<td><strong>Baseline</strong></td>
+<td>مرجعي</td>
+<td>تفصيلي جداً</td>
+<td>CIS Benchmarks للـ Windows Server</td>
+</tr>
+<tr>
+<td><strong>Playbook / Use Case</strong></td>
+<td>SOC-specific</td>
+<td>تشغيلي</td>
+<td>&quot;خطوات الرد على Phishing Attack&quot;</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>SOC Metrics</h2>
+<h3>إيه الـ Metrics الكويسة؟</h3>
+<p>الـ Metrics هي الطريقة اللي بيتحاسب عليها الـ SOC. لكن مش أي رقم Metric كويسة!</p>
+<p><strong>معايير الـ Metric الكويسة:</strong></p>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>السؤال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Goal-Aligned</strong></td>
+<td>بتساعد في تتبع هدف محدد؟</td>
+</tr>
+<tr>
+<td><strong>Actionable</strong></td>
+<td>في threshold إذا تخطيته بتعمل إيه؟</td>
+</tr>
+<tr>
+<td><strong>Well-Defined</strong></td>
+<td>لو اتنين حسبوها هيجوا بنفس الرقم؟</td>
+</tr>
+<tr>
+<td><strong>Frequently Updated</strong></td>
+<td>بتتحدث تلقائياً وبسرعة كافية للرد؟</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+اسأل نفسك: &quot;لو الـ Metric اتحسنت، هل الـ Security اتحسنت فعلاً؟&quot; لو الإجابة &quot;مش ضروري&quot; — يبقى الـ Metric غلط.</p>
+</blockquote>
+<h3>أمثلة على Metrics مفيدة</h3>
+<ul>
+<li>متوسط وقت الكشف عن الهجوم (Mean Time to Detect - MTTD)</li>
+<li>متوسط وقت الرد (Mean Time to Respond - MTTR)  </li>
+<li>عدد الـ True Positives مقارنة بالـ False Positives</li>
+<li>حجم الـ Alert Queue بمرور الوقت</li>
+<li>نسبة تغطية الـ MITRE ATT&amp;CK techniques</li>
+</ul>
+<hr>
+<h2>summary</h2>
+<h3>النقاط الأساسية</h3>
+<ul>
+<li>الـ SOC بيقوم على <strong>People + Process + Technology</strong> — الثلاثة مع بعض</li>
+<li>الأسئلة الأربعة (What to protect, Threats, Detection, Response) هي أساس تحديد Mission الـ SOC</li>
+<li>الـ SOC Charter هو الوثيقة التأسيسية — محتاج موافقة الإدارة</li>
+<li>الـ Steering Committee يضمن إن الـ SOC شايل وقته في الصح</li>
+<li>الـ Risk Appetite بيتحدد حسب طبيعة المنظمة — الـ SOC لازم يشتغل جوّاه</li>
+<li>الاختراق سيحصل — الهدف تقليل التأثير مش منع كل هجوم</li>
+<li>الـ Tiered vs Tierless — مفيش الأصح، كل واحد ليه مزاياه</li>
+<li>الخطوات: Collection → Detection → Triage → Investigation → IR → Improvement</li>
+<li>الوثائق مش كلها زي بعض: Policy ≠ Standard ≠ Procedure ≠ Guideline</li>
+<li>الـ Metrics لازم تكون Actionable ومرتبطة بأهداف حقيقية</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand what a SOC (Security Operations Center) is and how it works, and the essential components that make it work properly — from People, Process, and Technology all the way to Org Charts and Metrics.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>The SOC is the center where cyber threats to the organization are monitored, analyzed, and responded to. It&#39;s not just a room full of desks and screens — it&#39;s an integrated system of people, tools, and processes.</p>
+<p>The main goal is summed up in one sentence from the Cyberwire:</p>
+<blockquote>
+<p><strong>&quot;Reduce the probability of material impact to my organization due to a cyber event.&quot;</strong></p>
+</blockquote>
+<p>In other words, our goal isn&#39;t to build a perfect network that can never be breached — that&#39;s impossible. Our goal is to reduce the impact of any attack that might happen.</p>
+<hr>
+<h2>The Three Components of a SOC</h2>
+<p>The SOC stands on <strong>3 legs</strong> — if one falls, the stool falls:</p>
+<h3>1. People</h3>
+<p>People are the beating heart of the SOC. No technology or process can make up for a trained, happy, motivated team. Choosing the right people can make or break the team.</p>
+<h3>2. Process</h3>
+<p>Process is the defined sequence of steps that people carry out. It defines <strong>what</strong> gets done and <strong>how</strong> it gets done. Without a clear process, everyone works their own way and you get different results.</p>
+<h3>3. Technology</h3>
+<p>Technology is the multiplier — it makes people more capable and faster. But it&#39;s important to know: technology isn&#39;t a substitute for people; it&#39;s a tool in people&#39;s hands.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[People] --&gt; D[Effective SOC Defense]
+    B[Process] --&gt; D
+    C[Technology] --&gt; D
+    D --&gt; E[Reduced Risk to Organization]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Technology doesn&#39;t replace people. If the analyst is doing work that automation could do, then the analyst isn&#39;t working the right way in the first place.</p>
+</blockquote>
+<hr>
+<h2>The Four Questions for Defining the Mission</h2>
+<p>From the book &quot;Crafting the Infosec Playbook&quot; — 4 questions every SOC must answer:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Its Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>What are we trying to protect?</strong></td>
+<td>Identify the critical assets</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>What are the threats?</strong></td>
+<td>Understand the attackers and their methods</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>How do we detect them?</strong></td>
+<td>Choose the right tools and sensors</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>How will we respond?</strong></td>
+<td>Prepare response plans and playbooks</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+It&#39;s not enough to say &quot;we protect the company&#39;s data from APTs&quot; — you need to know <strong>which</strong> APTs, <strong>how</strong> they attack, <strong>which</strong> data exactly, and <strong>where</strong> it&#39;s stored. The more detail you have, the better your chances of success.</p>
+</blockquote>
+<hr>
+<h2>SOC Charter and the Steering Committee</h2>
+<h3>SOC Charter</h3>
+<p>The Charter is the SOC&#39;s founding document — like a constitution. It defines:</p>
+<ul>
+<li><strong>Constituency</strong>: who are we protecting?</li>
+<li><strong>Services</strong>: what services do we provide?</li>
+<li><strong>Scope</strong>: what are the limits of our authority?</li>
+<li><strong>Mission Statement</strong>: a short sentence that states the team&#39;s purpose</li>
+<li><strong>Organizational Structure</strong>: how is the team organized?</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The Charter isn&#39;t a rigid document — it&#39;s a living document that must be updated as threats and the organization evolve.</p>
+</blockquote>
+<h3>Steering Committee</h3>
+<p>The Steering Committee is a regular meeting with the organization&#39;s key stakeholders. Its purpose is to:</p>
+<ul>
+<li>Make sure the SOC is spending its time on what actually matters to the organization</li>
+<li>Align the SOC&#39;s capabilities with the business&#39;s needs</li>
+<li>Discuss risk priorities</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[Business Leadership] --&gt; B[Steering Committee]
+    C[SOC Team] --&gt; B
+    B --&gt; D[Aligned SOC Charter]
+    D --&gt; E[Right Controls Deployed]
+    D --&gt; F[Right Metrics Tracked]
+</code></pre>
+<hr>
+<h2>Risk Appetite</h2>
+<h3>What Is Risk Appetite?</h3>
+<p>Risk Appetite is the amount of risk the organization is willing to accept. Not all organizations are the same:</p>
+<table>
+<thead>
+<tr>
+<th>Organization Type</th>
+<th>Risk Appetite</th>
+<th>What to Expect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Military / Government</td>
+<td>Very low</td>
+<td>Very strict controls</td>
+</tr>
+<tr>
+<td>Hospital / Healthcare</td>
+<td>Low</td>
+<td>Highly sensitive patient data</td>
+</tr>
+<tr>
+<td>Enterprise Company</td>
+<td>Medium</td>
+<td>A balance between security and productivity</td>
+</tr>
+<tr>
+<td>New startup</td>
+<td>High</td>
+<td>Speed matters more than security at the start</td>
+</tr>
+</tbody></table>
+<h3>Risk Appetite Meets Reality — A Practical Example</h3>
+<p>Imagine you work at a pharmaceutical company. There&#39;s a production machine running Windows XP that can&#39;t be changed for legal reasons. This machine uses unencrypted FTP and has an old web server.</p>
+<p><strong>The wrong solution:</strong> you tell management, &quot;This machine is very dangerous, we have to shut it down.&quot;
+← The response: &quot;This machine produces X dollars an hour. No!&quot;</p>
+<p><strong>The right solution:</strong> apply <strong>Compensating Controls</strong> from outside the device:</p>
+<ul>
+<li>A network firewall that blocks every port except the ones it needs</li>
+<li>An antivirus network appliance that inspects the traffic</li>
+<li>A web application firewall for the old web server</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+Your role as the Blue Team isn&#39;t to reject every risk — your role is to understand the risk, explain it to management, and propose practical solutions that fit the business&#39;s requirements.</p>
+</blockquote>
+<hr>
+<h2>Blue Team Truths</h2>
+<h3>Blue Team Truth #1: The Breach Will Happen</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Attack Happens] --&gt; B{Detected Early?}
+    B --&gt;|Yes| C[Attacker Fails to Complete Mission]
+    B --&gt;|No| D[Full Breach - Expensive Damage]
+    C --&gt; E[Low Cost Recovery]
+    D --&gt; F[High Cost Recovery + Reputation Damage]
+</code></pre>
+<p>The hard truth: there&#39;s no 100% complete defense. What separates a good SOC from a bad one is <strong>the speed of detection and response</strong>.</p>
+<h3>Blue Team Truth #2: The Company Doesn&#39;t Exist to Be Secure</h3>
+<p>Cybersecurity is a &quot;Loss Prevention&quot; function — like security at a store. Imagine a store that does TSA screening on the way in and out — it wouldn&#39;t sell anything!</p>
+<p>What you need to do:</p>
+<ul>
+<li>Understand the risk the company is willing to accept</li>
+<li>Balance security against productivity requirements</li>
+<li>Report the real risks to management clearly</li>
+</ul>
+<hr>
+<h2>SOC Structure and the Org Chart</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[SOC Lead] --&gt; B[Analysts - Tier 1]
+    A --&gt; C[Analysts - Tier 2 and 3 / SMEs]
+    A --&gt; D[Detection Engineering]
+    A --&gt; E[Incident Response]
+    A --&gt; F[Engineering and Infrastructure]
+    
+    G[SOC-Adjacent Functions] --&gt; H[Threat Intelligence]
+    G --&gt; I[Forensics]
+    G --&gt; J[Vulnerability Management]
+    G --&gt; K[Pen Testing / Red Teams]
+</code></pre>
+<p>There&#39;s no &quot;ideal&quot; structure — every organization chooses the structure that suits it. What matters is that the whole team works together efficiently.</p>
+<hr>
+<h2>Tiered vs Tierless SOCs</h2>
+<h3>Tiered SOC</h3>
+<p>A Tiered SOC has defined levels:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Title</th>
+<th>Tasks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Tier 1</strong></td>
+<td>Entry Level Analyst</td>
+<td>Initial triage, opening tickets</td>
+</tr>
+<tr>
+<td><strong>Tier 2</strong></td>
+<td>Mid-Level Analyst</td>
+<td>Deeper analysis, scoping the attack</td>
+</tr>
+<tr>
+<td><strong>Tier 3</strong></td>
+<td>Senior Analyst / SME</td>
+<td>Complex analysis, Threat Hunting, developing the methodology</td>
+</tr>
+</tbody></table>
+<p><strong>Pros:</strong> a clear path for promotion, organized operations.
+<strong>Cons:</strong> it can be very limiting and lead to burnout and high turnover.</p>
+<h3>Tierless SOC</h3>
+<p>Everyone works together on everything — based on their abilities.</p>
+<p><strong>Pros:</strong> faster learning, happier analysts, better retention.
+<strong>Cons:</strong> requires more self-discipline and smarter alert management.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Alert Comes In] --&gt; B{Tiered SOC}
+    B --&gt; C[Tier 1 handles first]
+    C --&gt; D[Escalate to Tier 2]
+    D --&gt; E[Maybe escalate to Tier 3]
+    
+    A --&gt; F{Tierless SOC}
+    F --&gt; G[Any analyst picks it up based on capability]
+    G --&gt; H[Collaboration as needed]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+SANS student surveys show that more than half of organizations work with a Tierless model or something close to it.</p>
+</blockquote>
+<hr>
+<h2>SOC Workflow Steps</h2>
+<p>The SOC works in 5 basic steps:</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[1. Collection] --&gt; B[2. Detection]
+    B --&gt; C[3. Triage]
+    C --&gt; D[4. Investigation / Analysis]
+    D --&gt; E[5. Incident Response]
+    E --&gt; F[Continuous Improvement]
+    F --&gt; A
+</code></pre>
+<h3>Each Step Explained</h3>
+<p><strong>1. Collection</strong>
+Collecting logs, network traffic, and endpoint events from everywhere on the network.</p>
+<p><strong>2. Detection</strong>
+Monitoring the collected data and detecting suspicious activity using the SIEM, IDS, Threat Intelligence, and analysis rules.</p>
+<p><strong>3. Triage</strong>
+Ordering alerts by priority — which one is the most dangerous and needs to be handled first?</p>
+<p><strong>4. Investigation</strong>
+Digging into the alert to determine: is this a True Positive? What happened? How extensive is the damage?</p>
+<p><strong>5. Incident Response</strong>
+Contain the attack, eradicate the threat, recover the systems, and document everything to learn from it.</p>
+<blockquote>
+<p>[!TIP]
+Most new analysts spend their time on triage and investigation. But outstanding analysts also understand collection and detection — so they can improve the whole process.</p>
+</blockquote>
+<hr>
+<h2>Core vs Specialty SOC Functions</h2>
+<h3>Core SOC Functions</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Data Collection</strong></td>
+<td>Collecting network and endpoint data</td>
+</tr>
+<tr>
+<td><strong>Detection</strong></td>
+<td>Identifying suspicious activity from the collected data</td>
+</tr>
+<tr>
+<td><strong>Triage and Investigation</strong></td>
+<td>Triaging and investigating detected alerts</td>
+</tr>
+<tr>
+<td><strong>Incident Response</strong></td>
+<td>Responding to incidents and minimizing damage</td>
+</tr>
+</tbody></table>
+<h3>Specialty Functions</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Threat Intelligence</strong></td>
+<td>Collecting and analyzing information about attackers and their methods</td>
+</tr>
+<tr>
+<td><strong>Forensics</strong></td>
+<td>Detailed forensic analysis after incidents</td>
+</tr>
+<tr>
+<td><strong>Self-Assessment</strong></td>
+<td>Vulnerability Assessment, Red Teaming, and Configuration Monitoring</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Core[&quot;Core SOC&quot;]
+        A[Data Collection]
+        B[Detection]
+        C[Triage &amp; Investigation]
+        D[Incident Response]
+    end
+    
+    subgraph Specialty[&quot;Specialty Support&quot;]
+        E[Threat Intelligence]
+        F[Forensics]
+        G[Red Team / Pen Testing]
+    end
+    
+    E --&gt; B
+    F --&gt; D
+    G --&gt; B
+</code></pre>
+<hr>
+<h2>Critical Information You Must Have</h2>
+<p>Every SOC must always have:</p>
+<table>
+<thead>
+<tr>
+<th>Document / Information</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Network Diagram</strong></td>
+<td>Understand the network&#39;s layout and points of visibility</td>
+</tr>
+<tr>
+<td><strong>Points of Visibility</strong></td>
+<td>Know where the taps, SPAN ports, and PCAP are</td>
+</tr>
+<tr>
+<td><strong>Data Flow Diagram</strong></td>
+<td>Understand how traffic moves</td>
+</tr>
+<tr>
+<td><strong>Log Flow Diagram</strong></td>
+<td>Where logs come from and where they go</td>
+</tr>
+<tr>
+<td><strong>Incident Response Plan</strong></td>
+<td>Steps for responding to major incidents</td>
+</tr>
+<tr>
+<td><strong>Communication Plan</strong></td>
+<td>Who to contact and when</td>
+</tr>
+<tr>
+<td><strong>Critical Assets List</strong></td>
+<td>The most important assets you must protect</td>
+</tr>
+<tr>
+<td><strong>Disaster Recovery Plan</strong></td>
+<td>The continuity plan after disasters</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+If an analyst searches for a log, doesn&#39;t find it, and decides the attack didn&#39;t happen — that&#39;s wrong! The log may exist, but you&#39;re just not collecting it. You need to know <strong>which</strong> logs you collect and which you don&#39;t.</p>
+</blockquote>
+<hr>
+<h2>Types of SOC Documentation</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Documentation Hierarchy] --&gt; B[Policies]
+    A --&gt; C[Standards]
+    A --&gt; D[Procedures]
+    A --&gt; E[Guidelines]
+    A --&gt; F[Baselines]
+    A --&gt; G[Playbooks / Use Cases]
+    
+    B --&gt; B1[High-level, Mandatory - What to do]
+    C --&gt; C1[Mandatory - How or how much]
+    D --&gt; D1[Step-by-step instructions]
+    E --&gt; E1[Suggested, not mandatory]
+    F --&gt; F1[Specific settings lists - CIS Benchmarks]
+    G --&gt; G1[SOC-specific detection rules and response steps]
+</code></pre>
+<h3>The Difference Between the Documents</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Mandatory?</th>
+<th>Level of Detail</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Policy</strong></td>
+<td>Mandatory</td>
+<td>High level</td>
+<td>&quot;All devices must have antivirus&quot;</td>
+</tr>
+<tr>
+<td><strong>Standard</strong></td>
+<td>Mandatory</td>
+<td>Medium</td>
+<td>&quot;Antivirus settings must be as follows...&quot;</td>
+</tr>
+<tr>
+<td><strong>Procedure</strong></td>
+<td>Mandatory</td>
+<td>Very detailed</td>
+<td>&quot;Antivirus installation steps: 1, 2, 3...&quot;</td>
+</tr>
+<tr>
+<td><strong>Guideline</strong></td>
+<td>Optional</td>
+<td>Medium</td>
+<td>&quot;Best practices for deploying antivirus&quot;</td>
+</tr>
+<tr>
+<td><strong>Baseline</strong></td>
+<td>Reference</td>
+<td>Very detailed</td>
+<td>CIS Benchmarks for Windows Server</td>
+</tr>
+<tr>
+<td><strong>Playbook / Use Case</strong></td>
+<td>SOC-specific</td>
+<td>Operational</td>
+<td>&quot;Steps for responding to a phishing attack&quot;</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>SOC Metrics</h2>
+<h3>What Makes a Good Metric?</h3>
+<p>Metrics are how the SOC is held accountable. But not every number is a good metric!</p>
+<p><strong>Criteria for a good metric:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Goal-Aligned</strong></td>
+<td>Does it help track a specific goal?</td>
+</tr>
+<tr>
+<td><strong>Actionable</strong></td>
+<td>Is there a threshold, and if you cross it, what do you do?</td>
+</tr>
+<tr>
+<td><strong>Well-Defined</strong></td>
+<td>If two people calculate it, will they get the same number?</td>
+</tr>
+<tr>
+<td><strong>Frequently Updated</strong></td>
+<td>Does it update automatically and quickly enough to respond?</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Ask yourself: &quot;If the metric improves, has security actually improved?&quot; If the answer is &quot;not necessarily,&quot; then the metric is wrong.</p>
+</blockquote>
+<h3>Examples of Useful Metrics</h3>
+<ul>
+<li>Mean Time to Detect (MTTD) an attack</li>
+<li>Mean Time to Respond (MTTR)</li>
+<li>The number of True Positives compared to False Positives</li>
+<li>The size of the alert queue over time</li>
+<li>The percentage of MITRE ATT&amp;CK techniques covered</li>
+</ul>
+<hr>
+<h2>summary</h2>
+<h3>Key Points</h3>
+<ul>
+<li>The SOC stands on <strong>People + Process + Technology</strong> — all three together</li>
+<li>The four questions (What to protect, Threats, Detection, Response) are the foundation for defining the SOC&#39;s mission</li>
+<li>The SOC Charter is the founding document — it needs management&#39;s approval</li>
+<li>The Steering Committee ensures the SOC spends its time on the right things</li>
+<li>Risk Appetite is determined by the nature of the organization — the SOC has to work within it</li>
+<li>The breach will happen — the goal is to reduce the impact, not to prevent every attack</li>
+<li>Tiered vs Tierless — neither is more correct; each has its advantages</li>
+<li>The steps: Collection → Detection → Triage → Investigation → IR → Improvement</li>
+<li>Not all documents are the same: Policy ≠ Standard ≠ Procedure ≠ Guideline</li>
+<li>Metrics must be actionable and tied to real goals</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/siem-and-automation/"><small>Previous</small>SIEM and Automation</a>
+        <a class="next" href="notes/sec450/threat-intelligence-platforms/"><small>Next</small>Threat Intelligence Platforms</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privileged Access Management (PAM) | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand exactly what a privileged account is, how PAM tools protect these accounts through session isolation, credential vaulting, and password…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/privileged-access-management-pam/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/privileged-access-management-pam/">
+<meta property="og:title" content="Privileged Access Management (PAM) | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand exactly what a privileged account is, how PAM tools protect these accounts through session isolation, credential vaulting, and password…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/privileged-access-management-pam.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Privileged Access Management (PAM), a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Privileged Access Management (PAM)","description":"You'll understand exactly what a privileged account is, how PAM tools protect these accounts through session isolation, credential vaulting, and password…","url":"https://ammaryasser28.github.io/notes/essentials/privileged-access-management-pam/","image":"https://ammaryasser28.github.io/og/essentials/privileged-access-management-pam.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-10-01"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Privileged Access Management (PAM)","item":"https://ammaryasser28.github.io/notes/essentials/privileged-access-management-pam/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Privileged Access Management (PAM)</li></ol></nav>
+      <header class="note-head"><h1>Privileged Access Management (PAM)</h1>
+        <p class="meta">Cybersecurity Essentials · Active Directory &amp; Privileged Access · Note 21 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Privileged Access Management (PAM)</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Access Control Models, Active Directory Core Concepts</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم إيه هو الـ privileged account بالظبط، وإزاي أدوات الـ PAM بتحمي الحسابات دي عن طريق الـ session isolation والـ credential vaulting والـ password rotation، وليه تأمين الحسابات دي غالباً أهم من محاولة منع كل اختراق أولي.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define a <strong>privileged account</strong> and list concrete examples beyond the obvious Administrator/root case.</li>
+<li>Explain the <strong>Principle of Least Privilege (PoLP)</strong> and how PAM enforces it by removing standing admin rights.</li>
+<li>Explain how PAM centralizes device and credential management across an entire organization.</li>
+<li>Explain <strong>Session Isolation and Recording</strong>, and why it protects credentials even if the user&#39;s own endpoint is compromised.</li>
+<li>Describe how <strong>credential vaulting</strong> and <strong>automatic password rotation</strong> work together to reduce the value of a stolen password.</li>
+<li>Explain <strong>Just-in-Time (JIT) access</strong> and <strong>break-glass accounts</strong>, and why organizations prioritize PAM over trying to stop every initial intrusion.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/privileged-access-management-pam/#pam-privileged-access-management">PAM: Privileged Access Management</a><ul>
+<li><a href="notes/essentials/privileged-access-management-pam/#the-core-idea">The Core Idea</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#enforcing-least-privilege">Enforcing Least Privilege</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/privileged-access-management-pam/#managing-devices-centrally">Managing Devices Centrally</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#session-control-in-action">Session Control in Action</a><ul>
+<li><a href="notes/essentials/privileged-access-management-pam/#how-a-pam-session-works">How a PAM Session Works</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/privileged-access-management-pam/#why-this-model-matters-session-isolation">Why This Model Matters: Session Isolation</a><ul>
+<li><a href="notes/essentials/privileged-access-management-pam/#the-two-key-benefits">The Two Key Benefits</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/privileged-access-management-pam/#password-policy-vaulting-and-rotation">Password Policy, Vaulting, and Rotation</a><ul>
+<li><a href="notes/essentials/privileged-access-management-pam/#credential-vaulting">Credential Vaulting</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#automatic-password-rotation">Automatic Password Rotation</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#restricting-access-by-context">Restricting Access by Context</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/privileged-access-management-pam/#additional-pam-concepts-worth-knowing">Additional PAM Concepts Worth Knowing</a><ul>
+<li><a href="notes/essentials/privileged-access-management-pam/#just-in-time-jit-access">Just-in-Time (JIT) Access</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#break-glass-emergency-access">Break-Glass (Emergency Access)</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#why-organizations-prioritize-pam">Why Organizations Prioritize PAM</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/privileged-access-management-pam/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#summary">Summary</a></li>
+</ul>
+<h2>What Is a Privileged Account</h2>
+<h3>The Core Definition</h3>
+<p><strong>Privileged account</strong> هو حساب <strong>Windows Administrator</strong>، أو <strong>root</strong> في Linux. الحسابات دي هي حسابات مستخدمين أو أنظمة عندها <strong>صلاحيات مرتفعة</strong>، بتسمح بأفعال <strong>قوية وحساسة وممكن تكون خطيرة</strong> على الأنظمة.</p>
+<p>المؤسسات <strong>دايماً بتدي أولوية</strong> لحماية النوع ده من الحسابات <strong>فوق</strong> الحسابات العادية.</p>
+<h3>What a Privileged Account Can Do</h3>
+<p>الحساب المميز قادر على:</p>
+<ul>
+<li>تثبيت وإزالة software.</li>
+<li>تغيير إعدادات النظام أو الأمان.</li>
+<li>إنشاء أو تعديل أو حذف المستخدمين.</li>
+<li>الوصول لداتا حساسة (logs, configs, databases).</li>
+<li>التحكم في أنظمة أو خدمات تانية.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Privileged Account&quot;] --&gt; B[&quot;Install/remove software&quot;]
+    A --&gt; C[&quot;Change system or security settings&quot;]
+    A --&gt; D[&quot;Create, modify, or delete users&quot;]
+    A --&gt; E[&quot;Access sensitive data: logs, configs, databases&quot;]
+    A --&gt; F[&quot;Control other systems or services&quot;]
+</code></pre>
+<h3>Types of Privileged Accounts Worth Knowing</h3>
+<p>مش بس الـ Administrator/root. فيه أنواع تانية مهم تعرفها:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Domain Admin accounts</td>
+<td>تحكم كامل في Active Directory (شرحناه بالتفصيل في ملف Active Directory Core Concepts)</td>
+</tr>
+<tr>
+<td>Local Administrator accounts</td>
+<td>على أجهزة فردية</td>
+</tr>
+<tr>
+<td>Service accounts</td>
+<td>بتشغّل خدمات خلفية زي SQL Server أو IIS — غالباً <strong>over-permissioned ونادراً ما بتتراجع</strong></td>
+</tr>
+<tr>
+<td>Database admin accounts</td>
+<td>زي <code>sa</code> في SQL Server، أو <code>root</code> في MySQL</td>
+</tr>
+<tr>
+<td>Network device accounts</td>
+<td>routers, switches, firewalls</td>
+</tr>
+<tr>
+<td>Cloud admin accounts</td>
+<td>زي AWS root، أو Azure Global Administrator</td>
+</tr>
+<tr>
+<td>Emergency (break-glass) accounts</td>
+<td>بيتستخدم بس لما الوصول الإداري العادي يفشل</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Service accounts are among the most overlooked privileged accounts in real environments. They are frequently over-permissioned at creation and rarely re-reviewed afterward, which makes them an attractive long-term target for attackers.</p>
+</blockquote>
+<h2>PAM: Privileged Access Management</h2>
+<h3>The Core Idea</h3>
+<p><strong>Privileged Access Management (PAM)</strong> بيتم عن طريق <strong>عدة أدوات</strong> مصممة لإدارة الحسابات المميزة دي.</p>
+<h3>Enforcing Least Privilege</h3>
+<p><strong>Principle of Least Privilege (PoLP)</strong>: كل حساب المفروض يكون عنده <strong>الحد الأدنى بس</strong> من الصلاحيات اللازمة لشغله، مش أكتر.</p>
+<p>أدوات الـ PAM بتفرض المبدأ ده عن طريق **إزالة الصلاحيات الدائمة (standing admin rights)**، وبدل منها بتدي وصول <strong>بس وقت الحاجة الفعلية</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Traditional model: standing admin rights all day&quot;] --&gt; B[&quot;Large attack window&quot;]
+    C[&quot;PAM model: access granted only when needed&quot;] --&gt; D[&quot;Minimal attack window&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This connects directly to the least privilege principle covered in the Access Control Models file, but applied specifically to the highest-risk category of accounts: privileged ones.</p>
+</blockquote>
+<h2>Managing Devices Centrally</h2>
+<p>بدل ما تفتكر credentials منفصلة لكل device في المؤسسة، <strong>كل الحسابات المميزة عبر المؤسسة بتتركز وتتدار من portal واحد</strong>.</p>
+<p>ده المركزية دي بتسمح لفرق الأمن إنهم يشوفوا، بلمحة واحدة، <strong>كل حساب مميز موجود عبر البنية التحتية كلها</strong>، وهو حاجة <strong>صعبة جداً تتتبع يدوياً</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph Devices[&quot;Infrastructure devices&quot;]
+        A[&quot;Palo Alto firewalls&quot;]
+        B[&quot;Dell iDRAC&quot;]
+        C[&quot;Windows Servers&quot;]
+        D[&quot;Domain Controllers&quot;]
+    end
+    A --&gt;|&quot;admin account&quot;| E[&quot;Central PAM portal&quot;]
+    B --&gt;|&quot;root account&quot;| E
+    C --&gt;|&quot;Administrator account&quot;| E
+    D --&gt;|&quot;DnsAdmin, tom.hills_adm, etc.&quot;| E
+</code></pre>
+<blockquote>
+<p>[!TIP]
+If your organization cannot answer &quot;how many privileged accounts exist across our infrastructure right now?&quot; within minutes, that is itself a sign PAM centralization is missing or incomplete.</p>
+</blockquote>
+<h2>Session Control in Action</h2>
+<h3>How a PAM Session Works</h3>
+<p>أداة الـ PAM هي المسؤولة عن <strong>فتح وتسجيل كل session مميزة</strong> في المؤسسة. المستخدم بيدخل على portal الـ PAM، وبعد كده <strong>كل النشاط بيتحكم فيه ويتوسّط بالكامل من أداة الـ PAM</strong>، <strong>مش عن طريق login مباشر للجهاز المستهدف</strong>.</p>
+<p>بدل ما الـ admin يدخل على كل server ونظام لوحده، هو <strong>بيدخل مرة واحدة بس على PAM portal</strong>، وأداة الـ PAM هي اللي <strong>بتتولى الاتصال بعد كده</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Admin logs in once&quot;] --&gt; B[&quot;PAM portal&quot;]
+    B --&gt; C[&quot;PAM tool connects onward on admin&#39;s behalf&quot;]
+    C --&gt; D[&quot;Target machine: e.g. Domain Controller London&quot;]
+</code></pre>
+<h2>Why This Model Matters: Session Isolation</h2>
+<h3>The Two Key Benefits</h3>
+<p>المستخدم <strong>مابيتصلش مباشرة بالجهاز المستهدف أبداً</strong>؛ هو بيتصل بـ <strong>PAM server</strong>، اللي بعد كده بيتصل بالنيابة عنه.</p>
+<p>وبسبب ده:</p>
+<ul>
+<li><strong>كل ضغطة مفتاح وكل حركة على الشاشة ممكن تتسجل</strong>، للـ audit والتحقيق الجنائي (forensic investigation) لاحقاً.</li>
+<li><strong>لو لابتوب المستخدم نفسه اتخترق</strong>، المهاجم <strong>لسه مايقدرش يحصل على الـ credentials الخام</strong>، لأن الـ credentials دي <strong>مابتلمسش جهاز المستخدم أصلاً</strong>.</li>
+</ul>
+<p>ده اسمه <strong>Session Isolation and Recording</strong>، وهو واحد من <strong>أقيم الفوائد الأمنية</strong> اللي أدوات الـ PAM بتوفرها.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;User&#39;s own laptop is compromised&quot;] --&gt; B{&quot;Did credentials ever touch this laptop?&quot;}
+    B --&gt;|&quot;No, PAM mediated the session&quot;| C[&quot;Attacker gets nothing useful&quot;]
+    B --&gt;|&quot;Yes, without PAM&quot;| D[&quot;Attacker captures raw credentials&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Session isolation is the structural reason PAM is more resilient than &quot;just use a strong password.&quot; Even a fully compromised endpoint yields nothing, because the credential and the connection never pass through that endpoint at all.</p>
+</blockquote>
+<h2>Password Policy, Vaulting, and Rotation</h2>
+<p>أدوات الـ PAM قادرة على فرض <strong>سياسات password صارمة</strong> (زي اشتراط رموز خاصة)، وممكن حتى <strong>تولّد passwords قوية أوتوماتيك</strong> للمستخدمين المميزين.</p>
+<h3>Credential Vaulting</h3>
+<p>أدوات الـ PAM بتخزن الـ passwords بأمان في <strong>vault مشفر</strong>، الـ passwords <strong>مش موجودة أبداً على جهاز المستخدم</strong>.</p>
+<p>في الـ <strong>Credential Vaulting</strong>: المستخدم البشري <strong>مايعرفش الـ password الحقيقي أصلاً</strong>؛ أداة الـ PAM بتحقنه (<strong>injects</strong>) مباشرة جوه الـ session. ده بيمنع المستخدمين من:</p>
+<ul>
+<li>كتابة الـ passwords في مكان ظاهر.</li>
+<li>إعادة استخدامها عبر أنظمة مختلفة.</li>
+<li>تسريبها عن طريق الـ phishing.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Credential vault, encrypted&quot;] --&gt; B[&quot;PAM tool injects password directly into session&quot;]
+    B --&gt; C[&quot;Human user never sees or knows the real password&quot;]
+</code></pre>
+<h3>Automatic Password Rotation</h3>
+<p>الأداة بتتبع <strong>تاريخ تغيير الـ password</strong>، وبتفرض <strong>تدوير أوتوماتيكي</strong> في فترات محددة، امتثالاً لمعايير الأمان.</p>
+<p><strong>Automatic Password Rotation</strong>: بعد <strong>كل session مميزة تنتهي</strong>، أداة الـ PAM <strong>بتغيّر الـ password أوتوماتيك</strong>. حتى لو الـ password اتسرق بشكل ما أثناء الاستخدام، <strong>بيبقى عديم الفائدة فوراً</strong> بعد كده.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Privileged session ends&quot;] --&gt; B[&quot;PAM tool rotates the password automatically&quot;]
+    B --&gt; C[&quot;Any captured credential becomes useless immediately&quot;]
+</code></pre>
+<h3>Restricting Access by Context</h3>
+<p>أدوات الـ PAM تقدر تفرض policies بتقيد الوصول للأنظمة الحرجة، مثلاً <strong>السماح بالوصول لنظام معين من جهاز معتمد (approved device) بس</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+This context-based restriction is the same idea as the attribute-based decisions covered in Access Control Models (ABAC): device, context, and conditions shape the decision, not identity alone.</p>
+</blockquote>
+<h2>Additional PAM Concepts Worth Knowing</h2>
+<h3>Just-in-Time (JIT) Access</h3>
+<p>بدل ما المستخدم يحمل صلاحيات admin <strong>طول اليوم</strong>، الـ PAM بيدي وصول مرتفع <strong>لفترة زمنية محدودة</strong> (مثلاً ساعة واحدة)، وبيلغيه <strong>أوتوماتيك</strong> بعد كده.</p>
+<h3>Break-Glass (Emergency Access)</h3>
+<p>حساب خاص <strong>مختوم ومحفوظ خارج</strong> الـ workflow العادي بتاع الـ PAM، بيتستخدم <strong>بس</strong> لما أداة الـ PAM نفسها تقع، أو أثناء incident حرج.</p>
+<p>استخدامه <strong>لازم دايماً</strong> يفعّل تنبيهات (alerts) ومراجعة إلزامية بعد الحادثة (mandatory post-incident review).</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;PAM is down, or critical incident occurs&quot;] --&gt; B[&quot;Break-glass account used&quot;]
+    B --&gt; C[&quot;Alert triggered automatically&quot;]
+    C --&gt; D[&quot;Mandatory post-incident review&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+A break-glass account that does not trigger an alert on use is a serious gap. The entire value of this control depends on its use being rare, visible, and always reviewed, not quietly accepted as normal.</p>
+</blockquote>
+<h3>Why Organizations Prioritize PAM</h3>
+<p>معظم الاختراقات الكبرى (زي <strong>SolarWinds</strong>، وكتير من حوادث الـ ransomware) بتتضمن مهاجمين <strong>بيتصعدوا (escalate)</strong> من حساب مستخدم عادي لحساب مميز، وبعدين <strong>بيتحركوا أفقياً (lateral movement)</strong> عبر الشبكة.</p>
+<p><strong>التحكم في الحسابات المميزة</strong> غالباً <strong>أكتر فاعلية</strong> من محاولة منع كل اختراق أولي ممكن يحصل.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Initial intrusion: normal user account&quot;] --&gt; B[&quot;Privilege escalation to privileged account&quot;]
+    B --&gt; C[&quot;Lateral movement across the network&quot;]
+    D[&quot;PAM controls here&quot;] -.-&gt;|&quot;Breaks the chain&quot;| B
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+This is a strategic shift in defensive thinking: instead of trying to stop every possible initial intrusion, which is nearly impossible at scale, organizations focus heavily on making the escalation step (normal account to privileged account) as hard as possible. PAM is the primary control for that specific step.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Monitors PAM session logs and break-glass account usage as some of the highest-priority alert sources</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Privilege escalation to a privileged account is often the explicit mid-point objective in an internal assessment</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>PAM deployment and password rotation policies are standard requirements in security compliance audits</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud providers offer native PAM-equivalent features, such as Just-in-Time role activation for cloud admin accounts</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Privileged Account</td>
+<td>A Windows Administrator or Linux root-equivalent account with elevated permissions</td>
+</tr>
+<tr>
+<td>Service Account</td>
+<td>An account used to run background services, often over-permissioned and under-audited</td>
+</tr>
+<tr>
+<td>PAM</td>
+<td>Privileged Access Management, tools and practices for managing privileged accounts</td>
+</tr>
+<tr>
+<td>Principle of Least Privilege (PoLP)</td>
+<td>Granting only the minimum permissions needed to perform a job</td>
+</tr>
+<tr>
+<td>Session Isolation and Recording</td>
+<td>Mediating all privileged sessions through a PAM tool so credentials never touch the user&#39;s endpoint, with full activity logging</td>
+</tr>
+<tr>
+<td>Credential Vaulting</td>
+<td>Storing passwords in an encrypted vault and injecting them into sessions without the user ever seeing them</td>
+</tr>
+<tr>
+<td>Automatic Password Rotation</td>
+<td>Changing a privileged password automatically after each session ends</td>
+</tr>
+<tr>
+<td>Just-in-Time (JIT) Access</td>
+<td>Granting elevated access for a limited time window, then automatically revoking it</td>
+</tr>
+<tr>
+<td>Break-Glass Account</td>
+<td>A sealed emergency account used only when normal PAM access is unavailable</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A privileged account is Administrator or root, and its many variants:</strong> Domain Admin, service accounts, database admins, network devices, cloud admins, وbreak-glass accounts.</li>
+<li><strong>PAM enforces least privilege by removing standing rights:</strong> الوصول بيتاح بس وقت الحاجة الفعلية، مش طول الوقت.</li>
+<li><strong>PAM centralizes visibility across the whole organization:</strong> portal واحد بدل credentials متفرقة لكل جهاز.</li>
+<li><strong>Session isolation protects credentials even on a compromised endpoint:</strong> لأن الـ credentials مابتلمسش جهاز المستخدم أصلاً.</li>
+<li><strong>Credential vaulting hides the real password from the human user entirely:</strong> أداة الـ PAM بتحقنه مباشرة، فمحدش يقدر يسربه أو يعيد استخدامه.</li>
+<li><strong>Automatic rotation neutralizes stolen credentials quickly:</strong> password بيتغير أوتوماتيك بعد كل session.</li>
+<li><strong>JIT access and break-glass accounts minimize exposure windows:</strong> صلاحيات مؤقتة، وحساب طوارئ مراقب بإحكام.</li>
+<li><strong>PAM targets the escalation step, not just initial intrusion:</strong> معظم الاختراقات الكبرى بتعتمد على التصعيد لحساب مميز، والـ PAM بيقطع الخطوة دي.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Privileged Access Management (PAM)</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Access Control Models, Active Directory Core Concepts</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll understand exactly what a privileged account is, how PAM tools protect these accounts through session isolation, credential vaulting, and password rotation, and why securing these accounts is often more important than trying to prevent every initial intrusion.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define a <strong>privileged account</strong> and list concrete examples beyond the obvious Administrator/root case.</li>
+<li>Explain the <strong>Principle of Least Privilege (PoLP)</strong> and how PAM enforces it by removing standing admin rights.</li>
+<li>Explain how PAM centralizes device and credential management across an entire organization.</li>
+<li>Explain <strong>Session Isolation and Recording</strong>, and why it protects credentials even if the user&#39;s own endpoint is compromised.</li>
+<li>Describe how <strong>credential vaulting</strong> and <strong>automatic password rotation</strong> work together to reduce the value of a stolen password.</li>
+<li>Explain <strong>Just-in-Time (JIT) access</strong> and <strong>break-glass accounts</strong>, and why organizations prioritize PAM over trying to stop every initial intrusion.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/privileged-access-management-pam/#pam-privileged-access-management">PAM: Privileged Access Management</a><ul>
+<li><a href="notes/essentials/privileged-access-management-pam/#the-core-idea">The Core Idea</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#enforcing-least-privilege">Enforcing Least Privilege</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/privileged-access-management-pam/#managing-devices-centrally">Managing Devices Centrally</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#session-control-in-action">Session Control in Action</a><ul>
+<li><a href="notes/essentials/privileged-access-management-pam/#how-a-pam-session-works">How a PAM Session Works</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/privileged-access-management-pam/#why-this-model-matters-session-isolation">Why This Model Matters: Session Isolation</a><ul>
+<li><a href="notes/essentials/privileged-access-management-pam/#the-two-key-benefits">The Two Key Benefits</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/privileged-access-management-pam/#password-policy-vaulting-and-rotation">Password Policy, Vaulting, and Rotation</a><ul>
+<li><a href="notes/essentials/privileged-access-management-pam/#credential-vaulting">Credential Vaulting</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#automatic-password-rotation">Automatic Password Rotation</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#restricting-access-by-context">Restricting Access by Context</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/privileged-access-management-pam/#additional-pam-concepts-worth-knowing">Additional PAM Concepts Worth Knowing</a><ul>
+<li><a href="notes/essentials/privileged-access-management-pam/#just-in-time-jit-access">Just-in-Time (JIT) Access</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#break-glass-emergency-access">Break-Glass (Emergency Access)</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#why-organizations-prioritize-pam">Why Organizations Prioritize PAM</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/privileged-access-management-pam/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/privileged-access-management-pam/#summary">Summary</a></li>
+</ul>
+<h2>What Is a Privileged Account</h2>
+<h3>The Core Definition</h3>
+<p>A <strong>Privileged account</strong> is a <strong>Windows Administrator</strong> account, or <strong>root</strong> in Linux. These are user or system accounts with <strong>elevated privileges</strong> that allow <strong>powerful, sensitive, and potentially dangerous</strong> actions on systems.</p>
+<p>Organizations <strong>always prioritize</strong> protecting this type of account <strong>above</strong> regular accounts.</p>
+<h3>What a Privileged Account Can Do</h3>
+<p>A privileged account can:</p>
+<ul>
+<li>Install and remove software.</li>
+<li>Change system or security settings.</li>
+<li>Create, modify, or delete users.</li>
+<li>Access sensitive data (logs, configs, databases).</li>
+<li>Control other systems or services.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Privileged Account&quot;] --&gt; B[&quot;Install/remove software&quot;]
+    A --&gt; C[&quot;Change system or security settings&quot;]
+    A --&gt; D[&quot;Create, modify, or delete users&quot;]
+    A --&gt; E[&quot;Access sensitive data: logs, configs, databases&quot;]
+    A --&gt; F[&quot;Control other systems or services&quot;]
+</code></pre>
+<h3>Types of Privileged Accounts Worth Knowing</h3>
+<p>It&#39;s not just Administrator/root. There are other types that are important to know:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Domain Admin accounts</td>
+<td>Full control of Active Directory (explained in detail in the Active Directory Core Concepts file)</td>
+</tr>
+<tr>
+<td>Local Administrator accounts</td>
+<td>On individual machines</td>
+</tr>
+<tr>
+<td>Service accounts</td>
+<td>Run background services such as SQL Server or IIS — often <strong>over-permissioned and rarely reviewed</strong></td>
+</tr>
+<tr>
+<td>Database admin accounts</td>
+<td>Such as <code>sa</code> in SQL Server, or <code>root</code> in MySQL</td>
+</tr>
+<tr>
+<td>Network device accounts</td>
+<td>routers, switches, firewalls</td>
+</tr>
+<tr>
+<td>Cloud admin accounts</td>
+<td>Such as AWS root, or Azure Global Administrator</td>
+</tr>
+<tr>
+<td>Emergency (break-glass) accounts</td>
+<td>Used only when normal administrative access fails</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Service accounts are among the most overlooked privileged accounts in real environments. They are frequently over-permissioned at creation and rarely re-reviewed afterward, which makes them an attractive long-term target for attackers.</p>
+</blockquote>
+<h2>PAM: Privileged Access Management</h2>
+<h3>The Core Idea</h3>
+<p><strong>Privileged Access Management (PAM)</strong> is carried out through <strong>several tools</strong> designed to manage these privileged accounts.</p>
+<h3>Enforcing Least Privilege</h3>
+<p><strong>Principle of Least Privilege (PoLP)</strong>: Every account should have <strong>only the minimum</strong> privileges needed for its job, and no more.</p>
+<p>PAM tools enforce this principle by <strong>removing standing admin rights</strong>, and instead grant access <strong>only at the time of actual need</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Traditional model: standing admin rights all day&quot;] --&gt; B[&quot;Large attack window&quot;]
+    C[&quot;PAM model: access granted only when needed&quot;] --&gt; D[&quot;Minimal attack window&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This connects directly to the least privilege principle covered in the Access Control Models file, but applied specifically to the highest-risk category of accounts: privileged ones.</p>
+</blockquote>
+<h2>Managing Devices Centrally</h2>
+<p>Instead of remembering separate credentials for every device in the organization, <strong>all privileged accounts across the organization are centralized and managed from a single portal</strong>.</p>
+<p>This centralization lets security teams see, at a glance, <strong>every privileged account that exists across the entire infrastructure</strong>, which is something <strong>very difficult to track manually</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph Devices[&quot;Infrastructure devices&quot;]
+        A[&quot;Palo Alto firewalls&quot;]
+        B[&quot;Dell iDRAC&quot;]
+        C[&quot;Windows Servers&quot;]
+        D[&quot;Domain Controllers&quot;]
+    end
+    A --&gt;|&quot;admin account&quot;| E[&quot;Central PAM portal&quot;]
+    B --&gt;|&quot;root account&quot;| E
+    C --&gt;|&quot;Administrator account&quot;| E
+    D --&gt;|&quot;DnsAdmin, tom.hills_adm, etc.&quot;| E
+</code></pre>
+<blockquote>
+<p>[!TIP]
+If your organization cannot answer &quot;how many privileged accounts exist across our infrastructure right now?&quot; within minutes, that is itself a sign PAM centralization is missing or incomplete.</p>
+</blockquote>
+<h2>Session Control in Action</h2>
+<h3>How a PAM Session Works</h3>
+<p>The PAM tool is responsible for <strong>opening and recording every privileged session</strong> in the organization. The user logs in to the PAM portal, and after that <strong>all activity is fully controlled and brokered by the PAM tool</strong>, <strong>not through a direct login to the target machine</strong>.</p>
+<p>Instead of the admin logging in to each server and system separately, they <strong>log in only once to the PAM portal</strong>, and the PAM tool <strong>handles the connection from there</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Admin logs in once&quot;] --&gt; B[&quot;PAM portal&quot;]
+    B --&gt; C[&quot;PAM tool connects onward on admin&#39;s behalf&quot;]
+    C --&gt; D[&quot;Target machine: e.g. Domain Controller London&quot;]
+</code></pre>
+<h2>Why This Model Matters: Session Isolation</h2>
+<h3>The Two Key Benefits</h3>
+<p>The user <strong>never connects directly to the target machine</strong>; they connect to the <strong>PAM server</strong>, which then connects on their behalf.</p>
+<p>Because of this:</p>
+<ul>
+<li><strong>Every keystroke and every on-screen action can be recorded</strong>, for auditing and later forensic investigation.</li>
+<li><strong>If the user&#39;s own laptop is compromised</strong>, the attacker <strong>still can&#39;t obtain the raw credentials</strong>, because those credentials <strong>never touch the user&#39;s machine at all</strong>.</li>
+</ul>
+<p>This is called <strong>Session Isolation and Recording</strong>, and it&#39;s one of the <strong>most valuable security benefits</strong> that PAM tools provide.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;User&#39;s own laptop is compromised&quot;] --&gt; B{&quot;Did credentials ever touch this laptop?&quot;}
+    B --&gt;|&quot;No, PAM mediated the session&quot;| C[&quot;Attacker gets nothing useful&quot;]
+    B --&gt;|&quot;Yes, without PAM&quot;| D[&quot;Attacker captures raw credentials&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Session isolation is the structural reason PAM is more resilient than &quot;just use a strong password.&quot; Even a fully compromised endpoint yields nothing, because the credential and the connection never pass through that endpoint at all.</p>
+</blockquote>
+<h2>Password Policy, Vaulting, and Rotation</h2>
+<p>PAM tools can enforce <strong>strict password policies</strong> (such as requiring special characters), and can even <strong>automatically generate strong passwords</strong> for privileged users.</p>
+<h3>Credential Vaulting</h3>
+<p>PAM tools store passwords securely in an <strong>encrypted vault</strong>; the passwords <strong>are never present on the user&#39;s machine</strong>.</p>
+<p>With <strong>Credential Vaulting</strong>: the human user <strong>doesn&#39;t even know the real password</strong>; the PAM tool <strong>injects</strong> it directly into the session. This prevents users from:</p>
+<ul>
+<li>Writing passwords down somewhere visible.</li>
+<li>Reusing them across different systems.</li>
+<li>Leaking them through phishing.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Credential vault, encrypted&quot;] --&gt; B[&quot;PAM tool injects password directly into session&quot;]
+    B --&gt; C[&quot;Human user never sees or knows the real password&quot;]
+</code></pre>
+<h3>Automatic Password Rotation</h3>
+<p>The tool tracks <strong>password change history</strong> and enforces <strong>automatic rotation</strong> at set intervals, in compliance with security standards.</p>
+<p><strong>Automatic Password Rotation</strong>: After <strong>every privileged session ends</strong>, the PAM tool <strong>changes the password automatically</strong>. Even if the password was somehow stolen during use, it <strong>becomes useless immediately</strong> afterward.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Privileged session ends&quot;] --&gt; B[&quot;PAM tool rotates the password automatically&quot;]
+    B --&gt; C[&quot;Any captured credential becomes useless immediately&quot;]
+</code></pre>
+<h3>Restricting Access by Context</h3>
+<p>PAM tools can enforce policies that restrict access to critical systems, for example <strong>allowing access to a specific system only from an approved device</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+This context-based restriction is the same idea as the attribute-based decisions covered in Access Control Models (ABAC): device, context, and conditions shape the decision, not identity alone.</p>
+</blockquote>
+<h2>Additional PAM Concepts Worth Knowing</h2>
+<h3>Just-in-Time (JIT) Access</h3>
+<p>Instead of the user holding admin privileges <strong>all day long</strong>, PAM grants elevated access <strong>for a limited time period</strong> (for example, one hour) and revokes it <strong>automatically</strong> afterward.</p>
+<h3>Break-Glass (Emergency Access)</h3>
+<p>A special account that is <strong>sealed and kept outside</strong> the normal PAM workflow, used <strong>only</strong> when the PAM tool itself goes down, or during a critical incident.</p>
+<p>Using it <strong>must always</strong> trigger alerts and a mandatory post-incident review.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;PAM is down, or critical incident occurs&quot;] --&gt; B[&quot;Break-glass account used&quot;]
+    B --&gt; C[&quot;Alert triggered automatically&quot;]
+    C --&gt; D[&quot;Mandatory post-incident review&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+A break-glass account that does not trigger an alert on use is a serious gap. The entire value of this control depends on its use being rare, visible, and always reviewed, not quietly accepted as normal.</p>
+</blockquote>
+<h3>Why Organizations Prioritize PAM</h3>
+<p>Most major breaches (such as <strong>SolarWinds</strong>, and many ransomware incidents) involve attackers who <strong>escalate</strong> from a regular user account to a privileged account, and then <strong>move laterally (lateral movement)</strong> across the network.</p>
+<p><strong>Controlling privileged accounts</strong> is often <strong>more effective</strong> than trying to prevent every possible initial intrusion.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Initial intrusion: normal user account&quot;] --&gt; B[&quot;Privilege escalation to privileged account&quot;]
+    B --&gt; C[&quot;Lateral movement across the network&quot;]
+    D[&quot;PAM controls here&quot;] -.-&gt;|&quot;Breaks the chain&quot;| B
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+This is a strategic shift in defensive thinking: instead of trying to stop every possible initial intrusion, which is nearly impossible at scale, organizations focus heavily on making the escalation step (normal account to privileged account) as hard as possible. PAM is the primary control for that specific step.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Monitors PAM session logs and break-glass account usage as some of the highest-priority alert sources</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Privilege escalation to a privileged account is often the explicit mid-point objective in an internal assessment</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>PAM deployment and password rotation policies are standard requirements in security compliance audits</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud providers offer native PAM-equivalent features, such as Just-in-Time role activation for cloud admin accounts</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Privileged Account</td>
+<td>A Windows Administrator or Linux root-equivalent account with elevated permissions</td>
+</tr>
+<tr>
+<td>Service Account</td>
+<td>An account used to run background services, often over-permissioned and under-audited</td>
+</tr>
+<tr>
+<td>PAM</td>
+<td>Privileged Access Management, tools and practices for managing privileged accounts</td>
+</tr>
+<tr>
+<td>Principle of Least Privilege (PoLP)</td>
+<td>Granting only the minimum permissions needed to perform a job</td>
+</tr>
+<tr>
+<td>Session Isolation and Recording</td>
+<td>Mediating all privileged sessions through a PAM tool so credentials never touch the user&#39;s endpoint, with full activity logging</td>
+</tr>
+<tr>
+<td>Credential Vaulting</td>
+<td>Storing passwords in an encrypted vault and injecting them into sessions without the user ever seeing them</td>
+</tr>
+<tr>
+<td>Automatic Password Rotation</td>
+<td>Changing a privileged password automatically after each session ends</td>
+</tr>
+<tr>
+<td>Just-in-Time (JIT) Access</td>
+<td>Granting elevated access for a limited time window, then automatically revoking it</td>
+</tr>
+<tr>
+<td>Break-Glass Account</td>
+<td>A sealed emergency account used only when normal PAM access is unavailable</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A privileged account is Administrator or root, and its many variants:</strong> Domain Admin, service accounts, database admins, network devices, cloud admins, and break-glass accounts.</li>
+<li><strong>PAM enforces least privilege by removing standing rights:</strong> Access is granted only at the time of actual need, not all the time.</li>
+<li><strong>PAM centralizes visibility across the whole organization:</strong> One portal instead of scattered credentials for every device.</li>
+<li><strong>Session isolation protects credentials even on a compromised endpoint:</strong> Because the credentials never touch the user&#39;s machine at all.</li>
+<li><strong>Credential vaulting hides the real password from the human user entirely:</strong> The PAM tool injects it directly, so no one can leak or reuse it.</li>
+<li><strong>Automatic rotation neutralizes stolen credentials quickly:</strong> The password changes automatically after every session.</li>
+<li><strong>JIT access and break-glass accounts minimize exposure windows:</strong> Temporary privileges, plus a tightly monitored emergency account.</li>
+<li><strong>PAM targets the escalation step, not just initial intrusion:</strong> Most major breaches rely on escalating to a privileged account, and PAM cuts off that step.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/group-policy-and-credential-storage/"><small>Previous</small>Group Policy &amp; Credential Storage</a>
+        <a class="next" href="notes/essentials/password-hashing-salting-and-peppering/"><small>Next</small>Password Hashing, Salting &amp; Peppering</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

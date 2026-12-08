@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows Fundamentals 2 — Settings, Services, Task Manager &amp; Registry | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll get to know the core management tools in Windows: Settings and Control Panel, Task Manager, Services, Task Scheduler, and Event Viewer, and finally…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/windows-fundamentals-2-settings-services-task-manager-and-registry/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/windows-fundamentals-2-settings-services-task-manager-and-registry/">
+<meta property="og:title" content="Windows Fundamentals 2 — Settings, Services, Task Manager &amp; Registry | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll get to know the core management tools in Windows: Settings and Control Panel, Task Manager, Services, Task Scheduler, and Event Viewer, and finally…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/windows-fundamentals-2-settings-services-task-manager-and-registry.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Windows Fundamentals 2 — Settings, Services, Task Manager &amp; Registry, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Windows Fundamentals 2 — Settings, Services, Task Manager & Registry","description":"You'll get to know the core management tools in Windows: Settings and Control Panel, Task Manager, Services, Task Scheduler, and Event Viewer, and finally…","url":"https://ammaryasser28.github.io/notes/pre-security/windows-fundamentals-2-settings-services-task-manager-and-registry/","image":"https://ammaryasser28.github.io/og/pre-security/windows-fundamentals-2-settings-services-task-manager-and-registry.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-12-04"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Windows Fundamentals 2 — Settings, Services, Task Manager & Registry","item":"https://ammaryasser28.github.io/notes/pre-security/windows-fundamentals-2-settings-services-task-manager-and-registry/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Windows Fundamentals 2 — Settings, Services, Task Manager &amp; Registry</li></ol></nav>
+      <header class="note-head"><h1>Windows Fundamentals 2 — Settings, Services, Task Manager &amp; Registry</h1>
+        <p class="meta">Pre-Security · Windows Fundamentals · Note 41 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتتعرف على أدوات الإدارة الأساسية في Windows: الـ Settings والـ Control Panel، الـ Task Manager، الـ Services، الـ Task Scheduler، والـ Event Viewer، وفي الآخر الـ Registry. وهتفهم ليه الأماكن دي بالذات هي اللي المهاجمين بيستخدموها عشان يفضلوا في الجهاز (Persistence)، وإزاي تكتشف ده.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Overview</h2>
+<p>في الـ Section اللي فات اتعرفت على الملفات والمستخدمين. هنا هنشوف <strong>إزاي Windows بيشغّل الحاجات</strong>: البرامج اللي شغالة دلوقتي، والـ Services اللي بتشتغل في الخلفية، والمهام اللي بتشتغل في مواعيد معينة، والـ Registry اللي فيه إعدادات كل حاجة.</p>
+<blockquote>
+<p>[!IMPORTANT]
+أي Malware عايز يفضل على الجهاز بعد الـ Restart لازم يسجّل نفسه في مكان من الأماكن دي: Service، أو Scheduled Task، أو Registry Run Key. عشان كده الـ Section ده هو خريطة الأماكن اللي هتدور فيها في أي تحقيق على جهاز Windows.</p>
+</blockquote>
+<hr>
+<h2>Settings vs Control Panel</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Settings</th>
+<th>Control Panel</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>إزاي تفتحه</strong></td>
+<td><code>Win + I</code></td>
+<td>اكتب <code>control</code> في الـ Run</td>
+</tr>
+<tr>
+<td><strong>الشكل</strong></td>
+<td>واجهة حديثة وبسيطة</td>
+<td>الواجهة الكلاسيكية</td>
+</tr>
+<tr>
+<td><strong>بيستخدم في</strong></td>
+<td>الإعدادات اليومية: Wi-Fi، Updates، Accounts</td>
+<td>إعدادات متقدمة لسه ما اتنقلتش للـ Settings</td>
+</tr>
+</tbody></table>
+<p>أهم حاجات أمنية في الـ Settings:</p>
+<ul>
+<li><strong>Windows Update:</strong> تحديثات الأمان. جهاز مش متحدث هو أسهل هدف.</li>
+<li><strong>Windows Security:</strong> الـ Microsoft Defender Antivirus والـ Firewall.</li>
+<li><strong>Accounts:</strong> المستخدمين وطرق الدخول.</li>
+</ul>
+<hr>
+<h2>Task Manager</h2>
+<p>بتفتحه بـ <code>Ctrl + Shift + Esc</code>، وبيوريك كل اللي شغال على الجهاز دلوقتي.</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>فيه إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Processes</strong></td>
+<td>البرامج الشغالة واستهلاكها للـ CPU والـ Memory والـ Network</td>
+</tr>
+<tr>
+<td><strong>Performance</strong></td>
+<td>استهلاك الموارد بشكل عام</td>
+</tr>
+<tr>
+<td><strong>Startup apps</strong></td>
+<td>البرامج اللي بتشتغل أوتوماتيك مع تسجيل الدخول</td>
+</tr>
+<tr>
+<td><strong>Users</strong></td>
+<td>المستخدمين اللي عاملين Login دلوقتي</td>
+</tr>
+<tr>
+<td><strong>Details</strong></td>
+<td>كل Process باسمها الحقيقي ورقمها <strong>PID</strong> والمستخدم اللي مشغّلها</td>
+</tr>
+<tr>
+<td><strong>Services</strong></td>
+<td>الـ Services وحالتها</td>
+</tr>
+</tbody></table>
+<h3>Process و PID</h3>
+<p>الـ <strong>Process</strong> هي برنامج شغال في الـ Memory. كل Process ليها رقم فريد اسمه **PID (Process ID)**، وليها <strong>Parent Process</strong> هي اللي شغلتها.</p>
+<pre><code class="language-mermaid">flowchart TD
+    E[&quot;explorer.exe&lt;br/&gt;The desktop shell&quot;] --&gt; W[&quot;winword.exe&lt;br/&gt;Microsoft Word&quot;]
+    W --&gt; P[&quot;powershell.exe&lt;br/&gt;Unexpected child process&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+العلاقة بين الـ Parent والـ Child مهمة جدًا في التحقيق. Word عادي إنه يتفتح من <code>explorer.exe</code>، لكن لو Word نفسه شغّل <code>powershell.exe</code> ده غالبًا <strong>Malicious Macro</strong> في مستند Phishing. الـ EDR بيدوّر على أنماط زي دي بالظبط.</p>
+</blockquote>
+<hr>
+<h2>Services</h2>
+<p>الـ <strong>Service</strong> هي برنامج بيشتغل في الخلفية من غير واجهة، وغالبًا بيبدأ مع تشغيل الجهاز حتى قبل ما حد يعمل Login. أمثلة: Windows Update، الـ Print Spooler، الـ DNS Client.</p>
+<p>بتفتحها من <code>services.msc</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Startup Type</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Automatic</strong></td>
+<td>بتشتغل مع تشغيل الجهاز</td>
+</tr>
+<tr>
+<td><strong>Automatic (Delayed Start)</strong></td>
+<td>بتشتغل بعد ما الجهاز يقوم بشوية</td>
+</tr>
+<tr>
+<td><strong>Manual</strong></td>
+<td>بتشتغل لما برنامج أو مستخدم يطلبها</td>
+</tr>
+<tr>
+<td><strong>Disabled</strong></td>
+<td>مابتشتغلش خالص</td>
+</tr>
+</tbody></table>
+<p>كل Service بتشتغل بحساب معين، غالبًا <strong>Local System</strong> أو <strong>Local Service</strong> أو <strong>Network Service</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Service اللي شغالة بـ <strong>Local System</strong> صلاحياتها أعلى من الـ Administrator. عشان كده المهاجم اللي يقدر يثبّت Service جديدة بياخد تحكم كامل في الجهاز، وبيفضل موجود بعد كل Restart.</p>
+</blockquote>
+<hr>
+<h2>Task Scheduler</h2>
+<p>الـ <strong>Task Scheduler</strong> (<code>taskschd.msc</code>) بيشغّل برامج في أوقات معينة أو عند أحداث معينة، زي: كل يوم الساعة 3 الفجر، أو مع كل Login، أو لما الجهاز يقوم.</p>
+<p>Windows نفسه بيستخدمه في حاجات كتير زي التحديثات والصيانة.</p>
+<table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>On a schedule</strong></td>
+<td>كل يوم، كل أسبوع، كل ساعة</td>
+</tr>
+<tr>
+<td><strong>At log on</strong></td>
+<td>مع كل تسجيل دخول</td>
+</tr>
+<tr>
+<td><strong>At startup</strong></td>
+<td>مع تشغيل الجهاز</td>
+</tr>
+<tr>
+<td><strong>On an event</strong></td>
+<td>لما Event معين يتسجل في الـ Logs</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Scheduled Task جديدة بتشغّل PowerShell أو ملف من <code>AppData</code> كل ساعة هي واحدة من أشهر طرق الـ Persistence. لما تحقق في جهاز، راجع الـ Tasks اللي اتعملت قريب.</p>
+</blockquote>
+<hr>
+<h2>Event Viewer</h2>
+<p>الـ <strong>Event Viewer</strong> (<code>eventvwr.msc</code>) هو المكان اللي Windows بيسجّل فيه كل الأحداث المهمة، وده <strong>أهم مصدر بيانات للـ SOC</strong> على أجهزة Windows.</p>
+<table>
+<thead>
+<tr>
+<th>Log</th>
+<th>بيسجّل إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Application</strong></td>
+<td>أحداث البرامج: Errors وCrashes</td>
+</tr>
+<tr>
+<td><strong>Security</strong></td>
+<td>تسجيل الدخول، إنشاء المستخدمين، تغيير الصلاحيات (محتاج Admin عشان تشوفه)</td>
+</tr>
+<tr>
+<td><strong>System</strong></td>
+<td>أحداث نظام التشغيل: Services وDrivers والـ Shutdown</td>
+</tr>
+</tbody></table>
+<p>كل Event ليه <strong>Event ID</strong> بيوصف نوعه:</p>
+<table>
+<thead>
+<tr>
+<th>Event ID</th>
+<th>Log</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>4624</strong></td>
+<td>Security</td>
+<td>Login ناجح</td>
+</tr>
+<tr>
+<td><strong>4625</strong></td>
+<td>Security</td>
+<td>Login فاشل</td>
+</tr>
+<tr>
+<td><strong>4688</strong></td>
+<td>Security</td>
+<td>Process جديدة اتعملت (لو الـ Auditing ده متفعّل)</td>
+</tr>
+<tr>
+<td><strong>7045</strong></td>
+<td>System</td>
+<td>Service جديدة اتثبتت</td>
+</tr>
+<tr>
+<td><strong>4698</strong></td>
+<td>Security</td>
+<td>Scheduled Task جديدة اتعملت (لو الـ Auditing ده متفعّل)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+ده تعارف بس. الـ Windows Logs بالتفصيل، وإزاي تقراها وتحقق بيها، موجودين في الـ Essentials وفي الـ SEC450.</p>
+</blockquote>
+<hr>
+<h2>The Windows Registry</h2>
+<p>الـ <strong>Registry</strong> هو قاعدة بيانات مركزية Windows بيخزّن فيها إعدادات النظام والبرامج والمستخدمين. بتفتحه بـ <code>regedit</code>.</p>
+<h3>الهيكل</h3>
+<p>الـ Registry متنظّم زي الفولدرات:</p>
+<ul>
+<li><strong>Hives:</strong> المستوى الأعلى.</li>
+<li><strong>Keys:</strong> زي الفولدرات.</li>
+<li><strong>Values:</strong> زي الملفات، وكل Value ليها اسم ونوع وبيانات.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Hive</th>
+<th>فيه إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>HKEY_LOCAL_MACHINE (HKLM)</strong></td>
+<td>إعدادات الجهاز كله، لكل المستخدمين</td>
+</tr>
+<tr>
+<td><strong>HKEY_CURRENT_USER (HKCU)</strong></td>
+<td>إعدادات المستخدم اللي عامل Login دلوقتي</td>
+</tr>
+<tr>
+<td><strong>HKEY_USERS (HKU)</strong></td>
+<td>إعدادات كل المستخدمين اللي ليهم Profile محمّل</td>
+</tr>
+<tr>
+<td><strong>HKEY_CLASSES_ROOT (HKCR)</strong></td>
+<td>ربط أنواع الملفات بالبرامج (<code>.docx</code> يتفتح بـ Word)</td>
+</tr>
+<tr>
+<td><strong>HKEY_CURRENT_CONFIG (HKCC)</strong></td>
+<td>إعدادات الـ Hardware الحالية</td>
+</tr>
+</tbody></table>
+<p>مثال على مسار كامل:</p>
+<pre><code class="language-text">HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+تعديل الـ Registry غلط ممكن يبوّظ Windows. في أي Lab اعمل <strong>Export</strong> للـ Key قبل ما تعدّل فيه، وماتعدّلش على جهاز شغل حقيقي من غير ما تكون عارف بتعمل إيه.</p>
+</blockquote>
+<hr>
+<h2>Persistence: Where Attackers Hide</h2>
+<p>الـ <strong>Persistence</strong> هي إن المهاجم يضمن إن الـ Malware بتاعه يرجع يشتغل لوحده بعد الـ Restart أو الـ Logout. أشهر أماكنها على Windows:</p>
+<table>
+<thead>
+<tr>
+<th>المكان</th>
+<th>مثال</th>
+<th>الأداة اللي تشوفه بيها</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Registry Run Keys</strong></td>
+<td><code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code></td>
+<td><code>regedit</code></td>
+</tr>
+<tr>
+<td><strong>Startup Folder</strong></td>
+<td><code>%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup</code></td>
+<td>File Explorer</td>
+</tr>
+<tr>
+<td><strong>Services</strong></td>
+<td>Service جديدة بـ Startup Type = Automatic</td>
+<td><code>services.msc</code></td>
+</tr>
+<tr>
+<td><strong>Scheduled Tasks</strong></td>
+<td>Task بتشتغل At logon أو كل ساعة</td>
+<td><code>taskschd.msc</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    M[&quot;Malware runs once&quot;] --&gt; R[&quot;Adds a Run key&quot;]
+    M --&gt; S[&quot;Installs a service&quot;]
+    M --&gt; T[&quot;Creates a scheduled task&quot;]
+    R --&gt; X[&quot;Restart or next login&quot;]
+    S --&gt; X
+    T --&gt; X
+    X --&gt; M2[&quot;Malware runs again automatically&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+أداة <strong>Autoruns</strong> من Microsoft Sysinternals بتعرضلك كل أماكن الـ Persistence دي (وغيرها) في شاشة واحدة، وبتلوّن البرامج اللي مش موقّعة رقميًا. دي من أول الأدوات اللي بتفتحها على جهاز مشكوك فيه.</p>
+</blockquote>
+<hr>
+<h2>Useful Run Shortcuts</h2>
+<p>اضغط <code>Win + R</code> واكتب:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>بيفتح</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>taskmgr</code></td>
+<td>Task Manager</td>
+</tr>
+<tr>
+<td><code>services.msc</code></td>
+<td>Services</td>
+</tr>
+<tr>
+<td><code>taskschd.msc</code></td>
+<td>Task Scheduler</td>
+</tr>
+<tr>
+<td><code>eventvwr.msc</code></td>
+<td>Event Viewer</td>
+</tr>
+<tr>
+<td><code>regedit</code></td>
+<td>Registry Editor</td>
+</tr>
+<tr>
+<td><code>lusrmgr.msc</code></td>
+<td>Local Users and Groups</td>
+</tr>
+<tr>
+<td><code>compmgmt.msc</code></td>
+<td>Computer Management (فيه أغلب الأدوات اللي فوق في مكان واحد)</td>
+</tr>
+<tr>
+<td><code>msinfo32</code></td>
+<td>معلومات الجهاز والنظام</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Registry Run Keys / Startup Folder</td>
+<td>T1547.001 - Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder</td>
+</tr>
+<tr>
+<td>تثبيت Service خبيثة</td>
+<td>T1543.003 - Create or Modify System Process: Windows Service</td>
+</tr>
+<tr>
+<td>Scheduled Task للـ Persistence</td>
+<td>T1053.005 - Scheduled Task/Job: Scheduled Task</td>
+</tr>
+</tbody></table>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li><strong>Event ID 7045</strong> في الـ System Log: أي Service جديدة اتثبتت، خصوصًا لو الـ Path بتاعها في <code>Temp</code> أو <code>AppData</code> أو فيه <code>powershell</code>.</li>
+<li><strong>Event ID 4698</strong> في الـ Security Log: Scheduled Task جديدة اتعملت.</li>
+<li><strong>Event ID 4688</strong>: Process جديدة، وراجع الـ Parent Process فيها (Word بيشغّل PowerShell = علامة خطر).</li>
+<li>قارن الـ Run Keys والـ Services الحالية بجهاز سليم من نفس النوع (<strong>Baseline</strong>) عشان تلاقي الحاجة الزيادة.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+كتير من الـ Events المهمة (زي 4688 و4698) مابتتسجلش إلا لو الـ <strong>Audit Policy</strong> متظبطة. لو دورت عليها وما لقيتهاش، ده مش معناه إن الحدث ما حصلش، ممكن يكون الـ Logging نفسه مش متفعّل.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>Settings</strong> والـ <strong>Control Panel</strong> فيهم إعدادات النظام، وأهمهم أمنيًا Windows Update وWindows Security.</li>
+<li>الـ <strong>Task Manager</strong> بيوريك الـ Processes والـ PIDs، والعلاقة بين الـ <strong>Parent</strong> والـ <strong>Child Process</strong> من أهم أدلة التحقيق.</li>
+<li>الـ <strong>Services</strong> بتشتغل في الخلفية، وغالبًا بحساب <strong>Local System</strong>، فالـ Service الخبيثة بتدّي المهاجم تحكم كامل.</li>
+<li>الـ <strong>Task Scheduler</strong> بيشغّل برامج في مواعيد أو عند أحداث، وده مكان مفضل للـ Persistence.</li>
+<li>الـ <strong>Event Viewer</strong> فيه الـ Application والـ Security والـ System Logs، وكل حدث ليه <strong>Event ID</strong> زي 4624 و4625 و7045.</li>
+<li>الـ <strong>Registry</strong> قاعدة بيانات الإعدادات، متقسمة لـ Hives زي <strong>HKLM</strong> و<strong>HKCU</strong>، والـ <strong>Run Keys</strong> فيه من أشهر أماكن الـ Persistence.</li>
+<li>أداة <strong>Autoruns</strong> بتجمعلك كل أماكن الـ Persistence في شاشة واحدة.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong><br>You&#39;ll get to know the core management tools in Windows: Settings and Control Panel, Task Manager, Services, Task Scheduler, and Event Viewer, and finally the Registry. You&#39;ll understand why these exact places are the ones attackers use to stay on a machine (persistence), and how to detect it.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Overview</h2>
+<p>In the previous section you got to know files and users. Here we&#39;ll see <strong>how Windows runs things</strong>: the programs running right now, the services running in the background, the tasks that run at set times, and the Registry that holds the settings for everything.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Any malware that wants to stay on a machine after a restart has to register itself in one of these places: a service, a scheduled task, or a Registry Run key. That&#39;s why this section is the map of places you&#39;ll search in any investigation on a Windows machine.</p>
+</blockquote>
+<hr>
+<h2>Settings vs Control Panel</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Settings</th>
+<th>Control Panel</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>How to open it</strong></td>
+<td><code>Win + I</code></td>
+<td>Type <code>control</code> in Run</td>
+</tr>
+<tr>
+<td><strong>Look</strong></td>
+<td>Modern, simple interface</td>
+<td>The classic interface</td>
+</tr>
+<tr>
+<td><strong>Used for</strong></td>
+<td>Everyday settings: Wi-Fi, updates, accounts</td>
+<td>Advanced settings not yet moved to Settings</td>
+</tr>
+</tbody></table>
+<p>The most important security items in Settings:</p>
+<ul>
+<li><strong>Windows Update:</strong> security updates. An unpatched machine is the easiest target.</li>
+<li><strong>Windows Security:</strong> Microsoft Defender Antivirus and the firewall.</li>
+<li><strong>Accounts:</strong> users and sign-in options.</li>
+</ul>
+<hr>
+<h2>Task Manager</h2>
+<p>You open it with <code>Ctrl + Shift + Esc</code>, and it shows everything running on the machine right now.</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>What&#39;s In It</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Processes</strong></td>
+<td>Running programs and their CPU, memory, and network usage</td>
+</tr>
+<tr>
+<td><strong>Performance</strong></td>
+<td>Overall resource usage</td>
+</tr>
+<tr>
+<td><strong>Startup apps</strong></td>
+<td>Programs that start automatically at sign-in</td>
+</tr>
+<tr>
+<td><strong>Users</strong></td>
+<td>Users signed in right now</td>
+</tr>
+<tr>
+<td><strong>Details</strong></td>
+<td>Every process by its real name, its <strong>PID</strong>, and the user running it</td>
+</tr>
+<tr>
+<td><strong>Services</strong></td>
+<td>Services and their status</td>
+</tr>
+</tbody></table>
+<h3>Process and PID</h3>
+<p>A <strong>process</strong> is a program running in memory. Every process has a unique number called a <strong>PID (Process ID)</strong>, and has a <strong>parent process</strong> that started it.</p>
+<pre><code class="language-mermaid">flowchart TD
+    E[&quot;explorer.exe&lt;br/&gt;The desktop shell&quot;] --&gt; W[&quot;winword.exe&lt;br/&gt;Microsoft Word&quot;]
+    W --&gt; P[&quot;powershell.exe&lt;br/&gt;Unexpected child process&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+The relationship between parent and child is very important in an investigation. It&#39;s normal for Word to be opened from <code>explorer.exe</code>, but if Word itself starts <code>powershell.exe</code>, that&#39;s most likely a <strong>malicious macro</strong> in a phishing document. EDRs look for exactly these patterns.</p>
+</blockquote>
+<hr>
+<h2>Services</h2>
+<p>A <strong>service</strong> is a program that runs in the background without an interface, and usually starts with the machine, even before anyone signs in. Examples: Windows Update, the Print Spooler, the DNS Client.</p>
+<p>You open them from <code>services.msc</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Startup Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Automatic</strong></td>
+<td>Starts when the machine boots</td>
+</tr>
+<tr>
+<td><strong>Automatic (Delayed Start)</strong></td>
+<td>Starts a little after the machine boots</td>
+</tr>
+<tr>
+<td><strong>Manual</strong></td>
+<td>Starts when a program or user asks for it</td>
+</tr>
+<tr>
+<td><strong>Disabled</strong></td>
+<td>Never starts</td>
+</tr>
+</tbody></table>
+<p>Every service runs as a specific account, usually <strong>Local System</strong>, <strong>Local Service</strong>, or <strong>Network Service</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+A service running as <strong>Local System</strong> has more privileges than the Administrator. That&#39;s why an attacker who can install a new service gets full control of the machine, and stays there after every restart.</p>
+</blockquote>
+<hr>
+<h2>Task Scheduler</h2>
+<p><strong>Task Scheduler</strong> (<code>taskschd.msc</code>) runs programs at set times or on certain events, such as: every day at 3 AM, at every sign-in, or when the machine starts.</p>
+<p>Windows itself uses it for many things, such as updates and maintenance.</p>
+<table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>On a schedule</strong></td>
+<td>Every day, every week, every hour</td>
+</tr>
+<tr>
+<td><strong>At log on</strong></td>
+<td>At every sign-in</td>
+</tr>
+<tr>
+<td><strong>At startup</strong></td>
+<td>When the machine boots</td>
+</tr>
+<tr>
+<td><strong>On an event</strong></td>
+<td>When a specific event is written to the logs</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+A new scheduled task that runs PowerShell or a file from <code>AppData</code> every hour is one of the most common persistence methods. When you investigate a machine, review the recently created tasks.</p>
+</blockquote>
+<hr>
+<h2>Event Viewer</h2>
+<p><strong>Event Viewer</strong> (<code>eventvwr.msc</code>) is where Windows records all important events, and it&#39;s <strong>the most important data source for the SOC</strong> on Windows machines.</p>
+<table>
+<thead>
+<tr>
+<th>Log</th>
+<th>What It Records</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Application</strong></td>
+<td>Program events: errors and crashes</td>
+</tr>
+<tr>
+<td><strong>Security</strong></td>
+<td>Sign-ins, user creation, permission changes (you need admin rights to view it)</td>
+</tr>
+<tr>
+<td><strong>System</strong></td>
+<td>Operating system events: services, drivers, and shutdown</td>
+</tr>
+</tbody></table>
+<p>Each event has an <strong>Event ID</strong> that describes its type:</p>
+<table>
+<thead>
+<tr>
+<th>Event ID</th>
+<th>Log</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>4624</strong></td>
+<td>Security</td>
+<td>Successful logon</td>
+</tr>
+<tr>
+<td><strong>4625</strong></td>
+<td>Security</td>
+<td>Failed logon</td>
+</tr>
+<tr>
+<td><strong>4688</strong></td>
+<td>Security</td>
+<td>A new process was created (if this auditing is enabled)</td>
+</tr>
+<tr>
+<td><strong>7045</strong></td>
+<td>System</td>
+<td>A new service was installed</td>
+</tr>
+<tr>
+<td><strong>4698</strong></td>
+<td>Security</td>
+<td>A new scheduled task was created (if this auditing is enabled)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+This is only an introduction. Windows logs in detail, and how to read them and investigate with them, are covered in Essentials and in SEC450.</p>
+</blockquote>
+<hr>
+<h2>The Windows Registry</h2>
+<p>The <strong>Registry</strong> is a central database where Windows stores the settings of the system, programs, and users. You open it with <code>regedit</code>.</p>
+<h3>Structure</h3>
+<p>The Registry is organized like folders:</p>
+<ul>
+<li><strong>Hives:</strong> the top level.</li>
+<li><strong>Keys:</strong> like folders.</li>
+<li><strong>Values:</strong> like files, and each value has a name, a type, and data.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Hive</th>
+<th>What&#39;s In It</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>HKEY_LOCAL_MACHINE (HKLM)</strong></td>
+<td>Settings for the whole machine, for all users</td>
+</tr>
+<tr>
+<td><strong>HKEY_CURRENT_USER (HKCU)</strong></td>
+<td>Settings for the user signed in right now</td>
+</tr>
+<tr>
+<td><strong>HKEY_USERS (HKU)</strong></td>
+<td>Settings for all users with a loaded profile</td>
+</tr>
+<tr>
+<td><strong>HKEY_CLASSES_ROOT (HKCR)</strong></td>
+<td>Linking file types to programs (<code>.docx</code> opens with Word)</td>
+</tr>
+<tr>
+<td><strong>HKEY_CURRENT_CONFIG (HKCC)</strong></td>
+<td>Current hardware settings</td>
+</tr>
+</tbody></table>
+<p>An example of a full path:</p>
+<pre><code class="language-text">HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Editing the Registry wrongly can break Windows. In any lab, <strong>export</strong> the key before you edit it, and never edit it on a real work machine unless you know exactly what you&#39;re doing.</p>
+</blockquote>
+<hr>
+<h2>Persistence: Where Attackers Hide</h2>
+<p><strong>Persistence</strong> is the attacker making sure their malware runs again on its own after a restart or sign-out. Its most common locations on Windows:</p>
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Example</th>
+<th>Tool to See It</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Registry Run Keys</strong></td>
+<td><code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code></td>
+<td><code>regedit</code></td>
+</tr>
+<tr>
+<td><strong>Startup Folder</strong></td>
+<td><code>%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup</code></td>
+<td>File Explorer</td>
+</tr>
+<tr>
+<td><strong>Services</strong></td>
+<td>A new service with Startup Type = Automatic</td>
+<td><code>services.msc</code></td>
+</tr>
+<tr>
+<td><strong>Scheduled Tasks</strong></td>
+<td>A task that runs at logon or every hour</td>
+<td><code>taskschd.msc</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    M[&quot;Malware runs once&quot;] --&gt; R[&quot;Adds a Run key&quot;]
+    M --&gt; S[&quot;Installs a service&quot;]
+    M --&gt; T[&quot;Creates a scheduled task&quot;]
+    R --&gt; X[&quot;Restart or next login&quot;]
+    S --&gt; X
+    T --&gt; X
+    X --&gt; M2[&quot;Malware runs again automatically&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+The <strong>Autoruns</strong> tool from Microsoft Sysinternals shows all of these persistence locations (and more) on one screen, and highlights programs that aren&#39;t digitally signed. It&#39;s one of the first tools you open on a suspicious machine.</p>
+</blockquote>
+<hr>
+<h2>Useful Run Shortcuts</h2>
+<p>Press <code>Win + R</code> and type:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Opens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>taskmgr</code></td>
+<td>Task Manager</td>
+</tr>
+<tr>
+<td><code>services.msc</code></td>
+<td>Services</td>
+</tr>
+<tr>
+<td><code>taskschd.msc</code></td>
+<td>Task Scheduler</td>
+</tr>
+<tr>
+<td><code>eventvwr.msc</code></td>
+<td>Event Viewer</td>
+</tr>
+<tr>
+<td><code>regedit</code></td>
+<td>Registry Editor</td>
+</tr>
+<tr>
+<td><code>lusrmgr.msc</code></td>
+<td>Local Users and Groups</td>
+</tr>
+<tr>
+<td><code>compmgmt.msc</code></td>
+<td>Computer Management (most of the tools above in one place)</td>
+</tr>
+<tr>
+<td><code>msinfo32</code></td>
+<td>Machine and system information</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Registry Run Keys / Startup Folder</td>
+<td>T1547.001 - Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder</td>
+</tr>
+<tr>
+<td>Installing a malicious service</td>
+<td>T1543.003 - Create or Modify System Process: Windows Service</td>
+</tr>
+<tr>
+<td>Scheduled task for persistence</td>
+<td>T1053.005 - Scheduled Task/Job: Scheduled Task</td>
+</tr>
+</tbody></table>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li><strong>Event ID 7045</strong> in the System log: any newly installed service, especially if its path is in <code>Temp</code> or <code>AppData</code> or contains <code>powershell</code>.</li>
+<li><strong>Event ID 4698</strong> in the Security log: a new scheduled task was created.</li>
+<li><strong>Event ID 4688</strong>: a new process; check its parent process (Word starting PowerShell = a warning sign).</li>
+<li>Compare the current Run keys and services with a clean machine of the same type (a <strong>baseline</strong>) to find what&#39;s been added.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+Many important events (like 4688 and 4698) are only recorded if the <strong>audit policy</strong> is configured. If you search for them and don&#39;t find them, that doesn&#39;t mean the event didn&#39;t happen; the logging itself may not be enabled.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>Settings</strong> and <strong>Control Panel</strong> hold the system settings, and the most important for security are Windows Update and Windows Security.</li>
+<li><strong>Task Manager</strong> shows processes and PIDs, and the relationship between the <strong>parent</strong> and <strong>child process</strong> is one of the most important pieces of evidence in an investigation.</li>
+<li><strong>Services</strong> run in the background, usually as <strong>Local System</strong>, so a malicious service gives the attacker full control.</li>
+<li><strong>Task Scheduler</strong> runs programs at set times or on events, and it&#39;s a favourite place for persistence.</li>
+<li><strong>Event Viewer</strong> holds the Application, Security, and System logs, and each event has an <strong>Event ID</strong> like 4624, 4625, and 7045.</li>
+<li>The <strong>Registry</strong> is the settings database, split into hives like <strong>HKLM</strong> and <strong>HKCU</strong>, and its <strong>Run keys</strong> are among the most common persistence locations.</li>
+<li>The <strong>Autoruns</strong> tool gathers all persistence locations on one screen.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/windows-fundamentals-1-desktop-ntfs-file-system-and-user-accounts/"><small>Previous</small>Windows Fundamentals 1 — Desktop, NTFS File System &amp; User Accounts</a>
+        <a class="next" href="notes/pre-security/windows-fundamentals-3-command-line-cmd-and-powershell-basics/"><small>Next</small>Windows Fundamentals 3 — Command Line, CMD &amp; PowerShell Basics</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

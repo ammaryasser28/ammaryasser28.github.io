@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port Numbers | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand exactly what a Port is and why it&#39;s needed alongside the IP Address, get to know the three types of Ports (Well-Known, Registered,…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/port-numbers/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/port-numbers/">
+<meta property="og:title" content="Port Numbers | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand exactly what a Port is and why it&#39;s needed alongside the IP Address, get to know the three types of Ports (Well-Known, Registered,…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/port-numbers.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Port Numbers, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Port Numbers","description":"You'll understand exactly what a Port is and why it's needed alongside the IP Address, get to know the three types of Ports (Well-Known, Registered,…","url":"https://ammaryasser28.github.io/notes/pre-security/port-numbers/","image":"https://ammaryasser28.github.io/og/pre-security/port-numbers.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Port Numbers","item":"https://ammaryasser28.github.io/notes/pre-security/port-numbers/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Port Numbers</li></ol></nav>
+      <header class="note-head"><h1>Port Numbers</h1>
+        <p class="meta">Pre-Security · The OSI Model — Transport &amp; Upper Layers · Note 13 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إيه هو الـ Port بالظبط وليه محتاج له مع الـ IP Address، هتتعرف على أنواع الـ Ports التلاتة (Well-Known, Registered, Dynamic)، وهتحفظ أهم الـ Common Ports اللي أي SOC Analyst لازم يعرفها عن ظهر قلب.</p>
+</blockquote>
+<h1>Ports in Networking</h1>
+
+<hr>
+<h2>Overview</h2>
+<p>الـ <strong>Ports</strong> هي عناوين منطقية (Logical Addresses) بتستخدم لتحديد تطبيق أو خدمة معينة على الكمبيوتر. لما البيانات بتتبعت عبر الشبكة، الـ <strong>IP</strong> والـ <strong>MAC Address</strong> بيوصلوها للجهاز الصحيح، لكن الـ <strong>Port</strong> هو اللي بيضمن إن البيانات توصل للـ Application الصحيح جوه الجهاز ده.</p>
+<p>فكر في الموضوع كده:</p>
+<ul>
+<li><strong>IP/MAC Address</strong> → زي الرقم القومي أو عنوان المبنى (بيحدد الجهاز نفسه)</li>
+<li><strong>Port Number</strong> → زي رقم الشقة جوه المبنى (بيوصل البيانات للتطبيق الصحيح)</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    Data[&quot;Incoming Data&quot;] --&gt; IPMAC[&quot;IP/MAC Address - Identifies the Device&quot;]
+    IPMAC --&gt; Port[&quot;Port Number - Identifies the Application&quot;]
+    Port --&gt; App[&quot;Correct Application (e.g., Browser, Email Client)&quot;]
+</code></pre>
+<p>في الـ OSI Model، الـ Ports بتستخدم في <strong>Transport Layer</strong>، وبتتحدد جوه الـ Headers بتاعة بروتوكولات زي <strong>TCP</strong> و <strong>UDP</strong>.</p>
+<hr>
+<h2>What is a Port?</h2>
+<ul>
+<li>A port is a <strong>16-bit unsigned integer</strong> ranging from <strong>0 to 65535</strong></li>
+<li>Every application that uses the internet has a unique port number</li>
+<li>Ports help computers differentiate between incoming and outgoing traffic</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+بما إن الـ Port هو رقم من 16 bit، فده معناه إن أقصى عدد ممكن من الـ Ports هو 2^16 = 65536 قيمة، من 0 لـ 65535.</p>
+</blockquote>
+<hr>
+<h2>Types of Ports</h2>
+<p>الـ Ports بتتقسم لـ 3 نطاقات رئيسية حسب الـ <strong>Internet Assigned Numbers Authority (IANA)</strong>:</p>
+<pre><code class="language-mermaid">flowchart LR
+    Ports[&quot;Port Ranges (0 - 65535)&quot;]
+    Ports --&gt; WK[&quot;Well-Known Ports&lt;br/&gt;0 - 1023&quot;]
+    Ports --&gt; Reg[&quot;Registered Ports&lt;br/&gt;1024 - 49151&quot;]
+    Ports --&gt; Dyn[&quot;Dynamic / Private Ports&lt;br/&gt;49152 - 65535&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0 – 1023</td>
+<td>Well-Known Ports</td>
+<td>مخصصة لخدمات وبروتوكولات معروفة ومعتمدة رسميًا من IANA (زي HTTP, FTP, SSH)</td>
+</tr>
+<tr>
+<td>1024 – 49151</td>
+<td>Registered Ports</td>
+<td>مسجلة لشركات أو تطبيقات معينة، لكن مش بنفس صرامة الـ Well-Known Ports</td>
+</tr>
+<tr>
+<td>49152 – 65535</td>
+<td>Dynamic / Private Ports</td>
+<td>بتستخدم بشكل مؤقت (Ephemeral) من نظام التشغيل وقت ما جهازك بيبدأ اتصال جديد، وبترجع تتحرر بعد انتهاء الاتصال</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+لما جهازك يفتح اتصال بموقع إنترنت، هو غالبًا بيستخدم <strong>Port من الـ Dynamic Range</strong> كـ Source Port، بينما بيتواصل مع <strong>Well-Known Port</strong> على الـ Server (زي Port 443 لـ HTTPS).</p>
+</blockquote>
+<hr>
+<h2>Importance of Ports</h2>
+<ul>
+<li><strong>Service Identification</strong>: Different applications on the same device use different ports</li>
+<li><strong>Efficient Data Routing</strong>: Ensures data is delivered to the correct application</li>
+<li><strong>Traffic Control</strong>: Firewalls can block traffic to specific ports</li>
+<li><strong>Scalability</strong>: Multiple services can run simultaneously on the same device using different ports</li>
+</ul>
+<hr>
+<h2>Common Port Numbers</h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Protocol</th>
+<th>Service</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>20 / 21</td>
+<td>TCP</td>
+<td>FTP (Data / Control)</td>
+</tr>
+<tr>
+<td>22</td>
+<td>TCP</td>
+<td>SSH</td>
+</tr>
+<tr>
+<td>23</td>
+<td>TCP</td>
+<td>Telnet</td>
+</tr>
+<tr>
+<td>25</td>
+<td>TCP</td>
+<td>SMTP</td>
+</tr>
+<tr>
+<td>53</td>
+<td>TCP/UDP</td>
+<td>DNS</td>
+</tr>
+<tr>
+<td>67 / 68</td>
+<td>UDP</td>
+<td>DHCP</td>
+</tr>
+<tr>
+<td>80</td>
+<td>TCP</td>
+<td>HTTP</td>
+</tr>
+<tr>
+<td>110</td>
+<td>TCP</td>
+<td>POP3</td>
+</tr>
+<tr>
+<td>123</td>
+<td>UDP</td>
+<td>NTP</td>
+</tr>
+<tr>
+<td>143</td>
+<td>TCP</td>
+<td>IMAP</td>
+</tr>
+<tr>
+<td>443</td>
+<td>TCP</td>
+<td>HTTPS</td>
+</tr>
+<tr>
+<td>445</td>
+<td>TCP</td>
+<td>SMB</td>
+</tr>
+<tr>
+<td>3306</td>
+<td>TCP</td>
+<td>MySQL</td>
+</tr>
+<tr>
+<td>3389</td>
+<td>TCP</td>
+<td>RDP</td>
+</tr>
+<tr>
+<td>8080</td>
+<td>TCP</td>
+<td>HTTP Alternate / Proxy</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+حفظ الـ Common Ports دي مش رفاهية بالنسبة لـ SOC Analyst - دي أداة أساسية عشان تقدر تقرأ أي Log أو Traffic Capture بسرعة وتعرف فورًا إيه نوع الخدمة اللي بيتم الوصول ليها من غير ما تحتاج ترجع تدور في مرجع كل مرة.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Ports هي واحدة من أهم نقاط المراقبة في أي بيئة SOC، لأن أي محاولة اختراق غالبًا بتبدأ بمحاولة معرفة إيه الـ Ports المفتوحة على الهدف.</p>
+</blockquote>
+<h3>Port States (as seen in scanning)</h3>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Open</td>
+<td>فيه Service شغالة وبترد على الطلبات على الـ Port ده</td>
+</tr>
+<tr>
+<td>Closed</td>
+<td>الجهاز موجود ورد، لكن مفيش Service شغالة على الـ Port ده</td>
+</tr>
+<tr>
+<td>Filtered</td>
+<td>مفيش رد خالص، غالبًا بسبب Firewall بيمنع الوصول للـ Port ده</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+<strong>Port Scanning</strong> هو غالبًا أول خطوة في أي عملية استطلاع (Reconnaissance) قبل أي هجوم فعلي. المهاجم بيحاول يعرف إيه الخدمات الشغالة على الهدف عشان يحدد إيه الثغرات المحتملة (زي خدمة قديمة أو غير محدثة شغالة على Port معروف).</p>
+</blockquote>
+<p>من ناحية الـ MITRE ATT&amp;CK:</p>
+<ul>
+<li><strong>T1046 - Network Service Discovery</strong>: يغطي عمليات فحص الـ Ports والخدمات المتاحة على الشبكة</li>
+<li><strong>T1571 - Non-Standard Port</strong>: بعض المهاجمين بيشغلوا خدمات (زي C2 Communication) على Ports غير معتادة عشان يتفادوا الكشف من أدوات المراقبة اللي بتركز بس على الـ Common Ports</li>
+</ul>
+<h3>Best Practices for SOC Monitoring</h3>
+<ul>
+<li>مراقبة أي <strong>Port غير معروف أو غير متوقع</strong> يبدأ يستقبل Traffic بشكل مفاجئ</li>
+<li>استخدام <strong>Firewall Rules</strong> لغلق أي Port مش ضروري للعمل (تطبيق مبدأ <strong>Least Privilege</strong> على مستوى الشبكة)</li>
+<li>ربط أي نشاط على Port حساس (زي 3389 RDP أو 22 SSH) بمصدر الـ IP والـ User عشان تكتشف أي محاولة وصول غير مصرح بيها بسرعة</li>
+<li>الانتباه لخدمات معروفة بتشتغل على Ports غير قياسية (زي HTTP Traffic ظاهر على Port غير 80/8080)، لأن ده ممكن يكون محاولة تمويه (Evasion)</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لو لاقيت في الـ Logs اتصال خارجي (Outbound) على Port غريب أو نادر الاستخدام (خصوصًا لو مش من ضمن الـ Well-Known Ports) وبيحصل بشكل دوري ومنتظم، ده يستاهل تحقيق - ممكن يكون <strong>C2 Beaconing</strong> بيستخدم Port غير قياسي لتفادي الكشف.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>Ports</strong> هي عناوين منطقية (16-bit، من 0 لـ 65535) بتحدد الـ Application أو الخدمة على الجهاز، وبتشتغل على مستوى <strong>Transport Layer</strong></li>
+<li>3 أنواع رئيسية: **Well-Known (0-1023)**، **Registered (1024-49151)**، <strong>Dynamic/Private (49152-65535)</strong></li>
+<li>الـ Ports أساسية لـ: تحديد الخدمة، توجيه البيانات الصحيح، التحكم في الـ Traffic عبر Firewalls، والسماح بتشغيل خدمات متعددة في نفس الوقت</li>
+<li>حفظ <strong>Common Ports</strong> (زي 22 SSH، 80/443 HTTP/HTTPS، 3389 RDP) ضروري لأي SOC Analyst لقراءة الـ Logs بسرعة</li>
+<li>من ناحية الـ SOC: <strong>Port Scanning (T1046)</strong> غالبًا أول خطوة في أي هجوم، وبعض المهاجمين بيستخدموا <strong>Non-Standard Ports (T1571)</strong> لإخفاء نشاطهم، فمراقبة الأنماط غير الطبيعية في استخدام الـ Ports جزء أساسي من عمل أي SOC</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand exactly what a Port is and why it&#39;s needed alongside the IP Address, get to know the three types of Ports (Well-Known, Registered, Dynamic), and memorize the most important Common Ports that every SOC Analyst must know by heart.</p>
+</blockquote>
+<h1>Ports in Networking</h1>
+
+<hr>
+<h2>Overview</h2>
+<p><strong>Ports</strong> are Logical Addresses used to identify a specific application or service on a computer. When data is sent across the network, the <strong>IP</strong> and the <strong>MAC Address</strong> get it to the right device, but the <strong>Port</strong> is what ensures the data reaches the right Application inside that device.</p>
+<p>Think of it this way:</p>
+<ul>
+<li><strong>IP/MAC Address</strong> → like a national ID number or a building&#39;s address (identifies the device itself)</li>
+<li><strong>Port Number</strong> → like the apartment number inside the building (delivers the data to the right application)</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    Data[&quot;Incoming Data&quot;] --&gt; IPMAC[&quot;IP/MAC Address - Identifies the Device&quot;]
+    IPMAC --&gt; Port[&quot;Port Number - Identifies the Application&quot;]
+    Port --&gt; App[&quot;Correct Application (e.g., Browser, Email Client)&quot;]
+</code></pre>
+<p>In the OSI Model, Ports are used at the <strong>Transport Layer</strong>, and they&#39;re specified inside the Headers of protocols such as <strong>TCP</strong> and <strong>UDP</strong>.</p>
+<hr>
+<h2>What is a Port?</h2>
+<ul>
+<li>A port is a <strong>16-bit unsigned integer</strong> ranging from <strong>0 to 65535</strong></li>
+<li>Every application that uses the internet has a unique port number</li>
+<li>Ports help computers differentiate between incoming and outgoing traffic</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+Since a Port is a 16-bit number, the maximum possible number of Ports is 2^16 = 65536 values, from 0 to 65535.</p>
+</blockquote>
+<hr>
+<h2>Types of Ports</h2>
+<p>Ports are divided into 3 main ranges according to the <strong>Internet Assigned Numbers Authority (IANA)</strong>:</p>
+<pre><code class="language-mermaid">flowchart LR
+    Ports[&quot;Port Ranges (0 - 65535)&quot;]
+    Ports --&gt; WK[&quot;Well-Known Ports&lt;br/&gt;0 - 1023&quot;]
+    Ports --&gt; Reg[&quot;Registered Ports&lt;br/&gt;1024 - 49151&quot;]
+    Ports --&gt; Dyn[&quot;Dynamic / Private Ports&lt;br/&gt;49152 - 65535&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0 – 1023</td>
+<td>Well-Known Ports</td>
+<td>Reserved for well-known services and protocols officially assigned by IANA (such as HTTP, FTP, SSH)</td>
+</tr>
+<tr>
+<td>1024 – 49151</td>
+<td>Registered Ports</td>
+<td>Registered to specific companies or applications, but not as strictly as the Well-Known Ports</td>
+</tr>
+<tr>
+<td>49152 – 65535</td>
+<td>Dynamic / Private Ports</td>
+<td>Used temporarily (Ephemeral) by the operating system when your device starts a new connection, and released again once the connection ends</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+When your device opens a connection to a website, it usually uses <strong>a Port from the Dynamic Range</strong> as the Source Port, while it communicates with a <strong>Well-Known Port</strong> on the Server (such as Port 443 for HTTPS).</p>
+</blockquote>
+<hr>
+<h2>Importance of Ports</h2>
+<ul>
+<li><strong>Service Identification</strong>: Different applications on the same device use different ports</li>
+<li><strong>Efficient Data Routing</strong>: Ensures data is delivered to the correct application</li>
+<li><strong>Traffic Control</strong>: Firewalls can block traffic to specific ports</li>
+<li><strong>Scalability</strong>: Multiple services can run simultaneously on the same device using different ports</li>
+</ul>
+<hr>
+<h2>Common Port Numbers</h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Protocol</th>
+<th>Service</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>20 / 21</td>
+<td>TCP</td>
+<td>FTP (Data / Control)</td>
+</tr>
+<tr>
+<td>22</td>
+<td>TCP</td>
+<td>SSH</td>
+</tr>
+<tr>
+<td>23</td>
+<td>TCP</td>
+<td>Telnet</td>
+</tr>
+<tr>
+<td>25</td>
+<td>TCP</td>
+<td>SMTP</td>
+</tr>
+<tr>
+<td>53</td>
+<td>TCP/UDP</td>
+<td>DNS</td>
+</tr>
+<tr>
+<td>67 / 68</td>
+<td>UDP</td>
+<td>DHCP</td>
+</tr>
+<tr>
+<td>80</td>
+<td>TCP</td>
+<td>HTTP</td>
+</tr>
+<tr>
+<td>110</td>
+<td>TCP</td>
+<td>POP3</td>
+</tr>
+<tr>
+<td>123</td>
+<td>UDP</td>
+<td>NTP</td>
+</tr>
+<tr>
+<td>143</td>
+<td>TCP</td>
+<td>IMAP</td>
+</tr>
+<tr>
+<td>443</td>
+<td>TCP</td>
+<td>HTTPS</td>
+</tr>
+<tr>
+<td>445</td>
+<td>TCP</td>
+<td>SMB</td>
+</tr>
+<tr>
+<td>3306</td>
+<td>TCP</td>
+<td>MySQL</td>
+</tr>
+<tr>
+<td>3389</td>
+<td>TCP</td>
+<td>RDP</td>
+</tr>
+<tr>
+<td>8080</td>
+<td>TCP</td>
+<td>HTTP Alternate / Proxy</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Memorizing these Common Ports isn&#39;t a luxury for a SOC Analyst - it&#39;s an essential tool for reading any Log or Traffic Capture quickly and knowing immediately what type of service is being accessed, without having to go back and look it up in a reference every time.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+Ports are one of the most important monitoring points in any SOC environment, because any intrusion attempt usually starts with trying to find out which Ports are open on the target.</p>
+</blockquote>
+<h3>Port States (as seen in scanning)</h3>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Open</td>
+<td>A Service is running and responding to requests on this Port</td>
+</tr>
+<tr>
+<td>Closed</td>
+<td>The device exists and responded, but no Service is running on this Port</td>
+</tr>
+<tr>
+<td>Filtered</td>
+<td>No response at all, usually because a Firewall is blocking access to this Port</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+<strong>Port Scanning</strong> is usually the first step in any Reconnaissance process before an actual attack. The attacker tries to find out which services are running on the target in order to identify potential vulnerabilities (such as an old or unpatched service running on a well-known Port).</p>
+</blockquote>
+<p>From the MITRE ATT&amp;CK perspective:</p>
+<ul>
+<li><strong>T1046 - Network Service Discovery</strong>: covers scanning for Ports and the services available on the network</li>
+<li><strong>T1571 - Non-Standard Port</strong>: some attackers run services (such as C2 Communication) on unusual Ports to avoid detection by monitoring tools that focus only on the Common Ports</li>
+</ul>
+<h3>Best Practices for SOC Monitoring</h3>
+<ul>
+<li>Monitor any <strong>unknown or unexpected Port</strong> that suddenly starts receiving Traffic</li>
+<li>Use <strong>Firewall Rules</strong> to close any Port that isn&#39;t necessary for the business (applying the <strong>Least Privilege</strong> principle at the network level)</li>
+<li>Correlate any activity on a sensitive Port (such as 3389 RDP or 22 SSH) with the source IP and the User, so you can quickly detect any unauthorized access attempt</li>
+<li>Watch for well-known services running on non-standard Ports (such as HTTP Traffic appearing on a Port other than 80/8080), because this could be an Evasion attempt</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+If you find in the Logs an Outbound connection on a strange or rarely used Port (especially if it isn&#39;t one of the Well-Known Ports) that happens periodically and regularly, it&#39;s worth investigating - it could be <strong>C2 Beaconing</strong> using a non-standard Port to avoid detection.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>Ports</strong> are Logical Addresses (16-bit, from 0 to 65535) that identify the Application or service on a device, and they operate at the <strong>Transport Layer</strong></li>
+<li>3 main types: <strong>Well-Known (0-1023)</strong>, <strong>Registered (1024-49151)</strong>, <strong>Dynamic/Private (49152-65535)</strong></li>
+<li>Ports are essential for: identifying the service, routing data correctly, controlling Traffic through Firewalls, and allowing multiple services to run at the same time</li>
+<li>Memorizing the <strong>Common Ports</strong> (such as 22 SSH, 80/443 HTTP/HTTPS, 3389 RDP) is essential for any SOC Analyst to read Logs quickly</li>
+<li>From the SOC side: <strong>Port Scanning (T1046)</strong> is usually the first step in any attack, and some attackers use <strong>Non-Standard Ports (T1571)</strong> to hide their activity, so monitoring for abnormal patterns in Port usage is an essential part of any SOC&#39;s work</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/transport-layer/"><small>Previous</small>Transport Layer</a>
+        <a class="next" href="notes/pre-security/tcp/"><small>Next</small>TCP</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

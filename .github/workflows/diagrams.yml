@@ -3,8 +3,10 @@
 # saved in that repo's .site/). This one is the site-wide copy: it runs when the site's code
 # changes, and every ~10 minutes it asks GitHub for the latest commit of each course repo. When one changed
 # (a note added, edited, moved or deleted), it rebuilds data/manifest.json from the repos and
-# draws every Mermaid diagram ahead of time into diagrams/, then publishes the site.
-# Visitors see new notes even sooner: assets/app.js reads the repos live on each visit.
+# draws every Mermaid diagram ahead of time into diagrams/.
+# Every run that changes anything also rebuilds the ready-made note pages (notes/, og/, sitemap.xml,
+# robots.txt, 404.html, by tools/pages.mjs) and the minified scripts and styles (tools/assets.sh),
+# then publishes the site.
 name: Update site from notes
 
 on:
@@ -14,9 +16,16 @@ on:
   push:
     branches: [main]
     paths:
+      - 'index.html'
       - 'assets/app.js'
+      - 'assets/visuals.js'
+      - 'assets/style.css'
+      - 'assets/v2.css'
+      - 'assets/logo.svg'
       - 'tools/prerender.mjs'
       - 'tools/manifest.py'
+      - 'tools/pages.mjs'
+      - 'tools/assets.sh'
       - '.github/workflows/diagrams.yml'
 
 permissions:
@@ -33,59 +42,83 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
-      - name: Check the course repos for changes
+      - name: Check what needs rebuilding
         id: check
         run: |
-          changed=false
-          [ "${{ github.event_name }}" != "schedule" ] && changed=true
+          # notes=true: rebuild the notes index and draw the diagrams; pages=true: rebuild the note pages and assets
+          notes=false
+          pages=false
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then notes=true; fi
+          if [ "${{ github.event_name }}" = "push" ]; then
+            pages=true
+            # only a change to the code that draws the site or reads the notes needs every diagram redrawn
+            if git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -qE '^(assets/app\.js|tools/prerender\.mjs|tools/manifest\.py|\.github/workflows/diagrams\.yml)$'; then notes=true; fi
+          fi
           for pair in $(python3 -c "import json; [print(t['repo'] + '=' + (t.get('sha') or 'none')) for t in json.load(open('data/manifest.json'))['tracks']]"); do
             repo="${pair%%=*}"; old="${pair#*=}"
             new="$(git ls-remote "https://github.com/${{ github.repository_owner }}/$repo.git" refs/heads/main | cut -f1)"
             echo "$repo: site has $old, repo is at $new"
-            if [ -n "$new" ] && [ "$new" != "$old" ]; then changed=true; fi
+            if [ -n "$new" ] && [ "$new" != "$old" ]; then notes=true; fi
           done
           # GitHub switches scheduled runs off after 60 days without a commit, so refresh at least monthly
           age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
-          if [ "$age" -gt $(( 30 * 86400 )) ]; then changed=true; fi
-          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          if [ "$age" -gt $(( 30 * 86400 )) ]; then notes=true; fi
+          if [ "$notes" = true ]; then pages=true; fi
+          echo "notes=$notes" >> "$GITHUB_OUTPUT"
+          echo "pages=$pages" >> "$GITHUB_OUTPUT"
+          echo "notes=$notes pages=$pages"
 
-      - name: Rebuild the notes index
-        if: steps.check.outputs.changed == 'true'
+      - name: Clone the course repos
+        if: steps.check.outputs.pages == 'true'
         run: |
+          # full history (the repos are small): it gives every note its "updated" and "added" dates
           mkdir -p "$RUNNER_TEMP/notes"
           for repo in Pre-Security Introduction-To-Cyber-Security Cyber-Security-Essentials SEC450; do
             dir="$RUNNER_TEMP/notes/$(echo "$repo" | tr '[:upper:]' '[:lower:]')"
-            git clone --depth 1 --branch main "https://github.com/${{ github.repository_owner }}/$repo.git" "$dir"
+            git clone --branch main "https://github.com/${{ github.repository_owner }}/$repo.git" "$dir"
           done
-          python3 tools/manifest.py "$RUNNER_TEMP/notes" data/manifest.json
+
+      - name: Rebuild the notes index
+        if: steps.check.outputs.notes == 'true'
+        run: python3 tools/manifest.py "$RUNNER_TEMP/notes" data/manifest.json
 
       - uses: actions/setup-node@v4
-        if: steps.check.outputs.changed == 'true'
+        if: steps.check.outputs.pages == 'true'
         with:
           node-version: 20
 
-      - name: Install the headless browser
-        if: steps.check.outputs.changed == 'true'
+      - name: Install the tools
+        if: steps.check.outputs.pages == 'true'
         run: |
-          npm install --no-save --no-package-lock playwright@1.49.1
+          npm install --no-save --no-package-lock playwright@1.49.1 marked@4.3.0 esbuild@0.24.0
           npx playwright install --with-deps chromium
 
       - name: Draw all diagrams
-        if: steps.check.outputs.changed == 'true'
+        if: steps.check.outputs.notes == 'true'
         run: NOTES_DIR="$RUNNER_TEMP/notes" node tools/prerender.mjs
+
+      - name: Build the note pages, link previews and sitemap
+        if: steps.check.outputs.pages == 'true'
+        run: NOTES_DIR="$RUNNER_TEMP/notes" node tools/pages.mjs
+
+      - name: Minify the scripts and styles
+        if: steps.check.outputs.pages == 'true'
+        run: ESBUILD="npx esbuild" bash tools/assets.sh
 
       - name: Save the result
         id: save
-        if: steps.check.outputs.changed == 'true'
+        if: steps.check.outputs.pages == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/manifest.json diagrams index.html
+          git add -A data/manifest.json diagrams index.html 404.html sitemap.xml robots.txt notes og assets/app.min.js assets/visuals.min.js assets/site.min.css
           if git diff --cached --quiet; then
             echo "pushed=false" >> "$GITHUB_OUTPUT"
           else
-            git commit -m "Update notes index and diagrams"
+            git commit -m "Update notes index, note pages and diagrams"
             git pull --rebase origin main
             git push
             echo "pushed=true" >> "$GITHUB_OUTPUT"

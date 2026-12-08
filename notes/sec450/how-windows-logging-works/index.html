@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Windows Logging Works | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We&#39;ll understand how Windows writes its logs in a completely different way from Linux, learn what a Log Channel is and how the XML structure of Windows…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/how-windows-logging-works/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/how-windows-logging-works/">
+<meta property="og:title" content="How Windows Logging Works | Blue Team Notes">
+<meta property="og:description" content="We&#39;ll understand how Windows writes its logs in a completely different way from Linux, learn what a Log Channel is and how the XML structure of Windows…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/how-windows-logging-works.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How Windows Logging Works, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"How Windows Logging Works","description":"We'll understand how Windows writes its logs in a completely different way from Linux, learn what a Log Channel is and how the XML structure of Windows…","url":"https://ammaryasser28.github.io/notes/sec450/how-windows-logging-works/","image":"https://ammaryasser28.github.io/og/sec450/how-windows-logging-works.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-07-11","datePublished":"2026-07-11"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"How Windows Logging Works","item":"https://ammaryasser28.github.io/notes/sec450/how-windows-logging-works/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">How Windows Logging Works</li></ol></nav>
+      <header class="note-head"><h1>How Windows Logging Works</h1>
+        <p class="meta">SANS SEC450 · 450.3 - Understanding Hosts, Logs, and Files · Note 20 of 23 · Updated <time datetime="2026-07-11">11 Jul 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هنفهم إزاي الـ Windows بيكتب الـ Logs بتاعته بشكل مختلف تمامًا عن Linux، وهنعرف إيه هو الـ Log Channel، وإزاي الـ XML structure بتاعت الـ Windows Events شغالة من جوه، وكمان هنعرف إيه هي أهم الـ Channels اللي لازم نجمعها كـ SOC Analyst.</p>
+</blockquote>
+
+<h2>Introduction</h2>
+<p>في الـ Section ده هنتكلم عن حاجة أساسية جدًا في شغل أي SOC Analyst وهي فهم إزاي الـ Logs بتتولد وبتتجمع من الـ Endpoints، وتحديدًا هنركز على نظام الـ Windows لأنه معقد شوية عن Linux. الموضوع ده مش تفصيلة صغيرة؛ لو مش فاهم إزاي الـ Log بيتكتب واصله منين، مش هتقدر تفسّره صح وقت التحقيق في حادثة أمنية (Incident)، وممكن كمان تفوّت معلومات مهمة لأن الـ Channel اللي فيها الدليل مش بتتجمع أصلاً.</p>
+<h2>أهمية فهم Log Collection</h2>
+<p>كتير من المحللين بيفكروا إن موضوع جمع الـ Logs &quot;شغل حد تاني&quot; زي فريق الـ SIEM Engineering، لكن ده تفكير غلط. لما تفهم إزاي الـ Log اتكتب وايه المصدر بتاعه، هتقدر:</p>
+<ul>
+<li>تعمل Triage أسرع وقت الحادثة.</li>
+<li>تفهم الأدوات المتاحة قدامك صح.</li>
+<li>تفسّر أي Event تشوفه بثقة أكبر لأنك فاهم من فين جاي.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+تفسير الـ Logs مش حاجة بتحصل مرة في الشهر... دي حاجة بتحصل كل يوم في شغل الـ SOC، فالاستثمار في فهمها هيفرق معاك على المدى الطويل.</p>
+</blockquote>
+<h2>إزاي الـ Windows Event Logging شغال</h2>
+<p>الـ Windows بيستخدم طريقة مختلفة تمامًا عن Linux في تسجيل الـ Logs. الفكرة الأساسية:</p>
+<ul>
+<li>كل الـ OS والـ Applications بتكتب الـ Logs بتاعتها في حاجة اسمها <strong>Log Channel</strong>.</li>
+<li>كل Channel هي في الحقيقة ملف بصيغة <strong>.evtx</strong> وده format بيكون بصيغة <strong>XML</strong> لكن مُشفّر بشكل Binary.</li>
+<li>معنى كده إنك <strong>مش هتقدر تفتح الملف بـ Text Editor عادي</strong> زي ما بتعمل مع ملفات Linux اللي بتكون plain text.</li>
+<li>الأداة الأساسية لقراءة ملفات الـ .evtx هي <strong>Windows Event Viewer</strong>.</li>
+<li>في الـ Event Viewer، هتلاقي الـ Channels على الجنب الشمال، وأشهرها: <strong>Application</strong>, <strong>Security</strong>, <strong>System</strong>، لكن في Channels تانية كتير غير معروفة لكنها مفيدة جدًا للـ Security.</li>
+</ul>
+<h3>تشبيه بسيط</h3>
+<p>تخيل إن كل Application في جهازك زي موظف بيبعت تقرير لمكتب مركزي (الـ Windows Event Log Service). المكتب ده بيفرز التقارير على حسب نوعها ويحطها في أدراج مختلفة (الـ Channels)، وكل درج ده ملف .evtx منفصل.</p>
+<blockquote>
+<p>[!IMPORTANT]
+مش كل الـ Applications بتكتب في الـ Windows Event Log. بعض البرامج بتفضل تكتب Logs بتاعتها في ملفات Text عادية أو في أماكن تانية خالص، فلازم تعرف طبيعة كل Application اللي بتراقبها.</p>
+</blockquote>
+<h2>مسار الـ Log في Windows</h2>
+<p>في الـ Diagram التالي هنشوف رحلة الـ Log من لحظة ما اتكتب لحد ما يظهر لينا في أداة العرض:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Application or OS] --&gt; B[Windows Event Log Service]
+    B --&gt; C[Log Channels: .evtx files]
+    C --&gt; D[Windows Event Viewer]
+    C --&gt; E[Get-WinEvent PowerShell cmdlet]
+    C --&gt; F[System Channel]
+    C --&gt; G[Security Channel]
+</code></pre>
+<p>الخطوات باختصار:</p>
+<ol>
+<li>الرسالة بتتبعت من الـ Application أو الـ OS نفسه.</li>
+<li>الرسالة بتوصل لـ <strong>Windows Event Log Service</strong>.</li>
+<li>الـ Service ده بيستخدم الـ Metadata المرفقة عشان يقرر أي Channel هتستقبل الرسالة دي.</li>
+<li>كل Channel بتتخزن في ملف .evtx منفصل جوه المسار: <code>C:\Windows\System32\winevt\Logs</code>.</li>
+<li>تقدر تقرأ الملفات دي بـ Windows Event Viewer، أو بأداة <strong>Get-WinEvent</strong> في PowerShell، أو بأدوات Forensic تالتة.</li>
+</ol>
+<h2>إزاي بيتحدد إيه اللي هيتسجل</h2>
+<p>مش كل حاجة بتتسجل تلقائيًا؛ فيه إعدادات بتتحكم في ده:</p>
+<h3>الـ Windows Audit Policies</h3>
+<p>دي الطريقة الأساسية اللي بتتحكم في الـ Events اللي هتتسجل، زي:</p>
+<ul>
+<li>Logon/Logoff events.</li>
+<li>Object Access.</li>
+<li>إنشاء مستخدمين جدد أو تعديل مجموعات (Group Management).</li>
+<li>تحديد هل يتسجل عند النجاح (Success) ولا الفشل (Failure) ولا الاتنين.</li>
+</ul>
+<h3>إضافات خارجية زي Sysmon</h3>
+<p><strong>Sysmon</strong> هي أداة third-party بتضيف تفاصيل تسجيل تانية زي:</p>
+<ul>
+<li>Process Creation.</li>
+<li>Network Connections.</li>
+<li>تفاصيل تانية كتير مش موجودة في الـ Audit Policy الافتراضية.</li>
+</ul>
+<h3>Custom Scripts</h3>
+<p>ممكن تكتب PowerShell Script يعمل Channel مخصص ويبعتله أي نص، وده بيسهّل على الـ Log Agent إنه يلتقط أي معلومة عايزها بشكل مباشر.</p>
+<h3>الـ Applications نفسها</h3>
+<p>لو الـ Application مش بتكتب في الـ Windows Event Log، فالإعدادات بتعتمد بالكامل على قدرات البرنامج نفسه. مثلاً في خدمات الشبكة زي Web servers أو DNS servers، الأفضل تتأكد إن الـ Logging مفعّل بكل الحقول المهمة، أو تلتقط المعلومة من على الشبكة نفسها بأداة زي <strong>Zeek</strong> أو <strong>Suricata</strong>.</p>
+<h2>تفاصيل الـ Windows Log Breakdown</h2>
+<p>كل Log جوه أي Channel بييجي معاه Metadata مهمة جدًا للتفسير:</p>
+<table>
+<thead>
+<tr>
+<th>الحقل (Field)</th>
+<th>المعنى</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Level</td>
+<td>مستوى أهمية الرسالة (Verbose, Informational, Warning, Error, Critical)</td>
+<td>معظم الـ Logs بتكون Informational</td>
+</tr>
+<tr>
+<td>Source (Provider)</td>
+<td>البرنامج اللي كتب الـ Log</td>
+<td>Microsoft-Windows-Security-Auditing</td>
+</tr>
+<tr>
+<td>EventID</td>
+<td>رقم فريد بيحدد نوع الحدث جوه نفس الـ Channel</td>
+<td>4624 = تسجيل دخول ناجح</td>
+</tr>
+<tr>
+<td>Task Category</td>
+<td>وصف إضافي للحدث بيحدده الـ Source بنفسه</td>
+<td>Logon</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+الـ EventID مش فريد على مستوى الـ Windows كله، هو فريد بس جوه نفس الـ Channel. يعني ممكن EventID رقم 1 يكون له معنى مختلف تمامًا في Channel تانية غير اللي في Security.</p>
+</blockquote>
+<h2>نفس الـ Log بأشكال مختلفة</h2>
+<p>من أهم الحاجات اللي لازم تفهمها: الـ Windows Event في الحقيقة هو <strong>XML</strong>، لكن ممكن يتعرض بأشكال مختلفة في الـ Event Viewer:</p>
+<ol>
+<li><strong>General/Message View</strong> — الشكل السهل للقراءة، ده اللي بيشوفه الـ Analyst عادةً.</li>
+<li><strong>Friendly View</strong> — بيشيل الـ XML Tags لكن يفضل قريب من الـ Structure الأصلي.</li>
+<li><strong>XML View</strong> — الشكل الحقيقي الكامل اللي فيه كل الـ Tags والبيانات الخام.</li>
+</ol>
+<p>الفكرة إن الـ <strong>Message</strong> اللي بتشوفه في General Tab اتعمل من الـ XML Data باستخدام Text Template. المشكلة إن الـ Message View ده <strong>صعب جدًا يتفسّر Automatically بواسطة الـ SIEM</strong> لأنه Free Text مش منظم، على عكس الـ XML اللي بيكون منظم وسهل الـ Parsing.</p>
+<blockquote>
+<p>[!WARNING]
+لو الـ SIEM بيستقبل بس الـ Message View من غير الـ XML fields، هتواجه صعوبة كبيرة في الـ Parsing الأوتوماتيكي، وده ممكن يخليك تفوّت Alerts مهمة لأن الحقول مش متاحة للبحث السريع.</p>
+</blockquote>
+<h2>الأقسام الأساسية لأي Windows Log</h2>
+<p>أي Windows Event لما تشوفه بصيغة XML بيتقسم لقسمين رئيسيين:</p>
+<h3>System Section</h3>
+<p>ده الجزء المشترك بين كل الـ Windows Logs مهما كان نوعها، وبيحتوي على حاجات زي:</p>
+<ul>
+<li>Provider Name و Guid.</li>
+<li>EventID.</li>
+<li>TimeCreated.</li>
+<li>Channel و Computer.</li>
+</ul>
+<h3>EventData / UserData Section</h3>
+<p>ده الجزء اللي بيحدده البرنامج اللي كاتب الـ Log نفسه، وممكن يختلف تمامًا من EventID للتاني، زي:</p>
+<ul>
+<li>SubjectUserSid, SubjectUserName.</li>
+<li>TargetUserName, TargetDomainName.</li>
+<li>LogonType.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[Windows Event Log XML] --&gt; B[System Section]
+    A --&gt; C[EventData or UserData Section]
+    B --&gt; D[Common fields for all logs: Provider, EventID, TimeCreated, Channel, Computer]
+    C --&gt; E[Fields defined by the specific program: SubjectUserName, LogonType, TargetUserName]
+</code></pre>
+<h2>Windows Event Templates</h2>
+<p>عشان نفهم إزاي الـ Message اتبنت من الأساس، ممكن نستخدم PowerShell عشان نشوف الـ Template بتاع أي EventID:</p>
+<pre><code class="language-powershell">Get-WinEvent -ListProvider * | Select name
+$provider = Get-WinEvent -ListProvider Microsoft-Windows-Security-Auditing
+$provider.events | Where-Object {$_.id -eq 4624} | select id,template,description | fl
+</code></pre>
+<p>الأمر الأول بيسرد كل الـ Providers الموجودة في النظام. التاني بيحدد الـ Provider بتاع الـ Security Log. التالت بيطلع الـ Template والـ Description بتاعة الـ EventID رقم 4624 (تسجيل الدخول الناجح).</p>
+<blockquote>
+<p>[!NOTE]
+ممكن تلاقي أكتر من Output لنفس الأمر، وده لأن نفس الـ EventID ممكن يكون ليه أكتر من صيغة Message مختلفة على حسب الحقول المتاحة وقت الحدث.</p>
+</blockquote>
+<h2>تجميع القطع مع بعض</h2>
+<p>الـ Message النهائي اللي بيظهرلك في General Tab بيتكوّن من ثلاث حاجات مع بعض:</p>
+<ol>
+<li><strong>System XML</strong> — البيانات المشتركة.</li>
+<li><strong>EventData XML</strong> — البيانات الخاصة بالحدث.</li>
+<li><strong>Instrumentation Manifest Template</strong> — القالب النصي اللي بيحول الأرقام (زي %1) لأسماء حقول مفهومة زي &quot;Security ID&quot; أو &quot;Account Name&quot;.</li>
+</ol>
+<pre><code class="language-mermaid">flowchart LR
+    A[System XML] --&gt; D[Final Message]
+    B[EventData XML] --&gt; D
+    C[Manifest Template] --&gt; D
+</code></pre>
+<p>الرسالة النهائية اللي هتشوفها في الـ General Tab سهلة القراءة للإنسان، لكن <strong>مش مصممة أصلًا عشان الـ SIEM يعمل عليها Parsing أوتوماتيكي</strong>. لو حاولت تكتب Regular Expression عشان تسحب الحقول من الـ Message، هتواجه مشاكل كتير بسبب الطبيعة الـ Conditional وغير المنظمة للـ Format ده.</p>
+<h2>الـ Channels المهمة اللي لازم نجمعها</h2>
+<p>فيه Channels شائعة الكل بيجمعها، وفيه Channels تانية أقل شهرة لكنها مفيدة جدًا للـ Detection:</p>
+<h3>Channels شائعة (Commonly Collected)</h3>
+<ul>
+<li><strong>Application</strong></li>
+<li><strong>Security</strong></li>
+<li><strong>System</strong></li>
+</ul>
+<h3>Channels أقل شهرة لكن مفيدة جدًا</h3>
+<table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>الفايدة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PowerShell/Operational</td>
+<td>تسجيل الأوامر المكتوبة في PowerShell، مهم جدًا لأن هجمات كتير بتستخدم PowerShell in-memory</td>
+</tr>
+<tr>
+<td>Security-Mitigations (Kernel/User Mode)</td>
+<td>لوجات EMET و Exploit Guard زي Attack Surface Reduction و Controlled Folder Access</td>
+</tr>
+<tr>
+<td>Code Integrity/Operational</td>
+<td>لوجات Windows Defender Application Control على الـ executables و dlls و drivers</td>
+</tr>
+<tr>
+<td>AppLocker (EXE/DLL, MSI/Script)</td>
+<td>تسجيل انتهاكات الـ Application Control</td>
+</tr>
+<tr>
+<td>Windows Defender/Operational</td>
+<td>لوجات الفيروسات اللي اكتشفها Windows Defender</td>
+</tr>
+<tr>
+<td>Windows Firewall with Advanced Security/Firewall</td>
+<td>تسجيل تغييرات الـ Firewall</td>
+</tr>
+<tr>
+<td>Sysmon/Operational</td>
+<td>لو عندك Sysmon مُثبّت، لازم تجمع الـ Channel دي فورًا</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+الاكتفاء بجمع Application و Security و System بس مش كافي أبدًا لبناء صورة كاملة عن أمان الـ Endpoint. أي Logging إضافي (زي Sysmon أو PowerShell logging) هيولّد بيانات في Channels تانية لازم تتجمع كمان.</p>
+</blockquote>
+<h2>ملخص الـ Section</h2>
+<ul>
+<li>الـ Windows Logging معقد أكتر بكتير من Linux لأنه بيعتمد على <strong>Log Channels</strong> و <strong>XML structure</strong> بصيغة <strong>.evtx</strong>.</li>
+<li>الـ Windows Event Log Service هو المسؤول عن توزيع الرسائل على الـ Channels المختلفة.</li>
+<li>الـ Audit Policy هي الأداة الأساسية اللي بتحدد إيه اللي هيتسجل، وممكن تتدعم بأدوات زي <strong>Sysmon</strong> أو Custom Scripts.</li>
+<li>كل Log بيتكون من قسمين: <strong>System</strong> (مشترك) و <strong>EventData/UserData</strong> (خاص بالحدث).</li>
+<li>الـ Message اللي بتشوفه في الـ Event Viewer اتبنى من XML + Template، وهو مش مناسب للـ Parsing الأوتوماتيكي.</li>
+<li>لازم تجمع أكتر من مجرد Application/Security/System عشان تغطي هجمات حديثة زي PowerShell-based attacks أو Application Control bypass.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong><br>We&#39;ll understand how Windows writes its logs in a completely different way from Linux, learn what a Log Channel is and how the XML structure of Windows Events works under the hood, and also learn which channels are the most important to collect as a SOC Analyst.</p>
+</blockquote>
+
+<h2>Introduction</h2>
+<p>In this section we&#39;ll talk about something very fundamental to any SOC Analyst&#39;s work: understanding how logs are generated and collected from endpoints. We&#39;ll focus specifically on Windows, because it&#39;s a bit more complex than Linux. This isn&#39;t a small detail; if you don&#39;t understand how a log is written and where it came from, you won&#39;t be able to interpret it correctly while investigating a security incident, and you might even miss important information because the channel holding the evidence isn&#39;t being collected in the first place.</p>
+<h2>Why Understanding Log Collection Matters</h2>
+<p>Many analysts think log collection is &quot;someone else&#39;s job,&quot; such as the SIEM Engineering team, but that&#39;s the wrong way to think about it. When you understand how a log was written and what its source is, you&#39;ll be able to:</p>
+<ul>
+<li>Triage faster during an incident.</li>
+<li>Properly understand the tools available to you.</li>
+<li>Interpret any event you see with more confidence, because you understand where it comes from.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+Interpreting logs isn&#39;t something that happens once a month... it happens every day in SOC work, so investing in understanding them will pay off for you in the long run.</p>
+</blockquote>
+<h2>How Windows Event Logging Works</h2>
+<p>Windows uses a completely different approach from Linux for recording logs. The core idea:</p>
+<ul>
+<li>The OS and all applications write their logs to something called a <strong>Log Channel</strong>.</li>
+<li>Each channel is actually a file in <strong>.evtx</strong> format, which is <strong>XML</strong> encoded in binary.</li>
+<li>That means <strong>you can&#39;t open the file with a regular text editor</strong>, the way you can with Linux files, which are plain text.</li>
+<li>The main tool for reading .evtx files is the <strong>Windows Event Viewer</strong>.</li>
+<li>In the Event Viewer, you&#39;ll find the channels on the left side. The best known are <strong>Application</strong>, <strong>Security</strong>, and <strong>System</strong>, but there are many other lesser-known channels that are very useful for security.</li>
+</ul>
+<h3>A Simple Analogy</h3>
+<p>Imagine every application on your machine is an employee sending a report to a central office (the Windows Event Log Service). That office sorts the reports by type and puts them in different drawers (the channels), and each drawer is a separate .evtx file.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Not all applications write to the Windows Event Log. Some programs prefer to write their logs to regular text files or somewhere else entirely, so you need to know how each application you monitor behaves.</p>
+</blockquote>
+<h2>The Log Path in Windows</h2>
+<p>In the following diagram, we&#39;ll see a log&#39;s journey from the moment it&#39;s written until it shows up in our viewing tool:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Application or OS] --&gt; B[Windows Event Log Service]
+    B --&gt; C[Log Channels: .evtx files]
+    C --&gt; D[Windows Event Viewer]
+    C --&gt; E[Get-WinEvent PowerShell cmdlet]
+    C --&gt; F[System Channel]
+    C --&gt; G[Security Channel]
+</code></pre>
+<p>The steps in brief:</p>
+<ol>
+<li>The message is sent by the application or the OS itself.</li>
+<li>The message reaches the <strong>Windows Event Log Service</strong>.</li>
+<li>This service uses the attached metadata to decide which channel will receive the message.</li>
+<li>Each channel is stored in a separate .evtx file under the path: <code>C:\Windows\System32\winevt\Logs</code>.</li>
+<li>You can read these files with the Windows Event Viewer, the <strong>Get-WinEvent</strong> cmdlet in PowerShell, or third-party forensic tools.</li>
+</ol>
+<h2>Deciding What Gets Logged</h2>
+<p>Not everything is logged automatically; there are settings that control this:</p>
+<h3>Windows Audit Policies</h3>
+<p>This is the main mechanism that controls which events get logged, such as:</p>
+<ul>
+<li>Logon/Logoff events.</li>
+<li>Object Access.</li>
+<li>Creating new users or modifying groups (Group Management).</li>
+<li>Choosing whether to log on success, on failure, or both.</li>
+</ul>
+<h3>Third-Party Add-ons Like Sysmon</h3>
+<p><strong>Sysmon</strong> is a third-party tool that adds extra logging details, such as:</p>
+<ul>
+<li>Process Creation.</li>
+<li>Network Connections.</li>
+<li>Many other details that aren&#39;t available in the default Audit Policy.</li>
+</ul>
+<h3>Custom Scripts</h3>
+<p>You can write a PowerShell script that creates a custom channel and sends any text to it, which makes it easy for the log agent to pick up whatever information you want directly.</p>
+<h3>The Applications Themselves</h3>
+<p>If an application doesn&#39;t write to the Windows Event Log, the settings depend entirely on the program&#39;s own capabilities. For network services such as web servers or DNS servers, for example, it&#39;s best to make sure logging is enabled with all the important fields, or to capture the information from the network itself with a tool like <strong>Zeek</strong> or <strong>Suricata</strong>.</p>
+<h2>The Windows Log Breakdown</h2>
+<p>Every log in any channel comes with metadata that&#39;s very important for interpretation:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Level</td>
+<td>The message&#39;s severity level (Verbose, Informational, Warning, Error, Critical)</td>
+<td>Most logs are Informational</td>
+</tr>
+<tr>
+<td>Source (Provider)</td>
+<td>The program that wrote the log</td>
+<td>Microsoft-Windows-Security-Auditing</td>
+</tr>
+<tr>
+<td>EventID</td>
+<td>A unique number identifying the event type within the same channel</td>
+<td>4624 = successful login</td>
+</tr>
+<tr>
+<td>Task Category</td>
+<td>An additional description of the event, defined by the source itself</td>
+<td>Logon</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+The EventID isn&#39;t unique across all of Windows; it&#39;s only unique within the same channel. So EventID 1, for example, can mean something completely different in another channel than it does in Security.</p>
+</blockquote>
+<h2>The Same Log in Different Views</h2>
+<p>One of the most important things to understand: a Windows Event is actually <strong>XML</strong>, but it can be displayed in different ways in the Event Viewer:</p>
+<ol>
+<li><strong>General/Message View</strong> — the easy-to-read format; this is what an analyst usually sees.</li>
+<li><strong>Friendly View</strong> — removes the XML tags but stays close to the original structure.</li>
+<li><strong>XML View</strong> — the real, complete format, with all the tags and raw data.</li>
+</ol>
+<p>The idea is that the <strong>Message</strong> you see in the General tab was built from the XML data using a text template. The problem is that this Message View is <strong>very hard for the SIEM to interpret automatically</strong>, because it&#39;s unstructured free text, unlike XML, which is structured and easy to parse.</p>
+<blockquote>
+<p>[!WARNING]
+If the SIEM receives only the Message View without the XML fields, you&#39;ll have a hard time with automated parsing, and that could make you miss important alerts because the fields aren&#39;t available for fast searching.</p>
+</blockquote>
+<h2>The Core Sections of Any Windows Log</h2>
+<p>When you view any Windows Event in XML format, it&#39;s divided into two main sections:</p>
+<h3>System Section</h3>
+<p>This is the part shared by all Windows logs regardless of their type, and it contains things like:</p>
+<ul>
+<li>Provider Name and Guid.</li>
+<li>EventID.</li>
+<li>TimeCreated.</li>
+<li>Channel and Computer.</li>
+</ul>
+<h3>EventData / UserData Section</h3>
+<p>This is the part defined by the program writing the log, and it can differ completely from one EventID to another, for example:</p>
+<ul>
+<li>SubjectUserSid, SubjectUserName.</li>
+<li>TargetUserName, TargetDomainName.</li>
+<li>LogonType.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[Windows Event Log XML] --&gt; B[System Section]
+    A --&gt; C[EventData or UserData Section]
+    B --&gt; D[Common fields for all logs: Provider, EventID, TimeCreated, Channel, Computer]
+    C --&gt; E[Fields defined by the specific program: SubjectUserName, LogonType, TargetUserName]
+</code></pre>
+<h2>Windows Event Templates</h2>
+<p>To understand how the message was built in the first place, we can use PowerShell to view the template of any EventID:</p>
+<pre><code class="language-powershell">Get-WinEvent -ListProvider * | Select name
+$provider = Get-WinEvent -ListProvider Microsoft-Windows-Security-Auditing
+$provider.events | Where-Object {$_.id -eq 4624} | select id,template,description | fl
+</code></pre>
+<p>The first command lists all the providers on the system. The second selects the Security log&#39;s provider. The third pulls out the template and description of EventID 4624 (successful login).</p>
+<blockquote>
+<p>[!NOTE]
+You may get more than one output for the same command, because the same EventID can have more than one message format depending on the fields available at the time of the event.</p>
+</blockquote>
+<h2>Putting the Pieces Together</h2>
+<p>The final message that appears in the General tab is made up of three things combined:</p>
+<ol>
+<li><strong>System XML</strong> — the shared data.</li>
+<li><strong>EventData XML</strong> — the event-specific data.</li>
+<li><strong>Instrumentation Manifest Template</strong> — the text template that turns placeholders (like %1) into readable field names such as &quot;Security ID&quot; or &quot;Account Name&quot;.</li>
+</ol>
+<pre><code class="language-mermaid">flowchart LR
+    A[System XML] --&gt; D[Final Message]
+    B[EventData XML] --&gt; D
+    C[Manifest Template] --&gt; D
+</code></pre>
+<p>The final message you see in the General tab is easy for a human to read, but it <strong>was never designed for the SIEM to parse automatically</strong>. If you try to write a regular expression to extract fields from the message, you&#39;ll run into lots of problems because of the conditional, unstructured nature of this format.</p>
+<h2>Important Channels to Collect</h2>
+<p>There are common channels everyone collects, and other lesser-known channels that are very useful for detection:</p>
+<h3>Commonly Collected Channels</h3>
+<ul>
+<li><strong>Application</strong></li>
+<li><strong>Security</strong></li>
+<li><strong>System</strong></li>
+</ul>
+<h3>Lesser-Known but Very Useful Channels</h3>
+<table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PowerShell/Operational</td>
+<td>Logs the commands run in PowerShell; very important because many attacks use PowerShell in-memory</td>
+</tr>
+<tr>
+<td>Security-Mitigations (Kernel/User Mode)</td>
+<td>EMET and Exploit Guard logs, such as Attack Surface Reduction and Controlled Folder Access</td>
+</tr>
+<tr>
+<td>Code Integrity/Operational</td>
+<td>Windows Defender Application Control logs for executables, dlls, and drivers</td>
+</tr>
+<tr>
+<td>AppLocker (EXE/DLL, MSI/Script)</td>
+<td>Logs Application Control violations</td>
+</tr>
+<tr>
+<td>Windows Defender/Operational</td>
+<td>Logs of viruses detected by Windows Defender</td>
+</tr>
+<tr>
+<td>Windows Firewall with Advanced Security/Firewall</td>
+<td>Logs firewall changes</td>
+</tr>
+<tr>
+<td>Sysmon/Operational</td>
+<td>If you have Sysmon installed, you should collect this channel right away</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Collecting only Application, Security, and System is never enough to build a complete picture of endpoint security. Any additional logging (such as Sysmon or PowerShell logging) will generate data in other channels that need to be collected too.</p>
+</blockquote>
+<h2>Section Summary</h2>
+<ul>
+<li>Windows logging is much more complex than Linux because it relies on <strong>Log Channels</strong> and an <strong>XML structure</strong> in <strong>.evtx</strong> format.</li>
+<li>The Windows Event Log Service is responsible for routing messages to the different channels.</li>
+<li>The Audit Policy is the main tool that determines what gets logged, and it can be supplemented with tools like <strong>Sysmon</strong> or custom scripts.</li>
+<li>Every log consists of two sections: <strong>System</strong> (shared) and <strong>EventData/UserData</strong> (event-specific).</li>
+<li>The message you see in the Event Viewer is built from XML + a template, and it isn&#39;t suitable for automated parsing.</li>
+<li>You need to collect more than just Application/Security/System to cover modern attacks such as PowerShell-based attacks or Application Control bypasses.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/how-linux-logging-works/"><small>Previous</small>How Linux Logging Works</a>
+        <a class="next" href="notes/sec450/identifying-and-handling-suspicious-files/"><small>Next</small>Identifying and Handling Suspicious Files</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

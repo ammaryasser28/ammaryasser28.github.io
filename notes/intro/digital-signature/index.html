@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Signature | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what a Digital Signature is, how it works step by step, and how it guarantees Integrity + Authentication + Non-repudiation together —…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/digital-signature/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/digital-signature/">
+<meta property="og:title" content="Digital Signature | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what a Digital Signature is, how it works step by step, and how it guarantees Integrity + Authentication + Non-repudiation together —…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/digital-signature.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Digital Signature, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Digital Signature","description":"You'll understand what a Digital Signature is, how it works step by step, and how it guarantees Integrity + Authentication + Non-repudiation together —…","url":"https://ammaryasser28.github.io/notes/intro/digital-signature/","image":"https://ammaryasser28.github.io/og/intro/digital-signature.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-08-16"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Digital Signature","item":"https://ammaryasser28.github.io/notes/intro/digital-signature/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Digital Signature</li></ol></nav>
+      <header class="note-head"><h1>Digital Signature</h1>
+        <p class="meta">Introduction to Cybersecurity · Cryptography · Note 16 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم الـ Digital Signature إيه، وإزاي شغالة خطوة بخطوة، وإزاي بتضمن Integrity + Authentication + Non-repudiation مع بعض — وده بالظبط حل مشاكل HMAC اللي اتكلمنا عنها. وفي الآخر هتشوف إيه المشكلة الجديدة اللي لسه محتاجة حل.</p>
+</blockquote>
+
+<hr>
+<h2>Recap: What HMAC Couldn&#39;t Solve</h2>
+<p>في موضوع <strong>HMAC</strong> وصلنا لمشكلة كبيرة: بما إن الـ Secret Key مشترك بين الطرفين، مفيش <strong>Non-repudiation</strong> (كل طرف يقدر ينكر أو يتهم التاني)، ومفيش <strong>Public Verification</strong> (لازم تعرف السر عشان تتحقق).</p>
+<p>كنا محتاجين آلية تحقق 3 حاجات مع بعض:</p>
+<ul>
+<li>بس طرف واحد يقدر ينشئ الإثبات</li>
+<li>أي حد يقدر يتحقق منه من غير ما يعرف سر</li>
+<li>المرسل مايقدرش ينكر إنه بعتها</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+ده بالظبط اللي <strong>Digital Signature</strong> جاي يحله، باستخدام نفس فكرة الـ Asymmetric Encryption اللي شرحناها قبل كده — بس هنا بنستخدمها بشكل معكوس (التوقيع بالـ Private، والتحقق بالـ Public).</p>
+</blockquote>
+<hr>
+<h2>What is a Digital Signature?</h2>
+<p>الـ Digital Signature هو <strong>توقيع إلكتروني</strong>: صاحبه بيستخدم الـ <strong>Private Key</strong> بتاعه عشان يوقّع على البيانات، وأي حد تاني يقدر يتحقق من التوقيع ده باستخدام الـ <strong>Public Key</strong> بتاعه.</p>
+<blockquote>
+<p>[!IMPORTANT]
+دي دليل رياضي إن <strong>صاحب Private Key معين وافق (approve) على رسالة معينة</strong>، والدليل ده أي حد يقدر يتحقق منه.</p>
+</blockquote>
+<hr>
+<h2>How Digital Signatures Work — Step by Step</h2>
+<pre><code class="language-mermaid">flowchart LR
+    A[Hash the Data: compute hash H of the message] --&gt; B[Sign the Hash: encrypt H with sender private key = signature]
+    B --&gt; C[Send Data and Signature: original message plus signature]
+    C --&gt; D[Verification: decrypt signature with sender public key to get H]
+    D --&gt; E[Re-Hashing: receiver computes H prime from received message]
+    E --&gt; F{H equals H prime?}
+    F --&gt;|Yes| G[Valid: authentic and unchanged]
+    F --&gt;|No| H[Invalid: tampered or forged]
+</code></pre>
+<ol>
+<li><strong>Hashing the Data:</strong> السيستم بيحسب الـ Hash (H) للملف أو الرسالة</li>
+<li><strong>Signing the Hash:</strong> المُرسِل بيشفّر (يوقّع على) الـ Hash بالـ <strong>Private Key</strong> بتاعه — ده هو الـ Digital Signature نفسه</li>
+<li><strong>Sending Data + Signature:</strong> البيانات الأصلية + التوقيع بيتبعتوا مع بعض. مفيش سرية مطلوبة هنا، البيانات ممكن تكون مقروءة</li>
+<li><strong>Verification:</strong> المستقبِل بيفك تشفير التوقيع باستخدام الـ <strong>Public Key</strong> بتاع المرسل، فيطلعله الـ H الأصلي</li>
+<li><strong>Re-Hashing:</strong> المستقبِل بيحسب Hash جديد (H&#39;) من البيانات اللي وصلتله فعلياً</li>
+<li><strong>Comparison:</strong> لو <code>H == H&#39;</code> يبقى كل حاجة تمام (Valid)، ولو مختلفين يبقى فيه تلاعب حصل (Invalid/Tampered)</li>
+</ol>
+<blockquote>
+<p>[!IMPORTANT]
+ملاحظة مهمة جداً في اتجاه استخدام المفاتيح هنا، لأنه <strong>معكوس</strong> عن الاستخدام العادي للـ Asymmetric Encryption:</p>
+<ul>
+<li>في التشفير العادي: <strong>نشفّر بـ Public Key</strong>، <strong>ونفك التشفير بـ Private Key</strong></li>
+<li>في التوقيع الرقمي: <strong>نوقّع (نشفّر) بـ Private Key</strong>، <strong>ونتحقق (نفك التشفير) بـ Public Key</strong></li>
+</ul>
+</blockquote>
+<hr>
+<h2>Which Security Properties Does It Achieve?</h2>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>بيحققه؟</th>
+<th>إزاي</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Confidentiality</td>
+<td>❌</td>
+<td>البيانات نفسها تفضل مقروءة لأي حد، التوقيع مش بيخبيها</td>
+</tr>
+<tr>
+<td><strong>Integrity</strong></td>
+<td>✅</td>
+<td>أي تعديل في البيانات هيغيّر الـ Hash، فالتوقيع هيبقى غير متطابق فوراً عند المقارنة</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>✅</td>
+<td>بس صاحب الـ Private Key يقدر ينتج التوقيع ده، فالتحقق بالـ Public Key بيثبت هويته</td>
+</tr>
+<tr>
+<td><strong>Non-repudiation</strong></td>
+<td>✅</td>
+<td>بما إن الـ Private Key ملوش نسخة تانية عند حد، صاحبه مش هيقدر ينكر إنه وقّع بعد كده</td>
+</tr>
+<tr>
+<td>Key Exchange</td>
+<td>❌</td>
+<td>مالوش علاقة، الموضوع ده مختلف تماماً</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Digital Signature → بيحقق Integrity + Authentication + Non-repudiation</strong> مع بعض في نفس الوقت. ده بالظبط حل الـ 3 مشاكل اللي HMAC ما قدرش يحلها.</p>
+</blockquote>
+<hr>
+<h2>Why This Is Cryptographically Powerful</h2>
+<p>الآلية دي قوية جداً لأربع أسباب:</p>
+<table>
+<thead>
+<tr>
+<th>السبب</th>
+<th>التفصيل</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Only one entity could create the signature</strong></td>
+<td>بس صاحب الـ Private Key يقدر ينتج توقيع صحيح</td>
+</tr>
+<tr>
+<td><strong>Any modification breaks the hash</strong></td>
+<td>أي تعديل بسيط في البيانات هيغيّر الـ Hash بالكامل (Avalanche Effect) وهيكشف التلاعب فوراً</td>
+</tr>
+<tr>
+<td><strong>No shared secrets</strong></td>
+<td>عكس HMAC تماماً — مفيش سر مشترك بين الطرفين، الـ Private Key ملوش نسخة تانية خالص</td>
+</tr>
+<tr>
+<td><strong>Public verification is possible</strong></td>
+<td>أي حد عنده الـ Public Key يقدر يتحقق من التوقيع من غير ما يحتاج يعرف أي سر</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>What Digital Signatures Do NOT Guarantee</h2>
+<p>بالرغم من كل القوة دي، فيه حدود مهمة جداً لازم تعرفها:</p>
+<table>
+<thead>
+<tr>
+<th>المشكلة</th>
+<th>التفصيل</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Confidentiality</strong></td>
+<td>الرسالة تفضل مقروءة لأي حد اعترضها — التوقيع مش بيشفّر المحتوى</td>
+</tr>
+<tr>
+<td><strong>Trust by Themselves</strong></td>
+<td>التوقيع بيثبت: &quot;ده اتوقّع بـ Private Key بتاع أليس&quot;. لكنه <strong>مش بيثبت</strong>: &quot;الـ Private Key ده فعلاً ملك لأليس الحقيقية&quot;</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+النقطة التانية دي هي أخطر حاجة في الموضوع كله. التوقيع بيثبت الربط بين الرسالة والمفتاح، لكن <strong>مش بيثبت هوية صاحب المفتاح نفسه</strong>. ده بالظبط نفس الـ Identity Binding Problem اللي اتكلمنا عنها في نهاية موضوع الـ Asymmetric Encryption.</p>
+</blockquote>
+<hr>
+<h2>Real-World Use Cases</h2>
+<p>الـ Digital Signature منتشر جداً في حياتنا اليومية من غير ما نلاحظ:</p>
+<ul>
+<li><strong>Emails:</strong> للتأكد إن الإيميل فعلاً جاي من المُرسِل الصح (زي DKIM/PGP)</li>
+<li><strong>Software:</strong> توقيع الـ <code>.exe</code> والـ Installers قبل التوزيع</li>
+<li><strong>Windows Updates:</strong> مايكروسوفت بتوقّع كل Update عشان تضمن إنه جاي منها فعلاً</li>
+<li><strong>Drivers:</strong> Windows مش بيسمح لأي Driver يشتغل غير لو متوقّع رقمياً</li>
+<li><strong>Linux Packages, iOS Apps:</strong> وكتير تطبيقات وأنظمة تانية</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+<strong>قصة الـ Drivers:</strong> الـ Drivers بتشتغل في الـ <strong>Kernel Space</strong> — ده أخطر مكان في الجهاز. لو Attacker حط كود خبيث في Driver، هيكون عنده وصول كامل للجهاز كله (Full System Compromise). عشان كده Windows دلوقتي رافض يشغّل أي Driver مش متوقّع رقمياً من الشركة المنتجة — ده تطبيق عملي مباشر لمبدأ الـ Authentication و Integrity اللي اتكلمنا عنهم.</p>
+</blockquote>
+<hr>
+<h2>The Problem That&#39;s Still Not Solved</h2>
+<p>الـ Digital Signature حل مشاكل الـ HMAC بالكامل، بس لسه فيه فجوة واحدة أساسية.</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>المشكلة:</strong> التوقيع بيثبت رياضياً إن رسالة معينة اتوقّعت بمفتاح خاص معين، لكن <strong>مبيثبتش</strong> إن المفتاح ده فعلاً ملك للشخص اللي بيدّعي إنه صاحبه. لو بوب عمل زوج مفاتيح وقال &quot;ده بتاع أليس&quot; وهو بيكدب، أي حد يتحقق من التوقيع هيلاقيه &quot;صحيح&quot; رياضياً 100%، بس هيبقى مصدّق على هوية مزوّرة بالكامل.</p>
+</blockquote>
+<p><strong>الجزء اللي هيحل المشكلة دي:</strong> <strong>Digital Certificates + Certificate Authority (CA)</strong> — طرف ثالث موثوق بيربط الـ Public Key بهوية حقيقية موثّقة، فمحدش يقدر يدّعي إنه صاحب مفتاح مش بتاعه من غير ما ينكشف.</p>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ Digital Signature = توقيع بـ Private Key + تحقق بـ Public Key</li>
+<li>الخطوات: Hash → Sign بالـ Private Key → إرسال البيانات + التوقيع → التحقق بالـ Public Key → إعادة حساب الـ Hash → مقارنة</li>
+<li>بيحقق <strong>Integrity + Authentication + Non-repudiation</strong> مع بعض</li>
+<li>قوته الأساسية: مفيش أسرار مشتركة، وأي حد يقدر يتحقق بشكل علني</li>
+<li><strong>مش بيحقق Confidentiality</strong>، والرسالة تفضل مقروءة لأي حد</li>
+<li><strong>الأهم:</strong> بيثبت إن الرسالة اتوقّعت بمفتاح معين، لكن مش بيثبت إن المفتاح ده فعلاً ملك للشخص المُدّعى</li>
+<li>استخداماته العملية منتشرة جداً: Emails, Software Signing, Windows Updates, Drivers</li>
+<li><strong>المشكلة الجديدة:</strong> إزاي نثق إن Public Key معين فعلاً بتاع صاحبه؟ → الحل جاي في <strong>Digital Certificates &amp; CA</strong></li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>لو شفت Executable أو Driver <strong>غير موقّع رقمياً (Unsigned)</strong> بيحاول يتثبت في بيئة العمل، ده Red Flag فوري لازم يترصد — الأنظمة الحديثة (زي Windows) بترفض تشغيل Drivers غير موقّعة تحديداً عشان تمنع الوصول لـ Kernel Space</li>
+<li>MITRE ATT&amp;CK: تقنية <strong>T1553.002 (Code Signing)</strong> بتوصف استغلال المهاجمين لشهادات توقيع مسروقة أو مزوّرة عشان يخلوا الـ Malware يبان &quot;موثوق&quot; ويتخطى دفاعات زي Windows SmartScreen أو Antivirus</li>
+<li>في تحليل الإيميلات الاحتيالية (Phishing Analysis)، غياب توقيع DKIM/PGP صحيح أو وجود توقيع فاشل في التحقق (Verification Failure) هو مؤشر قوي على محاولة انتحال هوية (Spoofing)</li>
+<li>أدوات عملية: <code>signtool</code> على Windows و <code>gpg --verify</code> على Linux بيستخدموا للتحقق من صحة التوقيعات الرقمية على الملفات والحزم أثناء الـ Incident Investigation</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand what a Digital Signature is, how it works step by step, and how it guarantees Integrity + Authentication + Non-repudiation together — which is exactly the solution to the HMAC problems we talked about. And at the end, you&#39;ll see what new problem still needs a solution.</p>
+</blockquote>
+
+<hr>
+<h2>Recap: What HMAC Couldn&#39;t Solve</h2>
+<p>In the <strong>HMAC</strong> topic, we ran into a big problem: since the Secret Key is shared between the two parties, there&#39;s no <strong>Non-repudiation</strong> (each party can deny or blame the other), and there&#39;s no <strong>Public Verification</strong> (you have to know the secret to verify).</p>
+<p>We needed a mechanism that achieves 3 things together:</p>
+<ul>
+<li>Only one party can create the proof</li>
+<li>Anyone can verify it without knowing a secret</li>
+<li>The sender can&#39;t deny having sent it</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+This is exactly what the <strong>Digital Signature</strong> comes to solve, using the same idea as the Asymmetric Encryption we explained earlier — except here we use it in reverse (signing with the Private Key, verifying with the Public Key).</p>
+</blockquote>
+<hr>
+<h2>What is a Digital Signature?</h2>
+<p>A Digital Signature is an <strong>electronic signature</strong>: its owner uses their <strong>Private Key</strong> to sign the data, and anyone else can verify that signature using their <strong>Public Key</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+It&#39;s mathematical proof that <strong>the owner of a specific Private Key approved a specific message</strong>, and anyone can verify this proof.</p>
+</blockquote>
+<hr>
+<h2>How Digital Signatures Work — Step by Step</h2>
+<pre><code class="language-mermaid">flowchart LR
+    A[Hash the Data: compute hash H of the message] --&gt; B[Sign the Hash: encrypt H with sender private key = signature]
+    B --&gt; C[Send Data and Signature: original message plus signature]
+    C --&gt; D[Verification: decrypt signature with sender public key to get H]
+    D --&gt; E[Re-Hashing: receiver computes H prime from received message]
+    E --&gt; F{H equals H prime?}
+    F --&gt;|Yes| G[Valid: authentic and unchanged]
+    F --&gt;|No| H[Invalid: tampered or forged]
+</code></pre>
+<ol>
+<li><strong>Hashing the Data:</strong> the system computes the Hash (H) of the file or message</li>
+<li><strong>Signing the Hash:</strong> the sender encrypts (signs) the Hash with their <strong>Private Key</strong> — this is the Digital Signature itself</li>
+<li><strong>Sending Data + Signature:</strong> the original data + the signature are sent together. No confidentiality is required here; the data can be readable</li>
+<li><strong>Verification:</strong> the receiver decrypts the signature using the sender&#39;s <strong>Public Key</strong>, which gives them the original H</li>
+<li><strong>Re-Hashing:</strong> the receiver computes a new Hash (H&#39;) from the data they actually received</li>
+<li><strong>Comparison:</strong> if <code>H == H&#39;</code>, everything is fine (Valid); if they&#39;re different, tampering has occurred (Invalid/Tampered)</li>
+</ol>
+<blockquote>
+<p>[!IMPORTANT]
+A very important note about the direction in which the keys are used here, because it&#39;s <strong>the reverse</strong> of the normal use of Asymmetric Encryption:</p>
+<ul>
+<li>In regular encryption: <strong>we encrypt with the Public Key</strong>, <strong>and decrypt with the Private Key</strong></li>
+<li>In a digital signature: <strong>we sign (encrypt) with the Private Key</strong>, <strong>and verify (decrypt) with the Public Key</strong></li>
+</ul>
+</blockquote>
+<hr>
+<h2>Which Security Properties Does It Achieve?</h2>
+<table>
+<thead>
+<tr>
+<th>Security Property</th>
+<th>Achieved?</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Confidentiality</td>
+<td>❌</td>
+<td>The data itself stays readable to anyone; the signature doesn&#39;t hide it</td>
+</tr>
+<tr>
+<td><strong>Integrity</strong></td>
+<td>✅</td>
+<td>Any change to the data will change the Hash, so the signature will immediately fail to match during the comparison</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>✅</td>
+<td>Only the owner of the Private Key can produce this signature, so verifying it with the Public Key proves their identity</td>
+</tr>
+<tr>
+<td><strong>Non-repudiation</strong></td>
+<td>✅</td>
+<td>Since nobody else has a copy of the Private Key, its owner can&#39;t later deny having signed</td>
+</tr>
+<tr>
+<td>Key Exchange</td>
+<td>❌</td>
+<td>Not related; that&#39;s a completely different topic</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Digital Signature → achieves Integrity + Authentication + Non-repudiation</strong> together at the same time. This is exactly the solution to the 3 problems HMAC couldn&#39;t solve.</p>
+</blockquote>
+<hr>
+<h2>Why This Is Cryptographically Powerful</h2>
+<p>This mechanism is very powerful for four reasons:</p>
+<table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Only one entity could create the signature</strong></td>
+<td>Only the owner of the Private Key can produce a valid signature</td>
+</tr>
+<tr>
+<td><strong>Any modification breaks the hash</strong></td>
+<td>Any tiny change to the data will change the Hash completely (Avalanche Effect) and expose the tampering immediately</td>
+</tr>
+<tr>
+<td><strong>No shared secrets</strong></td>
+<td>The complete opposite of HMAC — there&#39;s no secret shared between the two parties; nobody else has a copy of the Private Key at all</td>
+</tr>
+<tr>
+<td><strong>Public verification is possible</strong></td>
+<td>Anyone who has the Public Key can verify the signature without needing to know any secret</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>What Digital Signatures Do NOT Guarantee</h2>
+<p>Despite all this strength, there are very important limits you need to know:</p>
+<table>
+<thead>
+<tr>
+<th>Issue</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Confidentiality</strong></td>
+<td>The message stays readable to anyone who intercepts it — the signature doesn&#39;t encrypt the content</td>
+</tr>
+<tr>
+<td><strong>Trust by Themselves</strong></td>
+<td>The signature proves: &quot;This was signed with Alice&#39;s Private Key.&quot; But it <strong>doesn&#39;t prove</strong>: &quot;This Private Key really belongs to the real Alice&quot;</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+This second point is the most dangerous thing in the whole topic. The signature proves the link between the message and the key, but it <strong>doesn&#39;t prove the identity of the key&#39;s owner</strong>. This is exactly the same Identity Binding Problem we talked about at the end of the Asymmetric Encryption topic.</p>
+</blockquote>
+<hr>
+<h2>Real-World Use Cases</h2>
+<p>Digital Signatures are everywhere in our daily lives without us noticing:</p>
+<ul>
+<li><strong>Emails:</strong> to make sure the email really comes from the right sender (such as DKIM/PGP)</li>
+<li><strong>Software:</strong> signing <code>.exe</code> files and Installers before distribution</li>
+<li><strong>Windows Updates:</strong> Microsoft signs every Update to guarantee it really comes from Microsoft</li>
+<li><strong>Drivers:</strong> Windows doesn&#39;t allow any Driver to run unless it&#39;s digitally signed</li>
+<li><strong>Linux Packages, iOS Apps:</strong> and many other applications and systems</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+<strong>The Drivers story:</strong> Drivers run in <strong>Kernel Space</strong> — the most dangerous place on the machine. If an attacker puts malicious code in a Driver, they&#39;ll have complete access to the entire machine (Full System Compromise). That&#39;s why Windows now refuses to run any Driver that isn&#39;t digitally signed by its manufacturer — a direct, practical application of the Authentication and Integrity principles we talked about.</p>
+</blockquote>
+<hr>
+<h2>The Problem That&#39;s Still Not Solved</h2>
+<p>The Digital Signature completely solved the HMAC problems, but there&#39;s still one fundamental gap.</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>The problem:</strong> The signature proves mathematically that a specific message was signed with a specific private key, but it <strong>doesn&#39;t prove</strong> that this key really belongs to the person claiming to own it. If Bob creates a key pair and says &quot;this belongs to Alice&quot; while lying, anyone who verifies the signature will find it 100% &quot;valid&quot; mathematically, yet they&#39;ll be vouching for a completely forged identity.</p>
+</blockquote>
+<p><strong>The part that will solve this problem:</strong> <strong>Digital Certificates + Certificate Authority (CA)</strong> — a trusted third party that binds the Public Key to a real, verified identity, so nobody can claim to own a key that isn&#39;t theirs without being exposed.</p>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>Digital Signature = signing with the Private Key + verifying with the Public Key</li>
+<li>The steps: Hash → Sign with the Private Key → send the data + the signature → verify with the Public Key → recompute the Hash → compare</li>
+<li>It achieves <strong>Integrity + Authentication + Non-repudiation</strong> together</li>
+<li>Its core strength: there are no shared secrets, and anyone can verify publicly</li>
+<li><strong>It doesn&#39;t achieve Confidentiality</strong>; the message stays readable to anyone</li>
+<li><strong>Most importantly:</strong> it proves the message was signed with a specific key, but it doesn&#39;t prove that this key really belongs to the claimed person</li>
+<li>Its practical uses are very widespread: Emails, Software Signing, Windows Updates, Drivers</li>
+<li><strong>The new problem:</strong> how do we trust that a specific Public Key really belongs to its owner? → The solution comes in <strong>Digital Certificates &amp; CA</strong></li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>If you see an <strong>Unsigned</strong> Executable or Driver trying to install itself in the work environment, that&#39;s an immediate Red Flag that must be flagged — modern systems (like Windows) refuse to run unsigned Drivers specifically to prevent access to Kernel Space</li>
+<li>MITRE ATT&amp;CK: the technique <strong>T1553.002 (Code Signing)</strong> describes attackers abusing stolen or forged signing certificates to make Malware look &quot;trusted&quot; and bypass defenses such as Windows SmartScreen or Antivirus</li>
+<li>In Phishing Analysis, the absence of a valid DKIM/PGP signature, or a signature that fails verification (Verification Failure), is a strong indicator of an impersonation attempt (Spoofing)</li>
+<li>Practical tools: <code>signtool</code> on Windows and <code>gpg --verify</code> on Linux are used to verify digital signatures on files and packages during an Incident Investigation</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/hmac/"><small>Previous</small>HMAC</a>
+        <a class="next" href="notes/intro/digital-certificate-and-certificate-authority-ca/"><small>Next</small>Digital Certificate &amp; Certificate Authority (CA)</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

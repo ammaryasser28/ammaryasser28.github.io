@@ -1,0 +1,1225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset Awareness &amp; Traffic Flow | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how to identify what needs protecting in any network, and how to tell normal traffic apart from suspicious traffic.">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/asset-awareness-and-traffic-flow/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/asset-awareness-and-traffic-flow/">
+<meta property="og:title" content="Asset Awareness &amp; Traffic Flow | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how to identify what needs protecting in any network, and how to tell normal traffic apart from suspicious traffic.">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/asset-awareness-and-traffic-flow.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Asset Awareness &amp; Traffic Flow, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Asset Awareness & Traffic Flow","description":"You'll understand how to identify what needs protecting in any network, and how to tell normal traffic apart from suspicious traffic.","url":"https://ammaryasser28.github.io/notes/essentials/asset-awareness-and-traffic-flow/","image":"https://ammaryasser28.github.io/og/essentials/asset-awareness-and-traffic-flow.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-09-24"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Asset Awareness & Traffic Flow","item":"https://ammaryasser28.github.io/notes/essentials/asset-awareness-and-traffic-flow/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Asset Awareness &amp; Traffic Flow</li></ol></nav>
+      <header class="note-head"><h1>Asset Awareness &amp; Traffic Flow</h1>
+        <p class="meta">Cybersecurity Essentials · SOC Foundations · Note 1 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Asset Awareness and Traffic Flow</td>
+<td>Beginner</td>
+<td>~22 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي تحدد إيه اللي لازم تحميه في أي شبكة، وإزاي تفرق بين الـ traffic الطبيعي والـ traffic المشبوه.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define what an <strong>asset</strong> is and explain why identifying critical assets is the first step of network defense.</li>
+<li>Differentiate between standard user accounts and administrative accounts, and explain how each affects incident severity.</li>
+<li>Explain the role of a <strong>CMDB</strong> and of <strong>asset criticality tiering</strong> in alert prioritization.</li>
+<li>Describe what <strong>communication flow</strong> means and why a traffic <strong>baseline</strong> is essential for detection.</li>
+<li>Recognize a suspicious deviation from normal traffic, such as unexpected outbound connections from a server.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#asset-inventory-and-the-cmdb">Asset Inventory and the CMDB</a><ul>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#what-is-a-cmdb">What Is a CMDB</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#what-a-useful-asset-record-contains">What a Useful Asset Record Contains</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#why-analysts-depend-on-the-inventory">Why Analysts Depend on the Inventory</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#alert-prioritization">Alert Prioritization</a><ul>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#credential-leaks-and-dark-web-monitoring">Credential Leaks and Dark Web Monitoring</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#the-value-of-the-target">The Value of the Target</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#asset-criticality-tiering">Asset Criticality Tiering</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#understanding-normal-traffic-flow">Understanding Normal Traffic Flow</a><ul>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#why-communication-flow-matters">Why Communication Flow Matters</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#documenting-communication-flow">Documenting Communication Flow</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#types-of-communication-in-an-organization">Types of Communication in an Organization</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#baselining-traffic">Baselining Traffic</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#spotting-deviations-from-the-baseline">Spotting Deviations From the Baseline</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#lateral-movement">Lateral Movement</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#hands-on-inspection-of-host-connections">Hands-On Inspection of Host Connections</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#summary">Summary</a></li>
+</ul>
+<h2>Why Asset Awareness Matters</h2>
+<h3>You Cannot Defend What You Do Not Know</h3>
+<p>قبل ما تفكر في firewalls أو IDS أو أي أداة حماية، لازم تجاوب على سؤال بسيط: <strong>إيه اللي عندي بالظبط، وإيه أهم حاجة فيه؟</strong></p>
+<p>الـ <strong>asset</strong> هو أي حاجة ليها قيمة للمؤسسة وممكن تتأذى أو تتسرق. ده بيشمل:</p>
+<ul>
+<li>Servers و laptops و network devices (routers, switches, firewalls).</li>
+<li>Applications و databases.</li>
+<li>User accounts، سواء عادية أو administrative.</li>
+<li>Data نفسها (customer records, financial data, source code).</li>
+</ul>
+<p>تخيل حارس أمن في مبنى كبير، بس مش عارف أنهي أوضة فيها الخزنة وأنهي أوضة فيها أدوات النظافة. لو حصل إنذار في أوضة، مش هيعرف يتصرف بسرعة أو بالأولوية الصح. نفس الفكرة بالظبط في الشبكات: من غير معرفة بالـ assets، كل alert بيتعامل معاه بنفس الدرجة، وده معناه إن الحاجات الخطيرة بتضيع وسط الضوضاء.</p>
+<h3>Not All Systems Are Equal</h3>
+<p>مش كل الأنظمة ليها نفس الأهمية. الفرق بين أي نظامين بيتحدد بحجم الضرر لو اتعرضوا للاختراق.</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Typical Users</th>
+<th>Data Handled</th>
+<th>Impact if Compromised</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>File server used by three HR employees</td>
+<td>3</td>
+<td>Internal HR documents</td>
+<td>Limited and contained, though not zero</td>
+</tr>
+<tr>
+<td>Payment processing server</td>
+<td>Thousands of customers</td>
+<td>Card and transaction data</td>
+<td>Financial loss, regulatory penalties, reputation damage</td>
+</tr>
+</tbody></table>
+<p>الـ file server الصغير في الـ HR مهم طبعاً، لكن لو وقع، الضرر محدود. أما الـ payment processing server فاختراقه ممكن يوقف الشغل كله ويعرض المؤسسة لغرامات قانونية.</p>
+<blockquote>
+<p>[!IMPORTANT]
+The core skill is not detecting an alert. It is knowing how serious that alert is, based on what was touched.</p>
+</blockquote>
+<h3>Account Privilege and Incident Severity</h3>
+<p>نفس المنطق بينطبق على الـ accounts. لازم تفرق بين نوعين:</p>
+<ul>
+<li><strong>Standard user account:</strong> صلاحياته محدودة بشغل الموظف نفسه (email, shared folders, business apps).</li>
+<li><strong>Administrative account:</strong> بيقدر يغير configurations ويضيف users ويدخل على systems كتير.</li>
+</ul>
+<p>أخطر نوع هو الـ <strong>Domain Administrator</strong>، وهو account على مستوى الـ domain كله (غالباً في Active Directory). الـ <strong>Domain Controller</strong> هو الـ server اللي بيتحقق من هوية كل المستخدمين والأجهزة في الشبكة، والـ Domain Admin بيتحكم فيه.</p>
+<table>
+<thead>
+<tr>
+<th>Leaked Account</th>
+<th>Reach</th>
+<th>Severity</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Marketing employee</td>
+<td>Marketing files, email, a few apps</td>
+<td>Bad, but usually contained</td>
+</tr>
+<tr>
+<td>Domain administrator</td>
+<td>Potentially every system in the domain</td>
+<td>Potentially full control of the entire network</td>
+</tr>
+</tbody></table>
+<p>التشبيه المناسب: الـ standard account زي مفتاح أوضة واحدة، والـ Domain Admin زي الـ master key بتاع المبنى كله. ضياع المفتاحين مشكلة، لكن مش بنفس الخطورة.</p>
+<blockquote>
+<p>[!WARNING]
+If you cannot tell which accounts are administrative, you cannot judge how severe a compromised account is. This is one of the most common gaps in real incident response.</p>
+</blockquote>
+<h3>Incident Severity by Asset Type</h3>
+<p>لما بتحصل Incident، بتحتاج تقيّم <strong>Severity</strong> — يعني مدى الخطورة. وده بيتوقف مباشرة على نوع الـ Asset اللي اتأثرت.</p>
+<pre><code>Severity = f(Asset Criticality + Data Sensitivity + Blast Radius)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Asset Type</th>
+<th>Example</th>
+<th>Severity Level</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Database Server (Sensitive Data)</td>
+<td>Customer PII / Financial Records</td>
+<td>Critical</td>
+</tr>
+<tr>
+<td>Domain Controller</td>
+<td>Active Directory</td>
+<td>Critical</td>
+</tr>
+<tr>
+<td>Email Server</td>
+<td>Internal Communications</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Web Server (Public)</td>
+<td>Company Website</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Standard Workstation</td>
+<td>Employee PC</td>
+<td>Low to Medium</td>
+</tr>
+<tr>
+<td>Low-Value Server</td>
+<td>Test/Dev Server</td>
+<td>Low</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+الـ &quot;Blast Radius&quot; هو مدى التأثير اللي ممكن ينتشر من نقطة الاختراق. مثلاً لو اتكسر Domain Controller، الـ Blast Radius بيكون ضخم جداً لأنه بيتحكم في كل حاجة في الـ Network.</p>
+</blockquote>
+<p><strong>إزاي بتحدد الـ Critical Assets؟</strong></p>
+<ul>
+<li>الـ Assets اللي بتخزن <strong>Sensitive Data</strong> (بيانات عملاء، معلومات مالية، IP)</li>
+<li>الـ Assets اللي لو وقفت بتوقف العمل (Mission-Critical Systems)</li>
+<li>الـ Assets اللي بتتحكم في غيرها (مثل Domain Controllers, Firewalls, SIEM)</li>
+</ul>
+<h2>Asset Inventory and the CMDB</h2>
+<h3>What Is a CMDB</h3>
+<p>الـ <strong>CMDB (Configuration Management Database)</strong> هو قاعدة بيانات بتسجل الـ assets بتاعة المؤسسة والعلاقات بينها. في الاستخدام العملي، بيشتغل كـ <strong>asset inventory</strong> بيتم من خلاله عمل <strong>asset classification</strong>، يعني تصنيف كل نظام حسب أهميته.</p>
+<p>بمعنى بسيط: هو &quot;دفتر السجل&quot; اللي فيه كل جهاز وكل server، مين المسؤول عنه، وإيه أهميته.</p>
+<h3>What a Useful Asset Record Contains</h3>
+<p>السجل المفيد للـ analyst بيجاوب على الأسئلة اللي بتتسأل وقت الـ incident: ده إيه؟ مين صاحبه؟ مهم قد إيه؟ مين المفروض يتصل بيه؟ ده مثال مبسط بصيغة YAML (الحقول توضيحية، وكل مؤسسة بتحدد الحقول الخاصة بيها):</p>
+<pre><code class="language-yaml">asset_id: SRV-DB-014
+hostname: db-prod-01
+type: Database server
+environment: Production
+owner: Finance IT team
+criticality_tier: 0
+data_classification: Confidential customer payment data
+expected_inbound:
+  - source: web-prod-01
+    port: 3306
+    protocol: TCP
+</code></pre>
+<p>لاحظ إن آخر حقل (<code>expected_inbound</code>) بيوثق <strong>مين المفروض يكلم السيرفر ده</strong>، وده بيربط الـ inventory بموضوع الـ traffic flow اللي هنشرحه بعد شوية.</p>
+<h3>Why Analysts Depend on the Inventory</h3>
+<p>من غير inventory، الـ analyst بيضيع وقت يحقق في incident وهو مش عارف إن الجهاز المتأثر ده <strong>test machine</strong> ولا <strong>production database</strong>. الفرق بين الحالتين هو الفرق بين &quot;نسجلها ونكمل&quot; و&quot;نصحي الفريق كله&quot;.</p>
+<blockquote>
+<p>[!WARNING]
+In practice, most organizations do not maintain their inventory properly. Records become outdated, shadow IT goes undocumented, and ownership fields are left blank. An inaccurate inventory can be as misleading as having none.</p>
+</blockquote>
+<h2>Alert Prioritization</h2>
+<h3>Credential Leaks and Dark Web Monitoring</h3>
+<p><strong>Dark web monitoring tools</strong> بتراقب مواقع الـ leaks وبتنبهك لما بيانات دخول تخص مؤسستك تظهر في <strong>data dump</strong> مسرّب.</p>
+<p>افترض إن الـ leak فيه 50 account لموظفين عاديين و account واحد لـ IT administrator. المنطق بيقول إن الـ administrator account هو اللي يتعامل معاه <strong>الأول</strong>، رغم إنه واحد بس، لأن وصوله للـ systems أكبر بكتير من 50 account عادي مجتمعين.</p>
+<p>الـ flow ده بيوضح ترتيب الأولويات لما يوصلك Alert بتسريب Credentials:</p>
+<pre><code class="language-mermaid">graph TD
+    A[&quot;Dark Web Alert: Credentials Leaked&quot;] --&gt; B{&quot;Any admin accounts?&quot;}
+    B --&gt;|Yes| C[&quot;CRITICAL: immediate action&quot;]
+    B --&gt;|No| D{&quot;Sensitive-role accounts?&quot;}
+    D --&gt;|Yes| E[&quot;HIGH: urgent response&quot;]
+    D --&gt;|No| F[&quot;MEDIUM: standard response&quot;]
+    C --&gt; G[&quot;Force password reset&quot;]
+    C --&gt; H[&quot;Revoke active sessions&quot;]
+    C --&gt; I[&quot;Enforce MFA&quot;]
+    C --&gt; J[&quot;Audit recent admin activity&quot;]
+</code></pre>
+<h3>The Value of the Target</h3>
+<p>لازم كمان تسأل: المهاجم بيحاول يوصل لإيه؟</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Risk Level</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Attacker scans the network and hits a decommissioned print server</td>
+<td>Low</td>
+<td>Log, review, and clean up the device</td>
+</tr>
+<tr>
+<td>Attacker touches an SQL database that holds customer records</td>
+<td>Critical</td>
+<td>Immediate escalation</td>
+</tr>
+</tbody></table>
+<p>نفس المهاجم ونفس الـ scan، لكن قيمة الهدف هي اللي بتغير الأولوية بالكامل.</p>
+<p>والجدول ده بيربط كل هدف باللي المهاجم غالبًا عايزه منه، والـ Response المناسب:</p>
+<table>
+<thead>
+<tr>
+<th>الـ Target</th>
+<th>الـ Attacker&#39;s Goal المحتمل</th>
+<th>الـ Response المطلوب</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Database Server</td>
+<td>سرقة البيانات / Ransomware</td>
+<td>Critical - Full IR Activation</td>
+</tr>
+<tr>
+<td>Domain Controller</td>
+<td>Takeover كامل للشبكة</td>
+<td>Critical - Isolate Immediately</td>
+</tr>
+<tr>
+<td>Email Server</td>
+<td>Phishing داخلي / جمع معلومات</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Low-Value Server</td>
+<td>Pivot Point للوصول لحاجة تانية</td>
+<td>Medium - Monitor Closely</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+لو لقيت Attacker في Low-Value Server، متستهونش بيه — غالباً بيستخدمه كـ <strong>Pivot Point</strong> أو <strong>Staging Area</strong> للوصول لحاجة أهم. الخطوة التالية ليه هي الأخطر.</p>
+</blockquote>
+<h3>Asset Criticality Tiering</h3>
+<p>ولحل المشكلة دي بشكل منظم، كتير من الـ SOCs بتستخدم <strong>asset criticality tiering</strong>، وهو تصنيف الـ assets لمستويات (Tier 0, 1, 2, 3). الـ <strong>Tier 0</strong> عادةً بيشمل الـ domain controllers وأنظمة الـ identity والـ core databases.</p>
+<p>الجدول ده توضيحي، لأن تعريف كل tier بيختلف من مؤسسة لمؤسسة:</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Typical Examples</th>
+<th>Alert Handling</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tier 0</td>
+<td>Domain controllers, identity systems, core databases</td>
+<td>Highest priority, immediate escalation</td>
+</tr>
+<tr>
+<td>Tier 1</td>
+<td>Business-critical application servers</td>
+<td>High priority</td>
+</tr>
+<tr>
+<td>Tier 2</td>
+<td>Departmental servers, standard employee workstations</td>
+<td>Medium priority</td>
+</tr>
+<tr>
+<td>Tier 3</td>
+<td>Test systems, decommissioned or low-value devices</td>
+<td>Low priority</td>
+</tr>
+</tbody></table>
+<p>الـ flow التالي بيوضح إزاي الـ tier بيأثر على قرار الـ analyst:</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Alert received&quot;] --&gt; B{&quot;Which asset was touched?&quot;}
+    B --&gt;|&quot;Identity system or core database&quot;| C[&quot;Tier 0: critical, escalate immediately&quot;]
+    B --&gt;|&quot;Business application server&quot;| D[&quot;Tier 1: high priority&quot;]
+    B --&gt;|&quot;Departmental server or workstation&quot;| E[&quot;Tier 2: medium priority&quot;]
+    B --&gt;|&quot;Test or decommissioned system&quot;| F[&quot;Tier 3: low priority&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+The tiering model above is a simplified SOC-style illustration. Other frameworks use different schemes. For example, Microsoft&#39;s enterprise access model describes tiers for identity, servers, and workstations. Always follow the model your organization has defined.</p>
+</blockquote>
+<h2>Understanding Normal Traffic Flow</h2>
+<h3>Why Communication Flow Matters</h3>
+<p>واحدة من أهم المهارات عند الـ SOC analyst هي فهم <strong>communication flow</strong>، يعني الـ traffic الطبيعي بيمشي إزاي في الشبكة. لازم تعرف:</p>
+<ul>
+<li>أنهي systems بتكلم أنهي servers.</li>
+<li>هل الـ external clients بيوصلوا للـ public-facing servers بس، ولا في حاجة تانية؟</li>
+<li>هل الموظفين اللي بيتصلوا من بره الشركة (remote work, VPN) بيتصرفوا بشكل طبيعي؟</li>
+</ul>
+<p>زي حارس العمارة اللي بيعرف السكان وزوارهم المعتادين. أول ما يظهر شخص غريب بيدخل من باب الخدمة الساعة 3 الفجر، الحارس يلاحظ فوراً، لأنه عارف الوضع الطبيعي.</p>
+<h3>Documenting Communication Flow</h3>
+<p>من المفروض إن الـ asset inventory يوثق ده: <strong>مين بيوصل لإيه، وليه</strong>. لكن زي ما قلنا، معظم المؤسسات مش بتحافظ على التوثيق ده صح، وده بيخلي شغل الـ analyst أصعب.</p>
+<h3>Types of Communication in an Organization</h3>
+<p>في أنواع مختلفة من الـ Communication اللي لازم تفهمها:</p>
+<pre><code class="language-mermaid">graph TD
+    Internet((Internet)) --&gt; FW[Firewall / Perimeter]
+    FW --&gt; DMZ[DMZ Zone]
+    DMZ --&gt; WebServer[Public Web Server]
+    DMZ --&gt; EmailGW[Email Gateway]
+    FW --&gt; InternalNet[Internal Network]
+    InternalNet --&gt; Clients[Employee Workstations]
+    InternalNet --&gt; Servers[Internal Servers]
+    Servers --&gt; DB[(Database Server)]
+    Servers --&gt; DC[Domain Controller]
+    Clients --&gt; DC
+    Clients --&gt; Servers
+    RemoteUser[Remote Employee] --&gt; VPN[VPN Gateway]
+    VPN --&gt; InternalNet
+</code></pre>
+<p><strong>أنواع الـ Communication اللي تهمك:</strong></p>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الوصف</th>
+<th>ليه مهم؟</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Client to Server</td>
+<td>موظف بيوصل لـ Internal Server</td>
+<td>تعرف مين المفروض يوصل لإيه</td>
+</tr>
+<tr>
+<td>Server to Server</td>
+<td>سيرفر بيكلم سيرفر تاني</td>
+<td>أي اتصال غريب بين Servers مريب</td>
+</tr>
+<tr>
+<td>Internal to Internet</td>
+<td>موظف بيخرج للإنترنت</td>
+<td>Data Exfiltration ممكن يحصل هنا</td>
+</tr>
+<tr>
+<td>Internet to Internal</td>
+<td>طلبات من برة للداخل</td>
+<td>Attack Entry Point الأكتر شيوعاً</td>
+</tr>
+<tr>
+<td>Remote Access (VPN)</td>
+<td>موظف من بره بيتصل بالشبكة</td>
+<td>لازم تتحقق إن الـ Authentication صح</td>
+</tr>
+</tbody></table>
+<h3>Baselining Traffic</h3>
+<p>الحل هو الـ <strong>baselining</strong>، يعني تسجيل شكل الـ traffic الطبيعي بشكل منتظم. الـ <strong>baseline</strong> هو الصورة المرجعية اللي بتقارن بيها أي نشاط جديد.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Collect traffic data&quot;] --&gt; B[&quot;Define normal behavior&quot;]
+    B --&gt; C[&quot;Monitor live traffic&quot;]
+    C --&gt; D{&quot;Deviation from baseline?&quot;}
+    D --&gt;|&quot;No&quot;| C
+    D --&gt;|&quot;Yes&quot;| E[&quot;Investigate using asset context&quot;]
+    E --&gt; F[&quot;Update baseline if activity is legitimate&quot;]
+    F --&gt; C
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Without a baseline, analysts cannot tell the difference between normal business traffic and an attacker moving through the network. Detection depends on knowing what normal looks like first.</p>
+</blockquote>
+<h4>Building a Baseline From Scratch</h4>
+<blockquote>
+<p>[!TIP]
+لو ما لقيتش Asset Inventory موجود، ابدأ بالـ Network Discovery Tools زي <strong>Nmap</strong> أو <strong>Nessus</strong> عشان تعمل Active Discovery للأجهزة والـ Services في الشبكة. وكمان الـ SIEM بيساعدك تبني صورة عن الـ Communication Patterns بمرور الوقت.</p>
+</blockquote>
+<p><strong>إزاي تبني Baseline من الصفر:</strong></p>
+<ol>
+<li><strong>Network Traffic Analysis</strong> — راقب الـ Traffic لفترة (أسبوعين مثلاً) وسجّل الأنماط الطبيعية</li>
+<li><strong>Log Collection</strong> — اجمع الـ Logs من كل الـ Systems (Firewalls, Servers, Endpoints)</li>
+<li><strong>User Behavior Analysis</strong> — افهم العادات الطبيعية لكل User أو User Group</li>
+<li><strong>Document Everything</strong> — سجّل كل ملاحظة، حتى اللي تبان بسيطة</li>
+</ol>
+<h3>Spotting Deviations From the Baseline</h3>
+<p>خد المثال ده. الـ web server عندنا بيكلم الـ database server على port <code>3306</code> (MySQL) وبس. فجأة بدأ يعمل اتصالات لـ IP خارجي مجهول على port <code>4444</code>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    U[&quot;External clients&quot;] --&gt;|&quot;HTTPS on port 443&quot;| W[&quot;Web server&quot;]
+    W --&gt;|&quot;TCP on port 3306, expected&quot;| D[&quot;Database server&quot;]
+    W -.-&gt;|&quot;TCP on port 4444, unexpected&quot;| X[&quot;Unknown external IP&quot;]
+</code></pre>
+<p>ده <strong>red flag كبير</strong>، لأن:</p>
+<ul>
+<li>الـ web server مالوش سبب طبيعي يبدأ اتصالات outbound لعنوان مجهول.</li>
+<li>الـ port <code>4444</code> هو الـ default listener port في أمثلة Metasploit كتير، وبيتستخدم في الـ reverse shells.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Baseline Says</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Web server to database on port 3306</td>
+<td>Expected</td>
+<td>Normal</td>
+</tr>
+<tr>
+<td>Web server to unknown external IP on port 4444</td>
+<td>Never seen before</td>
+<td>Investigate immediately</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+Port 4444 is a strong indicator but not proof by itself. Attackers can use any port, and legitimate software can occasionally use 4444. The real signal is that the connection is unexpected compared to the baseline.</p>
+</blockquote>
+<h3>Lateral Movement</h3>
+<p>الـ <strong>lateral movement</strong> هو تحرك المهاجم من system مخترق لـ systems تانية جوه الشبكة، عادةً للوصول لأصول أعلى قيمة. من غير baseline، الـ lateral movement بيبان كأنه traffic عادي بين أجهزة داخلية.</p>
+<p>مثال: موظف في Marketing جهازه فجأة بيحاول يوصل للـ file server بتاع Finance بالليل. لو الـ baseline بيقول إن ده عمره ما حصل، يبقى ده نشاط مشبوه يستاهل تحقيق.</p>
+<blockquote>
+<p>[!TIP]
+When you triage an alert, ask two questions in order: what is the value of the asset involved, and is this traffic normal for that asset? The first answers &quot;how serious&quot;, the second answers &quot;how suspicious&quot;.</p>
+</blockquote>
+<h3>Hands-On Inspection of Host Connections</h3>
+<p>على أي Linux host تقدر تشوف الاتصالات الحالية بأداة <code>ss</code>. الأوامر دي بتساعدك تبني فكرة عن الـ traffic الطبيعي لجهاز معين:</p>
+<pre><code class="language-bash"># Show established TCP connections with the owning process
+sudo ss -tnp state established
+
+# Show listening TCP ports and the processes behind them
+sudo ss -tlnp
+
+# Show only connections to a specific destination port (example: MySQL)
+ss -tn state established &#39;( dport = :3306 )&#39;
+</code></pre>
+<p>قارن الناتج بالـ baseline المتوقع. أي اتصال لعنوان خارجي غير معروف أو port غير مألوف يستاهل الفحص.</p>
+<blockquote>
+<p>[!TIP]
+Practice on your own lab machine. Run the commands during normal activity, save the output, and compare it after you install or run something new. This is the same idea as baselining, just at a smaller scale.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Uses asset context and traffic baselines to triage alerts and decide what to escalate</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Identifies high-value targets and looks for lateral movement paths, the same way an attacker would</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Asset inventory and classification are core requirements in frameworks such as the NIST Cybersecurity Framework and ISO 27001</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Requires continuous inventory of cloud resources, since assets are created and destroyed dynamically</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Asset</td>
+<td>Anything of value to an organization, such as systems, devices, accounts, applications, and data</td>
+</tr>
+<tr>
+<td>CMDB</td>
+<td>Configuration Management Database, a database of assets and their relationships, commonly used as the asset inventory</td>
+</tr>
+<tr>
+<td>Standard User Account</td>
+<td>An account with limited permissions, scoped to a regular employee&#39;s job</td>
+</tr>
+<tr>
+<td>Administrative Account</td>
+<td>An account with elevated permissions that can change configurations and access many systems</td>
+</tr>
+<tr>
+<td>Domain Controller</td>
+<td>A server that authenticates users and devices in a Windows domain (Active Directory)</td>
+</tr>
+<tr>
+<td>Dark Web Monitoring</td>
+<td>A service that alerts an organization when its credentials or data appear in leaked datasets</td>
+</tr>
+<tr>
+<td>Asset Criticality Tiering</td>
+<td>A classification of assets into priority levels (Tier 0 to Tier 3) based on business and security importance</td>
+</tr>
+<tr>
+<td>Communication Flow</td>
+<td>The normal pattern of which systems talk to which, over which ports and protocols</td>
+</tr>
+<tr>
+<td>Baseline</td>
+<td>A recorded reference of normal behavior, used to detect deviations</td>
+</tr>
+<tr>
+<td>Lateral Movement</td>
+<td>An attacker&#39;s movement from one compromised system to other systems inside the network</td>
+</tr>
+<tr>
+<td>Public-Facing Server</td>
+<td>A server intentionally reachable from the internet, such as a website or mail server</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Know your assets first:</strong> لا يمكن حماية شبكة من غير معرفة الـ assets اللي فيها وأهميتها.</li>
+<li><strong>Not all systems are equal:</strong> قيمة النظام بتتحدد بحجم الضرر لو اتخترق، مش بمجرد وجوده.</li>
+<li><strong>Account privilege drives severity:</strong> تسريب Domain Admin أخطر بكتير من تسريب account موظف عادي.</li>
+<li><strong>The CMDB is the analyst&#39;s reference:</strong> هو اللي بيفرق بين test machine و production database، لكن لازم يكون محدّث.</li>
+<li><strong>Prioritize by account and target value:</strong> الـ administrator account في leak جماعي بيتعامل معاه الأول، والـ SQL database فيها customer records معناها incident حرج.</li>
+<li><strong>Tiering makes prioritization systematic:</strong> الـ Tier 0 عادةً فيه domain controllers وأنظمة الـ identity والـ core databases.</li>
+<li><strong>Baselining is critical:</strong> من غير baseline مش هتقدر تفرق بين business traffic وحركة مهاجم.</li>
+<li><strong>Unexpected outbound connections are red flags:</strong> زي web server بيتصل بـ IP مجهول على port 4444.</li>
+<li><strong>Lateral movement hides in normal-looking traffic:</strong> الـ baseline هو أداتك لكشفه.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Asset Awareness and Traffic Flow</td>
+<td>Beginner</td>
+<td>~22 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how to identify what needs protecting in any network, and how to tell normal traffic apart from suspicious traffic.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define what an <strong>asset</strong> is and explain why identifying critical assets is the first step of network defense.</li>
+<li>Differentiate between standard user accounts and administrative accounts, and explain how each affects incident severity.</li>
+<li>Explain the role of a <strong>CMDB</strong> and of <strong>asset criticality tiering</strong> in alert prioritization.</li>
+<li>Describe what <strong>communication flow</strong> means and why a traffic <strong>baseline</strong> is essential for detection.</li>
+<li>Recognize a suspicious deviation from normal traffic, such as unexpected outbound connections from a server.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#asset-inventory-and-the-cmdb">Asset Inventory and the CMDB</a><ul>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#what-is-a-cmdb">What Is a CMDB</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#what-a-useful-asset-record-contains">What a Useful Asset Record Contains</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#why-analysts-depend-on-the-inventory">Why Analysts Depend on the Inventory</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#alert-prioritization">Alert Prioritization</a><ul>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#credential-leaks-and-dark-web-monitoring">Credential Leaks and Dark Web Monitoring</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#the-value-of-the-target">The Value of the Target</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#asset-criticality-tiering">Asset Criticality Tiering</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#understanding-normal-traffic-flow">Understanding Normal Traffic Flow</a><ul>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#why-communication-flow-matters">Why Communication Flow Matters</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#documenting-communication-flow">Documenting Communication Flow</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#types-of-communication-in-an-organization">Types of Communication in an Organization</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#baselining-traffic">Baselining Traffic</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#spotting-deviations-from-the-baseline">Spotting Deviations From the Baseline</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#lateral-movement">Lateral Movement</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#hands-on-inspection-of-host-connections">Hands-On Inspection of Host Connections</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/asset-awareness-and-traffic-flow/#summary">Summary</a></li>
+</ul>
+<h2>Why Asset Awareness Matters</h2>
+<h3>You Cannot Defend What You Do Not Know</h3>
+<p>Before you think about firewalls, an IDS, or any security tool, you need to answer a simple question: <strong>What exactly do I have, and what&#39;s the most important part of it?</strong></p>
+<p>An <strong>asset</strong> is anything that has value to the organization and could be harmed or stolen. This includes:</p>
+<ul>
+<li>Servers, laptops, and network devices (routers, switches, firewalls).</li>
+<li>Applications and databases.</li>
+<li>User accounts, whether standard or administrative.</li>
+<li>The Data itself (customer records, financial data, source code).</li>
+</ul>
+<p>Imagine a security guard in a large building who doesn&#39;t know which room holds the safe and which room holds the cleaning supplies. If an alarm goes off in a room, he won&#39;t be able to act quickly or with the right priority. Networks work exactly the same way: without knowledge of the assets, every alert is treated with the same weight, which means the dangerous things get lost in the noise.</p>
+<h3>Not All Systems Are Equal</h3>
+<p>Not all systems are equally important. The difference between any two systems is determined by how much damage would be done if they were compromised.</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Typical Users</th>
+<th>Data Handled</th>
+<th>Impact if Compromised</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>File server used by three HR employees</td>
+<td>3</td>
+<td>Internal HR documents</td>
+<td>Limited and contained, though not zero</td>
+</tr>
+<tr>
+<td>Payment processing server</td>
+<td>Thousands of customers</td>
+<td>Card and transaction data</td>
+<td>Financial loss, regulatory penalties, reputation damage</td>
+</tr>
+</tbody></table>
+<p>The small HR file server is important, of course, but if it goes down, the damage is limited. A compromise of the payment processing server, on the other hand, could halt the entire business and expose the organization to legal penalties.</p>
+<blockquote>
+<p>[!IMPORTANT]
+The core skill is not detecting an alert. It is knowing how serious that alert is, based on what was touched.</p>
+</blockquote>
+<h3>Account Privilege and Incident Severity</h3>
+<p>The same logic applies to accounts. You need to distinguish between two types:</p>
+<ul>
+<li><strong>Standard user account:</strong> Its permissions are limited to the employee&#39;s own work (email, shared folders, business apps).</li>
+<li><strong>Administrative account:</strong> It can change configurations, add users, and access many systems.</li>
+</ul>
+<p>The most dangerous type is the <strong>Domain Administrator</strong>, an account that operates across the entire domain (usually in Active Directory). The <strong>Domain Controller</strong> is the server that authenticates every user and device on the network, and the Domain Admin controls it.</p>
+<table>
+<thead>
+<tr>
+<th>Leaked Account</th>
+<th>Reach</th>
+<th>Severity</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Marketing employee</td>
+<td>Marketing files, email, a few apps</td>
+<td>Bad, but usually contained</td>
+</tr>
+<tr>
+<td>Domain administrator</td>
+<td>Potentially every system in the domain</td>
+<td>Potentially full control of the entire network</td>
+</tr>
+</tbody></table>
+<p>A fitting analogy: a standard account is like the key to a single room, while the Domain Admin is like the master key to the whole building. Losing either key is a problem, but not to the same degree.</p>
+<blockquote>
+<p>[!WARNING]
+If you cannot tell which accounts are administrative, you cannot judge how severe a compromised account is. This is one of the most common gaps in real incident response.</p>
+</blockquote>
+<h3>Incident Severity by Asset Type</h3>
+<p>When an Incident happens, you need to assess its <strong>Severity</strong> — that is, how serious it is. And that depends directly on the type of Asset that was affected.</p>
+<pre><code>Severity = f(Asset Criticality + Data Sensitivity + Blast Radius)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Asset Type</th>
+<th>Example</th>
+<th>Severity Level</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Database Server (Sensitive Data)</td>
+<td>Customer PII / Financial Records</td>
+<td>Critical</td>
+</tr>
+<tr>
+<td>Domain Controller</td>
+<td>Active Directory</td>
+<td>Critical</td>
+</tr>
+<tr>
+<td>Email Server</td>
+<td>Internal Communications</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Web Server (Public)</td>
+<td>Company Website</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Standard Workstation</td>
+<td>Employee PC</td>
+<td>Low to Medium</td>
+</tr>
+<tr>
+<td>Low-Value Server</td>
+<td>Test/Dev Server</td>
+<td>Low</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+The &quot;Blast Radius&quot; is the extent of the impact that can spread from the point of compromise. For example, if a Domain Controller is compromised, the Blast Radius is enormous because it controls everything on the Network.</p>
+</blockquote>
+<p><strong>How do you identify Critical Assets?</strong></p>
+<ul>
+<li>Assets that store <strong>Sensitive Data</strong> (customer data, financial information, IP)</li>
+<li>Assets that would stop the business if they went down (Mission-Critical Systems)</li>
+<li>Assets that control other assets (such as Domain Controllers, Firewalls, SIEM)</li>
+</ul>
+<h2>Asset Inventory and the CMDB</h2>
+<h3>What Is a CMDB</h3>
+<p>A <strong>CMDB (Configuration Management Database)</strong> is a database that records the organization&#39;s assets and the relationships between them. In practice, it serves as an <strong>asset inventory</strong> used for <strong>asset classification</strong>, meaning each system is categorized by its importance.</p>
+<p>Put simply: it&#39;s the &quot;logbook&quot; that lists every device and every server, who is responsible for it, and how important it is.</p>
+<h3>What a Useful Asset Record Contains</h3>
+<p>A record that&#39;s useful to the analyst answers the questions that come up during an incident: What is this? Who owns it? How important is it? Who should be contacted? Here is a simplified example in YAML format (the fields are illustrative, and each organization defines its own fields):</p>
+<pre><code class="language-yaml">asset_id: SRV-DB-014
+hostname: db-prod-01
+type: Database server
+environment: Production
+owner: Finance IT team
+criticality_tier: 0
+data_classification: Confidential customer payment data
+expected_inbound:
+  - source: web-prod-01
+    port: 3306
+    protocol: TCP
+</code></pre>
+<p>Notice that the last field (<code>expected_inbound</code>) documents <strong>who is supposed to talk to this server</strong>, which links the inventory to the traffic flow topic we&#39;ll explain shortly.</p>
+<h3>Why Analysts Depend on the Inventory</h3>
+<p>Without an inventory, the analyst wastes time investigating an incident without knowing whether the affected device is a <strong>test machine</strong> or a <strong>production database</strong>. The difference between the two is the difference between &quot;log it and move on&quot; and &quot;wake up the whole team.&quot;</p>
+<blockquote>
+<p>[!WARNING]
+In practice, most organizations do not maintain their inventory properly. Records become outdated, shadow IT goes undocumented, and ownership fields are left blank. An inaccurate inventory can be as misleading as having none.</p>
+</blockquote>
+<h2>Alert Prioritization</h2>
+<h3>Credential Leaks and Dark Web Monitoring</h3>
+<p><strong>Dark web monitoring tools</strong> watch leak sites and alert you when login credentials belonging to your organization show up in a leaked <strong>data dump</strong>.</p>
+<p>Suppose the leak contains 50 accounts belonging to regular employees and one account belonging to an IT administrator. Logic says the administrator account should be handled <strong>first</strong>, even though it&#39;s just one, because its reach into the systems is far greater than the 50 regular accounts combined.</p>
+<p>This flow shows the order of priorities when a credential-leak alert reaches you:</p>
+<pre><code class="language-mermaid">graph TD
+    A[&quot;Dark Web Alert: Credentials Leaked&quot;] --&gt; B{&quot;Any admin accounts?&quot;}
+    B --&gt;|Yes| C[&quot;CRITICAL: immediate action&quot;]
+    B --&gt;|No| D{&quot;Sensitive-role accounts?&quot;}
+    D --&gt;|Yes| E[&quot;HIGH: urgent response&quot;]
+    D --&gt;|No| F[&quot;MEDIUM: standard response&quot;]
+    C --&gt; G[&quot;Force password reset&quot;]
+    C --&gt; H[&quot;Revoke active sessions&quot;]
+    C --&gt; I[&quot;Enforce MFA&quot;]
+    C --&gt; J[&quot;Audit recent admin activity&quot;]
+</code></pre>
+<h3>The Value of the Target</h3>
+<p>You also need to ask: what is the attacker trying to reach?</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Risk Level</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Attacker scans the network and hits a decommissioned print server</td>
+<td>Low</td>
+<td>Log, review, and clean up the device</td>
+</tr>
+<tr>
+<td>Attacker touches an SQL database that holds customer records</td>
+<td>Critical</td>
+<td>Immediate escalation</td>
+</tr>
+</tbody></table>
+<p>Same attacker, same scan, but the value of the target is what completely changes the priority.</p>
+<p>This table links each target to what the attacker most likely wants from it, and the right response:</p>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Attacker&#39;s Likely Goal</th>
+<th>Required Response</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Database Server</td>
+<td>Data theft / Ransomware</td>
+<td>Critical - Full IR Activation</td>
+</tr>
+<tr>
+<td>Domain Controller</td>
+<td>Complete network Takeover</td>
+<td>Critical - Isolate Immediately</td>
+</tr>
+<tr>
+<td>Email Server</td>
+<td>Internal Phishing / information gathering</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Low-Value Server</td>
+<td>A Pivot Point to reach something else</td>
+<td>Medium - Monitor Closely</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+If you find an Attacker on a Low-Value Server, don&#39;t underestimate it — they&#39;re probably using it as a <strong>Pivot Point</strong> or <strong>Staging Area</strong> to reach something more important. Their next step is the most dangerous one.</p>
+</blockquote>
+<h3>Asset Criticality Tiering</h3>
+<p>To solve this problem systematically, many SOCs use <strong>asset criticality tiering</strong>, which classifies assets into levels (Tier 0, 1, 2, 3). <strong>Tier 0</strong> usually includes domain controllers, identity systems, and core databases.</p>
+<p>This table is illustrative, because the definition of each tier varies from one organization to another:</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Typical Examples</th>
+<th>Alert Handling</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tier 0</td>
+<td>Domain controllers, identity systems, core databases</td>
+<td>Highest priority, immediate escalation</td>
+</tr>
+<tr>
+<td>Tier 1</td>
+<td>Business-critical application servers</td>
+<td>High priority</td>
+</tr>
+<tr>
+<td>Tier 2</td>
+<td>Departmental servers, standard employee workstations</td>
+<td>Medium priority</td>
+</tr>
+<tr>
+<td>Tier 3</td>
+<td>Test systems, decommissioned or low-value devices</td>
+<td>Low priority</td>
+</tr>
+</tbody></table>
+<p>The following flow shows how the tier affects the analyst&#39;s decision:</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Alert received&quot;] --&gt; B{&quot;Which asset was touched?&quot;}
+    B --&gt;|&quot;Identity system or core database&quot;| C[&quot;Tier 0: critical, escalate immediately&quot;]
+    B --&gt;|&quot;Business application server&quot;| D[&quot;Tier 1: high priority&quot;]
+    B --&gt;|&quot;Departmental server or workstation&quot;| E[&quot;Tier 2: medium priority&quot;]
+    B --&gt;|&quot;Test or decommissioned system&quot;| F[&quot;Tier 3: low priority&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+The tiering model above is a simplified SOC-style illustration. Other frameworks use different schemes. For example, Microsoft&#39;s enterprise access model describes tiers for identity, servers, and workstations. Always follow the model your organization has defined.</p>
+</blockquote>
+<h2>Understanding Normal Traffic Flow</h2>
+<h3>Why Communication Flow Matters</h3>
+<p>One of the most important skills for a SOC analyst is understanding <strong>communication flow</strong>, meaning how normal traffic moves through the network. You need to know:</p>
+<ul>
+<li>Which systems talk to which servers.</li>
+<li>Whether external clients reach only the public-facing servers, or something else as well.</li>
+<li>Whether employees connecting from outside the company (remote work, VPN) are behaving normally.</li>
+</ul>
+<p>It&#39;s like a building doorman who knows the residents and their regular visitors. The moment a stranger walks in through the service entrance at 3 AM, the doorman notices immediately, because he knows what normal looks like.</p>
+<h3>Documenting Communication Flow</h3>
+<p>The asset inventory is supposed to document this: <strong>who accesses what, and why</strong>. But as we said, most organizations don&#39;t maintain this documentation properly, which makes the analyst&#39;s job harder.</p>
+<h3>Types of Communication in an Organization</h3>
+<p>There are different types of Communication you need to understand:</p>
+<pre><code class="language-mermaid">graph TD
+    Internet((Internet)) --&gt; FW[Firewall / Perimeter]
+    FW --&gt; DMZ[DMZ Zone]
+    DMZ --&gt; WebServer[Public Web Server]
+    DMZ --&gt; EmailGW[Email Gateway]
+    FW --&gt; InternalNet[Internal Network]
+    InternalNet --&gt; Clients[Employee Workstations]
+    InternalNet --&gt; Servers[Internal Servers]
+    Servers --&gt; DB[(Database Server)]
+    Servers --&gt; DC[Domain Controller]
+    Clients --&gt; DC
+    Clients --&gt; Servers
+    RemoteUser[Remote Employee] --&gt; VPN[VPN Gateway]
+    VPN --&gt; InternalNet
+</code></pre>
+<p><strong>Types of Communication that matter to you:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+<th>Why It Matters</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Client to Server</td>
+<td>An employee accessing an Internal Server</td>
+<td>You know who is supposed to access what</td>
+</tr>
+<tr>
+<td>Server to Server</td>
+<td>A server talking to another server</td>
+<td>Any unusual connection between Servers is suspicious</td>
+</tr>
+<tr>
+<td>Internal to Internet</td>
+<td>An employee going out to the internet</td>
+<td>Data Exfiltration can happen here</td>
+</tr>
+<tr>
+<td>Internet to Internal</td>
+<td>Requests from outside coming in</td>
+<td>The most common Attack Entry Point</td>
+</tr>
+<tr>
+<td>Remote Access (VPN)</td>
+<td>An employee outside connecting to the network</td>
+<td>You need to verify that Authentication is correct</td>
+</tr>
+</tbody></table>
+<h3>Baselining Traffic</h3>
+<p>The solution is <strong>baselining</strong>, meaning regularly recording what normal traffic looks like. The <strong>baseline</strong> is the reference picture you compare any new activity against.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Collect traffic data&quot;] --&gt; B[&quot;Define normal behavior&quot;]
+    B --&gt; C[&quot;Monitor live traffic&quot;]
+    C --&gt; D{&quot;Deviation from baseline?&quot;}
+    D --&gt;|&quot;No&quot;| C
+    D --&gt;|&quot;Yes&quot;| E[&quot;Investigate using asset context&quot;]
+    E --&gt; F[&quot;Update baseline if activity is legitimate&quot;]
+    F --&gt; C
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Without a baseline, analysts cannot tell the difference between normal business traffic and an attacker moving through the network. Detection depends on knowing what normal looks like first.</p>
+</blockquote>
+<h4>Building a Baseline From Scratch</h4>
+<blockquote>
+<p>[!TIP]&gt; If you don&#39;t find an existing Asset Inventory, start with Network Discovery Tools like <strong>Nmap</strong> or <strong>Nessus</strong> to run Active Discovery of the devices and services on the network. The SIEM also helps you build a picture of the Communication Patterns over time.</p>
+</blockquote>
+<p><strong>How to build a Baseline from scratch:</strong></p>
+<ol>
+<li><strong>Network Traffic Analysis</strong> — monitor the Traffic for a period (two weeks, for example) and record the normal patterns</li>
+<li><strong>Log Collection</strong> — collect Logs from all Systems (Firewalls, Servers, Endpoints)</li>
+<li><strong>User Behavior Analysis</strong> — understand the normal habits of each User or User Group</li>
+<li><strong>Document Everything</strong> — record every observation, even the ones that seem minor</li>
+</ol>
+<h3>Spotting Deviations From the Baseline</h3>
+<p>Take this example. Our web server talks to the database server on port <code>3306</code> (MySQL) and nothing else. Suddenly, it starts making connections to an unknown external IP on port <code>4444</code>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    U[&quot;External clients&quot;] --&gt;|&quot;HTTPS on port 443&quot;| W[&quot;Web server&quot;]
+    W --&gt;|&quot;TCP on port 3306, expected&quot;| D[&quot;Database server&quot;]
+    W -.-&gt;|&quot;TCP on port 4444, unexpected&quot;| X[&quot;Unknown external IP&quot;]
+</code></pre>
+<p>This is a <strong>big red flag</strong>, because:</p>
+<ul>
+<li>The web server has no normal reason to initiate outbound connections to an unknown address.</li>
+<li>Port <code>4444</code> is the default listener port in many Metasploit examples, and it&#39;s used for reverse shells.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Baseline Says</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Web server to database on port 3306</td>
+<td>Expected</td>
+<td>Normal</td>
+</tr>
+<tr>
+<td>Web server to unknown external IP on port 4444</td>
+<td>Never seen before</td>
+<td>Investigate immediately</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+Port 4444 is a strong indicator but not proof by itself. Attackers can use any port, and legitimate software can occasionally use 4444. The real signal is that the connection is unexpected compared to the baseline.</p>
+</blockquote>
+<h3>Lateral Movement</h3>
+<p><strong>Lateral movement</strong> is an attacker moving from a compromised system to other systems inside the network, usually to reach higher-value assets. Without a baseline, lateral movement looks like ordinary traffic between internal machines.</p>
+<p>Example: a Marketing employee&#39;s machine suddenly tries to access the Finance file server at night. If the baseline says this has never happened before, it&#39;s suspicious activity worth investigating.</p>
+<blockquote>
+<p>[!TIP]
+When you triage an alert, ask two questions in order: what is the value of the asset involved, and is this traffic normal for that asset? The first answers &quot;how serious&quot;, the second answers &quot;how suspicious&quot;.</p>
+</blockquote>
+<h3>Hands-On Inspection of Host Connections</h3>
+<p>On any Linux host, you can view current connections with the <code>ss</code> tool. These commands help you build a picture of a given machine&#39;s normal traffic:</p>
+<pre><code class="language-bash"># Show established TCP connections with the owning process
+sudo ss -tnp state established
+
+# Show listening TCP ports and the processes behind them
+sudo ss -tlnp
+
+# Show only connections to a specific destination port (example: MySQL)
+ss -tn state established &#39;( dport = :3306 )&#39;
+</code></pre>
+<p>Compare the output with the expected baseline. Any connection to an unknown external address or an unfamiliar port is worth examining.</p>
+<blockquote>
+<p>[!TIP]
+Practice on your own lab machine. Run the commands during normal activity, save the output, and compare it after you install or run something new. This is the same idea as baselining, just at a smaller scale.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Uses asset context and traffic baselines to triage alerts and decide what to escalate</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Identifies high-value targets and looks for lateral movement paths, the same way an attacker would</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Asset inventory and classification are core requirements in frameworks such as the NIST Cybersecurity Framework and ISO 27001</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Requires continuous inventory of cloud resources, since assets are created and destroyed dynamically</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Asset</td>
+<td>Anything of value to an organization, such as systems, devices, accounts, applications, and data</td>
+</tr>
+<tr>
+<td>CMDB</td>
+<td>Configuration Management Database, a database of assets and their relationships, commonly used as the asset inventory</td>
+</tr>
+<tr>
+<td>Standard User Account</td>
+<td>An account with limited permissions, scoped to a regular employee&#39;s job</td>
+</tr>
+<tr>
+<td>Administrative Account</td>
+<td>An account with elevated permissions that can change configurations and access many systems</td>
+</tr>
+<tr>
+<td>Domain Controller</td>
+<td>A server that authenticates users and devices in a Windows domain (Active Directory)</td>
+</tr>
+<tr>
+<td>Dark Web Monitoring</td>
+<td>A service that alerts an organization when its credentials or data appear in leaked datasets</td>
+</tr>
+<tr>
+<td>Asset Criticality Tiering</td>
+<td>A classification of assets into priority levels (Tier 0 to Tier 3) based on business and security importance</td>
+</tr>
+<tr>
+<td>Communication Flow</td>
+<td>The normal pattern of which systems talk to which, over which ports and protocols</td>
+</tr>
+<tr>
+<td>Baseline</td>
+<td>A recorded reference of normal behavior, used to detect deviations</td>
+</tr>
+<tr>
+<td>Lateral Movement</td>
+<td>An attacker&#39;s movement from one compromised system to other systems inside the network</td>
+</tr>
+<tr>
+<td>Public-Facing Server</td>
+<td>A server intentionally reachable from the internet, such as a website or mail server</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Know your assets first:</strong> You can&#39;t protect a network without knowing the assets in it and how important they are.</li>
+<li><strong>Not all systems are equal:</strong> A system&#39;s value is determined by how much damage a compromise would cause, not just by the fact that it exists.</li>
+<li><strong>Account privilege drives severity:</strong> A leaked Domain Admin account is far more dangerous than a leaked regular employee account.</li>
+<li><strong>The CMDB is the analyst&#39;s reference:</strong> It&#39;s what tells a test machine apart from a production database, but it has to be kept up to date.</li>
+<li><strong>Prioritize by account and target value:</strong> In a mass leak, the administrator account is handled first, and an SQL database holding customer records means a critical incident.</li>
+<li><strong>Tiering makes prioritization systematic:</strong> Tier 0 usually includes domain controllers, identity systems, and core databases.</li>
+<li><strong>Baselining is critical:</strong> Without a baseline, you can&#39;t tell business traffic apart from an attacker&#39;s movement.</li>
+<li><strong>Unexpected outbound connections are red flags:</strong> Such as a web server connecting to an unknown IP on port 4444.</li>
+<li><strong>Lateral movement hides in normal-looking traffic:</strong> The baseline is your tool for detecting it.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <span></span>
+        <a class="next" href="notes/essentials/defense-in-depth-model/"><small>Next</small>Defense in Depth Model</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

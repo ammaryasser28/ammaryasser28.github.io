@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNS | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how DNS translates website names into IP Addresses, get to know its hierarchy from the Root Servers down to the Authoritative Server,…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/dns/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/dns/">
+<meta property="og:title" content="DNS | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how DNS translates website names into IP Addresses, get to know its hierarchy from the Root Servers down to the Authoritative Server,…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/dns.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DNS, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"DNS","description":"You'll understand how DNS translates website names into IP Addresses, get to know its hierarchy from the Root Servers down to the Authoritative Server,…","url":"https://ammaryasser28.github.io/notes/pre-security/dns/","image":"https://ammaryasser28.github.io/og/pre-security/dns.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-25"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"DNS","item":"https://ammaryasser28.github.io/notes/pre-security/dns/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">DNS</li></ol></nav>
+      <header class="note-head"><h1>DNS</h1>
+        <p class="meta">Pre-Security · Network Protocols &amp; Services · Note 28 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي DNS بيترجم أسماء المواقع لـ IP Addresses، هتتعرف على التسلسل الهرمي بتاعه من الـ Root Servers لحد الـ Authoritative Server، وهتقدر تربط ده بأخطر الهجمات اللي بتستهدف DNS زي Spoofing وCache Poisoning، وإزاي DNSSEC بيحميه.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>الـ <strong>Domain Name System (DNS)</strong> مسؤول عن ترجمة أسماء النطاقات اللي بيفهمها الإنسان (Human-Readable Domain Names) لـ IP Addresses اللي الكمبيوتر بيفهمها.</p>
+<p>مثال:</p>
+<pre><code>www.google.com → 142.250.185.46
+</code></pre>
+<p>DNS بيسمح للمستخدمين إنهم يوصلوا للمواقع باستخدام أسماء بدل ما يحفظوا أرقام IP. DNS عادةً بيشتغل على <strong>Port 53</strong> باستخدام <strong>UDP</strong> (وأحيانًا TCP لو الرد كبير أو في حالة الـ Zone Transfers).</p>
+<blockquote>
+<p>[!NOTE]
+فكر في DNS زي &quot;دليل التليفونات&quot; بتاع الإنترنت - إنت عارف اسم الشخص (Domain Name)، لكن محتاج الدليل عشان يديك الرقم الفعلي (IP Address) اللي هتتصل بيه.</p>
+</blockquote>
+<hr>
+<h2>DNS Hierarchy</h2>
+<p>DNS هو نظام موزع وهرمي (Distributed Hierarchical System) بيتكون من عدة مستويات:</p>
+<ol>
+<li><strong>Root Servers</strong>: Direct queries to the appropriate Top-Level Domain (TLD) servers</li>
+<li><strong>TLD Servers</strong>: Manage domain extensions such as <code>.com</code>, <code>.org</code>, and <code>.net</code></li>
+<li><strong>Authoritative DNS Servers</strong>: Store the actual DNS records for a domain and provide the final IP address</li>
+<li><strong>Local DNS Resolver</strong>: Usually provided by an ISP or organization, responsible for performing the lookup process on behalf of the client</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TB
+    Resolver[&quot;Local DNS Resolver&quot;]
+    Root[&quot;Root Servers&quot;]
+    TLD[&quot;TLD Servers (.com, .org, .net)&quot;]
+    Auth[&quot;Authoritative DNS Servers&quot;]
+
+    Resolver --&gt; Root
+    Root --&gt; TLD
+    TLD --&gt; Auth
+    Auth --&gt; Resolver
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+كل مستوى في التسلسل بيوجهك للمستوى اللي بعده، مش بيديك الإجابة النهائية مباشرة (إلا الـ Authoritative Server). ده اسمه <strong>Delegation</strong>، وهو اللي بيخلي نظام الـ DNS موزع وقابل للتوسع بدل ما يكون Server واحد مركزي بيعرف كل حاجة.</p>
+</blockquote>
+<hr>
+<h2>DNS Resolution Process</h2>
+<p>لما المستخدم يكتب اسم Domain:</p>
+<ol>
+<li>العميل بيفحص الـ <strong>Local Cache</strong> بتاعه أولاً:<ul>
+<li><strong>Windows</strong>: <code>C:\Windows\System32\drivers\etc\hosts</code></li>
+<li><strong>Linux/Unix</strong>: <code>/etc/hosts</code></li>
+</ul>
+</li>
+<li>لو مش موجود، الطلب بيتبعت لـ <strong>DNS Resolver</strong></li>
+<li>الـ Resolver بيسأل بالترتيب:<ul>
+<li>Root Server</li>
+<li>TLD Server</li>
+<li>Authoritative Server</li>
+</ul>
+</li>
+<li>الـ Authoritative Server بيرجع الـ IP Address</li>
+<li>الـ Resolver بيبعت الرد للعميل ويعمله Cache</li>
+<li>العميل بيتصل بالـ IP النهائي</li>
+</ol>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant HostsFile as Local Hosts File / Cache
+    participant Resolver as DNS Resolver
+    participant RootS as Root Server
+    participant TLDS as TLD Server
+    participant AuthS as Authoritative Server
+
+    Client-&gt;&gt;HostsFile: Check local cache/hosts file
+    HostsFile--&gt;&gt;Client: Not Found
+    Client-&gt;&gt;Resolver: Query www.google.com
+    Resolver-&gt;&gt;RootS: Where is .com?
+    RootS-&gt;&gt;Resolver: Ask TLD Server
+    Resolver-&gt;&gt;TLDS: Where is google.com?
+    TLDS-&gt;&gt;Resolver: Ask Authoritative Server
+    Resolver-&gt;&gt;AuthS: What is the IP for www.google.com?
+    AuthS-&gt;&gt;Resolver: 142.250.185.46
+    Resolver-&gt;&gt;Client: 142.250.185.46 (cached)
+    Client-&gt;&gt;Client: Connect to 142.250.185.46
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+الخطوة الأولى (فحص الـ <strong>Hosts File</strong> المحلي) هي بالظبط نقطة الضعف اللي بتستغلها هجمات <strong>Client Cache Poisoning</strong>، لأن لو المهاجم عدّل الملف ده، جهازك مش هيسأل DNS من الأساس - هيثق في القيمة المزيفة المكتوبة محليًا.</p>
+</blockquote>
+<hr>
+<h2>Types of DNS Queries</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Recursive</td>
+<td>الـ Resolver بياخد على عاتقه إنه يجيب الإجابة النهائية كاملة بالنيابة عن العميل</td>
+</tr>
+<tr>
+<td>Iterative</td>
+<td>كل Server بيرجع أفضل إحالة (Referral) متاحة، والـ Resolver هو اللي بيكمل السؤال بنفسه للمرحلة الجاية</td>
+</tr>
+<tr>
+<td>Non-Recursive</td>
+<td>الرد بيرجع مباشرة من الـ Cache أو من بيانات Authoritative موجودة بالفعل من غير الحاجة لأي استعلامات إضافية</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    Query[&quot;DNS Query Types&quot;]
+    Query --&gt; Recursive[&quot;Recursive - Resolver does all the work&quot;]
+    Query --&gt; Iterative[&quot;Iterative - Each server gives best referral&quot;]
+    Query --&gt; NonRecursive[&quot;Non-Recursive - Answer from Cache/Authoritative Data directly&quot;]
+</code></pre>
+<hr>
+<h2>Common DNS Record Types</h2>
+<table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td>Maps a domain to an IPv4 address</td>
+</tr>
+<tr>
+<td>AAAA</td>
+<td>Maps a domain to an IPv6 address</td>
+</tr>
+<tr>
+<td>CNAME</td>
+<td>Alias for another domain name</td>
+</tr>
+<tr>
+<td>MX</td>
+<td>Mail server for the domain</td>
+</tr>
+<tr>
+<td>PTR</td>
+<td>Reverse lookup (IP to domain)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+النوع <strong>MX Record</strong> مهم جدًا من ناحية الأمن - لو مهاجم قدر يعدل الـ MX Record بتاع دومين معين، يقدر يوجه كل الإيميلات المرسلة لهذا الدومين لسيرفر تحت سيطرته.</p>
+</blockquote>
+<hr>
+<h2>DNS Caching and TTL</h2>
+<ul>
+<li>DNS responses are cached to improve performance and reduce query load</li>
+<li><strong>TTL (Time To Live)</strong> defines how long a DNS record is stored in cache before it must be refreshed</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    Query[&quot;DNS Query Resolved&quot;] --&gt; Cache[&quot;Stored in Cache with TTL&quot;]
+    Cache --&gt;|TTL Expires| Refresh[&quot;Query Must Be Refreshed&quot;]
+    Cache --&gt;|Within TTL| Reuse[&quot;Served from Cache Directly&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+الـ TTL بيمثل موازنة بين الأداء والدقة: TTL طويل معناه سرعة أعلى لكن تحديثات أبطأ لو الـ IP اتغير، وTTL قصير معناه دقة أعلى لكن حمل استعلامات أكتر على السيرفرات.</p>
+</blockquote>
+<hr>
+<h2>Reverse DNS</h2>
+<p>الـ Reverse DNS بيعمل العملية العكسية:</p>
+<pre><code>IP Address → Domain Name
+</code></pre>
+<p>بيستخدم بشكل شائع في:</p>
+<ul>
+<li>Email server validation</li>
+<li>Network troubleshooting</li>
+<li>Security analysis</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+<strong>Reverse DNS Lookup</strong> أداة أساسية في التحقيقات الأمنية - لما تلاقي IP غريب في الـ Logs، عمل Reverse Lookup ليه أول خطوة سريعة تساعدك تعرف هو مرتبط بأي Domain أو Service.</p>
+</blockquote>
+<hr>
+<h2>DNS Security Threats</h2>
+<h3>1. DNS Spoofing / Poisoning</h3>
+<p>المهاجم بيقدم IP Address مزيف لدومين شرعي، وده بيوجه المستخدمين لموقع ضار.</p>
+<h3>2. Man-in-the-Middle (MITM)</h3>
+<p>المهاجم بيعترض طلبات DNS ويرد بمعلومات مزورة، غالبًا باستخدام ARP Spoofing.</p>
+<h3>3. Client Cache Poisoning (Hosts File Manipulation)</h3>
+<p>المهاجمين بيعدلوا ملف الـ Hosts المحلي:</p>
+<ul>
+<li><strong>Windows</strong>: <code>C:\Windows\System32\drivers\etc\hosts</code></li>
+<li><strong>Linux/Unix</strong>: <code>/etc/hosts</code></li>
+</ul>
+<p>ده بيجبر النظام إنه يحل الدومينات لـ IPs ضارة من غير ما يسأل DNS من الأساس.</p>
+<h3>4. DNS Server Cache Poisoning</h3>
+<p>المهاجمين بيحقنوا ردود DNS مزيفة في الـ Cache بتاع الـ Resolver، وده بيأثر على كل المستخدمين اللي بيعتمدوا على السيرفر ده.</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Threats[&quot;DNS Threats&quot;]
+        Spoof[&quot;DNS Spoofing/Poisoning&quot;]
+        MITM[&quot;MITM via ARP Spoofing&quot;]
+        HostsFile2[&quot;Client Cache Poisoning - Hosts File&quot;]
+        ServerCache[&quot;DNS Server Cache Poisoning&quot;]
+    end
+</code></pre>
+<hr>
+<h2>DNS Security – DNSSEC</h2>
+<p><strong>DNS Security Extensions (DNSSEC)</strong> بتضيف توقيعات تشفيرية (Cryptographic Signatures) لسجلات DNS.</p>
+<h3>How it works</h3>
+<ul>
+<li>DNS records are digitally signed by the authoritative server</li>
+<li>The resolver verifies the signature using public keys</li>
+<li>If validation fails, the response is rejected</li>
+</ul>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Resolver
+    participant AuthServer as Authoritative Server (DNSSEC Enabled)
+
+    AuthServer-&gt;&gt;AuthServer: Digitally Sign DNS Record
+    Resolver-&gt;&gt;AuthServer: Query for Record
+    AuthServer-&gt;&gt;Resolver: Record + Digital Signature
+    Resolver-&gt;&gt;Resolver: Verify Signature using Public Key
+    alt Signature Valid
+        Resolver-&gt;&gt;Resolver: Accept Response
+    else Signature Invalid
+        Resolver-&gt;&gt;Resolver: Reject Response
+    end
+</code></pre>
+<h3>DNSSEC ensures</h3>
+<ul>
+<li>Data integrity</li>
+<li>Authentication</li>
+<li>Protection against DNS spoofing and cache poisoning</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+DNSSEC بيحل مشكلة <strong>Integrity</strong> و<strong>Authentication</strong>، لكنه <strong>مش بيوفر تشفير (Encryption)</strong> للاستعلامات نفسها - يعني لسه ممكن حد يشوف إنك بتسأل عن دومين معين، بس مش هيقدر يزور الرد. الحل للتشفير الكامل هو بروتوكولات زي <strong>DNS over HTTPS (DoH)</strong> أو <strong>DNS over TLS (DoT)</strong>.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DNS Spoofing / Poisoning</td>
+<td>T1557 - Adversary-in-the-Middle</td>
+</tr>
+<tr>
+<td>Client Cache Poisoning (Hosts File)</td>
+<td>T1565.001 - Data Manipulation: Stored Data Manipulation</td>
+</tr>
+<tr>
+<td>DNS Server Cache Poisoning</td>
+<td>T1557 - Adversary-in-the-Middle</td>
+</tr>
+<tr>
+<td>DNS Tunneling (Data Exfiltration)</td>
+<td>T1071.004 - Application Layer Protocol: DNS</td>
+</tr>
+<tr>
+<td>Domain Generation Algorithms (DGA) for C2</td>
+<td>T1568.002 - Dynamic Resolution: Domain Generation Algorithms</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+بعض أنواع الـ Malware المتقدمة بتستخدم <strong>Domain Generation Algorithms (DGA)</strong> عشان تولد أسماء دومين عشوائية بشكل يومي للتواصل مع C2 Server، وده بيصعب حظر الدومين بشكل تقليدي لأنه بيتغير باستمرار.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>مراقبة <strong>DNS Query Logs</strong> لاكتشاف أنماط غير طبيعية (زي عدد كبير من الاستعلامات الفاشلة NXDOMAIN، أو دومينات عشوائية الشكل قد تكون مؤشر DGA)</li>
+<li>تفعيل <strong>DNSSEC</strong> على الدومينات الحساسة لضمان سلامة السجلات</li>
+<li>مراقبة أي تغيير غير مصرح به في ملف الـ <strong>Hosts File</strong> على الأجهزة (EDR Rules)</li>
+<li>استخدام <strong>DNS Sinkholing</strong> لإعادة توجيه الاستعلامات لدومينات ضارة معروفة لسيرفر مراقبة بدل السيرفر الحقيقي</li>
+<li>تحليل طول وتكرار الـ Subdomains في الاستعلامات، لأن <strong>DNS Tunneling</strong> غالبًا بيظهر كـ Subdomains طويلة وغريبة الشكل (زي Base64-encoded Strings)</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لو لاحظت جهاز واحد بيعمل عدد ضخم من استعلامات DNS لدومين معين بشكل متكرر جدًا، أو الاستعلامات نفسها فيها Subdomains طويلة وغريبة (مش أسماء طبيعية)، ده مؤشر قوي جدًا على <strong>DNS Tunneling</strong> ويستاهل تحقيق فوري باستخدام أدوات زي Wireshark أو DNS Logs Analysis.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>DNS</strong> بيترجم أسماء الدومينات لـ IP Addresses، وبيشتغل على <strong>Port 53 (UDP/TCP)</strong></li>
+<li>بنية هرمية موزعة: <strong>Root Servers → TLD Servers → Authoritative Servers</strong>، وكل ده بيتم عن طريق <strong>Local DNS Resolver</strong></li>
+<li>3 أنواع استعلامات: <strong>Recursive, Iterative, Non-Recursive</strong></li>
+<li>أهم أنواع السجلات: <strong>A, AAAA, CNAME, MX, PTR</strong></li>
+<li><strong>TTL</strong> بيحدد مدة بقاء السجل في الـ Cache قبل ما يحتاج تحديث</li>
+<li><strong>Reverse DNS</strong> بيحول IP لدومين، ومفيد في التحقيقات الأمنية</li>
+<li>أهم التهديدات: <strong>DNS Spoofing/Poisoning, MITM, Client/Server Cache Poisoning</strong>، بالإضافة لـ <strong>DNS Tunneling</strong> و<strong>DGA-based C2</strong></li>
+<li><strong>DNSSEC</strong> بيحمي الـ Integrity والـ Authentication (لكن مش التشفير)، وأدوات زي DNS Sinkholing وتحليل استعلامات الـ DNS أساسية لأي SOC</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand how DNS translates website names into IP Addresses, get to know its hierarchy from the Root Servers down to the Authoritative Server, and be able to connect that to the most dangerous attacks that target DNS, such as Spoofing and Cache Poisoning, and how DNSSEC protects it.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>The <strong>Domain Name System (DNS)</strong> is responsible for translating Human-Readable Domain Names into the IP Addresses that computers understand.</p>
+<p>Example:</p>
+<pre><code>www.google.com → 142.250.185.46
+</code></pre>
+<p>DNS lets users reach websites using names instead of memorizing IP numbers. DNS usually runs on <strong>Port 53</strong> using <strong>UDP</strong> (and sometimes TCP if the response is large or for Zone Transfers).</p>
+<blockquote>
+<p>[!NOTE]
+Think of DNS as the internet&#39;s &quot;phone book&quot; - you know the person&#39;s name (Domain Name), but you need the directory to give you the actual number (IP Address) you&#39;ll call.</p>
+</blockquote>
+<hr>
+<h2>DNS Hierarchy</h2>
+<p>DNS is a Distributed Hierarchical System made up of several levels:</p>
+<ol>
+<li><strong>Root Servers</strong>: Direct queries to the appropriate Top-Level Domain (TLD) servers</li>
+<li><strong>TLD Servers</strong>: Manage domain extensions such as <code>.com</code>, <code>.org</code>, and <code>.net</code></li>
+<li><strong>Authoritative DNS Servers</strong>: Store the actual DNS records for a domain and provide the final IP address</li>
+<li><strong>Local DNS Resolver</strong>: Usually provided by an ISP or organization, responsible for performing the lookup process on behalf of the client</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TB
+    Resolver[&quot;Local DNS Resolver&quot;]
+    Root[&quot;Root Servers&quot;]
+    TLD[&quot;TLD Servers (.com, .org, .net)&quot;]
+    Auth[&quot;Authoritative DNS Servers&quot;]
+
+    Resolver --&gt; Root
+    Root --&gt; TLD
+    TLD --&gt; Auth
+    Auth --&gt; Resolver
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Each level in the hierarchy points you to the next level rather than giving you the final answer directly (except the Authoritative Server). This is called <strong>Delegation</strong>, and it&#39;s what makes the DNS system distributed and scalable, instead of a single central Server that knows everything.</p>
+</blockquote>
+<hr>
+<h2>DNS Resolution Process</h2>
+<p>When the user types a Domain name:</p>
+<ol>
+<li>The client first checks its <strong>Local Cache</strong>:<ul>
+<li><strong>Windows</strong>: <code>C:\Windows\System32\drivers\etc\hosts</code></li>
+<li><strong>Linux/Unix</strong>: <code>/etc/hosts</code></li>
+</ul>
+</li>
+<li>If it isn&#39;t there, the request is sent to the <strong>DNS Resolver</strong></li>
+<li>The Resolver asks, in order:<ul>
+<li>Root Server</li>
+<li>TLD Server</li>
+<li>Authoritative Server</li>
+</ul>
+</li>
+<li>The Authoritative Server returns the IP Address</li>
+<li>The Resolver sends the response to the client and Caches it</li>
+<li>The client connects to the final IP</li>
+</ol>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Client
+    participant HostsFile as Local Hosts File / Cache
+    participant Resolver as DNS Resolver
+    participant RootS as Root Server
+    participant TLDS as TLD Server
+    participant AuthS as Authoritative Server
+
+    Client-&gt;&gt;HostsFile: Check local cache/hosts file
+    HostsFile--&gt;&gt;Client: Not Found
+    Client-&gt;&gt;Resolver: Query www.google.com
+    Resolver-&gt;&gt;RootS: Where is .com?
+    RootS-&gt;&gt;Resolver: Ask TLD Server
+    Resolver-&gt;&gt;TLDS: Where is google.com?
+    TLDS-&gt;&gt;Resolver: Ask Authoritative Server
+    Resolver-&gt;&gt;AuthS: What is the IP for www.google.com?
+    AuthS-&gt;&gt;Resolver: 142.250.185.46
+    Resolver-&gt;&gt;Client: 142.250.185.46 (cached)
+    Client-&gt;&gt;Client: Connect to 142.250.185.46
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+The first step (checking the local <strong>Hosts File</strong>) is exactly the weak point that <strong>Client Cache Poisoning</strong> attacks exploit, because if the attacker modifies that file, your machine won&#39;t ask DNS at all - it will trust the fake value written locally.</p>
+</blockquote>
+<hr>
+<h2>Types of DNS Queries</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Recursive</td>
+<td>The Resolver takes on the job of getting the complete final answer on behalf of the client</td>
+</tr>
+<tr>
+<td>Iterative</td>
+<td>Each Server returns the best available Referral, and the Resolver itself carries the question on to the next stage</td>
+</tr>
+<tr>
+<td>Non-Recursive</td>
+<td>The response comes back directly from the Cache or from Authoritative data that already exists, without needing any additional queries</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    Query[&quot;DNS Query Types&quot;]
+    Query --&gt; Recursive[&quot;Recursive - Resolver does all the work&quot;]
+    Query --&gt; Iterative[&quot;Iterative - Each server gives best referral&quot;]
+    Query --&gt; NonRecursive[&quot;Non-Recursive - Answer from Cache/Authoritative Data directly&quot;]
+</code></pre>
+<hr>
+<h2>Common DNS Record Types</h2>
+<table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td>Maps a domain to an IPv4 address</td>
+</tr>
+<tr>
+<td>AAAA</td>
+<td>Maps a domain to an IPv6 address</td>
+</tr>
+<tr>
+<td>CNAME</td>
+<td>Alias for another domain name</td>
+</tr>
+<tr>
+<td>MX</td>
+<td>Mail server for the domain</td>
+</tr>
+<tr>
+<td>PTR</td>
+<td>Reverse lookup (IP to domain)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+The <strong>MX Record</strong> type is very important from a security standpoint - if an attacker manages to modify a domain&#39;s MX Record, they can redirect all email sent to that domain to a server under their control.</p>
+</blockquote>
+<hr>
+<h2>DNS Caching and TTL</h2>
+<ul>
+<li>DNS responses are cached to improve performance and reduce query load</li>
+<li><strong>TTL (Time To Live)</strong> defines how long a DNS record is stored in cache before it must be refreshed</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    Query[&quot;DNS Query Resolved&quot;] --&gt; Cache[&quot;Stored in Cache with TTL&quot;]
+    Cache --&gt;|TTL Expires| Refresh[&quot;Query Must Be Refreshed&quot;]
+    Cache --&gt;|Within TTL| Reuse[&quot;Served from Cache Directly&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+TTL represents a trade-off between performance and accuracy: a long TTL means higher speed but slower updates if the IP changes, while a short TTL means higher accuracy but a heavier query load on the servers.</p>
+</blockquote>
+<hr>
+<h2>Reverse DNS</h2>
+<p>Reverse DNS does the opposite operation:</p>
+<pre><code>IP Address → Domain Name
+</code></pre>
+<p>It&#39;s commonly used for:</p>
+<ul>
+<li>Email server validation</li>
+<li>Network troubleshooting</li>
+<li>Security analysis</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+<strong>Reverse DNS Lookup</strong> is an essential tool in security investigations - when you find a strange IP in the Logs, doing a Reverse Lookup on it is a quick first step that helps you find out which Domain or Service it&#39;s associated with.</p>
+</blockquote>
+<hr>
+<h2>DNS Security Threats</h2>
+<h3>1. DNS Spoofing / Poisoning</h3>
+<p>The attacker provides a fake IP Address for a legitimate domain, which redirects users to a malicious site.</p>
+<h3>2. Man-in-the-Middle (MITM)</h3>
+<p>The attacker intercepts DNS requests and responds with forged information, often using ARP Spoofing.</p>
+<h3>3. Client Cache Poisoning (Hosts File Manipulation)</h3>
+<p>Attackers modify the local Hosts file:</p>
+<ul>
+<li><strong>Windows</strong>: <code>C:\Windows\System32\drivers\etc\hosts</code></li>
+<li><strong>Linux/Unix</strong>: <code>/etc/hosts</code></li>
+</ul>
+<p>This forces the system to resolve domains to malicious IPs without asking DNS at all.</p>
+<h3>4. DNS Server Cache Poisoning</h3>
+<p>Attackers inject fake DNS responses into the Resolver&#39;s Cache, which affects all users who rely on that server.</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Threats[&quot;DNS Threats&quot;]
+        Spoof[&quot;DNS Spoofing/Poisoning&quot;]
+        MITM[&quot;MITM via ARP Spoofing&quot;]
+        HostsFile2[&quot;Client Cache Poisoning - Hosts File&quot;]
+        ServerCache[&quot;DNS Server Cache Poisoning&quot;]
+    end
+</code></pre>
+<hr>
+<h2>DNS Security – DNSSEC</h2>
+<p><strong>DNS Security Extensions (DNSSEC)</strong> add Cryptographic Signatures to DNS records.</p>
+<h3>How it works</h3>
+<ul>
+<li>DNS records are digitally signed by the authoritative server</li>
+<li>The resolver verifies the signature using public keys</li>
+<li>If validation fails, the response is rejected</li>
+</ul>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Resolver
+    participant AuthServer as Authoritative Server (DNSSEC Enabled)
+
+    AuthServer-&gt;&gt;AuthServer: Digitally Sign DNS Record
+    Resolver-&gt;&gt;AuthServer: Query for Record
+    AuthServer-&gt;&gt;Resolver: Record + Digital Signature
+    Resolver-&gt;&gt;Resolver: Verify Signature using Public Key
+    alt Signature Valid
+        Resolver-&gt;&gt;Resolver: Accept Response
+    else Signature Invalid
+        Resolver-&gt;&gt;Resolver: Reject Response
+    end
+</code></pre>
+<h3>DNSSEC ensures</h3>
+<ul>
+<li>Data integrity</li>
+<li>Authentication</li>
+<li>Protection against DNS spoofing and cache poisoning</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+DNSSEC solves the <strong>Integrity</strong> and <strong>Authentication</strong> problem, but it <strong>doesn&#39;t provide Encryption</strong> for the queries themselves - meaning someone can still see that you&#39;re asking about a particular domain, but they won&#39;t be able to forge the response. The solution for full encryption is protocols like <strong>DNS over HTTPS (DoH)</strong> or <strong>DNS over TLS (DoT)</strong>.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DNS Spoofing / Poisoning</td>
+<td>T1557 - Adversary-in-the-Middle</td>
+</tr>
+<tr>
+<td>Client Cache Poisoning (Hosts File)</td>
+<td>T1565.001 - Data Manipulation: Stored Data Manipulation</td>
+</tr>
+<tr>
+<td>DNS Server Cache Poisoning</td>
+<td>T1557 - Adversary-in-the-Middle</td>
+</tr>
+<tr>
+<td>DNS Tunneling (Data Exfiltration)</td>
+<td>T1071.004 - Application Layer Protocol: DNS</td>
+</tr>
+<tr>
+<td>Domain Generation Algorithms (DGA) for C2</td>
+<td>T1568.002 - Dynamic Resolution: Domain Generation Algorithms</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Some advanced types of Malware use <strong>Domain Generation Algorithms (DGA)</strong> to generate random domain names daily for communicating with a C2 Server, which makes traditional domain blocking difficult because the domain keeps changing.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>Monitor <strong>DNS Query Logs</strong> to detect abnormal patterns (such as a large number of failed NXDOMAIN queries, or random-looking domains that may indicate DGA)</li>
+<li>Enable <strong>DNSSEC</strong> on sensitive domains to ensure the integrity of the records</li>
+<li>Monitor any unauthorized change to the <strong>Hosts File</strong> on devices (EDR Rules)</li>
+<li>Use <strong>DNS Sinkholing</strong> to redirect queries for known malicious domains to a monitoring server instead of the real server</li>
+<li>Analyze the length and frequency of Subdomains in queries, because <strong>DNS Tunneling</strong> often shows up as long, strange-looking Subdomains (such as Base64-encoded Strings)</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+If you notice a single device making a huge number of DNS queries to a particular domain very repeatedly, or the queries themselves contain long, strange Subdomains (not normal names), that&#39;s a very strong indicator of <strong>DNS Tunneling</strong> and deserves immediate investigation using tools like Wireshark or DNS Logs Analysis.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>DNS</strong> translates domain names into IP Addresses, and runs on <strong>Port 53 (UDP/TCP)</strong></li>
+<li>A distributed hierarchical structure: <strong>Root Servers → TLD Servers → Authoritative Servers</strong>, all handled through the <strong>Local DNS Resolver</strong></li>
+<li>3 query types: <strong>Recursive, Iterative, Non-Recursive</strong></li>
+<li>The most important record types: <strong>A, AAAA, CNAME, MX, PTR</strong></li>
+<li><strong>TTL</strong> determines how long a record stays in the Cache before it needs refreshing</li>
+<li><strong>Reverse DNS</strong> converts an IP to a domain, and is useful in security investigations</li>
+<li>The main threats: <strong>DNS Spoofing/Poisoning, MITM, Client/Server Cache Poisoning</strong>, plus <strong>DNS Tunneling</strong> and <strong>DGA-based C2</strong></li>
+<li><strong>DNSSEC</strong> protects Integrity and Authentication (but not encryption), and tools like DNS Sinkholing and DNS query analysis are essential for any SOC</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/dhcp/"><small>Previous</small>DHCP</a>
+        <a class="next" href="notes/pre-security/http-and-https/"><small>Next</small>HTTP &amp; HTTPS</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

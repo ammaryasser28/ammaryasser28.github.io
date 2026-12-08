@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLANs, Protocols &amp; Secure Topology Design | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what VLANs are and why they matter for security, review the core protocols, and be able to design a secure network for a small company…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/vlans-protocols-and-secure-topology-design/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/vlans-protocols-and-secure-topology-design/">
+<meta property="og:title" content="VLANs, Protocols &amp; Secure Topology Design | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what VLANs are and why they matter for security, review the core protocols, and be able to design a secure network for a small company…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/vlans-protocols-and-secure-topology-design.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VLANs, Protocols &amp; Secure Topology Design, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"VLANs, Protocols & Secure Topology Design","description":"You'll understand what VLANs are and why they matter for security, review the core protocols, and be able to design a secure network for a small company…","url":"https://ammaryasser28.github.io/notes/essentials/vlans-protocols-and-secure-topology-design/","image":"https://ammaryasser28.github.io/og/essentials/vlans-protocols-and-secure-topology-design.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-09-24"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"VLANs, Protocols & Secure Topology Design","item":"https://ammaryasser28.github.io/notes/essentials/vlans-protocols-and-secure-topology-design/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">VLANs, Protocols &amp; Secure Topology Design</li></ol></nav>
+      <header class="note-head"><h1>VLANs, Protocols &amp; Secure Topology Design</h1>
+        <p class="meta">Cybersecurity Essentials · Network Security Architecture · Note 9 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>VLANs, Protocols, and Secure Topology Design</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Asset Awareness and Traffic Flow, Router and Switch Attacks</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم إيه هي الـ VLANs وليه مهمة أمنياً، وتراجع الـ protocols الأساسية، وتقدر تصمم شبكة آمنة لشركة صغيرة من الصفر.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what a <strong>VLAN</strong> is and how it logically divides one physical network into isolated segments.</li>
+<li>Describe how VLANs limit <strong>lateral movement</strong> and why they are not a complete security control on their own.</li>
+<li>Explain what a network <strong>protocol</strong> is and map common protocols to their OSI layers.</li>
+<li>Identify the trust level and security requirement of each zone in a small company network.</li>
+<li>Design and justify a secure topology that uses a perimeter router, firewall, DMZ, VPN gateway, and separate VLANs.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#vlans-and-security">VLANs and Security</a><ul>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#limiting-lateral-movement">Limiting Lateral Movement</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#different-policies-for-different-teams">Different Policies for Different Teams</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#vlan-hopping">VLAN Hopping</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#hardening-vlans">Hardening VLANs</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#network-protocols">Network Protocols</a><ul>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#what-is-a-network-protocol">What Is a Network Protocol</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#protocols-working-together">Protocols Working Together</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#protocols-and-the-osi-model">Protocols and the OSI Model</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#common-protocols-and-their-security-considerations">Common Protocols and Their Security Considerations</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#secure-topology-design-exercise">Secure Topology Design Exercise</a><ul>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#the-scenario">The Scenario</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#core-design-rules">Core Design Rules</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#placing-the-devices">Placing the Devices</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#simplified-topology-diagram">Simplified Topology Diagram</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#traffic-policy-between-zones">Traffic Policy Between Zones</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#going-beyond-the-basic-design">Going Beyond the Basic Design</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#summary">Summary</a></li>
+</ul>
+<h2>Virtual LANs and Network Segmentation</h2>
+<h3>What a VLAN Is</h3>
+<p>الـ <strong>VLAN (Virtual LAN)</strong> بيسمح بتقسيم شبكة فيزيائية واحدة لعدة segments منطقية ومعزولة عن بعض، حتى لو كل الأجهزة متوصلة على <strong>نفس الـ switch الفيزيائي</strong>.</p>
+<p>الأجهزة في VLAN معينة <strong>مش بتقدر تتواصل مباشرة</strong> مع أجهزة في VLAN تانية، إلا لو الـ traffic اتعمله routing بينهم بشكل صريح.</p>
+<p>تشبيه: تخيل مبنى واحد فيه شركات كتير. كلهم بيشتركوا في نفس المبنى (الـ switch)، لكن كل شركة ليها دور مقفول بيها ومحدش من شركة تانية يدخله من غير تصريح (الـ routing والـ firewall).</p>
+<blockquote>
+<p>[!NOTE]
+VLANs are typically created by network administrators for network management purposes, not primarily as a security measure. They do provide real security benefits, but that is a side effect of good network organization rather than their original goal.</p>
+</blockquote>
+<h3>Example of Segmentation</h3>
+<p>الشركة ممكن تحط الـ HR في VLAN، والـ Finance في VLAN تانية، والـ Guest Wi-Fi في VLAN منفصلة تماماً. النتيجة إن laptop زائر مخترق <strong>مش هيقدر يوصل مباشرة</strong> لأنظمة الـ HR أو الـ Finance.</p>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph SW[&quot;One physical switch&quot;]
+        subgraph V10[&quot;VLAN 10: HR&quot;]
+            H1[&quot;HR laptop&quot;]
+        end
+        subgraph V20[&quot;VLAN 20: Finance&quot;]
+            F1[&quot;Finance PC&quot;]
+        end
+        subgraph V30[&quot;VLAN 30: Guest Wi-Fi&quot;]
+            G1[&quot;Guest laptop&quot;]
+        end
+    end
+    V10 --&gt; R[&quot;Router or firewall: inter-VLAN traffic and policy&quot;]
+    V20 --&gt; R
+    V30 --&gt; R
+</code></pre>
+<p>الرسمة بتوضح إن كل الأجهزة على switch واحد، لكن أي traffic بين الـ VLANs لازم يعدي على router أو firewall، وهناك بتتطبق الـ policies.</p>
+<h3>Configuring VLANs</h3>
+<p>مثال على إعداد VLAN وتخصيص port لها على Cisco switch:</p>
+<pre><code class="language-text">Switch(config)# vlan 10
+Switch(config-vlan)# name HR
+Switch(config-vlan)# exit
+Switch(config)# interface GigabitEthernet0/5
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport access vlan 10
+</code></pre>
+<p>للتحقق:</p>
+<pre><code class="language-text">Switch# show vlan brief
+</code></pre>
+<h2>VLANs and Security</h2>
+<h3>Limiting Lateral Movement</h3>
+<p>من غير VLANs، الشبكة بتبقى <strong>flat network</strong>، وكل جهاز فيها ممكن يتواصل مع كل جهاز تاني. لو مهاجم اخترق جهاز واحد، ممكن يحاول يوصل لأي حاجة تانية على الشبكة.</p>
+<p>الـ VLANs بتقيد ده عن طريق تقسيم الـ traffic، فبتخلي الـ <strong>lateral movement</strong> (تحرك المهاجم من system مخترق لتاني) أصعب بشكل ملحوظ.</p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Flat Network</th>
+<th>Segmented Network with VLANs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device reachability</td>
+<td>Any device can try to reach any other device</td>
+<td>Only devices in the same VLAN, or through approved routes</td>
+</tr>
+<tr>
+<td>Impact of one compromised machine</td>
+<td>Attacker can attempt to reach almost everything</td>
+<td>Attacker is contained within one segment</td>
+</tr>
+<tr>
+<td>Monitoring</td>
+<td>Hard to tell normal from suspicious traffic</td>
+<td>Cross-VLAN traffic is a natural place to monitor and filter</td>
+</tr>
+</tbody></table>
+<h3>Different Policies for Different Teams</h3>
+<p>الـ VLANs كمان بتسمح للـ administrators يطبقوا <strong>security policies مختلفة</strong> لكل فريق أو قسم حسب احتياجه. مثلاً الـ Finance VLAN ممكن يكون عليها firewall rules ومراقبة أشد من الـ VLAN العامة للموظفين، لأن أنظمة الـ Finance بتتعامل مع داتا أكتر حساسية.</p>
+<p>ده بيرتبط مباشرة بالجزء الأول من السلسلة (Asset Awareness): كل ما كانت الـ assets في VLAN مصنفة حسب أهميتها، كان أسهل تطبق حماية متناسبة معاها.</p>
+<h3>VLAN Hopping</h3>
+<blockquote>
+<p>[!WARNING]
+VLANs alone are not a complete security control. Inter-VLAN routing, firewall rules between VLANs, and access control lists must still be configured properly. Otherwise an attacker can potentially hop between VLANs using <strong>VLAN hopping</strong> techniques.</p>
+</blockquote>
+<p>الـ <strong>VLAN hopping</strong> هو تقنية بيقدر بيها المهاجم يوصل لـ traffic أو أجهزة في VLAN مش المفروض يوصل ليها. أشهر أسلوبين:</p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>How It Works</th>
+<th>Root Cause</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Switch spoofing</td>
+<td>The attacker&#39;s device pretends to be a switch and negotiates a <strong>trunk</strong> link, gaining access to traffic of many VLANs</td>
+<td>Ports left in dynamic negotiation mode (DTP)</td>
+</tr>
+<tr>
+<td>Double tagging</td>
+<td>The attacker crafts a frame with two VLAN tags. The first switch removes the outer tag and forwards the frame, and the inner tag sends it into another VLAN</td>
+<td>Attacker&#39;s port is in the same VLAN as the trunk&#39;s native VLAN</td>
+</tr>
+</tbody></table>
+<p>الـ <strong>trunk port</strong> هو port بيشيل traffic أكتر من VLAN بين switches. والـ <strong>native VLAN</strong> هي الـ VLAN اللي traffic بتاعها بيعدي على الـ trunk من غير tag.</p>
+<blockquote>
+<p>[!NOTE]
+Double tagging is generally a one-way attack. The attacker can send frames into the target VLAN but usually cannot receive the replies directly. It is still dangerous for delivering attacks and reaching hosts that were meant to be isolated.</p>
+</blockquote>
+<h3>Hardening VLANs</h3>
+<p>الدفاعات الأساسية ضد الـ VLAN hopping ومشاكل الـ misconfiguration:</p>
+<ul>
+<li>تحديد كل port للمستخدمين صراحةً كـ access port، وإيقاف الـ dynamic trunk negotiation.</li>
+<li>استخدام native VLAN مخصصة وغير مستخدمة لأي أجهزة مستخدمين، وعدم استخدام VLAN 1 للـ traffic العادي.</li>
+<li>تحديد الـ VLANs المسموح بيها على كل trunk بدل ما يمرر الكل.</li>
+<li>إغلاق الـ ports غير المستخدمة وحطها في VLAN معزولة.</li>
+<li>ضبط الـ firewall rules والـ ACLs بين الـ VLANs، مش الاكتفاء بالفصل.</li>
+</ul>
+<pre><code class="language-text">! User-facing port: force access mode
+Switch(config)# interface GigabitEthernet0/5
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport nonegotiate
+
+! Trunk port: explicit and restricted
+Switch(config)# interface GigabitEthernet0/24
+Switch(config-if)# switchport mode trunk
+Switch(config-if)# switchport trunk native vlan 999
+Switch(config-if)# switchport trunk allowed vlan 10,20,30
+Switch(config-if)# switchport nonegotiate
+
+! Unused port: isolate and shut down
+Switch(config)# interface GigabitEthernet0/10
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport access vlan 999
+Switch(config-if)# shutdown
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Treat VLAN 999 in this example as a &quot;parking&quot; VLAN that has no gateway and no users. Any device that ends up there has nowhere to go, which is exactly the point.</p>
+</blockquote>
+<h2>Network Protocols</h2>
+<h3>What Is a Network Protocol</h3>
+<p>الـ <strong>network protocol</strong> هو مجموعة قواعد ومعايير محددة بتحدد <strong>إزاي الداتا بتتنسق (formatted) وتتنقل وتتستقبل</strong> بين الأجهزة على الشبكة.</p>
+<p>الـ protocols بتضمن إن أجهزة من شركات مختلفة وبأنظمة تشغيل مختلفة تقدر تفهم بعض وتتواصل صح. من غيرها، مفيش لغة مشتركة، وأي داتا من جهاز مش هتتفسر صح عند جهاز تاني. تخيل شخصين مش بيتكلموا نفس اللغة ومفيش مترجم بينهم.</p>
+<h3>Protocols Working Together</h3>
+<p>لما بتكتب عنوان موقع في الـ browser، <strong>عدة protocols بتشتغل مع بعض</strong> ورا الكواليس:</p>
+<ul>
+<li><strong>DNS</strong> بيترجم اسم الموقع لـ IP address.</li>
+<li><strong>TCP</strong> بيضمن إن الداتا توصل بشكل موثوق وبالترتيب الصح.</li>
+<li><strong>HTTP</strong> أو <strong>HTTPS</strong> بيحدد إزاي محتوى الصفحة بيتطلب ويتسلم.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;User types a website address&quot;] --&gt; B[&quot;DNS resolves name to IP address&quot;]
+    B --&gt; C[&quot;TCP connection is established&quot;]
+    C --&gt; D[&quot;TLS encrypts the session for HTTPS&quot;]
+    D --&gt; E[&quot;HTTP request is sent&quot;]
+    E --&gt; F[&quot;Web server returns the page&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+HTTPS is simply HTTP carried inside a TLS-encrypted session. The application protocol is the same, but the content is protected from sniffing, which connects directly to the router sniffing risk covered in Part 2.</p>
+</blockquote>
+<h3>Protocols and the OSI Model</h3>
+<p>الـ protocols عادةً بتشتغل على layers معينة من <strong>OSI model</strong> (زي Network layer أو Transport layer أو Application layer). معرفة الـ layer اللي البروتوكول بيشتغل عليها بتساعد الـ SOC analyst يفهم <strong>أنهي جزء من الاتصال ممكن يتأثر</strong> لو البروتوكول ده اتستغل.</p>
+<table>
+<thead>
+<tr>
+<th>OSI Layer</th>
+<th>Name</th>
+<th>Example Protocols and Technologies</th>
+<th>Related Attack From This Series</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>7</td>
+<td>Application</td>
+<td>HTTP, HTTPS, DNS, DHCP, SSH</td>
+<td>Credential capture over unencrypted protocols</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Transport</td>
+<td>TCP, UDP</td>
+<td>Flooding attacks that exhaust connections</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Network</td>
+<td>IP, ICMP, routing protocols such as BGP</td>
+<td>Routing table poisoning, BGP hijacking</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Data Link</td>
+<td>Ethernet, ARP, CDP, 802.1Q VLAN tagging</td>
+<td>MAC flooding, CDP disclosure, VLAN hopping</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Knowing the layer tells you where to look. A problem at Layer 2 will not be fixed by a Layer 7 web filter, and a Layer 3 routing attack will not show up in an application log.</p>
+</blockquote>
+<h3>Common Protocols and Their Security Considerations</h3>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Typical Port</th>
+<th>Purpose</th>
+<th>Security Consideration</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DNS</td>
+<td>53</td>
+<td>Translates names to IP addresses</td>
+<td>Spoofing and tampering; encrypted DNS and DNSSEC add protection</td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td>80</td>
+<td>Web traffic</td>
+<td>Sent in plaintext, exposed to sniffing</td>
+</tr>
+<tr>
+<td>HTTPS</td>
+<td>443</td>
+<td>Encrypted web traffic</td>
+<td>Protects content in transit, does not hide destination metadata</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>22</td>
+<td>Encrypted remote administration</td>
+<td>Encrypted replacement for Telnet, still needs strong authentication</td>
+</tr>
+<tr>
+<td>Telnet</td>
+<td>23</td>
+<td>Legacy remote administration</td>
+<td>Plaintext, avoid it</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>3306</td>
+<td>Database access</td>
+<td>Should be reachable only from the application servers that need it</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Port numbers are conventions, not guarantees. Attackers can run services on any port, so a baseline of what normally runs where is more reliable than trusting the port number alone.</p>
+</blockquote>
+<h2>Secure Topology Design Exercise</h2>
+<h3>The Scenario</h3>
+<p>الـ exercise ده بيجمع كل اللي اتعلمناه (VLANs, routers, switches, segmentation) في تصميم عملي واحد. المطلوب تصميم شبكة آمنة لشركة <strong>50 موظف</strong> عندها خمس zones، كل واحدة بمستوى ثقة ومتطلبات أمان مختلفة:</p>
+<table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Description</th>
+<th>Security Requirement</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Public Services</td>
+<td>Website, mail server</td>
+<td>Must be reachable from the internet</td>
+</tr>
+<tr>
+<td>Internal Network</td>
+<td>Employee workstations</td>
+<td>Employees only, not reachable from outside</td>
+</tr>
+<tr>
+<td>Servers</td>
+<td>Important and sensitive data</td>
+<td>Highest protection</td>
+</tr>
+<tr>
+<td>Remote Workers</td>
+<td>Employees connecting from outside the office</td>
+<td>Must be authenticated and encrypted</td>
+</tr>
+<tr>
+<td>Guest Wi-Fi</td>
+<td>Untrusted visitors</td>
+<td>Zero access to internal resources</td>
+</tr>
+</tbody></table>
+<h3>Core Design Rules</h3>
+<p>قبل ما تحط أي جهاز، فيه أربع قواعد أساسية:</p>
+<ul>
+<li><strong>الـ internet connection يدخل من الـ perimeter router الأول.</strong> ده أول نقطة تلامس بين شبكة الشركة والعالم الخارجي.</li>
+<li><strong>الـ firewall مباشرة ورا الـ perimeter router</strong>، عشان يفلتر الـ traffic قبل ما يوصل لأي حاجة داخلية.</li>
+<li><strong>الـ public-facing services</strong> (زي موقع الشركة أو الـ mail server) توضع في **DMZ (Demilitarized Zone)**، وهي segment منفصل معرض للإنترنت لكنه معزول عن الشبكة الداخلية. لو اتخترقت، المهاجم لسه مش قادر يوصل للـ internal servers مباشرة.</li>
+<li><strong>الـ internal network والـ servers والـ guest Wi-Fi</strong> كل واحدة على VLAN منفصلة، وقواعد الـ firewall بتتحكم بالظبط في الـ traffic المسموح بينهم.</li>
+</ul>
+<h3>Placing the Devices</h3>
+<p>خطوة بخطوة:</p>
+<ul>
+<li><strong>Internet to Perimeter Router to Firewall:</strong> ده نقطة الدخول، والـ firewall هو أول خط فلترة.</li>
+<li><strong>Firewall to DMZ:</strong> الخدمات العامة هنا، معزولة عن باقي الشبكة، فأي اختراق يفضل محصور.</li>
+<li><strong>Firewall to Core Switch to VLANs:</strong> ورا الـ firewall، الـ core switch بيوصل عدة VLANs:<ul>
+<li>VLAN 1: Internal Employee Network.</li>
+<li>VLAN 2: Servers (الأكتر حساسية، وعليها أشد firewall rules ومراقبة).</li>
+<li>VLAN 3: Guest Wi-Fi (مسموح لها بالإنترنت بس، ولا access لـ VLAN 1 أو VLAN 2).</li>
+</ul>
+</li>
+<li><strong>Remote Workers:</strong> بيتصلوا عن طريق <strong>VPN gateway</strong> قريب من الـ firewall، فالـ traffic بتاعهم بيتشفر ويتعمله authentication قبل ما يوصل للشبكة الداخلية أصلاً.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The VLAN numbers follow the lecture exercise for clarity. In real deployments, VLAN 1 is the default VLAN on most switches, and best practice is to avoid using it for user traffic and to choose other VLAN IDs instead.</p>
+</blockquote>
+<h3>Simplified Topology Diagram</h3>
+<pre><code class="language-mermaid">flowchart TD
+    INT[&quot;Internet&quot;] --&gt; PR[&quot;Perimeter router&quot;]
+    PR --&gt; FW[&quot;Firewall&quot;]
+    FW --&gt; DMZ[&quot;DMZ: public web and mail servers&quot;]
+    FW --&gt; VPN[&quot;VPN gateway&quot;]
+    FW --&gt; CS[&quot;Core switch&quot;]
+    VPN --&gt; RW[&quot;Remote workers: authenticated and encrypted tunnel&quot;]
+    CS --&gt; V1[&quot;VLAN 1: internal employees&quot;]
+    CS --&gt; V2[&quot;VLAN 2: servers&quot;]
+    CS --&gt; V3[&quot;VLAN 3: guest Wi-Fi&quot;]
+</code></pre>
+<p>اللي بتقوله الرسمة:</p>
+<ul>
+<li>الـ traffic من الإنترنت <strong>لازم يعدي على الـ router والـ firewall</strong> قبل ما يوصل لأي حاجة تانية.</li>
+<li>الـ DMZ معزولة، فالـ public services <strong>مبتلمسش الـ internal VLANs مباشرة</strong>.</li>
+<li>الـ remote workers <strong>لازم يعملوا authentication عن طريق الـ VPN</strong> قبل أي access داخلي.</li>
+<li>الـ Guest Wi-Fi منفصلة تماماً ومينفعش توصل لـ VLAN 1 أو VLAN 2 <strong>تحت أي ظرف</strong>.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The diagram follows the lecture layout. In practice, remote workers reach the VPN gateway across the internet, and the firewall controls that inbound connection before the tunnel is established.</p>
+</blockquote>
+<h3>Traffic Policy Between Zones</h3>
+<p>الفصل بالـ VLANs لوحده مش كفاية، لازم policy واضحة. ده مثال مبسط لمصفوفة السماح والمنع، بمبدأ <strong>default deny</strong> (كل حاجة ممنوعة إلا اللي اتسمح بيه صراحةً):</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Destination</th>
+<th>Decision</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Internet</td>
+<td>DMZ</td>
+<td>Allow selected ports only</td>
+<td>For example web on 443 and mail on 25, nothing else</td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>Internal VLAN and Servers VLAN</td>
+<td>Deny</td>
+<td>No direct inbound access</td>
+</tr>
+<tr>
+<td>DMZ</td>
+<td>Internal VLAN</td>
+<td>Deny</td>
+<td>Contains a compromise of a public server</td>
+</tr>
+<tr>
+<td>DMZ</td>
+<td>Servers VLAN</td>
+<td>Deny by default</td>
+<td>Allow only specific documented flows, if the business needs them</td>
+</tr>
+<tr>
+<td>Internal VLAN</td>
+<td>Servers VLAN</td>
+<td>Allow required services only</td>
+<td>Based on documented communication flow</td>
+</tr>
+<tr>
+<td>Guest VLAN</td>
+<td>Internet</td>
+<td>Allow</td>
+<td>Guests only need the internet</td>
+</tr>
+<tr>
+<td>Guest VLAN</td>
+<td>Internal VLAN and Servers VLAN</td>
+<td>Deny</td>
+<td>Zero access to internal resources</td>
+</tr>
+<tr>
+<td>Remote workers over VPN</td>
+<td>Internal VLAN</td>
+<td>Allow after authentication</td>
+<td>Encrypted and authenticated</td>
+</tr>
+<tr>
+<td>Remote workers over VPN</td>
+<td>Servers VLAN</td>
+<td>Allow required services only</td>
+<td>Least privilege</td>
+</tr>
+</tbody></table>
+<p>وده شكل مبسط للقواعد بصيغة pseudo-rules توضيحية (مش syntax لجهاز معين):</p>
+<pre><code class="language-text">allow  guest_vlan       -&gt; internet
+deny   guest_vlan       -&gt; internal_vlan
+deny   guest_vlan       -&gt; servers_vlan
+deny   dmz              -&gt; internal_vlan
+allow  internal_vlan    -&gt; servers_vlan  (documented services only)
+deny   any              -&gt; any           (default deny, log)
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Ordering matters in firewall rule sets. Specific rules go first and the default deny goes last. Also log the denied traffic, because repeated denies from one zone are useful detection signals for a SOC.</p>
+</blockquote>
+<h3>Going Beyond the Basic Design</h3>
+<p>في النشر الفعلي، فيه إضافتين بيتعملوا عادةً:</p>
+<ul>
+<li><strong>IDS (Intrusion Detection System)</strong> بيتحط غالباً ورا الـ firewall مباشرة، لمراقبة الـ traffic الداخل للشبكة الداخلية. الـ IDS عادةً بياخد نسخة من الـ traffic (بـ port mirroring أو network tap) عشان يحلله من غير ما يعطل الاتصال.</li>
+<li><strong>firewall أو ACL rule set منفصل بين الـ VLANs</strong>، مش بس على الـ perimeter، للتحكم في الـ <strong>east-west traffic</strong>، وهو الـ traffic اللي بيتحرك جوه الشبكة الداخلية، مش بس الداخل والخارج من الإنترنت (وده اللي بيسمى north-south).</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    INT[&quot;Internet&quot;] --&gt; PR[&quot;Perimeter router&quot;]
+    PR --&gt; FW[&quot;Firewall&quot;]
+    FW -.-&gt;|&quot;mirrored traffic&quot;| IDS[&quot;IDS&quot;]
+    FW --&gt; DMZ[&quot;DMZ&quot;]
+    FW --&gt; VPN[&quot;VPN gateway&quot;]
+    FW --&gt; CS[&quot;Core switch with inter-VLAN ACLs&quot;]
+    CS --&gt; V1[&quot;VLAN 1: internal employees&quot;]
+    CS --&gt; V2[&quot;VLAN 2: servers&quot;]
+    CS --&gt; V3[&quot;VLAN 3: guest Wi-Fi&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Most real-world breaches involve an attacker who is already inside, moving between systems. East-west controls are what turn a single compromised laptop from a network-wide incident into a contained one.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+The full worked version of this exercise, with a zone-by-zone deep dive, four traffic-flow scenarios, and an IP addressing scheme, is in <a href="https://ammaryasser28.github.io/?t=essentials&n=03%20-%20Network%20Security%20Architecture%2F06%20-%20Secure%20Network%20Design%20%E2%80%94%20Case%20Study.md">Secure Network Design — Case Study</a>.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Uses zone and VLAN knowledge to judge whether traffic between two systems is expected, and monitors east-west traffic</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests whether segmentation actually holds, tries VLAN hopping, and looks for paths from the guest or DMZ zones into internal zones</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Segmentation and documented network diagrams support compliance requirements, for example reducing the scope of systems that handle payment card data</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud networks use the same ideas through virtual networks, subnets, and security groups</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>VLAN</td>
+<td>Virtual LAN, a logical segment of a physical network isolated from other segments</td>
+</tr>
+<tr>
+<td>Flat Network</td>
+<td>A network with no segmentation, where any device can reach any other</td>
+</tr>
+<tr>
+<td>Lateral Movement</td>
+<td>An attacker&#39;s movement from one compromised system to others inside the network</td>
+</tr>
+<tr>
+<td>VLAN Hopping</td>
+<td>Techniques that let an attacker reach a VLAN they should not have access to</td>
+</tr>
+<tr>
+<td>Trunk Port</td>
+<td>A switch port that carries traffic for multiple VLANs</td>
+</tr>
+<tr>
+<td>Native VLAN</td>
+<td>The VLAN whose traffic crosses a trunk without a VLAN tag</td>
+</tr>
+<tr>
+<td>Double Tagging</td>
+<td>A VLAN hopping technique that uses two VLAN tags in one frame</td>
+</tr>
+<tr>
+<td>Inter-VLAN Routing</td>
+<td>Routing traffic between different VLANs, where policy can be enforced</td>
+</tr>
+<tr>
+<td>Network Protocol</td>
+<td>A set of rules defining how data is formatted, transmitted, and received</td>
+</tr>
+<tr>
+<td>OSI Model</td>
+<td>A seven-layer reference model describing how network communication is organized</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>Domain Name System, translates domain names into IP addresses</td>
+</tr>
+<tr>
+<td>TCP</td>
+<td>Transmission Control Protocol, provides reliable, ordered delivery</td>
+</tr>
+<tr>
+<td>HTTPS</td>
+<td>HTTP over TLS, providing encrypted web communication</td>
+</tr>
+<tr>
+<td>Perimeter Router</td>
+<td>The router at the network edge, connecting the company to the internet</td>
+</tr>
+<tr>
+<td>Firewall</td>
+<td>A device or software that filters traffic based on security rules</td>
+</tr>
+<tr>
+<td>DMZ</td>
+<td>Demilitarized Zone, a segment for public-facing services that is isolated from the internal network</td>
+</tr>
+<tr>
+<td>Core Switch</td>
+<td>The central switch that connects the main network segments and VLANs</td>
+</tr>
+<tr>
+<td>VPN Gateway</td>
+<td>A device that terminates VPN tunnels, providing encrypted and authenticated remote access</td>
+</tr>
+<tr>
+<td>IDS</td>
+<td>Intrusion Detection System, monitors traffic and alerts on suspicious activity</td>
+</tr>
+<tr>
+<td>East-West Traffic</td>
+<td>Traffic moving between systems inside the internal network</td>
+</tr>
+<tr>
+<td>North-South Traffic</td>
+<td>Traffic entering or leaving the network, such as to and from the internet</td>
+</tr>
+<tr>
+<td>Default Deny</td>
+<td>A policy that blocks everything unless it is explicitly allowed</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>VLANs segment logically:</strong> بتقسم شبكة فيزيائية واحدة لـ segments معزولة، والـ traffic بينهم لازم يتعمله routing.</li>
+<li><strong>VLANs are for management first:</strong> اتصممت للإدارة، لكن ليها فايدة أمنية كبيرة، خصوصاً في تقليل الـ lateral movement.</li>
+<li><strong>VLANs are not enough alone:</strong> لازم firewall rules وACLs بين الـ VLANs، وإلا ممكن VLAN hopping (switch spoofing أو double tagging) يكسر العزل.</li>
+<li><strong>Harden the configuration:</strong> access mode صريح، native VLAN مخصصة، allowed VLANs محددة على الـ trunks، والـ ports غير المستخدمة تتقفل.</li>
+<li><strong>Protocols are shared rules:</strong> بيخلوا الأجهزة المختلفة تتفاهم، وبيشتغلوا مع بعض (DNS ثم TCP ثم HTTP/HTTPS).</li>
+<li><strong>OSI layer tells you where to look:</strong> معرفة الـ layer بتساعد الـ analyst يعرف أنهي جزء من الاتصال اتأثر.</li>
+<li><strong>Secure design starts at the edge:</strong> Internet ثم Perimeter Router ثم Firewall، وبعدها DMZ وVPN Gateway وCore Switch.</li>
+<li><strong>DMZ contains public services:</strong> لو اتخترقت، المهاجم مش بيوصل للـ internal servers مباشرة.</li>
+<li><strong>Separate VLANs per trust level:</strong> Internal وServers وGuest كل واحدة لوحدها، والـ Guest Wi-Fi ليها الإنترنت بس.</li>
+<li><strong>Remote workers use VPN:</strong> الـ traffic بيتشفر ويتعمله authentication قبل الوصول للشبكة الداخلية.</li>
+<li><strong>Add IDS and east-west controls:</strong> الـ IDS للمراقبة، وقواعد بين الـ VLANs عشان الحماية تبقى جوه الشبكة مش بس على الحدود.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>VLANs, Protocols, and Secure Topology Design</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Asset Awareness and Traffic Flow, Router and Switch Attacks</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll understand what VLANs are and why they matter for security, review the core protocols, and be able to design a secure network for a small company from scratch.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what a <strong>VLAN</strong> is and how it logically divides one physical network into isolated segments.</li>
+<li>Describe how VLANs limit <strong>lateral movement</strong> and why they are not a complete security control on their own.</li>
+<li>Explain what a network <strong>protocol</strong> is and map common protocols to their OSI layers.</li>
+<li>Identify the trust level and security requirement of each zone in a small company network.</li>
+<li>Design and justify a secure topology that uses a perimeter router, firewall, DMZ, VPN gateway, and separate VLANs.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#vlans-and-security">VLANs and Security</a><ul>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#limiting-lateral-movement">Limiting Lateral Movement</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#different-policies-for-different-teams">Different Policies for Different Teams</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#vlan-hopping">VLAN Hopping</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#hardening-vlans">Hardening VLANs</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#network-protocols">Network Protocols</a><ul>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#what-is-a-network-protocol">What Is a Network Protocol</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#protocols-working-together">Protocols Working Together</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#protocols-and-the-osi-model">Protocols and the OSI Model</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#common-protocols-and-their-security-considerations">Common Protocols and Their Security Considerations</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#secure-topology-design-exercise">Secure Topology Design Exercise</a><ul>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#the-scenario">The Scenario</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#core-design-rules">Core Design Rules</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#placing-the-devices">Placing the Devices</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#simplified-topology-diagram">Simplified Topology Diagram</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#traffic-policy-between-zones">Traffic Policy Between Zones</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#going-beyond-the-basic-design">Going Beyond the Basic Design</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/vlans-protocols-and-secure-topology-design/#summary">Summary</a></li>
+</ul>
+<h2>Virtual LANs and Network Segmentation</h2>
+<h3>What a VLAN Is</h3>
+<p>A <strong>VLAN (Virtual LAN)</strong> lets you divide a single physical network into multiple logical segments that are isolated from each other, even if all the devices are connected to <strong>the same physical switch</strong>.</p>
+<p>Devices in one VLAN <strong>cannot communicate directly</strong> with devices in another VLAN unless the traffic is explicitly routed between them.</p>
+<p>Analogy: imagine a single building that houses many companies. They all share the same building (the switch), but each company has its own locked floor that nobody from another company can enter without authorization (the routing and the firewall).</p>
+<blockquote>
+<p>[!NOTE]
+VLANs are typically created by network administrators for network management purposes, not primarily as a security measure. They do provide real security benefits, but that is a side effect of good network organization rather than their original goal.</p>
+</blockquote>
+<h3>Example of Segmentation</h3>
+<p>A company could put HR in one VLAN, Finance in another VLAN, and Guest Wi-Fi in a completely separate VLAN. The result is that a compromised visitor&#39;s laptop <strong>cannot directly reach</strong> the HR or Finance systems.</p>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph SW[&quot;One physical switch&quot;]
+        subgraph V10[&quot;VLAN 10: HR&quot;]
+            H1[&quot;HR laptop&quot;]
+        end
+        subgraph V20[&quot;VLAN 20: Finance&quot;]
+            F1[&quot;Finance PC&quot;]
+        end
+        subgraph V30[&quot;VLAN 30: Guest Wi-Fi&quot;]
+            G1[&quot;Guest laptop&quot;]
+        end
+    end
+    V10 --&gt; R[&quot;Router or firewall: inter-VLAN traffic and policy&quot;]
+    V20 --&gt; R
+    V30 --&gt; R
+</code></pre>
+<p>The diagram shows that all the devices are on a single switch, but any traffic between the VLANs has to pass through a router or firewall, and that&#39;s where the policies are enforced.</p>
+<h3>Configuring VLANs</h3>
+<p>An example of creating a VLAN and assigning a port to it on a Cisco switch:</p>
+<pre><code class="language-text">Switch(config)# vlan 10
+Switch(config-vlan)# name HR
+Switch(config-vlan)# exit
+Switch(config)# interface GigabitEthernet0/5
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport access vlan 10
+</code></pre>
+<p>To verify:</p>
+<pre><code class="language-text">Switch# show vlan brief
+</code></pre>
+<h2>VLANs and Security</h2>
+<h3>Limiting Lateral Movement</h3>
+<p>Without VLANs, the network is a <strong>flat network</strong>, where every device can communicate with every other device. If an attacker compromises a single machine, they can try to reach anything else on the network.</p>
+<p>VLANs restrict this by segmenting the traffic, making <strong>lateral movement</strong> (an attacker moving from one compromised system to another) noticeably harder.</p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Flat Network</th>
+<th>Segmented Network with VLANs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device reachability</td>
+<td>Any device can try to reach any other device</td>
+<td>Only devices in the same VLAN, or through approved routes</td>
+</tr>
+<tr>
+<td>Impact of one compromised machine</td>
+<td>Attacker can attempt to reach almost everything</td>
+<td>Attacker is contained within one segment</td>
+</tr>
+<tr>
+<td>Monitoring</td>
+<td>Hard to tell normal from suspicious traffic</td>
+<td>Cross-VLAN traffic is a natural place to monitor and filter</td>
+</tr>
+</tbody></table>
+<h3>Different Policies for Different Teams</h3>
+<p>VLANs also let administrators apply <strong>different security policies</strong> to each team or department according to its needs. For example, the Finance VLAN could have stricter firewall rules and monitoring than the general employee VLAN, because Finance systems handle more sensitive data.</p>
+<p>This ties directly to the first part of the series (Asset Awareness): the better the assets in a VLAN are classified by importance, the easier it is to apply protection proportionate to them.</p>
+<h3>VLAN Hopping</h3>
+<blockquote>
+<p>[!WARNING]
+VLANs alone are not a complete security control. Inter-VLAN routing, firewall rules between VLANs, and access control lists must still be configured properly. Otherwise an attacker can potentially hop between VLANs using <strong>VLAN hopping</strong> techniques.</p>
+</blockquote>
+<p><strong>VLAN hopping</strong> is a technique that lets an attacker reach traffic or devices in a VLAN they aren&#39;t supposed to reach. The two best-known methods:</p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>How It Works</th>
+<th>Root Cause</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Switch spoofing</td>
+<td>The attacker&#39;s device pretends to be a switch and negotiates a <strong>trunk</strong> link, gaining access to traffic of many VLANs</td>
+<td>Ports left in dynamic negotiation mode (DTP)</td>
+</tr>
+<tr>
+<td>Double tagging</td>
+<td>The attacker crafts a frame with two VLAN tags. The first switch removes the outer tag and forwards the frame, and the inner tag sends it into another VLAN</td>
+<td>Attacker&#39;s port is in the same VLAN as the trunk&#39;s native VLAN</td>
+</tr>
+</tbody></table>
+<p>A <strong>trunk port</strong> is a port that carries traffic for more than one VLAN between switches. The <strong>native VLAN</strong> is the VLAN whose traffic crosses the trunk without a tag.</p>
+<blockquote>
+<p>[!NOTE]
+Double tagging is generally a one-way attack. The attacker can send frames into the target VLAN but usually cannot receive the replies directly. It is still dangerous for delivering attacks and reaching hosts that were meant to be isolated.</p>
+</blockquote>
+<h3>Hardening VLANs</h3>
+<p>The core defenses against VLAN hopping and misconfiguration problems:</p>
+<ul>
+<li>Explicitly set every user port as an access port and disable dynamic trunk negotiation.</li>
+<li>Use a dedicated native VLAN that isn&#39;t used by any user devices, and don&#39;t use VLAN 1 for regular traffic.</li>
+<li>Specify the allowed VLANs on each trunk instead of letting all of them through.</li>
+<li>Shut down unused ports and put them in an isolated VLAN.</li>
+<li>Configure firewall rules and ACLs between the VLANs; don&#39;t rely on separation alone.</li>
+</ul>
+<pre><code class="language-text">! User-facing port: force access mode
+Switch(config)# interface GigabitEthernet0/5
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport nonegotiate
+
+! Trunk port: explicit and restricted
+Switch(config)# interface GigabitEthernet0/24
+Switch(config-if)# switchport mode trunk
+Switch(config-if)# switchport trunk native vlan 999
+Switch(config-if)# switchport trunk allowed vlan 10,20,30
+Switch(config-if)# switchport nonegotiate
+
+! Unused port: isolate and shut down
+Switch(config)# interface GigabitEthernet0/10
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport access vlan 999
+Switch(config-if)# shutdown
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Treat VLAN 999 in this example as a &quot;parking&quot; VLAN that has no gateway and no users. Any device that ends up there has nowhere to go, which is exactly the point.</p>
+</blockquote>
+<h2>Network Protocols</h2>
+<h3>What Is a Network Protocol</h3>
+<p>A <strong>network protocol</strong> is a set of defined rules and standards that determines <strong>how data is formatted, transmitted, and received</strong> between devices on a network.</p>
+<p>Protocols ensure that devices from different vendors running different operating systems can understand each other and communicate correctly. Without them, there&#39;s no common language, and data from one device won&#39;t be interpreted correctly by another. Imagine two people who don&#39;t speak the same language with no translator between them.</p>
+<h3>Protocols Working Together</h3>
+<p>When you type a website address into the browser, <strong>several protocols work together</strong> behind the scenes:</p>
+<ul>
+<li><strong>DNS</strong> translates the website name into an IP address.</li>
+<li><strong>TCP</strong> ensures the data arrives reliably and in the correct order.</li>
+<li><strong>HTTP</strong> or <strong>HTTPS</strong> defines how the page content is requested and delivered.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;User types a website address&quot;] --&gt; B[&quot;DNS resolves name to IP address&quot;]
+    B --&gt; C[&quot;TCP connection is established&quot;]
+    C --&gt; D[&quot;TLS encrypts the session for HTTPS&quot;]
+    D --&gt; E[&quot;HTTP request is sent&quot;]
+    E --&gt; F[&quot;Web server returns the page&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+HTTPS is simply HTTP carried inside a TLS-encrypted session. The application protocol is the same, but the content is protected from sniffing, which connects directly to the router sniffing risk covered in Part 2.</p>
+</blockquote>
+<h3>Protocols and the OSI Model</h3>
+<p>Protocols usually operate at specific layers of the <strong>OSI model</strong> (such as the Network layer, the Transport layer, or the Application layer). Knowing which layer a protocol operates at helps a SOC analyst understand <strong>which part of the communication could be affected</strong> if that protocol is exploited.</p>
+<table>
+<thead>
+<tr>
+<th>OSI Layer</th>
+<th>Name</th>
+<th>Example Protocols and Technologies</th>
+<th>Related Attack From This Series</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>7</td>
+<td>Application</td>
+<td>HTTP, HTTPS, DNS, DHCP, SSH</td>
+<td>Credential capture over unencrypted protocols</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Transport</td>
+<td>TCP, UDP</td>
+<td>Flooding attacks that exhaust connections</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Network</td>
+<td>IP, ICMP, routing protocols such as BGP</td>
+<td>Routing table poisoning, BGP hijacking</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Data Link</td>
+<td>Ethernet, ARP, CDP, 802.1Q VLAN tagging</td>
+<td>MAC flooding, CDP disclosure, VLAN hopping</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Knowing the layer tells you where to look. A problem at Layer 2 will not be fixed by a Layer 7 web filter, and a Layer 3 routing attack will not show up in an application log.</p>
+</blockquote>
+<h3>Common Protocols and Their Security Considerations</h3>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Typical Port</th>
+<th>Purpose</th>
+<th>Security Consideration</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DNS</td>
+<td>53</td>
+<td>Translates names to IP addresses</td>
+<td>Spoofing and tampering; encrypted DNS and DNSSEC add protection</td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td>80</td>
+<td>Web traffic</td>
+<td>Sent in plaintext, exposed to sniffing</td>
+</tr>
+<tr>
+<td>HTTPS</td>
+<td>443</td>
+<td>Encrypted web traffic</td>
+<td>Protects content in transit, does not hide destination metadata</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>22</td>
+<td>Encrypted remote administration</td>
+<td>Encrypted replacement for Telnet, still needs strong authentication</td>
+</tr>
+<tr>
+<td>Telnet</td>
+<td>23</td>
+<td>Legacy remote administration</td>
+<td>Plaintext, avoid it</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>3306</td>
+<td>Database access</td>
+<td>Should be reachable only from the application servers that need it</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Port numbers are conventions, not guarantees. Attackers can run services on any port, so a baseline of what normally runs where is more reliable than trusting the port number alone.</p>
+</blockquote>
+<h2>Secure Topology Design Exercise</h2>
+<h3>The Scenario</h3>
+<p>This exercise brings together everything we&#39;ve learned (VLANs, routers, switches, segmentation) into a single practical design. The task is to design a secure network for a <strong>50-employee</strong> company with five zones, each with a different trust level and security requirements:</p>
+<table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Description</th>
+<th>Security Requirement</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Public Services</td>
+<td>Website, mail server</td>
+<td>Must be reachable from the internet</td>
+</tr>
+<tr>
+<td>Internal Network</td>
+<td>Employee workstations</td>
+<td>Employees only, not reachable from outside</td>
+</tr>
+<tr>
+<td>Servers</td>
+<td>Important and sensitive data</td>
+<td>Highest protection</td>
+</tr>
+<tr>
+<td>Remote Workers</td>
+<td>Employees connecting from outside the office</td>
+<td>Must be authenticated and encrypted</td>
+</tr>
+<tr>
+<td>Guest Wi-Fi</td>
+<td>Untrusted visitors</td>
+<td>Zero access to internal resources</td>
+</tr>
+</tbody></table>
+<h3>Core Design Rules</h3>
+<p>Before placing any device, there are four core rules:</p>
+<ul>
+<li><strong>The internet connection enters through the perimeter router first.</strong> This is the first point of contact between the company network and the outside world.</li>
+<li><strong>The firewall sits directly behind the perimeter router</strong>, so it filters traffic before it reaches anything internal.</li>
+<li><strong>Public-facing services</strong> (such as the company website or the mail server) are placed in a <strong>DMZ (Demilitarized Zone)</strong>, a separate segment that is exposed to the internet but isolated from the internal network. If it is compromised, the attacker still can&#39;t reach the internal servers directly.</li>
+<li><strong>The internal network, the servers, and the guest Wi-Fi</strong> each sit on a separate VLAN, and the firewall rules control exactly which traffic is allowed between them.</li>
+</ul>
+<h3>Placing the Devices</h3>
+<p>Step by step:</p>
+<ul>
+<li><strong>Internet to Perimeter Router to Firewall:</strong> this is the entry point, and the firewall is the first line of filtering.</li>
+<li><strong>Firewall to DMZ:</strong> the public services are here, isolated from the rest of the network, so any compromise stays contained.</li>
+<li><strong>Firewall to Core Switch to VLANs:</strong> behind the firewall, the core switch connects several VLANs:<ul>
+<li>VLAN 1: Internal Employee Network.</li>
+<li>VLAN 2: Servers (the most sensitive, with the strictest firewall rules and monitoring).</li>
+<li>VLAN 3: Guest Wi-Fi (allowed internet access only, with no access to VLAN 1 or VLAN 2).</li>
+</ul>
+</li>
+<li><strong>Remote Workers:</strong> they connect through a <strong>VPN gateway</strong> close to the firewall, so their traffic is encrypted and authenticated before it ever reaches the internal network.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The VLAN numbers follow the lecture exercise for clarity. In real deployments, VLAN 1 is the default VLAN on most switches, and best practice is to avoid using it for user traffic and to choose other VLAN IDs instead.</p>
+</blockquote>
+<h3>Simplified Topology Diagram</h3>
+<pre><code class="language-mermaid">flowchart TD
+    INT[&quot;Internet&quot;] --&gt; PR[&quot;Perimeter router&quot;]
+    PR --&gt; FW[&quot;Firewall&quot;]
+    FW --&gt; DMZ[&quot;DMZ: public web and mail servers&quot;]
+    FW --&gt; VPN[&quot;VPN gateway&quot;]
+    FW --&gt; CS[&quot;Core switch&quot;]
+    VPN --&gt; RW[&quot;Remote workers: authenticated and encrypted tunnel&quot;]
+    CS --&gt; V1[&quot;VLAN 1: internal employees&quot;]
+    CS --&gt; V2[&quot;VLAN 2: servers&quot;]
+    CS --&gt; V3[&quot;VLAN 3: guest Wi-Fi&quot;]
+</code></pre>
+<p>What the diagram tells us:</p>
+<ul>
+<li>Traffic from the internet <strong>must pass through the router and the firewall</strong> before it reaches anything else.</li>
+<li>The DMZ is isolated, so the public services <strong>don&#39;t touch the internal VLANs directly</strong>.</li>
+<li>Remote workers <strong>must authenticate through the VPN</strong> before any internal access.</li>
+<li>The Guest Wi-Fi is completely separate and can&#39;t reach VLAN 1 or VLAN 2 <strong>under any circumstances</strong>.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The diagram follows the lecture layout. In practice, remote workers reach the VPN gateway across the internet, and the firewall controls that inbound connection before the tunnel is established.</p>
+</blockquote>
+<h3>Traffic Policy Between Zones</h3>
+<p>VLAN separation alone isn&#39;t enough; you need a clear policy. Here is a simplified example of an allow/deny matrix, based on the <strong>default deny</strong> principle (everything is blocked except what is explicitly allowed):</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Destination</th>
+<th>Decision</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Internet</td>
+<td>DMZ</td>
+<td>Allow selected ports only</td>
+<td>For example web on 443 and mail on 25, nothing else</td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>Internal VLAN and Servers VLAN</td>
+<td>Deny</td>
+<td>No direct inbound access</td>
+</tr>
+<tr>
+<td>DMZ</td>
+<td>Internal VLAN</td>
+<td>Deny</td>
+<td>Contains a compromise of a public server</td>
+</tr>
+<tr>
+<td>DMZ</td>
+<td>Servers VLAN</td>
+<td>Deny by default</td>
+<td>Allow only specific documented flows, if the business needs them</td>
+</tr>
+<tr>
+<td>Internal VLAN</td>
+<td>Servers VLAN</td>
+<td>Allow required services only</td>
+<td>Based on documented communication flow</td>
+</tr>
+<tr>
+<td>Guest VLAN</td>
+<td>Internet</td>
+<td>Allow</td>
+<td>Guests only need the internet</td>
+</tr>
+<tr>
+<td>Guest VLAN</td>
+<td>Internal VLAN and Servers VLAN</td>
+<td>Deny</td>
+<td>Zero access to internal resources</td>
+</tr>
+<tr>
+<td>Remote workers over VPN</td>
+<td>Internal VLAN</td>
+<td>Allow after authentication</td>
+<td>Encrypted and authenticated</td>
+</tr>
+<tr>
+<td>Remote workers over VPN</td>
+<td>Servers VLAN</td>
+<td>Allow required services only</td>
+<td>Least privilege</td>
+</tr>
+</tbody></table>
+<p>And here is a simplified version of the rules as illustrative pseudo-rules (not the syntax of any specific device):</p>
+<pre><code class="language-text">allow  guest_vlan       -&gt; internet
+deny   guest_vlan       -&gt; internal_vlan
+deny   guest_vlan       -&gt; servers_vlan
+deny   dmz              -&gt; internal_vlan
+allow  internal_vlan    -&gt; servers_vlan  (documented services only)
+deny   any              -&gt; any           (default deny, log)
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Ordering matters in firewall rule sets. Specific rules go first and the default deny goes last. Also log the denied traffic, because repeated denies from one zone are useful detection signals for a SOC.</p>
+</blockquote>
+<h3>Going Beyond the Basic Design</h3>
+<p>In real deployments, two additions are usually made:</p>
+<ul>
+<li>An <strong>IDS (Intrusion Detection System)</strong> is often placed directly behind the firewall to monitor traffic entering the internal network. The IDS usually receives a copy of the traffic (through port mirroring or a network tap) so it can analyze it without disrupting the connection.</li>
+<li><strong>A separate firewall or ACL rule set between the VLANs</strong>, not just at the perimeter, to control <strong>east-west traffic</strong>, which is traffic moving inside the internal network, not just traffic entering and leaving from the internet (which is called north-south).</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    INT[&quot;Internet&quot;] --&gt; PR[&quot;Perimeter router&quot;]
+    PR --&gt; FW[&quot;Firewall&quot;]
+    FW -.-&gt;|&quot;mirrored traffic&quot;| IDS[&quot;IDS&quot;]
+    FW --&gt; DMZ[&quot;DMZ&quot;]
+    FW --&gt; VPN[&quot;VPN gateway&quot;]
+    FW --&gt; CS[&quot;Core switch with inter-VLAN ACLs&quot;]
+    CS --&gt; V1[&quot;VLAN 1: internal employees&quot;]
+    CS --&gt; V2[&quot;VLAN 2: servers&quot;]
+    CS --&gt; V3[&quot;VLAN 3: guest Wi-Fi&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Most real-world breaches involve an attacker who is already inside, moving between systems. East-west controls are what turn a single compromised laptop from a network-wide incident into a contained one.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+The full worked version of this exercise, with a zone-by-zone deep dive, four traffic-flow scenarios, and an IP addressing scheme, is in <a href="https://ammaryasser28.github.io/?t=essentials&n=03%20-%20Network%20Security%20Architecture%2F06%20-%20Secure%20Network%20Design%20%E2%80%94%20Case%20Study.md&lang=en">Secure Network Design — Case Study</a>.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Uses zone and VLAN knowledge to judge whether traffic between two systems is expected, and monitors east-west traffic</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Tests whether segmentation actually holds, tries VLAN hopping, and looks for paths from the guest or DMZ zones into internal zones</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Segmentation and documented network diagrams support compliance requirements, for example reducing the scope of systems that handle payment card data</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud networks use the same ideas through virtual networks, subnets, and security groups</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>VLAN</td>
+<td>Virtual LAN, a logical segment of a physical network isolated from other segments</td>
+</tr>
+<tr>
+<td>Flat Network</td>
+<td>A network with no segmentation, where any device can reach any other</td>
+</tr>
+<tr>
+<td>Lateral Movement</td>
+<td>An attacker&#39;s movement from one compromised system to others inside the network</td>
+</tr>
+<tr>
+<td>VLAN Hopping</td>
+<td>Techniques that let an attacker reach a VLAN they should not have access to</td>
+</tr>
+<tr>
+<td>Trunk Port</td>
+<td>A switch port that carries traffic for multiple VLANs</td>
+</tr>
+<tr>
+<td>Native VLAN</td>
+<td>The VLAN whose traffic crosses a trunk without a VLAN tag</td>
+</tr>
+<tr>
+<td>Double Tagging</td>
+<td>A VLAN hopping technique that uses two VLAN tags in one frame</td>
+</tr>
+<tr>
+<td>Inter-VLAN Routing</td>
+<td>Routing traffic between different VLANs, where policy can be enforced</td>
+</tr>
+<tr>
+<td>Network Protocol</td>
+<td>A set of rules defining how data is formatted, transmitted, and received</td>
+</tr>
+<tr>
+<td>OSI Model</td>
+<td>A seven-layer reference model describing how network communication is organized</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>Domain Name System, translates domain names into IP addresses</td>
+</tr>
+<tr>
+<td>TCP</td>
+<td>Transmission Control Protocol, provides reliable, ordered delivery</td>
+</tr>
+<tr>
+<td>HTTPS</td>
+<td>HTTP over TLS, providing encrypted web communication</td>
+</tr>
+<tr>
+<td>Perimeter Router</td>
+<td>The router at the network edge, connecting the company to the internet</td>
+</tr>
+<tr>
+<td>Firewall</td>
+<td>A device or software that filters traffic based on security rules</td>
+</tr>
+<tr>
+<td>DMZ</td>
+<td>Demilitarized Zone, a segment for public-facing services that is isolated from the internal network</td>
+</tr>
+<tr>
+<td>Core Switch</td>
+<td>The central switch that connects the main network segments and VLANs</td>
+</tr>
+<tr>
+<td>VPN Gateway</td>
+<td>A device that terminates VPN tunnels, providing encrypted and authenticated remote access</td>
+</tr>
+<tr>
+<td>IDS</td>
+<td>Intrusion Detection System, monitors traffic and alerts on suspicious activity</td>
+</tr>
+<tr>
+<td>East-West Traffic</td>
+<td>Traffic moving between systems inside the internal network</td>
+</tr>
+<tr>
+<td>North-South Traffic</td>
+<td>Traffic entering or leaving the network, such as to and from the internet</td>
+</tr>
+<tr>
+<td>Default Deny</td>
+<td>A policy that blocks everything unless it is explicitly allowed</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>VLANs segment logically:</strong> they divide a single physical network into isolated segments, and traffic between them has to be routed.</li>
+<li><strong>VLANs are for management first:</strong> they were designed for management, but they have a major security benefit, especially in reducing lateral movement.</li>
+<li><strong>VLANs are not enough alone:</strong> you need firewall rules and ACLs between the VLANs; otherwise VLAN hopping (switch spoofing or double tagging) can break the isolation.</li>
+<li><strong>Harden the configuration:</strong> explicit access mode, a dedicated native VLAN, specific allowed VLANs on trunks, and unused ports shut down.</li>
+<li><strong>Protocols are shared rules:</strong> they let different devices understand each other, and they work together (DNS, then TCP, then HTTP/HTTPS).</li>
+<li><strong>OSI layer tells you where to look:</strong> knowing the layer helps the analyst figure out which part of the communication was affected.</li>
+<li><strong>Secure design starts at the edge:</strong> Internet, then the perimeter router, then the firewall, followed by the DMZ, the VPN gateway, and the core switch.</li>
+<li><strong>DMZ contains public services:</strong> if it is compromised, the attacker doesn&#39;t reach the internal servers directly.</li>
+<li><strong>Separate VLANs per trust level:</strong> Internal, Servers, and Guest each on their own, and the Guest Wi-Fi gets internet access only.</li>
+<li><strong>Remote workers use VPN:</strong> traffic is encrypted and authenticated before it reaches the internal network.</li>
+<li><strong>Add IDS and east-west controls:</strong> the IDS for monitoring, and rules between the VLANs so protection exists inside the network, not just at the edge.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/router-and-switch-attacks/"><small>Previous</small>Router &amp; Switch Attacks</a>
+        <a class="next" href="notes/essentials/firewalls-and-network-placement/"><small>Next</small>Firewalls &amp; Network Placement</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

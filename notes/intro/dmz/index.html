@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DMZ | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what the DMZ is and why organizations place it between the internet and the internal network, see how traffic to and from it is…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/dmz/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/dmz/">
+<meta property="og:title" content="DMZ | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what the DMZ is and why organizations place it between the internet and the internal network, see how traffic to and from it is…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/dmz.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DMZ, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"DMZ","description":"You'll understand what the DMZ is and why organizations place it between the internet and the internal network, see how traffic to and from it is…","url":"https://ammaryasser28.github.io/notes/intro/dmz/","image":"https://ammaryasser28.github.io/og/intro/dmz.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-04-25"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"DMZ","item":"https://ammaryasser28.github.io/notes/intro/dmz/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">DMZ</li></ol></nav>
+      <header class="note-head"><h1>DMZ</h1>
+        <p class="meta">Introduction to Cybersecurity · Secure Network Architecture · Note 31 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The DMZ (Demilitarized Zone)</td>
+<td>Intermediate</td>
+<td>~22 min</td>
+<td>Basic understanding of firewalls, firewall rules, and network zones</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إيه هي الـ DMZ وليه المؤسسات بتحطها بين الإنترنت والشبكة الداخلية، وهتشوف إزاي بتتحكم في حركة المرور من وإليها، وليه دايمًا لازم تحدّث سيرفرات الـ DMZ الأول قبل أي حاجة تانية.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define the <strong>DMZ (Demilitarized Zone)</strong> and explain the two different trust levels it separates.</li>
+<li>Explain why the DMZ requires closer monitoring than the internal network.</li>
+<li>Describe the two-step process of hardening a public-facing server: OS hardening and prioritized patching.</li>
+<li>Explain the golden rule &quot;patch the DMZ first&quot; and why it matters using a real-world vulnerability example.</li>
+<li>Explain how firewalls control traffic both entering the DMZ and moving from the DMZ into the internal network.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/dmz/#case-study-why-this-isnt-just-theory">Case Study: Why This Isn&#39;t Just Theory</a></li>
+<li><a href="notes/intro/dmz/#controlling-traffic-in-and-out-of-the-dmz">Controlling Traffic In and Out of the DMZ</a></li>
+<li><a href="notes/intro/dmz/#the-dmz-still-needs-to-reach-inside-carefully">The DMZ Still Needs to Reach Inside: Carefully</a></li>
+<li><a href="notes/intro/dmz/#dmz-architecture-diagram">DMZ Architecture Diagram</a></li>
+<li><a href="notes/intro/dmz/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/dmz/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/dmz/#summary">Summary</a></li>
+</ul>
+<h2>DMZ: The Public Lobby of Your Network</h2>
+<p><strong>DMZ (Demilitarized Zone)</strong> هي منطقة شبكة خاصة بتحط فيها كل الخدمات اللي الجمهور محتاج يوصلها، الموقع الإلكتروني بتاعك، متجرك الأونلاين، الـ backend بتاع تطبيق الموبايل بتاعك، إلخ.</p>
+<blockquote>
+<p>[!NOTE]
+تخيل مبنى بنك: اللوبي (<strong>lobby</strong>) مفتوح لأي حد ماشي من الشارع (ده الـ DMZ)، لكن غرفة الخزنة في الخلف مش بتتفتح إلا لموظفي البنك اللي عندهم كارنيه (ده شبكتك الداخلية).</p>
+</blockquote>
+<h2>Two Trust Levels</h2>
+<p>فيه مستويين ثقة أساسيين لازم نفرّق بينهم:</p>
+<ul>
+<li><strong>الشبكة الداخلية (Internal Network)</strong>: أجهزة الكمبيوتر، السيرفرات الداخلية، الطابعات، بس الموظفين اللي بيسجلوا دخول بحساب الشركة (دول ناس إنت واثق فيهم).</li>
+<li><strong>DMZ</strong>: مفتوحة حرفيًا لأي حد على الإنترنت، عملاء حقيقيين، لكن كمان محتالين، bots، وهاكرز (إنت مش عارف مين اللي بيدق الباب).</li>
+</ul>
+<p>بما إن الـ DMZ بتسمح بدخول ناس إنت مش واثق فيهم، هي بتتراقب عن قرب جدًا، <strong>logging</strong> أكتر، <strong>monitoring</strong> أكتر، وتنبيهات (<strong>alerts</strong>) أكتر من شبكتك الداخلية.</p>
+<blockquote>
+<p>[!TIP]
+فكّر في بيتك، عندك شرفة أمامية (<strong>front porch</strong>، وده الـ DMZ) أي عامل توصيل أو غريب يقدر يقف فيها، وصالة معيشة (<strong>living room</strong>، وده الشبكة الداخلية) بس العيلة والضيوف المدعوين بيدخلوها. إنت مش هتسيب مفاتيح عربيتك أو صور عيلتك على الشرفة.</p>
+</blockquote>
+<h2>Where You&#39;ve Already Used a DMZ Today</h2>
+<p>كل مرة بتطلب أكل، هدوم، أو أي حاجة أونلاين، إنت فعليًا بتكلم <strong>web server</strong>، والسيرفر ده موجود جوه الـ <strong>DMZ</strong> الخاص بالشركة.</p>
+<p>أمثلة: السيرفرات اللي ورا تطبيق بنكي، أو تطبيقات زي Noon، Amazon، أو Careem، أي حاجة العميل بيوصلها عبر الإنترنت، عايشة جوه الـ DMZ.</p>
+<h2>Key Mindset: No System Is 100% Secure</h2>
+<p>عقلية أساسية لازم تفتكرها: <strong>مفيش نظام آمن 100%</strong>.</p>
+<p>الأمان مش معناه بناء حاجة مستحيل تتكسر، هو معناه إنك تخلي الاختراق <strong>صعب بما فيه الكفاية</strong> إن معظم المهاجمين يستسلموا، مع قبول الحقيقة إن يوم من الأيام، حد <strong>هيلاقي</strong> ثغرة.</p>
+<blockquote>
+<p>[!IMPORTANT]
+بسبب كده، المهارة الحقيقية مش بس &quot;امنع كل حاجة&quot;، هي <strong>الاستعداد للاستجابة بسرعة</strong> لما حاجة تحصل غلط (اكتشافها، احتوائها، إصلاحها بـ patch، والتواصل بخصوصها).</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+خزنة البنك مش مستحيل كسرها، هي مصممة عشان تبطّئ اللص لمدة كافية إن الإنذار يوصل الشرطة قبل ما يعدي. الأمان = تأخير + اكتشاف + استجابة سريعة، مش حيطة مستحيلة.</p>
+</blockquote>
+<h2>5. Patch the Front Door Before the Back Rooms</h2>
+<p>سؤال شائع جدًا في مقابلات الشغل الحقيقية: &quot;إزاي تخلي سيرفر مواجه للجمهور (<strong>public-facing</strong>) أكتر أمانًا؟&quot;</p>
+<h3>Step One: Harden the OS</h3>
+<p>جرّد السيرفر لحد ما يبقى بس فيه اللي هو محتاجه بالظبط (اقفل البورتات الغير مستخدمة، امسح البرامج الغير مستخدمة، عطّل الحسابات الافتراضية). لو خدمة معينة مش بتُستخدم، هي بس خطر إضافي موجود من غير أي فايدة.</p>
+<p><strong>مثال</strong>: لو سيرفر الويب بتاعك مش محتاج FTP، اقفل FTP بالكامل، متسيبوش &quot;لأي احتمال.&quot;</p>
+<h3>Step Two: Patch Fast, But Prioritize</h3>
+<p>لما مزوّد (زي Microsoft، F5، Cisco، إلخ) يعلن عن ثغرة، هو عادةً بيصدر <strong>patch</strong>.</p>
+<p>في شركة كبيرة عندها آلاف السيرفرات، مش هتقدر تحدّث كل حاجة بين ليلة وضحاها، لازم <strong>تحدد أولويات</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>القاعدة الذهبية</strong>: حدّث سيرفرات الـ DMZ الأول (<strong>Patch the DMZ first</strong>).</p>
+<p>ليه؟ لأن سيرفرات الـ DMZ معرضة للإنترنت بالكامل، أي حد في أي مكان يقدر يحاول يستغل الثغرة دي في اللحظة اللي بتبقى فيها معلومة عامة. السيرفرات الداخلية محمية وراء طبقات من التحكم في الوصول (<strong>access control</strong>)، فهي نسبيًا أقل خطورة على المدى القصير.</p>
+</blockquote>
+<h2>Case Study: Why This Isn&#39;t Just Theory</h2>
+<p><strong>F5</strong> (مزوّد رئيسي لأجهزة الـ load balancers والـ security appliances اللي غالبًا بتتنشر جوه الـ DMZ) أعلن علنًا عن ثغرات خطيرة متعددة في منتجاته.</p>
+<p>المرجع: <a href="https://my.f5.com/manage/s/article/K000156572">K000156572</a></p>
+<p>الإعلانات من النوع ده هي بالظبط اللحظة اللي فيها قاعدة &quot;حدّث الـ DMZ الأول&quot; بتبقى مهمة، من اللحظة اللي الثغرة بتبقى فيها معلومة عامة، المهاجمين حوالين العالم بيبدأوا يمسحوا الإنترنت بادوّرين على سيرفرات مش متحدثة.</p>
+<blockquote>
+<p>[!TIP]
+<strong>مهمة للمتعلمين</strong>: تابع <a href="https://thehackernews.com">The Hacker News</a> — مصدر مجاني ممتاز لمتابعة الثغرات والاختراقات الحقيقية أول ما بتحصل، عشان تبني عادة إنك تفضل محدّث بمعلومات زي أي متخصص أمن حقيقي.</p>
+</blockquote>
+<p><strong>الخلاصة</strong>: الإفصاح عن الثغرات (<strong>vulnerability disclosures</strong>) مش نادر، هو بيحصل باستمرار. شغلك مش إنك تمنع وجودها، لكن إنك <strong>تقفل نافذة التعرض (window of exposure)</strong> بأسرع ما يمكن.</p>
+<h2>Controlling Traffic In and Out of the DMZ</h2>
+<pre><code>ALLOW TCP ANY -&gt; 2.2.2.2 PORT 80
+</code></pre>
+<p>الفايروول بيقف على حافة (<strong>edge</strong>) الـ DMZ وبيسمح بس بحركة المرور المطلوبة بالظبط، مش أكتر من كده.</p>
+<p>الـ rule اللي فوق دي معناها: أي حد على الإنترنت (ANY) مسموحله يكلم سيرفر <code>2.2.2.2</code>، لكن بس على بورت 80 (حركة مرور الويب العادية).</p>
+<p>أي حاجة تانية لنفس السيرفر ده، بورتات تانية، بروتوكولات تانية، بتتحظر افتراضيًا.</p>
+<blockquote>
+<p>[!IMPORTANT]
+ليه ده مهم: لو سيرفر الويب محتاج بس بورت 80 (أو 443 لـ HTTPS) مفتوح، حتى لو فيه خدمة تانية غير محدّثة شغالة عليه، الفايروول بيمنع المهاجمين الخارجيين إنهم يوصلولها أصلًا.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+ده زي حارس أمن عند مدخل مبنى بيسمح بس لعمال التوصيل يستخدموا باب التوصيل، حتى لو أبواب تانية موجودة، هي مش مهمة لو أبدًا مسموحش باستخدامها.</p>
+</blockquote>
+<h2>The DMZ Still Needs to Reach Inside: Carefully</h2>
+<p>الـ DMZ مش معزولة بالكامل، هي عادةً محتاجة توصل لجوه شبكتك الداخلية.</p>
+<p><strong>مثال</strong>: سيرفر الويب العام بتاعك محتاج يستعلم من قاعدة البيانات بتاعتك عشان يعرض قوائم المنتجات، يعالج الطلبات، إلخ. لكن سيرفر قاعدة البيانات ده <strong>مش معروض للجمهور مباشرة</strong>، العملاء أبدًا مش بيكلموه مباشرة. بس سيرفر الويب هو اللي بيكلمه، وسيرفر الويب هو اللي بيوصّل الطلب.</p>
+<p>بين الـ DMZ والشبكة الداخلية، فيه فايروول تاني (<strong>طبقة دفاع ثانية</strong>)، وده مهم جدًا، ده <strong>مش نفس الفايروول</strong> اللي بيحمي الـ DMZ من الإنترنت.</p>
+<p>على الفايروول ده المواجه للداخل (<strong>internal-facing firewall</strong>)، إنت بتكتب rule ضيقة جدًا: بس السيرفر المحدد ده مسموحله يوصل بس لقاعدة البيانات المحددة دي، على بس البورت اللي محتاجه (زي SQL port 1433 أو 3306).</p>
+<blockquote>
+<p>[!WARNING]
+ده لازم يكون **مقيّد جدًا (extremely restrictive)**، لأنه لو أي وقت هاكر اخترق سيرفر الويب بتاعك جوه الـ DMZ، الـ rule دي هي <strong>خط الدفاع الأخير</strong> اللي بيمنعه من إنه يتحرك أعمق جوه شبكتك الداخلية.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+فكّر في فندق: الضيوف (الـ DMZ) يقدروا يطلبوا room service، وموظفي الـ room service يقدروا يدخلوا المطبخ (الشبكة الداخلية) عشان ياخدوا الأكل، لكن الضيوف نفسهم أبدًا مش مسموحلهم يدخلوا المطبخ. بس الموظفين المصرّح لهم، من باب واحد محدد، لغرض واحد محدد.</p>
+</blockquote>
+<h2>DMZ Architecture Diagram</h2>
+<p>المخطط التالي بيوضح البنية الكاملة لشبكة تحتوي على DMZ، بما في ذلك الفايروولين المنفصلين وطبقات الثقة المختلفة:</p>
+<pre><code class="language-mermaid">flowchart LR
+    Internet[&quot;Internet&lt;br/&gt;Untrusted, Anyone&quot;] --&gt; EdgeFW[&quot;Edge Firewall&lt;br/&gt;ALLOW TCP ANY to 2.2.2.2 PORT 80&quot;]
+    EdgeFW --&gt; WebServer[&quot;Web Server&lt;br/&gt;Located in the DMZ&quot;]
+    WebServer --&gt; InternalFW[&quot;Internal-Facing Firewall&lt;br/&gt;Highly Restrictive Rule&quot;]
+    InternalFW --&gt;|&quot;Only This Web Server&lt;br/&gt;Only This Port SQL 1433/3306&quot;| Database[&quot;Database Server&lt;br/&gt;Internal Network&quot;]
+    InternalFW -.-&gt;|&quot;Blocked&lt;br/&gt;No Other Access Allowed&quot;| OtherInternal[&quot;Other Internal Systems&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>فهم الـ DMZ له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>SOC</strong>، مراقبة سيرفرات الـ DMZ بمستوى تنبيهات ولوجات أعلى من الشبكة الداخلية جزء أساسي من عمل الـ monitoring اليومي.</li>
+<li>في مجال <strong>Network Security Engineering</strong>، تصميم فايروولين منفصلين (edge وinternal-facing) مع قواعد مقيّدة بينهم جوهر تصميم أي بنية DMZ آمنة.</li>
+<li>في مجال <strong>Vulnerability Management</strong>، تطبيق قاعدة &quot;حدّث الـ DMZ الأول&quot; جزء أساسي من إدارة أولويات الـ patching في أي مؤسسة كبيرة.</li>
+<li>في مجال <strong>Pentesting</strong>، اختبار مدى فعالية العزل بين الـ DMZ والشبكة الداخلية (محاولة الـ pivoting) جزء أساسي من تقييم أمان البنية التحتية.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>DMZ (Demilitarized Zone)</strong></td>
+<td>منطقة شبكة معزولة تستضيف الخدمات المواجهة للجمهور، مفصولة عن الشبكة الداخلية الموثوقة.</td>
+</tr>
+<tr>
+<td><strong>Public-Facing Server</strong></td>
+<td>سيرفر معروض ومتاح للوصول من الإنترنت العام.</td>
+</tr>
+<tr>
+<td><strong>Hardening</strong></td>
+<td>عملية تقليل سطح الهجوم لنظام عن طريق إزالة الخدمات والحسابات غير الضرورية.</td>
+</tr>
+<tr>
+<td><strong>Patch</strong></td>
+<td>تحديث برمجي يصلح ثغرة أمنية معروفة.</td>
+</tr>
+<tr>
+<td><strong>Window of Exposure</strong></td>
+<td>الفترة الزمنية بين الإفصاح عن ثغرة واكتشافها، وحتى يتم تصحيحها فعليًا.</td>
+</tr>
+<tr>
+<td><strong>Edge Firewall</strong></td>
+<td>الفايروول الموجود عند حافة الـ DMZ، يتحكم في الحركة القادمة من الإنترنت.</td>
+</tr>
+<tr>
+<td><strong>Internal-Facing Firewall</strong></td>
+<td>فايروول ثانٍ يفصل بين الـ DMZ والشبكة الداخلية، بقواعد مقيدة جدًا.</td>
+</tr>
+<tr>
+<td><strong>Pivoting</strong></td>
+<td>تحرك المهاجم من نظام مخترق إلى أنظمة أخرى داخل الشبكة.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>DMZ (Demilitarized Zone)</strong> هي منطقة شبكة خاصة تستضيف الخدمات المواجهة للجمهور، زي المواقع الإلكترونية والمتاجر الأونلاين، مفصولة عن الشبكة الداخلية الموثوقة.</li>
+<li>الشبكة الداخلية موثوقة (موظفين بس)، بينما الـ DMZ مفتوحة لأي حد على الإنترنت، وبالتالي بتتراقب بشكل أكثر كثافة.</li>
+<li>مفيش نظام آمن 100%، الأمان الحقيقي هو مزيج من التأخير، الاكتشاف، والاستجابة السريعة، مش حماية مستحيلة الاختراق.</li>
+<li>تأمين سيرفر مواجه للجمهور بيتم عن طريق خطوتين: <strong>Hardening</strong> نظام التشغيل (إزالة كل حاجة غير ضرورية) و <strong>تحديد أولويات الـ patching</strong> بحيث سيرفرات الـ DMZ تتحدث أولًا.</li>
+<li>الإفصاح عن الثغرات (زي حالة F5 الحقيقية) بيحصل باستمرار، وشغل المتخصص الأمني هو تقليل نافذة التعرض بأسرع ما يمكن، مش منع الثغرات من الوجود أصلًا.</li>
+<li>فايروول عند حافة الـ DMZ بيسمح بس بحركة المرور المطلوبة بالظبط (زي بورت 80 فقط)، ويحظر أي حاجة تانية افتراضيًا.</li>
+<li>الـ DMZ لسه محتاجة توصل للشبكة الداخلية (زي سيرفر ويب محتاج يكلم قاعدة بيانات)، وده بيتم عن طريق <strong>فايروول ثانٍ منفصل</strong> بقواعد مقيدة جدًا، وده خط الدفاع الأخير ضد أي محاولة <strong>pivoting</strong> لو الـ DMZ اتخترقت.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The DMZ (Demilitarized Zone)</td>
+<td>Intermediate</td>
+<td>~22 min</td>
+<td>Basic understanding of firewalls, firewall rules, and network zones</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand what the DMZ is and why organizations place it between the internet and the internal network, see how traffic to and from it is controlled, and learn why you should always patch DMZ servers first, before anything else.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define the <strong>DMZ (Demilitarized Zone)</strong> and explain the two different trust levels it separates.</li>
+<li>Explain why the DMZ requires closer monitoring than the internal network.</li>
+<li>Describe the two-step process of hardening a public-facing server: OS hardening and prioritized patching.</li>
+<li>Explain the golden rule &quot;patch the DMZ first&quot; and why it matters using a real-world vulnerability example.</li>
+<li>Explain how firewalls control traffic both entering the DMZ and moving from the DMZ into the internal network.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/dmz/#case-study-why-this-isnt-just-theory">Case Study: Why This Isn&#39;t Just Theory</a></li>
+<li><a href="notes/intro/dmz/#controlling-traffic-in-and-out-of-the-dmz">Controlling Traffic In and Out of the DMZ</a></li>
+<li><a href="notes/intro/dmz/#the-dmz-still-needs-to-reach-inside-carefully">The DMZ Still Needs to Reach Inside: Carefully</a></li>
+<li><a href="notes/intro/dmz/#dmz-architecture-diagram">DMZ Architecture Diagram</a></li>
+<li><a href="notes/intro/dmz/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/dmz/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/dmz/#summary">Summary</a></li>
+</ul>
+<h2>DMZ: The Public Lobby of Your Network</h2>
+<p>A <strong>DMZ (Demilitarized Zone)</strong> is a dedicated network zone where you place all the services the public needs to reach: your website, your online store, your mobile app&#39;s backend, and so on.</p>
+<blockquote>
+<p>[!NOTE]
+Imagine a bank building: the <strong>lobby</strong> is open to anyone walking in from the street (that&#39;s the DMZ), but the vault room in the back only opens for bank employees with an ID badge (that&#39;s your internal network).</p>
+</blockquote>
+<h2>Two Trust Levels</h2>
+<p>There are two main trust levels we need to distinguish between:</p>
+<ul>
+<li><strong>The Internal Network</strong>: computers, internal servers, printers, and only employees who log in with a company account (these are people you trust).</li>
+<li><strong>The DMZ</strong>: open to literally anyone on the internet: real customers, but also scammers, bots, and hackers (you don&#39;t know who&#39;s knocking on the door).</li>
+</ul>
+<p>Since the DMZ lets in people you don&#39;t trust, it is watched very closely, with more <strong>logging</strong>, more <strong>monitoring</strong>, and more <strong>alerts</strong> than your internal network.</p>
+<blockquote>
+<p>[!TIP]
+Think of your house: you have a <strong>front porch</strong> (that&#39;s the DMZ) where any delivery worker or stranger can stand, and a <strong>living room</strong> (that&#39;s the internal network) that only family and invited guests enter. You wouldn&#39;t leave your car keys or family photos on the porch.</p>
+</blockquote>
+<h2>Where You&#39;ve Already Used a DMZ Today</h2>
+<p>Every time you order food, clothes, or anything else online, you&#39;re actually talking to a <strong>web server</strong>, and that server lives inside the company&#39;s <strong>DMZ</strong>.</p>
+<p>Examples: the servers behind a banking app, or apps like Noon, Amazon, or Careem. Anything a customer reaches over the internet lives inside the DMZ.</p>
+<h2>Key Mindset: No System Is 100% Secure</h2>
+<p>A core mindset to remember: <strong>no system is 100% secure</strong>.</p>
+<p>Security doesn&#39;t mean building something that&#39;s impossible to break; it means making a breach <strong>hard enough</strong> that most attackers give up, while accepting the fact that one day, someone <strong>will</strong> find a vulnerability.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Because of this, the real skill isn&#39;t just &quot;block everything&quot;; it&#39;s <strong>being ready to respond quickly</strong> when something goes wrong (detecting it, containing it, fixing it with a patch, and communicating about it).</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+A bank vault isn&#39;t impossible to break into; it&#39;s designed to slow the thief down long enough for the alarm to bring the police before he gets through. Security = delay + detection + fast response, not an impossible wall.</p>
+</blockquote>
+<h2>5. Patch the Front Door Before the Back Rooms</h2>
+<p>A very common question in real job interviews: &quot;How would you make a <strong>public-facing</strong> server more secure?&quot;</p>
+<h3>Step One: Harden the OS</h3>
+<p>Strip the server down until it has only exactly what it needs (close unused ports, remove unused software, disable default accounts). If a particular service isn&#39;t being used, it&#39;s just extra risk with no benefit.</p>
+<p><strong>Example</strong>: if your web server doesn&#39;t need FTP, shut FTP down completely; don&#39;t leave it &quot;just in case.&quot;</p>
+<h3>Step Two: Patch Fast, But Prioritize</h3>
+<p>When a vendor (such as Microsoft, F5, Cisco, etc.) announces a vulnerability, it usually releases a <strong>patch</strong>.</p>
+<p>In a large company with thousands of servers, you can&#39;t update everything overnight, so you need to <strong>set priorities</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>The golden rule</strong>: <strong>Patch the DMZ first</strong>.</p>
+<p>Why? Because DMZ servers are fully exposed to the internet: anyone, anywhere, can try to exploit the vulnerability the moment it becomes public knowledge. Internal servers are protected behind layers of <strong>access control</strong>, so they are relatively lower risk in the short term.</p>
+</blockquote>
+<h2>Case Study: Why This Isn&#39;t Just Theory</h2>
+<p><strong>F5</strong> (a major vendor of load balancers and security appliances that are often deployed inside the DMZ) publicly announced multiple critical vulnerabilities in its products.</p>
+<p>Reference: <a href="https://my.f5.com/manage/s/article/K000156572">K000156572</a></p>
+<p>Announcements like this are exactly the moment when the &quot;patch the DMZ first&quot; rule matters: from the moment a vulnerability becomes public knowledge, attackers around the world start scanning the internet looking for unpatched servers.</p>
+<blockquote>
+<p>[!TIP]
+<strong>A task for learners</strong>: follow <a href="https://thehackernews.com">The Hacker News</a> — an excellent free source for tracking real vulnerabilities and breaches as soon as they happen, so you build the habit of staying up to date like any real security professional.</p>
+</blockquote>
+<p><strong>Summary</strong>: <strong>vulnerability disclosures</strong> aren&#39;t rare; they happen constantly. Your job isn&#39;t to prevent vulnerabilities from existing, but to <strong>close the window of exposure</strong> as quickly as possible.</p>
+<h2>Controlling Traffic In and Out of the DMZ</h2>
+<pre><code>ALLOW TCP ANY -&gt; 2.2.2.2 PORT 80
+</code></pre>
+<p>The firewall sits at the <strong>edge</strong> of the DMZ and allows only exactly the traffic that&#39;s needed, nothing more.</p>
+<p>The rule above means: anyone on the internet (ANY) is allowed to talk to server <code>2.2.2.2</code>, but only on port 80 (normal web traffic).</p>
+<p>Anything else to that same server, other ports or other protocols, is blocked by default.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Why this matters: if the web server only needs port 80 (or 443 for HTTPS) open, then even if another unpatched service is running on it, the firewall stops external attackers from reaching it at all.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+It&#39;s like a security guard at a building entrance who only lets delivery workers use the delivery door. Even if other doors exist, they don&#39;t matter if no one is ever allowed to use them.</p>
+</blockquote>
+<h2>The DMZ Still Needs to Reach Inside: Carefully</h2>
+<p>The DMZ isn&#39;t completely isolated; it usually needs to reach into your internal network.</p>
+<p><strong>Example</strong>: your public web server needs to query your database to display product listings, process orders, and so on. But that database server is <strong>not directly exposed to the public</strong>; customers never talk to it directly. Only the web server talks to it, and the web server is the one that relays the request.</p>
+<p>Between the DMZ and the internal network, there&#39;s a second firewall (<strong>a second layer of defense</strong>), and this is very important: it is <strong>not the same firewall</strong> that protects the DMZ from the internet.</p>
+<p>On this <strong>internal-facing firewall</strong>, you write a very narrow rule: only this specific server is allowed to reach only this specific database, on only the port it needs (such as SQL port 1433 or 3306).</p>
+<blockquote>
+<p>[!WARNING]
+This must be <strong>extremely restrictive</strong>, because if a hacker ever compromises your web server inside the DMZ, this rule is the <strong>last line of defense</strong> that stops them from moving deeper into your internal network.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+Think of a hotel: the guests (the DMZ) can order room service, and room service staff can enter the kitchen (the internal network) to get the food, but the guests themselves are never allowed into the kitchen. Only authorized staff, through one specific door, for one specific purpose.</p>
+</blockquote>
+<h2>DMZ Architecture Diagram</h2>
+<p>The following diagram shows the full architecture of a network with a DMZ, including the two separate firewalls and the different trust layers:</p>
+<pre><code class="language-mermaid">flowchart LR
+    Internet[&quot;Internet&lt;br/&gt;Untrusted, Anyone&quot;] --&gt; EdgeFW[&quot;Edge Firewall&lt;br/&gt;ALLOW TCP ANY to 2.2.2.2 PORT 80&quot;]
+    EdgeFW --&gt; WebServer[&quot;Web Server&lt;br/&gt;Located in the DMZ&quot;]
+    WebServer --&gt; InternalFW[&quot;Internal-Facing Firewall&lt;br/&gt;Highly Restrictive Rule&quot;]
+    InternalFW --&gt;|&quot;Only This Web Server&lt;br/&gt;Only This Port SQL 1433/3306&quot;| Database[&quot;Database Server&lt;br/&gt;Internal Network&quot;]
+    InternalFW -.-&gt;|&quot;Blocked&lt;br/&gt;No Other Access Allowed&quot;| OtherInternal[&quot;Other Internal Systems&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>Understanding the DMZ has direct applications across several career paths:</p>
+<ul>
+<li>In <strong>SOC</strong>, monitoring DMZ servers with a higher level of alerting and logging than the internal network is a core part of daily monitoring work.</li>
+<li>In <strong>Network Security Engineering</strong>, designing two separate firewalls (edge and internal-facing) with restrictive rules between them is at the heart of any secure DMZ architecture.</li>
+<li>In <strong>Vulnerability Management</strong>, applying the &quot;patch the DMZ first&quot; rule is a core part of managing patching priorities in any large organization.</li>
+<li>In <strong>Pentesting</strong>, testing how effective the isolation between the DMZ and the internal network is (attempting pivoting) is a core part of assessing infrastructure security.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>DMZ (Demilitarized Zone)</strong></td>
+<td>An isolated network zone that hosts public-facing services, separated from the trusted internal network.</td>
+</tr>
+<tr>
+<td><strong>Public-Facing Server</strong></td>
+<td>A server that is exposed and reachable from the public internet.</td>
+</tr>
+<tr>
+<td><strong>Hardening</strong></td>
+<td>The process of reducing a system&#39;s attack surface by removing unnecessary services and accounts.</td>
+</tr>
+<tr>
+<td><strong>Patch</strong></td>
+<td>A software update that fixes a known security vulnerability.</td>
+</tr>
+<tr>
+<td><strong>Window of Exposure</strong></td>
+<td>The period of time from when a vulnerability is disclosed and discovered until it is actually patched.</td>
+</tr>
+<tr>
+<td><strong>Edge Firewall</strong></td>
+<td>The firewall at the edge of the DMZ that controls traffic coming in from the internet.</td>
+</tr>
+<tr>
+<td><strong>Internal-Facing Firewall</strong></td>
+<td>A second firewall that separates the DMZ from the internal network, with very restrictive rules.</td>
+</tr>
+<tr>
+<td><strong>Pivoting</strong></td>
+<td>An attacker moving from a compromised system to other systems inside the network.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>DMZ (Demilitarized Zone)</strong> is a dedicated network zone that hosts public-facing services, such as websites and online stores, separated from the trusted internal network.</li>
+<li>The internal network is trusted (employees only), while the DMZ is open to anyone on the internet, and is therefore monitored more intensively.</li>
+<li>No system is 100% secure; real security is a mix of delay, detection, and fast response, not impenetrable protection.</li>
+<li>Securing a public-facing server takes two steps: <strong>Hardening</strong> the operating system (removing everything unnecessary) and <strong>prioritizing patching</strong> so that DMZ servers are patched first.</li>
+<li>Vulnerability disclosures (like the real F5 case) happen constantly, and the security professional&#39;s job is to shrink the window of exposure as quickly as possible, not to prevent vulnerabilities from existing at all.</li>
+<li>A firewall at the edge of the DMZ allows only exactly the traffic that&#39;s needed (such as port 80 only) and blocks everything else by default.</li>
+<li>The DMZ still needs to reach the internal network (for example, a web server that needs to talk to a database), and this is done through a <strong>second, separate firewall</strong> with very restrictive rules, which is the last line of defense against any <strong>pivoting</strong> attempt if the DMZ is compromised.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/vlans-and-network-segmentation/"><small>Previous</small>VLANs &amp; Network Segmentation</a>
+        <a class="next" href="notes/intro/ids-vs-ips/"><small>Next</small>IDS vs IPS</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

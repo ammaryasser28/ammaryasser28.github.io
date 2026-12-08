@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLANs &amp; Network Segmentation | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You will understand what a VLAN is and why it is used, how it works together with internal firewalls to segment the network and prevent attackers from…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/vlans-and-network-segmentation/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/vlans-and-network-segmentation/">
+<meta property="og:title" content="VLANs &amp; Network Segmentation | Blue Team Notes">
+<meta property="og:description" content="You will understand what a VLAN is and why it is used, how it works together with internal firewalls to segment the network and prevent attackers from…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/vlans-and-network-segmentation.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VLANs &amp; Network Segmentation, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"VLANs & Network Segmentation","description":"You will understand what a VLAN is and why it is used, how it works together with internal firewalls to segment the network and prevent attackers from…","url":"https://ammaryasser28.github.io/notes/intro/vlans-and-network-segmentation/","image":"https://ammaryasser28.github.io/og/intro/vlans-and-network-segmentation.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-05-16"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"VLANs & Network Segmentation","item":"https://ammaryasser28.github.io/notes/intro/vlans-and-network-segmentation/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">VLANs &amp; Network Segmentation</li></ol></nav>
+      <header class="note-head"><h1>VLANs &amp; Network Segmentation</h1>
+        <p class="meta">Introduction to Cybersecurity · Secure Network Architecture · Note 30 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إيه هو الـ VLAN وليه بيتعمل، وإزاي بيساعد هو والـ Internal Firewalls في تقسيم الشبكة عشان تمنع الـ Attackers من الـ Lateral Movement، وإزاي كـ Cybersecurity Professional تستفاد منه في تأمين الـ Network.</p>
+</blockquote>
+<hr>
+<h1>VLANs &amp; Network Segmentation</h1>
+
+<hr>
+<h2>What is a VLAN?</h2>
+<p>الـ <strong>VLAN</strong> اختصار لـ <strong>Virtual Local Area Network</strong>، وهو طريقة بتخليك تقسّم شبكة فيزيائية واحدة (Physical Network) لعدة شبكات منطقية (Logical Networks) مستقلة عن بعض.</p>
+<p>يعني تخيّل إن عندك <strong>Switch</strong> واحد فيه 24 بورت، وبدل ما كل الأجهزة المتوصلة بيه تكون في نفس الشبكة وتتكلم مع بعض بحرية — الـ VLAN بيخليك تقول:</p>
+<ul>
+<li>البورتات من 1 لـ 8 → VLAN 10 (مثلاً للـ HR)</li>
+<li>البورتات من 9 لـ 16 → VLAN 20 (للـ Engineering)</li>
+<li>البورتات من 17 لـ 24 → VLAN 30 (للـ Finance)</li>
+</ul>
+<p>وكل VLAN بقى عبارة عن <strong>Broadcast Domain</strong> مستقل — يعني الأجهزة اللي في VLAN 10 مش بتشوف ولا بتتكلم مع الأجهزة اللي في VLAN 20 إلا لو في Router أو Layer 3 Switch بيسمح بيه صراحةً.</p>
+<pre><code>Physical Network (One Switch)
+┌─────────────────────────────────────┐
+│                                     │
+│  [HR PC]   [HR PC]   [HR Printer]   │  ← VLAN 10
+│                                     │
+│  [Dev PC]  [Dev PC]  [Dev Server]   │  ← VLAN 20
+│                                     │
+│  [Fin PC]  [Fin PC]  [Fin DB]       │  ← VLAN 30
+│                                     │
+└─────────────────────────────────────┘
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+الـ VLANs بتتعمل على مستوى الـ <strong>Layer 2 (Data Link Layer)</strong> في الـ OSI Model. الـ Switch هو اللي بيدير الـ VLAN، مش الـ Router. لو عايز الـ Communication تعدي بين VLANs لازم تعمل <strong>Inter-VLAN Routing</strong> باستخدام Router أو Layer 3 Switch.</p>
+</blockquote>
+<hr>
+<h2>Why VLANs Exist — The Problem They Solve</h2>
+<h3>المشكلة بدون VLANs</h3>
+<p>تخيّل شركة كبيرة فيها 500 جهاز كلهم في نفس الشبكة (Flat Network). المشاكل اللي هتقابلها:</p>
+<table>
+<thead>
+<tr>
+<th>المشكلة</th>
+<th>التفاصيل</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Broadcast Storms</strong></td>
+<td>كل جهاز بيبعت Broadcast بيوصل لـ 499 جهاز تاني — ده بيرهق الشبكة</td>
+</tr>
+<tr>
+<td><strong>Security Risk</strong></td>
+<td>لو Attacker دخل على جهاز واحد، يقدر يشوف كل الأجهزة التانية بسهولة</td>
+</tr>
+<tr>
+<td><strong>No Policy Control</strong></td>
+<td>صعب تطبّق Rules مختلفة على Departments مختلفة</td>
+</tr>
+<tr>
+<td><strong>Scalability Issues</strong></td>
+<td>كلما زادت الأجهزة، كلما زادت الـ Broadcasts وبطأت الشبكة</td>
+</tr>
+</tbody></table>
+<h3>الحل مع VLANs</h3>
+<p>الـ VLAN بيحل كل المشاكل دي عن طريق:</p>
+<ul>
+<li><strong>تقليل الـ Broadcast Domain</strong> — كل VLAN بيبقى عنده Broadcast Domain خاص بيه</li>
+<li><strong>عزل الـ Traffic</strong> — الأجهزة في VLANs مختلفة مش بتشوف بعض automatically</li>
+<li><strong>تطبيق Policies</strong> — تقدر تطبّق Firewall Rules أو QoS مختلفة على كل VLAN</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+الـ VLANs بيتعملوا من قِبَل <strong>Network Administrators</strong>، مش Cybersecurity Professionals — لكن الـ Security Team بتستفيد منهم جداً في تأمين الشبكة. يعني دور الـ Security هنا هو تصميم الـ Segmentation Strategy والـ Policies، ودور الـ Network Admin هو التنفيذ.</p>
+</blockquote>
+<hr>
+<h2>How VLANs Work</h2>
+<p>الـ VLAN بيشتغل عن طريق إنك تحدد لكل <strong>Port</strong> على الـ Switch إنه ينتمي لأنهي VLAN. الـ Switch بعدين بيكون عارف إن أي Traffic جاي من البورت ده ينتمي لأنهي Broadcast Domain.</p>
+<pre><code class="language-mermaid">graph TD
+    A[Switch] --&gt; B[Port 1 - VLAN 10]
+    A --&gt; C[Port 2 - VLAN 10]
+    A --&gt; D[Port 3 - VLAN 20]
+    A --&gt; E[Port 4 - VLAN 20]
+    A --&gt; F[Port 5 - VLAN 30]
+
+    B --&gt; G[HR Laptop]
+    C --&gt; H[HR PC]
+    D --&gt; I[Dev Laptop]
+    E --&gt; J[Dev Server]
+    F --&gt; K[Finance PC]
+
+    G &lt;--&gt;|Same VLAN - Can Communicate| H
+    I &lt;--&gt;|Same VLAN - Can Communicate| J
+    G -. &quot;Different VLANs - Blocked&quot; .-&gt; I
+    G -. &quot;Different VLANs - Blocked&quot; .-&gt; K
+</code></pre>
+<p>الـ Switch بيتعامل مع كل VLAN كأنه شبكة منفصلة تماماً على مستوى الـ Layer 2. Traffic من VLAN 10 مش بيعدي لـ VLAN 20 إلا لو في Router بيسمح بيه.</p>
+<hr>
+<h2>VLANs and Network Segmentation</h2>
+<p>الـ <strong>Network Segmentation</strong> هو مفهوم تقسيم الشبكة لأجزاء أصغر عشان تحدّ من انتشار الأضرار لو حصل اختراق. والـ VLANs هم أشهر أداة بتتعمل بيها الـ Segmentation على مستوى الـ Layer 2.</p>
+<h3>الـ Lateral Movement وإزاي الـ VLANs بتمنعه</h3>
+<p>الـ <strong>Lateral Movement</strong> هو لما الـ Attacker بيدخل على جهاز في شبكتك ويبدأ يتنقل منه لأجهزة تانية جوا نفس الشبكة عشان يوصع لحاجات أهم — زي Domain Controller أو Database Server.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Without_VLANs[&quot;Flat Network - No VLANs&quot;]
+        ATK1[Attacker] --&gt;|Compromised| PC1[HR PC]
+        PC1 --&gt;|Lateral Move| DB1[Finance DB]
+        PC1 --&gt;|Lateral Move| SRV1[Dev Server]
+        PC1 --&gt;|Lateral Move| DC1[Domain Controller]
+    end
+
+    subgraph With_VLANs[&quot;Segmented Network - With VLANs&quot;]
+        ATK2[Attacker] --&gt;|Compromised| PC2[HR PC - VLAN 10]
+        PC2 -. &quot;Blocked by VLAN&quot; .-&gt; DB2[Finance DB - VLAN 30]
+        PC2 -. &quot;Blocked by VLAN&quot; .-&gt; SRV2[Dev Server - VLAN 20]
+        PC2 -. &quot;Blocked by VLAN&quot; .-&gt; DC2[Domain Controller - VLAN 40]
+    end
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+الـ VLANs بتقلل الـ <strong>Attack Surface</strong> بشكل كبير. لو الـ Attacker اخترق جهاز في VLAN 10، هو محاصر جوا الـ VLAN ده ومش قادر يوصل للـ VLANs التانية إلا لو في Misconfiguration أو بيستخدم Attack زي الـ VLAN Hopping.</p>
+</blockquote>
+<h3>مثال عملي على الـ Segmentation</h3>
+<p>في بيئة Enterprise عادية، الـ Segmentation بتبقى على النحو ده:</p>
+<pre><code class="language-mermaid">graph TD
+    INTERNET[Internet] --&gt; FW[Firewall]
+    FW --&gt; ROUTER[Core Router / L3 Switch]
+
+    ROUTER --&gt; VLAN10[VLAN 10 - HR]
+    ROUTER --&gt; VLAN20[VLAN 20 - Engineering]
+    ROUTER --&gt; VLAN30[VLAN 30 - Finance]
+    ROUTER --&gt; VLAN40[VLAN 40 - Management]
+    ROUTER --&gt; VLAN50[VLAN 50 - DMZ / Servers]
+    ROUTER --&gt; VLAN99[VLAN 99 - IoT Devices]
+
+    VLAN10 --&gt; HR1[HR Workstations]
+    VLAN20 --&gt; DEV1[Dev Machines]
+    VLAN30 --&gt; FIN1[Finance Terminals]
+    VLAN40 --&gt; MGT1[Admin Machines]
+    VLAN50 --&gt; SRV1[Web Servers / Mail]
+    VLAN99 --&gt; IOT1[Cameras / Printers]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+من الـ Best Practices إنك تحط الـ IoT Devices في VLAN منفصل — لأن معظمها بيكون فيه Vulnerabilities وما بيتحدثش بانتظام. لو اتاخترق Camera مثلاً، تبقى معزول عن باقي الشبكة.</p>
+</blockquote>
+<hr>
+<h2>VLANs and Policy Enforcement</h2>
+<p>من أكبر مميزات الـ VLANs إنها بتخليك تطبق <strong>Policies مختلفة</strong> على Teams مختلفة بسهولة.</p>
+<h3>إيه الـ Policies اللي ممكن تطبّقها على كل VLAN؟</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>المثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Firewall Rules</strong></td>
+<td>VLAN 10 (HR) يقدر يوصل للـ Internet، VLAN 30 (Finance) ممنوع يوصل إلا لـ IPs معينة</td>
+</tr>
+<tr>
+<td><strong>QoS (Quality of Service)</strong></td>
+<td>VLAN الخاص بالـ VoIP بياخد Priority أعلى في الـ Bandwidth</td>
+</tr>
+<tr>
+<td><strong>Access Control Lists (ACLs)</strong></td>
+<td>VLAN 20 (Engineering) يقدر يوصل لـ Dev Servers بس، مش لـ Finance DB</td>
+</tr>
+<tr>
+<td><strong>DHCP Scope</strong></td>
+<td>كل VLAN بياخد Range من الـ IPs مختلف</td>
+</tr>
+<tr>
+<td><strong>Monitoring &amp; Logging</strong></td>
+<td>VLAN الخاص بالـ Servers بيتراقب بشكل أكثر من VLAN الموظفين العاديين</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">graph LR
+    subgraph Policies[&quot;Policy Enforcement per VLAN&quot;]
+        FW[Firewall / ACL Engine]
+
+        FW --&gt;|Full Internet Access| V10[VLAN 10 - HR]
+        FW --&gt;|Restricted to Dev Servers| V20[VLAN 20 - Engineering]
+        FW --&gt;|Internal Only| V30[VLAN 30 - Finance]
+        FW --&gt;|No Internet - Local Only| V99[VLAN 99 - IoT]
+    end
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+الـ VLANs بتعمل الـ Segmentation، لكن الـ Policies نفسها بتتطبّق على الـ Router أو الـ Firewall اللي بيتحكم في الـ Inter-VLAN Traffic. يعني الـ VLAN بيحدد &quot;مين مع مين&quot;، والـ Firewall بيحدد &quot;مين يقدر يتكلم مع مين ولو عدينا من VLAN لـ VLAN&quot;.</p>
+</blockquote>
+<hr>
+<h2>Internal Firewalls Between VLANs</h2>
+<p>فيه سوء فهم شائع جدًا لازم نصححه: معظم الناس بيعتقدوا إن فيه <strong>Firewall واحد بس</strong> في الشركة، الكبير اللي واقف مواجه للإنترنت. صحيح إن الـ Firewall ده هو الأكبر والأهم، لأنه خط الدفاع الأول ضد العالم الخارجي، لكنه <strong>مش الوحيد</strong>.</p>
+<p>الـ Firewalls كمان بتتحط <strong>جوه</strong> المؤسسة نفسها، بين الـ VLANs، عشان تتحكم في الـ Inter-VLAN Traffic. وده اللي بيخلي الـ Segmentation حقيقي: الـ VLAN بيقسّم الشبكة، والـ Internal Firewall هو اللي بيقرر مين مسموحله يعدّي من قطاع لقطاع.</p>
+<h3>مثال عملي</h3>
+<p>تخيل إن شركتك عندها فريق <strong>Marketing</strong> وفريق <strong>HR</strong>. قسم الـ HR بيتعامل مع بيانات حساسة جدًا، زي المرتبات، البيانات الشخصية للموظفين، والمعلومات الطبية. قسم الـ Marketing بيتعامل مع منشورات السوشيال ميديا والحملات الإعلانية.</p>
+<p>مش عايز حد في شبكة الـ Marketing يقدر يتصفح بشكل عادي على سيرفرات الـ HR، صح؟</p>
+<p>عشان كده بتحط <strong>Firewall</strong> بين قطاع شبكة الـ Marketing وقطاع شبكة الـ HR.</p>
+<blockquote>
+<p>[!IMPORTANT]
+دلوقتي، حتى لو هاكر اخترق لابتوب تابع لقسم الـ Marketing، هو هيصطدم بحيطة (حرفيًا) لما يحاول يتحرك جانبيًا (<strong>move sideways</strong>) لداخل شبكة الـ HR.</p>
+</blockquote>
+<h3>ليه ده مهم للـ SOC</h3>
+<p>العملية دي بتتسمى **منع الحركة الجانبية (Lateral Movement Prevention)**، وهي موضوع كبير جدًا في مجال الأمن السيبراني، لأن المهاجمين غالبًا بيدخلوا من نقطة ضعف واحدة، وبعدين بيحاولوا يتحركوا ويتنقلوا داخليًا في الشبكة للوصول لأهداف أكتر قيمة.</p>
+<blockquote>
+<p>[!WARNING]
+نقطة اختراق واحدة ضعيفة (زي لابتوب موظف في قسم مش حساس) ممكن تبقى نقطة انطلاق خطيرة جدًا للمهاجم لو الشبكة كلها مش مقسّمة (<strong>segmented</strong>) بشكل صحيح. الـ segmentation بيحوّل الاختراق من &quot;كارثة شاملة&quot; لـ &quot;حادثة محصورة في منطقة واحدة&quot;.</p>
+</blockquote>
+<p>كمحلل <strong>SOC</strong>، فهم الموضوع ده بعمق مهم جدًا، لأن جزء كبير من التنبيهات (<strong>alerts</strong>) والتحقيقات اللي هتشتغل عليها هتشمل <strong>firewall logs</strong>.</p>
+<pre><code class="language-mermaid">flowchart TB
+    Internet[&quot;Internet&lt;br/&gt;Public, Untrusted&quot;] --&gt; EdgeFW[&quot;Internet-Facing Firewall&lt;br/&gt;First Line of Defense&quot;]
+    EdgeFW --&gt; Core[&quot;Core Switch&lt;br/&gt;Multiple VLANs&quot;]
+    Core --&gt; VLAN_Marketing[&quot;VLAN 20: Marketing&quot;]
+    Core --&gt; VLAN_Guest[&quot;VLAN 99: Guest&quot;]
+    VLAN_Marketing --&gt;|&quot;Inter-VLAN Traffic&quot;| InternalFW[&quot;Internal Firewall&quot;]
+    InternalFW --&gt;|&quot;Blocks Lateral Movement&quot;| VLAN_HR[&quot;VLAN 10: HR&lt;br/&gt;Sensitive Data&quot;]
+</code></pre>
+<hr>
+<h2>VLANs from a Security Perspective</h2>
+<p>كـ Cybersecurity Professional، الـ VLANs هم أداة مهمة جداً في الـ Defense Strategy. دي أبرز النقاط اللي لازم تعرفها:</p>
+<h3>الـ Principle of Least Privilege على مستوى الشبكة</h3>
+<p>الـ VLANs بتطبّق <strong>Principle of Least Privilege</strong> على مستوى الـ Network Segmentation — يعني كل جهاز يوصل بس للـ Resources اللي هو محتاجها، ومش أكتر من كده.</p>
+<h3>Zero Trust وعلاقته بالـ VLANs</h3>
+<p>في معمارية الـ <strong>Zero Trust</strong>، المبدأ هو &quot;لا تثق في أي حاجة بشكل تلقائي — حتى جوا الشبكة الداخلية&quot;. الـ VLANs بتساعد في تطبيق الجزء الخاص بالـ <strong>Network Segmentation</strong> في Zero Trust.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[Zero Trust Principles] --&gt; B[Verify Explicitly]
+    A --&gt; C[Use Least Privilege]
+    A --&gt; D[Assume Breach]
+
+    D --&gt; E[Network Segmentation]
+    E --&gt; F[VLANs]
+    F --&gt; G[Limit Lateral Movement]
+    F --&gt; H[Isolate Critical Assets]
+    F --&gt; I[Apply Granular Policies]
+</code></pre>
+<h3>الـ Defense in Depth والـ VLANs</h3>
+<p>الـ VLANs هم layer واحدة في مفهوم <strong>Defense in Depth</strong> — وهو المفهوم اللي بيقول إن الحماية لازم تبقى على طبقات متعددة:</p>
+<pre><code class="language-mermaid">graph TD
+    L1[Perimeter Firewall - Layer 1]
+    L2[Network Segmentation with VLANs - Layer 2]
+    L3[Host-Based Firewalls - Layer 3]
+    L4[Endpoint Detection and Response - Layer 4]
+    L5[Application Security - Layer 5]
+    L6[Data Encryption - Layer 6]
+
+    L1 --&gt; L2 --&gt; L3 --&gt; L4 --&gt; L5 --&gt; L6
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+الـ VLANs مش &quot;Silver Bullet&quot; — هم بيحموا من الـ Lateral Movement على مستوى الـ Layer 2، لكن لو الـ Router أو الـ Firewall اللي بيتحكم في الـ Inter-VLAN Traffic بيه Misconfiguration أو Vulnerability، الـ Attacker ممكن يعدّي بينهم. لازم دايماً يكون فيه Monitoring وـ Logging على الـ Inter-VLAN Traffic.</p>
+</blockquote>
+<hr>
+<h2>VLAN Tagging — IEEE 802.1Q</h2>
+<p>عشان الـ VLANs تشتغل على الـ Trunk Links (الوصلات اللي بتشيل Traffic من أكتر من VLAN)، لازم يكون في طريقة لتمييز الـ Traffic — وده اللي بيعمله الـ <strong>VLAN Tagging</strong> بمعيار <strong>IEEE 802.1Q</strong>.</p>
+<h3>إيه هو الـ VLAN Tag؟</h3>
+<p>لما Frame بتتحرك على <strong>Trunk Link</strong>، الـ Switch بيضيف <strong>4 bytes</strong> في الـ Ethernet Header بيسميه الـ 802.1Q Tag. الـ Tag ده بيحتوي على:</p>
+<table>
+<thead>
+<tr>
+<th>الحقل</th>
+<th>الحجم</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>TPID</strong> (Tag Protocol Identifier)</td>
+<td>16 bits</td>
+<td>قيمته ثابتة <code>0x8100</code> — بتقول للـ Switch إن الـ Frame ده متاغ</td>
+</tr>
+<tr>
+<td><strong>PCP</strong> (Priority Code Point)</td>
+<td>3 bits</td>
+<td>بيحدد الـ Priority للـ QoS</td>
+</tr>
+<tr>
+<td><strong>DEI</strong> (Drop Eligible Indicator)</td>
+<td>1 bit</td>
+<td>بيحدد لو الـ Frame ممكن يتحذف لو في Congestion</td>
+</tr>
+<tr>
+<td><strong>VID</strong> (VLAN Identifier)</td>
+<td>12 bits</td>
+<td>رقم الـ VLAN من 1 لـ 4094</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">graph LR
+    subgraph Ethernet_Frame[&quot;Ethernet Frame with 802.1Q Tag&quot;]
+        DA[Destination MAC&lt;br&gt;6 bytes]
+        SA[Source MAC&lt;br&gt;6 bytes]
+        TAG[&quot;802.1Q Tag&lt;br&gt;4 bytes&lt;br&gt;TPID + PCP + DEI + VID&quot;]
+        ET[EtherType&lt;br&gt;2 bytes]
+        DATA[Data / Payload]
+        FCS[FCS&lt;br&gt;4 bytes]
+    end
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+الـ <strong>Native VLAN</strong> هو الـ VLAN الوحيد اللي Traffic بتاعه بيتبعت على الـ Trunk Link <strong>من غير</strong> Tag. بـ Default على Cisco Switches، الـ Native VLAN رقمه 1. ده مهم من ناحية Security لأنه بيكون مصدر لـ Attack اسمه VLAN Hopping.</p>
+</blockquote>
+<hr>
+<h2>Types of VLAN Ports</h2>
+<p>في نوعين أساسيين من الـ Ports على الـ Switch:</p>
+<h3>Access Port</h3>
+<ul>
+<li>بيتكلم مع جهاز نهائي زي PC أو Printer</li>
+<li>بينتمي لـ VLAN واحد بس</li>
+<li>الـ Traffic بيتبعت من غير Tag (الجهاز مش محتاج يعرف هو في أنهي VLAN)</li>
+</ul>
+<pre><code>[PC] ──── Access Port (VLAN 10) ──── [Switch]
+</code></pre>
+<h3>Trunk Port</h3>
+<ul>
+<li>بيربط Switch بـ Switch أو Switch بـ Router</li>
+<li>بيشيل Traffic من أكتر من VLAN في نفس الوقت</li>
+<li>الـ Traffic بيتبعت مع الـ 802.1Q Tag عشان الجهاز التاني يعرف الـ Frame ده تابع لأنهي VLAN</li>
+</ul>
+<pre><code>[Switch A] ──── Trunk Port (All VLANs) ──── [Switch B]
+</code></pre>
+<pre><code class="language-mermaid">graph TD
+    SW1[Switch 1]
+    SW2[Switch 2]
+    ROUTER[Router - Inter VLAN Routing]
+
+    PC1[PC - VLAN 10] -- Access Port --&gt; SW1
+    PC2[PC - VLAN 20] -- Access Port --&gt; SW1
+    PC3[PC - VLAN 10] -- Access Port --&gt; SW2
+    PC4[PC - VLAN 30] -- Access Port --&gt; SW2
+
+    SW1 -- Trunk Port - Tagged --&gt; SW2
+    SW1 -- Trunk Port - Tagged --&gt; ROUTER
+    SW2 -- Trunk Port - Tagged --&gt; ROUTER
+</code></pre>
+<hr>
+<h2>Common VLAN Attacks</h2>
+<p>كـ Security Professional، لازم تكون عارف الـ Attacks اللي ممكن تستهدف الـ VLANs:</p>
+<h3>1. VLAN Hopping</h3>
+<p>الـ <strong>VLAN Hopping</strong> هو هجوم بيخلي الـ Attacker يتحرك من VLAN لـ VLAN تاني من غير ما يعدي من Router أو Firewall.</p>
+<p>فيه طريقتين:</p>
+<h4>Switch Spoofing</h4>
+<p>الـ Attacker بيخلي جهازه يتصرف كـ Switch ويفاوض على Trunk Link مع الـ Switch الحقيقي — فبيقدر يوصل للـ Traffic من كل الـ VLANs.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant ATK as Attacker Device
+    participant SW as Switch
+    participant VLAN20 as VLAN 20 - Finance
+
+    ATK-&gt;&gt;SW: Sends DTP (Dynamic Trunking Protocol) Frames
+    SW-&gt;&gt;ATK: Accepts and Establishes Trunk Link
+    ATK-&gt;&gt;VLAN20: Now receives all VLANs traffic including VLAN 20
+</code></pre>
+<h4>Double Tagging</h4>
+<p>الـ Attacker بيبعت Frame فيه <strong>تاجين</strong> — التاج الأول للـ Native VLAN، والتاج التاني للـ VLAN المستهدف. الـ Switch بيشيل التاج الأول (Native VLAN Tag) ويبعت الـ Frame للـ VLAN التاني.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant ATK as Attacker - VLAN 1 Native
+    participant SW1 as Switch 1
+    participant SW2 as Switch 2
+    participant TARGET as Target - VLAN 30
+
+    ATK-&gt;&gt;SW1: Frame with Double Tag [VLAN1][VLAN30]
+    SW1-&gt;&gt;SW1: Strips outer tag - VLAN 1 - Native
+    SW1-&gt;&gt;SW2: Forwards frame with inner tag [VLAN30]
+    SW2-&gt;&gt;TARGET: Delivers to VLAN 30
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+الـ Double Tagging Attack <strong>One-Way فقط</strong> — الـ Attacker يقدر يبعت لـ VLAN التاني لكن مش هيقدر يستقبل الـ Response مباشرة. على الرغم من كده، لو استخدمه مع Attack تاني زي الـ DoS ممكن يبقى خطير.</p>
+</blockquote>
+<h3>2. الحماية من VLAN Attacks</h3>
+<table>
+<thead>
+<tr>
+<th>الإجراء</th>
+<th>الهدف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>تعطيل DTP</strong> على كل Access Ports</td>
+<td>يمنع الـ Switch Spoofing</td>
+</tr>
+<tr>
+<td><strong>تغيير الـ Native VLAN</strong> لـ VLAN غير مستخدم (مثلاً VLAN 999)</td>
+<td>يمنع الـ Double Tagging</td>
+</tr>
+<tr>
+<td><strong>تفعيل Port Security</strong></td>
+<td>يمنع أجهزة غير معروفة من الاتصال</td>
+</tr>
+<tr>
+<td><strong>استخدام Private VLANs</strong></td>
+<td>يعزل الأجهزة حتى جوا نفس الـ VLAN</td>
+</tr>
+<tr>
+<td><strong>Monitoring الـ Trunk Ports</strong></td>
+<td>للكشف عن أي Trunk Negotiation غير متوقع</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+دايماً غيّر الـ Native VLAN من الـ Default (VLAN 1) لـ VLAN مش بيستخدمه أي جهاز. وعطّل الـ DTP على كل البورتات اللي مش Trunk Ports فعلاً. الـ Best Practice هو تعمل كل Ports بـ Hardcoded Mode (إما Access وإما Trunk) بدل ما تسيبها في الـ Dynamic Mode.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>ملخص الـ VLANs</h3>
+<ul>
+<li><p>الـ <strong>VLAN (Virtual LAN)</strong> هو طريقة لتقسيم الشبكة الفيزيائية لشبكات منطقية منفصلة على مستوى الـ <strong>Layer 2</strong>.</p>
+</li>
+<li><p>بيتم إنشاؤه من قِبَل <strong>Network Administrators</strong>، لكن الـ <strong>Security Team</strong> هو اللي بيستفيد منه في تأمين الشبكة وتطبيق الـ Policies.</p>
+</li>
+<li><p>أهم فايدة من ناحية الـ Security هو منع الـ <strong>Lateral Movement</strong> — لو Attacker اخترق جهاز في VLAN، هو محاصر فيه ومش قادر ينتقل للـ VLANs التانية بسهولة.</p>
+</li>
+<li><p>الـ VLANs بتسهّل تطبيق <strong>Policies مختلفة</strong> على Departments مختلفة — Firewall Rules، QoS، ACLs، DHCP Scopes.</p>
+</li>
+<li><p>الـ <strong>802.1Q Tagging</strong> هو المعيار المستخدم لتمييز الـ VLAN Traffic على الـ Trunk Links.</p>
+</li>
+<li><p>الـ Ports نوعين: <strong>Access Ports</strong> (لجهاز نهائي واحد VLAN) و<strong>Trunk Ports</strong> (للـ Switches والـ Routers وبتشيل كل الـ VLANs).</p>
+</li>
+<li><p>أشهر Attack على الـ VLANs هو الـ <strong>VLAN Hopping</strong> وبيتم بطريقتين: <strong>Switch Spoofing</strong> و<strong>Double Tagging</strong> — والحل هو تعطيل الـ DTP وتغيير الـ Native VLAN.</p>
+</li>
+<li><p>الـ Firewall مش واحد بس على حدود الإنترنت: الـ <strong>Internal Firewalls</strong> بين الـ VLANs هي اللي بتتحكم في الـ Inter-VLAN Traffic وبتوقف الـ Lateral Movement.</p>
+</li>
+<li><p>الـ VLANs هم جزء مهم من <strong>Defense in Depth</strong> و<strong>Zero Trust Architecture</strong>، لكنهم مش بديل كامل عن الـ Firewall والـ Monitoring.</p>
+</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You will understand what a VLAN is and why it is used, how it works together with internal firewalls to segment the network and prevent attackers from moving laterally, and how, as a Cybersecurity Professional, you can use it to secure the network.</p>
+</blockquote>
+<hr>
+<h1>VLANs &amp; Network Segmentation</h1>
+
+<hr>
+<h2>What is a VLAN?</h2>
+<p><strong>VLAN</strong> stands for <strong>Virtual Local Area Network</strong>. It is a way to divide a single physical network into multiple logical networks that are independent of each other.</p>
+<p>Imagine you have one <strong>Switch</strong> with 24 ports. Instead of all the devices connected to it being on the same network and talking to each other freely, a VLAN lets you say:</p>
+<ul>
+<li>Ports 1 to 8 → VLAN 10 (for example, for HR)</li>
+<li>Ports 9 to 16 → VLAN 20 (for Engineering)</li>
+<li>Ports 17 to 24 → VLAN 30 (for Finance)</li>
+</ul>
+<p>Each VLAN is now a separate <strong>Broadcast Domain</strong>, meaning devices in VLAN 10 can&#39;t see or talk to devices in VLAN 20 unless a router or Layer 3 switch explicitly allows it.</p>
+<pre><code>Physical Network (One Switch)
+┌─────────────────────────────────────┐
+│                                     │
+│  [HR PC]   [HR PC]   [HR Printer]   │  ← VLAN 10
+│                                     │
+│  [Dev PC]  [Dev PC]  [Dev Server]   │  ← VLAN 20
+│                                     │
+│  [Fin PC]  [Fin PC]  [Fin DB]       │  ← VLAN 30
+│                                     │
+└─────────────────────────────────────┘
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+VLANs are created at <strong>Layer 2 (Data Link Layer)</strong> of the OSI Model. The switch manages the VLAN, not the router. If you want communication to pass between VLANs, you need to set up <strong>Inter-VLAN Routing</strong> using a router or a Layer 3 switch.</p>
+</blockquote>
+<hr>
+<h2>Why VLANs Exist — The Problem They Solve</h2>
+<h3>The Problem Without VLANs</h3>
+<p>Imagine a large company with 500 devices all on the same network (a flat network). The problems you would face:</p>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Broadcast Storms</strong></td>
+<td>Every broadcast a device sends reaches 499 other devices, which overloads the network</td>
+</tr>
+<tr>
+<td><strong>Security Risk</strong></td>
+<td>If an attacker gets into one device, they can easily see all the other devices</td>
+</tr>
+<tr>
+<td><strong>No Policy Control</strong></td>
+<td>It&#39;s hard to apply different rules to different departments</td>
+</tr>
+<tr>
+<td><strong>Scalability Issues</strong></td>
+<td>The more devices you add, the more broadcasts there are and the slower the network gets</td>
+</tr>
+</tbody></table>
+<h3>The Solution with VLANs</h3>
+<p>VLANs solve all of these problems by:</p>
+<ul>
+<li><strong>Shrinking the Broadcast Domain</strong> — each VLAN has its own broadcast domain</li>
+<li><strong>Isolating traffic</strong> — devices in different VLANs don&#39;t see each other automatically</li>
+<li><strong>Applying policies</strong> — you can apply different firewall rules or QoS to each VLAN</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+VLANs are created by <strong>Network Administrators</strong>, not Cybersecurity Professionals, but the Security Team benefits from them greatly when securing the network. The role of Security here is to design the segmentation strategy and the policies, and the role of the Network Admin is to implement them.</p>
+</blockquote>
+<hr>
+<h2>How VLANs Work</h2>
+<p>A VLAN works by assigning each <strong>Port</strong> on the switch to a specific VLAN. The switch then knows which broadcast domain any traffic coming from that port belongs to.</p>
+<pre><code class="language-mermaid">graph TD
+    A[Switch] --&gt; B[Port 1 - VLAN 10]
+    A --&gt; C[Port 2 - VLAN 10]
+    A --&gt; D[Port 3 - VLAN 20]
+    A --&gt; E[Port 4 - VLAN 20]
+    A --&gt; F[Port 5 - VLAN 30]
+
+    B --&gt; G[HR Laptop]
+    C --&gt; H[HR PC]
+    D --&gt; I[Dev Laptop]
+    E --&gt; J[Dev Server]
+    F --&gt; K[Finance PC]
+
+    G &lt;--&gt;|Same VLAN - Can Communicate| H
+    I &lt;--&gt;|Same VLAN - Can Communicate| J
+    G -. &quot;Different VLANs - Blocked&quot; .-&gt; I
+    G -. &quot;Different VLANs - Blocked&quot; .-&gt; K
+</code></pre>
+<p>The switch treats each VLAN as a completely separate network at Layer 2. Traffic from VLAN 10 doesn&#39;t pass to VLAN 20 unless a router allows it.</p>
+<hr>
+<h2>VLANs and Network Segmentation</h2>
+<p><strong>Network Segmentation</strong> is the concept of dividing the network into smaller parts to limit the spread of damage if a breach occurs. VLANs are the most common tool used to achieve segmentation at Layer 2.</p>
+<h3>Lateral Movement and How VLANs Prevent It</h3>
+<p><strong>Lateral Movement</strong> is when an attacker gets into a device on your network and starts moving from it to other devices inside the same network to reach more important assets, such as a Domain Controller or a Database Server.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Without_VLANs[&quot;Flat Network - No VLANs&quot;]
+        ATK1[Attacker] --&gt;|Compromised| PC1[HR PC]
+        PC1 --&gt;|Lateral Move| DB1[Finance DB]
+        PC1 --&gt;|Lateral Move| SRV1[Dev Server]
+        PC1 --&gt;|Lateral Move| DC1[Domain Controller]
+    end
+
+    subgraph With_VLANs[&quot;Segmented Network - With VLANs&quot;]
+        ATK2[Attacker] --&gt;|Compromised| PC2[HR PC - VLAN 10]
+        PC2 -. &quot;Blocked by VLAN&quot; .-&gt; DB2[Finance DB - VLAN 30]
+        PC2 -. &quot;Blocked by VLAN&quot; .-&gt; SRV2[Dev Server - VLAN 20]
+        PC2 -. &quot;Blocked by VLAN&quot; .-&gt; DC2[Domain Controller - VLAN 40]
+    end
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+VLANs significantly reduce the <strong>Attack Surface</strong>. If the attacker compromises a device in VLAN 10, they are trapped inside that VLAN and can&#39;t reach the other VLANs unless there is a misconfiguration or they use an attack such as VLAN Hopping.</p>
+</blockquote>
+<h3>A Practical Example of Segmentation</h3>
+<p>In a typical enterprise environment, segmentation looks like this:</p>
+<pre><code class="language-mermaid">graph TD
+    INTERNET[Internet] --&gt; FW[Firewall]
+    FW --&gt; ROUTER[Core Router / L3 Switch]
+
+    ROUTER --&gt; VLAN10[VLAN 10 - HR]
+    ROUTER --&gt; VLAN20[VLAN 20 - Engineering]
+    ROUTER --&gt; VLAN30[VLAN 30 - Finance]
+    ROUTER --&gt; VLAN40[VLAN 40 - Management]
+    ROUTER --&gt; VLAN50[VLAN 50 - DMZ / Servers]
+    ROUTER --&gt; VLAN99[VLAN 99 - IoT Devices]
+
+    VLAN10 --&gt; HR1[HR Workstations]
+    VLAN20 --&gt; DEV1[Dev Machines]
+    VLAN30 --&gt; FIN1[Finance Terminals]
+    VLAN40 --&gt; MGT1[Admin Machines]
+    VLAN50 --&gt; SRV1[Web Servers / Mail]
+    VLAN99 --&gt; IOT1[Cameras / Printers]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+It is a best practice to put IoT devices in a separate VLAN, because most of them have vulnerabilities and aren&#39;t updated regularly. If a camera gets compromised, for example, it stays isolated from the rest of the network.</p>
+</blockquote>
+<hr>
+<h2>VLANs and Policy Enforcement</h2>
+<p>One of the biggest advantages of VLANs is that they let you easily apply <strong>different policies</strong> to different teams.</p>
+<h3>What Policies Can You Apply to Each VLAN?</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Firewall Rules</strong></td>
+<td>VLAN 10 (HR) can reach the Internet, while VLAN 30 (Finance) is only allowed to reach specific IPs</td>
+</tr>
+<tr>
+<td><strong>QoS (Quality of Service)</strong></td>
+<td>The VoIP VLAN gets higher bandwidth priority</td>
+</tr>
+<tr>
+<td><strong>Access Control Lists (ACLs)</strong></td>
+<td>VLAN 20 (Engineering) can only reach the Dev Servers, not the Finance DB</td>
+</tr>
+<tr>
+<td><strong>DHCP Scope</strong></td>
+<td>Each VLAN gets a different range of IPs</td>
+</tr>
+<tr>
+<td><strong>Monitoring &amp; Logging</strong></td>
+<td>The servers&#39; VLAN is monitored more closely than the regular employees&#39; VLAN</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">graph LR
+    subgraph Policies[&quot;Policy Enforcement per VLAN&quot;]
+        FW[Firewall / ACL Engine]
+
+        FW --&gt;|Full Internet Access| V10[VLAN 10 - HR]
+        FW --&gt;|Restricted to Dev Servers| V20[VLAN 20 - Engineering]
+        FW --&gt;|Internal Only| V30[VLAN 30 - Finance]
+        FW --&gt;|No Internet - Local Only| V99[VLAN 99 - IoT]
+    end
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+VLANs provide the segmentation, but the policies themselves are applied on the router or the firewall that controls Inter-VLAN Traffic. In other words, the VLAN defines &quot;who is grouped with whom,&quot; and the firewall defines &quot;who can talk to whom&quot; when traffic crosses from one VLAN to another.</p>
+</blockquote>
+<hr>
+<h2>Internal Firewalls Between VLANs</h2>
+<p>There&#39;s a very common misconception we need to correct: most people believe there&#39;s <strong>only one firewall</strong> in the company, the big one facing the internet. It&#39;s true that this firewall is the biggest and most important one, because it&#39;s the first line of defense against the entire outside world, but it&#39;s <strong>not the only one</strong>.</p>
+<p>Firewalls are also placed <strong>inside</strong> the organization itself, between VLANs, to control Inter-VLAN traffic. That is what makes segmentation real: the VLAN divides the network, and the internal firewall decides who is allowed to cross from one segment to another.</p>
+<h3>A Practical Example</h3>
+<p>Imagine your company has a <strong>Marketing</strong> team and an <strong>HR</strong> team. The HR department handles highly sensitive data, such as salaries, employees&#39; personal data, and medical information. The Marketing department handles social media posts and advertising campaigns.</p>
+<p>You don&#39;t want someone on the Marketing network to be able to casually browse the HR servers, right?</p>
+<p>That&#39;s why you put a <strong>Firewall</strong> between the Marketing network segment and the HR network segment.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Now, even if a hacker compromises a laptop belonging to the Marketing department, they&#39;ll hit a wall (literally) when they try to <strong>move sideways</strong> into the HR network.</p>
+</blockquote>
+<h3>Why This Matters for the SOC</h3>
+<p>This process is called <strong>Lateral Movement Prevention</strong>, and it&#39;s a very big topic in cybersecurity, because attackers often get in through a single weak point and then try to move around internally in the network to reach more valuable targets.</p>
+<blockquote>
+<p>[!WARNING]
+A single weak point of compromise (such as an employee&#39;s laptop in a non-sensitive department) can become a very dangerous launching point for the attacker if the network as a whole isn&#39;t properly <strong>segmented</strong>. Segmentation turns a breach from a &quot;total disaster&quot; into an &quot;incident contained to a single zone.&quot;</p>
+</blockquote>
+<p>As a <strong>SOC</strong> analyst, understanding this topic in depth is very important, because a large share of the <strong>alerts</strong> and investigations you&#39;ll work on will involve <strong>firewall logs</strong>.</p>
+<pre><code class="language-mermaid">flowchart TB
+    Internet[&quot;Internet&lt;br/&gt;Public, Untrusted&quot;] --&gt; EdgeFW[&quot;Internet-Facing Firewall&lt;br/&gt;First Line of Defense&quot;]
+    EdgeFW --&gt; Core[&quot;Core Switch&lt;br/&gt;Multiple VLANs&quot;]
+    Core --&gt; VLAN_Marketing[&quot;VLAN 20: Marketing&quot;]
+    Core --&gt; VLAN_Guest[&quot;VLAN 99: Guest&quot;]
+    VLAN_Marketing --&gt;|&quot;Inter-VLAN Traffic&quot;| InternalFW[&quot;Internal Firewall&quot;]
+    InternalFW --&gt;|&quot;Blocks Lateral Movement&quot;| VLAN_HR[&quot;VLAN 10: HR&lt;br/&gt;Sensitive Data&quot;]
+</code></pre>
+<hr>
+<h2>VLANs from a Security Perspective</h2>
+<p>As a Cybersecurity Professional, VLANs are a very important tool in your defense strategy. These are the key points you need to know:</p>
+<h3>The Principle of Least Privilege at the Network Level</h3>
+<p>VLANs apply the <strong>Principle of Least Privilege</strong> at the level of network segmentation, meaning each device can reach only the resources it needs and nothing more.</p>
+<h3>Zero Trust and Its Relationship to VLANs</h3>
+<p>In a <strong>Zero Trust</strong> architecture, the principle is &quot;don&#39;t trust anything automatically, even inside the internal network.&quot; VLANs help implement the <strong>Network Segmentation</strong> part of Zero Trust.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[Zero Trust Principles] --&gt; B[Verify Explicitly]
+    A --&gt; C[Use Least Privilege]
+    A --&gt; D[Assume Breach]
+
+    D --&gt; E[Network Segmentation]
+    E --&gt; F[VLANs]
+    F --&gt; G[Limit Lateral Movement]
+    F --&gt; H[Isolate Critical Assets]
+    F --&gt; I[Apply Granular Policies]
+</code></pre>
+<h3>Defense in Depth and VLANs</h3>
+<p>VLANs are a single layer in the concept of <strong>Defense in Depth</strong>, the idea that protection must be built in multiple layers:</p>
+<pre><code class="language-mermaid">graph TD
+    L1[Perimeter Firewall - Layer 1]
+    L2[Network Segmentation with VLANs - Layer 2]
+    L3[Host-Based Firewalls - Layer 3]
+    L4[Endpoint Detection and Response - Layer 4]
+    L5[Application Security - Layer 5]
+    L6[Data Encryption - Layer 6]
+
+    L1 --&gt; L2 --&gt; L3 --&gt; L4 --&gt; L5 --&gt; L6
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+VLANs are not a &quot;Silver Bullet.&quot; They protect against Lateral Movement at Layer 2, but if the router or the firewall that controls Inter-VLAN Traffic has a misconfiguration or a vulnerability, the attacker can cross between them. There must always be monitoring and logging of Inter-VLAN Traffic.</p>
+</blockquote>
+<hr>
+<h2>VLAN Tagging — IEEE 802.1Q</h2>
+<p>For VLANs to work over Trunk Links (the links that carry traffic from more than one VLAN), there has to be a way to distinguish the traffic, and that is what <strong>VLAN Tagging</strong> does using the <strong>IEEE 802.1Q</strong> standard.</p>
+<h3>What Is a VLAN Tag?</h3>
+<p>When a frame moves over a <strong>Trunk Link</strong>, the switch adds <strong>4 bytes</strong> to the Ethernet header, called the 802.1Q Tag. This tag contains:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Size</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>TPID</strong> (Tag Protocol Identifier)</td>
+<td>16 bits</td>
+<td>Its value is fixed at <code>0x8100</code>, telling the switch that this frame is tagged</td>
+</tr>
+<tr>
+<td><strong>PCP</strong> (Priority Code Point)</td>
+<td>3 bits</td>
+<td>Sets the priority for QoS</td>
+</tr>
+<tr>
+<td><strong>DEI</strong> (Drop Eligible Indicator)</td>
+<td>1 bit</td>
+<td>Indicates whether the frame can be dropped if there is congestion</td>
+</tr>
+<tr>
+<td><strong>VID</strong> (VLAN Identifier)</td>
+<td>12 bits</td>
+<td>The VLAN number, from 1 to 4094</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">graph LR
+    subgraph Ethernet_Frame[&quot;Ethernet Frame with 802.1Q Tag&quot;]
+        DA[Destination MAC&lt;br&gt;6 bytes]
+        SA[Source MAC&lt;br&gt;6 bytes]
+        TAG[&quot;802.1Q Tag&lt;br&gt;4 bytes&lt;br&gt;TPID + PCP + DEI + VID&quot;]
+        ET[EtherType&lt;br&gt;2 bytes]
+        DATA[Data / Payload]
+        FCS[FCS&lt;br&gt;4 bytes]
+    end
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+The <strong>Native VLAN</strong> is the only VLAN whose traffic is sent over the Trunk Link <strong>without</strong> a tag. By default on Cisco switches, the Native VLAN is number 1. This matters for security because it is the source of an attack called VLAN Hopping.</p>
+</blockquote>
+<hr>
+<h2>Types of VLAN Ports</h2>
+<p>There are two main types of ports on a switch:</p>
+<h3>Access Port</h3>
+<ul>
+<li>Connects to an end device such as a PC or a printer</li>
+<li>Belongs to only one VLAN</li>
+<li>Traffic is sent without a tag (the device doesn&#39;t need to know which VLAN it&#39;s in)</li>
+</ul>
+<pre><code>[PC] ──── Access Port (VLAN 10) ──── [Switch]
+</code></pre>
+<h3>Trunk Port</h3>
+<ul>
+<li>Connects a switch to a switch, or a switch to a router</li>
+<li>Carries traffic from more than one VLAN at the same time</li>
+<li>Traffic is sent with the 802.1Q Tag so the other device knows which VLAN the frame belongs to</li>
+</ul>
+<pre><code>[Switch A] ──── Trunk Port (All VLANs) ──── [Switch B]
+</code></pre>
+<pre><code class="language-mermaid">graph TD
+    SW1[Switch 1]
+    SW2[Switch 2]
+    ROUTER[Router - Inter VLAN Routing]
+
+    PC1[PC - VLAN 10] -- Access Port --&gt; SW1
+    PC2[PC - VLAN 20] -- Access Port --&gt; SW1
+    PC3[PC - VLAN 10] -- Access Port --&gt; SW2
+    PC4[PC - VLAN 30] -- Access Port --&gt; SW2
+
+    SW1 -- Trunk Port - Tagged --&gt; SW2
+    SW1 -- Trunk Port - Tagged --&gt; ROUTER
+    SW2 -- Trunk Port - Tagged --&gt; ROUTER
+</code></pre>
+<hr>
+<h2>Common VLAN Attacks</h2>
+<p>As a Security Professional, you need to know the attacks that can target VLANs:</p>
+<h3>1. VLAN Hopping</h3>
+<p><strong>VLAN Hopping</strong> is an attack that lets the attacker move from one VLAN to another without passing through a router or a firewall.</p>
+<p>There are two methods:</p>
+<h4>Switch Spoofing</h4>
+<p>The attacker makes their device act like a switch and negotiate a Trunk Link with the real switch, which lets them reach the traffic of all the VLANs.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant ATK as Attacker Device
+    participant SW as Switch
+    participant VLAN20 as VLAN 20 - Finance
+
+    ATK-&gt;&gt;SW: Sends DTP (Dynamic Trunking Protocol) Frames
+    SW-&gt;&gt;ATK: Accepts and Establishes Trunk Link
+    ATK-&gt;&gt;VLAN20: Now receives all VLANs traffic including VLAN 20
+</code></pre>
+<h4>Double Tagging</h4>
+<p>The attacker sends a frame with <strong>two tags</strong>: the first tag is for the Native VLAN, and the second tag is for the target VLAN. The switch strips the first tag (the Native VLAN Tag) and sends the frame to the other VLAN.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant ATK as Attacker - VLAN 1 Native
+    participant SW1 as Switch 1
+    participant SW2 as Switch 2
+    participant TARGET as Target - VLAN 30
+
+    ATK-&gt;&gt;SW1: Frame with Double Tag [VLAN1][VLAN30]
+    SW1-&gt;&gt;SW1: Strips outer tag - VLAN 1 - Native
+    SW1-&gt;&gt;SW2: Forwards frame with inner tag [VLAN30]
+    SW2-&gt;&gt;TARGET: Delivers to VLAN 30
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+The Double Tagging Attack is <strong>One-Way only</strong>: the attacker can send to the other VLAN but can&#39;t receive the response directly. Even so, it can be dangerous when combined with another attack such as DoS.</p>
+</blockquote>
+<h3>2. Protecting Against VLAN Attacks</h3>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Goal</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Disable DTP</strong> on all Access Ports</td>
+<td>Prevents Switch Spoofing</td>
+</tr>
+<tr>
+<td><strong>Change the Native VLAN</strong> to an unused VLAN (for example, VLAN 999)</td>
+<td>Prevents Double Tagging</td>
+</tr>
+<tr>
+<td><strong>Enable Port Security</strong></td>
+<td>Prevents unknown devices from connecting</td>
+</tr>
+<tr>
+<td><strong>Use Private VLANs</strong></td>
+<td>Isolates devices even within the same VLAN</td>
+</tr>
+<tr>
+<td><strong>Monitor the Trunk Ports</strong></td>
+<td>Detects any unexpected Trunk Negotiation</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Always change the Native VLAN from the default (VLAN 1) to a VLAN that no device uses, and disable DTP on all ports that aren&#39;t actually Trunk Ports. The best practice is to set every port to a hardcoded mode (either Access or Trunk) instead of leaving it in Dynamic Mode.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>VLAN Summary</h3>
+<ul>
+<li><p>A <strong>VLAN (Virtual LAN)</strong> is a way to divide the physical network into separate logical networks at <strong>Layer 2</strong>.</p>
+</li>
+<li><p>It is created by <strong>Network Administrators</strong>, but the <strong>Security Team</strong> is the one that benefits from it to secure the network and apply policies.</p>
+</li>
+<li><p>The most important security benefit is preventing <strong>Lateral Movement</strong>: if an attacker compromises a device in a VLAN, they are trapped in it and can&#39;t easily move to the other VLANs.</p>
+</li>
+<li><p>VLANs make it easy to apply <strong>different policies</strong> to different departments: Firewall Rules, QoS, ACLs, DHCP Scopes.</p>
+</li>
+<li><p><strong>802.1Q Tagging</strong> is the standard used to distinguish VLAN traffic on Trunk Links.</p>
+</li>
+<li><p>There are two types of ports: <strong>Access Ports</strong> (for a single end device in one VLAN) and <strong>Trunk Ports</strong> (for switches and routers, carrying all the VLANs).</p>
+</li>
+<li><p>The most well-known attack on VLANs is <strong>VLAN Hopping</strong>, which is carried out in two ways: <strong>Switch Spoofing</strong> and <strong>Double Tagging</strong>. The fix is to disable DTP and change the Native VLAN.</p>
+</li>
+<li><p>The firewall isn&#39;t only at the internet edge: <strong>internal firewalls</strong> between VLANs control Inter-VLAN traffic and stop lateral movement.</p>
+</li>
+<li><p>VLANs are an important part of <strong>Defense in Depth</strong> and <strong>Zero Trust Architecture</strong>, but they are not a complete replacement for the firewall and monitoring.</p>
+</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/email-security-spf-dkim-and-dmarc/"><small>Previous</small>Email Security — SPF, DKIM &amp; DMARC</a>
+        <a class="next" href="notes/intro/dmz/"><small>Next</small>DMZ</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDNs, Multi-Server Pages &amp; the Full Page Load | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand that the single page you see in your browser is actually the result of several different servers working together, you&#39;ll learn the…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/cdns-multi-server-pages-and-the-full-page-load/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/cdns-multi-server-pages-and-the-full-page-load/">
+<meta property="og:title" content="CDNs, Multi-Server Pages &amp; the Full Page Load | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand that the single page you see in your browser is actually the result of several different servers working together, you&#39;ll learn the…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/cdns-multi-server-pages-and-the-full-page-load.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CDNs, Multi-Server Pages &amp; the Full Page Load, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"CDNs, Multi-Server Pages & the Full Page Load","description":"You'll understand that the single page you see in your browser is actually the result of several different servers working together, you'll learn the…","url":"https://ammaryasser28.github.io/notes/intro/cdns-multi-server-pages-and-the-full-page-load/","image":"https://ammaryasser28.github.io/og/intro/cdns-multi-server-pages-and-the-full-page-load.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-09-13"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"CDNs, Multi-Server Pages & the Full Page Load","item":"https://ammaryasser28.github.io/notes/intro/cdns-multi-server-pages-and-the-full-page-load/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">CDNs, Multi-Server Pages &amp; the Full Page Load</li></ol></nav>
+      <header class="note-head"><h1>CDNs, Multi-Server Pages &amp; the Full Page Load</h1>
+        <p class="meta">Introduction to Cybersecurity · How the Web &amp; Email Work · Note 27 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CDNs, Multi-Server Pages, and the Full Page Load</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Basic understanding of how websites are built and hosted, HTTP, DNS, and firewall rules</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إن الصفحة الواحدة اللي بتشوفها في متصفحك فعليًا نتيجة تعاون عدة سيرفرات مختلفة، هتتعرف على مفهوم الـ CDN وإزاي بيسرّع تحميل المواقع، وهتشوف ليه فايروول مضبوط يسمح بدومين واحد بس ممكن يكسر موقع كامل.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define a <strong>CDN (Content Delivery Network)</strong> and explain the role of <strong>edge servers</strong>.</li>
+<li>Trace how a browser actually reaches an edge server, from DNS lookup to cache hit or miss.</li>
+<li>Explain why loading a single webpage often means talking to several different servers.</li>
+<li>Explain why allowing only one domain on a firewall is not enough to load a modern website correctly.</li>
+<li>Walk through the complete step-by-step process of loading a real page, from DNS lookup to full rendering.</li>
+</ul>
+
+<h2>What Is a CDN</h2>
+<p><strong>CDN (Content Delivery Network)</strong> هي مجموعة من السيرفرات، بتتسمى <strong>edge servers</strong>، منتشرة في أماكن كتير حوالين العالم.</p>
+<p>بدل ما كل مستخدم يجيب الصور، الفيديو، CSS، أو JS من سيرفر أصلي واحد بعيد (<strong>origin server</strong>)، هو بياخد نسخة مخزّنة مؤقتًا (<strong>cached copy</strong>) من edge server قريب منه.</p>
+<p><strong>النتيجة</strong>: تحميل أسرع، ضغط أقل على السيرفر الأصلي، وموثوقية أفضل.</p>
+<h2>How You Actually Reach an Edge Server</h2>
+<p>العملية بتحصل بالخطوات التالية:</p>
+<ol>
+<li>الـ HTML بتاع الصفحة بيشاور على مورد موجود على دومين الـ CDN، مش الموقع الرئيسي (مثلًا <code>cdn-provider.com/logo.png</code>).</li>
+<li>المتصفح بيدوّر على دومين الـ CDN ده في DNS.</li>
+<li>الـ DNS بتاع الـ CDN &quot;واعي بالموقع&quot; (<strong>location-aware</strong>)، هو مبيرجعش عنوان ثابت واحد. هو بيرجّع أي edge server هو الأقرب أو الأقل ازدحامًا للمتصفح ده دلوقتي.</li>
+<li>المتصفح بيتصل مباشرة بالـ edge server ده.</li>
+<li><strong>Cache Hit</strong>: الـ edge server عنده الملف بالفعل وبيبعته فورًا. <strong>Cache Miss</strong>: هو بيجيب الملف من الأصل مرة واحدة، بيخزّن نسخة، وبعدين بيبعته.</li>
+</ol>
+<h2>Same CDN Domain, Different Answer</h2>
+<blockquote>
+<p>[!IMPORTANT]
+مستخدمين اتنين في أماكن مختلفة (أو في أوقات مختلفة) ممكن يتوجّهوا لـ edge servers مختلفة تمامًا لنفس الطلب بالظبط.</p>
+</blockquote>
+<h2>One Page, Many Servers</h2>
+<p>تحميل صفحة ويب واحدة نادرًا ما بيعني إنك بتكلم سيرفر واحد بس.</p>
+<p>الـ HTML الرئيسي غالبًا جاي من سيرفر الموقع نفسه، مثلًا <code>website.com</code>. لكن الصور، الفيديو، والسكربتات المشار ليها جوه الـ HTML ده غالبًا عايشة على دومين مختلف تمامًا، وأشهر حاجة إنه يكون CDN.</p>
+<h2>Resources Hosted on a Different Domain</h2>
+<p>أحيانًا اللوجو أو الفيديو المشار ليه في الـ HTML مش مستضاف على نفس سيرفر الموقع نفسه.</p>
+<pre><code class="language-html">&lt;img src=&quot;https://cdn-provider.com/logo.png&quot;&gt;
+</code></pre>
+<p>عنصر الصورة (<strong>image tag</strong>) دي بيحتوي على URL كامل بيشاور لدومين مختلف تمامًا. لما المتصفح يقرا العنصر ده، هو بيبعت طلب HTTP منفصل مباشرة لدومين الـ CDN، مش لسيرفر الموقع الرئيسي.</p>
+<blockquote>
+<p>[!TIP]
+ده معناه إن تحميل صفحة واحدة ممكن يتضمن الكلام مع عدة سيرفرات مختلفة، كل واحد مسؤول عن جزء مختلف من المحتوى.</p>
+</blockquote>
+<h2>Why Allowing One Domain Isn&#39;t Enough</h2>
+<p><strong>السيناريو</strong>: فايروول متضبط إنه يسمح بس بـ <code>facebook.com</code>. هل الموقع هيتحمّل بالكامل؟</p>
+<p><strong>اللي فعليًا بيحصل</strong>:</p>
+<ul>
+<li>الـ HTML الرئيسي من <code>facebook.com</code> بيتحمّل تمام، الطلب ده بيطابق الـ rule.</li>
+<li>لكن الصور، السكربتات، الفيديو، واستدعاءات الـ API غالبًا بتتقدّم من دومينات CDN أو دومينات شريكة منفصلة الـ rule أبدًا معدتاش عنها.</li>
+<li>الطلبات دي بتتحظر، فالصفحة بتتحمّل جزئيًا أو بتتكسر.</li>
+</ul>
+<p><strong>ليه ده بيحصل</strong>:</p>
+<ul>
+<li>المواقع الحديثة بتعتمد على أكتر بكتير من دومين واحد: CDNs، APIs، خدمات مصادقة، وأدوات طرف ثالث.</li>
+<li>الدومينات المدعومة بـ CDN ممكن تحل (<strong>resolve</strong>) لعناوين IP مختلفة حسب موقع المستخدم أو حمل السيرفر، فحتى قائمة السماح المبنية على IP مش موثوقة.</li>
+<li>ده السبب اللي بيخلي الفايروولات الحقيقية بتعتمد على فلترة قائمة على الـ URL (<strong>URL/domain-aware filtering</strong>، زي FQDN objects وفئات الدومينات) بدل rule واحدة ثابتة (<strong>hardcoded</strong>).</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>الدرس الأساسي</strong>: السماح بدومين واحد مش معناه السماح بالتطبيق بالكامل اللي بيعتمد عليه.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+ده بالظبط نفس منطق <strong>Default Deny</strong> اللي درسناه قبل كده في مواضيع أمان الشبكات: قاعدة &quot;سمح بس بدومين واحد&quot; بتبان آمنة على الورق، لكنها فعليًا بتكسر التطبيق لأنها متجاهلة كل التبعيات (<strong>dependencies</strong>) الخفية بتاعته.</p>
+</blockquote>
+<h2>Exercise: Trace a Full Page Load</h2>
+<p><strong>السيناريو</strong>: مستخدم بيكتب <code>website.com</code> في متصفحه.</p>
+<ul>
+<li><strong>website.com</strong>: بيستضيف صفحة الـ HTML الرئيسية.</li>
+<li><strong>resources.com</strong>: بيستضيف اللوجو المشار ليه في الـ HTML.</li>
+<li><strong>videos.com</strong>: بيستضيف الفيديو المشار ليه كمان في الـ HTML.</li>
+</ul>
+<p><strong>المهمة</strong>: نشرح خطوة بخطوة إزاي الصفحة بتتحمّل، من الـ DNS لحد الـ rendering الكامل.</p>
+<h2>Step-by-Step Walkthrough</h2>
+<p><strong>الخطوة 1: DNS Lookup</strong></p>
+<p>المتصفح مش عارف عنوان IP بتاع <code>website.com</code>، هو عارف بس اسمه. هو بيبعت استعلام DNS، سائل: &quot;إيه عنوان الـ IP بتاع <code>website.com</code>؟&quot; نظام الـ DNS بيرد بعنوان الـ IP الصحيح.</p>
+<p><strong>الخطوة 2: TCP Connection</strong></p>
+<p>باستخدام عنوان الـ IP ده، المتصفح بيفتح اتصال بسيرفر الويب (عادةً على بورت 443). لو HTTPS مستخدمة، <strong>TLS handshake</strong> كمان بتحصل هنا عشان تشفّر الاتصال.</p>
+<p><strong>الخطوة 3: HTTP GET Request</strong></p>
+<p>المتصفح بيبعت <code>GET / HTTP/1.1</code> لسيرفر <code>website.com</code>، طالب الـ homepage.</p>
+<p><strong>الخطوة 4: Server Response</strong></p>
+<p>السيرفر بيرد بـ <strong>200 OK</strong> وبيبعت ملف الـ HTML (زي <code>index.html</code>).</p>
+<p><strong>الخطوة 5: HTML Parsing Begins</strong></p>
+<p>المتصفح بيبدأ يقرا الـ HTML من فوق لتحت، وبيبني بنية الصفحة.</p>
+<p><strong>الخطوة 6: Logo Request</strong></p>
+<p>المتصفح بيلاقي عنصر <code>&lt;img&gt;</code> بيشاور على لوجو مستضاف على <code>resources.com</code>. ده محتاج DNS lookup جديد لـ <code>resources.com</code>، اتصال TCP جديد، وطلب GET جديد عشان يجيب <code>logo.png</code>. <code>resources.com</code> بيرد بـ <strong>200 OK</strong> وبيانات الصورة.</p>
+<p><strong>الخطوة 7: Video Request</strong></p>
+<p>بنفس الطريقة، المتصفح بيلاقي عنصر فيديو بيشاور على <code>videos.com</code>. DNS lookup تاني، اتصال TCP، وطلب GET بيحصلوا، المرة دي بيجيبوا ملف الفيديو من <code>videos.com</code>.</p>
+<p><strong>الخطوة 8: Parallel Loading</strong></p>
+<p>المتصفحات الحديثة عادةً بتبعت الطلبات المختلفة دي (اللوجو، الفيديو، CSS، السكربتات) في نفس الوقت (<strong>in parallel</strong>) بدل واحد ورا التاني، عشان تحمّل الصفحة أسرع.</p>
+<p><strong>الخطوة 9: Rendering</strong></p>
+<p>كل ما مورد يوصل، المتصفح بيحطه جوه الصفحة، بيعرض النص، بيحدد موقع صورة اللوجو، وبيجهّز مشغّل الفيديو.</p>
+<p><strong>الخطوة 10: Page Fully Loaded</strong></p>
+<p>بمجرد ما كل الموارد المشار ليها تتجاب وتتحط بنجاح، الصفحة بتُعتبر مُرندَرة (<strong>rendered</strong>) بالكامل وجاهزة للمستخدم يتفاعل معاها.</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>الخلاصة الأساسية</strong>: صفحة ويب واحدة مرئية ممكن تتضمن عدة DNS lookups، عدة سيرفرات، وعشرات الطلبات الفردية من نوع HTTP بتحصل وراء الكواليس.</p>
+</blockquote>
+<h2>Multi-Server Page Load Diagram</h2>
+<p>المخطط التالي بيوضح الرحلة الكاملة من كتابة الدومين لحد الـ rendering الكامل للصفحة، عبر السيرفرات المتعددة:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;Browser: DNS Lookup for website.com&quot;] --&gt; B[&quot;TCP Connection + TLS Handshake&quot;]
+    B --&gt; C[&quot;GET Request to website.com&quot;]
+    C --&gt; D[&quot;200 OK: HTML Received&quot;]
+    D --&gt; E[&quot;Browser Parses HTML&quot;]
+    E --&gt; F[&quot;Image Tag Found: resources.com&quot;]
+    E --&gt; G[&quot;Video Tag Found: videos.com&quot;]
+    F --&gt; H[&quot;New DNS Lookup + GET to resources.com&lt;br/&gt;Logo Delivered&quot;]
+    G --&gt; I[&quot;New DNS Lookup + GET to videos.com&lt;br/&gt;Video Delivered&quot;]
+    H --&gt; J[&quot;Rendering: All Resources Placed&quot;]
+    I --&gt; J
+    J --&gt; K[&quot;Page Fully Loaded&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>فهم الـ CDNs، الصفحات متعددة السيرفرات، والرحلة الكاملة لتحميل الصفحة له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>Network Security Engineering</strong>، تصميم قواعد فايروول واعية بالدومين (<strong>domain-aware</strong>) بدل قواعد ثابتة على IP جزء أساسي من تشغيل تطبيقات ويب حديثة بأمان.</li>
+<li>في مجال <strong>SOC</strong>، فهم إن الصفحة الواحدة بتشمل طلبات لعدة دومينات بيساعد في التمييز بين حركة مرور طبيعية ومشبوهة.</li>
+<li>في مجال <strong>Web Application Security</strong>، معرفة التبعيات الخفية للمواقع (CDNs، APIs) جزء أساسي من تقييم سطح الهجوم الكامل لأي تطبيق.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CDN (Content Delivery Network)</strong></td>
+<td>مجموعة سيرفرات منتشرة جغرافيًا لتسريع تسليم المحتوى للمستخدمين.</td>
+</tr>
+<tr>
+<td><strong>Edge Server</strong></td>
+<td>سيرفر تابع لشبكة الـ CDN، أقرب جغرافيًا للمستخدم النهائي.</td>
+</tr>
+<tr>
+<td><strong>Origin Server</strong></td>
+<td>السيرفر الأصلي الذي يحتفظ بالنسخة الأساسية من الملفات قبل تخزينها مؤقتًا على الـ CDN.</td>
+</tr>
+<tr>
+<td><strong>Cache Hit / Cache Miss</strong></td>
+<td>حالة توفر الملف المطلوب مسبقًا على الـ edge server (hit) أو عدم توفره فيتطلب جلبه من الأصل (miss).</td>
+</tr>
+<tr>
+<td><strong>FQDN (Fully Qualified Domain Name)</strong></td>
+<td>الاسم الكامل والمحدد لدومين معين، يُستخدم في قواعد الفايروول الواعية بالدومين.</td>
+</tr>
+<tr>
+<td><strong>URL/Domain-Aware Filtering</strong></td>
+<td>فلترة فايروول تعتمد على اسم الدومين بدلاً من عنوان IP ثابت.</td>
+</tr>
+<tr>
+<td><strong>Rendering</strong></td>
+<td>عملية بناء وعرض الصفحة بصريًا بعد استلام كل مواردها.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>CDN</strong> هي مجموعة <strong>edge servers</strong> منتشرة عالميًا، بتوفر نسخة مخزّنة مؤقتًا من المحتوى قريبة من كل مستخدم، وبتحسّن سرعة التحميل والموثوقية.</li>
+<li>الـ DNS الخاص بالـ CDN &quot;واعي بالموقع&quot;، فنفس الدومين ممكن يرجّع عناوين IP مختلفة لمستخدمين مختلفين.</li>
+<li>تحميل صفحة ويب واحدة نادرًا ما بيعني الكلام مع سيرفر واحد بس، غالبًا فيه دومينات منفصلة للصور، الفيديو، والسكربتات.</li>
+<li>قاعدة فايروول بتسمح بدومين واحد بس (زي <code>facebook.com</code>) مش كافية، لأن التطبيق الحديث بيعتمد على دومينات تبعية متعددة (CDNs، APIs)، وده بيخلي الفلترة القائمة على الدومين (URL-aware) ضرورية بدل الاعتماد على IP ثابت.</li>
+<li>الرحلة الكاملة لتحميل صفحة بتشمل: DNS lookup، اتصال TCP/TLS، طلب GET، استقبال الـ HTML، تحليله (<strong>parsing</strong>)، طلبات إضافية للموارد المرتبطة (صور، فيديو)، تحميل متوازي، ثم الـ rendering النهائي.</li>
+<li>صفحة واحدة مرئية ممكن تخفي وراءها عشرات الطلبات وعدة سيرفرات مختلفة تمامًا.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CDNs, Multi-Server Pages, and the Full Page Load</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Basic understanding of how websites are built and hosted, HTTP, DNS, and firewall rules</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand that the single page you see in your browser is actually the result of several different servers working together, you&#39;ll learn the concept of a CDN and how it speeds up website loading, and you&#39;ll see why a firewall configured to allow only one domain can break an entire website.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define a <strong>CDN (Content Delivery Network)</strong> and explain the role of <strong>edge servers</strong>.</li>
+<li>Trace how a browser actually reaches an edge server, from DNS lookup to cache hit or miss.</li>
+<li>Explain why loading a single webpage often means talking to several different servers.</li>
+<li>Explain why allowing only one domain on a firewall is not enough to load a modern website correctly.</li>
+<li>Walk through the complete step-by-step process of loading a real page, from DNS lookup to full rendering.</li>
+</ul>
+
+<h2>What Is a CDN</h2>
+<p>A <strong>CDN (Content Delivery Network)</strong> is a group of servers, called <strong>edge servers</strong>, spread across many locations around the world.</p>
+<p>Instead of every user fetching images, video, CSS, or JS from a single distant <strong>origin server</strong>, they get a <strong>cached copy</strong> from an edge server close to them.</p>
+<p><strong>The result</strong>: faster loading, less load on the origin server, and better reliability.</p>
+<h2>How You Actually Reach an Edge Server</h2>
+<p>The process happens in the following steps:</p>
+<ol>
+<li>The page&#39;s HTML points to a resource located on the CDN&#39;s domain, not the main website (for example <code>cdn-provider.com/logo.png</code>).</li>
+<li>The browser looks up that CDN domain in DNS.</li>
+<li>The CDN&#39;s DNS is <strong>location-aware</strong>; it doesn&#39;t return a single fixed address. It returns whichever edge server is closest or least congested for that browser right now.</li>
+<li>The browser connects directly to that edge server.</li>
+<li><strong>Cache Hit</strong>: the edge server already has the file and sends it immediately. <strong>Cache Miss</strong>: it fetches the file from the origin once, stores a copy, and then sends it.</li>
+</ol>
+<h2>Same CDN Domain, Different Answer</h2>
+<blockquote>
+<p>[!IMPORTANT]
+Two users in different locations (or at different times) can be directed to completely different edge servers for exactly the same request.</p>
+</blockquote>
+<h2>One Page, Many Servers</h2>
+<p>Loading a single web page rarely means you&#39;re talking to just one server.</p>
+<p>The main HTML usually comes from the website&#39;s own server, for example <code>website.com</code>. But the images, video, and scripts referenced inside that HTML often live on a completely different domain, most commonly a CDN.</p>
+<h2>Resources Hosted on a Different Domain</h2>
+<p>Sometimes the logo or video referenced in the HTML isn&#39;t hosted on the same server as the website itself.</p>
+<pre><code class="language-html">&lt;img src=&quot;https://cdn-provider.com/logo.png&quot;&gt;
+</code></pre>
+<p>This <strong>image tag</strong> contains a full URL pointing to a completely different domain. When the browser reads this element, it sends a separate HTTP request directly to the CDN&#39;s domain, not to the main website&#39;s server.</p>
+<blockquote>
+<p>[!TIP]
+This means loading a single page can involve talking to several different servers, each responsible for a different part of the content.</p>
+</blockquote>
+<h2>Why Allowing One Domain Isn&#39;t Enough</h2>
+<p><strong>The scenario</strong>: a firewall is configured to allow only <code>facebook.com</code>. Will the website load completely?</p>
+<p><strong>What actually happens</strong>:</p>
+<ul>
+<li>The main HTML from <code>facebook.com</code> loads fine; that request matches the rule.</li>
+<li>But the images, scripts, video, and API calls are often served from separate CDN or partner domains that the rule never accounted for.</li>
+<li>Those requests get blocked, so the page loads partially or breaks.</li>
+</ul>
+<p><strong>Why this happens</strong>:</p>
+<ul>
+<li>Modern websites rely on far more than a single domain: CDNs, APIs, authentication services, and third-party tools.</li>
+<li>CDN-backed domains can <strong>resolve</strong> to different IP addresses depending on the user&#39;s location or the server load, so even an IP-based allow list isn&#39;t reliable.</li>
+<li>That&#39;s why real firewalls rely on <strong>URL/domain-aware filtering</strong> (such as FQDN objects and domain categories) instead of a single <strong>hardcoded</strong> rule.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>The key lesson</strong>: allowing a single domain doesn&#39;t mean allowing the entire application that depends on it.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+This is exactly the same logic as <strong>Default Deny</strong>, which we studied earlier in the network security topics: an &quot;allow only one domain&quot; rule looks secure on paper, but in practice it breaks the application because it ignores all of its hidden <strong>dependencies</strong>.</p>
+</blockquote>
+<h2>Exercise: Trace a Full Page Load</h2>
+<p><strong>The scenario</strong>: a user types <code>website.com</code> into their browser.</p>
+<ul>
+<li><strong>website.com</strong>: hosts the main HTML page.</li>
+<li><strong>resources.com</strong>: hosts the logo referenced in the HTML.</li>
+<li><strong>videos.com</strong>: hosts the video, also referenced in the HTML.</li>
+</ul>
+<p><strong>The task</strong>: explain step by step how the page loads, from DNS all the way to full rendering.</p>
+<h2>Step-by-Step Walkthrough</h2>
+<p><strong>Step 1: DNS Lookup</strong></p>
+<p>The browser doesn&#39;t know the IP address of <code>website.com</code>; it only knows its name. It sends a DNS query asking: &quot;What is the IP address of <code>website.com</code>?&quot; The DNS system responds with the correct IP address.</p>
+<p><strong>Step 2: TCP Connection</strong></p>
+<p>Using that IP address, the browser opens a connection to the web server (usually on port 443). If HTTPS is used, a <strong>TLS handshake</strong> also takes place here to encrypt the connection.</p>
+<p><strong>Step 3: HTTP GET Request</strong></p>
+<p>The browser sends <code>GET / HTTP/1.1</code> to the <code>website.com</code> server, requesting the homepage.</p>
+<p><strong>Step 4: Server Response</strong></p>
+<p>The server responds with <strong>200 OK</strong> and sends the HTML file (such as <code>index.html</code>).</p>
+<p><strong>Step 5: HTML Parsing Begins</strong></p>
+<p>The browser starts reading the HTML from top to bottom and builds the page structure.</p>
+<p><strong>Step 6: Logo Request</strong></p>
+<p>The browser finds an <code>&lt;img&gt;</code> element pointing to a logo hosted on <code>resources.com</code>. This requires a new DNS lookup for <code>resources.com</code>, a new TCP connection, and a new GET request to fetch <code>logo.png</code>. <code>resources.com</code> responds with <strong>200 OK</strong> and the image data.</p>
+<p><strong>Step 7: Video Request</strong></p>
+<p>In the same way, the browser finds a video element pointing to <code>videos.com</code>. Another DNS lookup, TCP connection, and GET request take place, this time fetching the video file from <code>videos.com</code>.</p>
+<p><strong>Step 8: Parallel Loading</strong></p>
+<p>Modern browsers usually send these different requests (the logo, the video, CSS, scripts) at the same time (<strong>in parallel</strong>) rather than one after another, to load the page faster.</p>
+<p><strong>Step 9: Rendering</strong></p>
+<p>As each resource arrives, the browser places it into the page: it displays the text, positions the logo image, and prepares the video player.</p>
+<p><strong>Step 10: Page Fully Loaded</strong></p>
+<p>Once all the referenced resources have been fetched and placed successfully, the page is considered fully <strong>rendered</strong> and ready for the user to interact with.</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Key takeaway</strong>: a single visible web page can involve several DNS lookups, several servers, and dozens of individual HTTP requests happening behind the scenes.</p>
+</blockquote>
+<h2>Multi-Server Page Load Diagram</h2>
+<p>The following diagram shows the complete journey, from typing the domain to fully rendering the page, across multiple servers:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;Browser: DNS Lookup for website.com&quot;] --&gt; B[&quot;TCP Connection + TLS Handshake&quot;]
+    B --&gt; C[&quot;GET Request to website.com&quot;]
+    C --&gt; D[&quot;200 OK: HTML Received&quot;]
+    D --&gt; E[&quot;Browser Parses HTML&quot;]
+    E --&gt; F[&quot;Image Tag Found: resources.com&quot;]
+    E --&gt; G[&quot;Video Tag Found: videos.com&quot;]
+    F --&gt; H[&quot;New DNS Lookup + GET to resources.com&lt;br/&gt;Logo Delivered&quot;]
+    G --&gt; I[&quot;New DNS Lookup + GET to videos.com&lt;br/&gt;Video Delivered&quot;]
+    H --&gt; J[&quot;Rendering: All Resources Placed&quot;]
+    I --&gt; J
+    J --&gt; K[&quot;Page Fully Loaded&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>Understanding CDNs, multi-server pages, and the complete page-load journey has direct applications in several career paths:</p>
+<ul>
+<li>In <strong>Network Security Engineering</strong>, designing <strong>domain-aware</strong> firewall rules instead of fixed IP-based rules is an essential part of running modern web applications securely.</li>
+<li>In <strong>SOC</strong> work, understanding that a single page involves requests to several domains helps distinguish normal traffic from suspicious traffic.</li>
+<li>In <strong>Web Application Security</strong>, knowing a website&#39;s hidden dependencies (CDNs, APIs) is an essential part of assessing the full attack surface of any application.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CDN (Content Delivery Network)</strong></td>
+<td>A geographically distributed group of servers that speeds up content delivery to users.</td>
+</tr>
+<tr>
+<td><strong>Edge Server</strong></td>
+<td>A server belonging to the CDN network that is geographically closer to the end user.</td>
+</tr>
+<tr>
+<td><strong>Origin Server</strong></td>
+<td>The original server that holds the master copy of the files before they&#39;re cached on the CDN.</td>
+</tr>
+<tr>
+<td><strong>Cache Hit / Cache Miss</strong></td>
+<td>Whether the requested file is already available on the edge server (hit) or isn&#39;t, so it has to be fetched from the origin (miss).</td>
+</tr>
+<tr>
+<td><strong>FQDN (Fully Qualified Domain Name)</strong></td>
+<td>The full, specific name of a domain, used in domain-aware firewall rules.</td>
+</tr>
+<tr>
+<td><strong>URL/Domain-Aware Filtering</strong></td>
+<td>Firewall filtering based on the domain name instead of a fixed IP address.</td>
+</tr>
+<tr>
+<td><strong>Rendering</strong></td>
+<td>The process of building and visually displaying the page after all of its resources have been received.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>A <strong>CDN</strong> is a group of globally distributed <strong>edge servers</strong> that provide a cached copy of content close to each user, improving loading speed and reliability.</li>
+<li>The CDN&#39;s DNS is &quot;location-aware,&quot; so the same domain can return different IP addresses to different users.</li>
+<li>Loading a single web page rarely means talking to just one server; there are usually separate domains for images, video, and scripts.</li>
+<li>A firewall rule that allows only one domain (such as <code>facebook.com</code>) isn&#39;t enough, because a modern application depends on multiple dependency domains (CDNs, APIs), which makes domain-based (URL-aware) filtering necessary instead of relying on a fixed IP.</li>
+<li>The complete page-load journey includes: DNS lookup, a TCP/TLS connection, a GET request, receiving the HTML, <strong>parsing</strong> it, additional requests for the linked resources (images, video), parallel loading, and then the final rendering.</li>
+<li>A single visible page can hide dozens of requests and several completely different servers behind it.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/cookies-how-websites-remember-you/"><small>Previous</small>Cookies — How Websites Remember You</a>
+        <a class="next" href="notes/intro/how-email-works/"><small>Next</small>How Email Works</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

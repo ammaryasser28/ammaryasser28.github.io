@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSI Model — Overview | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand the OSI Model in detail, its seven layers and how data moves from one layer to the next, and you&#39;ll be able to link each layer to its…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/osi-model-overview/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/osi-model-overview/">
+<meta property="og:title" content="OSI Model — Overview | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand the OSI Model in detail, its seven layers and how data moves from one layer to the next, and you&#39;ll be able to link each layer to its…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/osi-model-overview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OSI Model — Overview, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"OSI Model — Overview","description":"You'll understand the OSI Model in detail, its seven layers and how data moves from one layer to the next, and you'll be able to link each layer to its…","url":"https://ammaryasser28.github.io/notes/pre-security/osi-model-overview/","image":"https://ammaryasser28.github.io/og/pre-security/osi-model-overview.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-12"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"OSI Model — Overview","item":"https://ammaryasser28.github.io/notes/pre-security/osi-model-overview/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">OSI Model — Overview</li></ol></nav>
+      <header class="note-head"><h1>OSI Model — Overview</h1>
+        <p class="meta">Pre-Security · The OSI Model — Lower Layers · Note 6 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم الـ OSI Model بالتفصيل، السبع طبقات بتاعته وإزاي البيانات بتتحرك من طبقة للتانية، وهتقدر تربط كل طبقة بأدوات الـ Detection والـ Attacks المرتبطة بيها عشان لما تحلل أي Incident تعرف تحدد المشكلة في أنهي Layer بالظبط.</p>
+</blockquote>
+
+</li>
+<li><a href="notes/pre-security/osi-model-overview/#how-data-flows-through-the-osi-model">How Data Flows Through the OSI Model</a></li>
+<li><a href="notes/pre-security/osi-model-overview/#protocols-used-in-the-osi-layers">Protocols Used in the OSI Layers</a></li>
+<li><a href="notes/pre-security/osi-model-overview/#key-takeaways">Key Takeaways</a></li>
+<li><a href="notes/pre-security/osi-model-overview/#soc-analyst-perspective">SOC Analyst Perspective</a></li>
+<li><a href="notes/pre-security/osi-model-overview/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>What is the OSI Model?</h2>
+<p>الـ <strong>OSI (Open Systems Interconnection) Model</strong> هو إطار عمل نظري (Conceptual Framework) بيشرح إزاي أنظمة الكمبيوتر المختلفة بتتواصل مع بعضها عبر الشبكة. اتطور بواسطة الـ <strong>International Organization for Standardization (ISO)</strong> عشان يوحّد طريقة الاتصال في الشبكات ويضمن التوافق (Interoperability) بين أجهزة وتقنيات من شركات مختلفة.</p>
+<p>الـ OSI Model بيقسّم عملية الاتصال لسبع طبقات منفصلة (Seven Distinct Layers)، وكل طبقة ليها وظيفة ومسؤولية محددة. الطريقة دي في التقسيم بتسهّل تصميم الشبكة، وتنفيذها، وحتى Troubleshooting أي مشكلة فيها.</p>
+<blockquote>
+<p>[!NOTE]
+الـ OSI Model هو <strong>Reference Model</strong> مش بروتوكول بيتنفذ فعليًا. يعني الشبكات الحقيقية بتستخدم بروتوكولات (زي TCP/IP) مستوحاة من فكرة الطبقات دي، مش الـ OSI نفسه بالحرف.</p>
+</blockquote>
+<hr>
+<h2>Why the OSI Model is Important</h2>
+<ul>
+<li>Provides a clear structure for how data moves across a network</li>
+<li>Ensures compatibility and interoperability between different systems</li>
+<li>Simplifies network design and development</li>
+<li>Helps in troubleshooting by isolating problems to a specific layer</li>
+<li>Serves as a standard reference model in networking education and certifications</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+ميزة تقسيم الشبكة لطبقات إنها بتخليك تعزل المشكلة. مثلاً لو الإنترنت واقع، تقدر تسأل نفسك: &quot;المشكلة في الـ Cable (Layer 1)؟ ولا في الـ IP Configuration (Layer 3)؟ ولا في الـ Application نفسها (Layer 7)؟&quot; وده بيسرع عملية الحل جدًا.</p>
+</blockquote>
+<hr>
+<h2>The Seven Layers of the OSI Model</h2>
+<p>كل طبقة في الـ OSI Model بتقوم بوظيفة محددة، وبتتعامل بس مع الطبقة اللي فوقها والطبقة اللي تحتها مباشرة.</p>
+<pre><code class="language-mermaid">flowchart TB
+    L7[&quot;Layer 7 - Application&quot;]
+    L6[&quot;Layer 6 - Presentation&quot;]
+    L5[&quot;Layer 5 - Session&quot;]
+    L4[&quot;Layer 4 - Transport&quot;]
+    L3[&quot;Layer 3 - Network&quot;]
+    L2[&quot;Layer 2 - Data Link&quot;]
+    L1[&quot;Layer 1 - Physical&quot;]
+
+    L7 --&gt; L6 --&gt; L5 --&gt; L4 --&gt; L3 --&gt; L2 --&gt; L1
+</code></pre>
+<blockquote>
+<p>[!TIP]
+فيه Mnemonic شهير لحفظ الطبقات من فوق لتحت: <strong>&quot;All People Seem To Need Data Processing&quot;</strong> (Application, Presentation, Session, Transport, Network, Data Link, Physical).</p>
+</blockquote>
+<hr>
+<h3>7 - Application Layer</h3>
+<ul>
+<li>Provides network services directly to end-user applications</li>
+<li>Enables communication between software applications and the network</li>
+<li>Examples: <strong>HTTP, FTP, SMTP, DNS</strong></li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+دي الطبقة الوحيدة اللي بيتفاعل معاها المستخدم بشكل مباشر (زي فتح متصفح أو إرسال إيميل)، لكنها مش الـ Application نفسها (زي Chrome)، دي الطبقة اللي بتوفر الخدمة اللي الـ Application بتستخدمها للتواصل مع الشبكة.</p>
+</blockquote>
+<hr>
+<h3>6 - Presentation Layer</h3>
+<ul>
+<li>Translates data into a format that the application layer can understand</li>
+<li>Handles <strong>encryption, decryption, compression, and formatting</strong></li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+عمليات الـ <strong>SSL/TLS Encryption</strong> بتحصل تصوريًا في المنطقة دي، وده بيخليها مهمة جدًا من ناحية الـ Security، لأن أي ضعف في التشفير هنا ممكن يعرض البيانات لخطر الـ Interception.</p>
+</blockquote>
+<hr>
+<h3>5 - Session Layer</h3>
+<ul>
+<li>Establishes, manages, and terminates communication sessions</li>
+<li>Controls dialog between devices and synchronizes data exchange</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+الطبقة دي هي المسؤولة عن فتح الـ Session وقفلها بشكل منظم، زي إدارة جلسة الاتصال بين المتصفح والـ Server طول فترة تصفحك لموقع معين.</p>
+</blockquote>
+<hr>
+<h3>4 - Transport Layer</h3>
+<ul>
+<li>Ensures reliable or unreliable data delivery between devices</li>
+<li>Manages <strong>segmentation, flow control, and error control</strong></li>
+<li>Uses <strong>port numbers</strong> to identify applications</li>
+<li>Examples: <strong>TCP, UDP</strong></li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+الفرق بين <strong>TCP</strong> و<strong>UDP</strong> أساسي جدًا: TCP بيضمن وصول البيانات (Reliable - Connection-Oriented) عن طريق الـ Three-Way Handshake، أما UDP فبيبعت البيانات من غير تأكيد وصول (Unreliable - Connectionless) وده بيخليه أسرع بس أقل أمانًا من ناحية التأكد من التسليم.</p>
+</blockquote>
+<hr>
+<h3>3 - Network Layer</h3>
+<ul>
+<li>Determines the best path for data transmission</li>
+<li>Handles logical addressing and routing</li>
+<li>Examples: <strong>IP, ICMP</strong></li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+هنا بيحصل الـ <strong>Logical Addressing</strong> باستخدام IP Addresses، وهنا كمان بيتحدد أفضل مسار (Best Path) للبيانات عن طريق الـ Routing.</p>
+</blockquote>
+<hr>
+<h3>2 - Data Link Layer</h3>
+<ul>
+<li>Provides node-to-node data transfer</li>
+<li>Uses <strong>MAC addresses</strong> for device identification</li>
+<li>Handles error detection and frame synchronization</li>
+<li>Examples: <strong>Ethernet, ARP</strong></li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+هجمات زي <strong>ARP Spoofing / MAC Flooding</strong> بتستهدف الطبقة دي تحديدًا، لأنها بتعتمد على الثقة الضمنية بين الأجهزة في تحديد الـ MAC Addresses من غير تحقق قوي.</p>
+</blockquote>
+<hr>
+<h3>1 - Physical Layer</h3>
+<ul>
+<li>Transmits raw binary data (bits) over physical media</li>
+<li>Defines cables, connectors, voltages, and signaling</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+دي الطبقة الفيزيائية الخام اللي بتتعامل مع الإشارات الكهربائية أو الضوئية اللي بتنقل الـ Bits (0 و 1) عبر الكابلات أو الهواء.</p>
+</blockquote>
+<hr>
+<h2>How Data Flows Through the OSI Model</h2>
+<p>لما البيانات بتتبعت من جهاز لجهاز تاني:</p>
+<ol>
+<li>البيانات بتتحرك لأسفل (Downward) عبر طبقات الـ OSI في جهاز الإرسال (Sender)</li>
+<li>بتتنقل عبر الوسط الفيزيائي (Physical Medium)</li>
+<li>البيانات بتتحرك لأعلى (Upward) عبر طبقات الـ OSI في جهاز الاستقبال (Receiver)</li>
+</ol>
+<p>كل طبقة بتضيف أو بتشيل الـ Header الخاص بيها أثناء العملية دي، وده اللي بيتسمى <strong>Encapsulation</strong> (عند الإرسال) و <strong>Decapsulation</strong> (عند الاستقبال).</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Sender[&quot;Sender - Encapsulation&quot;]
+        direction TB
+        SA[&quot;Application Layer - Data&quot;]
+        SP[&quot;Presentation Layer&quot;]
+        SS[&quot;Session Layer&quot;]
+        ST[&quot;Transport Layer - adds Segment Header&quot;]
+        SN[&quot;Network Layer - adds Packet Header&quot;]
+        SD[&quot;Data Link Layer - adds Frame Header/Trailer&quot;]
+        SPh[&quot;Physical Layer - Bits&quot;]
+        SA --&gt; SP --&gt; SS --&gt; ST --&gt; SN --&gt; SD --&gt; SPh
+    end
+
+    Medium[&quot;Transmission Medium&quot;]
+
+    subgraph Receiver[&quot;Receiver - Decapsulation&quot;]
+        direction TB
+        RPh[&quot;Physical Layer - Bits&quot;]
+        RD[&quot;Data Link Layer - removes Frame Header/Trailer&quot;]
+        RN[&quot;Network Layer - removes Packet Header&quot;]
+        RT[&quot;Transport Layer - removes Segment Header&quot;]
+        RS[&quot;Session Layer&quot;]
+        RP[&quot;Presentation Layer&quot;]
+        RA[&quot;Application Layer - Data&quot;]
+        RPh --&gt; RD --&gt; RN --&gt; RT --&gt; RS --&gt; RP --&gt; RA
+    end
+
+    SPh --&gt; Medium --&gt; RPh
+</code></pre>
+<blockquote>
+<p>[!TIP]
+اسم البيانات بيتغير حسب الطبقة، وده معروف بـ <strong>Protocol Data Unit (PDU)</strong>:</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>PDU Name</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Application / Presentation / Session</td>
+<td>Data</td>
+</tr>
+<tr>
+<td>Transport</td>
+<td>Segment (TCP) / Datagram (UDP)</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>Packet</td>
+</tr>
+<tr>
+<td>Data Link</td>
+<td>Frame</td>
+</tr>
+<tr>
+<td>Physical</td>
+<td>Bits</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Protocols Used in the OSI Layers</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Layer Name</th>
+<th>Protocols / Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>7</td>
+<td>Application</td>
+<td>HTTP, FTP, SMTP, DNS</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Presentation</td>
+<td>SSL/TLS, JPEG, ASCII</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Session</td>
+<td>NetBIOS, RPC, PPTP</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Transport</td>
+<td>TCP, UDP</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Network</td>
+<td>IP, ICMP</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Data Link</td>
+<td>Ethernet, ARP</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Physical</td>
+<td>Cables, Hubs, NICs (Physical Signaling)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Takeaways</h2>
+<ul>
+<li>The OSI Model consists of 7 layers, each with a specific role</li>
+<li>It is a reference framework, not a protocol</li>
+<li>It simplifies learning, designing, and troubleshooting networks</li>
+<li>Widely used in networking education and documentation</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<pre><code class="language-mermaid">flowchart TB
+    L7S[&quot;Layer 7 - Application: Web/DNS/Email Attacks, Phishing&quot;]
+    L6S[&quot;Layer 6 - Presentation: TLS/SSL Weaknesses, Certificate Issues&quot;]
+    L5S[&quot;Layer 5 - Session: Session Hijacking&quot;]
+    L4S[&quot;Layer 4 - Transport: Port Scanning, SYN Flood&quot;]
+    L3S[&quot;Layer 3 - Network: IP Spoofing, ICMP Flood&quot;]
+    L2S[&quot;Layer 2 - Data Link: ARP Spoofing, MAC Flooding&quot;]
+    L1S[&quot;Layer 1 - Physical: Cable Tampering, Physical Access&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+فهم الـ OSI Model بعمق هو أساس أي <strong>Threat Hunting</strong> أو <strong>Incident Response</strong> ناجح، لأن معظم أدوات الـ SOC بتتخصص في طبقة معينة:</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Common Detection Tools / Focus</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer 7</td>
+<td>Web Application Firewall (WAF), Proxy Logs, DNS Logs</td>
+</tr>
+<tr>
+<td>Layer 6</td>
+<td>SSL/TLS Inspection Tools, Certificate Monitoring</td>
+</tr>
+<tr>
+<td>Layer 5</td>
+<td>Application Logs, Session Monitoring</td>
+</tr>
+<tr>
+<td>Layer 4</td>
+<td>IDS/IPS, NetFlow (Port/Protocol Analysis)</td>
+</tr>
+<tr>
+<td>Layer 3</td>
+<td>Firewall, Router ACLs, IP Reputation Lists</td>
+</tr>
+<tr>
+<td>Layer 2</td>
+<td>Switch Port Security, ARP Monitoring Tools</td>
+</tr>
+<tr>
+<td>Layer 1</td>
+<td>Physical Security, Cable Management, NAC (Network Access Control)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+لما تستخدم أداة زي <strong>Wireshark</strong>، أنت فعليًا بتقرأ الـ Traffic على مستويات مختلفة من الـ OSI Model في نفس الوقت - من الـ Frame (Layer 2) لحد الـ Application Data (Layer 7) - وده اللي بيخلي فهم الطبقات ضروري عشان تقدر تفسر أي Packet Capture صح.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>OSI Model</strong> هو إطار نظري من 7 طبقات بيشرح إزاي الأجهزة بتتواصل عبر الشبكة، وهو Reference Model مش بروتوكول فعلي</li>
+<li>الطبقات من فوق لتحت: <strong>Application → Presentation → Session → Transport → Network → Data Link → Physical</strong></li>
+<li>كل طبقة ليها PDU خاص بيها (Data, Segment, Packet, Frame, Bits) وبتضيف/تشيل Header أثناء الـ <strong>Encapsulation/Decapsulation</strong></li>
+<li>من ناحية الـ SOC: كل طبقة مرتبطة بنوع مختلف من الهجمات وأدوات الـ Detection (زي ARP Spoofing على Layer 2، وPort Scanning على Layer 4، وPhishing على Layer 7)</li>
+<li>فهم الـ OSI Model بعمق بيساعدك تعزل أي مشكلة أو هجوم في الطبقة الصحيحة، وده أساس أي عملية Troubleshooting أو Incident Response ناجحة</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll understand the OSI Model in detail, its seven layers and how data moves from one layer to the next, and you&#39;ll be able to link each layer to its related detection tools and attacks, so that when you analyze any incident you can pinpoint exactly which layer the problem is in.</p>
+</blockquote>
+
+</li>
+<li><a href="notes/pre-security/osi-model-overview/#how-data-flows-through-the-osi-model">How Data Flows Through the OSI Model</a></li>
+<li><a href="notes/pre-security/osi-model-overview/#protocols-used-in-the-osi-layers">Protocols Used in the OSI Layers</a></li>
+<li><a href="notes/pre-security/osi-model-overview/#key-takeaways">Key Takeaways</a></li>
+<li><a href="notes/pre-security/osi-model-overview/#soc-analyst-perspective">SOC Analyst Perspective</a></li>
+<li><a href="notes/pre-security/osi-model-overview/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>What is the OSI Model?</h2>
+<p>The <strong>OSI (Open Systems Interconnection) Model</strong> is a conceptual framework that explains how different computer systems communicate with each other over a network. It was developed by the <strong>International Organization for Standardization (ISO)</strong> to standardize how network communication works and to ensure interoperability between devices and technologies from different vendors.</p>
+<p>The OSI Model divides the communication process into seven distinct layers, and each layer has a specific function and responsibility. Dividing things up this way makes it easier to design and implement a network, and even to troubleshoot any problem in it.</p>
+<blockquote>
+<p>[!NOTE]
+The OSI Model is a <strong>Reference Model</strong>, not a protocol that is actually implemented. In other words, real networks use protocols (such as TCP/IP) inspired by this layered idea, not the OSI Model itself to the letter.</p>
+</blockquote>
+<hr>
+<h2>Why the OSI Model is Important</h2>
+<ul>
+<li>Provides a clear structure for how data moves across a network</li>
+<li>Ensures compatibility and interoperability between different systems</li>
+<li>Simplifies network design and development</li>
+<li>Helps in troubleshooting by isolating problems to a specific layer</li>
+<li>Serves as a standard reference model in networking education and certifications</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+The advantage of dividing the network into layers is that it lets you isolate the problem. For example, if the internet is down, you can ask yourself: &quot;Is the problem in the cable (Layer 1)? In the IP configuration (Layer 3)? Or in the application itself (Layer 7)?&quot; This speeds up the fix considerably.</p>
+</blockquote>
+<hr>
+<h2>The Seven Layers of the OSI Model</h2>
+<p>Each layer in the OSI Model performs a specific function and deals only with the layer directly above it and the layer directly below it.</p>
+<pre><code class="language-mermaid">flowchart TB
+    L7[&quot;Layer 7 - Application&quot;]
+    L6[&quot;Layer 6 - Presentation&quot;]
+    L5[&quot;Layer 5 - Session&quot;]
+    L4[&quot;Layer 4 - Transport&quot;]
+    L3[&quot;Layer 3 - Network&quot;]
+    L2[&quot;Layer 2 - Data Link&quot;]
+    L1[&quot;Layer 1 - Physical&quot;]
+
+    L7 --&gt; L6 --&gt; L5 --&gt; L4 --&gt; L3 --&gt; L2 --&gt; L1
+</code></pre>
+<blockquote>
+<p>[!TIP]
+There&#39;s a well-known mnemonic for memorizing the layers from top to bottom: <strong>&quot;All People Seem To Need Data Processing&quot;</strong> (Application, Presentation, Session, Transport, Network, Data Link, Physical).</p>
+</blockquote>
+<hr>
+<h3>7 - Application Layer</h3>
+<ul>
+<li>Provides network services directly to end-user applications</li>
+<li>Enables communication between software applications and the network</li>
+<li>Examples: <strong>HTTP, FTP, SMTP, DNS</strong></li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+This is the only layer the user interacts with directly (such as opening a browser or sending an email), but it isn&#39;t the application itself (such as Chrome); it&#39;s the layer that provides the service the application uses to communicate with the network.</p>
+</blockquote>
+<hr>
+<h3>6 - Presentation Layer</h3>
+<ul>
+<li>Translates data into a format that the application layer can understand</li>
+<li>Handles <strong>encryption, decryption, compression, and formatting</strong></li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>SSL/TLS Encryption</strong> conceptually happens in this area, which makes it very important from a security standpoint, because any weakness in the encryption here can expose the data to the risk of interception.</p>
+</blockquote>
+<hr>
+<h3>5 - Session Layer</h3>
+<ul>
+<li>Establishes, manages, and terminates communication sessions</li>
+<li>Controls dialog between devices and synchronizes data exchange</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+This layer is responsible for opening and closing the session in an orderly way, such as managing the communication session between the browser and the server for as long as you&#39;re browsing a particular website.</p>
+</blockquote>
+<hr>
+<h3>4 - Transport Layer</h3>
+<ul>
+<li>Ensures reliable or unreliable data delivery between devices</li>
+<li>Manages <strong>segmentation, flow control, and error control</strong></li>
+<li>Uses <strong>port numbers</strong> to identify applications</li>
+<li>Examples: <strong>TCP, UDP</strong></li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+The difference between <strong>TCP</strong> and <strong>UDP</strong> is fundamental: TCP guarantees data delivery (Reliable - Connection-Oriented) through the three-way handshake, while UDP sends data without confirming delivery (Unreliable - Connectionless), which makes it faster but less dependable in terms of guaranteeing delivery.</p>
+</blockquote>
+<hr>
+<h3>3 - Network Layer</h3>
+<ul>
+<li>Determines the best path for data transmission</li>
+<li>Handles logical addressing and routing</li>
+<li>Examples: <strong>IP, ICMP</strong></li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+This is where <strong>Logical Addressing</strong> happens using IP addresses, and it&#39;s also where the best path for the data is determined through routing.</p>
+</blockquote>
+<hr>
+<h3>2 - Data Link Layer</h3>
+<ul>
+<li>Provides node-to-node data transfer</li>
+<li>Uses <strong>MAC addresses</strong> for device identification</li>
+<li>Handles error detection and frame synchronization</li>
+<li>Examples: <strong>Ethernet, ARP</strong></li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+Attacks such as <strong>ARP Spoofing / MAC Flooding</strong> target this layer specifically, because it relies on implicit trust between devices when resolving MAC addresses, without strong verification.</p>
+</blockquote>
+<hr>
+<h3>1 - Physical Layer</h3>
+<ul>
+<li>Transmits raw binary data (bits) over physical media</li>
+<li>Defines cables, connectors, voltages, and signaling</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+This is the raw physical layer that deals with the electrical or optical signals that carry the bits (0s and 1s) across cables or through the air.</p>
+</blockquote>
+<hr>
+<h2>How Data Flows Through the OSI Model</h2>
+<p>When data is sent from one device to another:</p>
+<ol>
+<li>The data moves downward through the OSI layers on the sending device (Sender)</li>
+<li>It travels across the physical medium</li>
+<li>The data moves upward through the OSI layers on the receiving device (Receiver)</li>
+</ol>
+<p>Each layer adds or removes its own header during this process, which is called <strong>Encapsulation</strong> (when sending) and <strong>Decapsulation</strong> (when receiving).</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Sender[&quot;Sender - Encapsulation&quot;]
+        direction TB
+        SA[&quot;Application Layer - Data&quot;]
+        SP[&quot;Presentation Layer&quot;]
+        SS[&quot;Session Layer&quot;]
+        ST[&quot;Transport Layer - adds Segment Header&quot;]
+        SN[&quot;Network Layer - adds Packet Header&quot;]
+        SD[&quot;Data Link Layer - adds Frame Header/Trailer&quot;]
+        SPh[&quot;Physical Layer - Bits&quot;]
+        SA --&gt; SP --&gt; SS --&gt; ST --&gt; SN --&gt; SD --&gt; SPh
+    end
+
+    Medium[&quot;Transmission Medium&quot;]
+
+    subgraph Receiver[&quot;Receiver - Decapsulation&quot;]
+        direction TB
+        RPh[&quot;Physical Layer - Bits&quot;]
+        RD[&quot;Data Link Layer - removes Frame Header/Trailer&quot;]
+        RN[&quot;Network Layer - removes Packet Header&quot;]
+        RT[&quot;Transport Layer - removes Segment Header&quot;]
+        RS[&quot;Session Layer&quot;]
+        RP[&quot;Presentation Layer&quot;]
+        RA[&quot;Application Layer - Data&quot;]
+        RPh --&gt; RD --&gt; RN --&gt; RT --&gt; RS --&gt; RP --&gt; RA
+    end
+
+    SPh --&gt; Medium --&gt; RPh
+</code></pre>
+<blockquote>
+<p>[!TIP]
+The name of the data changes depending on the layer, and this is known as the <strong>Protocol Data Unit (PDU)</strong>:</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>PDU Name</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Application / Presentation / Session</td>
+<td>Data</td>
+</tr>
+<tr>
+<td>Transport</td>
+<td>Segment (TCP) / Datagram (UDP)</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>Packet</td>
+</tr>
+<tr>
+<td>Data Link</td>
+<td>Frame</td>
+</tr>
+<tr>
+<td>Physical</td>
+<td>Bits</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Protocols Used in the OSI Layers</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Layer Name</th>
+<th>Protocols / Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>7</td>
+<td>Application</td>
+<td>HTTP, FTP, SMTP, DNS</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Presentation</td>
+<td>SSL/TLS, JPEG, ASCII</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Session</td>
+<td>NetBIOS, RPC, PPTP</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Transport</td>
+<td>TCP, UDP</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Network</td>
+<td>IP, ICMP</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Data Link</td>
+<td>Ethernet, ARP</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Physical</td>
+<td>Cables, Hubs, NICs (Physical Signaling)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Takeaways</h2>
+<ul>
+<li>The OSI Model consists of 7 layers, each with a specific role</li>
+<li>It is a reference framework, not a protocol</li>
+<li>It simplifies learning, designing, and troubleshooting networks</li>
+<li>Widely used in networking education and documentation</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<pre><code class="language-mermaid">flowchart TB
+    L7S[&quot;Layer 7 - Application: Web/DNS/Email Attacks, Phishing&quot;]
+    L6S[&quot;Layer 6 - Presentation: TLS/SSL Weaknesses, Certificate Issues&quot;]
+    L5S[&quot;Layer 5 - Session: Session Hijacking&quot;]
+    L4S[&quot;Layer 4 - Transport: Port Scanning, SYN Flood&quot;]
+    L3S[&quot;Layer 3 - Network: IP Spoofing, ICMP Flood&quot;]
+    L2S[&quot;Layer 2 - Data Link: ARP Spoofing, MAC Flooding&quot;]
+    L1S[&quot;Layer 1 - Physical: Cable Tampering, Physical Access&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+A deep understanding of the OSI Model is the foundation of any successful <strong>Threat Hunting</strong> or <strong>Incident Response</strong>, because most SOC tools specialize in a particular layer:</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Common Detection Tools / Focus</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer 7</td>
+<td>Web Application Firewall (WAF), Proxy Logs, DNS Logs</td>
+</tr>
+<tr>
+<td>Layer 6</td>
+<td>SSL/TLS Inspection Tools, Certificate Monitoring</td>
+</tr>
+<tr>
+<td>Layer 5</td>
+<td>Application Logs, Session Monitoring</td>
+</tr>
+<tr>
+<td>Layer 4</td>
+<td>IDS/IPS, NetFlow (Port/Protocol Analysis)</td>
+</tr>
+<tr>
+<td>Layer 3</td>
+<td>Firewall, Router ACLs, IP Reputation Lists</td>
+</tr>
+<tr>
+<td>Layer 2</td>
+<td>Switch Port Security, ARP Monitoring Tools</td>
+</tr>
+<tr>
+<td>Layer 1</td>
+<td>Physical Security, Cable Management, NAC (Network Access Control)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+When you use a tool like <strong>Wireshark</strong>, you&#39;re actually reading traffic at different levels of the OSI Model at the same time - from the frame (Layer 2) up to the application data (Layer 7) - which is why understanding the layers is essential for interpreting any packet capture correctly.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>The <strong>OSI Model</strong> is a 7-layer conceptual framework that explains how devices communicate over a network; it&#39;s a reference model, not an actual protocol</li>
+<li>The layers from top to bottom: <strong>Application → Presentation → Session → Transport → Network → Data Link → Physical</strong></li>
+<li>Each layer has its own PDU (Data, Segment, Packet, Frame, Bits) and adds/removes a header during <strong>Encapsulation/Decapsulation</strong></li>
+<li>From a SOC standpoint: each layer is associated with a different type of attack and detection tools (such as ARP spoofing at Layer 2, port scanning at Layer 4, and phishing at Layer 7)</li>
+<li>A deep understanding of the OSI Model helps you isolate any problem or attack in the correct layer, which is the foundation of any successful troubleshooting or incident response</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/network-devices/"><small>Previous</small>Network Devices</a>
+        <a class="next" href="notes/pre-security/physical-layer/"><small>Next</small>Physical Layer</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

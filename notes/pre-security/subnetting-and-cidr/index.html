@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subnetting &amp; CIDR | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how the subnet mask splits an IP address into a network part and a host part, and you&#39;ll learn to read CIDR notation like /24 and /26…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/subnetting-and-cidr/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/subnetting-and-cidr/">
+<meta property="og:title" content="Subnetting &amp; CIDR | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how the subnet mask splits an IP address into a network part and a host part, and you&#39;ll learn to read CIDR notation like /24 and /26…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/subnetting-and-cidr.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Subnetting &amp; CIDR, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Subnetting & CIDR","description":"You'll understand how the subnet mask splits an IP address into a network part and a host part, and you'll learn to read CIDR notation like /24 and /26…","url":"https://ammaryasser28.github.io/notes/pre-security/subnetting-and-cidr/","image":"https://ammaryasser28.github.io/og/pre-security/subnetting-and-cidr.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-12-04"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Subnetting & CIDR","item":"https://ammaryasser28.github.io/notes/pre-security/subnetting-and-cidr/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Subnetting &amp; CIDR</li></ol></nav>
+      <header class="note-head"><h1>Subnetting &amp; CIDR</h1>
+        <p class="meta">Pre-Security · TCP-IP &amp; the Packet Journey · Note 24 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم الـ Subnet Mask بيقسم الـ IP Address لجزء Network وجزء Host إزاي، وهتتعلم تقرا الـ CIDR Notation زي <code>/24</code> و<code>/26</code>، وتحسب الـ Network Address والـ Broadcast وعدد الأجهزة في أي Subnet. وهتشوف ليه المهارة دي بتقابلك كل يوم كـ SOC Analyst في الـ Firewall Rules والـ SIEM Queries.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Overview</h2>
+<p>كل جهاز على الشبكة واخد <strong>IP Address</strong> زي <code>192.168.1.25</code>، ومعاه <strong>Subnet Mask</strong> زي <code>255.255.255.0</code>. الـ IP لوحده مش كفاية، لأن الجهاز محتاج يعرف <strong>حدود الشبكة بتاعته</strong>: مين الأجهزة اللي معاه في نفس الشبكة ويكلمها مباشرة، ومين اللي برة ولازم يبعتله عن طريق الـ <strong>Default Gateway</strong>.</p>
+<p>الـ <strong>Subnetting</strong> هو تقسيم شبكة كبيرة لشبكات أصغر اسمها <strong>Subnets</strong>. والـ <strong>CIDR (Classless Inter-Domain Routing)</strong> هو الطريقة المختصرة اللي بنكتب بيها حجم الـ Subnet، زي <code>192.168.1.0/24</code>.</p>
+<blockquote>
+<p>[!NOTE]
+فكّر في الـ IP Address زي عنوان بيت: <code>192.168.1</code> هي اسم الشارع (الـ Network)، و<code>25</code> هي رقم البيت (الـ Host). الـ Subnet Mask هو اللي بيقولك الشارع خلص فين ورقم البيت بدأ منين.</p>
+</blockquote>
+<hr>
+<h2>IPv4 in Binary</h2>
+<p>الـ IPv4 Address طوله <strong>32 bit</strong>، متقسمين على <strong>4 Octets</strong>، كل Octet فيه <strong>8 bits</strong> وقيمته من <code>0</code> لـ <code>255</code>.</p>
+<pre><code class="language-text">192      .168      .1        .25
+11000000 .10101000 .00000001 .00011001
+</code></pre>
+<p>كل bit في الـ Octet ليه قيمة، ومجموعهم هو رقم الـ Octet:</p>
+<table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>1st</th>
+<th>2nd</th>
+<th>3rd</th>
+<th>4th</th>
+<th>5th</th>
+<th>6th</th>
+<th>7th</th>
+<th>8th</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Value</strong></td>
+<td>128</td>
+<td>64</td>
+<td>32</td>
+<td>16</td>
+<td>8</td>
+<td>4</td>
+<td>2</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>مثال: <code>25</code> = <code>16 + 8 + 1</code> = <code>00011001</code>.</p>
+<blockquote>
+<p>[!TIP]
+مش محتاج تحوّل كل IP لـ Binary في الشغل الحقيقي. محتاج بس تفهم الفكرة عشان تعرف ليه الـ Subnets بتيجي بأحجام زي 256 و128 و64 و32، لأنها كلها قوى للرقم 2.</p>
+</blockquote>
+<hr>
+<h2>Network Part vs Host Part</h2>
+<p>الـ 32 bit بيتقسموا لجزئين:</p>
+<ul>
+<li><strong>Network bits:</strong> بتحدد الشبكة نفسها، وكل الأجهزة في نفس الـ Subnet عندها نفس الـ Network bits.</li>
+<li><strong>Host bits:</strong> بتحدد الجهاز جوه الشبكة.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    IP[&quot;192.168.1.25 /24&quot;] --&gt; N[&quot;Network part: first 24 bits&lt;br/&gt;192.168.1&quot;]
+    IP --&gt; H[&quot;Host part: last 8 bits&lt;br/&gt;.25&quot;]
+</code></pre>
+<p>كل ما الـ Network bits تزيد، الـ Host bits تقل، فالـ Subnet بيصغر وعدد الأجهزة اللي يقدر يشيلها بيقل.</p>
+<hr>
+<h2>The Subnet Mask</h2>
+<p>الـ <strong>Subnet Mask</strong> هو رقم 32 bit برضه، بيبدأ بـ <strong>1s متتالية</strong> مكان الـ Network bits، وبعدها <strong>0s</strong> مكان الـ Host bits.</p>
+<pre><code class="language-text">255      .255      .255      .0
+11111111 .11111111 .11111111 .00000000
+|&lt;------- 24 network bits ------&gt;|&lt;-host-&gt;|
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Subnet Mask</th>
+<th>الـ 1s</th>
+<th>معناه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>255.0.0.0</code></td>
+<td>8</td>
+<td>أول Octet بس هو الـ Network</td>
+</tr>
+<tr>
+<td><code>255.255.0.0</code></td>
+<td>16</td>
+<td>أول اتنين Octets هما الـ Network</td>
+</tr>
+<tr>
+<td><code>255.255.255.0</code></td>
+<td>24</td>
+<td>أول تلاتة Octets هما الـ Network</td>
+</tr>
+<tr>
+<td><code>255.255.255.192</code></td>
+<td>26</td>
+<td>تلاتة Octets + أول 2 bits من الرابع</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+الـ 1s في الـ Subnet Mask لازم تكون <strong>متتالية من الشمال</strong>. ماينفعش Mask زي <code>255.255.0.255</code>، ده مش Subnet Mask صالح.</p>
+</blockquote>
+<hr>
+<h2>CIDR Notation</h2>
+<p>بدل ما نكتب الـ Subnet Mask كامل، بنكتب <strong>عدد الـ 1s</strong> بعد شرطة <code>/</code>. ده اسمه <strong>CIDR Notation</strong> أو <strong>Prefix Length</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>CIDR</th>
+<th>Subnet Mask</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/8</code></td>
+<td><code>255.0.0.0</code></td>
+</tr>
+<tr>
+<td><code>/16</code></td>
+<td><code>255.255.0.0</code></td>
+</tr>
+<tr>
+<td><code>/24</code></td>
+<td><code>255.255.255.0</code></td>
+</tr>
+<tr>
+<td><code>/26</code></td>
+<td><code>255.255.255.192</code></td>
+</tr>
+<tr>
+<td><code>/32</code></td>
+<td><code>255.255.255.255</code></td>
+</tr>
+</tbody></table>
+<p>فلما تشوف <code>10.20.0.0/16</code> معناه: أول 16 bit هما الـ Network، والـ 16 bit الباقيين للأجهزة.</p>
+<h3>ليه اسمه Classless؟</h3>
+<p>زمان كان فيه نظام اسمه <strong>Classful Addressing</strong>: الـ Class A كانت دايمًا <code>/8</code>، والـ Class B دايمًا <code>/16</code>، والـ Class C دايمًا <code>/24</code>. ده كان بيضيّع عناوين كتير، لأن شركة محتاجة 500 جهاز كانت تاخد Class B كامل فيه 65,534 عنوان. الـ <strong>CIDR</strong> لغى الفكرة دي وخلّى أي شبكة تاخد أي Prefix يناسب حجمها بالظبط.</p>
+<hr>
+<h2>Calculating a Subnet Step by Step</h2>
+<p>خد المثال ده: <strong><code>192.168.1.100/26</code></strong>. عايزين نعرف الـ Network Address والـ Broadcast والـ Range بتاع الأجهزة.</p>
+<p><strong>الخطوة 1: كام Host bit؟</strong><br><code>32 - 26 = 6</code> Host bits.</p>
+<p><strong>الخطوة 2: حجم الـ Subnet</strong><br><code>2^6 = 64</code> عنوان في الـ Subnet.</p>
+<p><strong>الخطوة 3: الـ Subnets بتبدأ فين؟</strong><br>بما إن الحجم 64، الـ Subnets في آخر Octet بتبدأ عند: <code>0</code>، <code>64</code>، <code>128</code>، <code>192</code>.</p>
+<p><strong>الخطوة 4: الـ IP بتاعنا في أنهي واحدة؟</strong><br><code>100</code> بين <code>64</code> و<code>127</code>، يبقى الـ Subnet هي <code>192.168.1.64</code>.</p>
+<p><strong>الخطوة 5: النتيجة</strong></p>
+<table>
+<thead>
+<tr>
+<th>البند</th>
+<th>القيمة</th>
+<th>التوضيح</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Network Address</strong></td>
+<td><code>192.168.1.64</code></td>
+<td>أول عنوان، بيمثل الشبكة نفسها ومش بيتدّى لجهاز</td>
+</tr>
+<tr>
+<td><strong>First Usable Host</strong></td>
+<td><code>192.168.1.65</code></td>
+<td>أول عنوان ينفع يتدّى لجهاز</td>
+</tr>
+<tr>
+<td><strong>Last Usable Host</strong></td>
+<td><code>192.168.1.126</code></td>
+<td>آخر عنوان ينفع يتدّى لجهاز</td>
+</tr>
+<tr>
+<td><strong>Broadcast Address</strong></td>
+<td><code>192.168.1.127</code></td>
+<td>آخر عنوان، أي حاجة تتبعت له بتوصل لكل الأجهزة في الـ Subnet</td>
+</tr>
+<tr>
+<td><strong>Usable Hosts</strong></td>
+<td><code>62</code></td>
+<td><code>64 - 2</code> (بنطرح الـ Network والـ Broadcast)</td>
+</tr>
+</tbody></table>
+<h3>نفس الحسبة بالـ Binary</h3>
+<p>الجهاز نفسه بيحسبها بعملية اسمها <strong>AND</strong> بين الـ IP والـ Mask (الـ bit بيطلع 1 بس لو الاتنين 1):</p>
+<pre><code class="language-text">IP   (last octet)  100 = 01100100
+Mask (last octet)  192 = 11000000
+AND                       01000000 = 64  -&gt; Network: 192.168.1.64
+</code></pre>
+<blockquote>
+<p>[!TIP]
+القاعدة اللي هتستخدمها طول عمرك: <strong>عدد الأجهزة = 2^(Host bits) - 2</strong>. الـ 2 اللي بنطرحهم هما الـ Network Address والـ Broadcast Address.</p>
+</blockquote>
+<hr>
+<h2>Splitting a Network Into Subnets</h2>
+<p>شركة عندها <code>192.168.1.0/24</code> (254 جهاز)، وعايزة تقسمها لـ 4 أقسام منفصلة: HR وFinance وIT وGuests.</p>
+<p>عشان نقسم لـ 4 محتاجين <strong>2 bits</strong> زيادة (<code>2^2 = 4</code>)، فالـ Prefix بيبقى <code>/26</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Subnet</th>
+<th>Network</th>
+<th>Usable Range</th>
+<th>Broadcast</th>
+<th>القسم</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>192.168.1.0/26</code></td>
+<td><code>.1</code> – <code>.62</code></td>
+<td><code>.63</code></td>
+<td>HR</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>192.168.1.64/26</code></td>
+<td><code>.65</code> – <code>.126</code></td>
+<td><code>.127</code></td>
+<td>Finance</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>192.168.1.128/26</code></td>
+<td><code>.129</code> – <code>.190</code></td>
+<td><code>.191</code></td>
+<td>IT</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>192.168.1.192/26</code></td>
+<td><code>.193</code> – <code>.254</code></td>
+<td><code>.255</code></td>
+<td>Guests</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TB
+    BIG[&quot;192.168.1.0/24&lt;br/&gt;254 hosts&quot;] --&gt; S1[&quot;192.168.1.0/26&lt;br/&gt;HR&quot;]
+    BIG --&gt; S2[&quot;192.168.1.64/26&lt;br/&gt;Finance&quot;]
+    BIG --&gt; S3[&quot;192.168.1.128/26&lt;br/&gt;IT&quot;]
+    BIG --&gt; S4[&quot;192.168.1.192/26&lt;br/&gt;Guests&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+التقسيم ده هو الأساس اللي بتتبني عليه الـ <strong>Network Segmentation</strong> والـ <strong>VLANs</strong> اللي هتدرسهم في الـ Introduction: كل قسم في Subnet لوحده، والـ Firewall يتحكم مين يكلم مين.</p>
+</blockquote>
+<hr>
+<h2>Same Subnet or Through the Gateway?</h2>
+<p>قبل ما أي جهاز يبعت Packet، بيسأل سؤال واحد: <strong>الجهاز اللي عايز أكلمه في نفس الـ Subnet بتاعي؟</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Host wants to send to a destination IP&quot;] --&gt; B{&quot;Destination in my subnet?&lt;br/&gt;Compare network parts&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Send directly&lt;br/&gt;ARP for the destination MAC&quot;]
+    B --&gt;|&quot;No&quot;| D[&quot;Send to the Default Gateway&lt;br/&gt;ARP for the gateway MAC&quot;]
+</code></pre>
+<p>مثال: جهاز <code>192.168.1.100/26</code>:</p>
+<ul>
+<li>عايز يكلم <code>192.168.1.90</code> ← في نفس الـ Subnet (<code>.64</code> – <code>.127</code>) ← بيبعت مباشرة.</li>
+<li>عايز يكلم <code>192.168.1.150</code> ← في Subnet تانية (<code>.128</code>) ← بيبعت للـ Gateway.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+لو الـ Subnet Mask متظبط غلط على جهاز، الجهاز هيفتكر أجهزة برة الشبكة إنها جوه (أو العكس)، والاتصال هيفشل بشكل غريب. ده من أشهر أسباب مشاكل الشبكات.</p>
+</blockquote>
+<hr>
+<h2>CIDR Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>CIDR</th>
+<th>Subnet Mask</th>
+<th>Total Addresses</th>
+<th>Usable Hosts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/8</code></td>
+<td><code>255.0.0.0</code></td>
+<td>16,777,216</td>
+<td>16,777,214</td>
+</tr>
+<tr>
+<td><code>/16</code></td>
+<td><code>255.255.0.0</code></td>
+<td>65,536</td>
+<td>65,534</td>
+</tr>
+<tr>
+<td><code>/24</code></td>
+<td><code>255.255.255.0</code></td>
+<td>256</td>
+<td>254</td>
+</tr>
+<tr>
+<td><code>/25</code></td>
+<td><code>255.255.255.128</code></td>
+<td>128</td>
+<td>126</td>
+</tr>
+<tr>
+<td><code>/26</code></td>
+<td><code>255.255.255.192</code></td>
+<td>64</td>
+<td>62</td>
+</tr>
+<tr>
+<td><code>/27</code></td>
+<td><code>255.255.255.224</code></td>
+<td>32</td>
+<td>30</td>
+</tr>
+<tr>
+<td><code>/28</code></td>
+<td><code>255.255.255.240</code></td>
+<td>16</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>/29</code></td>
+<td><code>255.255.255.248</code></td>
+<td>8</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>/30</code></td>
+<td><code>255.255.255.252</code></td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>/32</code></td>
+<td><code>255.255.255.255</code></td>
+<td>1</td>
+<td>جهاز واحد بالظبط</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+الـ <code>/32</code> معناه IP واحد بس. هتشوفه كتير في الـ Firewall Rules والـ Blocklists لما الـ Rule تكون على جهاز واحد محدد.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<p>الـ CIDR هتقابله في كل حتة في شغل الـ SOC:</p>
+<table>
+<thead>
+<tr>
+<th>المكان</th>
+<th>مثال</th>
+<th>محتاج تفهم إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Firewall Rules</strong></td>
+<td><code>deny tcp 0.0.0.0/0 -&gt; 10.10.5.0/24 port 3389</code></td>
+<td><code>0.0.0.0/0</code> يعني أي IP في العالم</td>
+</tr>
+<tr>
+<td><strong>SIEM Queries</strong></td>
+<td><code>src_ip IN 10.0.0.0/8</code></td>
+<td>إنت بتدور على كل الـ IPs الداخلية</td>
+</tr>
+<tr>
+<td><strong>Private Ranges</strong></td>
+<td><code>10.0.0.0/8</code>، <code>172.16.0.0/12</code>، <code>192.168.0.0/16</code></td>
+<td>أي IP في الـ Ranges دي داخلي (RFC 1918)</td>
+</tr>
+<tr>
+<td><strong>Threat Intel / Blocklists</strong></td>
+<td><code>203.0.113.0/24</code></td>
+<td>الـ Block ده بيغطي 256 عنوان، مش واحد بس</td>
+</tr>
+<tr>
+<td><strong>Scope of a Scan</strong></td>
+<td><code>nmap 192.168.1.0/24</code></td>
+<td>الـ Scan بيغطي 256 عنوان</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+لما تشوف Alert فيه Source IP، أول سؤال: <strong>ده IP داخلي ولا خارجي؟</strong> لو في <code>10.0.0.0/8</code> أو <code>172.16.0.0/12</code> أو <code>192.168.0.0/16</code> يبقى داخلي، وده بيغير التحقيق كله. اتصال من جهاز داخلي لـ IP خارجي غريب على Port غير معتاد ممكن يكون <strong>C2 Traffic</strong>.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+لما تحقق في <strong>Lateral Movement</strong>، الـ Subnets بتفرق جدًا: جهاز في Subnet الـ Guests (<code>192.168.1.192/26</code>) بيحاول يوصل لسيرفر في Subnet الـ Finance (<code>192.168.1.64/26</code>) ده اتصال مايفروضش يحصل أصلًا.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>IPv4 Address</strong> طوله 32 bit متقسمين على 4 Octets، وكل Octet من 0 لـ 255.</li>
+<li>الـ IP بيتقسم لـ <strong>Network part</strong> و<strong>Host part</strong>، والـ <strong>Subnet Mask</strong> هو اللي بيحدد الحد بينهم (1s للشبكة و0s للأجهزة).</li>
+<li>الـ <strong>CIDR Notation</strong> (<code>/24</code>، <code>/26</code>) هي عدد الـ Network bits، وهي الطريقة المختصرة لكتابة الـ Subnet Mask.</li>
+<li>حجم الـ Subnet = <code>2^(Host bits)</code>، وعدد الأجهزة = <code>2^(Host bits) - 2</code> لأن أول عنوان هو الـ <strong>Network Address</strong> وآخر عنوان هو الـ <strong>Broadcast</strong>.</li>
+<li>الجهاز بيحدد يبعت مباشرة ولا للـ <strong>Default Gateway</strong> بمقارنة الـ Network part بتاعه بالـ Network part بتاع الجهاز التاني.</li>
+<li>كـ SOC Analyst، الـ CIDR بيقابلك في الـ Firewall Rules والـ SIEM Queries والـ Blocklists، والـ Private Ranges (<code>10.0.0.0/8</code>، <code>172.16.0.0/12</code>، <code>192.168.0.0/16</code>) بتقولك فورًا الـ IP داخلي ولا خارجي.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong><br>You&#39;ll understand how the subnet mask splits an IP address into a network part and a host part, and you&#39;ll learn to read CIDR notation like <code>/24</code> and <code>/26</code> and calculate the network address, the broadcast address, and the number of hosts in any subnet. You&#39;ll also see why this skill comes up every day as a SOC analyst, in firewall rules and SIEM queries.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Overview</h2>
+<p>Every device on a network has an <strong>IP address</strong> like <code>192.168.1.25</code>, and with it a <strong>subnet mask</strong> like <code>255.255.255.0</code>. The IP alone isn&#39;t enough, because the device needs to know <strong>the boundaries of its network</strong>: which devices are on the same network so it can talk to them directly, and which are outside and must be reached through the <strong>default gateway</strong>.</p>
+<p><strong>Subnetting</strong> is dividing a large network into smaller networks called <strong>subnets</strong>. <strong>CIDR (Classless Inter-Domain Routing)</strong> is the short way we write a subnet&#39;s size, like <code>192.168.1.0/24</code>.</p>
+<blockquote>
+<p>[!NOTE]
+Think of an IP address like a home address: <code>192.168.1</code> is the street name (the network), and <code>25</code> is the house number (the host). The subnet mask is what tells you where the street ends and the house number begins.</p>
+</blockquote>
+<hr>
+<h2>IPv4 in Binary</h2>
+<p>An IPv4 address is <strong>32 bits</strong> long, split into <strong>4 octets</strong>, each octet holding <strong>8 bits</strong> with a value from <code>0</code> to <code>255</code>.</p>
+<pre><code class="language-text">192      .168      .1        .25
+11000000 .10101000 .00000001 .00011001
+</code></pre>
+<p>Each bit in the octet has a value, and their sum is the octet&#39;s number:</p>
+<table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>1st</th>
+<th>2nd</th>
+<th>3rd</th>
+<th>4th</th>
+<th>5th</th>
+<th>6th</th>
+<th>7th</th>
+<th>8th</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Value</strong></td>
+<td>128</td>
+<td>64</td>
+<td>32</td>
+<td>16</td>
+<td>8</td>
+<td>4</td>
+<td>2</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>Example: <code>25</code> = <code>16 + 8 + 1</code> = <code>00011001</code>.</p>
+<blockquote>
+<p>[!TIP]
+You don&#39;t need to convert every IP to binary in real work. You only need to understand the idea, so you know why subnets come in sizes like 256, 128, 64, and 32: they&#39;re all powers of 2.</p>
+</blockquote>
+<hr>
+<h2>Network Part vs Host Part</h2>
+<p>The 32 bits are split into two parts:</p>
+<ul>
+<li><strong>Network bits:</strong> identify the network itself, and every device in the same subnet has the same network bits.</li>
+<li><strong>Host bits:</strong> identify the device inside the network.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    IP[&quot;192.168.1.25 /24&quot;] --&gt; N[&quot;Network part: first 24 bits&lt;br/&gt;192.168.1&quot;]
+    IP --&gt; H[&quot;Host part: last 8 bits&lt;br/&gt;.25&quot;]
+</code></pre>
+<p>The more network bits there are, the fewer host bits remain, so the subnet gets smaller and holds fewer devices.</p>
+<hr>
+<h2>The Subnet Mask</h2>
+<p>The <strong>subnet mask</strong> is also a 32-bit number. It starts with <strong>consecutive 1s</strong> where the network bits are, followed by <strong>0s</strong> where the host bits are.</p>
+<pre><code class="language-text">255      .255      .255      .0
+11111111 .11111111 .11111111 .00000000
+|&lt;------- 24 network bits ------&gt;|&lt;-host-&gt;|
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Subnet Mask</th>
+<th>1s</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>255.0.0.0</code></td>
+<td>8</td>
+<td>Only the first octet is the network</td>
+</tr>
+<tr>
+<td><code>255.255.0.0</code></td>
+<td>16</td>
+<td>The first two octets are the network</td>
+</tr>
+<tr>
+<td><code>255.255.255.0</code></td>
+<td>24</td>
+<td>The first three octets are the network</td>
+</tr>
+<tr>
+<td><code>255.255.255.192</code></td>
+<td>26</td>
+<td>Three octets plus the first 2 bits of the fourth</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+The 1s in a subnet mask must be <strong>consecutive from the left</strong>. A mask like <code>255.255.0.255</code> isn&#39;t possible; it isn&#39;t a valid subnet mask.</p>
+</blockquote>
+<hr>
+<h2>CIDR Notation</h2>
+<p>Instead of writing the full subnet mask, we write <strong>the number of 1s</strong> after a slash <code>/</code>. This is called <strong>CIDR notation</strong> or the <strong>prefix length</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>CIDR</th>
+<th>Subnet Mask</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/8</code></td>
+<td><code>255.0.0.0</code></td>
+</tr>
+<tr>
+<td><code>/16</code></td>
+<td><code>255.255.0.0</code></td>
+</tr>
+<tr>
+<td><code>/24</code></td>
+<td><code>255.255.255.0</code></td>
+</tr>
+<tr>
+<td><code>/26</code></td>
+<td><code>255.255.255.192</code></td>
+</tr>
+<tr>
+<td><code>/32</code></td>
+<td><code>255.255.255.255</code></td>
+</tr>
+</tbody></table>
+<p>So when you see <code>10.20.0.0/16</code> it means: the first 16 bits are the network, and the remaining 16 bits are for devices.</p>
+<h3>Why Is It Called Classless?</h3>
+<p>There used to be a system called <strong>classful addressing</strong>: Class A was always <code>/8</code>, Class B always <code>/16</code>, and Class C always <code>/24</code>. This wasted a lot of addresses, because a company that needed 500 devices had to take a whole Class B with 65,534 addresses. <strong>CIDR</strong> removed that idea and lets any network take whatever prefix fits its size exactly.</p>
+<hr>
+<h2>Calculating a Subnet Step by Step</h2>
+<p>Take this example: <strong><code>192.168.1.100/26</code></strong>. We want the network address, the broadcast address, and the range of hosts.</p>
+<p><strong>Step 1: how many host bits?</strong><br><code>32 - 26 = 6</code> host bits.</p>
+<p><strong>Step 2: the subnet size</strong><br><code>2^6 = 64</code> addresses in the subnet.</p>
+<p><strong>Step 3: where do the subnets start?</strong><br>Since the size is 64, the subnets in the last octet start at: <code>0</code>, <code>64</code>, <code>128</code>, <code>192</code>.</p>
+<p><strong>Step 4: which one is our IP in?</strong><br><code>100</code> is between <code>64</code> and <code>127</code>, so the subnet is <code>192.168.1.64</code>.</p>
+<p><strong>Step 5: the result</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Network Address</strong></td>
+<td><code>192.168.1.64</code></td>
+<td>The first address; it represents the network itself and isn&#39;t given to a device</td>
+</tr>
+<tr>
+<td><strong>First Usable Host</strong></td>
+<td><code>192.168.1.65</code></td>
+<td>The first address that can be given to a device</td>
+</tr>
+<tr>
+<td><strong>Last Usable Host</strong></td>
+<td><code>192.168.1.126</code></td>
+<td>The last address that can be given to a device</td>
+</tr>
+<tr>
+<td><strong>Broadcast Address</strong></td>
+<td><code>192.168.1.127</code></td>
+<td>The last address; anything sent to it reaches every device in the subnet</td>
+</tr>
+<tr>
+<td><strong>Usable Hosts</strong></td>
+<td><code>62</code></td>
+<td><code>64 - 2</code> (we subtract the network and broadcast addresses)</td>
+</tr>
+</tbody></table>
+<h3>The Same Calculation in Binary</h3>
+<p>The device itself works it out with an operation called <strong>AND</strong> between the IP and the mask (a bit is 1 only if both are 1):</p>
+<pre><code class="language-text">IP   (last octet)  100 = 01100100
+Mask (last octet)  192 = 11000000
+AND                       01000000 = 64  -&gt; Network: 192.168.1.64
+</code></pre>
+<blockquote>
+<p>[!TIP]
+The rule you&#39;ll use for the rest of your career: <strong>number of hosts = 2^(host bits) - 2</strong>. The 2 we subtract are the network address and the broadcast address.</p>
+</blockquote>
+<hr>
+<h2>Splitting a Network Into Subnets</h2>
+<p>A company has <code>192.168.1.0/24</code> (254 hosts) and wants to split it into 4 separate departments: HR, Finance, IT, and Guests.</p>
+<p>To split into 4 we need <strong>2 more bits</strong> (<code>2^2 = 4</code>), so the prefix becomes <code>/26</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Subnet</th>
+<th>Network</th>
+<th>Usable Range</th>
+<th>Broadcast</th>
+<th>Department</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>192.168.1.0/26</code></td>
+<td><code>.1</code> – <code>.62</code></td>
+<td><code>.63</code></td>
+<td>HR</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>192.168.1.64/26</code></td>
+<td><code>.65</code> – <code>.126</code></td>
+<td><code>.127</code></td>
+<td>Finance</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>192.168.1.128/26</code></td>
+<td><code>.129</code> – <code>.190</code></td>
+<td><code>.191</code></td>
+<td>IT</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>192.168.1.192/26</code></td>
+<td><code>.193</code> – <code>.254</code></td>
+<td><code>.255</code></td>
+<td>Guests</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TB
+    BIG[&quot;192.168.1.0/24&lt;br/&gt;254 hosts&quot;] --&gt; S1[&quot;192.168.1.0/26&lt;br/&gt;HR&quot;]
+    BIG --&gt; S2[&quot;192.168.1.64/26&lt;br/&gt;Finance&quot;]
+    BIG --&gt; S3[&quot;192.168.1.128/26&lt;br/&gt;IT&quot;]
+    BIG --&gt; S4[&quot;192.168.1.192/26&lt;br/&gt;Guests&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This split is the foundation that <strong>network segmentation</strong> and <strong>VLANs</strong>, which you&#39;ll study in the Introduction, are built on: each department in its own subnet, and the firewall controls who can talk to whom.</p>
+</blockquote>
+<hr>
+<h2>Same Subnet or Through the Gateway?</h2>
+<p>Before any device sends a packet, it asks one question: <strong>is the device I want to talk to in my subnet?</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Host wants to send to a destination IP&quot;] --&gt; B{&quot;Destination in my subnet?&lt;br/&gt;Compare network parts&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Send directly&lt;br/&gt;ARP for the destination MAC&quot;]
+    B --&gt;|&quot;No&quot;| D[&quot;Send to the Default Gateway&lt;br/&gt;ARP for the gateway MAC&quot;]
+</code></pre>
+<p>Example: a device at <code>192.168.1.100/26</code>:</p>
+<ul>
+<li>Wants to talk to <code>192.168.1.90</code> → in the same subnet (<code>.64</code> – <code>.127</code>) → sends directly.</li>
+<li>Wants to talk to <code>192.168.1.150</code> → in another subnet (<code>.128</code>) → sends to the gateway.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+If the subnet mask is set wrong on a device, it will think devices outside the network are inside (or the other way round), and connections will fail in strange ways. This is one of the most common causes of network problems.</p>
+</blockquote>
+<hr>
+<h2>CIDR Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>CIDR</th>
+<th>Subnet Mask</th>
+<th>Total Addresses</th>
+<th>Usable Hosts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/8</code></td>
+<td><code>255.0.0.0</code></td>
+<td>16,777,216</td>
+<td>16,777,214</td>
+</tr>
+<tr>
+<td><code>/16</code></td>
+<td><code>255.255.0.0</code></td>
+<td>65,536</td>
+<td>65,534</td>
+</tr>
+<tr>
+<td><code>/24</code></td>
+<td><code>255.255.255.0</code></td>
+<td>256</td>
+<td>254</td>
+</tr>
+<tr>
+<td><code>/25</code></td>
+<td><code>255.255.255.128</code></td>
+<td>128</td>
+<td>126</td>
+</tr>
+<tr>
+<td><code>/26</code></td>
+<td><code>255.255.255.192</code></td>
+<td>64</td>
+<td>62</td>
+</tr>
+<tr>
+<td><code>/27</code></td>
+<td><code>255.255.255.224</code></td>
+<td>32</td>
+<td>30</td>
+</tr>
+<tr>
+<td><code>/28</code></td>
+<td><code>255.255.255.240</code></td>
+<td>16</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>/29</code></td>
+<td><code>255.255.255.248</code></td>
+<td>8</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>/30</code></td>
+<td><code>255.255.255.252</code></td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>/32</code></td>
+<td><code>255.255.255.255</code></td>
+<td>1</td>
+<td>Exactly one device</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+<code>/32</code> means a single IP. You&#39;ll see it a lot in firewall rules and blocklists when the rule targets one specific device.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<p>CIDR shows up everywhere in SOC work:</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Example</th>
+<th>What You Need to Understand</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Firewall Rules</strong></td>
+<td><code>deny tcp 0.0.0.0/0 -&gt; 10.10.5.0/24 port 3389</code></td>
+<td><code>0.0.0.0/0</code> means any IP in the world</td>
+</tr>
+<tr>
+<td><strong>SIEM Queries</strong></td>
+<td><code>src_ip IN 10.0.0.0/8</code></td>
+<td>You&#39;re searching for all internal IPs</td>
+</tr>
+<tr>
+<td><strong>Private Ranges</strong></td>
+<td><code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code></td>
+<td>Any IP in these ranges is internal (RFC 1918)</td>
+</tr>
+<tr>
+<td><strong>Threat Intel / Blocklists</strong></td>
+<td><code>203.0.113.0/24</code></td>
+<td>That block covers 256 addresses, not just one</td>
+</tr>
+<tr>
+<td><strong>Scope of a Scan</strong></td>
+<td><code>nmap 192.168.1.0/24</code></td>
+<td>The scan covers 256 addresses</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+When you see an alert with a source IP, the first question is: <strong>is this IP internal or external?</strong> If it&#39;s in <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, or <code>192.168.0.0/16</code> it&#39;s internal, and that changes the whole investigation. A connection from an internal machine to an unusual external IP on an uncommon port could be <strong>C2 traffic</strong>.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+When you investigate <strong>lateral movement</strong>, subnets matter a lot: a device in the Guests subnet (<code>192.168.1.192/26</code>) trying to reach a server in the Finance subnet (<code>192.168.1.64/26</code>) is a connection that shouldn&#39;t happen at all.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>An <strong>IPv4 address</strong> is 32 bits split into 4 octets, each from 0 to 255.</li>
+<li>The IP is split into a <strong>network part</strong> and a <strong>host part</strong>, and the <strong>subnet mask</strong> sets the boundary between them (1s for the network and 0s for the hosts).</li>
+<li><strong>CIDR notation</strong> (<code>/24</code>, <code>/26</code>) is the number of network bits, and it&#39;s the short way of writing the subnet mask.</li>
+<li>Subnet size = <code>2^(host bits)</code>, and the number of hosts = <code>2^(host bits) - 2</code>, because the first address is the <strong>network address</strong> and the last is the <strong>broadcast</strong>.</li>
+<li>A device decides whether to send directly or to the <strong>default gateway</strong> by comparing its network part with the other device&#39;s network part.</li>
+<li>As a SOC analyst, you&#39;ll meet CIDR in firewall rules, SIEM queries, and blocklists, and the private ranges (<code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>) tell you immediately whether an IP is internal or external.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/ip-addressing-and-routing/"><small>Previous</small>IP Addressing &amp; Routing</a>
+        <a class="next" href="notes/pre-security/lan-wan-routers-switches-and-arp/"><small>Next</small>LAN, WAN, Routers, Switches &amp; ARP</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

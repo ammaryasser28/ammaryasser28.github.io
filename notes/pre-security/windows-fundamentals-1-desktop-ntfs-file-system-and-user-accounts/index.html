@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows Fundamentals 1 — Desktop, NTFS File System &amp; User Accounts | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll get to know Windows from the inside: its editions, its file system (NTFS) and the most important folders in it, permissions, and the types of user…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/windows-fundamentals-1-desktop-ntfs-file-system-and-user-accounts/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/windows-fundamentals-1-desktop-ntfs-file-system-and-user-accounts/">
+<meta property="og:title" content="Windows Fundamentals 1 — Desktop, NTFS File System &amp; User Accounts | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll get to know Windows from the inside: its editions, its file system (NTFS) and the most important folders in it, permissions, and the types of user…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/windows-fundamentals-1-desktop-ntfs-file-system-and-user-accounts.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Windows Fundamentals 1 — Desktop, NTFS File System &amp; User Accounts, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Windows Fundamentals 1 — Desktop, NTFS File System & User Accounts","description":"You'll get to know Windows from the inside: its editions, its file system (NTFS) and the most important folders in it, permissions, and the types of user…","url":"https://ammaryasser28.github.io/notes/pre-security/windows-fundamentals-1-desktop-ntfs-file-system-and-user-accounts/","image":"https://ammaryasser28.github.io/og/pre-security/windows-fundamentals-1-desktop-ntfs-file-system-and-user-accounts.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-12-04"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Windows Fundamentals 1 — Desktop, NTFS File System & User Accounts","item":"https://ammaryasser28.github.io/notes/pre-security/windows-fundamentals-1-desktop-ntfs-file-system-and-user-accounts/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Windows Fundamentals 1 — Desktop, NTFS File System &amp; User Accounts</li></ol></nav>
+      <header class="note-head"><h1>Windows Fundamentals 1 — Desktop, NTFS File System &amp; User Accounts</h1>
+        <p class="meta">Pre-Security · Windows Fundamentals · Note 40 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتتعرف على Windows من جوه: إصداراته، الـ File System بتاعه (NTFS) وأهم الفولدرات فيه، والـ Permissions، وأنواع الـ User Accounts والـ UAC. ده الأساس اللي محتاجه قبل الـ Active Directory والـ Windows Logs، لأن أغلب الأجهزة اللي هتحقق فيها كـ SOC Analyst شغالة Windows.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Overview</h2>
+<p><strong>Windows</strong> هو نظام التشغيل اللي شغال على أغلب أجهزة الموظفين في الشركات حوالين العالم، وكمان على جزء كبير من الـ Servers (Windows Server). وعشان كده أغلب الهجمات اللي هتشوفها في الـ SOC، زي الـ Phishing والـ Ransomware والـ Credential Theft، بتستهدف أجهزة Windows.</p>
+<p>في الـ Linux Fundamentals اتعلمت تتعامل مع النظام من الـ Terminal. هنا هتشوف نفس الأفكار في Windows: فين الملفات، مين المستخدمين، ومين له صلاحية على إيه.</p>
+<blockquote>
+<p>[!NOTE]
+لو Linux زي ورشة مفتوحة كل أدواتها قدامك في الـ Terminal، فـ Windows زي عربية حديثة: معظم الحاجات ليها زرار في الواجهة، لكن تحت الكبوت فيه نفس الميكانيكا، وكمحلل لازم تعرف تفتح الكبوت.</p>
+</blockquote>
+<hr>
+<h2>Windows Editions</h2>
+<table>
+<thead>
+<tr>
+<th>Edition</th>
+<th>بيستخدم فين</th>
+<th>ملاحظات أمنية</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Windows Home</strong></td>
+<td>الأجهزة الشخصية</td>
+<td>مايقدرش ينضم لـ Domain، ومافيهوش Group Policy Editor</td>
+</tr>
+<tr>
+<td><strong>Windows Pro</strong></td>
+<td>الشركات الصغيرة والمتوسطة</td>
+<td>بيدعم الـ Domain Join والـ BitLocker والـ Group Policy</td>
+</tr>
+<tr>
+<td><strong>Windows Enterprise</strong></td>
+<td>الشركات الكبيرة</td>
+<td>فيه مزايا أمنية إضافية وإدارة مركزية أقوى</td>
+</tr>
+<tr>
+<td><strong>Windows Server</strong></td>
+<td>السيرفرات</td>
+<td>بيشغّل أدوار زي Active Directory وDNS وDHCP وFile Server</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+لما تحقق في Alert، أول حاجة تعرفها هي <strong>الجهاز ده Workstation ولا Server</strong>. Login غريب على Laptop موظف مختلف تمامًا عن Login غريب على <strong>Domain Controller</strong>.</p>
+</blockquote>
+<hr>
+<h2>The Desktop and File Explorer</h2>
+<p>الواجهة الأساسية في Windows:</p>
+<table>
+<thead>
+<tr>
+<th>العنصر</th>
+<th>وظيفته</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Desktop</strong></td>
+<td>الشاشة الرئيسية، وأي ملف عليها موجود فعليًا في <code>C:\Users\&lt;username&gt;\Desktop</code></td>
+</tr>
+<tr>
+<td><strong>Start Menu</strong></td>
+<td>فتح البرامج والإعدادات والبحث</td>
+</tr>
+<tr>
+<td><strong>Taskbar</strong></td>
+<td>البرامج المفتوحة والـ Notifications</td>
+</tr>
+<tr>
+<td><strong>File Explorer</strong></td>
+<td>التنقل بين الملفات والفولدرات (اختصاره <code>Win + E</code>)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Windows بيخفي حاجات كتير بشكل افتراضي. من File Explorer ← <strong>View</strong> ← فعّل <strong>File name extensions</strong> و<strong>Hidden items</strong>. من غير الـ Extensions، ملف اسمه <code>invoice.pdf.exe</code> هيبان للمستخدم <code>invoice.pdf</code>، ودي حيلة Phishing قديمة لسه شغالة.</p>
+</blockquote>
+<hr>
+<h2>The NTFS File System</h2>
+<p>الـ <strong>File System</strong> هو الطريقة اللي نظام التشغيل بينظّم بيها الملفات على الـ Disk. Windows الحديث بيستخدم <strong>NTFS (New Technology File System)</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>NTFS</th>
+<th>FAT32</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>أقصى حجم لملف واحد</strong></td>
+<td>ضخم جدًا (عمليًا مفيش حد)</td>
+<td>4 GB</td>
+</tr>
+<tr>
+<td><strong>Permissions</strong></td>
+<td>أيوه، لكل ملف وفولدر</td>
+<td>لأ</td>
+</tr>
+<tr>
+<td><strong>Journaling</strong></td>
+<td>أيوه، بيسجل التغييرات فبيقدر يرجع لو الجهاز فصل فجأة</td>
+<td>لأ</td>
+</tr>
+<tr>
+<td><strong>Encryption</strong></td>
+<td>بيدعم EFS والـ BitLocker</td>
+<td>لأ</td>
+</tr>
+<tr>
+<td><strong>Alternate Data Streams</strong></td>
+<td>أيوه</td>
+<td>لأ</td>
+</tr>
+<tr>
+<td><strong>بيستخدم فين</strong></td>
+<td>الـ System Drive لأي Windows حديث</td>
+<td>الـ USB Flash القديمة</td>
+</tr>
+</tbody></table>
+<h3>Drive Letters</h3>
+<p>Windows بيدّي كل Disk أو Partition حرف:</p>
+<ul>
+<li><code>C:\</code> هو الـ <strong>System Drive</strong> اللي متثبت عليه Windows.</li>
+<li><code>D:\</code> و<code>E:\</code> لأي Disks أو Partitions تانية أو USB.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+في Linux كل حاجة تحت <code>/</code> (Root). في Windows كل Drive ليه Root خاص بيه، والـ Path بيستخدم <strong>Backslash</strong> <code>\</code> مش <code>/</code>: يعني <code>C:\Users\ahmed\Documents</code>.</p>
+</blockquote>
+<hr>
+<h2>Important Windows Folders</h2>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>فيه إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>C:\Windows</code></td>
+<td>ملفات نظام التشغيل نفسه</td>
+</tr>
+<tr>
+<td><code>C:\Windows\System32</code></td>
+<td>أهم برامج وملفات النظام (<code>cmd.exe</code>، <code>powershell.exe</code>، الـ Drivers)</td>
+</tr>
+<tr>
+<td><code>C:\Program Files</code></td>
+<td>البرامج الـ 64-bit المتثبتة</td>
+</tr>
+<tr>
+<td><code>C:\Program Files (x86)</code></td>
+<td>البرامج الـ 32-bit المتثبتة على Windows 64-bit</td>
+</tr>
+<tr>
+<td><code>C:\Users\&lt;username&gt;</code></td>
+<td>الـ Profile بتاع كل مستخدم: Desktop وDocuments وDownloads</td>
+</tr>
+<tr>
+<td><code>C:\Users\&lt;username&gt;\AppData</code></td>
+<td>إعدادات وبيانات البرامج للمستخدم ده (فولدر مخفي)</td>
+</tr>
+<tr>
+<td><code>C:\ProgramData</code></td>
+<td>بيانات البرامج المشتركة لكل المستخدمين (مخفي)</td>
+</tr>
+<tr>
+<td><code>C:\Windows\Temp</code> و<code>%TEMP%</code></td>
+<td>ملفات مؤقتة</td>
+</tr>
+</tbody></table>
+<p>جوه <code>AppData</code> فيه 3 فولدرات:</p>
+<table>
+<thead>
+<tr>
+<th>Subfolder</th>
+<th>الاستخدام</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Roaming</strong></td>
+<td>إعدادات بتنتقل مع المستخدم لو سجّل دخول على جهاز تاني في الـ Domain</td>
+</tr>
+<tr>
+<td><strong>Local</strong></td>
+<td>بيانات خاصة بالجهاز ده بس (Cache، ملفات مؤقتة)</td>
+</tr>
+<tr>
+<td><strong>LocalLow</strong></td>
+<td>زي Local لكن للبرامج اللي شغالة بصلاحيات منخفضة</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+الـ Malware بيحب جدًا فولدرات زي <code>AppData</code> و<code>Temp</code> و<code>ProgramData</code>، لأن المستخدم العادي عنده صلاحية كتابة فيها من غير Admin، وأغلب الناس مابتبصش فيها. ملف <code>.exe</code> شغال من <code>C:\Users\&lt;user&gt;\AppData\Local\Temp</code> هو علامة تستاهل تحقيق.</p>
+</blockquote>
+<hr>
+<h2>NTFS Permissions</h2>
+<p>في Linux عندك <code>r</code> و<code>w</code> و<code>x</code>. في NTFS الـ Permissions أكتر تفصيلًا، وبتتشاف من: كليك يمين على الملف ← <strong>Properties</strong> ← <strong>Security</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>يقدر يعمل إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Full Control</strong></td>
+<td>كل حاجة، بما فيها تغيير الـ Permissions نفسها وتغيير المالك</td>
+</tr>
+<tr>
+<td><strong>Modify</strong></td>
+<td>يقرا ويكتب ويمسح</td>
+</tr>
+<tr>
+<td><strong>Read &amp; Execute</strong></td>
+<td>يقرا ويشغّل البرامج</td>
+</tr>
+<tr>
+<td><strong>List Folder Contents</strong></td>
+<td>يشوف محتويات الفولدر</td>
+</tr>
+<tr>
+<td><strong>Read</strong></td>
+<td>يفتح الملف ويقراه بس</td>
+</tr>
+<tr>
+<td><strong>Write</strong></td>
+<td>يكتب ويضيف ملفات</td>
+</tr>
+</tbody></table>
+<h3>Inheritance</h3>
+<p>أي ملف أو فولدر جديد بيورث الـ Permissions من الفولدر اللي فوقه بشكل افتراضي. وده بيسهّل الإدارة، لكنه برضه ممكن يدّي صلاحيات أكتر من اللازم لو الفولدر الأب متظبط غلط.</p>
+<blockquote>
+<p>[!IMPORTANT]
+زي ما الـ Linux فيه مبدأ Least Privilege في الـ Permissions، هنا نفس الفكرة: فولدر فيه بيانات الـ HR لازم يكون <strong>Read</strong> بس لمعظم الناس، و<strong>Modify</strong> لفريق الـ HR بس. لو <code>Everyone</code> عنده <strong>Full Control</strong> على فولدر حساس، ده Misconfiguration خطير.</p>
+</blockquote>
+<hr>
+<h2>Alternate Data Streams (ADS)</h2>
+<p>ميزة في NTFS بتخلّي الملف الواحد يكون فيه أكتر من <strong>Stream</strong> من البيانات. الـ Stream الأساسي هو المحتوى اللي بتشوفه، لكن ممكن يكون فيه Streams تانية مستخبية.</p>
+<p>مثال حقيقي ومفيد: لما تنزّل ملف من الإنترنت، Windows بيضيف عليه Stream اسمه <code>Zone.Identifier</code> بيقول إن الملف جاي من الإنترنت، وعشان كده بيطلعلك تحذير قبل ما تشغّله. الميزة دي اسمها <strong>Mark of the Web (MotW)</strong>.</p>
+<pre><code class="language-text">report.docx                    &lt;- The content you see
+report.docx:Zone.Identifier    &lt;- Hidden stream: ZoneId=3 (Internet)
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+المهاجمين ممكن يخبّوا Payload كامل جوه ADS لملف عادي، والملف هيفضل حجمه الظاهر زي ما هو في File Explorer. أمر <code>dir /r</code> في الـ CMD بيكشف الـ Streams المستخبية.</p>
+</blockquote>
+<hr>
+<h2>User Accounts</h2>
+<h3>أنواع الـ Accounts</h3>
+<table>
+<thead>
+<tr>
+<th>Account Type</th>
+<th>الصلاحيات</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Standard User</strong></td>
+<td>يستخدم البرامج ويعدّل ملفاته، لكن مايقدرش يثبّت برامج للنظام أو يغيّر إعدادات حساسة</td>
+</tr>
+<tr>
+<td><strong>Administrator</strong></td>
+<td>تحكم كامل في الجهاز: تثبيت برامج، إنشاء مستخدمين، تغيير أي إعداد</td>
+</tr>
+</tbody></table>
+<h3>Built-in Accounts مهمة</h3>
+<table>
+<thead>
+<tr>
+<th>Account</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Administrator</strong></td>
+<td>الـ Admin الأصلي، متعطّل افتراضيًا في Windows الحديث</td>
+</tr>
+<tr>
+<td><strong>Guest</strong></td>
+<td>حساب ضيف بصلاحيات قليلة جدًا، متعطّل افتراضيًا</td>
+</tr>
+<tr>
+<td><strong>SYSTEM</strong></td>
+<td>مش حساب بيسجّل بيه بني آدم، ده الحساب اللي نظام التشغيل نفسه بيشتغل بيه، وصلاحياته <strong>أعلى من الـ Administrator</strong> على الجهاز</td>
+</tr>
+</tbody></table>
+<h3>إدارة المستخدمين</h3>
+<ul>
+<li>من <strong>Settings</strong> ← <strong>Accounts</strong> للإدارة البسيطة.</li>
+<li>من <strong>Local Users and Groups</strong> (اكتب <code>lusrmgr.msc</code> في الـ Run بـ <code>Win + R</code>) للإدارة التفصيلية، وده مش موجود في Windows Home.</li>
+</ul>
+<h3>الـ SID</h3>
+<p>كل User وGroup ليه رقم فريد اسمه <strong>SID (Security Identifier)</strong> زي <code>S-1-5-21-...-1001</code>. Windows بيتعامل مع الـ SID مش مع الاسم، فلو غيّرت اسم المستخدم، الـ SID بيفضل زي ما هو.</p>
+<blockquote>
+<p>[!TIP]
+الحساب الـ Administrator الأصلي دايمًا الـ SID بتاعه بينتهي بـ <strong>500</strong>، والـ Guest بينتهي بـ <strong>501</strong>. لو شفت في الـ Logs نشاط من حساب الـ RID بتاعه 500 والحساب ده المفروض متعطل، ده يستاهل تحقيق.</p>
+</blockquote>
+<hr>
+<h2>User Account Control (UAC)</h2>
+<p>حتى لو إنت Administrator، Windows مش بيشغّل كل حاجة بصلاحيات Admin على طول. لما برنامج يحتاج صلاحيات عالية، بيطلعلك شاشة <strong>UAC</strong> تسألك: &quot;تسمح للبرنامج ده يعمل تغييرات على جهازك؟&quot;</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Program asks for admin rights&quot;] --&gt; B{&quot;User is admin?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;UAC prompt: Yes or No&quot;]
+    B --&gt;|&quot;No&quot;| D[&quot;UAC asks for admin username and password&quot;]
+    C --&gt;|&quot;Yes&quot;| E[&quot;Program runs elevated&quot;]
+    D --&gt;|&quot;Correct credentials&quot;| E
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+الـ UAC بيحمي من إن برنامج خبيث ياخد صلاحيات Admin في صمت. وعشان كده فيه تقنيات هجوم اسمها <strong>UAC Bypass</strong> هدفها تخطي الشاشة دي، ودي من الحاجات اللي الـ EDR بيدور عليها.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>إنشاء Local Account جديد عشان يفضل المهاجم في الجهاز</td>
+<td>T1136.001 - Create Account: Local Account</td>
+</tr>
+<tr>
+<td>تخبية Payload في Alternate Data Stream</td>
+<td>T1564.004 - Hide Artifacts: NTFS File Attributes</td>
+</tr>
+<tr>
+<td>تخطي الـ UAC</td>
+<td>T1548.002 - Abuse Elevation Control Mechanism: Bypass User Account Control</td>
+</tr>
+</tbody></table>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>راقب <strong>Event ID 4720</strong> (تم إنشاء User Account) و<strong>Event ID 4732</strong> (تمت إضافة عضو لـ Local Group زي Administrators) في الـ Security Log.</li>
+<li>أي برنامج شغال من <code>AppData</code> أو <code>Temp</code> أو <code>ProgramData</code> ومش معروف يستاهل تحقيق.</li>
+<li>اعرف مين الـ Administrators على كل جهاز، وأي Admin جديد مش متوقع يتصعّد فورًا.</li>
+<li>الموظفين العاديين لازم يشتغلوا بـ <strong>Standard Accounts</strong>، والـ Admin Account يتستخدم بس وقت الحاجة.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لما تلاقي ملف مشبوه، سجّل الـ <strong>Full Path</strong> بتاعه بالكامل. نفس اسم الملف <code>svchost.exe</code> لو في <code>C:\Windows\System32</code> غالبًا طبيعي، لكن لو في <code>C:\Users\Public</code> يبقى غالبًا Malware بينتحل اسم برنامج نظام.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>Windows</strong> هو نظام التشغيل الأكثر انتشارًا في الشركات، وعشان كده هو الهدف الأول لأغلب الهجمات.</li>
+<li>Windows Server بيشغّل أدوار حساسة زي <strong>Active Directory</strong>، فلازم تفرق بين الـ Workstation والـ Server في أي تحقيق.</li>
+<li><strong>NTFS</strong> هو الـ File System بتاع Windows، وبيدعم الـ <strong>Permissions</strong> والـ <strong>Journaling</strong> والـ <strong>Encryption</strong> والـ <strong>Alternate Data Streams</strong>.</li>
+<li>فولدرات زي <code>AppData</code> و<code>Temp</code> و<code>ProgramData</code> قابلة للكتابة من المستخدم العادي، وده بيخليها مكان مفضل للـ Malware.</li>
+<li>الـ <strong>NTFS Permissions</strong> (Full Control، Modify، Read &amp; Execute، Read، Write) بتتورث من الفولدر الأب، وأي صلاحيات زيادة على بيانات حساسة خطر.</li>
+<li>فيه <strong>Standard</strong> و<strong>Administrator</strong> Accounts، وحساب <strong>SYSTEM</strong> هو الأعلى صلاحيات على الجهاز، وكل حساب ليه <strong>SID</strong> فريد.</li>
+<li>الـ <strong>UAC</strong> بيطلب موافقة قبل أي تغيير بصلاحيات Admin، والمهاجمين بيحاولوا يتخطوه بتقنيات <strong>UAC Bypass</strong>.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong><br>You&#39;ll get to know Windows from the inside: its editions, its file system (NTFS) and the most important folders in it, permissions, and the types of user accounts and UAC. This is the foundation you need before Active Directory and Windows logs, because most of the machines you&#39;ll investigate as a SOC analyst run Windows.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Overview</h2>
+<p><strong>Windows</strong> is the operating system running on most employee machines in companies around the world, and also on a large share of servers (Windows Server). That&#39;s why most of the attacks you&#39;ll see in the SOC, such as phishing, ransomware, and credential theft, target Windows machines.</p>
+<p>In Linux Fundamentals you learned to work with the system from the terminal. Here you&#39;ll see the same ideas in Windows: where the files are, who the users are, and who has permission on what.</p>
+<blockquote>
+<p>[!NOTE]
+If Linux is like an open workshop with all its tools in front of you in the terminal, Windows is like a modern car: most things have a button in the interface, but under the hood the same mechanics are there, and as an analyst you need to know how to open the hood.</p>
+</blockquote>
+<hr>
+<h2>Windows Editions</h2>
+<table>
+<thead>
+<tr>
+<th>Edition</th>
+<th>Where It&#39;s Used</th>
+<th>Security Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Windows Home</strong></td>
+<td>Personal machines</td>
+<td>Can&#39;t join a domain, and has no Group Policy Editor</td>
+</tr>
+<tr>
+<td><strong>Windows Pro</strong></td>
+<td>Small and medium businesses</td>
+<td>Supports domain join, BitLocker, and Group Policy</td>
+</tr>
+<tr>
+<td><strong>Windows Enterprise</strong></td>
+<td>Large companies</td>
+<td>Extra security features and stronger central management</td>
+</tr>
+<tr>
+<td><strong>Windows Server</strong></td>
+<td>Servers</td>
+<td>Runs roles like Active Directory, DNS, DHCP, and File Server</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+When you investigate an alert, the first thing to know is <strong>whether the machine is a workstation or a server</strong>. An unusual login on an employee&#39;s laptop is very different from an unusual login on a <strong>domain controller</strong>.</p>
+</blockquote>
+<hr>
+<h2>The Desktop and File Explorer</h2>
+<p>The main parts of the Windows interface:</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Desktop</strong></td>
+<td>The main screen; any file on it actually lives in <code>C:\Users\&lt;username&gt;\Desktop</code></td>
+</tr>
+<tr>
+<td><strong>Start Menu</strong></td>
+<td>Opens programs and settings, and search</td>
+</tr>
+<tr>
+<td><strong>Taskbar</strong></td>
+<td>Open programs and notifications</td>
+</tr>
+<tr>
+<td><strong>File Explorer</strong></td>
+<td>Browsing files and folders (shortcut <code>Win + E</code>)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Windows hides a lot by default. In File Explorer → <strong>View</strong>, enable <strong>File name extensions</strong> and <strong>Hidden items</strong>. Without extensions, a file named <code>invoice.pdf.exe</code> appears to the user as <code>invoice.pdf</code>, and that&#39;s an old phishing trick that still works.</p>
+</blockquote>
+<hr>
+<h2>The NTFS File System</h2>
+<p>A <strong>file system</strong> is the way an operating system organizes files on the disk. Modern Windows uses <strong>NTFS (New Technology File System)</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>NTFS</th>
+<th>FAT32</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Maximum size of one file</strong></td>
+<td>Huge (practically no limit)</td>
+<td>4 GB</td>
+</tr>
+<tr>
+<td><strong>Permissions</strong></td>
+<td>Yes, per file and folder</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Journaling</strong></td>
+<td>Yes, it logs changes so it can recover if the machine loses power</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Encryption</strong></td>
+<td>Supports EFS and BitLocker</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Alternate Data Streams</strong></td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Used for</strong></td>
+<td>The system drive of any modern Windows</td>
+<td>Old USB flash drives</td>
+</tr>
+</tbody></table>
+<h3>Drive Letters</h3>
+<p>Windows gives each disk or partition a letter:</p>
+<ul>
+<li><code>C:\</code> is the <strong>system drive</strong> where Windows is installed.</li>
+<li><code>D:\</code> and <code>E:\</code> for other disks, partitions, or USB drives.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+In Linux everything is under <code>/</code> (root). In Windows each drive has its own root, and paths use a <strong>backslash</strong> <code>\</code>, not <code>/</code>: for example <code>C:\Users\ahmed\Documents</code>.</p>
+</blockquote>
+<hr>
+<h2>Important Windows Folders</h2>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>What&#39;s In It</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>C:\Windows</code></td>
+<td>The operating system&#39;s own files</td>
+</tr>
+<tr>
+<td><code>C:\Windows\System32</code></td>
+<td>The most important system programs and files (<code>cmd.exe</code>, <code>powershell.exe</code>, drivers)</td>
+</tr>
+<tr>
+<td><code>C:\Program Files</code></td>
+<td>Installed 64-bit programs</td>
+</tr>
+<tr>
+<td><code>C:\Program Files (x86)</code></td>
+<td>Installed 32-bit programs on 64-bit Windows</td>
+</tr>
+<tr>
+<td><code>C:\Users\&lt;username&gt;</code></td>
+<td>Each user&#39;s profile: Desktop, Documents, Downloads</td>
+</tr>
+<tr>
+<td><code>C:\Users\&lt;username&gt;\AppData</code></td>
+<td>Program settings and data for that user (hidden folder)</td>
+</tr>
+<tr>
+<td><code>C:\ProgramData</code></td>
+<td>Program data shared by all users (hidden)</td>
+</tr>
+<tr>
+<td><code>C:\Windows\Temp</code> and <code>%TEMP%</code></td>
+<td>Temporary files</td>
+</tr>
+</tbody></table>
+<p>Inside <code>AppData</code> there are 3 folders:</p>
+<table>
+<thead>
+<tr>
+<th>Subfolder</th>
+<th>Used For</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Roaming</strong></td>
+<td>Settings that move with the user if they log in to another machine in the domain</td>
+</tr>
+<tr>
+<td><strong>Local</strong></td>
+<td>Data specific to this machine only (cache, temporary files)</td>
+</tr>
+<tr>
+<td><strong>LocalLow</strong></td>
+<td>Like Local, but for programs running with low privileges</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Malware loves folders like <code>AppData</code>, <code>Temp</code>, and <code>ProgramData</code>, because a normal user can write to them without admin rights, and most people never look inside. An <code>.exe</code> running from <code>C:\Users\&lt;user&gt;\AppData\Local\Temp</code> is a sign worth investigating.</p>
+</blockquote>
+<hr>
+<h2>NTFS Permissions</h2>
+<p>In Linux you have <code>r</code>, <code>w</code>, and <code>x</code>. In NTFS, permissions are more detailed, and you see them from: right-click the file → <strong>Properties</strong> → <strong>Security</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>What It Allows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Full Control</strong></td>
+<td>Everything, including changing the permissions themselves and taking ownership</td>
+</tr>
+<tr>
+<td><strong>Modify</strong></td>
+<td>Read, write, and delete</td>
+</tr>
+<tr>
+<td><strong>Read &amp; Execute</strong></td>
+<td>Read and run programs</td>
+</tr>
+<tr>
+<td><strong>List Folder Contents</strong></td>
+<td>See the contents of the folder</td>
+</tr>
+<tr>
+<td><strong>Read</strong></td>
+<td>Open and read the file only</td>
+</tr>
+<tr>
+<td><strong>Write</strong></td>
+<td>Write and add files</td>
+</tr>
+</tbody></table>
+<h3>Inheritance</h3>
+<p>Any new file or folder inherits permissions from the folder above it by default. This makes management easier, but it can also give more access than needed if the parent folder is set up wrong.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Just like Linux permissions follow the principle of least privilege, the same idea applies here: a folder with HR data should be <strong>Read</strong> only for most people, and <strong>Modify</strong> for the HR team only. If <code>Everyone</code> has <strong>Full Control</strong> on a sensitive folder, that&#39;s a serious misconfiguration.</p>
+</blockquote>
+<hr>
+<h2>Alternate Data Streams (ADS)</h2>
+<p>A feature of NTFS that lets a single file hold more than one <strong>stream</strong> of data. The main stream is the content you see, but there can be other hidden streams.</p>
+<p>A real and useful example: when you download a file from the internet, Windows adds a stream called <code>Zone.Identifier</code> saying the file came from the internet, and that&#39;s why you get a warning before running it. This feature is called <strong>Mark of the Web (MotW)</strong>.</p>
+<pre><code class="language-text">report.docx                    &lt;- The content you see
+report.docx:Zone.Identifier    &lt;- Hidden stream: ZoneId=3 (Internet)
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+Attackers can hide an entire payload inside an ADS of a normal file, and the file&#39;s visible size in File Explorer stays the same. The <code>dir /r</code> command in CMD reveals hidden streams.</p>
+</blockquote>
+<hr>
+<h2>User Accounts</h2>
+<h3>Types of Accounts</h3>
+<table>
+<thead>
+<tr>
+<th>Account Type</th>
+<th>Permissions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Standard User</strong></td>
+<td>Uses programs and edits their own files, but can&#39;t install system-wide programs or change sensitive settings</td>
+</tr>
+<tr>
+<td><strong>Administrator</strong></td>
+<td>Full control of the machine: install programs, create users, change any setting</td>
+</tr>
+</tbody></table>
+<h3>Important Built-in Accounts</h3>
+<table>
+<thead>
+<tr>
+<th>Account</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Administrator</strong></td>
+<td>The original admin, disabled by default in modern Windows</td>
+</tr>
+<tr>
+<td><strong>Guest</strong></td>
+<td>A guest account with very few permissions, disabled by default</td>
+</tr>
+<tr>
+<td><strong>SYSTEM</strong></td>
+<td>Not an account a human logs in with; it&#39;s the account the operating system itself runs as, and on the machine its privileges are <strong>higher than the Administrator&#39;s</strong></td>
+</tr>
+</tbody></table>
+<h3>Managing Users</h3>
+<ul>
+<li>From <strong>Settings</strong> → <strong>Accounts</strong> for simple management.</li>
+<li>From <strong>Local Users and Groups</strong> (type <code>lusrmgr.msc</code> in Run with <code>Win + R</code>) for detailed management; this isn&#39;t available in Windows Home.</li>
+</ul>
+<h3>The SID</h3>
+<p>Every user and group has a unique number called a <strong>SID (Security Identifier)</strong> like <code>S-1-5-21-...-1001</code>. Windows works with the SID, not the name, so if you rename a user, the SID stays the same.</p>
+<blockquote>
+<p>[!TIP]
+The original Administrator account&#39;s SID always ends in <strong>500</strong>, and the Guest&#39;s ends in <strong>501</strong>. If you see activity in the logs from the account with RID 500 and that account is supposed to be disabled, it&#39;s worth investigating.</p>
+</blockquote>
+<hr>
+<h2>User Account Control (UAC)</h2>
+<p>Even if you&#39;re an administrator, Windows doesn&#39;t run everything with admin rights all the time. When a program needs elevated rights, a <strong>UAC</strong> screen asks you: &quot;Do you want to allow this app to make changes to your device?&quot;</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Program asks for admin rights&quot;] --&gt; B{&quot;User is admin?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;UAC prompt: Yes or No&quot;]
+    B --&gt;|&quot;No&quot;| D[&quot;UAC asks for admin username and password&quot;]
+    C --&gt;|&quot;Yes&quot;| E[&quot;Program runs elevated&quot;]
+    D --&gt;|&quot;Correct credentials&quot;| E
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+UAC protects against a malicious program silently getting admin rights. That&#39;s why there are attack techniques called <strong>UAC Bypass</strong> whose goal is to get past this screen, and they&#39;re among the things an EDR looks for.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Creating a new local account so the attacker can stay on the machine</td>
+<td>T1136.001 - Create Account: Local Account</td>
+</tr>
+<tr>
+<td>Hiding a payload in an Alternate Data Stream</td>
+<td>T1564.004 - Hide Artifacts: NTFS File Attributes</td>
+</tr>
+<tr>
+<td>Bypassing UAC</td>
+<td>T1548.002 - Abuse Elevation Control Mechanism: Bypass User Account Control</td>
+</tr>
+</tbody></table>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>Watch for <strong>Event ID 4720</strong> (a user account was created) and <strong>Event ID 4732</strong> (a member was added to a local group such as Administrators) in the Security log.</li>
+<li>Any unknown program running from <code>AppData</code>, <code>Temp</code>, or <code>ProgramData</code> is worth investigating.</li>
+<li>Know who the administrators are on each machine, and escalate any unexpected new admin immediately.</li>
+<li>Regular employees should work with <strong>standard accounts</strong>, and the admin account should only be used when needed.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+When you find a suspicious file, record its <strong>full path</strong>. The same file name <code>svchost.exe</code> is probably normal in <code>C:\Windows\System32</code>, but in <code>C:\Users\Public</code> it&#39;s most likely malware impersonating a system program.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>Windows</strong> is the most widespread operating system in companies, which makes it the first target of most attacks.</li>
+<li>Windows Server runs sensitive roles like <strong>Active Directory</strong>, so you need to tell workstations and servers apart in any investigation.</li>
+<li><strong>NTFS</strong> is the Windows file system, and it supports <strong>permissions</strong>, <strong>journaling</strong>, <strong>encryption</strong>, and <strong>Alternate Data Streams</strong>.</li>
+<li>Folders like <code>AppData</code>, <code>Temp</code>, and <code>ProgramData</code> are writable by normal users, which makes them a favourite place for malware.</li>
+<li><strong>NTFS permissions</strong> (Full Control, Modify, Read &amp; Execute, Read, Write) are inherited from the parent folder, and excess permissions on sensitive data are a risk.</li>
+<li>There are <strong>standard</strong> and <strong>administrator</strong> accounts, the <strong>SYSTEM</strong> account has the highest privileges on the machine, and every account has a unique <strong>SID</strong>.</li>
+<li><strong>UAC</strong> asks for approval before any change with admin rights, and attackers try to get past it with <strong>UAC Bypass</strong> techniques.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/switch-users-su/"><small>Previous</small>Switch Users (su)</a>
+        <a class="next" href="notes/pre-security/windows-fundamentals-2-settings-services-task-manager-and-registry/"><small>Next</small>Windows Fundamentals 2 — Settings, Services, Task Manager &amp; Registry</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

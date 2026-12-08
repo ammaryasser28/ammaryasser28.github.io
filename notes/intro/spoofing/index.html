@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spoofing | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what Spoofing is, how an attacker can forge the source of a communication at different levels (IP, MAC, Email), and why it&#39;s dangerous…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/spoofing/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/spoofing/">
+<meta property="og:title" content="Spoofing | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what Spoofing is, how an attacker can forge the source of a communication at different levels (IP, MAC, Email), and why it&#39;s dangerous…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/spoofing.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Spoofing, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Spoofing","description":"You'll understand what Spoofing is, how an attacker can forge the source of a communication at different levels (IP, MAC, Email), and why it's dangerous…","url":"https://ammaryasser28.github.io/notes/intro/spoofing/","image":"https://ammaryasser28.github.io/og/intro/spoofing.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-08-31"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Spoofing","item":"https://ammaryasser28.github.io/notes/intro/spoofing/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Spoofing</li></ol></nav>
+      <header class="note-head"><h1>Spoofing</h1>
+        <p class="meta">Introduction to Cybersecurity · Network Attacks · Note 36 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Spoofing</td>
+<td>Beginner</td>
+<td>~14 min</td>
+<td>Basic understanding of networking concepts (IP addressing, MAC addresses)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إيه هو الـ Spoofing وإزاي المهاجم يقدر يزوّر مصدر الاتصال على مستويات مختلفة (IP, MAC, Email)، وليه ده بيبقى خطير وبيتستخدم كجزء من هجمات أكبر.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>Spoofing</strong> and explain the core idea behind it.</li>
+<li>Describe how <strong>IP Spoofing</strong> works at the network layer.</li>
+<li>Describe how <strong>MAC Spoofing</strong> and <strong>ARP Poisoning</strong> work at the local network level.</li>
+<li>Explain how <strong>Email Spoofing</strong> can make a message appear to come from a trusted sender.</li>
+<li>Identify how spoofing is used as part of larger attacks and list common defenses against it.</li>
+</ul>
+
+<h2>What Is Spoofing</h2>
+<p><strong>Spoofing</strong> هو استخدام معلومات مزيفة أو مُتلاعب بها (<strong>false or manipulated information</strong>) عشان يخلي الاتصال يبان إنه جاي من مصدر موثوق (<strong>trusted source</strong>).</p>
+<p>بالعربي البسيط: المهاجم (<strong>attacker</strong>) بيتظاهر بإنه حد تاني، سواء كان ده جهاز، عنوان شبكة، أو حتى شخص حقيقي، عشان يكسب ثقة الضحية أو يتجاوز آلية تحقق معينة.</p>
+<blockquote>
+<p>[!NOTE]
+الفكرة الأساسية في أي نوع من أنواع الـ Spoofing واحدة: تزوير <strong>مصدر</strong> الاتصال، مش بالضرورة تزوير المحتوى نفسه. المهاجم بيغيّر &quot;مين اللي باعت الرسالة دي&quot; مش بالضرورة &quot;إيه اللي جوه الرسالة&quot;.</p>
+</blockquote>
+<h2>IP Spoofing</h2>
+<p>على مستوى طبقة الشبكة (<strong>network layer</strong>)، المهاجم يقدر يتلاعب بمعلومات الـ packet عشان يخلي حركة المرور تبان وكأنها جاية من عنوان IP مختلف تمامًا عن المصدر الحقيقي، وده معروف باسم <strong>IP Spoofing</strong>.</p>
+<p>يعني المهاجم بيحط أي <strong>IP Address</strong> جوه الـ packet بغض النظر عن المصدر الحقيقي بتاعه، فالجهاز أو النظام المستقبل ممكن ياخد قرارات (زي السماح بالوصول أو الثقة في الحزمة) بناءً على عنوان مزوّر.</p>
+<blockquote>
+<p>[!WARNING]
+IP Spoofing بيُستخدم كتير في هجمات زي الـ **Denial of Service (DoS/DDoS)**، لأن المهاجم يقدر يخفي هويته الحقيقية أو يوجّه الردود (responses) لضحية تالتة بدل جهازه هو.</p>
+</blockquote>
+<h2>MAC Spoofing and ARP Poisoning</h2>
+<p>على مستوى الشبكة المحلية (<strong>local network level</strong>)، المهاجمين يقدروا يتلاعبوا بمعلومات الـ <strong>MAC Address</strong> بتاعتهم، وده بيتسمى <strong>MAC Spoofing</strong>.</p>
+<p>الهدف الشائع من MAC Spoofing إنه يستخدم عنوان MAC مسموح بيه عشان يتجاوز آلية <strong>MAC Filtering</strong> الموجودة على الشبكة (اللي اتكلمنا عنها في موضوع الـ Wireless Networks).</p>
+<p>بالإضافة لكده، فيه تقنية اسمها <strong>ARP Poisoning</strong> (وبتُعرف كمان بـ ARP Spoofing)، وفيها المهاجم بيبعت رسائل ARP مزيفة على الشبكة المحلية عشان يربط عنوان الـ MAC بتاعه بعنوان IP خاص بجهاز تاني (زي الـ default gateway مثلًا). النتيجة إن حركة المرور اللي المفروض تروح للجهاز الحقيقي، بتتحول (تتوجّه) لجهاز المهاجم بدل كده، وده بيسمح له بالتنصت أو التلاعب في الاتصال بين الأجهزة.</p>
+<blockquote>
+<p>[!IMPORTANT]
+ARP Poisoning من أشهر الطرق اللي بتُستخدم لتنفيذ هجمات <strong>Man-in-the-Middle</strong> داخل الشبكة المحلية نفسها، وده بيوضح إزاي تزوير عنوان بسيط زي MAC ممكن يأدي لمشاكل أمنية كبيرة.</p>
+</blockquote>
+<h2>Email Spoofing</h2>
+<p>عناوين البريد الإلكتروني ومعلومات المرسل (<strong>sender information</strong>) ممكن كمان يتم تزويرها، وده بيخلي الإيميل يبان وكأنه جاي من شخص أو منظمة تانية غير المرسل الحقيقي.</p>
+<p><strong>Email Spoofing</strong> بيعتمد على تغيير حقل الـ <strong>Sender</strong> في رأس الإيميل (email header)، بحيث الضحية بيشوف اسم أو عنوان مألوف وموثوق، بينما الرسالة فعليًا جاية من مصدر تاني تمامًا.</p>
+<blockquote>
+<p>[!TIP]
+Email Spoofing غالبًا بيكون الخطوة الأولى في هجمات <strong>Phishing</strong> أو <strong>Spear Phishing</strong>، لأن الرسالة اللي بتبان جاية من مصدر موثوق بتزوّد احتمالية إن الضحية يثق فيها ويتفاعل معاها.</p>
+</blockquote>
+<h2>Types of Spoofing at a Glance</h2>
+<p>الجدول التالي بيلخّص أهم أنواع الـ Spoofing ومستوى تأثيرها:</p>
+<table>
+<thead>
+<tr>
+<th>نوع الـ Spoofing</th>
+<th>الوصف</th>
+<th>المستوى المتأثر</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IP Spoofing</strong></td>
+<td>وضع أي IP Address في الـ Packet بغض النظر عن المصدر الحقيقي</td>
+<td>طبقة الشبكة (Network Layer)</td>
+</tr>
+<tr>
+<td><strong>MAC Spoofing</strong></td>
+<td>تغيير الـ MAC Address لتجاوز الـ MAC Filtering</td>
+<td>الشبكة المحلية (Local Network)</td>
+</tr>
+<tr>
+<td><strong>ARP Poisoning</strong></td>
+<td>ربط MAC Address المهاجم بعنوان IP خاص بجهاز آخر لتحويل حركة المرور</td>
+<td>الشبكة المحلية (Local Network)</td>
+</tr>
+<tr>
+<td><strong>Email Spoofing</strong></td>
+<td>تغيير الـ Sender في الإيميل عشان يبان كأنه من حد تاني</td>
+<td>مستوى التطبيق (Application Layer)</td>
+</tr>
+</tbody></table>
+<h2>Why Spoofing Is Dangerous</h2>
+<p>الـ Spoofing بيُعتبر خطير لأنه بيقدر <strong>يخلي اتصال ضار يبان شرعي وموثوق (legitimate and trustworthy)</strong>. الضحية أو حتى الأنظمة التقنية نفسها ممكن تاخد قرارات ثقة بناءً على مصدر مزوّر، وده بيفتح الباب قدام المهاجم عشان ينفذ أهداف تانية.</p>
+<blockquote>
+<p>[!IMPORTANT]
+الخطورة الحقيقية في الـ Spoofing مش في التزوير نفسه بس، لكن في إنه بيُستخدم كـ <strong>مُمكّن (enabler)</strong> لهجمات تانية أكبر وأخطر.</p>
+</blockquote>
+<h2>Spoofing as Part of Larger Attacks</h2>
+<p>الـ Spoofing غالبًا مش هدف نهائي في حد ذاته، لكنه بيُستخدم كجزء من هجمات أوسع، من أشهرها:</p>
+<ul>
+<li>هجمات <strong>Man-in-the-Middle (MITM)</strong>: زي ما شفنا في ARP Poisoning.</li>
+<li>حملات <strong>Phishing</strong>: زي ما شفنا في Email Spoofing.</li>
+<li>عمليات <strong>Network Reconnaissance</strong>: عشان المهاجم يخفي هويته وهو بيجمع معلومات عن الشبكة المستهدفة.</li>
+</ul>
+<h2>Spoofing Attack Flow Diagram</h2>
+<p>المخطط التالي بيوضح إزاي ARP Poisoning بيُستخدم لتنفيذ هجوم Man-in-the-Middle داخل الشبكة المحلية:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Victim Device&quot;] --&gt;|&quot;Sends traffic intended&lt;br/&gt;for the real gateway&quot;| B[&quot;Attacker&lt;br/&gt;Poisoned ARP mapping&quot;]
+    B --&gt;|&quot;Forwards traffic while&lt;br/&gt;observing and manipulating it&quot;| C[&quot;Real Gateway&quot;]
+    C --&gt; D[&quot;Internet&quot;]
+</code></pre>
+<p>والمخطط التالي بيوضح المسار العام اللي أي نوع من أنواع الـ Spoofing بيمشي فيه، من التزوير للاستغلال:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker Forges Source&lt;br/&gt;IP, MAC, or Email Sender&quot;] --&gt; B[&quot;Victim or System&lt;br/&gt;Trusts the Forged Source&quot;]
+    B --&gt; C[&quot;Attacker Achieves Goal&lt;br/&gt;MITM, Phishing, or Reconnaissance&quot;]
+</code></pre>
+<h2>Defenses Against Spoofing</h2>
+<p>للحد من مخاطر الـ Spoofing بأنواعه، بيُستخدم مزيج من الآليات التالية:</p>
+<table>
+<thead>
+<tr>
+<th>الآلية</th>
+<th>الدور في الحماية</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Authentication</strong></td>
+<td>التحقق من هوية المرسل الحقيقية بدل الاعتماد على المصدر الظاهري فقط</td>
+</tr>
+<tr>
+<td><strong>Digital Signatures</strong></td>
+<td>إثبات إن الرسالة أو البيانات جاية فعلًا من المصدر المُعلن وإنها لم تتغير</td>
+</tr>
+<tr>
+<td><strong>Secure Protocols</strong></td>
+<td>استخدام بروتوكولات بتتضمن آليات تحقق مدمجة (زي HTTPS, DNSSEC)</td>
+</tr>
+<tr>
+<td><strong>Network Monitoring</strong></td>
+<td>اكتشاف أنماط حركة مرور غير طبيعية قد تدل على spoofing</td>
+</tr>
+<tr>
+<td><strong>Anti-Spoofing Controls</strong></td>
+<td>إعدادات على مستوى الشبكة (زي فلترة الحزم ذات العناوين غير المنطقية) لمنع IP Spoofing</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+لا يوجد آلية دفاع واحدة تكفي لمنع كل أنواع الـ Spoofing؛ الحماية الفعالة بتعتمد على طبقات متعددة تشتغل مع بعض على مستويات مختلفة من الشبكة والتطبيق.</p>
+</blockquote>
+<h2>Career Connection</h2>
+<p>فهم الـ Spoofing مرتبط بشكل مباشر بمسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>SOC</strong>، اكتشاف أنماط IP أو ARP غير طبيعية جزء أساسي من عمل تحليل حركة المرور.</li>
+<li>في مجال <strong>Pentesting</strong>، تنفيذ هجمات ARP Poisoning أو IP Spoofing بشكل أخلاقي بيُستخدم لاختبار مدى صمود الشبكة أمام هجمات Man-in-the-Middle.</li>
+<li>في مجال <strong>Cloud Security</strong>، حماية الأنظمة من IP Spoofing جزء من تصميم قواعد الشبكة (network security groups) في البيئات السحابية.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Spoofing</strong></td>
+<td>استخدام معلومات مزيفة أو متلاعب بها لجعل الاتصال يبدو من مصدر موثوق.</td>
+</tr>
+<tr>
+<td><strong>IP Spoofing</strong></td>
+<td>تزوير عنوان الـ IP المصدر في الـ packet ليبدو جاي من جهاز آخر.</td>
+</tr>
+<tr>
+<td><strong>MAC Spoofing</strong></td>
+<td>تغيير عنوان الـ MAC الخاص بالجهاز لتجاوز آليات مثل MAC Filtering.</td>
+</tr>
+<tr>
+<td><strong>ARP Poisoning</strong></td>
+<td>تقنية بيتم فيها إرسال رسائل ARP مزيفة لربط عنوان MAC المهاجم بعنوان IP خاص بجهاز آخر.</td>
+</tr>
+<tr>
+<td><strong>Email Spoofing</strong></td>
+<td>تزوير حقل المرسل في الإيميل ليبدو الإيميل قادمًا من شخص أو جهة أخرى.</td>
+</tr>
+<tr>
+<td><strong>Man-in-the-Middle (MITM)</strong></td>
+<td>هجوم يضع فيه المهاجم نفسه بين طرفي الاتصال لمراقبته أو التلاعب به.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Spoofing</strong> هو استخدام معلومات مزيفة عشان يخلي الاتصال يبان جاي من مصدر موثوق.</li>
+<li><strong>IP Spoofing</strong> بيحصل على مستوى طبقة الشبكة، من خلال تزوير عنوان IP المصدر في الـ packet.</li>
+<li><strong>MAC Spoofing</strong> و <strong>ARP Poisoning</strong> بيحصلوا على مستوى الشبكة المحلية، وبيُستخدموا لتجاوز MAC Filtering أو تنفيذ هجمات Man-in-the-Middle.</li>
+<li><strong>Email Spoofing</strong> بيحصل على مستوى التطبيق، من خلال تزوير حقل المرسل في الإيميل، وغالبًا بيكون خطوة أولى في هجمات Phishing.</li>
+<li>الـ Spoofing خطير لأنه بيخلي اتصال ضار يبان شرعي وموثوق، وغالبًا بيُستخدم كجزء من هجمات أكبر زي MITM، Phishing، وNetwork Reconnaissance.</li>
+<li>الحماية الفعالة بتعتمد على طبقات متعددة زي <strong>Authentication</strong>، <strong>Digital Signatures</strong>، <strong>Secure Protocols</strong>، <strong>Network Monitoring</strong>، و <strong>Anti-Spoofing Controls</strong>.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Spoofing</td>
+<td>Beginner</td>
+<td>~14 min</td>
+<td>Basic understanding of networking concepts (IP addressing, MAC addresses)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand what Spoofing is, how an attacker can forge the source of a communication at different levels (IP, MAC, Email), and why it&#39;s dangerous and used as part of larger attacks.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>Spoofing</strong> and explain the core idea behind it.</li>
+<li>Describe how <strong>IP Spoofing</strong> works at the network layer.</li>
+<li>Describe how <strong>MAC Spoofing</strong> and <strong>ARP Poisoning</strong> work at the local network level.</li>
+<li>Explain how <strong>Email Spoofing</strong> can make a message appear to come from a trusted sender.</li>
+<li>Identify how spoofing is used as part of larger attacks and list common defenses against it.</li>
+</ul>
+
+<h2>What Is Spoofing</h2>
+<p><strong>Spoofing</strong> is using <strong>false or manipulated information</strong> to make a communication appear to come from a <strong>trusted source</strong>.</p>
+<p>In plain terms: the <strong>attacker</strong> pretends to be someone else — whether that&#39;s a device, a network address, or even a real person — to gain the victim&#39;s trust or bypass a particular verification mechanism.</p>
+<blockquote>
+<p>[!NOTE]
+The core idea in every type of Spoofing is the same: forging the <strong>source</strong> of the communication, not necessarily forging the content itself. The attacker changes &quot;who sent this message,&quot; not necessarily &quot;what&#39;s inside the message.&quot;</p>
+</blockquote>
+<h2>IP Spoofing</h2>
+<p>At the <strong>network layer</strong>, the attacker can manipulate packet information to make traffic appear to come from an IP address completely different from the real source. This is known as <strong>IP Spoofing</strong>.</p>
+<p>In other words, the attacker puts any <strong>IP Address</strong> in the packet regardless of their real source, so the receiving device or system may make decisions (such as granting access or trusting the packet) based on a forged address.</p>
+<blockquote>
+<p>[!WARNING]
+IP Spoofing is widely used in attacks such as <strong>Denial of Service (DoS/DDoS)</strong>, because the attacker can hide their real identity or direct the responses to a third-party victim instead of their own machine.</p>
+</blockquote>
+<h2>MAC Spoofing and ARP Poisoning</h2>
+<p>At the <strong>local network level</strong>, attackers can manipulate their <strong>MAC Address</strong> information. This is called <strong>MAC Spoofing</strong>.</p>
+<p>The common goal of MAC Spoofing is to use an allowed MAC address to bypass the <strong>MAC Filtering</strong> mechanism on the network (which we covered in the Wireless Networks topic).</p>
+<p>In addition, there&#39;s a technique called <strong>ARP Poisoning</strong> (also known as ARP Spoofing), in which the attacker sends fake ARP messages on the local network to associate their MAC address with the IP address of another device (such as the default gateway). As a result, traffic that&#39;s supposed to go to the real device is redirected to the attacker&#39;s machine instead, which allows them to eavesdrop on or manipulate the communication between devices.</p>
+<blockquote>
+<p>[!IMPORTANT]
+ARP Poisoning is one of the most popular ways to carry out <strong>Man-in-the-Middle</strong> attacks within the local network itself, which shows how forging something as simple as a MAC address can lead to major security problems.</p>
+</blockquote>
+<h2>Email Spoofing</h2>
+<p>Email addresses and <strong>sender information</strong> can also be forged, which makes an email appear to come from a person or organization other than the real sender.</p>
+<p><strong>Email Spoofing</strong> relies on changing the <strong>Sender</strong> field in the email header, so the victim sees a familiar, trusted name or address, while the message actually comes from a completely different source.</p>
+<blockquote>
+<p>[!TIP]
+Email Spoofing is often the first step in <strong>Phishing</strong> or <strong>Spear Phishing</strong> attacks, because a message that appears to come from a trusted source increases the likelihood that the victim will trust it and interact with it.</p>
+</blockquote>
+<h2>Types of Spoofing at a Glance</h2>
+<p>The following table summarizes the main types of Spoofing and the level they affect:</p>
+<table>
+<thead>
+<tr>
+<th>Spoofing Type</th>
+<th>Description</th>
+<th>Affected Level</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IP Spoofing</strong></td>
+<td>Putting any IP address in the packet regardless of the real source</td>
+<td>Network Layer</td>
+</tr>
+<tr>
+<td><strong>MAC Spoofing</strong></td>
+<td>Changing the MAC address to bypass MAC Filtering</td>
+<td>Local Network</td>
+</tr>
+<tr>
+<td><strong>ARP Poisoning</strong></td>
+<td>Associating the attacker&#39;s MAC address with another device&#39;s IP address to redirect traffic</td>
+<td>Local Network</td>
+</tr>
+<tr>
+<td><strong>Email Spoofing</strong></td>
+<td>Changing the sender in an email so it looks like it&#39;s from someone else</td>
+<td>Application Layer</td>
+</tr>
+</tbody></table>
+<h2>Why Spoofing Is Dangerous</h2>
+<p>Spoofing is considered dangerous because it can <strong>make a malicious communication appear legitimate and trustworthy</strong>. The victim, or even the technical systems themselves, may make trust decisions based on a forged source, which opens the door for the attacker to achieve other goals.</p>
+<blockquote>
+<p>[!IMPORTANT]
+The real danger of Spoofing isn&#39;t just the forgery itself, but the fact that it&#39;s used as an <strong>enabler</strong> for other, larger and more dangerous attacks.</p>
+</blockquote>
+<h2>Spoofing as Part of Larger Attacks</h2>
+<p>Spoofing is usually not an end goal in itself; it&#39;s used as part of broader attacks, the most well-known of which are:</p>
+<ul>
+<li><strong>Man-in-the-Middle (MITM)</strong> attacks: as we saw with ARP Poisoning.</li>
+<li><strong>Phishing</strong> campaigns: as we saw with Email Spoofing.</li>
+<li><strong>Network Reconnaissance</strong> operations: so the attacker can hide their identity while gathering information about the target network.</li>
+</ul>
+<h2>Spoofing Attack Flow Diagram</h2>
+<p>The following diagram shows how ARP Poisoning is used to carry out a Man-in-the-Middle attack within the local network:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Victim Device&quot;] --&gt;|&quot;Sends traffic intended&lt;br/&gt;for the real gateway&quot;| B[&quot;Attacker&lt;br/&gt;Poisoned ARP mapping&quot;]
+    B --&gt;|&quot;Forwards traffic while&lt;br/&gt;observing and manipulating it&quot;| C[&quot;Real Gateway&quot;]
+    C --&gt; D[&quot;Internet&quot;]
+</code></pre>
+<p>And the following diagram shows the general path that any type of Spoofing follows, from forgery to exploitation:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker Forges Source&lt;br/&gt;IP, MAC, or Email Sender&quot;] --&gt; B[&quot;Victim or System&lt;br/&gt;Trusts the Forged Source&quot;]
+    B --&gt; C[&quot;Attacker Achieves Goal&lt;br/&gt;MITM, Phishing, or Reconnaissance&quot;]
+</code></pre>
+<h2>Defenses Against Spoofing</h2>
+<p>To reduce the risks of all types of Spoofing, a combination of the following mechanisms is used:</p>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Role in Protection</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Authentication</strong></td>
+<td>Verifying the sender&#39;s real identity instead of relying only on the apparent source</td>
+</tr>
+<tr>
+<td><strong>Digital Signatures</strong></td>
+<td>Proving that the message or data really comes from the stated source and hasn&#39;t been altered</td>
+</tr>
+<tr>
+<td><strong>Secure Protocols</strong></td>
+<td>Using protocols that include built-in verification mechanisms (such as HTTPS, DNSSEC)</td>
+</tr>
+<tr>
+<td><strong>Network Monitoring</strong></td>
+<td>Detecting abnormal traffic patterns that may indicate spoofing</td>
+</tr>
+<tr>
+<td><strong>Anti-Spoofing Controls</strong></td>
+<td>Network-level settings (such as filtering packets with illogical addresses) to prevent IP Spoofing</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+No single defense mechanism is enough to prevent every type of Spoofing; effective protection relies on multiple layers working together at different levels of the network and the application.</p>
+</blockquote>
+<h2>Career Connection</h2>
+<p>Understanding Spoofing is directly tied to several career paths:</p>
+<ul>
+<li>In the <strong>SOC</strong>, detecting abnormal IP or ARP patterns is an essential part of traffic analysis work.</li>
+<li>In <strong>Pentesting</strong>, ethically carrying out ARP Poisoning or IP Spoofing attacks is used to test how well the network withstands Man-in-the-Middle attacks.</li>
+<li>In <strong>Cloud Security</strong>, protecting systems from IP Spoofing is part of designing network rules (network security groups) in cloud environments.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Spoofing</strong></td>
+<td>Using false or manipulated information to make a communication appear to come from a trusted source.</td>
+</tr>
+<tr>
+<td><strong>IP Spoofing</strong></td>
+<td>Forging the source IP address in a packet so it appears to come from another device.</td>
+</tr>
+<tr>
+<td><strong>MAC Spoofing</strong></td>
+<td>Changing a device&#39;s MAC address to bypass mechanisms such as MAC Filtering.</td>
+</tr>
+<tr>
+<td><strong>ARP Poisoning</strong></td>
+<td>A technique in which fake ARP messages are sent to associate the attacker&#39;s MAC address with another device&#39;s IP address.</td>
+</tr>
+<tr>
+<td><strong>Email Spoofing</strong></td>
+<td>Forging the sender field in an email so the email appears to come from another person or entity.</td>
+</tr>
+<tr>
+<td><strong>Man-in-the-Middle (MITM)</strong></td>
+<td>An attack in which the attacker places themselves between the two parties of a communication to monitor or manipulate it.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Spoofing</strong> is using false information to make a communication appear to come from a trusted source.</li>
+<li><strong>IP Spoofing</strong> happens at the network layer, by forging the source IP address in the packet.</li>
+<li><strong>MAC Spoofing</strong> and <strong>ARP Poisoning</strong> happen at the local network level, and are used to bypass MAC Filtering or carry out Man-in-the-Middle attacks.</li>
+<li><strong>Email Spoofing</strong> happens at the application level, by forging the sender field in the email, and it&#39;s often the first step in Phishing attacks.</li>
+<li>Spoofing is dangerous because it makes a malicious communication appear legitimate and trustworthy, and it&#39;s often used as part of larger attacks such as MITM, Phishing, and Network Reconnaissance.</li>
+<li>Effective protection relies on multiple layers such as <strong>Authentication</strong>, <strong>Digital Signatures</strong>, <strong>Secure Protocols</strong>, <strong>Network Monitoring</strong>, and <strong>Anti-Spoofing Controls</strong>.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/sniffers-and-port-scanning/"><small>Previous</small>Sniffers &amp; Port Scanning</a>
+        <a class="next" href="notes/intro/arp-and-arp-cache-poisoning/"><small>Next</small>ARP &amp; ARP Cache Poisoning</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network &amp; Authentication Logs | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how to read proxy logs, firewall logs, and WAF logs, learn the most important Event IDs in Windows authentication logs, how to read SSH…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/network-and-authentication-logs/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/network-and-authentication-logs/">
+<meta property="og:title" content="Network &amp; Authentication Logs | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how to read proxy logs, firewall logs, and WAF logs, learn the most important Event IDs in Windows authentication logs, how to read SSH…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/network-and-authentication-logs.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Network &amp; Authentication Logs, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Network & Authentication Logs","description":"You'll understand how to read proxy logs, firewall logs, and WAF logs, learn the most important Event IDs in Windows authentication logs, how to read SSH…","url":"https://ammaryasser28.github.io/notes/essentials/network-and-authentication-logs/","image":"https://ammaryasser28.github.io/og/essentials/network-and-authentication-logs.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-10-30"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Network & Authentication Logs","item":"https://ammaryasser28.github.io/notes/essentials/network-and-authentication-logs/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Network &amp; Authentication Logs</li></ol></nav>
+      <header class="note-head"><h1>Network &amp; Authentication Logs</h1>
+        <p class="meta">Cybersecurity Essentials · Log Analysis &amp; Digital Forensics · Note 27 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network and Authentication Logs</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Core Log Types and Web Server Logs</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي تقرا proxy logs وfirewall logs وWAF logs، وهتتعلم أهم Event IDs في Windows authentication logs، وإزاي تقرا SSH logs على Linux وVPN authentication logs، وأخيراً هتشوف إزاي الـ analyst بيربط كل دول مع بعض في تحقيق حقيقي.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Read a <strong>Squid proxy log</strong> field by field and list what an analyst looks for in it.</li>
+<li>Compare <strong>proxy logs</strong> and <strong>web server logs</strong> across position, direction, and typical use cases.</li>
+<li>Read a <strong>firewall log</strong> entry, including a Cisco ASA deny message, and list key patterns to watch.</li>
+<li>Explain what a <strong>WAF log</strong> confirms that a firewall log cannot.</li>
+<li>Interpret Windows <strong>Event ID 4624/4625</strong> authentication logs, including logon types and status codes.</li>
+<li>Read a Linux <strong>SSH authentication log</strong> and recognize a successful brute-force pattern.</li>
+<li>Read a <strong>VPN authentication log</strong> and explain why the assigned internal IP matters for correlation.</li>
+<li>Walk through a <strong>mini-investigation</strong> that stitches five different log sources into one story.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/network-and-authentication-logs/#proxy-log-versus-web-server-log">Proxy Log Versus Web Server Log</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#firewall-logs">Firewall Logs</a><ul>
+<li><a href="notes/essentials/network-and-authentication-logs/#a-basic-allow-entry">A Basic Allow Entry</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#cisco-asa-deny-example">Cisco ASA Deny Example</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#what-to-look-for">What to Look For</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/network-and-authentication-logs/#waf-logs">WAF Logs</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#authentication-logs-windows">Authentication Logs: Windows</a><ul>
+<li><a href="notes/essentials/network-and-authentication-logs/#the-essential-event-ids">The Essential Event IDs</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#a-failed-logon-event-4625-in-detail">A Failed Logon Event (4625) in Detail</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/network-and-authentication-logs/#authentication-logs-linux--ssh">Authentication Logs: Linux / SSH</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#vpn-authentication-log">VPN Authentication Log</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#dns-logs-a-short-example">DNS Logs, a Short Example</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#putting-logs-together-a-mini-investigation">Putting Logs Together: A Mini-Investigation</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#summary">Summary</a></li>
+</ul>
+<h2>Proxy Logs (Squid Example)</h2>
+<h3>What a Forward Proxy Does</h3>
+<p><strong>Forward proxy</strong> بيقعد بين المستخدمين الداخليين والإنترنت. طلبات الويب بتاعة المستخدمين بتعدي عليه، وهو يقدر يفلتر ويصادق ويسجّل.</p>
+<pre><code class="language-text">1759483200.123   245 10.1.5.23 TCP_MISS/200 15432 GET
+http://news.example.com/index.html jsmith HIER_DIRECT/93.184.216.34 text/html
+
+1759483230.789     0 10.1.5.23 TCP_DENIED/403 3890 GET http://gambling-
+site.example/ jsmith HIER_NONE/- text/html
+</code></pre>
+<h3>Reading the Fields</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>1759483200.123</code></td>
+<td>Timestamp: الوقت بالظبط اللي الـ proxy عالج فيه الطلب، بصيغة Unix timestamp</td>
+</tr>
+<tr>
+<td><code>245</code></td>
+<td>مدة الطلب: 245 ملي ثانية للمعالجة</td>
+</tr>
+<tr>
+<td><code>10.1.5.23</code></td>
+<td>Client IP: العنوان الداخلي للجهاز اللي بعت الطلب</td>
+</tr>
+<tr>
+<td><code>TCP_MISS/200</code></td>
+<td>نتيجة الـ cache وHTTP status: <code>TCP_MISS</code> يعني المحتوى مش موجود في الـ cache، فـ Squid جابه من الوجهة؛ <code>200</code> يعني الطلب نجح</td>
+</tr>
+<tr>
+<td><code>15432</code></td>
+<td>Bytes sent للـ client</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td>HTTP method</td>
+</tr>
+<tr>
+<td><code>http://news.example.com/index.html</code></td>
+<td>الـ URL المطلوب</td>
+</tr>
+<tr>
+<td><code>jsmith</code></td>
+<td>Username: الهوية اللي Squid ربطها بالطلب عن طريق آلية authentication متظبطة (ممكن تكون عن طريق Active Directory)</td>
+</tr>
+<tr>
+<td><code>HIER_DIRECT/93.184.216.34</code></td>
+<td>مسار الاتصال والـ IP بتاع الوجهة: <code>HIER_DIRECT</code> يعني Squid اتصل مباشرة بالسيرفر بدل الـ cache</td>
+</tr>
+<tr>
+<td><code>text/html</code></td>
+<td>نوع المحتوى</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Timestamp&quot;] --&gt; H[&quot;Full proxy log line&quot;]
+    B[&quot;Duration&quot;] --&gt; H
+    C[&quot;Client IP&quot;] --&gt; H
+    D[&quot;Cache result + status&quot;] --&gt; H
+    E[&quot;Bytes + method + URL&quot;] --&gt; H
+    F[&quot;Username&quot;] --&gt; H
+    G[&quot;Destination IP + content type&quot;] --&gt; H
+</code></pre>
+<h3>What the Analyst Looks For</h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Why It Matters</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>وصول لمواقع ضارة أو جديدة التسجيل</td>
+<td>ممكن يدل على تواصل مع بنية تحتية مشبوهة</td>
+</tr>
+<tr>
+<td>رفعات كبيرة غير معتادة لخدمات cloud storage</td>
+<td>ممكن تدل على exfiltration</td>
+</tr>
+<tr>
+<td><strong>Beaconing</strong>: جهاز مخترق بيتصل بنفس الـ URL على فترات منتظمة (كل 60 ثانية مثلاً)</td>
+<td>ممكن يدل على malware بيتواصل مع command-and-control server</td>
+</tr>
+<tr>
+<td>تنزيل أنواع ملفات خطرة (<code>.exe</code>, <code>.ps1</code>, <code>.zip</code>) من مصادر مشبوهة</td>
+<td>ممكن تحتوي malware</td>
+</tr>
+<tr>
+<td>قيم User-Agent غير معتادة (<code>python-requests</code>, <code>curl</code>, أو فاضية) من workstation عادية</td>
+<td>ممكن تدل على استخدام scripts أو أدوات سطر أوامر بدل browser عادي (رغم إنها ممكن تحصل في نشاط شرعي كمان)</td>
+</tr>
+<tr>
+<td><code>TCP_DENIED</code> متكرر من نفس المستخدم أو الجهاز</td>
+<td>ممكن يدل على محاولات الوصول لوجهات ممنوعة</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Proxy Log Red Flags&quot;] --&gt; B[&quot;Malicious/new domains&quot;]
+    A --&gt; C[&quot;Large uploads to cloud storage&quot;]
+    A --&gt; D[&quot;Beaconing pattern&quot;]
+    A --&gt; E[&quot;Dangerous file downloads&quot;]
+    A --&gt; F[&quot;Unusual User-Agent&quot;]
+    A --&gt; G[&quot;Repeated TCP_DENIED&quot;]
+</code></pre>
+<h2>Proxy Log Versus Web Server Log</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Proxy Log</th>
+<th>Web Server Log</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Position</strong></td>
+<td>بين المستخدمين الداخليين والإنترنت</td>
+<td>قدام أو على الـ application بتاعتك</td>
+</tr>
+<tr>
+<td><strong>Direction</strong></td>
+<td>Outbound (موظفينك طالعين)</td>
+<td>Inbound (العالم جاي لعندك)</td>
+</tr>
+<tr>
+<td><strong>السؤال النموذجي</strong></td>
+<td>موظفينا راحوا فين؟</td>
+<td>مين زار أو هاجم موقعنا؟</td>
+</tr>
+<tr>
+<td><strong>Client IP</strong></td>
+<td>عنوان داخلي (10.x.x.x)</td>
+<td>عنوان خارجي (زوار حقيقيين من الإنترنت)</td>
+</tr>
+<tr>
+<td><strong>Username</strong></td>
+<td>موجود غالباً (proxy authentication)</td>
+<td>عادةً لأ، إلا لو الموقع عنده login خاص بيه</td>
+</tr>
+<tr>
+<td><strong>الوجهة</strong></td>
+<td>آلاف المواقع المختلفة</td>
+<td>موقع واحد (موقعك)</td>
+</tr>
+<tr>
+<td><strong>رؤية HTTPS</strong></td>
+<td>الـ host:port بس، إلا لو فيه TLS inspection</td>
+<td>المسار كامل، لأن السيرفر بيفك التشفير</td>
+</tr>
+<tr>
+<td><strong>الاستخدامات</strong></td>
+<td>تنزيل malware، ضغط على phishing، تسريب داتا، انتهاك سياسات</td>
+<td>هجمات ويب (SQLi, XSS, scanning)، brute force، أخطاء تطبيق</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Easy way to remember the difference: the proxy log watches your people going out, the web server log watches strangers coming in. A reverse proxy or load balancer is the opposite of a forward proxy, because it protects servers rather than users.</p>
+</blockquote>
+<h2>Firewall Logs</h2>
+<h3>A Basic Allow Entry</h3>
+<p>الـ firewall بيفحص اتصالات الشبكة مقابل قواعده، وبيسجّل هل كل اتصال اتسمح بيه أو اتمنع.</p>
+<pre><code class="language-text">srcip=192.168.1.10 dstip=8.8.8.8 dstport=53 action=accept service=DNS
+</code></pre>
+<p><strong>القراءة:</strong> جهاز بـ IP <code>192.168.1.10</code> بعت طلب لـ <code>8.8.8.8</code> على port 53 (DNS). الـ firewall سمح بالاتصال لأن الـ action كانت <code>accept</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>srcip</code></td>
+<td>الجهاز المصدر</td>
+</tr>
+<tr>
+<td><code>dstip</code></td>
+<td>الوجهة</td>
+</tr>
+<tr>
+<td><code>dstport</code></td>
+<td>الـ port المستهدف</td>
+</tr>
+<tr>
+<td><code>service</code></td>
+<td>الخدمة المعنية</td>
+</tr>
+<tr>
+<td><code>action</code></td>
+<td>هل الـ firewall سمح أو منع الاتصال</td>
+</tr>
+</tbody></table>
+<h3>Cisco ASA Deny Example</h3>
+<pre><code class="language-text">Oct 03 2026 09:31:05 FW1 : %ASA-4-106023: Deny tcp src outside:203.0.113.45/44312 dst inside:10.0.0.5/3389 by access-group
+&quot;OUTSIDE_IN&quot; [0x0, 0x0]
+</code></pre>
+<p><strong>القراءة:</strong> حد من الإنترنت حاول يوصل لـ RDP (port 3389) على سيرفر داخلي، والقاعدة <code>OUTSIDE_IN</code> منعته. <code>%ASA-4-106023</code> هو message ID قياسي، والرقم في النص هو الـ severity.</p>
+<h3>What to Look For</h3>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Possible Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Denies متكررة من مصدر واحد عبر ports كتيرة</td>
+<td><strong>Port scan</strong></td>
+</tr>
+<tr>
+<td>Denies كتيرة على port واحد عبر أجهزة كتيرة</td>
+<td><strong>Sweep</strong> لخدمة معينة</td>
+</tr>
+<tr>
+<td>اتصالات outbound مسموحة لدول أو ports غريبة</td>
+<td>نشاط مشبوه</td>
+</tr>
+<tr>
+<td>أجهزة داخلية بتتصل ببعض على SMB (445) أو RDP (3389)</td>
+<td>ممكن يدل على <strong>lateral movement</strong></td>
+</tr>
+<tr>
+<td>قيم <code>sentbyte</code> كبيرة لوجهات خارجية</td>
+<td>ممكن تدل على exfiltration</td>
+</tr>
+<tr>
+<td><strong>Beaconing</strong>: نفس الاتصالات القصيرة على فترات ثابتة</td>
+<td>إشارة C2</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Firewall Log Patterns&quot;] --&gt; B[&quot;Port scan: repeated denies, one source, many ports&quot;]
+    A --&gt; C[&quot;Sweep: many denies, one port, many hosts&quot;]
+    A --&gt; D[&quot;Lateral movement: internal SMB/RDP connections&quot;]
+    A --&gt; E[&quot;Exfiltration: large outbound sentbyte values&quot;]
+    A --&gt; F[&quot;Beaconing: fixed-interval short connections&quot;]
+</code></pre>
+<h2>WAF Logs</h2>
+<p>الـ <strong>WAF logs</strong> بتسجّل نوع الهجوم، الانتهاك، حالة الطلب (blocked أو alerted)، الـ support ID اللي بيتعرض للمستخدم على صفحة الـ block، والـ signature المطابقة.</p>
+<pre><code class="language-text">attack_type=&quot;SQL-Injection&quot;, violations=&quot;Attack signature detected&quot;,
+request_status=&quot;blocked&quot;, support_id=&quot;1234567890123456789&quot;,
+uri=&quot;/products&quot;, client_ip=&quot;198.51.100.77&quot;
+</code></pre>
+<p><strong>ده أفضل مصدر تؤكد بيه شكل أي هجوم HTTP بالظبط.</strong></p>
+<blockquote>
+<p>[!NOTE]
+This connects directly to the WAF file from Web Attacks &amp; Injection: a firewall log shows that a connection on port 443 was allowed, but only the WAF log reveals what was actually inside that HTTP request.</p>
+</blockquote>
+<h2>Authentication Logs: Windows</h2>
+<h3>The Essential Event IDs</h3>
+<table>
+<thead>
+<tr>
+<th>Event ID</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>4624</strong></td>
+<td>Logon ناجح</td>
+</tr>
+<tr>
+<td><strong>4625</strong></td>
+<td>Logon فاشل</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Likely Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>4625</code> كتير بأسماء مستخدمين مختلفة من IP واحد</td>
+<td><strong>Password spraying</strong> أو <strong>user enumeration</strong></td>
+</tr>
+<tr>
+<td><code>4625</code> كتير لمستخدم واحد</td>
+<td><strong>Brute force</strong></td>
+</tr>
+<tr>
+<td><code>4625</code> متكررة ثم <code>4624</code> ناجحة من نفس المصدر</td>
+<td>اختراق محتمل</td>
+</tr>
+<tr>
+<td><code>4624</code> بـ logon type <code>10</code> من IP غير معتاد</td>
+<td>دخول عن طريق RDP</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;4625: many usernames, one IP&quot;] --&gt; B[&quot;Password spraying&quot;]
+    C[&quot;4625: one username, repeated&quot;] --&gt; D[&quot;Brute force&quot;]
+    E[&quot;4625 repeated then 4624 success&quot;] --&gt; F[&quot;Likely compromise&quot;]
+    G[&quot;4624 type 10, unusual IP&quot;] --&gt; H[&quot;RDP logon&quot;]
+</code></pre>
+<h3>A Failed Logon Event (4625) in Detail</h3>
+<pre><code class="language-text">EventID: 4625   Time: 2026-10-03 09:40:12
+Account For Which Logon Failed: Account Name: administrator   Account Domain: CORP
+Logon Type: 3
+Failure Reason: Unknown user name or bad password
+Status: 0xC000006D   Sub Status: 0xC000006A
+Workstation Name: PC-FINANCE-07
+Source Network Address: 10.1.8.50   Source Port: 51444
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Logon Type</strong></td>
+<td><code>2</code> تفاعلي (على الكيبورد)، <code>3</code> شبكي (file share)، <code>4</code> batch، <code>5</code> service، <code>7</code> unlock، <code>10</code> RemoteInteractive (RDP)، <code>11</code> cached credentials</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><code>0xC000006D</code> فشل logon عام</td>
+</tr>
+<tr>
+<td><strong>Sub Status</strong></td>
+<td><code>0xC000006A</code> password غلط؛ <code>0xC0000064</code> المستخدم مش موجود؛ <code>0xC0000234</code> locked out؛ <code>0xC0000072</code> حساب معطّل</td>
+</tr>
+<tr>
+<td><strong>Source Network Address</strong></td>
+<td>منين جاءت المحاولة</td>
+</tr>
+</tbody></table>
+<h2>Authentication Logs: Linux / SSH</h2>
+<p>الملف: <code>/var/log/auth.log</code> (Debian/Ubuntu) أو <code>/var/log/secure</code> (RHEL/CentOS).</p>
+<pre><code class="language-text">Oct 3 09:45:01 srv01 sshd[2211]: Failed password for invalid user admin from 203.0.113.45 port
+42122 ssh2
+Oct 3 09:45:03 srv01 sshd[2213]: Failed password for root from 203.0.113.45 port 42130 ssh2
+Oct 3 09:45:09 srv01 sshd[2217]: Accepted password for root from 203.0.113.45 port 42150 ssh2
+Oct 3 09:46:00 srv01 sudo:   jsmith : TTY=pts/0 ; PWD=/home/jsmith ; USER=root ; COMMAND=/bin/cat
+/etc/shadow
+</code></pre>
+<p><strong>القراءة:</strong></p>
+<ul>
+<li><code>invalid user</code> معناها اسم المستخدم مش موجود أصلاً (المهاجم بيخمّن).</li>
+<li>الـ <strong><code>Accepted</code></strong> اللي جاية <strong>مباشرة بعد</strong> محاولات فاشلة من نفس IP هي <strong>الـ red flag</strong>.</li>
+<li>سطر الـ <code>sudo</code> بيوضح استخدام الصلاحيات والأمر بالظبط.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Failed password: invalid user admin&quot;] --&gt; B[&quot;Failed password: root&quot;]
+    B --&gt; C[&quot;Accepted password: root&quot;]
+    C --&gt; D[&quot;Red flag: success right after failures from same IP&quot;]
+    D --&gt; E[&quot;sudo command executed: /bin/cat /etc/shadow&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+This exact log pattern, repeated failures followed immediately by a success from the same source, is one of the clearest brute-force success indicators across any authentication system, not just SSH. It connects directly to the credential-cracking concepts covered in the Password Cracking Techniques file.</p>
+</blockquote>
+<h2>VPN Authentication Log</h2>
+<pre><code class="language-text">2026-10-03 09:55:10 vpn-gw01 user=jsmith src=185.220.101.9 result=SUCCESS auth=RADIUS+MFA
+assigned_ip=10.200.0.15 session_id=88421
+2026-10-03 11:30:44 vpn-gw01 user=jsmith session_id=88421 event=DISCONNECT bytes_in=2.1GB
+bytes_out=14MB
+</code></pre>
+<p>الـ VPN log بيدّيك: وقت الدخول، الـ public source IP، الـ internal IP المخصص (لازم للربط مع نشاط لاحق)، نتيجة الـ MFA، وحجم الداتا.</p>
+<blockquote>
+<p>[!TIP]
+The assigned internal IP is the critical pivot point: once you have it, you can search every other internal log (firewall, proxy, authentication) for that same internal IP to reconstruct exactly what the VPN session did inside the network.</p>
+</blockquote>
+<h2>DNS Logs, a Short Example</h2>
+<pre><code class="language-text">03-Oct-2026 10:01:02 queries: client @0x7f 10.1.5.23#52344 (www.microsoft.com): query:
+www.microsoft.com IN A + (10.0.0.2)
+</code></pre>
+<p>الحقول: الوقت، الـ client IP، الاسم المطلوب، نوع الـ record (A, AAAA, MX, TXT)، والـ resolver.</p>
+<p><strong>DNS logs بتوضح phishing domains، malware callbacks، DGA domains، وtunnels.</strong></p>
+<blockquote>
+<p>[!NOTE]
+Full detection detail for DNS-based exfiltration techniques is covered in the Data Exfiltration and DNS Tunneling file in the Data Loss Prevention and Exfiltration category.</p>
+</blockquote>
+<h2>Putting Logs Together: A Mini-Investigation</h2>
+<p><strong>Alert:</strong> المستخدم <code>jsmith</code> نزّل ملف مشبوه.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Log</th>
+<th>What It Reveals</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Proxy log</strong></td>
+<td><code>10.1.5.23 jsmith GET http://cdn-update.example/setup.exe TCP_MISS/200 2.1MB</code>، فبنعرف الـ URL والمستخدم</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>DNS log</strong></td>
+<td>بيوضح إمتى <code>cdn-update.example</code> اتحل أول مرة (عشان نشوف هل الـ domain جديد)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Firewall log</strong></td>
+<td>بيأكد اتصالات outbound لاحقة من <code>10.1.5.23</code> لـ IP مجهول على port 4444</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Authentication log</strong></td>
+<td>بيوضح هل الجهاز ده بعدين عمل login على أنظمة تانية (lateral movement)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Endpoint log</strong></td>
+<td>الـ process اللي عمل الاتصال</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Alert: suspicious download&quot;] --&gt; B[&quot;1. Proxy log: URL and user&quot;]
+    B --&gt; C[&quot;2. DNS log: is the domain new?&quot;]
+    C --&gt; D[&quot;3. Firewall log: outbound connection on port 4444&quot;]
+    D --&gt; E[&quot;4. Authentication log: lateral movement?&quot;]
+    E --&gt; F[&quot;5. Endpoint log: the actual process&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The lesson: each log is one piece of the puzzle. No single source, including this five-step example, can answer every part of the investigation alone. This is the practical, end-to-end demonstration of the correlation principle introduced at the start of this file.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>This file&#39;s log types and the mini-investigation pattern represent core daily Tier 1/Tier 2 investigative work</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Understanding which log source reveals which evidence helps plan engagements that stay under or deliberately trigger detection</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Authentication log retention (4624/4625, SSH, VPN) is a direct, auditable compliance requirement</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud-native firewall, proxy, and identity logs follow the same field logic, often correlated in a cloud-native SIEM</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Forward Proxy</td>
+<td>A system sitting between internal users and the internet, able to filter, authenticate, and log traffic</td>
+</tr>
+<tr>
+<td>Beaconing</td>
+<td>Regular, periodic communication from a compromised host to a command-and-control server</td>
+</tr>
+<tr>
+<td>Reverse Proxy</td>
+<td>A system that sits in front of servers to protect them, the opposite of a forward proxy</td>
+</tr>
+<tr>
+<td>Port Scan</td>
+<td>Repeated connection attempts across many ports from one source</td>
+</tr>
+<tr>
+<td>Sweep</td>
+<td>Repeated connection attempts to one port across many hosts</td>
+</tr>
+<tr>
+<td>Lateral Movement</td>
+<td>An attacker&#39;s movement from one compromised system to another inside the network</td>
+</tr>
+<tr>
+<td>Logon Type</td>
+<td>A Windows field indicating how a logon occurred (interactive, network, RDP, etc.)</td>
+</tr>
+<tr>
+<td>Password Spraying</td>
+<td>Trying one or a few common passwords against many different accounts</td>
+</tr>
+<tr>
+<td>Assigned Internal IP</td>
+<td>The internal network address a VPN gateway assigns to a connecting user, used for correlation</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Proxy logs reveal outbound activity:</strong> cache result، status، bytes، username، ومسار الاتصال، وبيكشفوا beaconing وexfiltration وmalware downloads.</li>
+<li><strong>Proxy and web server logs differ in direction and purpose:</strong> proxy بيراقب موظفينك طالعين، web server بيراقب الغرباء داخلين.</li>
+<li><strong>Firewall logs reveal allow/deny decisions:</strong> وأنماط زي port scans وsweeps وlateral movement.</li>
+<li><strong>WAF logs confirm what a firewall cannot see:</strong> تفاصيل الهجوم الكاملة على مستوى HTTP.</li>
+<li><strong>Windows 4624/4625 events, with logon types and status codes, reveal brute force and compromise patterns.</strong></li>
+<li><strong>Linux SSH logs show the same brute-force pattern:</strong> فشل متكرر ثم نجاح مباشر من نفس المصدر.</li>
+<li><strong>VPN logs provide the pivot point (assigned internal IP) for correlating later internal activity.</strong></li>
+<li><strong>DNS logs reveal phishing domains, malware callbacks, and tunneling attempts.</strong></li>
+<li><strong>No single log source answers a full investigation alone:</strong> المثال الخماسي بيوضح إزاي خمس مصادر مختلفة بتبني قصة واحدة متكاملة.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network and Authentication Logs</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Core Log Types and Web Server Logs</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how to read proxy logs, firewall logs, and WAF logs, learn the most important Event IDs in Windows authentication logs, how to read SSH logs on Linux and VPN authentication logs, and finally see how an analyst ties all of them together in a real investigation.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Read a <strong>Squid proxy log</strong> field by field and list what an analyst looks for in it.</li>
+<li>Compare <strong>proxy logs</strong> and <strong>web server logs</strong> across position, direction, and typical use cases.</li>
+<li>Read a <strong>firewall log</strong> entry, including a Cisco ASA deny message, and list key patterns to watch.</li>
+<li>Explain what a <strong>WAF log</strong> confirms that a firewall log cannot.</li>
+<li>Interpret Windows <strong>Event ID 4624/4625</strong> authentication logs, including logon types and status codes.</li>
+<li>Read a Linux <strong>SSH authentication log</strong> and recognize a successful brute-force pattern.</li>
+<li>Read a <strong>VPN authentication log</strong> and explain why the assigned internal IP matters for correlation.</li>
+<li>Walk through a <strong>mini-investigation</strong> that stitches five different log sources into one story.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/network-and-authentication-logs/#proxy-log-versus-web-server-log">Proxy Log Versus Web Server Log</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#firewall-logs">Firewall Logs</a><ul>
+<li><a href="notes/essentials/network-and-authentication-logs/#a-basic-allow-entry">A Basic Allow Entry</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#cisco-asa-deny-example">Cisco ASA Deny Example</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#what-to-look-for">What to Look For</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/network-and-authentication-logs/#waf-logs">WAF Logs</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#authentication-logs-windows">Authentication Logs: Windows</a><ul>
+<li><a href="notes/essentials/network-and-authentication-logs/#the-essential-event-ids">The Essential Event IDs</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#a-failed-logon-event-4625-in-detail">A Failed Logon Event (4625) in Detail</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/network-and-authentication-logs/#authentication-logs-linux--ssh">Authentication Logs: Linux / SSH</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#vpn-authentication-log">VPN Authentication Log</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#dns-logs-a-short-example">DNS Logs, a Short Example</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#putting-logs-together-a-mini-investigation">Putting Logs Together: A Mini-Investigation</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/network-and-authentication-logs/#summary">Summary</a></li>
+</ul>
+<h2>Proxy Logs (Squid Example)</h2>
+<h3>What a Forward Proxy Does</h3>
+<p>A <strong>Forward proxy</strong> sits between internal users and the internet. Users&#39; web requests pass through it, and it can filter, authenticate, and log them.</p>
+<pre><code class="language-text">1759483200.123   245 10.1.5.23 TCP_MISS/200 15432 GET
+http://news.example.com/index.html jsmith HIER_DIRECT/93.184.216.34 text/html
+
+1759483230.789     0 10.1.5.23 TCP_DENIED/403 3890 GET http://gambling-
+site.example/ jsmith HIER_NONE/- text/html
+</code></pre>
+<h3>Reading the Fields</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>1759483200.123</code></td>
+<td>Timestamp: the exact time the proxy processed the request, in Unix timestamp format</td>
+</tr>
+<tr>
+<td><code>245</code></td>
+<td>Request duration: 245 milliseconds to process</td>
+</tr>
+<tr>
+<td><code>10.1.5.23</code></td>
+<td>Client IP: the internal address of the machine that sent the request</td>
+</tr>
+<tr>
+<td><code>TCP_MISS/200</code></td>
+<td>Cache result and HTTP status: <code>TCP_MISS</code> means the content wasn&#39;t in the cache, so Squid fetched it from the destination; <code>200</code> means the request succeeded</td>
+</tr>
+<tr>
+<td><code>15432</code></td>
+<td>Bytes sent to the client</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td>HTTP method</td>
+</tr>
+<tr>
+<td><code>http://news.example.com/index.html</code></td>
+<td>The requested URL</td>
+</tr>
+<tr>
+<td><code>jsmith</code></td>
+<td>Username: the identity Squid associated with the request through a configured authentication mechanism (possibly via Active Directory)</td>
+</tr>
+<tr>
+<td><code>HIER_DIRECT/93.184.216.34</code></td>
+<td>The connection path and the destination IP: <code>HIER_DIRECT</code> means Squid connected directly to the server instead of the cache</td>
+</tr>
+<tr>
+<td><code>text/html</code></td>
+<td>The content type</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Timestamp&quot;] --&gt; H[&quot;Full proxy log line&quot;]
+    B[&quot;Duration&quot;] --&gt; H
+    C[&quot;Client IP&quot;] --&gt; H
+    D[&quot;Cache result + status&quot;] --&gt; H
+    E[&quot;Bytes + method + URL&quot;] --&gt; H
+    F[&quot;Username&quot;] --&gt; H
+    G[&quot;Destination IP + content type&quot;] --&gt; H
+</code></pre>
+<h3>What the Analyst Looks For</h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Why It Matters</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Access to malicious or newly registered sites</td>
+<td>May indicate communication with suspicious infrastructure</td>
+</tr>
+<tr>
+<td>Unusually large uploads to cloud storage services</td>
+<td>May indicate exfiltration</td>
+</tr>
+<tr>
+<td><strong>Beaconing</strong>: a compromised machine connecting to the same URL at regular intervals (every 60 seconds, for example)</td>
+<td>May indicate malware communicating with a command-and-control server</td>
+</tr>
+<tr>
+<td>Downloads of dangerous file types (<code>.exe</code>, <code>.ps1</code>, <code>.zip</code>) from suspicious sources</td>
+<td>May contain malware</td>
+</tr>
+<tr>
+<td>Unusual User-Agent values (<code>python-requests</code>, <code>curl</code>, or empty) from a regular workstation</td>
+<td>May indicate the use of scripts or command-line tools instead of a normal browser (although this can happen in legitimate activity too)</td>
+</tr>
+<tr>
+<td>Repeated <code>TCP_DENIED</code> from the same user or machine</td>
+<td>May indicate attempts to reach blocked destinations</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Proxy Log Red Flags&quot;] --&gt; B[&quot;Malicious/new domains&quot;]
+    A --&gt; C[&quot;Large uploads to cloud storage&quot;]
+    A --&gt; D[&quot;Beaconing pattern&quot;]
+    A --&gt; E[&quot;Dangerous file downloads&quot;]
+    A --&gt; F[&quot;Unusual User-Agent&quot;]
+    A --&gt; G[&quot;Repeated TCP_DENIED&quot;]
+</code></pre>
+<h2>Proxy Log Versus Web Server Log</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Proxy Log</th>
+<th>Web Server Log</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Position</strong></td>
+<td>Between internal users and the internet</td>
+<td>In front of or on your application</td>
+</tr>
+<tr>
+<td><strong>Direction</strong></td>
+<td>Outbound (your employees going out)</td>
+<td>Inbound (the world coming to you)</td>
+</tr>
+<tr>
+<td><strong>Typical question</strong></td>
+<td>Where did our employees go?</td>
+<td>Who visited or attacked our site?</td>
+</tr>
+<tr>
+<td><strong>Client IP</strong></td>
+<td>Internal address (10.x.x.x)</td>
+<td>External address (real visitors from the internet)</td>
+</tr>
+<tr>
+<td><strong>Username</strong></td>
+<td>Usually present (proxy authentication)</td>
+<td>Usually not, unless the site has its own login</td>
+</tr>
+<tr>
+<td><strong>Destination</strong></td>
+<td>Thousands of different sites</td>
+<td>One site (yours)</td>
+</tr>
+<tr>
+<td><strong>HTTPS visibility</strong></td>
+<td>Only the host:port, unless there&#39;s TLS inspection</td>
+<td>The full path, because the server decrypts the traffic</td>
+</tr>
+<tr>
+<td><strong>Use cases</strong></td>
+<td>Malware downloads, phishing clicks, data leakage, policy violations</td>
+<td>Web attacks (SQLi, XSS, scanning), brute force, application errors</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Easy way to remember the difference: the proxy log watches your people going out, the web server log watches strangers coming in. A reverse proxy or load balancer is the opposite of a forward proxy, because it protects servers rather than users.</p>
+</blockquote>
+<h2>Firewall Logs</h2>
+<h3>A Basic Allow Entry</h3>
+<p>The firewall inspects network connections against its rules and logs whether each connection was allowed or blocked.</p>
+<pre><code class="language-text">srcip=192.168.1.10 dstip=8.8.8.8 dstport=53 action=accept service=DNS
+</code></pre>
+<p><strong>Reading it:</strong> a machine with IP <code>192.168.1.10</code> sent a request to <code>8.8.8.8</code> on port 53 (DNS). The firewall allowed the connection because the action was <code>accept</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>srcip</code></td>
+<td>The source machine</td>
+</tr>
+<tr>
+<td><code>dstip</code></td>
+<td>The destination</td>
+</tr>
+<tr>
+<td><code>dstport</code></td>
+<td>The targeted port</td>
+</tr>
+<tr>
+<td><code>service</code></td>
+<td>The service involved</td>
+</tr>
+<tr>
+<td><code>action</code></td>
+<td>Whether the firewall allowed or blocked the connection</td>
+</tr>
+</tbody></table>
+<h3>Cisco ASA Deny Example</h3>
+<pre><code class="language-text">Oct 03 2026 09:31:05 FW1 : %ASA-4-106023: Deny tcp src outside:203.0.113.45/44312 dst inside:10.0.0.5/3389 by access-group
+&quot;OUTSIDE_IN&quot; [0x0, 0x0]
+</code></pre>
+<p><strong>Reading it:</strong> someone from the internet tried to reach RDP (port 3389) on an internal server, and the <code>OUTSIDE_IN</code> rule blocked them. <code>%ASA-4-106023</code> is a standard message ID, and the number in the text is the severity.</p>
+<h3>What to Look For</h3>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Possible Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Repeated denies from one source across many ports</td>
+<td><strong>Port scan</strong></td>
+</tr>
+<tr>
+<td>Many denies on one port across many hosts</td>
+<td>A <strong>Sweep</strong> for a specific service</td>
+</tr>
+<tr>
+<td>Allowed outbound connections to unusual countries or ports</td>
+<td>Suspicious activity</td>
+</tr>
+<tr>
+<td>Internal machines connecting to each other over SMB (445) or RDP (3389)</td>
+<td>May indicate <strong>lateral movement</strong></td>
+</tr>
+<tr>
+<td>Large <code>sentbyte</code> values to external destinations</td>
+<td>May indicate exfiltration</td>
+</tr>
+<tr>
+<td><strong>Beaconing</strong>: the same short connections at fixed intervals</td>
+<td>A C2 signal</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Firewall Log Patterns&quot;] --&gt; B[&quot;Port scan: repeated denies, one source, many ports&quot;]
+    A --&gt; C[&quot;Sweep: many denies, one port, many hosts&quot;]
+    A --&gt; D[&quot;Lateral movement: internal SMB/RDP connections&quot;]
+    A --&gt; E[&quot;Exfiltration: large outbound sentbyte values&quot;]
+    A --&gt; F[&quot;Beaconing: fixed-interval short connections&quot;]
+</code></pre>
+<h2>WAF Logs</h2>
+<p><strong>WAF logs</strong> record the attack type, the violation, the request status (blocked or alerted), the support ID shown to the user on the block page, and the matching signature.</p>
+<pre><code class="language-text">attack_type=&quot;SQL-Injection&quot;, violations=&quot;Attack signature detected&quot;,
+request_status=&quot;blocked&quot;, support_id=&quot;1234567890123456789&quot;,
+uri=&quot;/products&quot;, client_ip=&quot;198.51.100.77&quot;
+</code></pre>
+<p><strong>This is the best source for confirming exactly what any HTTP attack looked like.</strong></p>
+<blockquote>
+<p>[!NOTE]
+This connects directly to the WAF file from Web Attacks &amp; Injection: a firewall log shows that a connection on port 443 was allowed, but only the WAF log reveals what was actually inside that HTTP request.</p>
+</blockquote>
+<h2>Authentication Logs: Windows</h2>
+<h3>The Essential Event IDs</h3>
+<table>
+<thead>
+<tr>
+<th>Event ID</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>4624</strong></td>
+<td>Successful logon</td>
+</tr>
+<tr>
+<td><strong>4625</strong></td>
+<td>Failed logon</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Likely Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Many <code>4625</code> events with different usernames from one IP</td>
+<td><strong>Password spraying</strong> or <strong>user enumeration</strong></td>
+</tr>
+<tr>
+<td>Many <code>4625</code> events for a single user</td>
+<td><strong>Brute force</strong></td>
+</tr>
+<tr>
+<td>Repeated <code>4625</code> followed by a successful <code>4624</code> from the same source</td>
+<td>Likely compromise</td>
+</tr>
+<tr>
+<td><code>4624</code> with logon type <code>10</code> from an unusual IP</td>
+<td>Logon via RDP</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;4625: many usernames, one IP&quot;] --&gt; B[&quot;Password spraying&quot;]
+    C[&quot;4625: one username, repeated&quot;] --&gt; D[&quot;Brute force&quot;]
+    E[&quot;4625 repeated then 4624 success&quot;] --&gt; F[&quot;Likely compromise&quot;]
+    G[&quot;4624 type 10, unusual IP&quot;] --&gt; H[&quot;RDP logon&quot;]
+</code></pre>
+<h3>A Failed Logon Event (4625) in Detail</h3>
+<pre><code class="language-text">EventID: 4625   Time: 2026-10-03 09:40:12
+Account For Which Logon Failed: Account Name: administrator   Account Domain: CORP
+Logon Type: 3
+Failure Reason: Unknown user name or bad password
+Status: 0xC000006D   Sub Status: 0xC000006A
+Workstation Name: PC-FINANCE-07
+Source Network Address: 10.1.8.50   Source Port: 51444
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Logon Type</strong></td>
+<td><code>2</code> interactive (at the keyboard), <code>3</code> network (file share), <code>4</code> batch, <code>5</code> service, <code>7</code> unlock, <code>10</code> RemoteInteractive (RDP), <code>11</code> cached credentials</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><code>0xC000006D</code> generic logon failure</td>
+</tr>
+<tr>
+<td><strong>Sub Status</strong></td>
+<td><code>0xC000006A</code> wrong password; <code>0xC0000064</code> user doesn&#39;t exist; <code>0xC0000234</code> locked out; <code>0xC0000072</code> account disabled</td>
+</tr>
+<tr>
+<td><strong>Source Network Address</strong></td>
+<td>Where the attempt came from</td>
+</tr>
+</tbody></table>
+<h2>Authentication Logs: Linux / SSH</h2>
+<p>The file: <code>/var/log/auth.log</code> (Debian/Ubuntu) or <code>/var/log/secure</code> (RHEL/CentOS).</p>
+<pre><code class="language-text">Oct 3 09:45:01 srv01 sshd[2211]: Failed password for invalid user admin from 203.0.113.45 port
+42122 ssh2
+Oct 3 09:45:03 srv01 sshd[2213]: Failed password for root from 203.0.113.45 port 42130 ssh2
+Oct 3 09:45:09 srv01 sshd[2217]: Accepted password for root from 203.0.113.45 port 42150 ssh2
+Oct 3 09:46:00 srv01 sudo:   jsmith : TTY=pts/0 ; PWD=/home/jsmith ; USER=root ; COMMAND=/bin/cat
+/etc/shadow
+</code></pre>
+<p><strong>Reading it:</strong></p>
+<ul>
+<li><code>invalid user</code> means the username doesn&#39;t exist at all (the attacker is guessing).</li>
+<li>The <strong><code>Accepted</code></strong> that comes <strong>right after</strong> failed attempts from the same IP is <strong>the red flag</strong>.</li>
+<li>The <code>sudo</code> line shows the use of privileges and the exact command.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Failed password: invalid user admin&quot;] --&gt; B[&quot;Failed password: root&quot;]
+    B --&gt; C[&quot;Accepted password: root&quot;]
+    C --&gt; D[&quot;Red flag: success right after failures from same IP&quot;]
+    D --&gt; E[&quot;sudo command executed: /bin/cat /etc/shadow&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+This exact log pattern, repeated failures followed immediately by a success from the same source, is one of the clearest brute-force success indicators across any authentication system, not just SSH. It connects directly to the credential-cracking concepts covered in the Password Cracking Techniques file.</p>
+</blockquote>
+<h2>VPN Authentication Log</h2>
+<pre><code class="language-text">2026-10-03 09:55:10 vpn-gw01 user=jsmith src=185.220.101.9 result=SUCCESS auth=RADIUS+MFA
+assigned_ip=10.200.0.15 session_id=88421
+2026-10-03 11:30:44 vpn-gw01 user=jsmith session_id=88421 event=DISCONNECT bytes_in=2.1GB
+bytes_out=14MB
+</code></pre>
+<p>The VPN log gives you: the login time, the public source IP, the assigned internal IP (essential for correlating with later activity), the MFA result, and the data volume.</p>
+<blockquote>
+<p>[!TIP]
+The assigned internal IP is the critical pivot point: once you have it, you can search every other internal log (firewall, proxy, authentication) for that same internal IP to reconstruct exactly what the VPN session did inside the network.</p>
+</blockquote>
+<h2>DNS Logs, a Short Example</h2>
+<pre><code class="language-text">03-Oct-2026 10:01:02 queries: client @0x7f 10.1.5.23#52344 (www.microsoft.com): query:
+www.microsoft.com IN A + (10.0.0.2)
+</code></pre>
+<p>The fields: the time, the client IP, the requested name, the record type (A, AAAA, MX, TXT), and the resolver.</p>
+<p><strong>DNS logs reveal phishing domains, malware callbacks, DGA domains, and tunnels.</strong></p>
+<blockquote>
+<p>[!NOTE]
+Full detection detail for DNS-based exfiltration techniques is covered in the Data Exfiltration and DNS Tunneling file in the Data Loss Prevention and Exfiltration category.</p>
+</blockquote>
+<h2>Putting Logs Together: A Mini-Investigation</h2>
+<p><strong>Alert:</strong> the user <code>jsmith</code> downloaded a suspicious file.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Log</th>
+<th>What It Reveals</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Proxy log</strong></td>
+<td><code>10.1.5.23 jsmith GET http://cdn-update.example/setup.exe TCP_MISS/200 2.1MB</code>, so we learn the URL and the user</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>DNS log</strong></td>
+<td>Shows when <code>cdn-update.example</code> was first resolved (to see whether the domain is new)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Firewall log</strong></td>
+<td>Confirms later outbound connections from <code>10.1.5.23</code> to an unknown IP on port 4444</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Authentication log</strong></td>
+<td>Shows whether this machine later logged in to other systems (lateral movement)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Endpoint log</strong></td>
+<td>The process that made the connection</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Alert: suspicious download&quot;] --&gt; B[&quot;1. Proxy log: URL and user&quot;]
+    B --&gt; C[&quot;2. DNS log: is the domain new?&quot;]
+    C --&gt; D[&quot;3. Firewall log: outbound connection on port 4444&quot;]
+    D --&gt; E[&quot;4. Authentication log: lateral movement?&quot;]
+    E --&gt; F[&quot;5. Endpoint log: the actual process&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The lesson: each log is one piece of the puzzle. No single source, including this five-step example, can answer every part of the investigation alone. This is the practical, end-to-end demonstration of the correlation principle introduced at the start of this file.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>This file&#39;s log types and the mini-investigation pattern represent core daily Tier 1/Tier 2 investigative work</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Understanding which log source reveals which evidence helps plan engagements that stay under or deliberately trigger detection</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Authentication log retention (4624/4625, SSH, VPN) is a direct, auditable compliance requirement</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud-native firewall, proxy, and identity logs follow the same field logic, often correlated in a cloud-native SIEM</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Forward Proxy</td>
+<td>A system sitting between internal users and the internet, able to filter, authenticate, and log traffic</td>
+</tr>
+<tr>
+<td>Beaconing</td>
+<td>Regular, periodic communication from a compromised host to a command-and-control server</td>
+</tr>
+<tr>
+<td>Reverse Proxy</td>
+<td>A system that sits in front of servers to protect them, the opposite of a forward proxy</td>
+</tr>
+<tr>
+<td>Port Scan</td>
+<td>Repeated connection attempts across many ports from one source</td>
+</tr>
+<tr>
+<td>Sweep</td>
+<td>Repeated connection attempts to one port across many hosts</td>
+</tr>
+<tr>
+<td>Lateral Movement</td>
+<td>An attacker&#39;s movement from one compromised system to another inside the network</td>
+</tr>
+<tr>
+<td>Logon Type</td>
+<td>A Windows field indicating how a logon occurred (interactive, network, RDP, etc.)</td>
+</tr>
+<tr>
+<td>Password Spraying</td>
+<td>Trying one or a few common passwords against many different accounts</td>
+</tr>
+<tr>
+<td>Assigned Internal IP</td>
+<td>The internal network address a VPN gateway assigns to a connecting user, used for correlation</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Proxy logs reveal outbound activity:</strong> cache result, status, bytes, username, and the connection path, and they expose beaconing, exfiltration, and malware downloads.</li>
+<li><strong>Proxy and web server logs differ in direction and purpose:</strong> the proxy watches your employees going out; the web server watches strangers coming in.</li>
+<li><strong>Firewall logs reveal allow/deny decisions:</strong> and patterns such as port scans, sweeps, and lateral movement.</li>
+<li><strong>WAF logs confirm what a firewall cannot see:</strong> the full attack details at the HTTP level.</li>
+<li><strong>Windows 4624/4625 events, with logon types and status codes, reveal brute force and compromise patterns.</strong></li>
+<li><strong>Linux SSH logs show the same brute-force pattern:</strong> repeated failures followed immediately by a success from the same source.</li>
+<li><strong>VPN logs provide the pivot point (assigned internal IP) for correlating later internal activity.</strong></li>
+<li><strong>DNS logs reveal phishing domains, malware callbacks, and tunneling attempts.</strong></li>
+<li><strong>No single log source answers a full investigation alone:</strong> the five-step example shows how five different sources build one complete story.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/core-log-types-and-web-server-logs/"><small>Previous</small>Core Log Types &amp; Web Server Logs</a>
+        <a class="next" href="notes/essentials/impossible-travel-and-vpn-detection/"><small>Next</small>Impossible Travel &amp; VPN Detection</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Link Layer | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how the Data Link Layer turns raw bits into organized frames and how MAC addresses and the ARP protocol work, and you&#39;ll be able to…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/data-link-layer/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/data-link-layer/">
+<meta property="og:title" content="Data Link Layer | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how the Data Link Layer turns raw bits into organized frames and how MAC addresses and the ARP protocol work, and you&#39;ll be able to…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/data-link-layer.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Data Link Layer, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Data Link Layer","description":"You'll understand how the Data Link Layer turns raw bits into organized frames and how MAC addresses and the ARP protocol work, and you'll be able to…","url":"https://ammaryasser28.github.io/notes/pre-security/data-link-layer/","image":"https://ammaryasser28.github.io/og/pre-security/data-link-layer.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-14"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Data Link Layer","item":"https://ammaryasser28.github.io/notes/pre-security/data-link-layer/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Data Link Layer</li></ol></nav>
+      <header class="note-head"><h1>Data Link Layer</h1>
+        <p class="meta">Pre-Security · The OSI Model — Lower Layers · Note 8 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي الـ Data Link Layer بتحول الـ Bits الخام لـ Frames منظمة، إزاي الـ MAC Addresses وبروتوكول ARP بيشتغلوا، وهتقدر تربط الطبقة دي بأشهر هجمات الـ Local Network زي ARP Spoofing وMAC Flooding اللي بتواجهها كتير كـ SOC Analyst.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>الـ <strong>Data Link Layer</strong> هي الطبقة التانية في الـ OSI Model. مسؤوليتها الأساسية إنها تضمن توصيل البيانات من جهاز لجهاز (Node-to-Node Delivery) من غير أخطاء (Error-Free) فوق الـ Physical Layer. بتاخد الـ Raw Bits من الـ Physical Layer وتنظمها في هيئة <strong>Frames</strong> منظمة، وبتدير الـ Addressing والـ Flow والـ Access Control.</p>
+<p>الطبقة دي هي حلقة الوصل بين الـ Physical Layer والـ Network Layer، وبتضمن نقل موثوق (Reliable Transmission) جوه نفس الشبكة.</p>
+<pre><code class="language-mermaid">flowchart LR
+    Physical[&quot;Physical Layer - Raw Bits&quot;] --&gt; DLL[&quot;Data Link Layer - Frames&quot;] --&gt; Network[&quot;Network Layer - Packets&quot;]
+</code></pre>
+<hr>
+<h2>Frame Structure</h2>
+<p>البيانات الجاية من الـ Network Layer (اللي بتكون على هيئة <strong>Packet</strong>) بيتم تغليفها (Encapsulated) جوه <strong>Frame</strong>.</p>
+<p>كل Frame بيحتوي على:</p>
+<ul>
+<li>Sender MAC Address</li>
+<li>Receiver MAC Address</li>
+<li>Control information</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Frame[&quot;Data Link Frame&quot;]
+        direction LR
+        Header[&quot;Header: Sender MAC + Receiver MAC + Control Info&quot;]
+        Payload[&quot;Payload: Packet from Network Layer&quot;]
+        Trailer[&quot;Trailer: Error Checking (e.g., CRC)&quot;]
+    end
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+الـ Frames بتضمن إن البيانات اتحددت واتوصلت صح للجهاز المقصود، عن طريق وجود عنوان المرسل وعنوان المستقبل بشكل واضح جوه كل Frame.</p>
+</blockquote>
+<hr>
+<h2>MAC Address and ARP</h2>
+<p>الـ Data Link Layer بتستخدم <strong>MAC Addresses</strong> عشان تحدد هوية الأجهزة على نفس الشبكة.</p>
+<p>لو جهاز عارف الـ IP بتاع جهاز تاني لكن مش عارف الـ MAC بتاعه، بيستخدم بروتوكول <strong>ARP (Address Resolution Protocol)</strong>:</p>
+<ul>
+<li>الجهاز بيبعت سؤال: &quot;Who has this IP?&quot;</li>
+<li>الجهاز صاحب الـ IP ده بيرد بالـ MAC Address بتاعه</li>
+</ul>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Device A
+    participant Network as Local Network (Broadcast)
+    participant B as Device B (Owner of IP)
+
+    A-&gt;&gt;Network: ARP Request - Who has 192.168.1.5?
+    Network-&gt;&gt;B: Broadcast reaches Device B
+    B-&gt;&gt;A: ARP Reply - I have 192.168.1.5, my MAC is XX:XX:XX:XX:XX:XX
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+بروتوكول ARP **مفهوش أي آلية توثيق (Authentication)**، يعني أي جهاز على الشبكة ممكن يرد بـ ARP Reply مزيف ويدعي إنه صاحب IP معين. الثغرة دي هي أساس هجوم <strong>ARP Spoofing / ARP Poisoning</strong>.</p>
+</blockquote>
+<hr>
+<h2>Sublayers</h2>
+<p>الـ Data Link Layer بتتقسم لطبقتين فرعيتين (Sublayers):</p>
+<h3>1. Logical Link Control (LLC)</h3>
+<ul>
+<li>Provides error control and flow control</li>
+<li>Interfaces with the Network Layer</li>
+</ul>
+<h3>2. Media Access Control (MAC)</h3>
+<ul>
+<li>Handles MAC addresses</li>
+<li>Controls access to the shared medium</li>
+<li>Prevents data collisions</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    DLL[&quot;Data Link Layer&quot;]
+    DLL --&gt; LLC[&quot;LLC Sublayer - Error &amp; Flow Control, talks to Network Layer&quot;]
+    DLL --&gt; MACSub[&quot;MAC Sublayer - Addressing &amp; Medium Access Control&quot;]
+</code></pre>
+<hr>
+<h2>Key Functions</h2>
+<h3>1. Framing</h3>
+<ul>
+<li>Converts packets into frames with defined start and end points</li>
+<li>Ensures the receiver can recognize complete frames</li>
+</ul>
+<h3>2. Physical Addressing</h3>
+<ul>
+<li>Adds sender and receiver MAC addresses to each frame header</li>
+</ul>
+<h3>3. Error Control</h3>
+<ul>
+<li>Detects damaged or lost frames</li>
+<li>Retransmits frames if errors are detected</li>
+</ul>
+<h3>4. Flow Control</h3>
+<ul>
+<li>Maintains consistent data rate between sender and receiver</li>
+<li>Prevents data overflow and corruption</li>
+</ul>
+<h3>5. Access Control</h3>
+<ul>
+<li>Coordinates which device can use the shared medium at any time</li>
+<li>Managed by the MAC sublayer</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+فكر في الـ Access Control زي إشارة المرور في تقاطع شوارع: بتتحكم مين يعدي إمتى عشان تمنع &quot;التصادم&quot; (Collision) بين البيانات اللي بتحاول تستخدم نفس الوسط (Medium) في نفس الوقت.</p>
+</blockquote>
+<hr>
+<h2>Common Data Link Layer Devices</h2>
+<ul>
+<li><strong>Switch</strong> – forwards frames only to the destination device</li>
+<li><strong>Bridge</strong> – connects two LAN segments, filtering traffic based on MAC addresses</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+الأجهزة دي اتشرحت بالتفصيل قبل كده في درس الـ Network Devices، وهنا بنستعرضهم تاني كجزء من فهمنا الكامل للـ Data Link Layer.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<pre><code class="language-mermaid">flowchart TB
+    Threats[&quot;Layer 2 Threats&quot;]
+    Threats --&gt; ARP[&quot;ARP Spoofing / Poisoning&quot;]
+    Threats --&gt; MACFlood[&quot;MAC Flooding&quot;]
+    Threats --&gt; VLANHop[&quot;VLAN Hopping&quot;]
+    Threats --&gt; RogueDHCP[&quot;Rogue DHCP / DHCP Spoofing&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>Detection Approach</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ARP Spoofing / Poisoning</td>
+<td>مهاجم بيبعت ARP Replies مزيفة عشان يوهم الأجهزة إن الـ MAC بتاعه هو بتاع الـ Gateway أو جهاز تاني (MITM Attack)</td>
+<td>مراقبة الـ ARP Tables لأي تغييرات غريبة، استخدام أدوات زي Dynamic ARP Inspection (DAI)</td>
+</tr>
+<tr>
+<td>MAC Flooding</td>
+<td>إغراق الـ Switch بعدد ضخم من الـ MAC Addresses المزيفة عشان يفشل ويرجع يشتغل زي Hub (Fail-Open) فيسمح بالـ Sniffing</td>
+<td>مراقبة عدد الـ MAC Addresses على كل Port، تفعيل Port Security على الـ Switches</td>
+</tr>
+<tr>
+<td>VLAN Hopping</td>
+<td>محاولة الوصول لـ VLAN تانية غير المصرح بيها عن طريق استغلال إعدادات الـ Trunking</td>
+<td>مراجعة إعدادات الـ Trunk Ports، تعطيل الـ Auto-Trunking Negotiation</td>
+</tr>
+<tr>
+<td>Rogue DHCP / DHCP Spoofing</td>
+<td>جهاز غير مصرح بيه بيوزع إعدادات IP مزيفة على الشبكة (غالبًا مرتبط بهجمات Layer 2/3 المشتركة)</td>
+<td>استخدام DHCP Snooping على الـ Switches</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>ARP Spoofing</strong> هو من أشهر الهجمات اللي بتحصل على الـ Data Link Layer، وبيتم استخدامه غالبًا كخطوة أولى لتنفيذ <strong>Man-in-the-Middle (MITM) Attack</strong>، حيث المهاجم بيقدر يعترض (Intercept) الـ Traffic بين جهازين قبل ما يوصل لوجهته الحقيقية.</p>
+</blockquote>
+<p>من ناحية الـ MITRE ATT&amp;CK:</p>
+<ul>
+<li><strong>T1557 - Adversary-in-the-Middle</strong>: يغطي تقنيات زي ARP Spoofing وDNS Spoofing اللي بيستخدمها المهاجم عشان يحط نفسه بين طرفين اتصال</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+كأداة أساسية للـ Detection على مستوى الـ Layer 2، استخدم <strong>Wireshark</strong> أو <strong>Arpwatch</strong> عشان تراقب أي تغيير مفاجئ في الـ MAC-to-IP Mapping، لأن ده أقوى Indicator على وجود ARP Spoofing Attack جارية على الشبكة.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>Data Link Layer</strong> مسؤولة عن توصيل البيانات بين الأجهزة على نفس الشبكة من غير أخطاء، عن طريق تنظيم الـ Bits في <strong>Frames</strong></li>
+<li>كل Frame بيحتوي على Sender MAC، Receiver MAC، وControl Information</li>
+<li>بروتوكول <strong>ARP</strong> بيربط بين الـ IP Address والـ MAC Address، لكنه مفهوش Authentication وده بيخليه عرضة للاستغلال</li>
+<li>الطبقة بتتقسم لـ <strong>LLC</strong> (Error &amp; Flow Control) و <strong>MAC</strong> (Addressing &amp; Medium Access)</li>
+<li>الوظائف الأساسية: <strong>Framing, Physical Addressing, Error Control, Flow Control, Access Control</strong></li>
+<li>الأجهزة المرتبطة: <strong>Switch</strong> و <strong>Bridge</strong></li>
+<li>من ناحية الـ SOC: أشهر الهجمات على الطبقة دي هي <strong>ARP Spoofing, MAC Flooding, VLAN Hopping</strong>، ومعظمها بترتبط بـ MITRE <strong>T1557 - Adversary-in-the-Middle</strong>، وأدوات زي Wireshark وDynamic ARP Inspection بتساعد في اكتشافها</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how the Data Link Layer turns raw bits into organized frames and how MAC addresses and the ARP protocol work, and you&#39;ll be able to connect this layer to the most common local network attacks, such as ARP Spoofing and MAC Flooding, which you&#39;ll run into often as a SOC Analyst.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>The <strong>Data Link Layer</strong> is the second layer of the OSI Model. Its main responsibility is to ensure error-free node-to-node delivery of data over the Physical Layer. It takes the raw bits from the Physical Layer, organizes them into structured <strong>Frames</strong>, and manages addressing, flow, and access control.</p>
+<p>This layer is the link between the Physical Layer and the Network Layer, and it ensures reliable transmission within the same network.</p>
+<pre><code class="language-mermaid">flowchart LR
+    Physical[&quot;Physical Layer - Raw Bits&quot;] --&gt; DLL[&quot;Data Link Layer - Frames&quot;] --&gt; Network[&quot;Network Layer - Packets&quot;]
+</code></pre>
+<hr>
+<h2>Frame Structure</h2>
+<p>The data coming from the Network Layer (which is in the form of a <strong>Packet</strong>) is encapsulated inside a <strong>Frame</strong>.</p>
+<p>Each frame contains:</p>
+<ul>
+<li>Sender MAC Address</li>
+<li>Receiver MAC Address</li>
+<li>Control information</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Frame[&quot;Data Link Frame&quot;]
+        direction LR
+        Header[&quot;Header: Sender MAC + Receiver MAC + Control Info&quot;]
+        Payload[&quot;Payload: Packet from Network Layer&quot;]
+        Trailer[&quot;Trailer: Error Checking (e.g., CRC)&quot;]
+    end
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Frames ensure that data is correctly identified and delivered to the intended device, because each frame clearly contains the sender&#39;s address and the receiver&#39;s address.</p>
+</blockquote>
+<hr>
+<h2>MAC Address and ARP</h2>
+<p>The Data Link Layer uses <strong>MAC Addresses</strong> to identify devices on the same network.</p>
+<p>If a device knows another device&#39;s IP but not its MAC, it uses the <strong>ARP (Address Resolution Protocol)</strong>:</p>
+<ul>
+<li>The device sends a question: &quot;Who has this IP?&quot;</li>
+<li>The device that owns that IP replies with its MAC address</li>
+</ul>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Device A
+    participant Network as Local Network (Broadcast)
+    participant B as Device B (Owner of IP)
+
+    A-&gt;&gt;Network: ARP Request - Who has 192.168.1.5?
+    Network-&gt;&gt;B: Broadcast reaches Device B
+    B-&gt;&gt;A: ARP Reply - I have 192.168.1.5, my MAC is XX:XX:XX:XX:XX:XX
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+The ARP protocol <strong>has no authentication mechanism at all</strong>, meaning any device on the network can send a fake ARP reply and claim to own a particular IP. This weakness is the basis of the <strong>ARP Spoofing / ARP Poisoning</strong> attack.</p>
+</blockquote>
+<hr>
+<h2>Sublayers</h2>
+<p>The Data Link Layer is divided into two sublayers:</p>
+<h3>1. Logical Link Control (LLC)</h3>
+<ul>
+<li>Provides error control and flow control</li>
+<li>Interfaces with the Network Layer</li>
+</ul>
+<h3>2. Media Access Control (MAC)</h3>
+<ul>
+<li>Handles MAC addresses</li>
+<li>Controls access to the shared medium</li>
+<li>Prevents data collisions</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    DLL[&quot;Data Link Layer&quot;]
+    DLL --&gt; LLC[&quot;LLC Sublayer - Error &amp; Flow Control, talks to Network Layer&quot;]
+    DLL --&gt; MACSub[&quot;MAC Sublayer - Addressing &amp; Medium Access Control&quot;]
+</code></pre>
+<hr>
+<h2>Key Functions</h2>
+<h3>1. Framing</h3>
+<ul>
+<li>Converts packets into frames with defined start and end points</li>
+<li>Ensures the receiver can recognize complete frames</li>
+</ul>
+<h3>2. Physical Addressing</h3>
+<ul>
+<li>Adds sender and receiver MAC addresses to each frame header</li>
+</ul>
+<h3>3. Error Control</h3>
+<ul>
+<li>Detects damaged or lost frames</li>
+<li>Retransmits frames if errors are detected</li>
+</ul>
+<h3>4. Flow Control</h3>
+<ul>
+<li>Maintains consistent data rate between sender and receiver</li>
+<li>Prevents data overflow and corruption</li>
+</ul>
+<h3>5. Access Control</h3>
+<ul>
+<li>Coordinates which device can use the shared medium at any time</li>
+<li>Managed by the MAC sublayer</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Think of access control like a traffic light at an intersection: it controls who goes when, to prevent a &quot;collision&quot; between data trying to use the same medium at the same time.</p>
+</blockquote>
+<hr>
+<h2>Common Data Link Layer Devices</h2>
+<ul>
+<li><strong>Switch</strong> – forwards frames only to the destination device</li>
+<li><strong>Bridge</strong> – connects two LAN segments, filtering traffic based on MAC addresses</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+These devices were explained in detail earlier in the Network Devices lesson; here we&#39;re reviewing them again as part of our complete understanding of the Data Link Layer.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<pre><code class="language-mermaid">flowchart TB
+    Threats[&quot;Layer 2 Threats&quot;]
+    Threats --&gt; ARP[&quot;ARP Spoofing / Poisoning&quot;]
+    Threats --&gt; MACFlood[&quot;MAC Flooding&quot;]
+    Threats --&gt; VLANHop[&quot;VLAN Hopping&quot;]
+    Threats --&gt; RogueDHCP[&quot;Rogue DHCP / DHCP Spoofing&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>Detection Approach</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ARP Spoofing / Poisoning</td>
+<td>An attacker sends fake ARP replies to trick devices into believing their MAC belongs to the gateway or another device (MITM Attack)</td>
+<td>Monitor ARP tables for any unusual changes, and use tools such as Dynamic ARP Inspection (DAI)</td>
+</tr>
+<tr>
+<td>MAC Flooding</td>
+<td>Flooding the switch with a huge number of fake MAC addresses so it fails and falls back to behaving like a hub (fail-open), which allows sniffing</td>
+<td>Monitor the number of MAC addresses on each port, and enable Port Security on switches</td>
+</tr>
+<tr>
+<td>VLAN Hopping</td>
+<td>Trying to reach another, unauthorized VLAN by exploiting trunking settings</td>
+<td>Review trunk port settings, and disable auto-trunking negotiation</td>
+</tr>
+<tr>
+<td>Rogue DHCP / DHCP Spoofing</td>
+<td>An unauthorized device hands out fake IP settings on the network (often tied to combined Layer 2/3 attacks)</td>
+<td>Use DHCP Snooping on switches</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>ARP Spoofing</strong> is one of the most common attacks at the Data Link Layer, and it is often used as the first step in carrying out a <strong>Man-in-the-Middle (MITM) Attack</strong>, where the attacker can intercept the traffic between two devices before it reaches its real destination.</p>
+</blockquote>
+<p>From a MITRE ATT&amp;CK standpoint:</p>
+<ul>
+<li><strong>T1557 - Adversary-in-the-Middle</strong>: covers techniques such as ARP spoofing and DNS spoofing that the attacker uses to place themselves between the two parties of a connection</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+As a core detection tool at Layer 2, use <strong>Wireshark</strong> or <strong>Arpwatch</strong> to monitor any sudden change in the MAC-to-IP mapping, because that is the strongest indicator of an ARP spoofing attack in progress on the network.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>The <strong>Data Link Layer</strong> is responsible for delivering data between devices on the same network without errors, by organizing bits into <strong>Frames</strong></li>
+<li>Each frame contains the sender MAC, the receiver MAC, and control information</li>
+<li>The <strong>ARP</strong> protocol maps IP addresses to MAC addresses, but it has no authentication, which makes it open to exploitation</li>
+<li>The layer is divided into <strong>LLC</strong> (Error &amp; Flow Control) and <strong>MAC</strong> (Addressing &amp; Medium Access)</li>
+<li>The core functions: <strong>Framing, Physical Addressing, Error Control, Flow Control, Access Control</strong></li>
+<li>The related devices: <strong>Switch</strong> and <strong>Bridge</strong></li>
+<li>From a SOC standpoint: the most common attacks on this layer are <strong>ARP Spoofing, MAC Flooding, VLAN Hopping</strong>, most of which map to MITRE <strong>T1557 - Adversary-in-the-Middle</strong>, and tools such as Wireshark and Dynamic ARP Inspection help detect them</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/physical-layer/"><small>Previous</small>Physical Layer</a>
+        <a class="next" href="notes/pre-security/logical-link-control/"><small>Next</small>Logical Link Control</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Additional Network Protocols | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We&#39;ll learn how common protocols such as DHCP, SMB, SSH, RDP, FTP, and ICMP can turn from everyday work tools into weapons in attackers&#39; hands, and how to…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/additional-network-protocols/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/additional-network-protocols/">
+<meta property="og:title" content="Additional Network Protocols | Blue Team Notes">
+<meta property="og:description" content="We&#39;ll learn how common protocols such as DHCP, SMB, SSH, RDP, FTP, and ICMP can turn from everyday work tools into weapons in attackers&#39; hands, and how to…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/additional-network-protocols.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Additional Network Protocols, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Additional Network Protocols","description":"We'll learn how common protocols such as DHCP, SMB, SSH, RDP, FTP, and ICMP can turn from everyday work tools into weapons in attackers' hands, and how to…","url":"https://ammaryasser28.github.io/notes/sec450/additional-network-protocols/","image":"https://ammaryasser28.github.io/og/sec450/additional-network-protocols.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-04-26","datePublished":"2026-04-26"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Additional Network Protocols","item":"https://ammaryasser28.github.io/notes/sec450/additional-network-protocols/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Additional Network Protocols</li></ol></nav>
+      <header class="note-head"><h1>Additional Network Protocols</h1>
+        <p class="meta">SANS SEC450 · 450.2 - Understanding Your Network · Note 8 of 23 · Updated <time datetime="2026-04-26">26 Apr 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong>
+هنتعلم إزاي البروتوكولات الشائعة زي DHCP و SMB و SSH و RDP و FTP و ICMP ممكن تتحول من أدوات شغل يومي لأسلحة في إيد المهاجمين، وإزاي نراقبها ونحمي بيها الشبكة.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>لما بنتكلم عن الـ Network Security، معظم الناس بيفكر في الـ Firewall والـ IDS والـ Antivirus. لكن الحقيقة إن الـ Protocols العادية اللي بنستخدمها كل يوم — زي الـ DHCP اللي بييدي IP، أو الـ SMB اللي بنشارك بيه الملفات — هي نفسها اللي المهاجمين بيستخدموها للـ Lateral Movement والـ Exfiltration.</p>
+<p>الـ Blue Team لازم يفهم كل بروتوكول من ناحيتين:</p>
+<ol>
+<li><strong>إيه وظيفته الأصلية؟</strong></li>
+<li><strong>إزاي ممكن يتساء استخدامه؟</strong></li>
+</ol>
+<hr>
+<h2>DHCP for Defenders</h2>
+<h3>إيه هو الـ DHCP؟</h3>
+<p>الـ DHCP (Dynamic Host Configuration Protocol) هو البروتوكول اللي بييدي كل Device على الشبكة IP Address أوتوماتيك. من غيره، كل واحد كان هيضطر يحط IP يدوياً.</p>
+<h3>ليه الـ DHCP مهم للـ Analyst؟</h3>
+<p>لما يطلع Alert على IP معين، أول سؤال بيطرحه الـ Analyst: <strong>&quot;مين اللي كان شايل الـ IP ده وقت الحادثة؟&quot;</strong></p>
+<p>الـ DHCP Logs هي الوصلة بين:</p>
+<pre><code>IP Address  →  Hostname (Computer Name)  →  User/Owner
+</code></pre>
+<h3>استخدام الـ DHCP في كشف الـ Rogue Devices</h3>
+<p>الـ DHCP بيسجل ٣ معلومات مهمة لكل Device اتوصل بالشبكة:</p>
+<table>
+<thead>
+<tr>
+<th>المعلومة</th>
+<th>الاستخدام الأمني</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hostname</td>
+<td>مطابقته مع نمط التسمية المعتمد في الشركة</td>
+</tr>
+<tr>
+<td>IP Address</td>
+<td>ربطه بالـ Logs التانية</td>
+</tr>
+<tr>
+<td>MAC Address</td>
+<td>تحديد المصنّع عن طريق الـ OUI</td>
+</tr>
+</tbody></table>
+<h3>الـ MAC Address OUI</h3>
+<p>الـ OUI (Organizationally Unique Identifier) هو أول ٣ octets من الـ MAC Address. بيحدد مين صنع الـ Device.</p>
+<p><strong>مثال:</strong></p>
+<pre><code>MAC Address: 11:22:33:44:55:66
+OUI:         11:22:33  →  Dell, HP, Lenovo, etc.
+</code></pre>
+<p>لو الشركة بتستخدم Dell laptops بس، وطلع MAC بـ OUI خاص بـ Raspberry Pi — ده Alarm كبير!</p>
+<h3>عملية الـ DHCP - الـ DORA Process</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Client
+    participant S as DHCP Server
+
+    C-&gt;&gt;S: DHCP Discover (0.0.0.0:68 to 255.255.255.255:67)
+    S-&gt;&gt;C: DHCP Offer (Want 192.168.0.100?)
+    C-&gt;&gt;S: DHCP Request (Yes, I will use 192.168.0.100)
+    S-&gt;&gt;C: DHCP Acknowledgement (OK, go ahead)
+</code></pre>
+<p><strong>الخطوات:</strong></p>
+<ol>
+<li><strong>Discover</strong> — الـ Client بيبعت Broadcast بيقول &quot;أنا محتاج IP&quot;</li>
+<li><strong>Offer</strong> — الـ Server بيعرض IP</li>
+<li><strong>Request</strong> — الـ Client بيقبل العرض</li>
+<li><strong>Acknowledge</strong> — الـ Server بيأكد ويدي الـ Lease</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+الـ DHCP بيشتغل على UDP. الـ Discover والـ Request بييجوا من Port 68، والـ Offer والـ Acknowledge بييجوا من Port 67.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+الـ Hostname والـ MAC Address هما Self-Reported — يعني الـ Device هو اللي بيقولهم. المهاجم الذكي ممكن يعمل MAC Spoofing ويشبه Device موجود فعلاً.</p>
+</blockquote>
+<hr>
+<h2>SMB - Server Message Block</h2>
+<h3>إيه هو الـ SMB؟</h3>
+<p>الـ SMB (Server Message Block) هو البروتوكول اللي بيمكن الـ Windows File Sharing. بيشتغل على <strong>Port 445</strong> بشكل افتراضي.</p>
+<p>على Linux، نفس الوظيفة بتتعمل عن طريق <strong>Samba</strong>.</p>
+<h3>ليه الـ SMB خطير جداً؟</h3>
+<blockquote>
+<p>[!IMPORTANT]
+الـ SMB مش بس بيشارك الملفات. هو بيدي المهاجم القدرة إنه يـ Execute أي Command على الـ Remote Machine لو عنده Admin Credentials.</p>
+</blockquote>
+<p><strong>المعادلة الخطيرة:</strong></p>
+<pre><code>Shared Admin Password + No Firewall Segmentation + Port 445 Open
+= Full Network Compromise من Machine واحدة!
+</code></pre>
+<h3>إصدارات الـ SMB</h3>
+<table>
+<thead>
+<tr>
+<th>الإصدار</th>
+<th>نظام التشغيل</th>
+<th>الحالة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CIFS</td>
+<td>Windows NT 4.0</td>
+<td>خطير جداً</td>
+</tr>
+<tr>
+<td>SMB1</td>
+<td>Windows XP, Server 2000/2003</td>
+<td>يجب تعطيله فوراً</td>
+</tr>
+<tr>
+<td>SMB2</td>
+<td>Windows Vista, Server 2008</td>
+<td>يفضل تعطيله</td>
+</tr>
+<tr>
+<td>SMB2.1</td>
+<td>Windows 7, Server 2008 R2</td>
+<td>مقبول بحذر</td>
+</tr>
+<tr>
+<td>SMB3.0/3.02</td>
+<td>Windows 8/8.1, Server 2012</td>
+<td>آمن نسبياً</td>
+</tr>
+<tr>
+<td>SMB3.1</td>
+<td>Windows 10, Server 2016</td>
+<td>الأحدث والأكثر أماناً</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+<strong>SMB1 يجب تعطيله فوراً!</strong> الـ WannaCry و NotPetya انتشرا بسرعة رهيبة بسبب SMB1. معظم الـ Equation Group exploits كانت تستهدفه.</p>
+</blockquote>
+<h3>أنواع هجمات الـ SMB</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Phishing Email] --&gt; B[Initial Infection on Laptop]
+    B --&gt; C{Attack Type}
+    C --&gt; D[PSExec with Shared Credentials]
+    C --&gt; E[ETERNALBLUE Exploit on Port 445]
+    D --&gt; F[Spread to Other Laptops]
+    E --&gt; G[Compromise Unpatched Servers]
+    F --&gt; H[Steal passwords with Mimikatz]
+    G --&gt; H
+    H --&gt; I[Full Network Compromise]
+</code></pre>
+<p><strong>نوع ١ - PSExec مع Shared Credentials:</strong>
+لو الشركة بتستخدم نفس الـ Admin Password على كل الأجهزة، المهاجم بيستخدم PSExec يتحرك من جهاز لجهاز بدون أي استغلال.</p>
+<p><strong>نوع ٢ - SMB Exploit:</strong>
+زي ETERNALBLUE اللي استخدمه WannaCry وNotPetya. لو الجهاز مش متحدّث والـ Port 445 مفتوح، الجهاز هيتسيطر عليه.</p>
+<hr>
+<h2>SSH - الصديق والعدو</h2>
+<h3>إيه هو الـ SSH؟</h3>
+<p>الـ SSH (Secure Shell) هو بروتوكول بيخلي الـ Admin يدخل على الـ Remote Server بشكل مشفر وآمن. بيشتغل على <strong>Port 22</strong>.</p>
+<h3>الـ SSH في إيد المهاجم</h3>
+<p>الـ SSH مش بس للـ Remote Login. هو بروتوكول قادر على:</p>
+<table>
+<thead>
+<tr>
+<th>الاستخدام الشرير</th>
+<th>الشرح</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Data Exfiltration</td>
+<td>رفع ملفات مسروقة عبر SFTP - مشفر!</td>
+</tr>
+<tr>
+<td>Poor Man&#39;s VPN</td>
+<td>عمل Reverse Tunnel يخلي الـ External Machine كأنه جوا الشبكة</td>
+</tr>
+<tr>
+<td>Port Forwarding</td>
+<td>تمرير حركة بروتوكول تاني (زي RDP) داخل الـ SSH Tunnel</td>
+</tr>
+<tr>
+<td>X11 Forwarding</td>
+<td>فتح GUI Applications على الـ Victim Machine عن بُعد</td>
+</tr>
+</tbody></table>
+<h3>حالة حقيقية: SSH Tunnel لـ RDP</h3>
+<pre><code class="language-mermaid">flowchart LR
+    ATK[Attacker Server] --&gt;|SSH Tunnel| VIC[Victim Machine]
+    VIC --&gt;|Forwards to 127.0.0.1:3389| RDP[Internal RDP]
+    ATK --&gt;|Now uses RDP inside tunnel| RDP
+</code></pre>
+<p><strong>الخطوات:</strong></p>
+<ol>
+<li>الـ Victim بيسمح بـ Outbound SSH لأي مكان</li>
+<li>المهاجم بيقنع الـ Victim يعمل <code>plink</code> (PuTTY) لـ Server خارجي مع Port Forwarding</li>
+<li>الـ Tunnel بيحول الـ Port 3389 على الـ Victim لـ External Server</li>
+<li>المهاجم بيستخدم RDP عبر الـ Tunnel — الكل مشفر!</li>
+</ol>
+<blockquote>
+<p>[!IMPORTANT]
+الـ SSH Tunnel بيخفي كل حركة المرور. من برّه بيبان SSH فقط. جوّه ممكن يكون RDP أو SMB أو أي بروتوكول تاني.</p>
+</blockquote>
+<h3>إزاي نحمي نفسنا من سوء استخدام الـ SSH؟</h3>
+<ul>
+<li><strong>Allow Listing:</strong> SSH يتسمح بس من Subnets معينة لـ Destinations محددة</li>
+<li><strong>Monitor:</strong> مراقبة كل Traffic على Port 22</li>
+<li><strong>Restrict:</strong> منع الـ Users العاديين من SSH Access</li>
+</ul>
+<hr>
+<h2>RDP and VNC</h2>
+<h3>الـ RDP (Remote Desktop Protocol)</h3>
+<p>الـ RDP بييدي GUI Access لـ Windows Machines عن بُعد. بيشتغل على <strong>Port 3389 TCP</strong>.</p>
+<p><strong>ليه المهاجم بيحبه؟</strong></p>
+<ul>
+<li>بيبان زي Legitimate Admin Activity</li>
+<li>بيدي Full Graphical Access</li>
+<li>متاح على معظم الـ Windows Machines</li>
+</ul>
+<p><strong>إجراءات الحماية:</strong></p>
+<table>
+<thead>
+<tr>
+<th>الإجراء</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Firewall Block</td>
+<td>منع Port 3389 من الـ Internet وبين الـ Subnets</td>
+</tr>
+<tr>
+<td>Account Restriction</td>
+<td>تحديد مين يقدر يستخدم RDP</td>
+</tr>
+<tr>
+<td>NetFlow Monitoring</td>
+<td>مراقبة كل Traffic على Port 3389</td>
+</tr>
+<tr>
+<td>Windows Login Events</td>
+<td>تحليل Event ID 4624/4625 لـ RDP Logons (LogonType 10)</td>
+</tr>
+</tbody></table>
+<h3>الـ VNC (Virtual Network Computing)</h3>
+<p>الـ VNC بيشتغل على <strong>Port 5900</strong> بشكل افتراضي. هو Cross-Platform لكن معظم إصداراته غير آمنة.</p>
+<blockquote>
+<p>[!WARNING]
+الـ VNC يعتبر Legacy Technology. في ٢٠٢٤، استخدامه في بيئة Enterprise يعتبر Misconfiguration. يجب مراقبة Port 5900 وأي Traffic يتعرف عليه الـ NGFW كـ VNC.</p>
+</blockquote>
+<hr>
+<h2>PowerShell Remoting</h2>
+<h3>إيه هو الـ PowerShell Remoting؟</h3>
+<p>هو نسخة Windows من الـ SSH. بيخلي الـ Admin يشغل PowerShell Commands على Remote Machine. بيُعرف كمان بـ <strong>WinRM (Windows Remote Management)</strong>.</p>
+<h3>البنية التقنية</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[PSRP] --&gt; B[WSMV / WinRM]
+    B --&gt; C[SOAP / XML]
+    C --&gt; D[HTTP Port 5985]
+    C --&gt; E[HTTPS Port 5986]
+</code></pre>
+<p><strong>الـ Stack من فوق لتحت:</strong></p>
+<ul>
+<li><strong>PSRP</strong> = PowerShell Remoting Protocol (محتوى الأوامر)</li>
+<li><strong>WSMV</strong> = WS-Management Extensions (بروتوكول الإدارة)</li>
+<li><strong>SOAP</strong> = Simple Object Access Protocol (فورمات الـ XML)</li>
+<li><strong>HTTP/HTTPS</strong> = النقل الفعلي</li>
+</ul>
+<h3>لماذا هو خطير؟</h3>
+<ul>
+<li>الـ Traffic بيبان كـ HTTP/HTTPS عادي</li>
+<li>ممكن يُستخدم للـ Lateral Movement</li>
+<li>ممكن يُستخدم لتثبيت Backdoors</li>
+<li>Off بشكل افتراضي على الـ Desktops، لكن <strong>On على الـ Servers</strong></li>
+</ul>
+<blockquote>
+<p>[!TIP]
+راقب أي Traffic على Port 5985 أو 5986. لو جهاز Workstation بيتكلم مع Workstation تاني على الـ WinRM Ports، ده Anomaly واضح يستحق تحقيق.</p>
+</blockquote>
+<h3>الأوامر المهمة</h3>
+<pre><code class="language-powershell"># فتح جلسة Remote
+Enter-PSSession -ComputerName TargetPC
+
+# تنفيذ أمر على Remote Machine
+Invoke-Command -ComputerName TargetPC -ScriptBlock { Get-Process }
+
+# التحقق من حالة WinRM
+Get-Service WinRM
+</code></pre>
+<hr>
+<h2>FTP - Legacy Danger</h2>
+<h3>إيه هو الـ FTP؟</h3>
+<p>الـ FTP (File Transfer Protocol) بروتوكول قديم لنقل الملفات. بيشتغل على <strong>Port 21</strong> (Control) و <strong>Port 20</strong> (Data).</p>
+<h3>ليه الـ FTP خطير؟</h3>
+<table>
+<thead>
+<tr>
+<th>المشكلة</th>
+<th>التفاصيل</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>No Encryption</td>
+<td>الـ Passwords والـ Data بتتبعت Plain Text</td>
+</tr>
+<tr>
+<td>Easy Exploitation</td>
+<td>معظم FTP Servers قديمة ومليانة Vulnerabilities</td>
+</tr>
+<tr>
+<td>Exfiltration Vector</td>
+<td>Target data breach: بطاقات ائتمان اتسرّبت عن طريق FTP</td>
+</tr>
+<tr>
+<td>Tamperability</td>
+<td>ممكن تعديل الـ Data في Transit</td>
+</tr>
+</tbody></table>
+<h3>مثال حقيقي: Target Data Breach</h3>
+<p>في سرقة بيانات Target الشهيرة، المهاجمون:</p>
+<ol>
+<li>سرقوا بيانات بطاقات ائتمان الزبائن</li>
+<li>حطوها على Internal Server عنده Internet Access</li>
+<li>سرّبوها للخارج عبر FTP — بروتوكول قديم مسموح به!</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+لو مش بتستخدم FTP، اعمل Alert على أي Traffic على Port 20 أو 21. الشبكة اللي مش محتاجة FTP ومالقتش FTP Traffic، هتلاقي فوراً أي محاولة استغلال.</p>
+</blockquote>
+<hr>
+<h2>Evil ICMP</h2>
+<h3>إيه هو الـ ICMP؟</h3>
+<p>الـ ICMP (Internet Control Message Protocol) هو البروتوكول المسؤول عن رسائل الـ Ping وتشخيص الشبكة.</p>
+<h3>إزاي بيتحول لسلاح؟</h3>
+<p>كل <strong>ICMP Packet</strong> فيه قسم اسمه <strong>Payload</strong> — مساحة بيانات حرة. في الـ Ping العادي، الـ Payload بيكون بيانات عشوائية. لكن المهاجم ممكن يحط فيه أي حاجة!</p>
+<p><strong>أقصى حجم الـ ICMP Payload: 65,507 bytes</strong></p>
+<pre><code>ICMP Packet Structure:
+┌─────────────┬─────────┬────────────────────────┐
+│  Type (8)   │ Code(0) │   Checksum             │
+├─────────────┴─────────┴────────────────────────┤
+│  Identifier           │   Sequence Number       │
+├────────────────────────────────────────────────┤
+│  Payload (Data) ← هنا المهاجم بيحط الـ Data   │
+└────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>أدوات الـ ICMP Tunneling:</strong></p>
+<ul>
+<li><code>scapy</code> — Python library لبناء Custom Packets</li>
+<li><code>icmpsh</code> — ICMP Reverse Shell</li>
+<li><code>ptunnel</code> — Tunnel TCP داخل ICMP</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+الـ ICMP Tunneling صعب جداً كشفه لأن معظم الـ Firewalls بتسمح بـ ICMP للـ Diagnostic. راقب ICMP Packets كبيرة الحجم أو كميات غير طبيعية.</p>
+</blockquote>
+<hr>
+<h2>Remote Access Tools</h2>
+<h3>الأدوات التجارية كـ Attack Vector</h3>
+<p>حتى الأدوات الشرعية ممكن تتحول لسلاح. عصابة <strong>Conti Ransomware</strong> كانت بتستخدم:</p>
+<table>
+<thead>
+<tr>
+<th>الأداة</th>
+<th>الاستخدام</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AnyDesk</td>
+<td>Persistence على الأجهزة الغير نشطة</td>
+</tr>
+<tr>
+<td>Atera</td>
+<td>Persistence على الأجهزة النشطة</td>
+</tr>
+<tr>
+<td>TeamViewer</td>
+<td>Remote Access مشفر</td>
+</tr>
+</tbody></table>
+<p><strong>من Playbook عصابة Conti الحقيقي:</strong></p>
+<pre><code class="language-bash"># AnyDesk Persistence
+$url = &quot;http://download.anydesk.com/AnyDesk.exe&quot;
+
+# Atera Persistence  
+shell AGENT_INSTALLER.msi
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+أي Traffic بيوحي بـ Remote Administration — بغض النظر عن البروتوكول — لازم يتفحص بعناية. Remote Administration موجود في تقريباً كل هجمة متقدمة.</p>
+</blockquote>
+<hr>
+<h2>Is Any Protocol Safe?</h2>
+<h3>الإجابة القصيرة: لأ</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Any Protocol That Transfers Data]
+    A --&gt; B[Can Be Used for C2]
+    A --&gt; C[Can Be Used for Exfiltration]
+    A --&gt; D[Can Be Used for Lateral Movement]
+    B --&gt; E[Detection Strategy]
+    C --&gt; E
+    D --&gt; E
+    E --&gt; F[Deep Packet Inspection]
+    E --&gt; G[Anomaly Detection]
+    E --&gt; H[Allow Listing]
+    E --&gt; I[Outbound Default Deny]
+</code></pre>
+<h3>استراتيجية الدفاع الشاملة</h3>
+<p><strong>١. Outbound Default Deny</strong></p>
+<ul>
+<li>كل حاجة ممنوعة بشكل افتراضي</li>
+<li>بس الـ Traffic المصرح بيه صراحة هو اللي بيعدي</li>
+</ul>
+<p><strong>٢. Allow Listing للبروتوكولات</strong></p>
+<ul>
+<li>تحديد مين يقدر يستخدم أي بروتوكول من أي Subnet</li>
+</ul>
+<p><strong>٣. Deep Packet Inspection</strong></p>
+<ul>
+<li>الـ NGFW بيفهم محتوى الـ Packets</li>
+<li>ممكن يكتشف SMB داخل HTTP مثلاً</li>
+</ul>
+<p><strong>٤. Anomaly Detection</strong></p>
+<ul>
+<li>مراقبة الانحرافات عن الـ Baseline</li>
+<li>لو ICMP Packets اتضخمت فجأة، ده Anomaly</li>
+</ul>
+<p><strong>٥. Allow Listing &gt; Block Listing</strong></p>
+<table>
+<thead>
+<tr>
+<th>المقارنة</th>
+<th>Block Listing</th>
+<th>Allow Listing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الفكرة</td>
+<td>نمنع المعروف الشرير</td>
+<td>نسمح بالمعروف الآمن فقط</td>
+</tr>
+<tr>
+<td>يكشف</td>
+<td>Known attacks</td>
+<td>Known + Unknown attacks</td>
+</tr>
+<tr>
+<td>الصعوبة</td>
+<td>سهل</td>
+<td>أصعب في الإعداد</td>
+</tr>
+<tr>
+<td>الفاعلية</td>
+<td>أقل</td>
+<td>أعلى بكثير</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Summary</h2>
+<h3>ملخص البروتوكولات</h3>
+<table>
+<thead>
+<tr>
+<th>البروتوكول</th>
+<th>Port</th>
+<th>الخطر الرئيسي</th>
+<th>إجراء الدفاع</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DHCP</td>
+<td>67/68 UDP</td>
+<td>Rogue Devices</td>
+<td>مراقبة الـ OUI والـ Hostname</td>
+</tr>
+<tr>
+<td>SMB</td>
+<td>445 TCP</td>
+<td>Lateral Movement</td>
+<td>تعطيل SMB1، عزل الـ Subnets</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>22 TCP</td>
+<td>Tunneling, Exfil</td>
+<td>Allow Listing، مراقبة مكثفة</td>
+</tr>
+<tr>
+<td>RDP</td>
+<td>3389 TCP</td>
+<td>Unauthorized Access</td>
+<td>Firewall Block، Login Monitoring</td>
+</tr>
+<tr>
+<td>WinRM</td>
+<td>5985/5986 TCP</td>
+<td>Lateral Movement</td>
+<td>مراقبة Traffic غير المتوقع</td>
+</tr>
+<tr>
+<td>FTP</td>
+<td>21/20 TCP</td>
+<td>Exfiltration, Sniffing</td>
+<td>Alert إذا لم يُستخدم، استبداله بـ SFTP</td>
+</tr>
+<tr>
+<td>ICMP</td>
+<td>N/A</td>
+<td>Covert Tunneling</td>
+<td>مراقبة Packet Size والكمية</td>
+</tr>
+</tbody></table>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+We&#39;ll learn how common protocols such as DHCP, SMB, SSH, RDP, FTP, and ICMP can turn from everyday work tools into weapons in attackers&#39; hands, and how to monitor them and use them to protect the network.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>When we talk about Network Security, most people think of the Firewall, the IDS, and the Antivirus. But the truth is that the ordinary Protocols we use every day — such as DHCP, which hands out IPs, or SMB, which we use to share files — are the very same ones attackers use for Lateral Movement and Exfiltration.</p>
+<p>The Blue Team needs to understand every protocol from two angles:</p>
+<ol>
+<li><strong>What is its original purpose?</strong></li>
+<li><strong>How can it be abused?</strong></li>
+</ol>
+<hr>
+<h2>DHCP for Defenders</h2>
+<h3>What is DHCP?</h3>
+<p>DHCP (Dynamic Host Configuration Protocol) is the protocol that automatically gives every Device on the network an IP Address. Without it, everyone would have to set their IP manually.</p>
+<h3>Why does DHCP matter to the Analyst?</h3>
+<p>When an Alert fires on a specific IP, the first question the Analyst asks is: <strong>&quot;Who was holding this IP at the time of the incident?&quot;</strong></p>
+<p>DHCP Logs are the link between:</p>
+<pre><code>IP Address  →  Hostname (Computer Name)  →  User/Owner
+</code></pre>
+<h3>Using DHCP to detect Rogue Devices</h3>
+<p>DHCP records 3 important pieces of information for every Device that connects to the network:</p>
+<table>
+<thead>
+<tr>
+<th>Information</th>
+<th>Security use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hostname</td>
+<td>Matching it against the company&#39;s approved naming convention</td>
+</tr>
+<tr>
+<td>IP Address</td>
+<td>Linking it to other Logs</td>
+</tr>
+<tr>
+<td>MAC Address</td>
+<td>Identifying the manufacturer through the OUI</td>
+</tr>
+</tbody></table>
+<h3>The MAC Address OUI</h3>
+<p>The OUI (Organizationally Unique Identifier) is the first 3 octets of the MAC Address. It identifies who manufactured the Device.</p>
+<p><strong>Example:</strong></p>
+<pre><code>MAC Address: 11:22:33:44:55:66
+OUI:         11:22:33  →  Dell, HP, Lenovo, etc.
+</code></pre>
+<p>If the company uses only Dell laptops and a MAC shows up with an OUI belonging to Raspberry Pi — that&#39;s a big Alarm!</p>
+<h3>The DHCP process - the DORA Process</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Client
+    participant S as DHCP Server
+
+    C-&gt;&gt;S: DHCP Discover (0.0.0.0:68 to 255.255.255.255:67)
+    S-&gt;&gt;C: DHCP Offer (Want 192.168.0.100?)
+    C-&gt;&gt;S: DHCP Request (Yes, I will use 192.168.0.100)
+    S-&gt;&gt;C: DHCP Acknowledgement (OK, go ahead)
+</code></pre>
+<p><strong>The steps:</strong></p>
+<ol>
+<li><strong>Discover</strong> — The Client sends a Broadcast saying &quot;I need an IP&quot;</li>
+<li><strong>Offer</strong> — The Server offers an IP</li>
+<li><strong>Request</strong> — The Client accepts the offer</li>
+<li><strong>Acknowledge</strong> — The Server confirms and grants the Lease</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+DHCP runs over UDP. The Discover and Request come from Port 68, and the Offer and Acknowledge come from Port 67.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+The Hostname and MAC Address are Self-Reported — meaning the Device itself provides them. A clever attacker can use MAC Spoofing to impersonate a Device that actually exists.</p>
+</blockquote>
+<hr>
+<h2>SMB - Server Message Block</h2>
+<h3>What is SMB?</h3>
+<p>SMB (Server Message Block) is the protocol that enables Windows File Sharing. It runs on <strong>Port 445</strong> by default.</p>
+<p>On Linux, the same function is provided by <strong>Samba</strong>.</p>
+<h3>Why is SMB so dangerous?</h3>
+<blockquote>
+<p>[!IMPORTANT]
+SMB doesn&#39;t just share files. It gives the attacker the ability to Execute any Command on the Remote Machine if they have Admin Credentials.</p>
+</blockquote>
+<p><strong>The dangerous equation:</strong></p>
+<pre><code>Shared Admin Password + No Firewall Segmentation + Port 445 Open
+= Full Network Compromise from a single Machine!
+</code></pre>
+<h3>SMB versions</h3>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Operating system</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CIFS</td>
+<td>Windows NT 4.0</td>
+<td>Very dangerous</td>
+</tr>
+<tr>
+<td>SMB1</td>
+<td>Windows XP, Server 2000/2003</td>
+<td>Must be disabled immediately</td>
+</tr>
+<tr>
+<td>SMB2</td>
+<td>Windows Vista, Server 2008</td>
+<td>Best disabled</td>
+</tr>
+<tr>
+<td>SMB2.1</td>
+<td>Windows 7, Server 2008 R2</td>
+<td>Acceptable with caution</td>
+</tr>
+<tr>
+<td>SMB3.0/3.02</td>
+<td>Windows 8/8.1, Server 2012</td>
+<td>Relatively secure</td>
+</tr>
+<tr>
+<td>SMB3.1</td>
+<td>Windows 10, Server 2016</td>
+<td>The newest and most secure</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+<strong>SMB1 must be disabled immediately!</strong> WannaCry and NotPetya spread at a terrifying speed because of SMB1. Most of the Equation Group exploits targeted it.</p>
+</blockquote>
+<h3>Types of SMB attacks</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Phishing Email] --&gt; B[Initial Infection on Laptop]
+    B --&gt; C{Attack Type}
+    C --&gt; D[PSExec with Shared Credentials]
+    C --&gt; E[ETERNALBLUE Exploit on Port 445]
+    D --&gt; F[Spread to Other Laptops]
+    E --&gt; G[Compromise Unpatched Servers]
+    F --&gt; H[Steal passwords with Mimikatz]
+    G --&gt; H
+    H --&gt; I[Full Network Compromise]
+</code></pre>
+<p><strong>Type 1 - PSExec with Shared Credentials:</strong>
+If the company uses the same Admin Password on every machine, the attacker uses PSExec to move from machine to machine without any exploit at all.</p>
+<p><strong>Type 2 - SMB Exploit:</strong>
+Such as ETERNALBLUE, which WannaCry and NotPetya used. If the machine isn&#39;t patched and Port 445 is open, the machine will be taken over.</p>
+<hr>
+<h2>SSH - Friend and Foe</h2>
+<h3>What is SSH?</h3>
+<p>SSH (Secure Shell) is a protocol that lets the Admin access a Remote Server in an encrypted, secure way. It runs on <strong>Port 22</strong>.</p>
+<h3>SSH in the attacker&#39;s hands</h3>
+<p>SSH isn&#39;t just for Remote Login. It&#39;s a protocol capable of:</p>
+<table>
+<thead>
+<tr>
+<th>Malicious use</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Data Exfiltration</td>
+<td>Uploading stolen files over SFTP - encrypted!</td>
+</tr>
+<tr>
+<td>Poor Man&#39;s VPN</td>
+<td>Creating a Reverse Tunnel that makes the External Machine appear to be inside the network</td>
+</tr>
+<tr>
+<td>Port Forwarding</td>
+<td>Passing another protocol&#39;s traffic (such as RDP) inside the SSH Tunnel</td>
+</tr>
+<tr>
+<td>X11 Forwarding</td>
+<td>Opening GUI Applications on the Victim Machine remotely</td>
+</tr>
+</tbody></table>
+<h3>A real case: an SSH Tunnel for RDP</h3>
+<pre><code class="language-mermaid">flowchart LR
+    ATK[Attacker Server] --&gt;|SSH Tunnel| VIC[Victim Machine]
+    VIC --&gt;|Forwards to 127.0.0.1:3389| RDP[Internal RDP]
+    ATK --&gt;|Now uses RDP inside tunnel| RDP
+</code></pre>
+<p><strong>The steps:</strong></p>
+<ol>
+<li>The Victim allows Outbound SSH to anywhere</li>
+<li>The attacker gets the Victim to run <code>plink</code> (PuTTY) to an external Server with Port Forwarding</li>
+<li>The Tunnel forwards Port 3389 on the Victim to the External Server</li>
+<li>The attacker uses RDP through the Tunnel — all of it encrypted!</li>
+</ol>
+<blockquote>
+<p>[!IMPORTANT]
+An SSH Tunnel hides all of the traffic. From the outside, it looks like SSH only. Inside, it could be RDP, SMB, or any other protocol.</p>
+</blockquote>
+<h3>How do we protect ourselves from SSH abuse?</h3>
+<ul>
+<li><strong>Allow Listing:</strong> Allow SSH only from specific Subnets to specific Destinations</li>
+<li><strong>Monitor:</strong> Monitor all Traffic on Port 22</li>
+<li><strong>Restrict:</strong> Block regular Users from SSH Access</li>
+</ul>
+<hr>
+<h2>RDP and VNC</h2>
+<h3>RDP (Remote Desktop Protocol)</h3>
+<p>RDP provides remote GUI Access to Windows Machines. It runs on <strong>Port 3389 TCP</strong>.</p>
+<p><strong>Why do attackers love it?</strong></p>
+<ul>
+<li>It looks like Legitimate Admin Activity</li>
+<li>It provides Full Graphical Access</li>
+<li>It&#39;s available on most Windows Machines</li>
+</ul>
+<p><strong>Protective measures:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Firewall Block</td>
+<td>Block Port 3389 from the Internet and between Subnets</td>
+</tr>
+<tr>
+<td>Account Restriction</td>
+<td>Restrict who can use RDP</td>
+</tr>
+<tr>
+<td>NetFlow Monitoring</td>
+<td>Monitor all Traffic on Port 3389</td>
+</tr>
+<tr>
+<td>Windows Login Events</td>
+<td>Analyze Event ID 4624/4625 for RDP Logons (LogonType 10)</td>
+</tr>
+</tbody></table>
+<h3>VNC (Virtual Network Computing)</h3>
+<p>VNC runs on <strong>Port 5900</strong> by default. It&#39;s Cross-Platform, but most of its versions are insecure.</p>
+<blockquote>
+<p>[!WARNING]
+VNC is considered a Legacy Technology. In 2024, using it in an Enterprise environment is considered a Misconfiguration. Port 5900 and any Traffic the NGFW identifies as VNC should be monitored.</p>
+</blockquote>
+<hr>
+<h2>PowerShell Remoting</h2>
+<h3>What is PowerShell Remoting?</h3>
+<p>It&#39;s the Windows version of SSH. It lets the Admin run PowerShell Commands on a Remote Machine. It&#39;s also known as <strong>WinRM (Windows Remote Management)</strong>.</p>
+<h3>The technical architecture</h3>
+<pre><code class="language-mermaid">flowchart LR
+    A[PSRP] --&gt; B[WSMV / WinRM]
+    B --&gt; C[SOAP / XML]
+    C --&gt; D[HTTP Port 5985]
+    C --&gt; E[HTTPS Port 5986]
+</code></pre>
+<p><strong>The Stack from top to bottom:</strong></p>
+<ul>
+<li><strong>PSRP</strong> = PowerShell Remoting Protocol (the command content)</li>
+<li><strong>WSMV</strong> = WS-Management Extensions (the management protocol)</li>
+<li><strong>SOAP</strong> = Simple Object Access Protocol (the XML format)</li>
+<li><strong>HTTP/HTTPS</strong> = the actual transport</li>
+</ul>
+<h3>Why is it dangerous?</h3>
+<ul>
+<li>The Traffic looks like ordinary HTTP/HTTPS</li>
+<li>It can be used for Lateral Movement</li>
+<li>It can be used to install Backdoors</li>
+<li>It&#39;s Off by default on Desktops, but <strong>On on Servers</strong></li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Monitor any Traffic on Port 5985 or 5986. If a Workstation is talking to another Workstation on the WinRM Ports, that&#39;s an obvious Anomaly worth investigating.</p>
+</blockquote>
+<h3>Important commands</h3>
+<pre><code class="language-powershell"># Open a Remote session
+Enter-PSSession -ComputerName TargetPC
+
+# Run a command on a Remote Machine
+Invoke-Command -ComputerName TargetPC -ScriptBlock { Get-Process }
+
+# Check the status of WinRM
+Get-Service WinRM
+</code></pre>
+<hr>
+<h2>FTP - Legacy Danger</h2>
+<h3>What is FTP?</h3>
+<p>FTP (File Transfer Protocol) is an old protocol for transferring files. It runs on <strong>Port 21</strong> (Control) and <strong>Port 20</strong> (Data).</p>
+<h3>Why is FTP dangerous?</h3>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>No Encryption</td>
+<td>Passwords and Data are sent in Plain Text</td>
+</tr>
+<tr>
+<td>Easy Exploitation</td>
+<td>Most FTP Servers are old and full of Vulnerabilities</td>
+</tr>
+<tr>
+<td>Exfiltration Vector</td>
+<td>Target data breach: credit cards were leaked via FTP</td>
+</tr>
+<tr>
+<td>Tamperability</td>
+<td>Data can be modified in Transit</td>
+</tr>
+</tbody></table>
+<h3>A real example: the Target Data Breach</h3>
+<p>In the famous Target data breach, the attackers:</p>
+<ol>
+<li>Stole customers&#39; credit card data</li>
+<li>Placed it on an Internal Server that had Internet Access</li>
+<li>Exfiltrated it via FTP — an old protocol that was still allowed!</li>
+</ol>
+<blockquote>
+<p>[!TIP]
+If you don&#39;t use FTP, create an Alert for any Traffic on Port 20 or 21. On a network that doesn&#39;t need FTP and normally sees no FTP Traffic, any exploitation attempt will stand out immediately.</p>
+</blockquote>
+<hr>
+<h2>Evil ICMP</h2>
+<h3>What is ICMP?</h3>
+<p>ICMP (Internet Control Message Protocol) is the protocol responsible for Ping messages and network diagnostics.</p>
+<h3>How does it become a weapon?</h3>
+<p>Every <strong>ICMP Packet</strong> has a section called the <strong>Payload</strong> — a free data area. In a normal Ping, the Payload contains random data. But the attacker can put anything in it!</p>
+<p><strong>Maximum ICMP Payload size: 65,507 bytes</strong></p>
+<pre><code>ICMP Packet Structure:
+┌─────────────┬─────────┬────────────────────────┐
+│  Type (8)   │ Code(0) │   Checksum             │
+├─────────────┴─────────┴────────────────────────┤
+│  Identifier           │   Sequence Number       │
+├────────────────────────────────────────────────┤
+│  Payload (Data) ← the attacker hides Data here │
+└────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>ICMP Tunneling tools:</strong></p>
+<ul>
+<li><code>scapy</code> — A Python library for building Custom Packets</li>
+<li><code>icmpsh</code> — ICMP Reverse Shell</li>
+<li><code>ptunnel</code> — Tunnels TCP inside ICMP</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+ICMP Tunneling is very hard to detect because most Firewalls allow ICMP for Diagnostics. Watch for unusually large ICMP Packets or abnormal volumes.</p>
+</blockquote>
+<hr>
+<h2>Remote Access Tools</h2>
+<h3>Commercial tools as an Attack Vector</h3>
+<p>Even legitimate tools can be turned into weapons. The <strong>Conti Ransomware</strong> gang used:</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AnyDesk</td>
+<td>Persistence on inactive machines</td>
+</tr>
+<tr>
+<td>Atera</td>
+<td>Persistence on active machines</td>
+</tr>
+<tr>
+<td>TeamViewer</td>
+<td>Encrypted Remote Access</td>
+</tr>
+</tbody></table>
+<p><strong>From the actual Conti gang Playbook:</strong></p>
+<pre><code class="language-bash"># AnyDesk Persistence
+$url = &quot;http://download.anydesk.com/AnyDesk.exe&quot;
+
+# Atera Persistence  
+shell AGENT_INSTALLER.msi
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Any Traffic that suggests Remote Administration — regardless of the protocol — must be examined carefully. Remote Administration is present in almost every advanced attack.</p>
+</blockquote>
+<hr>
+<h2>Is Any Protocol Safe?</h2>
+<h3>The short answer: No</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Any Protocol That Transfers Data]
+    A --&gt; B[Can Be Used for C2]
+    A --&gt; C[Can Be Used for Exfiltration]
+    A --&gt; D[Can Be Used for Lateral Movement]
+    B --&gt; E[Detection Strategy]
+    C --&gt; E
+    D --&gt; E
+    E --&gt; F[Deep Packet Inspection]
+    E --&gt; G[Anomaly Detection]
+    E --&gt; H[Allow Listing]
+    E --&gt; I[Outbound Default Deny]
+</code></pre>
+<h3>A comprehensive defense strategy</h3>
+<p><strong>1. Outbound Default Deny</strong></p>
+<ul>
+<li>Everything is blocked by default</li>
+<li>Only explicitly authorized Traffic gets through</li>
+</ul>
+<p><strong>2. Allow Listing for protocols</strong></p>
+<ul>
+<li>Define who can use which protocol from which Subnet</li>
+</ul>
+<p><strong>3. Deep Packet Inspection</strong></p>
+<ul>
+<li>The NGFW understands the contents of Packets</li>
+<li>It can detect SMB inside HTTP, for example</li>
+</ul>
+<p><strong>4. Anomaly Detection</strong></p>
+<ul>
+<li>Monitoring deviations from the Baseline</li>
+<li>If ICMP Packets suddenly balloon in size, that&#39;s an Anomaly</li>
+</ul>
+<p><strong>5. Allow Listing &gt; Block Listing</strong></p>
+<table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>Block Listing</th>
+<th>Allow Listing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Concept</td>
+<td>Block what is known to be bad</td>
+<td>Allow only what is known to be safe</td>
+</tr>
+<tr>
+<td>Detects</td>
+<td>Known attacks</td>
+<td>Known + Unknown attacks</td>
+</tr>
+<tr>
+<td>Difficulty</td>
+<td>Easy</td>
+<td>Harder to set up</td>
+</tr>
+<tr>
+<td>Effectiveness</td>
+<td>Lower</td>
+<td>Much higher</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Summary</h2>
+<h3>Protocol summary</h3>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Port</th>
+<th>Main risk</th>
+<th>Defensive action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DHCP</td>
+<td>67/68 UDP</td>
+<td>Rogue Devices</td>
+<td>Monitor the OUI and Hostname</td>
+</tr>
+<tr>
+<td>SMB</td>
+<td>445 TCP</td>
+<td>Lateral Movement</td>
+<td>Disable SMB1, segment the Subnets</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>22 TCP</td>
+<td>Tunneling, Exfil</td>
+<td>Allow Listing, intensive monitoring</td>
+</tr>
+<tr>
+<td>RDP</td>
+<td>3389 TCP</td>
+<td>Unauthorized Access</td>
+<td>Firewall Block, Login Monitoring</td>
+</tr>
+<tr>
+<td>WinRM</td>
+<td>5985/5986 TCP</td>
+<td>Lateral Movement</td>
+<td>Monitor unexpected Traffic</td>
+</tr>
+<tr>
+<td>FTP</td>
+<td>21/20 TCP</td>
+<td>Exfiltration, Sniffing</td>
+<td>Alert if not in use; replace it with SFTP</td>
+</tr>
+<tr>
+<td>ICMP</td>
+<td>N/A</td>
+<td>Covert Tunneling</td>
+<td>Monitor Packet Size and volume</td>
+</tr>
+</tbody></table>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/threat-intelligence-platforms/"><small>Previous</small>Threat Intelligence Platforms</a>
+        <a class="next" href="notes/sec450/network-architecture/"><small>Next</small>Network Architecture</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

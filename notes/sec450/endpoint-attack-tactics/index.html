@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endpoint Attack Tactics | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We&#39;ll understand how the attacker deals with the endpoint after successfully completing exploitation, and what the post-exploitation tactics in the MITRE…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/endpoint-attack-tactics/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/endpoint-attack-tactics/">
+<meta property="og:title" content="Endpoint Attack Tactics | Blue Team Notes">
+<meta property="og:description" content="We&#39;ll understand how the attacker deals with the endpoint after successfully completing exploitation, and what the post-exploitation tactics in the MITRE…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/endpoint-attack-tactics.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Endpoint Attack Tactics, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Endpoint Attack Tactics","description":"We'll understand how the attacker deals with the endpoint after successfully completing exploitation, and what the post-exploitation tactics in the MITRE…","url":"https://ammaryasser28.github.io/notes/sec450/endpoint-attack-tactics/","image":"https://ammaryasser28.github.io/og/sec450/endpoint-attack-tactics.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-07-08","datePublished":"2026-04-20"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Endpoint Attack Tactics","item":"https://ammaryasser28.github.io/notes/sec450/endpoint-attack-tactics/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Endpoint Attack Tactics</li></ol></nav>
+      <header class="note-head"><h1>Endpoint Attack Tactics</h1>
+        <p class="meta">SANS SEC450 · 450.3 - Understanding Hosts, Logs, and Files · Note 16 of 23 · Updated <time datetime="2026-07-08">8 Jul 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هنفهم إزاي الـ Attacker بيتعامل مع الـ Endpoint بعد ما ينجح في الـ Exploitation، وإيه هي الـ Post-Exploitation Tactics اللي موجودة في MITRE ATT&amp;CK matrix زي الـ Execution والـ Persistence والـ Privilege Escalation والـ Lateral Movement والـ Exfiltration، عشان نقدر كـ Blue Team نبني دفاع فعّال في كل مرحلة.</p>
+</blockquote>
+
+<h2>Introduction</h2>
+<p>في الـ Section دي بنتكلم عن أول جزء من SEC450.3 اللي اسمه &quot;Understanding Endpoints, Logs, and Files&quot;، وتحديدًا الجزء الخاص بـ <strong>Endpoint Attack Tactics</strong>.</p>
+<p>الموضوع ده مهم جدًا في مجال الـ Cybersecurity لأن معظم المراحل المهمة في أي هجوم (زي الـ Code Execution والـ Persistence والـ Lateral Movement) بتحصل وبتسيب آثارها على الـ Endpoint نفسه، مش بس على الـ Network. يعني لو انت محلل SOC وعندك بس الـ Network Traffic، هتقدر تعرف الـ Domains والـ Protocols، لكن هتحتاج بيانات الـ Endpoint عشان تعرف مين الـ Process اللي عمل الاتصال، ومين الـ User المخترق، وإيه اللي كان بيتبعت جوه الـ Encrypted Tunnel.</p>
+<h2>Endpoint Centricity</h2>
+<p>الفكرة هنا إن أهم خطوات أي هجوم بتكون مرتبطة بالـ Endpoint، زي:</p>
+<ul>
+<li><strong>Exploitation</strong> (الاستغلال)</li>
+<li><strong>Code Execution</strong> (تنفيذ الكود)</li>
+<li><strong>Persistence</strong> (الاستمرارية)</li>
+<li><strong>Information Discovery</strong>: زي الـ Accounts والـ Files والـ Privileges</li>
+<li><strong>Privilege Escalation</strong> (تصعيد الصلاحيات)</li>
+<li><strong>Lateral Movement</strong> (التنقل الجانبي)</li>
+<li><strong>Data Collection</strong> استعدادًا للـ Exfiltration</li>
+</ul>
+<h3>ليه الـ Endpoint أهم من الـ Network في التحقيق؟</h3>
+<p>لو فكرنا في الموضوع زي محقق جرايم: الـ Network بيديك معلومات عن &quot;مين اتصل بمين&quot;، لكن الـ Endpoint بيديك معلومات عن &quot;مين اللي عمل الفعل نفسه&quot;. يعني الـ Endpoint هو المكان اللي هتلاقي فيه الـ Artifacts الحقيقية للـ Exploitation والـ Lateral Movement والـ Data Theft.</p>
+<h2>The Cyber Kill Chain و الـ Incoming Delivery</h2>
+<p>الـ Lockheed Martin Cyber Kill Chain بيقسم الهجوم لمراحل:</p>
+<ol>
+<li>Recon</li>
+<li>Weaponization</li>
+<li>Delivery</li>
+<li>Exploit</li>
+<li>Installation</li>
+<li>Command &amp; Control (C2)</li>
+<li>Actions on Objectives</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+مراحل الـ Recon والـ Weaponization بتحصل على جهاز الـ Attacker نفسه، ومرحلة الـ Delivery غالبًا بتكون Network-centric (زي إيميل فيه Attachment أو موقع مخترق). لكن بعد الـ Delivery، الباقي بيبقى Host-centric يعني مرتبط بالـ Endpoint.</p>
+</blockquote>
+<p>في الـ Section دي هنبدأ من مرحلة الـ <strong>Exploitation</strong> (المرحلة الرابعة) وهنكمل لحد آخر الـ Kill Chain، بافتراض إن الـ Delivery نجحت خلاص.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Recon] --&gt; B[Weaponization]
+    B --&gt; C[Delivery]
+    C --&gt; D[Exploit]
+    D --&gt; E[Installation]
+    E --&gt; F[Command and Control]
+    F --&gt; G[Actions on Objectives]
+</code></pre>
+<h2>Initial Exploitation</h2>
+<p>أول خطوة في الـ Exploitation إن الـ Attacker بيطلق Exploit على Process أو User معين. لو نجح، بقى هو نفسه بقى &quot;هو&quot; الـ Process/User ده، يعني عنده كل الصلاحيات اللي هو عنده.</p>
+<p>السؤال المهم اللي لازم تسأله لنفسك كـ Analyst: <strong>&quot;إيه اللي اتخترق فعلاً؟&quot;</strong></p>
+<table>
+<thead>
+<tr>
+<th>الحالة</th>
+<th>النتيجة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Service شغال بحساب محدود الصلاحيات</td>
+<td>تقريبًا مفيش ضرر</td>
+</tr>
+<tr>
+<td>Process شغال بصلاحية User عادي</td>
+<td>صلاحية User</td>
+</tr>
+<tr>
+<td>Webserver شغال بصلاحية Root</td>
+<td>كارثة كاملة (Root)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+ده السبب إن الشركات دايمًا بتحاول تقلل الصلاحيات (Privileges) اللي البرامج والـ Services شغالة بيها لأقل حد ممكن، عشان لو حصل اختراق يبقى الضرر محدود. الكلام ده بينطبق على الـ Users كمان — لو الـ User بيشتغل كـ Administrator وانخدع بإيميل Phishing، الكود اللي هيتنفذ هيبقى عنده صلاحيات Admin كاملة.</p>
+</blockquote>
+<h3>Service-Side Exploits</h3>
+<p>الـ Exploits دي بتحتاج <strong>Listening Port</strong> مفتوح على الجهاز، زي Web أو SMB أو VNC أو RDP.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Attacker
+    participant Victim
+    Attacker-&gt;&gt;Victim: SYN (Connection Attempt)
+    Victim--&gt;&gt;Attacker: SYN/ACK (Open Port)
+    Attacker-&gt;&gt;Victim: EXPLOIT
+</code></pre>
+<p><strong>مميزاتها بالنسبة للـ Attacker:</strong></p>
+<ul>
+<li>مش محتاجة أي تفاعل من الـ User</li>
+<li>ممكن تتكرر (Repeated Exploitation) بسهولة وبدون ما الضحية تلاحظ</li>
+</ul>
+<p><strong>عيبها:</strong></p>
+<ul>
+<li>الـ Firewall ممكن يوقفها بسهولة لو الـ Port مقفول</li>
+</ul>
+<h3>Client-Side Exploits</h3>
+<p>في النوع ده الـ Attacker بيحاول يخدع الـ User عشان يفتح ملف أو يزور موقع، زي:</p>
+<ul>
+<li>&quot;افتح ملف الـ Word ده&quot;</li>
+<li>&quot;دوس على اللينك ده في إيميلي&quot;</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+الفرق الأساسي إن الـ Client-Side Exploits مش قابلة للتكرار بسهولة على نفس الشخص، لأنها بتعتمد على خداع الـ User، ومفيش ضمان إنه هيفتح نفس الملف أو يزور نفس الموقع تاني. لما الـ Service-Side Exploits متبقاش متاحة، الـ Attacker بيلجأ للطريقة دي غالبًا.</p>
+</blockquote>
+<h2>Post-Exploitation Tactics و MITRE ATTCK</h2>
+<p>بمجرد ما الـ Exploit ينجح، طبيعة الاختراق بتتغير تمامًا — الـ Attacker بقى &quot;يملك&quot; الجهاز (owns the box). الأنشطة اللي بتحصل بعد كده اتقسمت بشكل ممتاز في مصفوفة <strong>MITRE ATT&amp;CK</strong> (Attacker Tactics, Techniques, and Common Knowledge)، وهي:</p>
+<ul>
+<li>Execution</li>
+<li>Persistence</li>
+<li>Privilege Escalation</li>
+<li>Defense Evasion</li>
+<li>Credential Access</li>
+<li>Discovery</li>
+<li>Lateral Movement</li>
+<li>Collection</li>
+<li>Command and Control</li>
+<li>Exfiltration</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+كل Tactic في الـ ATT&amp;CK matrix متقسمة لـ Techniques و Sub-Techniques، وكل واحدة فيهم موثقة مع أمثلة حقيقية من هجمات ومجموعات APT معروفة، وطرق للكشف عنها والوقاية منها. ده مصدر أساسي لأي حد شغال في الـ Blue Team.</p>
+</blockquote>
+<p>كتير من فرق الأمان بقت تستخدم الـ ATT&amp;CK matrix كقائمة أساسية للحاجات اللي المفروض يقدروا يكتشفوها كحد أدنى.</p>
+<h2>Tactic Execution</h2>
+<p>بعد الـ Exploitation، بييجي دور تأسيس <strong>Code Execution</strong>. غالبًا بيتم فتح Command Shell عادي أو حتى Shell متطور زي الـ Meterpreter.</p>
+<p>مثال مهم: لو الـ Attacker قدر يدخل على SQL Server، ممكن يستخدم الأمر <code>xp_cmdshell</code> اللي بياخد أمر من الـ SQL interpreter ويفتح بيه Command Shell حقيقي وينفذ فيه أوامر على النظام.</p>
+<blockquote>
+<p>[!WARNING]
+أدوات الـ Application Control فعّالة جدًا في إيقاف الـ Execution، لأن أي محاولة تشغيل كود مش موجود في الـ Allow List هتتوقف وهتنبه فريق الأمان فورًا.</p>
+</blockquote>
+<h2>Tactic Persistence</h2>
+<p>الـ Persistence معناها إن الـ Attacker بيستخدم تقنية معينة عشان يضمن استمرارية دخوله للجهاز مع الوقت.</p>
+<h3>ليه الـ Attacker بيخاطر بعمل Persistence؟</h3>
+<p>لأن من غير Persistence، أي مرة الـ User يعمل Reboot أو Logout، الـ Attacker هيضطر يعمل Exploit تاني، وده فيه مخاطرة من ناحية اكتشافه أو فشل الـ Exploit من الأساس. لكن في نفس الوقت، عمل Persistence بيحتاج تعديلات في النظام (زي Registry Key أو Scheduled Task) وده ممكن يلفت نظر أدوات الأمان.</p>
+<blockquote>
+<p>[!TIP]
+الـ Attacker ممكن يستخدم أكتر من طريقة Persistence في نفس الوقت (Registry Key + Scheduled Task) عشان لو فريق الأمان اكتشف واحدة، يفضل عنده مدخل تاني.</p>
+</blockquote>
+<h2>Tactic Discovery</h2>
+<p>في المرحلة دي، الـ Attacker بيحتاج يستكشف البيئة اللي هو فيها عشان يقدر يكمل، زي:</p>
+<ul>
+<li>أسماء الـ Accounts والـ Groups</li>
+<li>صلاحيات الـ Users</li>
+<li>الملفات والمجلدات على النظام والشبكة</li>
+<li>الـ Services الشغالة محليًا وعلى الشبكة</li>
+<li>باقي الأجهزة على الشبكة</li>
+<li>البرامج المثبتة وإعداداتها</li>
+</ul>
+<h3>تقنية Living Off the Land</h3>
+<p>الـ Attackers بيفضلوا يستخدموا أوامر الـ Operating System المدمجة (Built-in Commands) زي <code>netstat</code> وقوائم الـ Processes، لأن ده بيخليهم يمروا من غير ما يلفتوا الانتباه — أي Alert على الحاجات دي ممكن يغرق الـ SOC بـ False Positives.</p>
+<h2>Tactic Privilege Escalation</h2>
+<p>بعد ما الـ Exploit ينجح، الـ Attacker بيكون عنده Foothold بس غالبًا بصلاحيات محدودة، فبيحاول يصعّد الصلاحيات دي.</p>
+<pre><code class="language-mermaid">flowchart BT
+    A[User Privilege] --&gt; B[Local Admin]
+    B --&gt; C[Multiple Host Admin]
+    C --&gt; D[Domain Admin]
+</code></pre>
+<h3>طرق الـ Privilege Escalation</h3>
+<p>الـ Hosts أصلاً متصممة إنها <strong>ماتسمحش</strong> بالـ Privilege Escalation، فإزاي بيحصل؟</p>
+<ol>
+<li><strong>استغلال حد أو حاجة عندها صلاحية</strong> إنها تنفذله المهمة (زي Admin User أو Service شغال كـ Root)</li>
+<li><strong>استغلال ميزات الـ OS نفسها</strong> (زي الـ File Permissions الغلط)</li>
+<li><strong>استغلال ثغرات في الـ Software أو الـ Kernel</strong></li>
+</ol>
+<h4>أمثلة على إساءة استخدام الـ OS Permissions</h4>
+<ul>
+<li>Hijacking admin startup items</li>
+<li>Modifying service executables</li>
+<li>Unquoted paths</li>
+<li>DLL search order hijacking</li>
+<li>Modifiable scheduled tasks</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+فيه أداة اسمها <strong>PowerUp</strong> (جزء من إطار العمل PowerSploit) بتؤتمت اكتشاف الثغرات دي، وهي كود PowerShell بيشتغل بالكامل في الـ Memory وده بيصعّب اكتشافه.</p>
+</blockquote>
+<h4>Kernel Exploitation</h4>
+<p>استغلال ثغرات في الـ Kernel نفسه — الـ &quot;برنامج&quot; الأساسي في نظام التشغيل. مثال حقيقي: ثغرة <strong>Dirty Pipe</strong> (CVE-2022-0847) في 2022 اللي سمحت للـ Attacker يكتب فوق أي ملف يختاره، وده أدى لتصعيد صلاحيات خطير جدًا.</p>
+<h2>Tactic Credential Access و Mimikatz</h2>
+<p>الـ Credential Dumping هي طريقة لعمل Privilege Escalation عن طريق قراءة كلمات المرور المخزنة في الـ Memory أو الـ Registry، لكنها بتتطلب إن الـ Attacker يكون وصل بالفعل لمستوى Admin.</p>
+<h3>إزاي Mimikatz بيشتغل؟</h3>
+<p>Windows بيستخدم مفهوم <strong>Single Sign-On</strong>، يعني الـ Password بيتخزن في الـ Memory (في الـ Process اسمه <code>lsass.exe</code>) عشان مايطلبش من الـ User يكتبه كل مرة. أداة <strong>Mimikatz</strong> بتستغل ده وتروح تقرأ الـ Memory بتاع <code>lsass.exe</code> وتستخرج منه الـ Password Hash وأحيانًا الـ Plaintext Password.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[Attacker Compromises Machine] --&gt; B[Gains Admin Privilege]
+    B --&gt; C[Runs Mimikatz]
+    C --&gt; D[Reads lsass.exe Memory]
+    D --&gt; E[Extracts Passwords of All Logged In Users]
+    E --&gt; F[Uses Credentials for Lateral Movement]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+لو أكتر من شخص Logged In على نفس الجهاز، Mimikatz ممكن يسرق كل الـ Passwords/Hashes بتاعتهم مش بس بتاع الضحية الأصلية، وده بيخليها أداة قوية جدًا للـ Lateral Movement.</p>
+</blockquote>
+<h2>Tactic Lateral Movement</h2>
+<p>نادرًا ما يوصل الـ Attacker للبيانات اللي عايزها من أول جهاز يخترقه، فبيضطر ينتقل (Pivot) عبر البيئة عشان يجمع صلاحيات ووصول أكتر.</p>
+<p>عشان يعمل Lateral Movement محتاج:</p>
+<ol>
+<li><strong>وصول للجهاز</strong> (عن طريق Exploit أو Credentials شرعية)</li>
+<li><strong>الكود اللي عايز يشغله</strong> (Built-in Commands أو Malware مخزّن)</li>
+</ol>
+<h3>بروتوكولات الإدارة عن بُعد</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الأمثلة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CLI</td>
+<td>SSH, SMB w/PSExec, PowerShell remoting, WMI</td>
+</tr>
+<tr>
+<td>GUI</td>
+<td>RDP, VNC, X11 forwarding</td>
+</tr>
+</tbody></table>
+<h2>Tactic Collection</h2>
+<p>بمجرد نجاح الـ Lateral Movement، الـ Attacker بيبدأ يجمع معلومات مفيدة من كل جهاز بيوصله، زي:</p>
+<ul>
+<li>الملفات من الـ Local/Remote File Shares</li>
+<li>تصوير الشاشة والفيديو</li>
+<li>Key Logging</li>
+<li>سرقة الإيميلات</li>
+<li>تصدير قواعد البيانات</li>
+</ul>
+<h2>Tactic Exfiltration</h2>
+<p>سرقة البيانات فعليًا أصعب بكتير من مجرد الوصول ليها. الـ Attacker لازم:</p>
+<ul>
+<li>ينقل كميات كبيرة من البيانات (Gigabytes) عبر الشبكة</li>
+<li>يجمع البيانات في مكان وسيط (Staging) لأن السيرفرات الداخلية عادة معندهاش وصول مباشر للإنترنت</li>
+<li>يلاقي Port مفتوح للإرسال للخارج</li>
+<li>يقسّم ويشفّر البيانات عشان يخفيها</li>
+<li>يرسلها ببطء عشان مايلفتش الانتباه</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[Database Server] --&gt; B[Attacker Steals Data via C2]
+    B --&gt; C[Data Staged on Infected Machine]
+    C --&gt; D[Compress Encrypt and Split]
+    D --&gt; E[Slow Exfiltration to Internet]
+</code></pre>
+<h3>إيجاد طريق للخروج</h3>
+<p>لو الشبكة معمولها <strong>Default Deny Outbound Policy</strong>، الـ Attacker هيلاقي إن معظم الـ Ports مقفولة، وممكن يضطر يستخدم بس الـ Ports المسموحة زي 25 (SMTP) أو 80/443 (HTTP/HTTPS)، وده غالبًا بيسيب أثر في الـ Firewall Deny Logs.</p>
+<blockquote>
+<p>[!IMPORTANT]
+غالبًا الـ Attacker هيستخدم البروتوكول الصحيح للـ Port بتاعه (زي HTTP على Port 80)، وده بيخلي الاكتشاف صعب ويعتمد بشكل أساسي على الـ Destination URL أو حجم/توقيت الرفع (Volume/Timing).</p>
+</blockquote>
+<h2>Summary</h2>
+<ul>
+<li>الهجوم بينقسم لمرحلتين أساسيتين: <strong>Pre-Exploitation</strong> (المراحل 1-4 من Kill Chain) و <strong>Post-Exploitation</strong> (المراحل 5-7، وهنا يركز MITRE ATT&amp;CK)</li>
+<li>بعض المراحل Network-centric وبعضها Host-centric</li>
+<li>الـ Post-Exploitation Tactics الأساسية هي: Execution, Persistence, Discovery, Privilege Escalation, Credential Access, Lateral Movement, Collection, Exfiltration</li>
+<li>كل Tactic ليها Techniques كتير موثقة في MITRE ATT&amp;CK matrix</li>
+<li>كل ما الـ Attacker يقرب من هدفه، اكتشافه على مستوى الـ Endpoint بيبقى أهم وأسهل</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+We&#39;ll understand how the attacker deals with the endpoint after successfully completing exploitation, and what the post-exploitation tactics in the MITRE ATT&amp;CK matrix are, such as Execution, Persistence, Privilege Escalation, Lateral Movement, and Exfiltration, so that as the Blue Team we can build an effective defense at every stage.</p>
+</blockquote>
+
+<h2>Introduction</h2>
+<p>In this section, we&#39;re covering the first part of SEC450.3, titled &quot;Understanding Endpoints, Logs, and Files,&quot; specifically the part on <strong>Endpoint Attack Tactics</strong>.</p>
+<p>This topic is very important in cybersecurity because most of the key stages of any attack (such as Code Execution, Persistence, and Lateral Movement) happen on, and leave their traces on, the endpoint itself, not just the network. In other words, if you&#39;re a SOC analyst and all you have is network traffic, you&#39;ll be able to see the domains and protocols, but you&#39;ll need endpoint data to know which process made the connection, which user was compromised, and what was being sent inside the encrypted tunnel.</p>
+<h2>Endpoint Centricity</h2>
+<p>The idea here is that the most important steps of any attack are tied to the endpoint, such as:</p>
+<ul>
+<li><strong>Exploitation</strong></li>
+<li><strong>Code Execution</strong></li>
+<li><strong>Persistence</strong></li>
+<li><strong>Information Discovery</strong>: such as accounts, files, and privileges</li>
+<li><strong>Privilege Escalation</strong></li>
+<li><strong>Lateral Movement</strong></li>
+<li><strong>Data Collection</strong> in preparation for exfiltration</li>
+</ul>
+<h3>Why Is the Endpoint More Important Than the Network in an Investigation?</h3>
+<p>Think of it like a crime investigator: the network gives you information about &quot;who contacted whom,&quot; but the endpoint gives you information about &quot;who actually carried out the act.&quot; In other words, the endpoint is where you&#39;ll find the real artifacts of exploitation, lateral movement, and data theft.</p>
+<h2>The Cyber Kill Chain and Incoming Delivery</h2>
+<p>The Lockheed Martin Cyber Kill Chain divides an attack into stages:</p>
+<ol>
+<li>Recon</li>
+<li>Weaponization</li>
+<li>Delivery</li>
+<li>Exploit</li>
+<li>Installation</li>
+<li>Command &amp; Control (C2)</li>
+<li>Actions on Objectives</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+The Recon and Weaponization stages happen on the attacker&#39;s own machine, and the Delivery stage is usually network-centric (such as an email with an attachment or a compromised website). But after Delivery, everything else is host-centric, meaning it&#39;s tied to the endpoint.</p>
+</blockquote>
+<p>In this section, we&#39;ll start from the <strong>Exploitation</strong> stage (the fourth stage) and continue to the end of the Kill Chain, assuming Delivery has already succeeded.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Recon] --&gt; B[Weaponization]
+    B --&gt; C[Delivery]
+    C --&gt; D[Exploit]
+    D --&gt; E[Installation]
+    E --&gt; F[Command and Control]
+    F --&gt; G[Actions on Objectives]
+</code></pre>
+<h2>Initial Exploitation</h2>
+<p>The first step in exploitation is the attacker launching an exploit against a specific process or user. If it succeeds, the attacker effectively becomes that process/user, with all the privileges it has.</p>
+<p>The important question you need to ask yourself as an analyst: <strong>&quot;What was actually compromised?&quot;</strong></p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A service running under a low-privilege account</td>
+<td>Almost no damage</td>
+</tr>
+<tr>
+<td>A process running with standard user privileges</td>
+<td>User privileges</td>
+</tr>
+<tr>
+<td>A web server running with root privileges</td>
+<td>Total disaster (Root)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+This is why companies always try to reduce the privileges that programs and services run with to the minimum possible, so that if a compromise happens, the damage is limited. The same applies to users: if a user works as an Administrator and falls for a phishing email, the code that runs will have full admin privileges.</p>
+</blockquote>
+<h3>Service-Side Exploits</h3>
+<p>These exploits need a <strong>Listening Port</strong> open on the machine, such as Web, SMB, VNC, or RDP.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Attacker
+    participant Victim
+    Attacker-&gt;&gt;Victim: SYN (Connection Attempt)
+    Victim--&gt;&gt;Attacker: SYN/ACK (Open Port)
+    Attacker-&gt;&gt;Victim: EXPLOIT
+</code></pre>
+<p><strong>Advantages for the attacker:</strong></p>
+<ul>
+<li>They don&#39;t need any user interaction</li>
+<li>They can be repeated (repeated exploitation) easily and without the victim noticing</li>
+</ul>
+<p><strong>Disadvantage:</strong></p>
+<ul>
+<li>The Firewall can easily stop them if the port is closed</li>
+</ul>
+<h3>Client-Side Exploits</h3>
+<p>In this type, the attacker tries to trick the user into opening a file or visiting a website, such as:</p>
+<ul>
+<li>&quot;Open this Word file&quot;</li>
+<li>&quot;Click this link in my email&quot;</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+The key difference is that client-side exploits can&#39;t easily be repeated against the same person, because they rely on tricking the user, and there&#39;s no guarantee they&#39;ll open the same file or visit the same site again. When service-side exploits aren&#39;t available, the attacker usually turns to this method.</p>
+</blockquote>
+<h2>Post-Exploitation Tactics and MITRE ATTCK</h2>
+<p>As soon as the exploit succeeds, the nature of the compromise changes completely: the attacker now &quot;owns the box.&quot; The activities that happen after that are categorized excellently in the <strong>MITRE ATT&amp;CK</strong> matrix (Attacker Tactics, Techniques, and Common Knowledge), and they are:</p>
+<ul>
+<li>Execution</li>
+<li>Persistence</li>
+<li>Privilege Escalation</li>
+<li>Defense Evasion</li>
+<li>Credential Access</li>
+<li>Discovery</li>
+<li>Lateral Movement</li>
+<li>Collection</li>
+<li>Command and Control</li>
+<li>Exfiltration</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+Every tactic in the ATT&amp;CK matrix is divided into techniques and sub-techniques, and each one is documented with real-world examples from known attacks and APT groups, along with ways to detect and prevent it. It&#39;s an essential resource for anyone working on the Blue Team.</p>
+</blockquote>
+<p>Many security teams now use the ATT&amp;CK matrix as a baseline list of the things they should be able to detect, at a minimum.</p>
+<h2>Tactic Execution</h2>
+<p>After exploitation comes establishing <strong>Code Execution</strong>. Usually, a regular command shell is opened, or even an advanced shell such as Meterpreter.</p>
+<p>An important example: if the attacker manages to get into a SQL Server, they can use the <code>xp_cmdshell</code> command, which takes a command from the SQL interpreter, opens a real command shell with it, and executes commands on the system.</p>
+<blockquote>
+<p>[!WARNING]
+Application Control tools are very effective at stopping execution, because any attempt to run code that isn&#39;t on the allow list will be stopped and will alert the security team immediately.</p>
+</blockquote>
+<h2>Tactic Persistence</h2>
+<p>Persistence means the attacker uses a specific technique to make sure their access to the machine continues over time.</p>
+<h3>Why Does the Attacker Take the Risk of Setting Up Persistence?</h3>
+<p>Because without persistence, every time the user reboots or logs out, the attacker would have to exploit the machine again, which carries the risk of being detected or of the exploit failing altogether. At the same time, though, setting up persistence requires changes to the system (such as a registry key or a scheduled task), and that can catch the attention of security tools.</p>
+<blockquote>
+<p>[!TIP]
+The attacker may use more than one persistence method at the same time (Registry Key + Scheduled Task), so that if the security team discovers one, they still have another way in.</p>
+</blockquote>
+<h2>Tactic Discovery</h2>
+<p>At this stage, the attacker needs to explore the environment they&#39;re in so they can continue, including:</p>
+<ul>
+<li>Account and group names</li>
+<li>User privileges</li>
+<li>Files and folders on the system and the network</li>
+<li>Services running locally and on the network</li>
+<li>Other machines on the network</li>
+<li>Installed software and its settings</li>
+</ul>
+<h3>The Living Off the Land Technique</h3>
+<p>Attackers prefer to use the operating system&#39;s built-in commands, such as <code>netstat</code> and process lists, because that lets them get by without drawing attention: alerting on these things could flood the SOC with false positives.</p>
+<h2>Tactic Privilege Escalation</h2>
+<p>After the exploit succeeds, the attacker has a foothold, but usually with limited privileges, so they try to escalate those privileges.</p>
+<pre><code class="language-mermaid">flowchart BT
+    A[User Privilege] --&gt; B[Local Admin]
+    B --&gt; C[Multiple Host Admin]
+    C --&gt; D[Domain Admin]
+</code></pre>
+<h3>Privilege Escalation Methods</h3>
+<p>Hosts are designed specifically <strong>not to allow</strong> privilege escalation, so how does it happen?</p>
+<ol>
+<li><strong>Abusing someone or something that has the privilege</strong> to perform the task for them (such as an admin user or a service running as root)</li>
+<li><strong>Abusing features of the OS itself</strong> (such as incorrect file permissions)</li>
+<li><strong>Exploiting vulnerabilities in the software or the kernel</strong></li>
+</ol>
+<h4>Examples of Abusing OS Permissions</h4>
+<ul>
+<li>Hijacking admin startup items</li>
+<li>Modifying service executables</li>
+<li>Unquoted paths</li>
+<li>DLL search order hijacking</li>
+<li>Modifiable scheduled tasks</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+There&#39;s a tool called <strong>PowerUp</strong> (part of the PowerSploit framework) that automates discovering these weaknesses. It&#39;s PowerShell code that runs entirely in memory, which makes it harder to detect.</p>
+</blockquote>
+<h4>Kernel Exploitation</h4>
+<p>Exploiting vulnerabilities in the kernel itself, the core &quot;program&quot; of the operating system. A real-world example: the <strong>Dirty Pipe</strong> vulnerability (CVE-2022-0847) in 2022, which allowed the attacker to overwrite any file they chose, leading to very serious privilege escalation.</p>
+<h2>Tactic Credential Access and Mimikatz</h2>
+<p>Credential dumping is a way to escalate privileges by reading passwords stored in memory or in the registry, but it requires the attacker to have already reached admin level.</p>
+<h3>How Does Mimikatz Work?</h3>
+<p>Windows uses the concept of <strong>Single Sign-On</strong>, which means the password is stored in memory (in a process called <code>lsass.exe</code>) so the user doesn&#39;t have to type it every time. The <strong>Mimikatz</strong> tool takes advantage of this: it reads the memory of <code>lsass.exe</code> and extracts the password hash, and sometimes the plaintext password.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[Attacker Compromises Machine] --&gt; B[Gains Admin Privilege]
+    B --&gt; C[Runs Mimikatz]
+    C --&gt; D[Reads lsass.exe Memory]
+    D --&gt; E[Extracts Passwords of All Logged In Users]
+    E --&gt; F[Uses Credentials for Lateral Movement]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+If more than one person is logged in on the same machine, Mimikatz can steal all of their passwords/hashes, not just the original victim&#39;s, which makes it a very powerful tool for lateral movement.</p>
+</blockquote>
+<h2>Tactic Lateral Movement</h2>
+<p>The attacker rarely reaches the data they want from the first machine they compromise, so they have to pivot through the environment to gather more privileges and access.</p>
+<p>To perform lateral movement, they need:</p>
+<ol>
+<li><strong>Access to the machine</strong> (through an exploit or legitimate credentials)</li>
+<li><strong>The code they want to run</strong> (built-in commands or stored malware)</li>
+</ol>
+<h3>Remote Administration Protocols</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CLI</td>
+<td>SSH, SMB w/PSExec, PowerShell remoting, WMI</td>
+</tr>
+<tr>
+<td>GUI</td>
+<td>RDP, VNC, X11 forwarding</td>
+</tr>
+</tbody></table>
+<h2>Tactic Collection</h2>
+<p>Once lateral movement succeeds, the attacker starts collecting useful information from every machine they reach, such as:</p>
+<ul>
+<li>Files from local/remote file shares</li>
+<li>Screen captures and video</li>
+<li>Key Logging</li>
+<li>Stealing emails</li>
+<li>Exporting databases</li>
+</ul>
+<h2>Tactic Exfiltration</h2>
+<p>Actually stealing data is much harder than just accessing it. The attacker has to:</p>
+<ul>
+<li>Move large amounts of data (gigabytes) across the network</li>
+<li>Gather the data in an intermediate location (staging), because internal servers usually don&#39;t have direct internet access</li>
+<li>Find an open port to send data out</li>
+<li>Split and encrypt the data to hide it</li>
+<li>Send it slowly so as not to attract attention</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[Database Server] --&gt; B[Attacker Steals Data via C2]
+    B --&gt; C[Data Staged on Infected Machine]
+    C --&gt; D[Compress Encrypt and Split]
+    D --&gt; E[Slow Exfiltration to Internet]
+</code></pre>
+<h3>Finding a Way Out</h3>
+<p>If the network has a <strong>Default Deny Outbound Policy</strong>, the attacker will find that most ports are closed and may be forced to use only the allowed ports, such as 25 (SMTP) or 80/443 (HTTP/HTTPS), which often leaves traces in the firewall deny logs.</p>
+<blockquote>
+<p>[!IMPORTANT]
+The attacker will usually use the correct protocol for its port (such as HTTP on port 80), which makes detection difficult and dependent mainly on the destination URL or the volume/timing of the upload.</p>
+</blockquote>
+<h2>Summary</h2>
+<ul>
+<li>An attack is divided into two main phases: <strong>Pre-Exploitation</strong> (stages 1-4 of the Kill Chain) and <strong>Post-Exploitation</strong> (stages 5-7, which is where MITRE ATT&amp;CK focuses)</li>
+<li>Some stages are network-centric and some are host-centric</li>
+<li>The core post-exploitation tactics are: Execution, Persistence, Discovery, Privilege Escalation, Credential Access, Lateral Movement, Collection, Exfiltration</li>
+<li>Every tactic has many techniques documented in the MITRE ATT&amp;CK matrix</li>
+<li>The closer the attacker gets to their goal, the more important, and the easier, it becomes to detect them at the endpoint level</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/understanding-http/"><small>Previous</small>Understanding HTTP</a>
+        <a class="next" href="notes/sec450/endpoint-defense-in-depth/"><small>Next</small>Endpoint Defense In Depth</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

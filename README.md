@@ -1,6 +1,6 @@
 # Blue Team Notes
 
-The source of **[ammaryasser28.github.io](https://ammaryasser28.github.io/)**: blue team study notes by **Bn Yasser**, SOC Analyst.
+The source of **[ammaryasser28.github.io](https://ammaryasser28.github.io/)**: blue team study notes by **Bn Yasser**, SOC Analyst & Cybersecurity Instructor.
 
 <p>
   <img alt="Notes" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fammaryasser28.github.io%2Fdiagrams%2Fmeta.json&query=%24.notes&label=notes&color=2747c9&style=flat-square">
@@ -28,3 +28,15 @@ The notes are written in Arabic (Egyptian dialect) with every technical term kep
 - Reading progress, saved in the browser
 
 The site updates itself: every change pushed to a course repo shows up on the site automatically.
+
+## How the site is built
+
+- **Each note has its own address**, `/notes/<course>/<note>/`. `tools/pages.mjs` writes a ready-made page there for every note, with the note's text, its own title and description, a link-preview image (`og/`), and structured data, so Google and LinkedIn see the note itself. It also writes `sitemap.xml`, `robots.txt` and `404.html`.
+- **The notes index** (`data/manifest.json`) gives every note its address and its "updated" and "added" dates, from the course repos' history. The site reads only this file, never GitHub's API.
+- **Scripts and styles** are edited in `assets/app.js`, `assets/visuals.js`, `assets/style.css` and `assets/v2.css`. `tools/assets.sh` minifies them into the `.min` files the pages load and stamps a new `?v=`.
+- `.github/workflows/diagrams.yml` runs all of this on every push to the site and within ten minutes of every change to a course repo.
+
+## Adding content
+
+- **A write-up:** put the Markdown in `writeups/<slug>.md` and add it to `data/writeups.json`: `{"slug": "...", "title": "...", "date": "YYYY-MM-DD", "summary": "...", "tags": ["..."], "file": "writeups/<slug>.md"}`. The Write-ups page and its menu item appear with the first one.
+- **A testimonial:** add `{ quote, name, role, url }` to `testimonials` in `ME` in `assets/app.js`. The section appears on the whoami page with the first one.

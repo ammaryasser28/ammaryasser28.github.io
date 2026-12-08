@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Password Hashing, Salting &amp; Peppering | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand why passwords are stored as a hash rather than as plain text, what the fundamental difference between hashing and encryption is, why…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/password-hashing-salting-and-peppering/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/password-hashing-salting-and-peppering/">
+<meta property="og:title" content="Password Hashing, Salting &amp; Peppering | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand why passwords are stored as a hash rather than as plain text, what the fundamental difference between hashing and encryption is, why…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/password-hashing-salting-and-peppering.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Password Hashing, Salting &amp; Peppering, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Password Hashing, Salting & Peppering","description":"You'll understand why passwords are stored as a hash rather than as plain text, what the fundamental difference between hashing and encryption is, why…","url":"https://ammaryasser28.github.io/notes/essentials/password-hashing-salting-and-peppering/","image":"https://ammaryasser28.github.io/og/essentials/password-hashing-salting-and-peppering.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-10-01"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Password Hashing, Salting & Peppering","item":"https://ammaryasser28.github.io/notes/essentials/password-hashing-salting-and-peppering/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Password Hashing, Salting &amp; Peppering</li></ol></nav>
+      <header class="note-head"><h1>Password Hashing, Salting &amp; Peppering</h1>
+        <p class="meta">Cybersecurity Essentials · Password Security &amp; Authentication · Note 22 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Password Hashing, Salting, and Peppering</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Group Policy and Credential Storage</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم ليه الـ passwords بتتخزن كـ hash مش كنص صريح، وإيه الفرق الجوهري بين الـ hashing والـ encryption، وليه خوارزميات عامة زي MD5 خطر على الـ passwords تحديداً، وإزاي الـ salting والـ peppering بيحلوا مشاكل حقيقية في العالم الواقعي.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why storing passwords in plain text is always a poor practice, and what happens instead when an account is created.</li>
+<li>List the four core properties every security hash function must have: <strong>deterministic, one-way, avalanche effect, fixed output length</strong>.</li>
+<li>Explain the fundamental difference between <strong>hashing</strong> and <strong>encryption</strong>, and why passwords must be hashed, never encrypted.</li>
+<li>Explain why fast general-purpose algorithms like <strong>MD5</strong> and <strong>SHA-256</strong> are a bad fit for passwords, and what <strong>key stretching</strong> means.</li>
+<li>Differentiate between <strong>brute-force</strong>, <strong>dictionary</strong>, and <strong>rainbow table</strong> attacks.</li>
+<li>Explain how <strong>salting</strong> defeats rainbow tables, and how <strong>peppering</strong> adds a second, independent layer of defense.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#core-properties-of-a-security-hash-function">Core Properties of a Security Hash Function</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#hashing-versus-encryption">Hashing Versus Encryption</a><ul>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#the-key-difference">The Key Difference</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#why-passwords-are-never-encrypted">Why Passwords Are Never Encrypted</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#how-login-actually-works">How Login Actually Works</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#why-generic-algorithms-are-a-bad-fit">Why Generic Algorithms Are a Bad Fit</a><ul>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#speed-is-the-problem">Speed Is the Problem</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#dedicated-password-hashing-algorithms">Dedicated Password-Hashing Algorithms</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#key-stretching">Key Stretching</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#attack-types-to-know">Attack Types to Know</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#salting-and-peppering-the-problem">Salting and Peppering: The Problem</a><ul>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#identical-passwords-identical-hashes">Identical Passwords, Identical Hashes</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#the-salt-solution">The Salt Solution</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#salting-example-table">Salting Example Table</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#salting-in-depth">Salting in Depth</a><ul>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#why-salting-defeats-rainbow-tables">Why Salting Defeats Rainbow Tables</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#salt-requirements-and-storage">Salt Requirements and Storage</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#peppering-the-second-layer">Peppering: The Second Layer</a><ul>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#how-a-pepper-differs-from-a-salt">How a Pepper Differs from a Salt</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#where-a-pepper-is-stored">Where a Pepper Is Stored</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#modern-best-practice">Modern Best Practice</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#summary">Summary</a></li>
+</ul>
+<h2>Why Plaintext Is Dangerous</h2>
+<h3>The Assume-Breach Mindset</h3>
+<p>تخزين الـ passwords كنص صريح (<strong>plain text</strong>) هو دايماً <strong>ممارسة أمنية ضعيفة</strong>.</p>
+<p>المبدأ الأساسي هنا: <strong>افترض إن أي نظام هيتخترق في يوم من الأيام</strong>. لما ده يحصل، لازم يكون فيه <strong>controls</strong> موجودة مسبقاً تخلي الحركة الجانبية (<strong>lateral movement</strong>) لأنظمة تانية <strong>أصعب بكتير</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+This &quot;assume breach&quot; mindset is the same principle underlying Zero Trust, covered in the Zero Trust Model file. Password hashing is one of the most basic, oldest practical applications of that same assumption.</p>
+</blockquote>
+<h3>What Happens Instead</h3>
+<p>لكل السبب ده، الـ passwords <strong>مابتتخزنش كنص صريح</strong>، لكن بتتحول لـ <strong>hashed values</strong> قبل التخزين.</p>
+<p>لما account يتعمل، الـ password اللي اتكتب <strong>بيتحول لـ hash</strong>، وهو اللي بيتخزن في قاعدة بيانات الـ <strong>SAM</strong>. الـ password الأصلي <strong>مابيتحفظش أبداً</strong>.</p>
+<pre><code class="language-text">Path: C:\Windows\System32\config\SAM
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;User enters password at account creation&quot;] --&gt; B[&quot;Password is transformed into a hash&quot;]
+    B --&gt; C[&quot;Hash stored in the SAM database&quot;]
+    A -.-&gt;|&quot;Original password is never saved&quot;| D[&quot;Discarded immediately&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The original password is never saved, anywhere, under normal operation. Only the hash persists. This single fact is why even a full database leak does not hand an attacker the plaintext passwords directly.</p>
+</blockquote>
+<h2>Core Properties of a Security Hash Function</h2>
+<p>أي hash function بتتستخدم لتخزين الـ passwords لازم تكون <strong>Deterministic</strong> و<strong>One-way</strong>، وعندها <strong>Avalanche effect</strong> و<strong>Fixed output length</strong>. الخواص دي اتشرحت بالتفصيل مع أمثلة في <a href="https://ammaryasser28.github.io/?t=intro&n=03%20-%20Cryptography%2F06%20-%20Hashing.md">Hashing</a>، والمهم هنا إنك تفتكر أثرها على الـ passwords: تغيير حرف واحد في الـ password بيطلع hash مختلف تمامًا، فالمهاجم مش بيقدر يستنتج أي نمط من الـ hashes المسروقة.</p>
+<h2>Hashing Versus Encryption</h2>
+<h3>The Key Difference</h3>
+<p><strong>Encryption قابل للعكس بمفتاح</strong>؛ الـ <strong>hashing مش قابل للعكس خالص</strong>.</p>
+<h3>Why Passwords Are Never Encrypted</h3>
+<p>الـ passwords <strong>مفروض ماتتشفرش أبداً</strong> للتخزين؛ هي المفروض تتعمل لها hash. السبب: <strong>لو مهاجم سرق مفتاح التشفير</strong>، كل الـ passwords <strong>بترجع فوراً</strong> لشكلها الأصلي.</p>
+<p>مع الـ hashing، <strong>مفيش مفتاح يتسرق أصلاً</strong>؛ المهاجم مضطر <strong>يخمّن password ويعمله hash ويقارن النتيجة</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Reversible?</th>
+<th>Risk If Stolen</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Encryption</td>
+<td>نعم، بمفتاح</td>
+<td>سرقة المفتاح = استرجاع كل الـ passwords فوراً</td>
+</tr>
+<tr>
+<td>Hashing</td>
+<td>لأ، نهائياً</td>
+<td>المهاجم مضطر يخمّن ويعمل hash لكل محاولة</td>
+</tr>
+</tbody></table>
+<h3>How Login Actually Works</h3>
+<p>لما المستخدم يدخل، النظام <strong>مابيقارنش</strong> الـ password المكتوب مع password مخزّن مباشرة. هو بيعمل hash لللي اتكتب، وبيقارن الـ hash الجديد ده مع الـ hash المخزّن. لو اتطابقوا، المستخدم بيتوثّق.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;User types password at login&quot;] --&gt; B[&quot;System hashes the typed password&quot;]
+    B --&gt; C{&quot;New hash matches stored hash?&quot;}
+    C --&gt;|&quot;Yes&quot;| D[&quot;Authenticated&quot;]
+    C --&gt;|&quot;No&quot;| E[&quot;Access denied&quot;]
+</code></pre>
+<p>وبسبب ده، <strong>حتى الـ administrators</strong> بتوع موقع معين <strong>مايقدروش يشوفوا password المستخدم</strong>؛ هما بس بيشوفوا الـ hash.</p>
+<blockquote>
+<p>[!IMPORTANT]
+If a &quot;customer support&quot; process ever offers to &quot;look up&quot; or &quot;resend&quot; your original password instead of resetting it, that is a red flag. A system following proper hashing practice structurally cannot retrieve your original password, even if it wanted to.</p>
+</blockquote>
+<h2>Why Generic Algorithms Are a Bad Fit</h2>
+<h3>Speed Is the Problem</h3>
+<p>خوارزميات زي <strong>MD5</strong> و<strong>SHA-256</strong> عندها نقط ضعف معروفة (زي الـ <strong>hash collisions</strong> في MD5)، ومع ده MD5 لسه بيتستخدم لـ <strong>integrity checksums</strong>.</p>
+<p>الخوارزميات دي <strong>مصممة تكون سريعة</strong>، وده مفيد لـ checksums وفحص سلامة الملفات، لكنه <strong>سيء جداً للـ passwords تحديداً</strong>، لأن <strong>السرعة بتساعد المهاجم</strong>.</p>
+<p><strong>GPU حديث</strong> يقدر يحسب <strong>مليارات الـ MD5 hashes في الثانية</strong>، وده بيخلي هجمات الـ <strong>brute-force</strong> و<strong>dictionary attacks</strong> سريعة ورخيصة.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Fast hash algorithm, e.g. MD5&quot;] --&gt; B[&quot;Billions of guesses per second on a modern GPU&quot;]
+    B --&gt; C[&quot;Brute-force and dictionary attacks become cheap&quot;]
+</code></pre>
+<h3>Dedicated Password-Hashing Algorithms</h3>
+<p>لهذا السبب، فيه خوارزميات <strong>مخصصة لتخزين الـ passwords</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>bcrypt</strong></td>
+<td>واسع الانتشار، أقدم نسبياً</td>
+</tr>
+<tr>
+<td><strong>scrypt</strong></td>
+<td>مصمم ليكون memory-hard بالإضافة للبطء</td>
+</tr>
+<tr>
+<td><strong>Argon2</strong></td>
+<td>يُعتبر حالياً <strong>الأقوى</strong>، فاز بـ <strong>2015 Password Hashing Competition</strong></td>
+</tr>
+</tbody></table>
+<h3>Key Stretching</h3>
+<p>الخوارزميات دي <strong>بطيئة عن قصد</strong>، وبتستخدم <strong>cost factor قابل للضبط</strong>، وهو إعداد بيتحكم في عدد <strong>جولات الحساب</strong> المنفذة.</p>
+<p>مع زيادة سرعة الأجهزة بمرور الوقت، الـ administrators بيزودوا الـ cost factor، عشان <strong>كسر الـ hash يفضل بطيء بشكل غير عملي</strong>. المفهوم ده اسمه <strong>key stretching</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Lower cost factor&quot;] --&gt; B[&quot;Faster hashing, faster cracking&quot;]
+    C[&quot;Higher cost factor&quot;] --&gt; D[&quot;Slower hashing, impractically slow cracking&quot;]
+    E[&quot;Hardware gets faster over time&quot;] --&gt; F[&quot;Administrators increase cost factor&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Key stretching is a moving target by design. A cost factor considered strong today will not stay strong forever as hardware improves; this is why dedicated password-hashing algorithms expose a tunable cost factor rather than a fixed one.</p>
+</blockquote>
+<h2>Attack Types to Know</h2>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>How It Works</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Brute-force attack</strong></td>
+<td>تجربة كل تركيبة ممكنة من الحروف لحد ما الـ hash يتطابق</td>
+</tr>
+<tr>
+<td><strong>Dictionary attack</strong></td>
+<td>تجربة قايمة passwords شائعة بدل تركيبات عشوائية، لأن معظم الناس بتستخدم passwords يسهل توقعها</td>
+</tr>
+<tr>
+<td><strong>Rainbow table</strong></td>
+<td>جدول محسوب مسبقاً لقيم الـ hash لمجموعات ضخمة من الـ passwords المحتملة، بيسمح للمهاجم <strong>يدور على الـ hash فوراً</strong> بدل ما يحسبه حياً</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attack Types&quot;] --&gt; B[&quot;Brute-force: try every combination&quot;]
+    A --&gt; C[&quot;Dictionary: try common passwords&quot;]
+    A --&gt; D[&quot;Rainbow table: precomputed lookup&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The rainbow table is the direct motivation for salting, covered in the next section. Understanding why a precomputed lookup table works is the key to understanding why salting defeats it so effectively.</p>
+</blockquote>
+<h2>Salting and Peppering: The Problem</h2>
+<h3>Identical Passwords, Identical Hashes</h3>
+<p>السؤال اللي بيفتح الموضوع: <strong>إيه اللي بيحصل لو فيه حسابات مختلفة بنفس الـ password بالظبط؟</strong></p>
+<p>ده خطير، لأنه <strong>لو مهاجم كسر hash واحد، هو بيعرف فوراً password كل مستخدم تاني شارك نفس الـ hash</strong>.</p>
+<h3>The Salt Solution</h3>
+<p>الهدف: نضمن إن <strong>مفيش قيمتين مخزّنتين متطابقتين</strong>، حتى لو المستخدمين اختاروا نفس الـ password بالظبط. ده بيتحقق بإضافة <strong>Salt</strong>.</p>
+<p><strong>Salt</strong> هو <strong>قيمة نصية عشوائية</strong> بتتضاف للـ password <strong>قبل</strong> عملية الـ hashing؛ وبعدين بتتخزن <strong>جنب</strong> قيمة الـ hash (وممكن تتسرق كمان، لأنها مش سرية أصلاً).</p>
+<blockquote>
+<p>[!NOTE]
+If a salt is kept secret and stored in a secure location separately, it is called a <strong>Pepper</strong>. This distinction between a public salt and a secret pepper is explored in full later in this file.</p>
+</blockquote>
+<h3>Salting Example Table</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>User (no salt)</th>
+<th>Attacker (no salt)</th>
+<th>User (salted)</th>
+<th>Attacker (salted)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Password</td>
+<td><code>p4s5w3rdz</code></td>
+<td><code>p4s5w3rdz</code></td>
+<td><code>p4s5w3rdz</code></td>
+<td><code>p4s5w3rdz</code></td>
+</tr>
+<tr>
+<td>Salt</td>
+<td>–</td>
+<td>–</td>
+<td><code>et52ed</code></td>
+<td><code>ye5sf8</code></td>
+</tr>
+<tr>
+<td>Hash</td>
+<td><code>f4c31aa</code></td>
+<td><code>f4c31aa</code></td>
+<td><code>lvn49sa</code></td>
+<td><code>z32i6t0</code></td>
+</tr>
+</tbody></table>
+<p>بدون salting: <strong>passwords متطابقة بتنتج hashes متطابقة</strong>، ظاهرة بمجرد نظرة.</p>
+<p>مع salting: <strong>passwords متطابقة بتنتج hashes مختلفة تماماً</strong>، لأن كل واحدة اتدمجت مع قيمة عشوائية فريدة أولاً.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph NoSalt[&quot;Without salting&quot;]
+        A1[&quot;Password: p4s5w3rdz&quot;] --&gt; H1[&quot;Hash: f4c31aa&quot;]
+        A2[&quot;Same password: p4s5w3rdz&quot;] --&gt; H1
+    end
+    subgraph WithSalt[&quot;With salting&quot;]
+        B1[&quot;Password + salt: et52ed&quot;] --&gt; H2[&quot;Hash: lvn49sa&quot;]
+        B2[&quot;Same password + salt: ye5sf8&quot;] --&gt; H3[&quot;Hash: z32i6t0&quot;]
+    end
+</code></pre>
+<h2>Salting in Depth</h2>
+<h3>Why Salting Defeats Rainbow Tables</h3>
+<p>الـ <strong>rainbow table</strong> مفيد بس <strong>لو المهاجم يقدر يحسب الـ hashes مرة واحدة ويعيد استخدامها ضد حسابات كتير</strong>.</p>
+<p>بمجرد ما <strong>كل password يكون عنده salt عشوائي فريد</strong> قبل الـ hashing، المهاجم <strong>محتاج rainbow table منفصل تماماً لكل قيمة salt</strong>، وده <strong>مستحيل عملياً من الناحية الحسابية</strong>.</p>
+<p>ده بيجبر المهاجم يرجع لـ <strong>brute-forcing بطيء لكل حساب على حدة</strong>، بدل الـ lookup الفوري.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Rainbow table: precomputed for all common passwords&quot;] --&gt; B{&quot;Is a salt applied?&quot;}
+    B --&gt;|&quot;No&quot;| C[&quot;Instant lookup works&quot;]
+    B --&gt;|&quot;Yes, unique per account&quot;| D[&quot;Attacker needs a separate table per salt&quot;]
+    D --&gt; E[&quot;Computationally impractical, falls back to slow brute-force&quot;]
+</code></pre>
+<h3>Salt Requirements and Storage</h3>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Secrecy</td>
+<td>الـ salts <strong>مش لازم تكون سرية</strong>؛ بتتخزن عادةً <strong>جنب الـ hash</strong> في نفس الـ record</td>
+</tr>
+<tr>
+<td>Uniqueness</td>
+<td>لازم تكون <strong>فريدة لكل password/مستخدم</strong>، <strong>مينفعش تتكرر</strong> عبر الحسابات أبداً</td>
+</tr>
+<tr>
+<td>Length</td>
+<td>يُفضَّل تكون <strong>طويلة بما يكفي</strong> (شائع: <strong>16 byte / 128 bit</strong>)</td>
+</tr>
+<tr>
+<td>Generation</td>
+<td>لازم تتولّد باستخدام <strong>cryptographically secure random number generator</strong>، مش counter متوقع أو تسلسل عادي</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Reusing a salt across accounts, or generating salts predictably (e.g., an incrementing counter), defeats the entire purpose of salting. A reused or predictable salt brings back exactly the rainbow table risk salting was designed to eliminate.</p>
+</blockquote>
+<h2>Peppering: The Second Layer</h2>
+<h3>How a Pepper Differs from a Salt</h3>
+<p>على عكس الـ salt، الـ <strong>pepper</strong> هو <strong>نفس القيمة السرية</strong> المطبقة على <strong>كل الـ passwords</strong> (مش فريدة لكل مستخدم).</p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Salt</th>
+<th>Pepper</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Uniqueness</td>
+<td>فريد لكل مستخدم</td>
+<td>نفس القيمة لكل الحسابات</td>
+</tr>
+<tr>
+<td>Secrecy</td>
+<td>مش سري، بيتخزن جنب الـ hash</td>
+<td><strong>سري</strong>، ومخزّن بشكل منفصل</td>
+</tr>
+<tr>
+<td>Storage location</td>
+<td>في الـ database record نفسه</td>
+<td>غالباً في كود الـ application، environment variable، أو <strong>HSM</strong></td>
+</tr>
+</tbody></table>
+<h3>Where a Pepper Is Stored</h3>
+<p>الـ pepper بيتخزن <strong>منفصل تماماً</strong> عن قاعدة بيانات الـ passwords، غالباً في <strong>application source code</strong>، أو <strong>environment variable</strong>، أو <strong>Hardware Security Module (HSM)</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph DB[&quot;Password database (commonly breached)&quot;]
+        A[&quot;Password hash&quot;]
+        B[&quot;Salt, stored alongside&quot;]
+    end
+    subgraph Separate[&quot;Separate system (must also be compromised)&quot;]
+        C[&quot;Pepper, secret and shared across all accounts&quot;]
+    end
+    A --&gt; D[&quot;Combine for verification&quot;]
+    B --&gt; D
+    C --&gt; D
+</code></pre>
+<p><strong>الغرض:</strong> لو مهاجم سرق <strong>بس قاعدة بيانات الـ passwords</strong> (سيناريو شائع جداً في الاختراقات)، لسه <strong>مش معاه الـ pepper</strong>، فمش هيقدر يعمل محاولة <strong>offline cracking</strong> صحيحة.</p>
+<p>الـ pepper بيشتغل كـ <strong>سر ثاني ومستقل</strong> يحتاج اختراق <strong>نظام مختلف تماماً</strong> عشان يتحصل عليه.</p>
+<blockquote>
+<p>[!IMPORTANT]
+The pepper&#39;s value comes entirely from being stored somewhere structurally different from the password database. If the pepper sits in the same database as the hashes and salts, it provides no additional protection, because the same breach that exposes one exposes the other.</p>
+</blockquote>
+<h3>Modern Best Practice</h3>
+<p>الممارسة الحديثة: خوارزميات زي <strong>bcrypt</strong> و<strong>Argon2</strong> <strong>بتدمج الـ salting أوتوماتيك</strong> كجزء من الخوارزمية نفسها. الـ <strong>peppering</strong> لسه حاجة الـ developers بيضيفوها <strong>يدوياً على مستوى الـ application</strong> كطبقة دفاع إضافية.</p>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Built Into Modern Algorithms?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Salting</td>
+<td>نعم، تلقائي في bcrypt وArgon2</td>
+</tr>
+<tr>
+<td>Peppering</td>
+<td>لأ، بيتضاف يدوياً على مستوى الـ application</td>
+</tr>
+</tbody></table>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This topic applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Recognizes the severity difference between a leaked hash database with proper salting versus one without</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Attempts rainbow table and dictionary attacks against captured hashes, where applicable and authorized</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Password storage standards (algorithm choice, cost factor, salting) are a direct, auditable security control</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud identity providers and secrets managers implement salting, peppering (via HSM-backed secrets), and key stretching natively</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hash</td>
+<td>A one-way, fixed-length transformation of input data, used to store passwords without saving the original</td>
+</tr>
+<tr>
+<td>Deterministic</td>
+<td>A property where the same input always produces the same output</td>
+</tr>
+<tr>
+<td>One-Way</td>
+<td>A property where reversing a hash back to the original input is computationally infeasible</td>
+</tr>
+<tr>
+<td>Avalanche Effect</td>
+<td>A property where a tiny input change produces a completely different output</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td>A reversible transformation of data that requires a key to recover the original</td>
+</tr>
+<tr>
+<td>Key Stretching</td>
+<td>Deliberately slowing a hash algorithm via a configurable cost factor to resist brute-force attacks</td>
+</tr>
+<tr>
+<td>Brute-Force Attack</td>
+<td>Trying every possible character combination until a hash matches</td>
+</tr>
+<tr>
+<td>Dictionary Attack</td>
+<td>Trying a list of common passwords instead of random combinations</td>
+</tr>
+<tr>
+<td>Rainbow Table</td>
+<td>A precomputed table of hash values enabling instant lookup instead of live computation</td>
+</tr>
+<tr>
+<td>Salt</td>
+<td>A random value added to a password before hashing, stored alongside the hash, not secret</td>
+</tr>
+<tr>
+<td>Pepper</td>
+<td>A secret value applied to all passwords, stored separately from the password database</td>
+</tr>
+<tr>
+<td>HSM</td>
+<td>Hardware Security Module, a dedicated device for securely storing cryptographic secrets</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Plaintext passwords are never acceptable:</strong> الـ assume-breach mindset بيفترض إن النظام هيتخترق يوماً ما، فالـ hashing لازم يكون موجود مسبقاً.</li>
+<li><strong>A security hash must be deterministic, one-way, have an avalanche effect, and produce fixed-length output.</strong></li>
+<li><strong>Hashing and encryption solve different problems:</strong> التشفير قابل للعكس بمفتاح، والـ hashing مش قابل للعكس خالص، ولذلك الـ passwords بتتعمل لها hash مش تشفير.</li>
+<li><strong>Fast algorithms like MD5 and SHA-256 are dangerous for passwords specifically:</strong> السرعة اللي مفيدة للـ checksums بتساعد المهاجم في brute-forcing.</li>
+<li><strong>Dedicated algorithms (bcrypt, scrypt, Argon2) are deliberately slow:</strong> بفضل cost factor قابل للضبط، ومفهوم key stretching.</li>
+<li><strong>Three core attacks threaten weak password storage:</strong> brute-force، dictionary، وrainbow tables.</li>
+<li><strong>Salting makes identical passwords produce different hashes:</strong> وبيجبر المهاجم على برute-forcing بطيء بدل الـ lookup الفوري.</li>
+<li><strong>Peppering adds a second, independent secret:</strong> مخزّن في مكان منفصل تماماً، فسرقة قاعدة بيانات الـ passwords وحدها مش كافية.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Password Hashing, Salting, and Peppering</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Group Policy and Credential Storage</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand why passwords are stored as a hash rather than as plain text, what the fundamental difference between hashing and encryption is, why general-purpose algorithms like MD5 are dangerous for passwords specifically, and how salting and peppering solve real problems in the real world.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain why storing passwords in plain text is always a poor practice, and what happens instead when an account is created.</li>
+<li>List the four core properties every security hash function must have: <strong>deterministic, one-way, avalanche effect, fixed output length</strong>.</li>
+<li>Explain the fundamental difference between <strong>hashing</strong> and <strong>encryption</strong>, and why passwords must be hashed, never encrypted.</li>
+<li>Explain why fast general-purpose algorithms like <strong>MD5</strong> and <strong>SHA-256</strong> are a bad fit for passwords, and what <strong>key stretching</strong> means.</li>
+<li>Differentiate between <strong>brute-force</strong>, <strong>dictionary</strong>, and <strong>rainbow table</strong> attacks.</li>
+<li>Explain how <strong>salting</strong> defeats rainbow tables, and how <strong>peppering</strong> adds a second, independent layer of defense.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#core-properties-of-a-security-hash-function">Core Properties of a Security Hash Function</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#hashing-versus-encryption">Hashing Versus Encryption</a><ul>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#the-key-difference">The Key Difference</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#why-passwords-are-never-encrypted">Why Passwords Are Never Encrypted</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#how-login-actually-works">How Login Actually Works</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#why-generic-algorithms-are-a-bad-fit">Why Generic Algorithms Are a Bad Fit</a><ul>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#speed-is-the-problem">Speed Is the Problem</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#dedicated-password-hashing-algorithms">Dedicated Password-Hashing Algorithms</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#key-stretching">Key Stretching</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#attack-types-to-know">Attack Types to Know</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#salting-and-peppering-the-problem">Salting and Peppering: The Problem</a><ul>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#identical-passwords-identical-hashes">Identical Passwords, Identical Hashes</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#the-salt-solution">The Salt Solution</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#salting-example-table">Salting Example Table</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#salting-in-depth">Salting in Depth</a><ul>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#why-salting-defeats-rainbow-tables">Why Salting Defeats Rainbow Tables</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#salt-requirements-and-storage">Salt Requirements and Storage</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#peppering-the-second-layer">Peppering: The Second Layer</a><ul>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#how-a-pepper-differs-from-a-salt">How a Pepper Differs from a Salt</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#where-a-pepper-is-stored">Where a Pepper Is Stored</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#modern-best-practice">Modern Best Practice</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/password-hashing-salting-and-peppering/#summary">Summary</a></li>
+</ul>
+<h2>Why Plaintext Is Dangerous</h2>
+<h3>The Assume-Breach Mindset</h3>
+<p>Storing passwords as <strong>plain text</strong> is always <strong>a weak security practice</strong>.</p>
+<p>The core principle here: <strong>assume that any system will be breached someday</strong>. When that happens, there must already be <strong>controls</strong> in place that make <strong>lateral movement</strong> to other systems <strong>much harder</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+This &quot;assume breach&quot; mindset is the same principle underlying Zero Trust, covered in the Zero Trust Model file. Password hashing is one of the most basic, oldest practical applications of that same assumption.</p>
+</blockquote>
+<h3>What Happens Instead</h3>
+<p>For all these reasons, passwords <strong>aren&#39;t stored as plain text</strong>; instead, they&#39;re transformed into <strong>hashed values</strong> before storage.</p>
+<p>When an account is created, the password that was typed <strong>is transformed into a hash</strong>, and that&#39;s what gets stored in the <strong>SAM</strong> database. The original password <strong>is never saved</strong>.</p>
+<pre><code class="language-text">Path: C:\Windows\System32\config\SAM
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;User enters password at account creation&quot;] --&gt; B[&quot;Password is transformed into a hash&quot;]
+    B --&gt; C[&quot;Hash stored in the SAM database&quot;]
+    A -.-&gt;|&quot;Original password is never saved&quot;| D[&quot;Discarded immediately&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The original password is never saved, anywhere, under normal operation. Only the hash persists. This single fact is why even a full database leak does not hand an attacker the plaintext passwords directly.</p>
+</blockquote>
+<h2>Core Properties of a Security Hash Function</h2>
+<p>Any hash function used to store passwords must be <strong>deterministic</strong> and <strong>one-way</strong>, with an <strong>avalanche effect</strong> and a <strong>fixed output length</strong>. These properties are explained in detail, with examples, in <a href="https://ammaryasser28.github.io/?t=intro&n=03%20-%20Cryptography%2F06%20-%20Hashing.md&lang=en">Hashing</a>. What matters here is their effect on passwords: changing one character in a password produces a completely different hash, so an attacker cannot infer any pattern from stolen hashes.</p>
+<h2>Hashing Versus Encryption</h2>
+<h3>The Key Difference</h3>
+<p><strong>Encryption is reversible with a key</strong>; <strong>hashing isn&#39;t reversible at all</strong>.</p>
+<h3>Why Passwords Are Never Encrypted</h3>
+<p>Passwords <strong>should never be encrypted</strong> for storage; they should be hashed. The reason: <strong>if an attacker steals the encryption key</strong>, all the passwords <strong>instantly revert</strong> to their original form.</p>
+<p>With hashing, <strong>there&#39;s no key to steal in the first place</strong>; the attacker is forced to <strong>guess a password, hash it, and compare the result</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Reversible?</th>
+<th>Risk If Stolen</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Encryption</td>
+<td>Yes, with a key</td>
+<td>Stealing the key = recovering all the passwords instantly</td>
+</tr>
+<tr>
+<td>Hashing</td>
+<td>No, never</td>
+<td>The attacker is forced to guess and hash every attempt</td>
+</tr>
+</tbody></table>
+<h3>How Login Actually Works</h3>
+<p>When the user logs in, the system <strong>doesn&#39;t compare</strong> the typed password directly with a stored password. It hashes what was typed and compares that new hash with the stored hash. If they match, the user is authenticated.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;User types password at login&quot;] --&gt; B[&quot;System hashes the typed password&quot;]
+    B --&gt; C{&quot;New hash matches stored hash?&quot;}
+    C --&gt;|&quot;Yes&quot;| D[&quot;Authenticated&quot;]
+    C --&gt;|&quot;No&quot;| E[&quot;Access denied&quot;]
+</code></pre>
+<p>Because of this, <strong>even the administrators</strong> of a given website <strong>can&#39;t see a user&#39;s password</strong>; they only see the hash.</p>
+<blockquote>
+<p>[!IMPORTANT]
+If a &quot;customer support&quot; process ever offers to &quot;look up&quot; or &quot;resend&quot; your original password instead of resetting it, that is a red flag. A system following proper hashing practice structurally cannot retrieve your original password, even if it wanted to.</p>
+</blockquote>
+<h2>Why Generic Algorithms Are a Bad Fit</h2>
+<h3>Speed Is the Problem</h3>
+<p>Algorithms like <strong>MD5</strong> and <strong>SHA-256</strong> have known weaknesses (such as <strong>hash collisions</strong> in MD5), yet MD5 is still used for <strong>integrity checksums</strong>.</p>
+<p>These algorithms are <strong>designed to be fast</strong>, which is useful for checksums and file integrity checks, but it&#39;s <strong>very bad for passwords specifically</strong>, because <strong>speed helps the attacker</strong>.</p>
+<p><strong>A modern GPU</strong> can compute <strong>billions of MD5 hashes per second</strong>, which makes <strong>brute-force</strong> and <strong>dictionary attacks</strong> fast and cheap.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Fast hash algorithm, e.g. MD5&quot;] --&gt; B[&quot;Billions of guesses per second on a modern GPU&quot;]
+    B --&gt; C[&quot;Brute-force and dictionary attacks become cheap&quot;]
+</code></pre>
+<h3>Dedicated Password-Hashing Algorithms</h3>
+<p>For this reason, there are algorithms <strong>dedicated to storing passwords</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>bcrypt</strong></td>
+<td>Widely used, relatively older</td>
+</tr>
+<tr>
+<td><strong>scrypt</strong></td>
+<td>Designed to be memory-hard in addition to slow</td>
+</tr>
+<tr>
+<td><strong>Argon2</strong></td>
+<td>Currently considered <strong>the strongest</strong>; won the <strong>2015 Password Hashing Competition</strong></td>
+</tr>
+</tbody></table>
+<h3>Key Stretching</h3>
+<p>These algorithms are <strong>deliberately slow</strong>, and they use <strong>a tunable cost factor</strong>, a setting that controls the number of <strong>computation rounds</strong> performed.</p>
+<p>As hardware gets faster over time, administrators increase the cost factor so that <strong>cracking the hash stays impractically slow</strong>. This concept is called <strong>key stretching</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Lower cost factor&quot;] --&gt; B[&quot;Faster hashing, faster cracking&quot;]
+    C[&quot;Higher cost factor&quot;] --&gt; D[&quot;Slower hashing, impractically slow cracking&quot;]
+    E[&quot;Hardware gets faster over time&quot;] --&gt; F[&quot;Administrators increase cost factor&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Key stretching is a moving target by design. A cost factor considered strong today will not stay strong forever as hardware improves; this is why dedicated password-hashing algorithms expose a tunable cost factor rather than a fixed one.</p>
+</blockquote>
+<h2>Attack Types to Know</h2>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>How It Works</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Brute-force attack</strong></td>
+<td>Trying every possible combination of characters until the hash matches</td>
+</tr>
+<tr>
+<td><strong>Dictionary attack</strong></td>
+<td>Trying a list of common passwords instead of random combinations, because most people use passwords that are easy to predict</td>
+</tr>
+<tr>
+<td><strong>Rainbow table</strong></td>
+<td>A precomputed table of hash values for huge sets of likely passwords, which lets the attacker <strong>look up the hash instantly</strong> instead of computing it live</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attack Types&quot;] --&gt; B[&quot;Brute-force: try every combination&quot;]
+    A --&gt; C[&quot;Dictionary: try common passwords&quot;]
+    A --&gt; D[&quot;Rainbow table: precomputed lookup&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The rainbow table is the direct motivation for salting, covered in the next section. Understanding why a precomputed lookup table works is the key to understanding why salting defeats it so effectively.</p>
+</blockquote>
+<h2>Salting and Peppering: The Problem</h2>
+<h3>Identical Passwords, Identical Hashes</h3>
+<p>The question that opens this topic: <strong>what happens if different accounts have exactly the same password?</strong></p>
+<p>This is dangerous, because <strong>if an attacker cracks one hash, they immediately know the password of every other user who shares that same hash</strong>.</p>
+<h3>The Salt Solution</h3>
+<p>The goal: make sure that <strong>no two stored values are identical</strong>, even if users chose exactly the same password. This is achieved by adding a <strong>Salt</strong>.</p>
+<p>A <strong>Salt</strong> is a <strong>random string value</strong> added to the password <strong>before</strong> hashing; it&#39;s then stored <strong>alongside</strong> the hash value (and it can be stolen too, because it isn&#39;t secret in the first place).</p>
+<blockquote>
+<p>[!NOTE]
+If a salt is kept secret and stored in a secure location separately, it is called a <strong>Pepper</strong>. This distinction between a public salt and a secret pepper is explored in full later in this file.</p>
+</blockquote>
+<h3>Salting Example Table</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>User (no salt)</th>
+<th>Attacker (no salt)</th>
+<th>User (salted)</th>
+<th>Attacker (salted)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Password</td>
+<td><code>p4s5w3rdz</code></td>
+<td><code>p4s5w3rdz</code></td>
+<td><code>p4s5w3rdz</code></td>
+<td><code>p4s5w3rdz</code></td>
+</tr>
+<tr>
+<td>Salt</td>
+<td>–</td>
+<td>–</td>
+<td><code>et52ed</code></td>
+<td><code>ye5sf8</code></td>
+</tr>
+<tr>
+<td>Hash</td>
+<td><code>f4c31aa</code></td>
+<td><code>f4c31aa</code></td>
+<td><code>lvn49sa</code></td>
+<td><code>z32i6t0</code></td>
+</tr>
+</tbody></table>
+<p>Without salting: <strong>identical passwords produce identical hashes</strong>, visible at a glance.</p>
+<p>With salting: <strong>identical passwords produce completely different hashes</strong>, because each one was combined with a unique random value first.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph NoSalt[&quot;Without salting&quot;]
+        A1[&quot;Password: p4s5w3rdz&quot;] --&gt; H1[&quot;Hash: f4c31aa&quot;]
+        A2[&quot;Same password: p4s5w3rdz&quot;] --&gt; H1
+    end
+    subgraph WithSalt[&quot;With salting&quot;]
+        B1[&quot;Password + salt: et52ed&quot;] --&gt; H2[&quot;Hash: lvn49sa&quot;]
+        B2[&quot;Same password + salt: ye5sf8&quot;] --&gt; H3[&quot;Hash: z32i6t0&quot;]
+    end
+</code></pre>
+<h2>Salting in Depth</h2>
+<h3>Why Salting Defeats Rainbow Tables</h3>
+<p>A <strong>rainbow table</strong> is only useful <strong>if the attacker can compute the hashes once and reuse them against many accounts</strong>.</p>
+<p>Once <strong>every password has a unique random salt</strong> before hashing, the attacker <strong>needs a completely separate rainbow table for each salt value</strong>, which is <strong>computationally impractical</strong>.</p>
+<p>This forces the attacker back to <strong>slow brute-forcing of each account individually</strong>, instead of an instant lookup.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Rainbow table: precomputed for all common passwords&quot;] --&gt; B{&quot;Is a salt applied?&quot;}
+    B --&gt;|&quot;No&quot;| C[&quot;Instant lookup works&quot;]
+    B --&gt;|&quot;Yes, unique per account&quot;| D[&quot;Attacker needs a separate table per salt&quot;]
+    D --&gt; E[&quot;Computationally impractical, falls back to slow brute-force&quot;]
+</code></pre>
+<h3>Salt Requirements and Storage</h3>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Secrecy</td>
+<td>Salts <strong>don&#39;t need to be secret</strong>; they&#39;re usually stored <strong>alongside the hash</strong> in the same record</td>
+</tr>
+<tr>
+<td>Uniqueness</td>
+<td>They must be <strong>unique for each password/user</strong> and <strong>must never be reused</strong> across accounts</td>
+</tr>
+<tr>
+<td>Length</td>
+<td>They should be <strong>long enough</strong> (common: <strong>16 bytes / 128 bits</strong>)</td>
+</tr>
+<tr>
+<td>Generation</td>
+<td>They must be generated using a <strong>cryptographically secure random number generator</strong>, not a predictable counter or an ordinary sequence</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Reusing a salt across accounts, or generating salts predictably (e.g., an incrementing counter), defeats the entire purpose of salting. A reused or predictable salt brings back exactly the rainbow table risk salting was designed to eliminate.</p>
+</blockquote>
+<h2>Peppering: The Second Layer</h2>
+<h3>How a Pepper Differs from a Salt</h3>
+<p>Unlike the salt, the <strong>pepper</strong> is <strong>the same secret value</strong> applied to <strong>all passwords</strong> (not unique for each user).</p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Salt</th>
+<th>Pepper</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Uniqueness</td>
+<td>Unique for each user</td>
+<td>The same value for all accounts</td>
+</tr>
+<tr>
+<td>Secrecy</td>
+<td>Not secret; stored alongside the hash</td>
+<td><strong>Secret</strong>, and stored separately</td>
+</tr>
+<tr>
+<td>Storage location</td>
+<td>In the database record itself</td>
+<td>Usually in the application code, an environment variable, or an <strong>HSM</strong></td>
+</tr>
+</tbody></table>
+<h3>Where a Pepper Is Stored</h3>
+<p>The pepper is stored <strong>completely separately</strong> from the password database, usually in the <strong>application source code</strong>, an <strong>environment variable</strong>, or a <strong>Hardware Security Module (HSM)</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph DB[&quot;Password database (commonly breached)&quot;]
+        A[&quot;Password hash&quot;]
+        B[&quot;Salt, stored alongside&quot;]
+    end
+    subgraph Separate[&quot;Separate system (must also be compromised)&quot;]
+        C[&quot;Pepper, secret and shared across all accounts&quot;]
+    end
+    A --&gt; D[&quot;Combine for verification&quot;]
+    B --&gt; D
+    C --&gt; D
+</code></pre>
+<p><strong>The purpose:</strong> if an attacker steals <strong>only the password database</strong> (a very common scenario in breaches), they still <strong>don&#39;t have the pepper</strong>, so they can&#39;t mount a valid <strong>offline cracking</strong> attempt.</p>
+<p>The pepper acts as <strong>a second, independent secret</strong> that requires compromising <strong>a completely different system</strong> to obtain.</p>
+<blockquote>
+<p>[!IMPORTANT]
+The pepper&#39;s value comes entirely from being stored somewhere structurally different from the password database. If the pepper sits in the same database as the hashes and salts, it provides no additional protection, because the same breach that exposes one exposes the other.</p>
+</blockquote>
+<h3>Modern Best Practice</h3>
+<p>Modern practice: algorithms like <strong>bcrypt</strong> and <strong>Argon2</strong> <strong>build salting in automatically</strong> as part of the algorithm itself. <strong>Peppering</strong> is still something developers add <strong>manually at the application level</strong> as an extra layer of defense.</p>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Built Into Modern Algorithms?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Salting</td>
+<td>Yes, automatic in bcrypt and Argon2</td>
+</tr>
+<tr>
+<td>Peppering</td>
+<td>No, added manually at the application level</td>
+</tr>
+</tbody></table>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This topic applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Recognizes the severity difference between a leaked hash database with proper salting versus one without</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Attempts rainbow table and dictionary attacks against captured hashes, where applicable and authorized</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Password storage standards (algorithm choice, cost factor, salting) are a direct, auditable security control</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud identity providers and secrets managers implement salting, peppering (via HSM-backed secrets), and key stretching natively</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hash</td>
+<td>A one-way, fixed-length transformation of input data, used to store passwords without saving the original</td>
+</tr>
+<tr>
+<td>Deterministic</td>
+<td>A property where the same input always produces the same output</td>
+</tr>
+<tr>
+<td>One-Way</td>
+<td>A property where reversing a hash back to the original input is computationally infeasible</td>
+</tr>
+<tr>
+<td>Avalanche Effect</td>
+<td>A property where a tiny input change produces a completely different output</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td>A reversible transformation of data that requires a key to recover the original</td>
+</tr>
+<tr>
+<td>Key Stretching</td>
+<td>Deliberately slowing a hash algorithm via a configurable cost factor to resist brute-force attacks</td>
+</tr>
+<tr>
+<td>Brute-Force Attack</td>
+<td>Trying every possible character combination until a hash matches</td>
+</tr>
+<tr>
+<td>Dictionary Attack</td>
+<td>Trying a list of common passwords instead of random combinations</td>
+</tr>
+<tr>
+<td>Rainbow Table</td>
+<td>A precomputed table of hash values enabling instant lookup instead of live computation</td>
+</tr>
+<tr>
+<td>Salt</td>
+<td>A random value added to a password before hashing, stored alongside the hash, not secret</td>
+</tr>
+<tr>
+<td>Pepper</td>
+<td>A secret value applied to all passwords, stored separately from the password database</td>
+</tr>
+<tr>
+<td>HSM</td>
+<td>Hardware Security Module, a dedicated device for securely storing cryptographic secrets</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Plaintext passwords are never acceptable:</strong> the assume-breach mindset assumes the system will be breached someday, so hashing must already be in place.</li>
+<li><strong>A security hash must be deterministic, one-way, have an avalanche effect, and produce fixed-length output.</strong></li>
+<li><strong>Hashing and encryption solve different problems:</strong> encryption is reversible with a key, while hashing isn&#39;t reversible at all, which is why passwords are hashed, not encrypted.</li>
+<li><strong>Fast algorithms like MD5 and SHA-256 are dangerous for passwords specifically:</strong> the speed that&#39;s useful for checksums helps the attacker with brute-forcing.</li>
+<li><strong>Dedicated algorithms (bcrypt, scrypt, Argon2) are deliberately slow:</strong> thanks to a tunable cost factor and the concept of key stretching.</li>
+<li><strong>Three core attacks threaten weak password storage:</strong> brute-force, dictionary, and rainbow tables.</li>
+<li><strong>Salting makes identical passwords produce different hashes:</strong> and forces the attacker into slow brute-forcing instead of an instant lookup.</li>
+<li><strong>Peppering adds a second, independent secret:</strong> stored in a completely separate location, so stealing the password database alone isn&#39;t enough.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/privileged-access-management-pam/"><small>Previous</small>Privileged Access Management (PAM)</a>
+        <a class="next" href="notes/essentials/password-cracking-techniques/"><small>Next</small>Password Cracking Techniques</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

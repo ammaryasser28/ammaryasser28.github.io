@@ -1,0 +1,1372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Know Your Enemy | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We&#39;ll learn who is attacking us, why they attack us, and how, so we know how to build the right defense against every type of attacker.">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/know-your-enemy/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/know-your-enemy/">
+<meta property="og:title" content="Know Your Enemy | Blue Team Notes">
+<meta property="og:description" content="We&#39;ll learn who is attacking us, why they attack us, and how, so we know how to build the right defense against every type of attacker.">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/know-your-enemy.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Know Your Enemy, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Know Your Enemy","description":"We'll learn who is attacking us, why they attack us, and how, so we know how to build the right defense against every type of attacker.","url":"https://ammaryasser28.github.io/notes/sec450/know-your-enemy/","image":"https://ammaryasser28.github.io/og/sec450/know-your-enemy.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-05-15","datePublished":"2026-05-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Know Your Enemy","item":"https://ammaryasser28.github.io/notes/sec450/know-your-enemy/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Know Your Enemy</li></ol></nav>
+      <header class="note-head"><h1>Know Your Enemy</h1>
+        <p class="meta">SANS SEC450 · 450.1 - Blue Team Tools and Operation · Note 4 of 23 · Updated <time datetime="2026-05-15">15 May 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هنتعلم مين اللي بيهاجمنا، ليه بيهاجمنا، وإزاي — عشان نعرف نبني دفاع صح ضد كل نوع من المهاجمين.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>زي ما Sun Tzu قال في كتابه &quot;فن الحرب&quot;:</p>
+<blockquote>
+<p>&quot;إذا عرفت عدوك وعرفت نفسك، فلن تخشى نتيجة مئة معركة.&quot;</p>
+</blockquote>
+<p>ده الكلام ده مش بس فلسفة — ده أساس الـ Cyber Defense. مش ممكن تدافع عن حاجة من غير ما تعرف مين اللي بيهاجمها وإزاي.</p>
+<p>في الـ SOC، الـ Analyst محتاج يفهم:</p>
+<ul>
+<li><strong>مين</strong> هو الـ Threat Actor</li>
+<li><strong>ليه</strong> بيهاجم (الـ Motivation)</li>
+<li><strong>إزاي</strong> بيهاجم (الـ TTPs — Tactics, Techniques, and Procedures)</li>
+</ul>
+<hr>
+<h2>Who Is Attacking Us</h2>
+<p>في عالم الـ Cybersecurity، مش في مهاجم واحد — في أنواع مختلفة جداً من الـ Threat Actors، وكل نوع عنده أسلوب وهدف مختلف.</p>
+<h3>الأنواع الرئيسية:</h3>
+<ol>
+<li><strong>Government-Backed Groups</strong> (دول وحكومات)</li>
+<li><strong>Ransomware / Organized Crime</strong> (عصابات منظمة)</li>
+<li><strong>Hacktivists</strong> (ناشطين سياسيين أو أيديولوجيين)</li>
+<li><strong>Hackers-For-Hire</strong> (مأجورين)</li>
+<li><strong>Malicious Insiders</strong> (موظفين بداخل الشركة)</li>
+</ol>
+<hr>
+<h2>Government-Backed Groups</h2>
+<h3>إيه هم؟</h3>
+<p>دول زي روسيا، الصين، إيران، كوريا الشمالية، أمريكا، وغيرها بتموّل مجموعات هاكرز متخصصة جداً عشان تنفذ عمليات تجسس أو تخريب.</p>
+<h3>خصائصهم:</h3>
+<ul>
+<li><strong>الأكثر تعقيداً وخطورة</strong> من ناحية الـ Capabilities</li>
+<li>بيستخدموا <strong>Zero-Day Exploits</strong> — ثغرات مجهولة حتى للشركات اللي بتصنع البرامج</li>
+<li>بيستخدموا <strong>Rootkits</strong> عشان يخبوا نفسهم</li>
+<li>هدفهم: <strong>تجسس طويل المدى</strong> أو <strong>تعطيل البنية التحتية</strong></li>
+</ul>
+<h3>مثال تاريخي:</h3>
+<ul>
+<li><strong>APT1 Report (2012)</strong>: كان أول تقرير رسمي ربط مجموعة هاكرز صينية (Unit 61398) بعمليات تجسس منظمة ضد شركات أمريكية.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Government-Backed Groups مش بالضرورة هتشوفها كتير، لكن لما تيجي، بتكون خطيرة جداً وصعبة الاكتشاف.</p>
+</blockquote>
+<hr>
+<h2>Ransomware and Organized Crime</h2>
+<h3>إيه هم؟</h3>
+<p>عصابات جرائم منظمة هدفها الأساسي <strong>المال</strong>. بتستخدم الـ Ransomware كأداة ابتزاز.</p>
+<h3>تكتيك &quot;Double Extortion&quot;:</h3>
+<ol>
+<li>بيسرقوا البيانات الأول</li>
+<li>بعدين بيشفروا الأنظمة</li>
+<li>بيطلبوا فلوس عشان يفكوا التشفير</li>
+<li>لو مرفضتش تدفع، بيهددوا إنهم ينشروا البيانات للعموم</li>
+</ol>
+<h3>أمثلة على المجموعات:</h3>
+<table>
+<thead>
+<tr>
+<th>المجموعة</th>
+<th>ملاحظة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>REvil</strong></td>
+<td>تم اعتقال بعض أعضائها في روسيا (يناير 2022)</td>
+</tr>
+<tr>
+<td><strong>Conti</strong></td>
+<td>سرّب أحد المنتسبين الـ Playbook كامل (2021)</td>
+</tr>
+<tr>
+<td><strong>DarkSide</strong></td>
+<td>المسؤول عن هجوم Colonial Pipeline</td>
+</tr>
+<tr>
+<td><strong>CLOP</strong></td>
+<td>معروفة بـ Supply Chain Attacks</td>
+</tr>
+<tr>
+<td><strong>Magecart</strong></td>
+<td>متخصصة في سرقة بيانات Credit Cards</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Hacktivism</h2>
+<h3>إيه هم؟</h3>
+<p>ناشطين بيستخدموا الـ Hacking كوسيلة للتعبير عن موقف سياسي أو أيديولوجي.</p>
+<h3>أهدافهم الشائعة:</h3>
+<ul>
+<li><strong>DDoS</strong> — إيقاف خدمة مؤسسة معينة</li>
+<li><strong>Site Defacement</strong> — تغيير الموقع الرسمي لشركة أو حكومة</li>
+<li><strong>Data Theft and Release</strong> — سرقة ونشر بيانات سرية للعموم</li>
+<li><strong>Doxing</strong> — نشر معلومات شخصية عن أفراد</li>
+<li><strong>Reputation Damage</strong> — الإضرار بسمعة مؤسسة</li>
+</ul>
+<h3>أمثلة:</h3>
+<ul>
+<li><strong>Anonymous</strong>: مجموعة مشهورة، نفذت &quot;OpRussia&quot; خلال غزو أوكرانيا 2022</li>
+<li><strong>LulzSec</strong>: مجموعة قرصنة نشطت في الفترة 2011</li>
+<li><strong>اختراق Verkada (2021)</strong>: مجموعة اخترقت آلاف الكاميرات في Tesla، المستشفيات، السجون، إلخ</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+الـ Hacktivists صعبين التتبع — بيعملوا ضربات مفاجئة من غير إنذار مسبق، وبيلتقوا في الـ Dark Web وChats مشفرة.</p>
+</blockquote>
+<hr>
+<h2>Hackers-For-Hire and Malicious Insiders</h2>
+<h3>Hackers-For-Hire</h3>
+<p>ناس بتبيع خدمات القرصنة كأنها Business.</p>
+<p><strong>خدماتهم:</strong></p>
+<ul>
+<li><strong>Ransomware-as-a-Service (RaaS)</strong>: بيبيعوا كود الـ Ransomware للمشترين</li>
+<li><strong>Exploit-as-a-Service</strong>: بيبيعوا ثغرات جاهزة</li>
+<li><strong>Initial Access Brokers</strong>: بيخترقوا شركات ويبيعوا الـ Access لأطراف تانية</li>
+</ul>
+<h3>Malicious Insiders</h3>
+<p>الموظفين داخل الشركة اللي بيسببوا ضرر متعمد.</p>
+<p><strong>دوافعهم:</strong></p>
+<ul>
+<li><strong>المال</strong> — بيبيعوا بيانات أو Credentials</li>
+<li><strong>سرقة الملكية الفكرية</strong> — زي Formulas أو Source Code</li>
+<li><strong>الانتقام</strong> — موظف زعلان من الشركة</li>
+</ul>
+<p><strong>مثال حقيقي:</strong>
+اختراق Punjab National Bank في الهند — موظف استخدم صلاحيته على نظام SWIFT وسرق <strong>1.8 مليار دولار</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+للتعامل مع الـ Malicious Insiders بيتستخدم أدوات زي <strong>DLP (Data Loss Prevention)</strong> و<strong>UEBA (User and Entity Behavior Analytics)</strong>.</p>
+</blockquote>
+<hr>
+<h2>Two Types of Attacks: Targeted vs Opportunistic</h2>
+<p>الفرق الأهم اللي لازم تفهمه كـ Analyst:</p>
+<table>
+<thead>
+<tr>
+<th>الخاصية</th>
+<th>Opportunistic</th>
+<th>Targeted</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>الهدف</strong></td>
+<td>أي ضحية ممكنة</td>
+<td>أنت تحديداً</td>
+</tr>
+<tr>
+<td><strong>النطاق</strong></td>
+<td>مستخدم واحد أو جهاز واحد</td>
+<td>الشركة كلها</td>
+</tr>
+<tr>
+<td><strong>الخطورة</strong></td>
+<td>منخفضة نسبياً</td>
+<td>عالية جداً</td>
+</tr>
+<tr>
+<td><strong>الأمثلة</strong></td>
+<td>Botnets, Spam, Trojans</td>
+<td>Nation-State, APT, Ransomware</td>
+</tr>
+<tr>
+<td><strong>الأدوات</strong></td>
+<td>جاهزة ومتاحة للكل</td>
+<td>مخصصة ومطوّرة خصيصاً</td>
+</tr>
+<tr>
+<td><strong>الاستجابة</strong></td>
+<td>روتينية</td>
+<td>عاجلة وإستراتيجية</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+أي هجوم بيبدو إنه ممكن يوقف عمل الشركة كلها — لازم يُعامَل فوراً كـ Targeted Attack وتبدأ الاستجابة العاجلة.</p>
+</blockquote>
+<hr>
+<h2>Know Your Enemy: Opportunistic Attackers</h2>
+<h3>من هم؟</h3>
+<p>مهاجمين مش محددين الهدف — بيضربوا على مين يقع.</p>
+<h3>استراتيجيتهم:</h3>
+<ul>
+<li>جمع أكبر عدد ممكن من الأجهزة المخترقة وتحويلها لـ <strong>Botnet</strong></li>
+<li>استخدام الـ Botnet في:<ul>
+<li><strong>DDoS Attacks</strong></li>
+<li><strong>Spam Campaigns</strong></li>
+<li><strong>Cryptocurrency Mining</strong></li>
+<li><strong>Credential Stuffing</strong></li>
+</ul>
+</li>
+</ul>
+<h3>تكتيكاتهم الشائعة:</h3>
+<ul>
+<li><strong>Phishing Waves</strong>: إرسال ملايين إيميلات مشبوهة على أمل إن حد يفتحها</li>
+<li><strong>Web Drive-By Downloads</strong>: مواقع بتنزّل Malware أوتوماتيكي لما حد يزورها</li>
+<li><strong>Exploit Kits</strong>: أدوات آلية بتشوف ثغرات في المتصفح وتستغلها</li>
+<li><strong>FakeAV / Popups</strong>: تحذيرات وهمية بتخلي المستخدم يثبّت برامج خبيثة</li>
+</ul>
+<hr>
+<h2>Know Your Enemy: Targeted Attackers (APTs)</h2>
+<h3>إيه معنى APT؟</h3>
+<p><strong>APT = Advanced Persistent Threat</strong></p>
+<h3>خصائصهم:</h3>
+<ul>
+<li><strong>Advanced</strong>: بيستخدموا أدوات متطورة جداً، أحياناً Zero-Days</li>
+<li><strong>Persistent</strong>: بيفضلوا في الشبكة لفترة طويلة (أشهر وأحياناً سنين)</li>
+<li><strong>Threat</strong>: خطرهم حقيقي وهدفهم واضح</li>
+</ul>
+<h3>تكتيكاتهم:</h3>
+<ul>
+<li><strong>Spear-Phishing</strong>: إيميلات مخصصة بالاسم والمنصب الوظيفي</li>
+<li><strong>Watering Hole Attacks</strong>: بيخترقوا موقع بيزوره الـ Target واللي موظفين الشركة بيزوروه</li>
+<li><strong>Supply Chain Attacks</strong>: بيهاجموا مورد برمجيات الشركة (زي SolarWinds)</li>
+<li><strong>Social Engineering</strong>: تلاعب بالموظفين للحصول على معلومات أو Access</li>
+<li><strong>Zero-Day Exploits</strong>: ثغرات مجهولة ليها ثمن عالي جداً في السوق السوداء</li>
+</ul>
+<hr>
+<h2>Attack Group Naming Conventions</h2>
+<h3>المشكلة:</h3>
+<p>كل شركة أمن معلومات بتسمّي المجموعات بطريقتها الخاصة. نفس المجموعة ممكن يكون لها 5 أسامي مختلفة.</p>
+<h3>جدول أسلوب التسمية:</h3>
+<table>
+<thead>
+<tr>
+<th>الشركة</th>
+<th>أسلوب التسمية</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Microsoft</strong></td>
+<td>عناصر طبيعية أو كيميائية</td>
+<td>NOBELIUM, HAFNIUM</td>
+</tr>
+<tr>
+<td><strong>Mandiant</strong></td>
+<td>APT + رقم، FIN + رقم، UNC + رقم</td>
+<td>APT28, FIN7</td>
+</tr>
+<tr>
+<td><strong>CrowdStrike</strong></td>
+<td>صفة + حيوان (حيوان = جنسية المجموعة)</td>
+<td>FANCY BEAR, COZY BEAR</td>
+</tr>
+<tr>
+<td><strong>Kaspersky</strong></td>
+<td>لا يوجد نمط ثابت</td>
+<td>يختلف من حالة لحالة</td>
+</tr>
+</tbody></table>
+<h3>مثال عملي:</h3>
+<p><strong>APT28</strong> = <strong>Strontium</strong> (Microsoft) = <strong>Fancy Bear</strong> (CrowdStrike) = <strong>Sofacy</strong> (Kaspersky)</p>
+<p>كلهم نفس المجموعة الروسية!</p>
+<blockquote>
+<p>[!TIP]
+الـ Threat Intelligence Platform بتاعك (زي MISP) المفروض يدعمك في ربط الأسامي المختلفة بنفس المجموعة عن طريق الـ Tags والـ Aliases.</p>
+</blockquote>
+<hr>
+<h2>Case Study: Mirai Botnet</h2>
+<h3>إيه هو Mirai؟</h3>
+<p>Malware مجاني الكود استخدم الـ <strong>IoT Devices</strong> (كاميرات، روترات، NAS) وحوّلها لـ Botnet ضخم.</p>
+<h3>كيف اشتغل؟</h3>
+<ul>
+<li>استغل الأجهزة اللي عندها <strong>Default Passwords</strong> أو <strong>ثغرات معروفة</strong></li>
+<li>حوّل ملايين الأجهزة الضعيفة لـ Bots</li>
+<li>استخدمهم في:<ul>
+<li><strong>DDoS Attacks</strong> ضخمة جداً</li>
+<li><strong>Mass Scanning</strong> لثغرات زي Log4Shell</li>
+<li><strong>Spam</strong> و<strong>Fraud</strong></li>
+</ul>
+</li>
+</ul>
+<h3>الدرس المستفاد:</h3>
+<blockquote>
+<p>الـ IoT Devices الضعيفة = Surface Attack ضخم. كل كاميرا بـ Default Password = تهديد محتمل.</p>
+</blockquote>
+<hr>
+<h2>Case Study: Colonial Pipeline Attack</h2>
+<h3>ما هو Colonial Pipeline؟</h3>
+<p>أكبر خط أنابيب وقود في الولايات المتحدة — بيغذي الساحل الشرقي.</p>
+<h3>Timeline الهجوم:</h3>
+<table>
+<thead>
+<tr>
+<th>التاريخ</th>
+<th>الحدث</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>أبريل 2020</td>
+<td>سرقة بيانات دخول VPN قديم من الـ Dark Web</td>
+</tr>
+<tr>
+<td>7 مايو 2021</td>
+<td>تفعيل الـ Ransomware، إيقاف الأنابيب كلها</td>
+</tr>
+<tr>
+<td>10 مايو 2021</td>
+<td>FBI يؤكد استخدام <strong>DarkSide Ransomware</strong></td>
+</tr>
+<tr>
+<td>12 مايو 2021</td>
+<td>إعادة تشغيل الخدمة</td>
+</tr>
+<tr>
+<td>7 يونيو 2021</td>
+<td>استرداد الحكومة الأمريكية جزء من الفدية</td>
+</tr>
+</tbody></table>
+<h3>كيف حصل الهجوم؟</h3>
+<ol>
+<li><strong>كلمة سر مسرّبة</strong> على الـ Dark Web لـ VPN Account قديم</li>
+<li>الـ Account ده <strong>مش عليه MFA</strong> وكان المفروض يُعطّل</li>
+<li>الهاكرز دخلوا الشبكة وسرقوا <strong>100 GB</strong> من البيانات</li>
+<li>شغّلوا الـ Ransomware</li>
+</ol>
+<h3>الأثر:</h3>
+<ul>
+<li>إيقاف خط الأنابيب كامل لأول مرة في 57 سنة</li>
+<li>نقص وقود في الساحل الشرقي</li>
+<li>87% من محطات بنزين Virginia نفذ منها الوقود</li>
+<li>اضطراب في رحلات طيران</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+<strong>الدرس الأهم من Colonial Pipeline:</strong>
+كلمة سر واحدة + عدم وجود MFA + Account غير معطّل = كارثة بمليارات الدولارات.</p>
+</blockquote>
+<hr>
+<h2>Case Study: Conti Ransomware Playbook</h2>
+<h3>إيه اللي حصل؟</h3>
+<p>في سبتمبر 2021، أحد أعضاء مجموعة <strong>Conti</strong> سرّب الـ <strong>Attack Playbook</strong> كامل.</p>
+<h3>إيه اللي اكتشفناه؟</h3>
+<p>إن المجموعة مش بتستخدم Zero-Days أو تقنيات خارقة — بتستخدم أدوات <strong>مجانية ومتاحة</strong> للعموم!</p>
+<h3>خطوات الهجوم حسب الـ Playbook:</h3>
+<ol>
+<li><strong>Recon</strong>: Google للبحث عن معلومات الشركة والإيرادات</li>
+<li><strong>Enumeration</strong>: تعداد الـ Users والـ Groups والـ Domain باستخدام أوامر Windows عادية</li>
+<li><strong>Credential Access</strong>: Kerberoasting، Mimikatz، Brute Force</li>
+<li><strong>Lateral Movement</strong>: PowerShell، SMB، ADFind</li>
+<li><strong>Data Exfiltration</strong>: رفع البيانات على Mega.io باستخدام rclone</li>
+<li><strong>Disable AV</strong>: إيقاف برامج الحماية باستخدام GMER وPowerShell</li>
+<li><strong>Deploy Ransomware</strong>: نشر الـ Ransomware على الـ Domain Controller</li>
+</ol>
+<h3>الأدوات المستخدمة:</h3>
+<table>
+<thead>
+<tr>
+<th>الأداة</th>
+<th>الغرض</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ADFind</strong></td>
+<td>Active Directory Enumeration</td>
+</tr>
+<tr>
+<td><strong>Mimikatz</strong></td>
+<td>سرقة Credentials من الذاكرة</td>
+</tr>
+<tr>
+<td><strong>Cobalt Strike</strong></td>
+<td>Command &amp; Control</td>
+</tr>
+<tr>
+<td><strong>AnyDesk / Atera</strong></td>
+<td>Persistence عن بُعد</td>
+</tr>
+<tr>
+<td><strong>GMER</strong></td>
+<td>إيقاف برامج الحماية</td>
+</tr>
+<tr>
+<td><strong>rclone</strong></td>
+<td>رفع البيانات المسروقة</td>
+</tr>
+<tr>
+<td><strong>SMBAutoBrute</strong></td>
+<td>Brute Force على SMB</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+لو شفت <strong>AnyDesk</strong> أو <strong>Cobalt Strike</strong> أو <strong>ADFind</strong> في بيئتك من غير سبب واضح — ده <strong>Red Flag</strong> كبير جداً.</p>
+</blockquote>
+<hr>
+<h2>Case Study: SolarWinds 2020</h2>
+<h3>إيه اللي حصل؟</h3>
+<p>في ديسمبر 2020، اكتُشف إن برنامج <strong>SolarWinds Orion</strong> (برنامج مراقبة شبكات بيستخدمه آلاف الشركات والحكومات) كان مخترق من <strong>2019</strong>.</p>
+<h3>Timeline:</h3>
+<table>
+<thead>
+<tr>
+<th>التاريخ</th>
+<th>الحدث</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>سبتمبر 2019</td>
+<td>اختراق SolarWinds الأولي</td>
+</tr>
+<tr>
+<td>فبراير 2020</td>
+<td>تثبيت الـ Backdoor <strong>SUNBURST</strong></td>
+</tr>
+<tr>
+<td>مارس 2020</td>
+<td>بدء الهجمات على الضحايا</td>
+</tr>
+<tr>
+<td>مايو - ديسمبر 2020</td>
+<td>وصول يدوي للشبكات المستهدفة</td>
+</tr>
+<tr>
+<td>13 ديسمبر 2020</td>
+<td>اكتشاف الهجوم وإعلانه</td>
+</tr>
+</tbody></table>
+<h3>ليه هو خطير جداً؟</h3>
+<ol>
+<li><strong>Supply Chain Attack</strong>: الهاكرز ما هاجموش الضحايا مباشرة — هاجموا الـ Vendor اللي الضحايا بيثقوا فيه</li>
+<li><strong>OPSEC متقن</strong>: كل ضحية عندها IOCs مختلفة (Domain مختلف، IP مختلف)</li>
+<li><strong>Golden SAML Attack</strong>: سرقوا الـ SAML Signing Keys وعملوا Tokens مزيفة للوصول للـ Cloud</li>
+</ol>
+<h3>الضحايا:</h3>
+<p>Microsoft، Intel، NVIDIA، FireEye، وعشرات الوزارات الأمريكية.</p>
+<hr>
+<h2>Diagrams</h2>
+<h3>خريطة أنواع المهاجمين</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Threat Actors] --&gt; B[Government-Backed Groups]
+    A --&gt; C[Organized Crime / Ransomware]
+    A --&gt; D[Hacktivists]
+    A --&gt; E[Hackers-For-Hire]
+    A --&gt; F[Malicious Insiders]
+
+    B --&gt; G[Espionage and Sabotage]
+    C --&gt; H[Financial Gain via Ransomware]
+    D --&gt; I[Political or Ideological Goals]
+    E --&gt; J[Sell Access or Services]
+    F --&gt; K[Revenge or Financial Gain]
+</code></pre>
+<hr>
+<h3>مقارنة Targeted vs Opportunistic</h3>
+<pre><code class="language-mermaid">flowchart LR
+    O[Opportunistic Attack] --&gt; O1[Random Target]
+    O1 --&gt; O2[Botnet Building]
+    O2 --&gt; O3[Spam and DDoS]
+
+    T[Targeted Attack APT] --&gt; T1[Specific Organization]
+    T1 --&gt; T2[Long Term Persistence]
+    T2 --&gt; T3[Data Theft or Sabotage]
+</code></pre>
+<hr>
+<h3>Timeline هجوم Colonial Pipeline</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Attacker
+    participant VPN
+    participant Network
+    participant Pipeline
+
+    Attacker-&gt;&gt;VPN: Login with leaked credentials (no MFA)
+    VPN-&gt;&gt;Network: Access granted
+    Attacker-&gt;&gt;Network: Steal 100GB of data
+    Attacker-&gt;&gt;Pipeline: Deploy DarkSide Ransomware
+    Pipeline-&gt;&gt;Pipeline: Shutdown (May 7 2021)
+    Note over Pipeline: First shutdown in 57 years
+    Pipeline-&gt;&gt;Pipeline: Restart (May 12 2021)
+</code></pre>
+<hr>
+<h3>خطوات Conti Attack Playbook</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Recon via Google] --&gt; B[Phishing or Credential Use]
+    B --&gt; C[Enumeration - ADFind - Seatbelt]
+    C --&gt; D[Credential Theft - Mimikatz - Kerberoasting]
+    D --&gt; E[Lateral Movement - SMB - PowerShell]
+    E --&gt; F[Data Exfiltration - rclone to Mega.io]
+    F --&gt; G[Disable AV - GMER - PowerShell]
+    G --&gt; H[Deploy Ransomware on Domain Controller]
+</code></pre>
+<hr>
+<h2>Comparison Tables</h2>
+<h3>أنواع الـ Threat Actors ومقارنتها</h3>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الدافع</th>
+<th>الخطورة</th>
+<th>الاكتشاف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Government-Backed</td>
+<td>تجسس أو تخريب</td>
+<td>عالية جداً</td>
+<td>صعب جداً</td>
+</tr>
+<tr>
+<td>Ransomware Groups</td>
+<td>مال</td>
+<td>عالية</td>
+<td>متوسط</td>
+</tr>
+<tr>
+<td>Hacktivists</td>
+<td>أيديولوجيا</td>
+<td>متوسطة</td>
+<td>متوسط</td>
+</tr>
+<tr>
+<td>Hackers-For-Hire</td>
+<td>مال</td>
+<td>متوسطة إلى عالية</td>
+<td>متوسط</td>
+</tr>
+<tr>
+<td>Malicious Insiders</td>
+<td>مال أو انتقام</td>
+<td>متوسطة</td>
+<td>صعب</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>أسلوب التسمية عند الشركات المختلفة</h3>
+<table>
+<thead>
+<tr>
+<th>الشركة</th>
+<th>أسلوب التسمية</th>
+<th>مثال لـ APT28</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Microsoft</td>
+<td>عناصر أو ظواهر طبيعية</td>
+<td>STRONTIUM</td>
+</tr>
+<tr>
+<td>Mandiant</td>
+<td>APT + رقم</td>
+<td>APT28</td>
+</tr>
+<tr>
+<td>CrowdStrike</td>
+<td>صفة + حيوان</td>
+<td>FANCY BEAR</td>
+</tr>
+<tr>
+<td>Kaspersky</td>
+<td>اسم خاص</td>
+<td>Sofacy</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>مقارنة Targeted vs Opportunistic</h3>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>Opportunistic</th>
+<th>Targeted (APT)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الهدف</td>
+<td>أي ضحية</td>
+<td>شركة بعينها</td>
+</tr>
+<tr>
+<td>الاستعداد</td>
+<td>أقل</td>
+<td>عالي جداً</td>
+</tr>
+<tr>
+<td>الأدوات</td>
+<td>عامة ومتاحة</td>
+<td>مخصصة ومتطورة</td>
+</tr>
+<tr>
+<td>المدة</td>
+<td>قصيرة</td>
+<td>أشهر أو سنين</td>
+</tr>
+<tr>
+<td>النطاق</td>
+<td>مستخدم واحد</td>
+<td>الشركة كلها</td>
+</tr>
+<tr>
+<td>المثال</td>
+<td>Mirai Botnet</td>
+<td>SolarWinds</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Notes</h2>
+<blockquote>
+<p>[!NOTE]
+الـ Government-Backed Groups مش هتشوفها كتير في الـ SOC اليومي، لكن لما تظهر بتكون غير متوقعة وصعبة الاكتشاف.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+لو لقيت أي من الأدوات دي في بيئتك بدون سبب: <strong>ADFind، Mimikatz، Cobalt Strike، AnyDesk، rclone</strong> — ده Red Flag فوري.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+Colonial Pipeline اتخترق بسبب كلمة سر واحدة مسرّبة على VPN Account قديم من غير MFA. الـ Account Management الضعيف = كارثة.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+استخدم الـ Threat Intelligence Platform بتاعك (MISP مثلاً) عشان تربط أسامي المجموعات المختلفة عند Vendors المختلفين تحت Tag واحد.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Conti Playbook Leak أثبت إن المهاجمين مش لازم يكونوا خبراء — استخدام أدوات مجانية وخطوات منظمة كفيل بتدمير شركات كاملة.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>ملخص النقاط الأساسية:</h3>
+<ul>
+<li>الـ Threat Actors خمسة أنواع رئيسية: Government-Backed، Ransomware، Hacktivists، Hackers-For-Hire، Malicious Insiders</li>
+<li>الـ APTs هم الأخطر لأنهم بيفضلوا في الشبكة لفترة طويلة (Persistent)</li>
+<li>الفرق بين Targeted وOpportunistic هو <strong>الهدف</strong> و<strong>النطاق</strong></li>
+<li>كل Vendor بيسمّي نفس المجموعة بأسماء مختلفة — لازم تتابع الكل</li>
+<li>الـ Conti Playbook كشف إن الهاكرز بيستخدموا أدوات مجانية بس بأسلوب منظم</li>
+<li>Colonial Pipeline = درس في إدارة الـ Accounts والـ MFA</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+We&#39;ll learn who is attacking us, why they attack us, and how, so we know how to build the right defense against every type of attacker.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>As Sun Tzu said in his book &quot;The Art of War&quot;:</p>
+<blockquote>
+<p>&quot;If you know the enemy and know yourself, you need not fear the result of a hundred battles.&quot;</p>
+</blockquote>
+<p>These words aren&#39;t just philosophy; they are the foundation of Cyber Defense. You can&#39;t defend something without knowing who is attacking it and how.</p>
+<p>In the SOC, the Analyst needs to understand:</p>
+<ul>
+<li><strong>Who</strong> the Threat Actor is</li>
+<li><strong>Why</strong> they attack (the Motivation)</li>
+<li><strong>How</strong> they attack (the TTPs — Tactics, Techniques, and Procedures)</li>
+</ul>
+<hr>
+<h2>Who Is Attacking Us</h2>
+<p>In the world of Cybersecurity, there isn&#39;t just one attacker. There are very different types of Threat Actors, and each type has a different style and goal.</p>
+<h3>The main types:</h3>
+<ol>
+<li><strong>Government-Backed Groups</strong> (nation-states and governments)</li>
+<li><strong>Ransomware / Organized Crime</strong> (organized criminal gangs)</li>
+<li><strong>Hacktivists</strong> (political or ideological activists)</li>
+<li><strong>Hackers-For-Hire</strong> (mercenaries)</li>
+<li><strong>Malicious Insiders</strong> (employees inside the company)</li>
+</ol>
+<hr>
+<h2>Government-Backed Groups</h2>
+<h3>Who are they?</h3>
+<p>Countries such as Russia, China, Iran, North Korea, the United States, and others fund highly specialized hacker groups to carry out espionage or sabotage operations.</p>
+<h3>Their characteristics:</h3>
+<ul>
+<li><strong>The most sophisticated and dangerous</strong> in terms of Capabilities</li>
+<li>They use <strong>Zero-Day Exploits</strong> — vulnerabilities unknown even to the companies that make the software</li>
+<li>They use <strong>Rootkits</strong> to hide themselves</li>
+<li>Their goal: <strong>long-term espionage</strong> or <strong>disrupting infrastructure</strong></li>
+</ul>
+<h3>A historical example:</h3>
+<ul>
+<li><strong>APT1 Report (2012)</strong>: The first official report to link a Chinese hacker group (Unit 61398) to organized espionage operations against American companies.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+You won&#39;t necessarily see Government-Backed Groups very often, but when they do show up, they are extremely dangerous and hard to detect.</p>
+</blockquote>
+<hr>
+<h2>Ransomware and Organized Crime</h2>
+<h3>Who are they?</h3>
+<p>Organized crime gangs whose main goal is <strong>money</strong>. They use Ransomware as an extortion tool.</p>
+<h3>The &quot;Double Extortion&quot; tactic:</h3>
+<ol>
+<li>They steal the data first</li>
+<li>Then they encrypt the systems</li>
+<li>They demand money to decrypt them</li>
+<li>If you refuse to pay, they threaten to publish the data publicly</li>
+</ol>
+<h3>Example groups:</h3>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>REvil</strong></td>
+<td>Some of its members were arrested in Russia (January 2022)</td>
+</tr>
+<tr>
+<td><strong>Conti</strong></td>
+<td>An affiliate leaked the entire Playbook (2021)</td>
+</tr>
+<tr>
+<td><strong>DarkSide</strong></td>
+<td>Responsible for the Colonial Pipeline attack</td>
+</tr>
+<tr>
+<td><strong>CLOP</strong></td>
+<td>Known for Supply Chain Attacks</td>
+</tr>
+<tr>
+<td><strong>Magecart</strong></td>
+<td>Specializes in stealing Credit Card data</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Hacktivism</h2>
+<h3>Who are they?</h3>
+<p>Activists who use Hacking as a way to express a political or ideological position.</p>
+<h3>Their common goals:</h3>
+<ul>
+<li><strong>DDoS</strong> — taking down a specific organization&#39;s service</li>
+<li><strong>Site Defacement</strong> — altering the official website of a company or government</li>
+<li><strong>Data Theft and Release</strong> — stealing confidential data and publishing it</li>
+<li><strong>Doxing</strong> — publishing personal information about individuals</li>
+<li><strong>Reputation Damage</strong> — harming an organization&#39;s reputation</li>
+</ul>
+<h3>Examples:</h3>
+<ul>
+<li><strong>Anonymous</strong>: A well-known group that carried out &quot;OpRussia&quot; during the 2022 invasion of Ukraine</li>
+<li><strong>LulzSec</strong>: A hacking group that was active in 2011</li>
+<li><strong>The Verkada breach (2021)</strong>: A group hacked thousands of cameras at Tesla, hospitals, prisons, and more</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+Hacktivists are hard to track — they launch surprise strikes with no prior warning, and they meet on the Dark Web and in encrypted Chats.</p>
+</blockquote>
+<hr>
+<h2>Hackers-For-Hire and Malicious Insiders</h2>
+<h3>Hackers-For-Hire</h3>
+<p>People who sell hacking services as if it were a Business.</p>
+<p><strong>Their services:</strong></p>
+<ul>
+<li><strong>Ransomware-as-a-Service (RaaS)</strong>: They sell Ransomware code to buyers</li>
+<li><strong>Exploit-as-a-Service</strong>: They sell ready-made exploits</li>
+<li><strong>Initial Access Brokers</strong>: They breach companies and sell the Access to other parties</li>
+</ul>
+<h3>Malicious Insiders</h3>
+<p>Employees inside the company who cause deliberate harm.</p>
+<p><strong>Their motives:</strong></p>
+<ul>
+<li><strong>Money</strong> — selling data or Credentials</li>
+<li><strong>Intellectual property theft</strong> — such as Formulas or Source Code</li>
+<li><strong>Revenge</strong> — an employee who is angry at the company</li>
+</ul>
+<p><strong>A real example:</strong>
+The Punjab National Bank breach in India — an employee used his access to the SWIFT system and stole <strong>$1.8 billion</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+To deal with Malicious Insiders, tools such as <strong>DLP (Data Loss Prevention)</strong> and <strong>UEBA (User and Entity Behavior Analytics)</strong> are used.</p>
+</blockquote>
+<hr>
+<h2>Two Types of Attacks: Targeted vs Opportunistic</h2>
+<p>The most important distinction you need to understand as an Analyst:</p>
+<table>
+<thead>
+<tr>
+<th>Characteristic</th>
+<th>Opportunistic</th>
+<th>Targeted</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Target</strong></td>
+<td>Any possible victim</td>
+<td>You specifically</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>A single user or a single device</td>
+<td>The entire company</td>
+</tr>
+<tr>
+<td><strong>Severity</strong></td>
+<td>Relatively low</td>
+<td>Very high</td>
+</tr>
+<tr>
+<td><strong>Examples</strong></td>
+<td>Botnets, Spam, Trojans</td>
+<td>Nation-State, APT, Ransomware</td>
+</tr>
+<tr>
+<td><strong>Tools</strong></td>
+<td>Ready-made and available to everyone</td>
+<td>Custom-built and specially developed</td>
+</tr>
+<tr>
+<td><strong>Response</strong></td>
+<td>Routine</td>
+<td>Urgent and strategic</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Any attack that looks like it could shut down the whole company must immediately be treated as a Targeted Attack, and the urgent response must begin.</p>
+</blockquote>
+<hr>
+<h2>Know Your Enemy: Opportunistic Attackers</h2>
+<h3>Who are they?</h3>
+<p>Attackers with no specific target — they hit whoever they can.</p>
+<h3>Their strategy:</h3>
+<ul>
+<li>Compromise as many devices as possible and turn them into a <strong>Botnet</strong></li>
+<li>Use the Botnet for:<ul>
+<li><strong>DDoS Attacks</strong></li>
+<li><strong>Spam Campaigns</strong></li>
+<li><strong>Cryptocurrency Mining</strong></li>
+<li><strong>Credential Stuffing</strong></li>
+</ul>
+</li>
+</ul>
+<h3>Their common tactics:</h3>
+<ul>
+<li><strong>Phishing Waves</strong>: Sending millions of suspicious emails in the hope that someone opens one</li>
+<li><strong>Web Drive-By Downloads</strong>: Websites that automatically download Malware when someone visits them</li>
+<li><strong>Exploit Kits</strong>: Automated tools that look for browser vulnerabilities and exploit them</li>
+<li><strong>FakeAV / Popups</strong>: Fake warnings that trick the user into installing malicious software</li>
+</ul>
+<hr>
+<h2>Know Your Enemy: Targeted Attackers (APTs)</h2>
+<h3>What does APT mean?</h3>
+<p><strong>APT = Advanced Persistent Threat</strong></p>
+<h3>Their characteristics:</h3>
+<ul>
+<li><strong>Advanced</strong>: They use highly sophisticated tools, sometimes Zero-Days</li>
+<li><strong>Persistent</strong>: They stay in the network for a long time (months, sometimes years)</li>
+<li><strong>Threat</strong>: Their danger is real and their goal is clear</li>
+</ul>
+<h3>Their tactics:</h3>
+<ul>
+<li><strong>Spear-Phishing</strong>: Emails personalized with the recipient&#39;s name and job title</li>
+<li><strong>Watering Hole Attacks</strong>: They compromise a website that the Target and the company&#39;s employees visit</li>
+<li><strong>Supply Chain Attacks</strong>: They attack the company&#39;s software vendor (such as SolarWinds)</li>
+<li><strong>Social Engineering</strong>: Manipulating employees to obtain information or Access</li>
+<li><strong>Zero-Day Exploits</strong>: Unknown vulnerabilities that sell for a very high price on the black market</li>
+</ul>
+<hr>
+<h2>Attack Group Naming Conventions</h2>
+<h3>The problem:</h3>
+<p>Every security company names groups in its own way. The same group can have 5 different names.</p>
+<h3>Naming style table:</h3>
+<table>
+<thead>
+<tr>
+<th>Company</th>
+<th>Naming style</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Microsoft</strong></td>
+<td>Natural or chemical elements</td>
+<td>NOBELIUM, HAFNIUM</td>
+</tr>
+<tr>
+<td><strong>Mandiant</strong></td>
+<td>APT + number, FIN + number, UNC + number</td>
+<td>APT28, FIN7</td>
+</tr>
+<tr>
+<td><strong>CrowdStrike</strong></td>
+<td>Adjective + animal (animal = the group&#39;s nationality)</td>
+<td>FANCY BEAR, COZY BEAR</td>
+</tr>
+<tr>
+<td><strong>Kaspersky</strong></td>
+<td>No fixed pattern</td>
+<td>Varies from case to case</td>
+</tr>
+</tbody></table>
+<h3>A practical example:</h3>
+<p><strong>APT28</strong> = <strong>Strontium</strong> (Microsoft) = <strong>Fancy Bear</strong> (CrowdStrike) = <strong>Sofacy</strong> (Kaspersky)</p>
+<p>They&#39;re all the same Russian group!</p>
+<blockquote>
+<p>[!TIP]
+Your Threat Intelligence Platform (such as MISP) should help you link the different names to the same group through Tags and Aliases.</p>
+</blockquote>
+<hr>
+<h2>Case Study: Mirai Botnet</h2>
+<h3>What is Mirai?</h3>
+<p>Malware with freely available source code that took over <strong>IoT Devices</strong> (cameras, routers, NAS) and turned them into a massive Botnet.</p>
+<h3>How did it work?</h3>
+<ul>
+<li>It exploited devices with <strong>Default Passwords</strong> or <strong>known vulnerabilities</strong></li>
+<li>It turned millions of weak devices into Bots</li>
+<li>It used them for:<ul>
+<li>Extremely large <strong>DDoS Attacks</strong></li>
+<li><strong>Mass Scanning</strong> for vulnerabilities such as Log4Shell</li>
+<li><strong>Spam</strong> and <strong>Fraud</strong></li>
+</ul>
+</li>
+</ul>
+<h3>The lesson learned:</h3>
+<blockquote>
+<p>Weak IoT Devices = a massive Attack Surface. Every camera with a Default Password = a potential threat.</p>
+</blockquote>
+<hr>
+<h2>Case Study: Colonial Pipeline Attack</h2>
+<h3>What is Colonial Pipeline?</h3>
+<p>The largest fuel pipeline in the United States — it supplies the East Coast.</p>
+<h3>Attack Timeline:</h3>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Event</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>April 2020</td>
+<td>Credentials for an old VPN account stolen and leaked on the Dark Web</td>
+</tr>
+<tr>
+<td>May 7, 2021</td>
+<td>Ransomware activated; the entire pipeline shut down</td>
+</tr>
+<tr>
+<td>May 10, 2021</td>
+<td>The FBI confirms the use of <strong>DarkSide Ransomware</strong></td>
+</tr>
+<tr>
+<td>May 12, 2021</td>
+<td>Service restarted</td>
+</tr>
+<tr>
+<td>June 7, 2021</td>
+<td>The US government recovers part of the ransom</td>
+</tr>
+</tbody></table>
+<h3>How did the attack happen?</h3>
+<ol>
+<li>A <strong>leaked password</strong> on the Dark Web for an old VPN Account</li>
+<li>That Account <strong>had no MFA</strong> and should have been disabled</li>
+<li>The hackers entered the network and stole <strong>100 GB</strong> of data</li>
+<li>They launched the Ransomware</li>
+</ol>
+<h3>The impact:</h3>
+<ul>
+<li>The entire pipeline was shut down for the first time in 57 years</li>
+<li>Fuel shortages on the East Coast</li>
+<li>87% of gas stations in Virginia ran out of fuel</li>
+<li>Disruption to airline flights</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+<strong>The most important lesson from Colonial Pipeline:</strong>
+One password + no MFA + an Account that was never disabled = a disaster worth billions of dollars.</p>
+</blockquote>
+<hr>
+<h2>Case Study: Conti Ransomware Playbook</h2>
+<h3>What happened?</h3>
+<p>In September 2021, a member of the <strong>Conti</strong> group leaked the entire <strong>Attack Playbook</strong>.</p>
+<h3>What did we discover?</h3>
+<p>That the group doesn&#39;t use Zero-Days or extraordinary techniques — it uses <strong>free, publicly available</strong> tools!</p>
+<h3>Attack steps according to the Playbook:</h3>
+<ol>
+<li><strong>Recon</strong>: Using Google to research the company and its revenue</li>
+<li><strong>Enumeration</strong>: Enumerating Users, Groups, and the Domain using ordinary Windows commands</li>
+<li><strong>Credential Access</strong>: Kerberoasting, Mimikatz, Brute Force</li>
+<li><strong>Lateral Movement</strong>: PowerShell, SMB, ADFind</li>
+<li><strong>Data Exfiltration</strong>: Uploading the data to Mega.io using rclone</li>
+<li><strong>Disable AV</strong>: Disabling security software using GMER and PowerShell</li>
+<li><strong>Deploy Ransomware</strong>: Deploying the Ransomware on the Domain Controller</li>
+</ol>
+<h3>Tools used:</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ADFind</strong></td>
+<td>Active Directory Enumeration</td>
+</tr>
+<tr>
+<td><strong>Mimikatz</strong></td>
+<td>Stealing Credentials from memory</td>
+</tr>
+<tr>
+<td><strong>Cobalt Strike</strong></td>
+<td>Command &amp; Control</td>
+</tr>
+<tr>
+<td><strong>AnyDesk / Atera</strong></td>
+<td>Remote Persistence</td>
+</tr>
+<tr>
+<td><strong>GMER</strong></td>
+<td>Disabling security software</td>
+</tr>
+<tr>
+<td><strong>rclone</strong></td>
+<td>Uploading the stolen data</td>
+</tr>
+<tr>
+<td><strong>SMBAutoBrute</strong></td>
+<td>Brute Force against SMB</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+If you see <strong>AnyDesk</strong>, <strong>Cobalt Strike</strong>, or <strong>ADFind</strong> in your environment without a clear reason, that&#39;s a very big <strong>Red Flag</strong>.</p>
+</blockquote>
+<hr>
+<h2>Case Study: SolarWinds 2020</h2>
+<h3>What happened?</h3>
+<p>In December 2020, it was discovered that <strong>SolarWinds Orion</strong> (network monitoring software used by thousands of companies and governments) had been compromised since <strong>2019</strong>.</p>
+<h3>Timeline:</h3>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Event</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>September 2019</td>
+<td>Initial compromise of SolarWinds</td>
+</tr>
+<tr>
+<td>February 2020</td>
+<td>The <strong>SUNBURST</strong> Backdoor is planted</td>
+</tr>
+<tr>
+<td>March 2020</td>
+<td>Attacks on victims begin</td>
+</tr>
+<tr>
+<td>May - December 2020</td>
+<td>Hands-on access to targeted networks</td>
+</tr>
+<tr>
+<td>December 13, 2020</td>
+<td>The attack is discovered and announced</td>
+</tr>
+</tbody></table>
+<h3>Why is it so dangerous?</h3>
+<ol>
+<li><strong>Supply Chain Attack</strong>: The hackers didn&#39;t attack the victims directly — they attacked the Vendor the victims trusted</li>
+<li><strong>Meticulous OPSEC</strong>: Each victim had different IOCs (a different Domain, a different IP)</li>
+<li><strong>Golden SAML Attack</strong>: They stole the SAML Signing Keys and forged Tokens to access the Cloud</li>
+</ol>
+<h3>The victims:</h3>
+<p>Microsoft, Intel, NVIDIA, FireEye, and dozens of US government departments.</p>
+<hr>
+<h2>Diagrams</h2>
+<h3>Map of attacker types</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Threat Actors] --&gt; B[Government-Backed Groups]
+    A --&gt; C[Organized Crime / Ransomware]
+    A --&gt; D[Hacktivists]
+    A --&gt; E[Hackers-For-Hire]
+    A --&gt; F[Malicious Insiders]
+
+    B --&gt; G[Espionage and Sabotage]
+    C --&gt; H[Financial Gain via Ransomware]
+    D --&gt; I[Political or Ideological Goals]
+    E --&gt; J[Sell Access or Services]
+    F --&gt; K[Revenge or Financial Gain]
+</code></pre>
+<hr>
+<h3>Targeted vs Opportunistic comparison</h3>
+<pre><code class="language-mermaid">flowchart LR
+    O[Opportunistic Attack] --&gt; O1[Random Target]
+    O1 --&gt; O2[Botnet Building]
+    O2 --&gt; O3[Spam and DDoS]
+
+    T[Targeted Attack APT] --&gt; T1[Specific Organization]
+    T1 --&gt; T2[Long Term Persistence]
+    T2 --&gt; T3[Data Theft or Sabotage]
+</code></pre>
+<hr>
+<h3>Colonial Pipeline attack Timeline</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Attacker
+    participant VPN
+    participant Network
+    participant Pipeline
+
+    Attacker-&gt;&gt;VPN: Login with leaked credentials (no MFA)
+    VPN-&gt;&gt;Network: Access granted
+    Attacker-&gt;&gt;Network: Steal 100GB of data
+    Attacker-&gt;&gt;Pipeline: Deploy DarkSide Ransomware
+    Pipeline-&gt;&gt;Pipeline: Shutdown (May 7 2021)
+    Note over Pipeline: First shutdown in 57 years
+    Pipeline-&gt;&gt;Pipeline: Restart (May 12 2021)
+</code></pre>
+<hr>
+<h3>Conti Attack Playbook steps</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Recon via Google] --&gt; B[Phishing or Credential Use]
+    B --&gt; C[Enumeration - ADFind - Seatbelt]
+    C --&gt; D[Credential Theft - Mimikatz - Kerberoasting]
+    D --&gt; E[Lateral Movement - SMB - PowerShell]
+    E --&gt; F[Data Exfiltration - rclone to Mega.io]
+    F --&gt; G[Disable AV - GMER - PowerShell]
+    G --&gt; H[Deploy Ransomware on Domain Controller]
+</code></pre>
+<hr>
+<h2>Comparison Tables</h2>
+<h3>Threat Actor types compared</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Motive</th>
+<th>Severity</th>
+<th>Detection</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Government-Backed</td>
+<td>Espionage or sabotage</td>
+<td>Very high</td>
+<td>Very difficult</td>
+</tr>
+<tr>
+<td>Ransomware Groups</td>
+<td>Money</td>
+<td>High</td>
+<td>Moderate</td>
+</tr>
+<tr>
+<td>Hacktivists</td>
+<td>Ideology</td>
+<td>Medium</td>
+<td>Moderate</td>
+</tr>
+<tr>
+<td>Hackers-For-Hire</td>
+<td>Money</td>
+<td>Medium to high</td>
+<td>Moderate</td>
+</tr>
+<tr>
+<td>Malicious Insiders</td>
+<td>Money or revenge</td>
+<td>Medium</td>
+<td>Difficult</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Naming styles across different companies</h3>
+<table>
+<thead>
+<tr>
+<th>Company</th>
+<th>Naming style</th>
+<th>Example for APT28</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Microsoft</td>
+<td>Natural elements or phenomena</td>
+<td>STRONTIUM</td>
+</tr>
+<tr>
+<td>Mandiant</td>
+<td>APT + number</td>
+<td>APT28</td>
+</tr>
+<tr>
+<td>CrowdStrike</td>
+<td>Adjective + animal</td>
+<td>FANCY BEAR</td>
+</tr>
+<tr>
+<td>Kaspersky</td>
+<td>A unique name</td>
+<td>Sofacy</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Targeted vs Opportunistic comparison</h3>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Opportunistic</th>
+<th>Targeted (APT)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Target</td>
+<td>Any victim</td>
+<td>A specific company</td>
+</tr>
+<tr>
+<td>Preparation</td>
+<td>Lower</td>
+<td>Very high</td>
+</tr>
+<tr>
+<td>Tools</td>
+<td>Generic and widely available</td>
+<td>Custom and sophisticated</td>
+</tr>
+<tr>
+<td>Duration</td>
+<td>Short</td>
+<td>Months or years</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>A single user</td>
+<td>The entire company</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>Mirai Botnet</td>
+<td>SolarWinds</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Notes</h2>
+<blockquote>
+<p>[!NOTE]
+You won&#39;t see Government-Backed Groups often in day-to-day SOC work, but when they appear, they are unexpected and hard to detect.</p>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+If you find any of these tools in your environment without a reason: <strong>ADFind, Mimikatz, Cobalt Strike, AnyDesk, rclone</strong> — that&#39;s an immediate Red Flag.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+Colonial Pipeline was breached because of a single leaked password on an old VPN Account without MFA. Weak Account Management = disaster.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+Use your Threat Intelligence Platform (MISP, for example) to link the different group names used by different Vendors under a single Tag.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+The Conti Playbook Leak proved that attackers don&#39;t have to be experts — free tools and organized steps are enough to destroy entire companies.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>Key points summary:</h3>
+<ul>
+<li>Threat Actors fall into five main types: Government-Backed, Ransomware, Hacktivists, Hackers-For-Hire, Malicious Insiders</li>
+<li>APTs are the most dangerous because they stay in the network for a long time (Persistent)</li>
+<li>The difference between Targeted and Opportunistic is the <strong>target</strong> and the <strong>scope</strong></li>
+<li>Every Vendor gives the same group a different name — you need to track them all</li>
+<li>The Conti Playbook revealed that hackers use free tools, just in an organized way</li>
+<li>Colonial Pipeline = a lesson in Account management and MFA</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/incident-management-systems/"><small>Previous</small>Incident Management Systems</a>
+        <a class="next" href="notes/sec450/siem-and-automation/"><small>Next</small>SIEM and Automation</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

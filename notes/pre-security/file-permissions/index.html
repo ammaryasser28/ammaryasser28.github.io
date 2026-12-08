@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Permissions | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll fully understand the Linux permissions system - Read/Write/Execute, Ownership, and how to use chmod with Symbolic and Octal Notation - and you&#39;ll…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/file-permissions/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/file-permissions/">
+<meta property="og:title" content="File Permissions | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll fully understand the Linux permissions system - Read/Write/Execute, Ownership, and how to use chmod with Symbolic and Octal Notation - and you&#39;ll…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/file-permissions.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="File Permissions, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"File Permissions","description":"You'll fully understand the Linux permissions system - Read/Write/Execute, Ownership, and how to use chmod with Symbolic and Octal Notation - and you'll…","url":"https://ammaryasser28.github.io/notes/pre-security/file-permissions/","image":"https://ammaryasser28.github.io/og/pre-security/file-permissions.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-08-12"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"File Permissions","item":"https://ammaryasser28.github.io/notes/pre-security/file-permissions/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">File Permissions</li></ol></nav>
+      <header class="note-head"><h1>File Permissions</h1>
+        <p class="meta">Pre-Security · Linux Fundamentals · Note 36 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم نظام الصلاحيات في Linux بالكامل - Read/Write/Execute، Ownership، وإزاي تستخدم <code>chmod</code> بالـ Symbolic والـ Octal Notation، وهتتعرف على أخطر جزء فيها من ناحية الأمن: الـ Special Permissions زي <code>setuid</code> اللي ممكن تتحول لباب خلفي لو اتضبطت غلط.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>صلاحيات الملفات في Linux (<strong>Linux File Permissions</strong>) هي أساس أمان النظام كله. بتحدد مين يقدر يقرأ، يكتب، أو ينفذ الملفات والمجلدات، وده بيضمن إن بس المستخدمين أو العمليات المصرح لهم هي اللي توصل للبيانات الحساسة. الصلاحيات دي بتتعدل باستخدام أمر <code>chmod</code>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    File[&quot;File / Directory&quot;]
+    File --&gt; Read[&quot;r - Read&quot;]
+    File --&gt; Write[&quot;w - Write&quot;]
+    File --&gt; Execute[&quot;x - Execute&quot;]
+</code></pre>
+<hr>
+<h2>1. Basic Permissions</h2>
+<p>كل ملف أو مجلد ليه 3 أنواع من الصلاحيات:</p>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>r</code></td>
+<td>Read – View file contents or list directory contents</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>Write – Modify the file or add/delete files in a directory</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>Execute – Run a file as a program or enter a directory</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+صلاحية <code>x</code> على <strong>الملف</strong> معناها تشغيله كبرنامج، لكن نفس الصلاحية على <strong>المجلد</strong> معناها مختلف تمامًا - إنك تقدر تدخل (<code>cd</code>) للمجلد ده أصلاً. المجلد من غير <code>x</code> تقدر تشوف اسمه بس مش تدخله.</p>
+</blockquote>
+<hr>
+<h2>2. Ownership &amp; Permission Groups</h2>
+<p>الصلاحيات بتتحدد لـ 3 فئات من المستخدمين:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Category</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>u</code></td>
+<td>User</td>
+<td>The owner of the file</td>
+</tr>
+<tr>
+<td><code>g</code></td>
+<td>Group</td>
+<td>Users who are members of the file&#39;s group</td>
+</tr>
+<tr>
+<td><code>o</code></td>
+<td>Others</td>
+<td>All other users on the system</td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td>All</td>
+<td>User, Group, and Others</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TB
+    File2[&quot;File&quot;]
+    File2 --&gt; Owner[&quot;u - Owner&quot;]
+    File2 --&gt; GroupCat[&quot;g - Group&quot;]
+    File2 --&gt; OthersCat[&quot;o - Others&quot;]
+</code></pre>
+<hr>
+<h2>3. Permission Operators</h2>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>+</code></td>
+<td>Add permission</td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>Remove permission</td>
+</tr>
+<tr>
+<td><code>=</code></td>
+<td>Set permission exactly</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+الفرق بين <code>+</code>/<code>-</code> و <code>=</code>: العلامتين الأوليين بيضيفوا أو يشيلوا صلاحية <strong>من غير ما يأثروا</strong> على باقي الصلاحيات الموجودة، بينما <code>=</code> بيحدد الصلاحيات <strong>بالظبط</strong> ويمسح أي صلاحية تانية كانت موجودة قبل كده.</p>
+</blockquote>
+<hr>
+<h2>4. Checking File Permissions</h2>
+<h3>4.1 Using <code>ls -l</code></h3>
+<pre><code class="language-bash">ls -l filename
+</code></pre>
+<p><strong>Example output</strong>:</p>
+<pre><code>-rw-r--r-- 1 user group 46 Apr 14 16:37 NarX.txt
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-</code></td>
+<td>file type (<code>d</code> = directory)</td>
+</tr>
+<tr>
+<td><code>rw-</code></td>
+<td>owner permissions</td>
+</tr>
+<tr>
+<td><code>r--</code></td>
+<td>group permissions</td>
+</tr>
+<tr>
+<td><code>r--</code></td>
+<td>others permissions</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    Perm[&quot;-rw-r--r--&quot;]
+    Perm --&gt; Type[&quot;- : File Type (d for directory)&quot;]
+    Perm --&gt; OwnerP[&quot;rw- : Owner&quot;]
+    Perm --&gt; GroupP[&quot;r-- : Group&quot;]
+    Perm --&gt; OthersP[&quot;r-- : Others&quot;]
+</code></pre>
+<h3>4.2 Using <code>stat</code></h3>
+<pre><code class="language-bash">stat filename
+</code></pre>
+<p>بيعرض حجم الملف، وقت التعديل، وقت الوصول، وتفاصيل تانية.</p>
+<h3>4.3 Using <code>namei</code></h3>
+<pre><code class="language-bash">namei -l /path/to/file
+</code></pre>
+<p>بيوريك صلاحيات كل مجلد على طول مسار الملف.</p>
+<blockquote>
+<p>[!TIP]
+<code>namei -l</code> أداة قيّمة جدًا لما تحاول تفهم &quot;ليه المستخدم مش عارف يوصل للملف ده&quot;، لأنها بتوريك صلاحيات <strong>كل مجلد</strong> في المسار كامل، مش الملف النهائي بس. أحيانًا المشكلة بتكون في مجلد وسطاني مش في الملف نفسه.</p>
+</blockquote>
+<hr>
+<h2>5. Changing Permissions with chmod</h2>
+<h3>5.1 Symbolic Notation</h3>
+<p><strong>Add execute permission for others</strong>:</p>
+<pre><code class="language-bash">chmod o+x xyz.txt
+</code></pre>
+<p><strong>Remove all permissions for everyone</strong>:</p>
+<pre><code class="language-bash">chmod ugo-rwx xyz.txt
+</code></pre>
+<p><strong>Add read/write to owner and group, remove execute for others</strong>:</p>
+<pre><code class="language-bash">chmod ug+rw,o-x abc.mp4
+</code></pre>
+<p><strong>Add read/execute to owner/group, read for others</strong>:</p>
+<pre><code class="language-bash">chmod ug=rx,o+r abc.c
+</code></pre>
+<h3>5.2 Octal Notation</h3>
+<p>الصلاحيات ممكن تتمثل رقميًا:</p>
+<pre><code>r = 4, w = 2, x = 1
+</code></pre>
+<p>3 أرقام: Owner, Group, Others.</p>
+<p><strong>Example</strong>:</p>
+<pre><code class="language-bash">chmod 755 file.txt
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Digit</th>
+<th>Calculation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>7</td>
+<td>4+2+1</td>
+<td>rwx (Owner)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4+0+1</td>
+<td>r-x (Group)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4+0+1</td>
+<td>r-x (Others)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    Octal[&quot;chmod 755&quot;]
+    Octal --&gt; D1[&quot;7 = rwx (Owner)&quot;]
+    Octal --&gt; D2[&quot;5 = r-x (Group)&quot;]
+    Octal --&gt; D3[&quot;5 = r-x (Others)&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+احفظ الجدول ده - هتستخدمه كتير جدًا في تحليل أي صلاحية رقمية:</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Permission</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>--- (no permissions)</td>
+</tr>
+<tr>
+<td>1</td>
+<td>--x</td>
+</tr>
+<tr>
+<td>2</td>
+<td>-w-</td>
+</tr>
+<tr>
+<td>3</td>
+<td>-wx</td>
+</tr>
+<tr>
+<td>4</td>
+<td>r--</td>
+</tr>
+<tr>
+<td>5</td>
+<td>r-x</td>
+</tr>
+<tr>
+<td>6</td>
+<td>rw-</td>
+</tr>
+<tr>
+<td>7</td>
+<td>rwx</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>6. Special Permissions</h2>
+<h3>1. <code>setuid</code> → Run file with owner&#39;s privileges</h3>
+<pre><code class="language-bash">chmod u+s program
+</code></pre>
+<h3>2. <code>setgid</code> → Run file or inherit group of directory</h3>
+<pre><code class="language-bash">chmod g+s directoryname
+</code></pre>
+<h3>3. <code>sticky bit</code> → Only owner can delete/rename files in directory</h3>
+<pre><code class="language-bash">chmod +t directoryname
+</code></pre>
+<pre><code class="language-mermaid">flowchart TB
+    Special[&quot;Special Permissions&quot;]
+    Special --&gt; SUID[&quot;setuid - Run as file owner&#39;s identity&quot;]
+    Special --&gt; SGID[&quot;setgid - Inherit group / run as group&quot;]
+    Special --&gt; Sticky[&quot;sticky bit - Only owner can delete own files&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+الـ <strong>Special Permissions</strong> دي من أقوى وأخطر مفاهيم الصلاحيات في Linux. <code>setuid</code> بالذات بيخلي أي مستخدم عادي ينفذ برنامج <strong>بصلاحيات صاحب الملف الأصلي</strong> (غالبًا root)، وده أساس عدد كبير جدًا من تقنيات الـ <strong>Privilege Escalation</strong> المعروفة في Linux.</p>
+</blockquote>
+<hr>
+<h2>7. Changing Ownership</h2>
+<p><strong>Change owner and group using <code>chown</code></strong>:</p>
+<pre><code class="language-bash">chown user:group file.txt
+</code></pre>
+<p><strong>Modify permissions with <code>chmod</code></strong>:</p>
+<pre><code class="language-bash">chmod 755 file.txt
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+<code>chmod</code> بيتحكم في <strong>الصلاحيات</strong> (مين يقدر يعمل إيه)، بينما <code>chown</code> بيتحكم في <strong>الملكية</strong> (مين هو الـ Owner والـ Group أصلاً). الاتنين مختلفين تمامًا ومكملين لبعض.</p>
+</blockquote>
+<hr>
+<h2>8. Quick Summary</h2>
+<ul>
+<li><code>r</code> → read, <code>w</code> → write, <code>x</code> → execute</li>
+<li>User groups: <code>u</code> = owner, <code>g</code> = group, <code>o</code> = others, <code>a</code> = all</li>
+<li>Permissions can be symbolic or octal</li>
+<li>Special permissions: <code>setuid</code>, <code>setgid</code>, <code>sticky bit</code></li>
+<li>Change ownership: <code>chown user:group file.txt</code></li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+إعدادات الصلاحيات الخاطئة (Misconfigured Permissions) هي من أكتر أسباب الاختراقات شيوعًا في بيئات Linux، وفحص صلاحيات الملفات الحساسة جزء أساسي من أي <strong>Security Audit</strong> أو <strong>Incident Response</strong>.</p>
+</blockquote>
+<h3>Common Threats Related to Permissions</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SUID/SGID Privilege Escalation</td>
+<td>استغلال ملفات عندها <code>setuid</code> bit مربوطة بـ root عشان تنفذ أوامر بصلاحيات إدارية كاملة من حساب عادي</td>
+<td>T1548.001 - Abuse Elevation Control Mechanism: Setuid and Setgid</td>
+</tr>
+<tr>
+<td>World-Writable Files/Directories</td>
+<td>ملفات أو مجلدات صلاحياتها <code>777</code> أو فيها <code>w</code> للـ Others بتسمح لأي مستخدم يعدلها، وده بيفتح الباب للتلاعب أو زرع كود ضار</td>
+<td>T1222.002 - File and Directory Permissions Modification: Linux and Mac</td>
+</tr>
+<tr>
+<td>Weak Permissions on Sensitive Files</td>
+<td>ملفات زي <code>/etc/shadow</code> أو مفاتيح SSH لو صلاحياتها متظبطتش صح، ممكن تتقرأ من مستخدمين مش المفروض يوصلوا ليها</td>
+<td>T1552.004 - Unsecured Credentials: Private Keys</td>
+</tr>
+<tr>
+<td>Sticky Bit Missing on Shared Directories</td>
+<td>مجلدات مشتركة (زي <code>/tmp</code>) من غير Sticky Bit بتسمح لأي مستخدم يمسح أو يعدل ملفات مستخدمين تانيين فيها</td>
+<td>T1222 - File and Directory Permissions Modification</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+أشهر تقنية Privilege Escalation في Linux بتعتمد على البحث عن ملفات عندها <code>setuid</code> bit مربوطة بـ root. الأمر الكلاسيكي اللي أي مهاجم (أو محلل أمني بيعمل Assessment) بيستخدمه:</p>
+<pre><code class="language-bash">find / -perm -4000 -type f 2&gt;/dev/null
+</code></pre>
+<p>الأمر ده بيدور على كل الملفات اللي عندها <code>setuid</code> bit مفعّل في النظام كله. لو لقيت ملف غير متوقع في القائمة دي (خصوصًا لو مش من أدوات النظام القياسية)، ده يستاهل تحقيق فوري.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>استخدام <code>find / -perm -4000</code> و <code>find / -perm -2000</code> بشكل دوري لمراجعة أي ملفات عندها <code>setuid</code>/<code>setgid</code> غير متوقعة</li>
+<li>التأكد من إن <strong>Sticky Bit</strong> مفعّل على أي مجلد مشترك بين مستخدمين متعددين (زي <code>/tmp</code>)</li>
+<li>مراجعة صلاحيات الملفات الحساسة بانتظام: <code>/etc/shadow</code> المفروض تكون <code>600</code> أو أضيق، ومفاتيح SSH الخاصة المفروض تكون <code>600</code></li>
+<li>تجنب استخدام <code>chmod 777</code> نهائيًا إلا في حالات استثنائية جدًا وموثقة، لأنها بتفتح الملف/المجلد للجميع من غير أي قيود</li>
+<li>مراقبة أي تغيير في صلاحيات الملفات الحرجة عن طريق أدوات زي <code>auditd</code> مع قواعد خاصة لمراقبة <code>chmod</code>/<code>chown</code></li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لو لاحظت ملف تنفيذي (Executable) في مجلد زي <code>/tmp</code> أو <code>/home</code> عنده <code>setuid</code> bit مفعّل ومملوك لـ root، ده مؤشر شديد الخطورة على محاولة <strong>Privilege Escalation</strong> جارية أو ناجحة بالفعل، ولازم يتحقق فيه فورًا ويتشال لحد ما يتفهم مصدره.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>صلاحيات Linux بتتكون من 3 أنواع أساسية: **r (Read), w (Write), x (Execute)**، ومحددة لـ 3 فئات: <strong>u (Owner), g (Group), o (Others)</strong></li>
+<li>الصلاحيات ممكن تتعدل بـ <code>chmod</code> بطريقتين: <strong>Symbolic</strong> (زي <code>chmod o+x file</code>) أو <strong>Octal</strong> (زي <code>chmod 755 file</code>)</li>
+<li>الـ <strong>Special Permissions</strong> (<code>setuid</code>, <code>setgid</code>, <code>sticky bit</code>) قوية جدًا ومحتاجة حذر شديد، خصوصًا <code>setuid</code> لخطورته في الـ Privilege Escalation</li>
+<li><code>chown</code> بيغيّر <strong>الملكية</strong> (Owner/Group)، بينما <code>chmod</code> بيغيّر <strong>الصلاحيات</strong> فوق الملكية دي</li>
+<li>من ناحية الـ SOC: أهم المخاطر هي **SUID/SGID Privilege Escalation (T1548.001)**، **World-Writable Files (T1222.002)**، وضعف صلاحيات الملفات الحساسة (T1552.004)، والأمر <code>find / -perm -4000</code> أداة أساسية لأي Audit أمني على Linux</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll fully understand the Linux permissions system - Read/Write/Execute, Ownership, and how to use <code>chmod</code> with Symbolic and Octal Notation - and you&#39;ll get to know its most dangerous part from a security standpoint: Special Permissions such as <code>setuid</code>, which can turn into a backdoor if misconfigured.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p><strong>Linux File Permissions</strong> are the foundation of the entire system&#39;s security. They determine who can read, write, or execute files and directories, which ensures that only authorized users or processes can access sensitive data. These permissions are modified using the <code>chmod</code> command.</p>
+<pre><code class="language-mermaid">flowchart LR
+    File[&quot;File / Directory&quot;]
+    File --&gt; Read[&quot;r - Read&quot;]
+    File --&gt; Write[&quot;w - Write&quot;]
+    File --&gt; Execute[&quot;x - Execute&quot;]
+</code></pre>
+<hr>
+<h2>1. Basic Permissions</h2>
+<p>Every file or directory has 3 types of permissions:</p>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>r</code></td>
+<td>Read – View file contents or list directory contents</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>Write – Modify the file or add/delete files in a directory</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>Execute – Run a file as a program or enter a directory</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+The <code>x</code> permission on a <strong>file</strong> means running it as a program, but the same permission on a <strong>directory</strong> means something completely different - that you can enter (<code>cd</code>) that directory at all. Without <code>x</code> on a directory, you can see its name but you can&#39;t enter it.</p>
+</blockquote>
+<hr>
+<h2>2. Ownership &amp; Permission Groups</h2>
+<p>Permissions are set for 3 categories of users:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Category</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>u</code></td>
+<td>User</td>
+<td>The owner of the file</td>
+</tr>
+<tr>
+<td><code>g</code></td>
+<td>Group</td>
+<td>Users who are members of the file&#39;s group</td>
+</tr>
+<tr>
+<td><code>o</code></td>
+<td>Others</td>
+<td>All other users on the system</td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td>All</td>
+<td>User, Group, and Others</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TB
+    File2[&quot;File&quot;]
+    File2 --&gt; Owner[&quot;u - Owner&quot;]
+    File2 --&gt; GroupCat[&quot;g - Group&quot;]
+    File2 --&gt; OthersCat[&quot;o - Others&quot;]
+</code></pre>
+<hr>
+<h2>3. Permission Operators</h2>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>+</code></td>
+<td>Add permission</td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>Remove permission</td>
+</tr>
+<tr>
+<td><code>=</code></td>
+<td>Set permission exactly</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+The difference between <code>+</code>/<code>-</code> and <code>=</code>: the first two add or remove a permission <strong>without affecting</strong> the other existing permissions, while <code>=</code> sets the permissions <strong>exactly</strong> and removes any other permission that was there before.</p>
+</blockquote>
+<hr>
+<h2>4. Checking File Permissions</h2>
+<h3>4.1 Using <code>ls -l</code></h3>
+<pre><code class="language-bash">ls -l filename
+</code></pre>
+<p><strong>Example output</strong>:</p>
+<pre><code>-rw-r--r-- 1 user group 46 Apr 14 16:37 NarX.txt
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-</code></td>
+<td>file type (<code>d</code> = directory)</td>
+</tr>
+<tr>
+<td><code>rw-</code></td>
+<td>owner permissions</td>
+</tr>
+<tr>
+<td><code>r--</code></td>
+<td>group permissions</td>
+</tr>
+<tr>
+<td><code>r--</code></td>
+<td>others permissions</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    Perm[&quot;-rw-r--r--&quot;]
+    Perm --&gt; Type[&quot;- : File Type (d for directory)&quot;]
+    Perm --&gt; OwnerP[&quot;rw- : Owner&quot;]
+    Perm --&gt; GroupP[&quot;r-- : Group&quot;]
+    Perm --&gt; OthersP[&quot;r-- : Others&quot;]
+</code></pre>
+<h3>4.2 Using <code>stat</code></h3>
+<pre><code class="language-bash">stat filename
+</code></pre>
+<p>It shows the file size, modification time, access time, and other details.</p>
+<h3>4.3 Using <code>namei</code></h3>
+<pre><code class="language-bash">namei -l /path/to/file
+</code></pre>
+<p>It shows you the permissions of every directory along the file&#39;s path.</p>
+<blockquote>
+<p>[!TIP]
+<code>namei -l</code> is a very valuable tool when you&#39;re trying to figure out &quot;why can&#39;t the user access this file,&quot; because it shows you the permissions of <strong>every directory</strong> along the full path, not just the final file. Sometimes the problem is in an intermediate directory, not in the file itself.</p>
+</blockquote>
+<hr>
+<h2>5. Changing Permissions with chmod</h2>
+<h3>5.1 Symbolic Notation</h3>
+<p><strong>Add execute permission for others</strong>:</p>
+<pre><code class="language-bash">chmod o+x xyz.txt
+</code></pre>
+<p><strong>Remove all permissions for everyone</strong>:</p>
+<pre><code class="language-bash">chmod ugo-rwx xyz.txt
+</code></pre>
+<p><strong>Add read/write to owner and group, remove execute for others</strong>:</p>
+<pre><code class="language-bash">chmod ug+rw,o-x abc.mp4
+</code></pre>
+<p><strong>Add read/execute to owner/group, read for others</strong>:</p>
+<pre><code class="language-bash">chmod ug=rx,o+r abc.c
+</code></pre>
+<h3>5.2 Octal Notation</h3>
+<p>Permissions can be represented numerically:</p>
+<pre><code>r = 4, w = 2, x = 1
+</code></pre>
+<p>3 digits: Owner, Group, Others.</p>
+<p><strong>Example</strong>:</p>
+<pre><code class="language-bash">chmod 755 file.txt
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Digit</th>
+<th>Calculation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>7</td>
+<td>4+2+1</td>
+<td>rwx (Owner)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4+0+1</td>
+<td>r-x (Group)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4+0+1</td>
+<td>r-x (Others)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    Octal[&quot;chmod 755&quot;]
+    Octal --&gt; D1[&quot;7 = rwx (Owner)&quot;]
+    Octal --&gt; D2[&quot;5 = r-x (Group)&quot;]
+    Octal --&gt; D3[&quot;5 = r-x (Others)&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Memorize this table - you&#39;ll use it constantly when analyzing any numeric permission:</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Permission</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>--- (no permissions)</td>
+</tr>
+<tr>
+<td>1</td>
+<td>--x</td>
+</tr>
+<tr>
+<td>2</td>
+<td>-w-</td>
+</tr>
+<tr>
+<td>3</td>
+<td>-wx</td>
+</tr>
+<tr>
+<td>4</td>
+<td>r--</td>
+</tr>
+<tr>
+<td>5</td>
+<td>r-x</td>
+</tr>
+<tr>
+<td>6</td>
+<td>rw-</td>
+</tr>
+<tr>
+<td>7</td>
+<td>rwx</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>6. Special Permissions</h2>
+<h3>1. <code>setuid</code> → Run file with owner&#39;s privileges</h3>
+<pre><code class="language-bash">chmod u+s program
+</code></pre>
+<h3>2. <code>setgid</code> → Run file or inherit group of directory</h3>
+<pre><code class="language-bash">chmod g+s directoryname
+</code></pre>
+<h3>3. <code>sticky bit</code> → Only owner can delete/rename files in directory</h3>
+<pre><code class="language-bash">chmod +t directoryname
+</code></pre>
+<pre><code class="language-mermaid">flowchart TB
+    Special[&quot;Special Permissions&quot;]
+    Special --&gt; SUID[&quot;setuid - Run as file owner&#39;s identity&quot;]
+    Special --&gt; SGID[&quot;setgid - Inherit group / run as group&quot;]
+    Special --&gt; Sticky[&quot;sticky bit - Only owner can delete own files&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+These <strong>Special Permissions</strong> are among the most powerful and dangerous permission concepts in Linux. <code>setuid</code> in particular lets any regular user run a program <strong>with the privileges of the file&#39;s original owner</strong> (usually root), and it is the basis of a very large number of well-known <strong>Privilege Escalation</strong> techniques in Linux.</p>
+</blockquote>
+<hr>
+<h2>7. Changing Ownership</h2>
+<p><strong>Change owner and group using <code>chown</code></strong>:</p>
+<pre><code class="language-bash">chown user:group file.txt
+</code></pre>
+<p><strong>Modify permissions with <code>chmod</code></strong>:</p>
+<pre><code class="language-bash">chmod 755 file.txt
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+<code>chmod</code> controls <strong>permissions</strong> (who can do what), while <code>chown</code> controls <strong>ownership</strong> (who the Owner and the Group are in the first place). The two are completely different and complement each other.</p>
+</blockquote>
+<hr>
+<h2>8. Quick Summary</h2>
+<ul>
+<li><code>r</code> → read, <code>w</code> → write, <code>x</code> → execute</li>
+<li>User groups: <code>u</code> = owner, <code>g</code> = group, <code>o</code> = others, <code>a</code> = all</li>
+<li>Permissions can be symbolic or octal</li>
+<li>Special permissions: <code>setuid</code>, <code>setgid</code>, <code>sticky bit</code></li>
+<li>Change ownership: <code>chown user:group file.txt</code></li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+Misconfigured Permissions are among the most common causes of breaches in Linux environments, and checking the permissions of sensitive files is an essential part of any <strong>Security Audit</strong> or <strong>Incident Response</strong>.</p>
+</blockquote>
+<h3>Common Threats Related to Permissions</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SUID/SGID Privilege Escalation</td>
+<td>Exploiting files that have the <code>setuid</code> bit and are owned by root to run commands with full administrative privileges from a regular account</td>
+<td>T1548.001 - Abuse Elevation Control Mechanism: Setuid and Setgid</td>
+</tr>
+<tr>
+<td>World-Writable Files/Directories</td>
+<td>Files or directories with <code>777</code> permissions or with <code>w</code> for Others let any user modify them, which opens the door to tampering or planting malicious code</td>
+<td>T1222.002 - File and Directory Permissions Modification: Linux and Mac</td>
+</tr>
+<tr>
+<td>Weak Permissions on Sensitive Files</td>
+<td>Files such as <code>/etc/shadow</code> or SSH keys, if their permissions aren&#39;t set correctly, can be read by users who aren&#39;t supposed to access them</td>
+<td>T1552.004 - Unsecured Credentials: Private Keys</td>
+</tr>
+<tr>
+<td>Sticky Bit Missing on Shared Directories</td>
+<td>Shared directories (such as <code>/tmp</code>) without the Sticky Bit let any user delete or modify other users&#39; files in them</td>
+<td>T1222 - File and Directory Permissions Modification</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+The best-known Privilege Escalation technique in Linux relies on searching for files that have the <code>setuid</code> bit and are owned by root. The classic command that any attacker (or security analyst performing an Assessment) uses:</p>
+<pre><code class="language-bash">find / -perm -4000 -type f 2&gt;/dev/null
+</code></pre>
+<p>This command searches the entire system for every file with the <code>setuid</code> bit enabled. If you find an unexpected file in this list (especially if it isn&#39;t one of the standard system tools), it deserves immediate investigation.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>Use <code>find / -perm -4000</code> and <code>find / -perm -2000</code> regularly to review any unexpected files with <code>setuid</code>/<code>setgid</code></li>
+<li>Make sure the <strong>Sticky Bit</strong> is enabled on any directory shared by multiple users (such as <code>/tmp</code>)</li>
+<li>Review the permissions of sensitive files regularly: <code>/etc/shadow</code> should be <code>600</code> or stricter, and private SSH keys should be <code>600</code></li>
+<li>Avoid using <code>chmod 777</code> entirely except in very exceptional, documented cases, because it opens the file/directory to everyone without any restrictions</li>
+<li>Monitor any change to the permissions of critical files using tools such as <code>auditd</code> with dedicated rules for monitoring <code>chmod</code>/<code>chown</code></li>
+</ul>
+<blockquote>
+<p>[!TIP]
+If you notice an Executable file in a directory such as <code>/tmp</code> or <code>/home</code> that has the <code>setuid</code> bit enabled and is owned by root, that&#39;s a highly dangerous indicator of a <strong>Privilege Escalation</strong> attempt that is in progress or has already succeeded, and it must be investigated immediately and removed until its origin is understood.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>Linux permissions consist of 3 basic types: <strong>r (Read), w (Write), x (Execute)</strong>, set for 3 categories: <strong>u (Owner), g (Group), o (Others)</strong></li>
+<li>Permissions can be modified with <code>chmod</code> in two ways: <strong>Symbolic</strong> (such as <code>chmod o+x file</code>) or <strong>Octal</strong> (such as <code>chmod 755 file</code>)</li>
+<li><strong>Special Permissions</strong> (<code>setuid</code>, <code>setgid</code>, <code>sticky bit</code>) are very powerful and require great caution, especially <code>setuid</code> because of its danger in Privilege Escalation</li>
+<li><code>chown</code> changes <strong>ownership</strong> (Owner/Group), while <code>chmod</code> changes the <strong>permissions</strong> on top of that ownership</li>
+<li>From a SOC standpoint: the most important risks are <strong>SUID/SGID Privilege Escalation (T1548.001)</strong>, <strong>World-Writable Files (T1222.002)</strong>, and weak permissions on sensitive files (T1552.004), and the <code>find / -perm -4000</code> command is an essential tool for any security Audit on Linux</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/file-system-navigation/"><small>Previous</small>File System Navigation</a>
+        <a class="next" href="notes/pre-security/useradd-command/"><small>Next</small>useradd Command</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

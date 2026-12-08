@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logical Link Control | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how Logical Link Control (LLC) is the &quot;smart&quot; part of the Data Link Layer, how it organizes data and controls errors and flow, and…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/logical-link-control/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/logical-link-control/">
+<meta property="og:title" content="Logical Link Control | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how Logical Link Control (LLC) is the &quot;smart&quot; part of the Data Link Layer, how it organizes data and controls errors and flow, and…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/logical-link-control.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logical Link Control, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Logical Link Control","description":"You'll understand how Logical Link Control (LLC) is the \"smart\" part of the Data Link Layer, how it organizes data and controls errors and flow, and…","url":"https://ammaryasser28.github.io/notes/pre-security/logical-link-control/","image":"https://ammaryasser28.github.io/og/pre-security/logical-link-control.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-14"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Logical Link Control","item":"https://ammaryasser28.github.io/notes/pre-security/logical-link-control/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Logical Link Control</li></ol></nav>
+      <header class="note-head"><h1>Logical Link Control</h1>
+        <p class="meta">Pre-Security · The OSI Model — Lower Layers · Note 9 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم إزاي الـ Logical Link Control (LLC) هي الجزء &quot;الذكي&quot; من الـ Data Link Layer، إزاي بتنظم البيانات وتتحكم في الأخطاء والـ Flow، وهتتعرف على بنية الـ LLC PDU بالتفصيل عشان تقدر تفهمها لما تشوفها في أي Packet Capture.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>الـ <strong>Logical Link Control (LLC)</strong> هي الـ Sublayer العلوية من الـ <strong>Data Link Layer (DLL)</strong>. بتوفر المنطق (Logic) وآليات التحكم اللازمة للاتصال الموثوق بين الأجهزة (Reliable Node-to-Node Communication).</p>
+<p>الـ LLC بتدير:</p>
+<ul>
+<li>Synchronization</li>
+<li>Multiplexing</li>
+<li>Flow Control</li>
+<li>Error Checking/Correction</li>
+</ul>
+<p>بتضمن إن البيانات المنقولة عبر الشبكة منظمة، خالية من الأخطاء، ووصلت بشكل صحيح.</p>
+<blockquote>
+<p>[!NOTE]
+لو الـ MAC Sublayer هي &quot;الجسم&quot; اللي بيتحكم في الوصول للوسط الفيزيائي، فالـ LLC هي &quot;العقل&quot; اللي بيتحكم في تنظيم البيانات نفسها والتأكد من سلامتها.</p>
+</blockquote>
+<hr>
+<h2>Relationship with MAC Sublayer</h2>
+<p>الـ Data Link Layer بتتقسم لطبقتين فرعيتين:</p>
+<ol>
+<li><strong>LLC Sublayer</strong> – logic and control</li>
+<li><strong>MAC Sublayer</strong> – access to physical media</li>
+</ol>
+<p>الـ LLC بتشتغل مع الـ MAC عشان تضمن الـ Addressing الصحيح وتوصيل الـ Frames جوه الشبكة.</p>
+<pre><code class="language-mermaid">flowchart TB
+    DLL[&quot;Data Link Layer&quot;]
+    DLL --&gt; LLC[&quot;LLC Sublayer - Logic, Flow Control, Error Control&quot;]
+    DLL --&gt; MAC[&quot;MAC Sublayer - Addressing, Medium Access&quot;]
+
+    LLC --&gt; Network[&quot;Interfaces with Network Layer above&quot;]
+    MAC --&gt; Physical[&quot;Interfaces with Physical Layer below&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+الـ LLC هي اللي بتوفر واجهة موحدة (Uniform Interface) للـ Network Layer، بغض النظر عن نوع الـ MAC Technology المستخدمة تحتها (سواء Ethernet أو Wi-Fi أو غيرها). ده بيخلي الطبقات العليا مش محتاجة تعرف تفاصيل الـ Hardware اللي شغالة عليه.</p>
+</blockquote>
+<hr>
+<h2>LLC Protocols</h2>
+<p>بروتوكولات الـ LLC متأثرة (Modeled After) بروتوكول **HDLC (High-Level Data Link Control)**، وبتوفر ثلاثة أنواع من الخدمات:</p>
+<ol>
+<li><strong>Unacknowledged Connectionless Service</strong> – البيانات بتتبعت من غير أي تأكيد استلام</li>
+<li><strong>Connection-Oriented Service</strong> – بيتم إنشاء اتصال (Connection) قبل نقل البيانات</li>
+<li><strong>Acknowledged Connectionless Service</strong> – البيانات بتتبعت مع تأكيد استلام</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Service Type</th>
+<th>Connection Established?</th>
+<th>Acknowledgment?</th>
+<th>Use Case</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unacknowledged Connectionless</td>
+<td>No</td>
+<td>No</td>
+<td>سرعة عالية، مناسب لتطبيقات مش حساسة لفقد بيانات بسيط</td>
+</tr>
+<tr>
+<td>Connection-Oriented</td>
+<td>Yes</td>
+<td>Yes (implicit via connection)</td>
+<td>نقل بيانات موثوق يحتاج ترتيب وتأكيد</td>
+</tr>
+<tr>
+<td>Acknowledged Connectionless</td>
+<td>No</td>
+<td>Yes</td>
+<td>توازن بين السرعة والموثوقية</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Protocol Data Unit (PDU) Structure</h2>
+<p>الـ LLC بتستخدم <strong>PDU</strong> لتغليف البيانات. كل PDU بيتكون من أربع حقول أساسية:</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph LLC_PDU[&quot;LLC PDU Structure&quot;]
+        direction LR
+        DSAP[&quot;DSAP - 8 bits&quot;]
+        SSAP[&quot;SSAP - 8 bits&quot;]
+        Control[&quot;Control Field - 8/16 bits&quot;]
+        Info[&quot;Information Field - Actual Data&quot;]
+    end
+</code></pre>
+<h3>1. DSAP (Destination Service Access Point)</h3>
+<ul>
+<li>8-bit field</li>
+<li>Identifies the logical address of the receiving device</li>
+<li>Indicates individual or group address</li>
+</ul>
+<h3>2. SSAP (Source Service Access Point)</h3>
+<ul>
+<li>8-bit field</li>
+<li>Identifies the logical address of the sending device</li>
+<li>Specifies command or response PDU</li>
+</ul>
+<h3>3. Information Field</h3>
+<ul>
+<li>Contains the actual data being transmitted</li>
+</ul>
+<h3>4. Control Field</h3>
+<ul>
+<li>8 or 16-bit field depending on PDU type</li>
+<li>Specifies flow control and error control functions</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+الـ DSAP والـ SSAP بيشتغلوا زي &quot;عناوين منطقية&quot; بتحدد مين بيتكلم مع مين على مستوى البروتوكول، وده مختلف عن الـ MAC Address اللي بيحدد هوية الجهاز الفيزيائية.</p>
+</blockquote>
+<hr>
+<h2>Types of LLC PDU</h2>
+<h3>Information (I) PDU</h3>
+<ul>
+<li>Carries data</li>
+<li>Includes 7-bit sequence number <strong>N(S)</strong> and acknowledgment number <strong>N(R)</strong></li>
+</ul>
+<h3>Supervisory (S) PDU</h3>
+<ul>
+<li>Used for flow and error control</li>
+<li>Includes acknowledgment number <strong>N(R)</strong> and 2-bit S field for <strong>RR, RNR, and REJ</strong> formats</li>
+</ul>
+<h3>Unnumbered (U) PDU</h3>
+<ul>
+<li>Includes 5-bit <strong>M field</strong></li>
+<li>Used for various protocol-specific functions</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    PDU[&quot;LLC PDU Types&quot;]
+    PDU --&gt; I[&quot;Information (I) PDU - Carries Data + Sequence Numbers&quot;]
+    PDU --&gt; S[&quot;Supervisory (S) PDU - Flow/Error Control (RR, RNR, REJ)&quot;]
+    PDU --&gt; U[&quot;Unnumbered (U) PDU - Protocol-Specific Functions&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>PDU Type</th>
+<th>Purpose</th>
+<th>Key Fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Information (I)</td>
+<td>نقل البيانات الفعلية</td>
+<td>N(S) Sequence Number, N(R) Acknowledgment Number</td>
+</tr>
+<tr>
+<td>Supervisory (S)</td>
+<td>التحكم في الـ Flow والأخطاء</td>
+<td>N(R), 2-bit S Field (RR = Receive Ready, RNR = Receive Not Ready, REJ = Reject)</td>
+</tr>
+<tr>
+<td>Unnumbered (U)</td>
+<td>وظائف خاصة بالبروتوكول (زي إنشاء أو إنهاء الاتصال)</td>
+<td>5-bit M Field</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Functions of the LLC Sublayer</h2>
+<ul>
+<li>Ensures data integrity and reliability</li>
+<li>Provides logic for the Data Link Layer</li>
+<li>Controls synchronization, multiplexing, flow, and error checking</li>
+<li>Supports multipoint communication across networks</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!NOTE]
+في شبكات الـ Ethernet الحديثة (زي معظم بيئات العمل الحالية)، غالبًا بيتم استخدام <strong>Ethernet II Framing</strong> مباشرة بدل الاعتماد الكامل على LLC/802.2 Framing، لكن فهم بنية الـ LLC لسه مهم لأنها بتظهر في بروتوكولات وبيئات تانية زي <strong>Token Ring</strong> وبعض بروتوكولات الـ Industrial Networks (زي بعض أنظمة الـ SCADA/ICS القديمة).</p>
+</blockquote>
+<p>من ناحية الـ Threat Hunting والـ Forensics:</p>
+<ul>
+<li>لما تحلل <strong>Packet Capture</strong> باستخدام أداة زي <strong>Wireshark</strong>، وتلاقي Frame فيها <strong>802.2 LLC Header</strong> بدل الـ Ethernet II العادي، ده ممكن يبقى إشارة إن فيه بروتوكول أو جهاز غير معتاد (Legacy Device أو Industrial Equipment) موجود على الشبكة، وده محتاج تحقيق زيادة لمعرفة سبب وجوده</li>
+<li>فهم حقول الـ Control Field (زي RR, RNR, REJ) مفيد لما تحلل مشاكل الأداء أو الـ Errors المتكررة على مستوى الـ Data Link، واللي ممكن تكون مؤشر على مشكلة Hardware أو حتى محاولة تعطيل الاتصال (Denial of Service على مستوى الطبقة)</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لو شفت عدد كبير من <strong>Supervisory (S) PDUs</strong> من نوع <strong>REJ (Reject)</strong> بشكل متكرر وغير طبيعي في الـ Traffic، ده ممكن يبقى مؤشر على مشكلة في جودة الاتصال أو محاولة تشويش متعمدة على الشبكة، ويستحق تحقيق إضافي.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>LLC Sublayer</strong> هي الجزء العلوي من الـ Data Link Layer، وبتوفر المنطق والتحكم للاتصال الموثوق بين الأجهزة</li>
+<li>بتدير الـ <strong>Synchronization, Multiplexing, Flow Control, Error Checking/Correction</strong></li>
+<li>بتشتغل مع الـ <strong>MAC Sublayer</strong> عشان تضمن الـ Addressing والتوصيل الصحيح للـ Frames</li>
+<li>بروتوكولاتها متأثرة بـ <strong>HDLC</strong> وبتوفر 3 أنواع خدمات: Unacknowledged Connectionless, Connection-Oriented, Acknowledged Connectionless</li>
+<li>الـ <strong>PDU Structure</strong> بتتكون من: <strong>DSAP, SSAP, Control Field, Information Field</strong></li>
+<li>فيه 3 أنواع من الـ LLC PDU: <strong>Information (I), Supervisory (S), Unnumbered (U)</strong></li>
+<li>من ناحية الـ SOC: فهم بنية الـ LLC مفيد في تحليل الـ Packet Captures، خصوصًا لما يظهر 802.2 Framing في بيئات Legacy أو Industrial Networks، وممكن يساعد في اكتشاف مشاكل أو محاولات تشويش على مستوى الـ Data Link</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong><br> You&#39;ll understand how Logical Link Control (LLC) is the &quot;smart&quot; part of the Data Link Layer, how it organizes data and controls errors and flow, and you&#39;ll get to know the structure of the LLC PDU in detail so you can understand it when you see it in any packet capture.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p><strong>Logical Link Control (LLC)</strong> is the upper sublayer of the <strong>Data Link Layer (DLL)</strong>. It provides the logic and control mechanisms needed for reliable node-to-node communication between devices.</p>
+<p>LLC manages:</p>
+<ul>
+<li>Synchronization</li>
+<li>Multiplexing</li>
+<li>Flow Control</li>
+<li>Error Checking/Correction</li>
+</ul>
+<p>It ensures that the data transmitted across the network is organized, error-free, and delivered correctly.</p>
+<blockquote>
+<p>[!NOTE]
+If the MAC sublayer is the &quot;body&quot; that controls access to the physical medium, then the LLC is the &quot;brain&quot; that controls organizing the data itself and verifying its integrity.</p>
+</blockquote>
+<hr>
+<h2>Relationship with MAC Sublayer</h2>
+<p>The Data Link Layer is divided into two sublayers:</p>
+<ol>
+<li><strong>LLC Sublayer</strong> – logic and control</li>
+<li><strong>MAC Sublayer</strong> – access to physical media</li>
+</ol>
+<p>The LLC works with the MAC to ensure correct addressing and the delivery of frames within the network.</p>
+<pre><code class="language-mermaid">flowchart TB
+    DLL[&quot;Data Link Layer&quot;]
+    DLL --&gt; LLC[&quot;LLC Sublayer - Logic, Flow Control, Error Control&quot;]
+    DLL --&gt; MAC[&quot;MAC Sublayer - Addressing, Medium Access&quot;]
+
+    LLC --&gt; Network[&quot;Interfaces with Network Layer above&quot;]
+    MAC --&gt; Physical[&quot;Interfaces with Physical Layer below&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The LLC is what provides a uniform interface to the Network Layer, regardless of the type of MAC technology used underneath it (whether Ethernet, Wi-Fi, or anything else). This means the upper layers don&#39;t need to know the details of the hardware they&#39;re running on.</p>
+</blockquote>
+<hr>
+<h2>LLC Protocols</h2>
+<p>LLC protocols are modeled after the <strong>HDLC (High-Level Data Link Control)</strong> protocol, and they provide three types of service:</p>
+<ol>
+<li><strong>Unacknowledged Connectionless Service</strong> – data is sent without any acknowledgment of receipt</li>
+<li><strong>Connection-Oriented Service</strong> – a connection is established before the data is transmitted</li>
+<li><strong>Acknowledged Connectionless Service</strong> – data is sent with an acknowledgment of receipt</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Service Type</th>
+<th>Connection Established?</th>
+<th>Acknowledgment?</th>
+<th>Use Case</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unacknowledged Connectionless</td>
+<td>No</td>
+<td>No</td>
+<td>High speed, suitable for applications not sensitive to minor data loss</td>
+</tr>
+<tr>
+<td>Connection-Oriented</td>
+<td>Yes</td>
+<td>Yes (implicit via connection)</td>
+<td>Reliable data transfer that needs ordering and acknowledgment</td>
+</tr>
+<tr>
+<td>Acknowledged Connectionless</td>
+<td>No</td>
+<td>Yes</td>
+<td>A balance between speed and reliability</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Protocol Data Unit (PDU) Structure</h2>
+<p>LLC uses a <strong>PDU</strong> to encapsulate data. Each PDU consists of four main fields:</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph LLC_PDU[&quot;LLC PDU Structure&quot;]
+        direction LR
+        DSAP[&quot;DSAP - 8 bits&quot;]
+        SSAP[&quot;SSAP - 8 bits&quot;]
+        Control[&quot;Control Field - 8/16 bits&quot;]
+        Info[&quot;Information Field - Actual Data&quot;]
+    end
+</code></pre>
+<h3>1. DSAP (Destination Service Access Point)</h3>
+<ul>
+<li>8-bit field</li>
+<li>Identifies the logical address of the receiving device</li>
+<li>Indicates individual or group address</li>
+</ul>
+<h3>2. SSAP (Source Service Access Point)</h3>
+<ul>
+<li>8-bit field</li>
+<li>Identifies the logical address of the sending device</li>
+<li>Specifies command or response PDU</li>
+</ul>
+<h3>3. Information Field</h3>
+<ul>
+<li>Contains the actual data being transmitted</li>
+</ul>
+<h3>4. Control Field</h3>
+<ul>
+<li>8 or 16-bit field depending on PDU type</li>
+<li>Specifies flow control and error control functions</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The DSAP and SSAP act like &quot;logical addresses&quot; that determine who is talking to whom at the protocol level, which is different from the MAC address that identifies the device&#39;s physical identity.</p>
+</blockquote>
+<hr>
+<h2>Types of LLC PDU</h2>
+<h3>Information (I) PDU</h3>
+<ul>
+<li>Carries data</li>
+<li>Includes 7-bit sequence number <strong>N(S)</strong> and acknowledgment number <strong>N(R)</strong></li>
+</ul>
+<h3>Supervisory (S) PDU</h3>
+<ul>
+<li>Used for flow and error control</li>
+<li>Includes acknowledgment number <strong>N(R)</strong> and 2-bit S field for <strong>RR, RNR, and REJ</strong> formats</li>
+</ul>
+<h3>Unnumbered (U) PDU</h3>
+<ul>
+<li>Includes 5-bit <strong>M field</strong></li>
+<li>Used for various protocol-specific functions</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    PDU[&quot;LLC PDU Types&quot;]
+    PDU --&gt; I[&quot;Information (I) PDU - Carries Data + Sequence Numbers&quot;]
+    PDU --&gt; S[&quot;Supervisory (S) PDU - Flow/Error Control (RR, RNR, REJ)&quot;]
+    PDU --&gt; U[&quot;Unnumbered (U) PDU - Protocol-Specific Functions&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>PDU Type</th>
+<th>Purpose</th>
+<th>Key Fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Information (I)</td>
+<td>Transferring the actual data</td>
+<td>N(S) Sequence Number, N(R) Acknowledgment Number</td>
+</tr>
+<tr>
+<td>Supervisory (S)</td>
+<td>Controlling flow and errors</td>
+<td>N(R), 2-bit S Field (RR = Receive Ready, RNR = Receive Not Ready, REJ = Reject)</td>
+</tr>
+<tr>
+<td>Unnumbered (U)</td>
+<td>Protocol-specific functions (such as establishing or terminating the connection)</td>
+<td>5-bit M Field</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Functions of the LLC Sublayer</h2>
+<ul>
+<li>Ensures data integrity and reliability</li>
+<li>Provides logic for the Data Link Layer</li>
+<li>Controls synchronization, multiplexing, flow, and error checking</li>
+<li>Supports multipoint communication across networks</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!NOTE]
+In modern Ethernet networks (like most of today&#39;s work environments), <strong>Ethernet II Framing</strong> is usually used directly instead of relying fully on LLC/802.2 Framing, but understanding the LLC structure is still important because it appears in other protocols and environments such as <strong>Token Ring</strong> and some industrial network protocols (like some older SCADA/ICS systems).</p>
+</blockquote>
+<p>From the threat hunting and forensics side:</p>
+<ul>
+<li>When you analyze a <strong>packet capture</strong> using a tool like <strong>Wireshark</strong> and find a frame with an <strong>802.2 LLC Header</strong> instead of the usual Ethernet II, that can be a sign that there&#39;s an unusual protocol or device (a legacy device or industrial equipment) on the network, which needs further investigation to find out why it&#39;s there</li>
+<li>Understanding the Control Field values (such as RR, RNR, REJ) is useful when you analyze performance problems or repeated errors at the Data Link level, which can be an indicator of a hardware problem or even an attempt to disrupt communication (a layer-level denial of service)</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+If you see a large number of <strong>Supervisory (S) PDUs</strong> of type <strong>REJ (Reject)</strong> appearing repeatedly and abnormally in the traffic, that can be an indicator of a connection quality problem or a deliberate attempt to jam the network, and it warrants further investigation.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>The <strong>LLC Sublayer</strong> is the upper part of the Data Link Layer, and it provides the logic and control for reliable communication between devices</li>
+<li>It manages <strong>Synchronization, Multiplexing, Flow Control, Error Checking/Correction</strong></li>
+<li>It works with the <strong>MAC Sublayer</strong> to ensure correct addressing and delivery of frames</li>
+<li>Its protocols are modeled after <strong>HDLC</strong> and provide 3 types of service: Unacknowledged Connectionless, Connection-Oriented, Acknowledged Connectionless</li>
+<li>The <strong>PDU Structure</strong> consists of: <strong>DSAP, SSAP, Control Field, Information Field</strong></li>
+<li>There are 3 types of LLC PDU: <strong>Information (I), Supervisory (S), Unnumbered (U)</strong></li>
+<li>From the SOC side: understanding the LLC structure is useful for analyzing packet captures, especially when 802.2 framing shows up in legacy or industrial network environments, and it can help detect problems or jamming attempts at the Data Link level</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/data-link-layer/"><small>Previous</small>Data Link Layer</a>
+        <a class="next" href="notes/pre-security/mac-address/"><small>Next</small>MAC Address</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

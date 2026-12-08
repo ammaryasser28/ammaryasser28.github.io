@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Email Works | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how an email is sent from one person to another step by step, the role of the Mail Server and DNS in this process, and you&#39;ll see SMTP…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/how-email-works/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/how-email-works/">
+<meta property="og:title" content="How Email Works | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how an email is sent from one person to another step by step, the role of the Mail Server and DNS in this process, and you&#39;ll see SMTP…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/how-email-works.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How Email Works, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"How Email Works","description":"You'll understand how an email is sent from one person to another step by step, the role of the Mail Server and DNS in this process, and you'll see SMTP…","url":"https://ammaryasser28.github.io/notes/intro/how-email-works/","image":"https://ammaryasser28.github.io/og/intro/how-email-works.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-04-22"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"How Email Works","item":"https://ammaryasser28.github.io/notes/intro/how-email-works/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">How Email Works</li></ol></nav>
+      <header class="note-head"><h1>How Email Works</h1>
+        <p class="meta">Introduction to Cybersecurity · How the Web &amp; Email Work · Note 28 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي الـ Email بيتبعت من شخص لشخص تاني خطوة بخطوة، وإيه دور الـ Mail Server والـ DNS في العملية دي، وهتشوف الـ SMTP من جوه على Wireshark.</p>
+</blockquote>
+<hr>
+
+</li>
+<li><a href="notes/intro/how-email-works/#important-lab--email-pcap-analysis-wireshark">Important Lab — Email PCAP Analysis (Wireshark)</a><ul>
+<li><a href="notes/intro/how-email-works/#client-to-mail-server-ahmeds-pc--mta-1">Client to Mail Server (Ahmed&#39;s PC → MTA-1)</a></li>
+<li><a href="notes/intro/how-email-works/#server-to-server-relaying-mta-1--mta-2">Server to Server Relaying (MTA-1 → MTA-2)</a></li>
+</ul>
+</li>
+<li><a href="notes/intro/how-email-works/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>How Email Works</h2>
+<h3>المفهوم الأساسي</h3>
+<p>تخيل إنك بعتلت حد رسالة في الزمن القديم — إنت مش بتوصلها بنفسك، بتديها لـ <strong>البريد</strong> اللي بيوصلها. نفس الفكرة بالظبط بتحصل في الـ Email.</p>
+<p>لما Ahmed بيكتب إيميل ويضغط Send، الكمبيوتر بتاعه <strong>مش هو</strong> اللي بيبعت الإيميل مباشرةً. في حاجة اسمها <strong>Mail Server</strong> بتعمل دور الـ Postman.</p>
+<pre><code>Ahmed@company.com  ──→  يبعت إيميل لـ  ──→  Aya@organization.com
+</code></pre>
+<p>كل شركة عندها <strong>Mail Server</strong> خاص بيها:</p>
+<ul>
+<li><strong>Company.com Mail Server</strong> — بيخدم Ahmed</li>
+<li><strong>Organization.com Mail Server</strong> — بيخدم Aya</li>
+</ul>
+<hr>
+<h3>خطوات إرسال الـ Email بالتفصيل</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Ahmed PC
+    participant MS1 as Company Mail Server (MTA-1)
+    participant DNS as DNS Server
+    participant MS2 as Organization Mail Server (MTA-2)
+    participant AY as Aya Outlook
+
+    A-&gt;&gt;MS1: SMTP (TCP Port 25) - Send Email
+    MS1-&gt;&gt;DNS: DNS Query for MX record of organization.com
+    DNS--&gt;&gt;MS1: MX Record = IP of Organization Mail Server
+    MS1-&gt;&gt;MS2: SMTP (TCP Port 25) - Relay Email
+    AY-&gt;&gt;MS2: POP3 (TCP Port 110) - Retrieve Email
+    MS2--&gt;&gt;AY: Deliver Email to Aya
+</code></pre>
+<p><strong>الخطوات واحدة واحدة:</strong></p>
+<p><strong>1. Ahmed يكتب الإيميل ويضغط Send</strong></p>
+<ul>
+<li>الـ Email Client (زي Outlook) بيتصل بـ Company Mail Server على <strong>TCP Port 25</strong> باستخدام بروتوكول <strong>SMTP</strong>.</li>
+</ul>
+<p><strong>2. Mail Server بتاع Ahmed بيشتغل</strong></p>
+<ul>
+<li>بيبص على الـ Recipient: <code>Aya@organization.com</code></li>
+<li>بيلاقي إن المفروض يبعت لـ <code>organization.com</code></li>
+<li>المشكلة: مش عارف عنوان الـ IP بتاع Mail Server بتاع Organization</li>
+</ul>
+<p><strong>3. DNS Query عشان يعرف الـ MX Record</strong></p>
+<blockquote>
+<p>[!IMPORTANT]
+الـ DNS Query هنا مش بتسأل عن الـ Website بتاع organization.com، لكن بتسأل عن الـ <strong>MX Record</strong> (Mail Exchange Record). الـ MX Record ده هو اللي بيدي الـ IP بتاع الـ Mail Server مش الـ Web Server.</p>
+</blockquote>
+<p><strong>4. الـ Server-to-Server Transfer (Relaying)</strong></p>
+<ul>
+<li>بعد ما MTA-1 جاب الـ MX Record، فتح connection على <strong>TCP Port 25</strong> مع MTA-2</li>
+<li>بعتله الإيميل — العملية دي اسمها <strong>Relaying</strong></li>
+</ul>
+<p><strong>5. Aya بتفتح الإيميل</strong></p>
+<ul>
+<li>Aya بتفتح Outlook، هو بيتصل بـ Organization Mail Server على <strong>TCP Port 110</strong></li>
+<li>بيجيب الإيميل باستخدام بروتوكول <strong>POP3</strong></li>
+</ul>
+<hr>
+<h3>البروتوكولات المستخدمة</h3>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Full Name</th>
+<th>Port</th>
+<th>الوظيفة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>SMTP</strong></td>
+<td>Simple Mail Transfer Protocol</td>
+<td>TCP 25</td>
+<td>إرسال الإيميل (Client→Server &amp; Server→Server)</td>
+</tr>
+<tr>
+<td><strong>POP3</strong></td>
+<td>Post Office Protocol v3</td>
+<td>TCP 110</td>
+<td>استلام الإيميل من الـ Mail Server</td>
+</tr>
+<tr>
+<td><strong>DNS MX</strong></td>
+<td>Mail Exchange Record</td>
+<td>UDP/TCP 53</td>
+<td>معرفة عنوان الـ Mail Server المقصود</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+في بروتوكول تاني بيُستخدم لاسترجاع الإيميل اسمه **IMAP (TCP Port 143)**، وهو أحدث من POP3 ومش بيمسح الرسائل من الـ Server. لكن اللي اتشرح في المحاضرة دي هو POP3.</p>
+</blockquote>
+<hr>
+<h2>Important Lab — Email PCAP Analysis (Wireshark)</h2>
+<h3>إعداد الـ Lab</h3>
+<table>
+<thead>
+<tr>
+<th>الجهاز</th>
+<th>IP Address</th>
+<th>الدور</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ahmed&#39;s PC</td>
+<td>10.0.0.10</td>
+<td>المُرسِل (Sender)</td>
+</tr>
+<tr>
+<td>Company Mail Server (MTA-1)</td>
+<td>10.0.0.20</td>
+<td>Mail Server بتاع Ahmed</td>
+</tr>
+<tr>
+<td>Organization Mail Server (MTA-2)</td>
+<td>10.0.0.30</td>
+<td>Mail Server بتاع Aya</td>
+</tr>
+<tr>
+<td>Sender Email</td>
+<td><a href="mailto:ahmed@company.com">ahmed@company.com</a></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Recipient Email</td>
+<td><a href="mailto:aya@othercompany.com">aya@othercompany.com</a></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+في الـ Lab ده هنفترض إن كل Server عارف الـ IP بتاع التاني، عشان نتجنب خطوة الـ DNS ونركز على تفاصيل الـ SMTP.</p>
+</blockquote>
+<hr>
+<h3>Client to Mail Server (Ahmed&#39;s PC → MTA-1)</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Ahmed PC (10.0.0.10)
+    participant S as Mail Server (10.0.0.20)
+
+    A-&gt;&gt;S: SYN (TCP Port 25)
+    S--&gt;&gt;A: SYN-ACK
+    A-&gt;&gt;S: ACK  [3-Way Handshake Done]
+
+    S--&gt;&gt;A: 220 mail.company.com ESMTP Ready
+    A-&gt;&gt;S: EHLO ahmed-pc.company.com
+    S--&gt;&gt;A: 250 Capabilities List (AUTH, SIZE, 8BITMIME...)
+
+    A-&gt;&gt;S: MAIL FROM:&lt;ahmed@company.com&gt;
+    S--&gt;&gt;A: 250 OK
+
+    A-&gt;&gt;S: RCPT TO:&lt;aya@othercompany.com&gt;
+    S--&gt;&gt;A: 250 OK
+
+    A-&gt;&gt;S: DATA
+    S--&gt;&gt;A: 354 End data with dot on single line
+
+    A-&gt;&gt;S: [Message Body + single dot]
+    S--&gt;&gt;A: 250 Message queued
+
+    A-&gt;&gt;S: QUIT / FIN
+    S--&gt;&gt;A: FIN/ACK [Session Closed]
+</code></pre>
+<p><strong>شرح كل خطوة:</strong></p>
+<p><strong>الـ 3-Way Handshake</strong></p>
+<ul>
+<li>أول 3 Packets هي الـ TCP Handshake المعتادة على <strong>Port 25</strong></li>
+<li>بعد ما الـ Connection اتفتح، الـ Server يعلن عن نفسه</li>
+</ul>
+<p><strong><code>220</code> — Server Greeting</strong></p>
+<ul>
+<li><code>220 mail.company.com ESMTP Ready</code></li>
+<li>الـ <code>220</code> ده Response Code يعني &quot;الـ Server جاهز&quot;</li>
+</ul>
+<p><strong><code>EHLO</code> — Client Identity</strong></p>
+<ul>
+<li><code>EHLO ahmed-pc.company.com</code></li>
+<li>الـ Client بيعرّف بنفسه وبيطلب قائمة الـ Capabilities بتاعة الـ Server</li>
+</ul>
+<p><strong><code>250</code> — Server Capabilities</strong></p>
+<ul>
+<li>الـ Server بيرد بقائمة من الـ Capabilities زي: حجم أقصى للإيميل، هل بيدعم Authentication، هل بيدعم Encryption...</li>
+</ul>
+<p><strong><code>MAIL FROM</code></strong></p>
+<ul>
+<li>بيحدد المُرسِل: <code>MAIL FROM:&lt;ahmed@company.com&gt;</code></li>
+<li>ده اسمه <strong>Envelope Sender</strong> — يعني زي ما بتكتب اسمك على الظرف</li>
+</ul>
+<p><strong><code>RCPT TO</code></strong></p>
+<ul>
+<li>بيحدد المستلم: <code>RCPT TO:&lt;aya@othercompany.com&gt;</code></li>
+<li>الـ Server بيرد بـ <code>250 OK</code> لو الـ Recipient مقبول</li>
+</ul>
+<p><strong><code>DATA</code> و الرسالة</strong></p>
+<ul>
+<li>الـ Client بيبعت أمر <code>DATA</code></li>
+<li>الـ Server بيرد بـ <code>354</code> يعني &quot;ابعت الرسالة وخلّيها تنتهي بنقطة منفردة على سطر لوحدها&quot;</li>
+<li>الرسالة المبعوتة:</li>
+</ul>
+<pre><code>Subject: Hello Aya
+From: ahmed@company.com
+To: aya@othercompany.com
+
+Hello Aya,
+This is a test mail.
+Regards,
+Ahmed
+.
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+الـ <code>.</code> (نقطة منفردة على سطر) دي هي العلامة اللي بتقول للـ Server إن الرسالة خلصت. ده Standard في SMTP.</p>
+</blockquote>
+<p><strong>إنهاء الـ Session</strong></p>
+<ul>
+<li>الـ Server بيرد <code>250 Message queued</code> يعني الرسالة اتقبلت وفي الـ Queue</li>
+<li>Ahmed بيبدأ الـ FIN Sequence لإنهاء الـ TCP Connection</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+الـ Server بعت الـ <code>FIN/ACK</code> في Packet واحدة بدل اتنين — ده اسمه <strong>Piggybacking</strong> وبيحصل لما الـ Server يقرر يعمل ACK وFIN في نفس الوقت.</p>
+</blockquote>
+<hr>
+<h3>Server to Server Relaying (MTA-1 → MTA-2)</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant S1 as MTA-1 (10.0.0.20)
+    participant S2 as MTA-2 (10.0.0.30)
+
+    S1-&gt;&gt;S2: SYN (TCP Port 25)
+    S2--&gt;&gt;S1: SYN-ACK
+    S1-&gt;&gt;S2: ACK [New TCP Session]
+
+    S2--&gt;&gt;S1: 220 mta2.othercompany.com ESMTP Exim
+    S1-&gt;&gt;S2: EHLO mta1.company.com
+    S2--&gt;&gt;S1: 250 Capabilities
+
+    S1-&gt;&gt;S2: MAIL FROM:&lt;ahmed@company.com&gt;
+    S2--&gt;&gt;S1: 250 OK
+
+    S1-&gt;&gt;S2: RCPT TO:&lt;aya@othercompany.com&gt;
+    S2--&gt;&gt;S1: 250 OK
+
+    S1-&gt;&gt;S2: DATA + Message Body + dot
+    S2--&gt;&gt;S1: 250 Accepted
+
+    S1-&gt;&gt;S2: FIN [Session Closed]
+</code></pre>
+<p><strong>مفاهيم مهمة في الـ Relaying:</strong></p>
+<p><strong>ما هو الـ MTA؟</strong></p>
+<ul>
+<li><strong>MTA = Mail Transfer Agent</strong></li>
+<li>ده الـ Server-side Software المسؤول عن إرسال، استقبال، وتوجيه الإيميلات بين الـ Mail Servers</li>
+<li>أمثلة شهيرة: <strong>Postfix، Sendmail، Exim، Microsoft Exchange</strong></li>
+</ul>
+<p><strong>ليه في Handshake تاني؟</strong></p>
+<ul>
+<li>الـ TCP Connection الأولانية كانت بين <strong>Ahmed&#39;s PC</strong> و<strong>MTA-1</strong></li>
+<li>دلوقتي MTA-1 بيفتح <strong>Connection جديد خالص</strong> مع MTA-2 — عشان كده في Handshake تاني</li>
+<li>نفس بروتوكول SMTP، نفس Port 25</li>
+</ul>
+<p><strong><code>220 mta2.othercompany.com ESMTP Exim</code></strong></p>
+<ul>
+<li>Exim ده اسم الـ MTA Software اللي شغّال على MTA-2</li>
+<li><code>ESMTP</code> = Extended SMTP (نسخة موسّعة بتدعم Capabilities إضافية)</li>
+</ul>
+<p><strong><code>EHLO</code> و <code>250</code> Capabilities</strong></p>
+<ul>
+<li>نفس العملية — الـ Servers بيتفاوضوا على الـ Capabilities قبل ما يبدأوا</li>
+<li>مهم عشان بيحددوا هل هيعملوا Authentication ولا لأ، وإيه الـ Features المتاحة</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+الـ SMTP في المثال ده <strong>مش مُشفَّر</strong> — كل حاجة بتتبعت بـ Cleartext. في الـ Real World لازم تُستخدم <strong>SMTPS (Port 465)</strong> أو <strong>STARTTLS (Port 587)</strong> لحماية الإيميلات أثناء النقل.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h4>How Email Works</h4>
+<ul>
+<li>الإيميل مش بيتبعت من جهاز لجهاز مباشرة — بيمر عبر <strong>Mail Servers</strong> تعمل دور الـ Postman</li>
+<li>بروتوكول الإرسال هو <strong>SMTP على TCP Port 25</strong></li>
+<li>الـ Mail Server بيستخدم <strong>DNS MX Record</strong> عشان يعرف عنوان Mail Server الطرف التاني</li>
+<li>عملية نقل الإيميل بين سيرفرين اسمها <strong>Relaying</strong> والـ Software المسؤول اسمه <strong>MTA</strong></li>
+<li>Aya بتستلم إيميلها عبر <strong>POP3 على TCP Port 110</strong></li>
+</ul>
+<h4>Lab Highlights (Wireshark)</h4>
+<ul>
+<li>أول 3 Packets دايماً هي الـ <strong>3-Way Handshake</strong> على Port 25</li>
+<li>تسلسل SMTP: <code>EHLO</code> → <code>MAIL FROM</code> → <code>RCPT TO</code> → <code>DATA</code> → <code>250 OK</code> → <code>QUIT</code></li>
+<li>الرسالة بتنتهي بـ <strong>نقطة منفردة على سطر</strong> (<code>.</code>)</li>
+<li>الـ Server Codes المهمة: <code>220</code> (Ready)، <code>250</code> (OK)، <code>354</code> (Start Data)</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong><br>You&#39;ll understand how an email is sent from one person to another step by step, the role of the Mail Server and DNS in this process, and you&#39;ll see SMTP from the inside in Wireshark.</p>
+</blockquote>
+<hr>
+
+</li>
+<li><a href="notes/intro/how-email-works/#important-lab--email-pcap-analysis-wireshark">Important Lab — Email PCAP Analysis (Wireshark)</a><ul>
+<li><a href="notes/intro/how-email-works/#client-to-mail-server-ahmeds-pc--mta-1">Client to Mail Server (Ahmed&#39;s PC → MTA-1)</a></li>
+<li><a href="notes/intro/how-email-works/#server-to-server-relaying-mta-1--mta-2">Server to Server Relaying (MTA-1 → MTA-2)</a></li>
+</ul>
+</li>
+<li><a href="notes/intro/how-email-works/#summary">Summary</a></li>
+</ul>
+<hr>
+<h2>How Email Works</h2>
+<h3>The Core Concept</h3>
+<p>Imagine you sent someone a letter in the old days — you don&#39;t deliver it yourself; you hand it to <strong>the postal service</strong>, which delivers it. Exactly the same idea happens with email.</p>
+<p>When Ahmed writes an email and hits Send, his computer is <strong>not</strong> the one that sends the email directly. Something called a <strong>Mail Server</strong> plays the role of the postman.</p>
+<pre><code>Ahmed@company.com  ──→  sends an email to  ──→  Aya@organization.com
+</code></pre>
+<p>Each company has its own <strong>Mail Server</strong>:</p>
+<ul>
+<li><strong>Company.com Mail Server</strong> — serves Ahmed</li>
+<li><strong>Organization.com Mail Server</strong> — serves Aya</li>
+</ul>
+<hr>
+<h3>The Email Sending Steps in Detail</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Ahmed PC
+    participant MS1 as Company Mail Server (MTA-1)
+    participant DNS as DNS Server
+    participant MS2 as Organization Mail Server (MTA-2)
+    participant AY as Aya Outlook
+
+    A-&gt;&gt;MS1: SMTP (TCP Port 25) - Send Email
+    MS1-&gt;&gt;DNS: DNS Query for MX record of organization.com
+    DNS--&gt;&gt;MS1: MX Record = IP of Organization Mail Server
+    MS1-&gt;&gt;MS2: SMTP (TCP Port 25) - Relay Email
+    AY-&gt;&gt;MS2: POP3 (TCP Port 110) - Retrieve Email
+    MS2--&gt;&gt;AY: Deliver Email to Aya
+</code></pre>
+<p><strong>The steps one by one:</strong></p>
+<p><strong>1. Ahmed writes the email and hits Send</strong></p>
+<ul>
+<li>The email client (such as Outlook) connects to the Company Mail Server on <strong>TCP Port 25</strong> using the <strong>SMTP</strong> protocol.</li>
+</ul>
+<p><strong>2. Ahmed&#39;s Mail Server goes to work</strong></p>
+<ul>
+<li>It looks at the recipient: <code>Aya@organization.com</code></li>
+<li>It figures out that it needs to send to <code>organization.com</code></li>
+<li>The problem: it doesn&#39;t know the IP address of Organization&#39;s Mail Server</li>
+</ul>
+<p><strong>3. A DNS Query to find out the MX Record</strong></p>
+<blockquote>
+<p>[!IMPORTANT]
+The DNS query here isn&#39;t asking about the website for organization.com; it&#39;s asking about the <strong>MX Record</strong> (Mail Exchange Record). This MX Record is what provides the IP of the Mail Server, not the Web Server.</p>
+</blockquote>
+<p><strong>4. The Server-to-Server Transfer (Relaying)</strong></p>
+<ul>
+<li>After MTA-1 fetched the MX Record, it opened a connection on <strong>TCP Port 25</strong> with MTA-2</li>
+<li>It sent it the email — this process is called <strong>Relaying</strong></li>
+</ul>
+<p><strong>5. Aya opens the email</strong></p>
+<ul>
+<li>Aya opens Outlook, which connects to the Organization Mail Server on <strong>TCP Port 110</strong></li>
+<li>It fetches the email using the <strong>POP3</strong> protocol</li>
+</ul>
+<hr>
+<h3>The Protocols Used</h3>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Full Name</th>
+<th>Port</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>SMTP</strong></td>
+<td>Simple Mail Transfer Protocol</td>
+<td>TCP 25</td>
+<td>Sending email (Client→Server &amp; Server→Server)</td>
+</tr>
+<tr>
+<td><strong>POP3</strong></td>
+<td>Post Office Protocol v3</td>
+<td>TCP 110</td>
+<td>Retrieving email from the Mail Server</td>
+</tr>
+<tr>
+<td><strong>DNS MX</strong></td>
+<td>Mail Exchange Record</td>
+<td>UDP/TCP 53</td>
+<td>Finding the address of the intended Mail Server</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+There&#39;s another protocol used to retrieve email called <strong>IMAP (TCP Port 143)</strong>, which is newer than POP3 and doesn&#39;t delete the messages from the server. But what was covered in this lecture is POP3.</p>
+</blockquote>
+<hr>
+<h2>Important Lab — Email PCAP Analysis (Wireshark)</h2>
+<h3>Lab Setup</h3>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>IP Address</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ahmed&#39;s PC</td>
+<td>10.0.0.10</td>
+<td>The sender</td>
+</tr>
+<tr>
+<td>Company Mail Server (MTA-1)</td>
+<td>10.0.0.20</td>
+<td>Ahmed&#39;s Mail Server</td>
+</tr>
+<tr>
+<td>Organization Mail Server (MTA-2)</td>
+<td>10.0.0.30</td>
+<td>Aya&#39;s Mail Server</td>
+</tr>
+<tr>
+<td>Sender Email</td>
+<td><a href="mailto:ahmed@company.com">ahmed@company.com</a></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Recipient Email</td>
+<td><a href="mailto:aya@othercompany.com">aya@othercompany.com</a></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+In this lab we&#39;ll assume that each server knows the other&#39;s IP, so we can skip the DNS step and focus on the details of SMTP.</p>
+</blockquote>
+<hr>
+<h3>Client to Mail Server (Ahmed&#39;s PC → MTA-1)</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Ahmed PC (10.0.0.10)
+    participant S as Mail Server (10.0.0.20)
+
+    A-&gt;&gt;S: SYN (TCP Port 25)
+    S--&gt;&gt;A: SYN-ACK
+    A-&gt;&gt;S: ACK  [3-Way Handshake Done]
+
+    S--&gt;&gt;A: 220 mail.company.com ESMTP Ready
+    A-&gt;&gt;S: EHLO ahmed-pc.company.com
+    S--&gt;&gt;A: 250 Capabilities List (AUTH, SIZE, 8BITMIME...)
+
+    A-&gt;&gt;S: MAIL FROM:&lt;ahmed@company.com&gt;
+    S--&gt;&gt;A: 250 OK
+
+    A-&gt;&gt;S: RCPT TO:&lt;aya@othercompany.com&gt;
+    S--&gt;&gt;A: 250 OK
+
+    A-&gt;&gt;S: DATA
+    S--&gt;&gt;A: 354 End data with dot on single line
+
+    A-&gt;&gt;S: [Message Body + single dot]
+    S--&gt;&gt;A: 250 Message queued
+
+    A-&gt;&gt;S: QUIT / FIN
+    S--&gt;&gt;A: FIN/ACK [Session Closed]
+</code></pre>
+<p><strong>Explanation of each step:</strong></p>
+<p><strong>The 3-Way Handshake</strong></p>
+<ul>
+<li>The first 3 packets are the usual TCP handshake on <strong>Port 25</strong></li>
+<li>After the connection is opened, the server announces itself</li>
+</ul>
+<p><strong><code>220</code> — Server Greeting</strong></p>
+<ul>
+<li><code>220 mail.company.com ESMTP Ready</code></li>
+<li>The <code>220</code> is a response code meaning &quot;the server is ready&quot;</li>
+</ul>
+<p><strong><code>EHLO</code> — Client Identity</strong></p>
+<ul>
+<li><code>EHLO ahmed-pc.company.com</code></li>
+<li>The client identifies itself and requests the server&#39;s list of capabilities</li>
+</ul>
+<p><strong><code>250</code> — Server Capabilities</strong></p>
+<ul>
+<li>The server replies with a list of capabilities such as: the maximum email size, whether it supports authentication, whether it supports encryption...</li>
+</ul>
+<p><strong><code>MAIL FROM</code></strong></p>
+<ul>
+<li>Specifies the sender: <code>MAIL FROM:&lt;ahmed@company.com&gt;</code></li>
+<li>This is called the <strong>Envelope Sender</strong> — like writing your name on the envelope</li>
+</ul>
+<p><strong><code>RCPT TO</code></strong></p>
+<ul>
+<li>Specifies the recipient: <code>RCPT TO:&lt;aya@othercompany.com&gt;</code></li>
+<li>The server replies with <code>250 OK</code> if the recipient is accepted</li>
+</ul>
+<p><strong><code>DATA</code> and the message</strong></p>
+<ul>
+<li>The client sends the <code>DATA</code> command</li>
+<li>The server replies with <code>354</code>, meaning &quot;send the message and end it with a single dot on a line by itself&quot;</li>
+<li>The message sent:</li>
+</ul>
+<pre><code>Subject: Hello Aya
+From: ahmed@company.com
+To: aya@othercompany.com
+
+Hello Aya,
+This is a test mail.
+Regards,
+Ahmed
+.
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+The <code>.</code> (a single dot on a line) is the marker that tells the server the message is finished. This is a standard in SMTP.</p>
+</blockquote>
+<p><strong>Ending the session</strong></p>
+<ul>
+<li>The server replies <code>250 Message queued</code>, meaning the message was accepted and is in the queue</li>
+<li>Ahmed starts the FIN sequence to close the TCP connection</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The server sent the <code>FIN/ACK</code> in a single packet instead of two — this is called <strong>Piggybacking</strong> and happens when the server decides to ACK and FIN at the same time.</p>
+</blockquote>
+<hr>
+<h3>Server to Server Relaying (MTA-1 → MTA-2)</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant S1 as MTA-1 (10.0.0.20)
+    participant S2 as MTA-2 (10.0.0.30)
+
+    S1-&gt;&gt;S2: SYN (TCP Port 25)
+    S2--&gt;&gt;S1: SYN-ACK
+    S1-&gt;&gt;S2: ACK [New TCP Session]
+
+    S2--&gt;&gt;S1: 220 mta2.othercompany.com ESMTP Exim
+    S1-&gt;&gt;S2: EHLO mta1.company.com
+    S2--&gt;&gt;S1: 250 Capabilities
+
+    S1-&gt;&gt;S2: MAIL FROM:&lt;ahmed@company.com&gt;
+    S2--&gt;&gt;S1: 250 OK
+
+    S1-&gt;&gt;S2: RCPT TO:&lt;aya@othercompany.com&gt;
+    S2--&gt;&gt;S1: 250 OK
+
+    S1-&gt;&gt;S2: DATA + Message Body + dot
+    S2--&gt;&gt;S1: 250 Accepted
+
+    S1-&gt;&gt;S2: FIN [Session Closed]
+</code></pre>
+<p><strong>Important concepts in relaying:</strong></p>
+<p><strong>What is an MTA?</strong></p>
+<ul>
+<li><strong>MTA = Mail Transfer Agent</strong></li>
+<li>It&#39;s the server-side software responsible for sending, receiving, and routing emails between Mail Servers</li>
+<li>Well-known examples: <strong>Postfix, Sendmail, Exim, Microsoft Exchange</strong></li>
+</ul>
+<p><strong>Why is there a second handshake?</strong></p>
+<ul>
+<li>The first TCP connection was between <strong>Ahmed&#39;s PC</strong> and <strong>MTA-1</strong></li>
+<li>Now MTA-1 opens a <strong>completely new connection</strong> with MTA-2 — that&#39;s why there&#39;s a second handshake</li>
+<li>Same SMTP protocol, same Port 25</li>
+</ul>
+<p><strong><code>220 mta2.othercompany.com ESMTP Exim</code></strong></p>
+<ul>
+<li>Exim is the name of the MTA software running on MTA-2</li>
+<li><code>ESMTP</code> = Extended SMTP (an extended version that supports additional capabilities)</li>
+</ul>
+<p><strong><code>EHLO</code> and <code>250</code> Capabilities</strong></p>
+<ul>
+<li>The same process — the servers negotiate the capabilities before they begin</li>
+<li>Important because they determine whether they&#39;ll do authentication or not, and what features are available</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+The SMTP in this example is <strong>not encrypted</strong> — everything is sent in cleartext. In the real world, <strong>SMTPS (Port 465)</strong> or <strong>STARTTLS (Port 587)</strong> must be used to protect emails in transit.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h4>How Email Works</h4>
+<ul>
+<li>Email isn&#39;t sent from one machine to another directly — it passes through <strong>Mail Servers</strong> that play the role of the postman</li>
+<li>The sending protocol is <strong>SMTP on TCP Port 25</strong></li>
+<li>The Mail Server uses a <strong>DNS MX Record</strong> to find the address of the other party&#39;s Mail Server</li>
+<li>The process of transferring the email between two servers is called <strong>Relaying</strong>, and the responsible software is called an <strong>MTA</strong></li>
+<li>Aya retrieves her email via <strong>POP3 on TCP Port 110</strong></li>
+</ul>
+<h4>Lab Highlights (Wireshark)</h4>
+<ul>
+<li>The first 3 packets are always the <strong>3-Way Handshake</strong> on Port 25</li>
+<li>The SMTP sequence: <code>EHLO</code> → <code>MAIL FROM</code> → <code>RCPT TO</code> → <code>DATA</code> → <code>250 OK</code> → <code>QUIT</code></li>
+<li>The message ends with <strong>a single dot on a line</strong> (<code>.</code>)</li>
+<li>The important server codes: <code>220</code> (Ready), <code>250</code> (OK), <code>354</code> (Start Data)</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/cdns-multi-server-pages-and-the-full-page-load/"><small>Previous</small>CDNs, Multi-Server Pages &amp; the Full Page Load</a>
+        <a class="next" href="notes/intro/email-security-spf-dkim-and-dmarc/"><small>Next</small>Email Security — SPF, DKIM &amp; DMARC</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

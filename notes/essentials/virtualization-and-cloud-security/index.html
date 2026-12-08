@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtualization &amp; Cloud Security | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what virtualization is and how to use it in a security lab, and you&#39;ll be able to tell the types of cloud apart and know what your…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/virtualization-and-cloud-security/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/virtualization-and-cloud-security/">
+<meta property="og:title" content="Virtualization &amp; Cloud Security | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what virtualization is and how to use it in a security lab, and you&#39;ll be able to tell the types of cloud apart and know what your…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/virtualization-and-cloud-security.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Virtualization &amp; Cloud Security, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Virtualization & Cloud Security","description":"You'll understand what virtualization is and how to use it in a security lab, and you'll be able to tell the types of cloud apart and know what your…","url":"https://ammaryasser28.github.io/notes/essentials/virtualization-and-cloud-security/","image":"https://ammaryasser28.github.io/og/essentials/virtualization-and-cloud-security.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-09-24"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Virtualization & Cloud Security","item":"https://ammaryasser28.github.io/notes/essentials/virtualization-and-cloud-security/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Virtualization &amp; Cloud Security</li></ol></nav>
+      <header class="note-head"><h1>Virtualization &amp; Cloud Security</h1>
+        <p class="meta">Cybersecurity Essentials · Cloud &amp; Mobile Security · Note 52 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Virtualization and Cloud Computing</td>
+<td>Beginner</td>
+<td>~15 min</td>
+<td>Basic idea of what an operating system is</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إيه هي الـ virtualization وإزاي بتستخدمها في مختبر الأمن، وتفرق بين أنواع الـ cloud وإيه مسؤوليتك الأمنية فيها.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Differentiate between Type 1 (bare-metal) and Type 2 (hosted) <strong>hypervisors</strong> and give examples of each.</li>
+<li>Explain what Kali Linux is and why security practitioners run it inside a virtual machine.</li>
+<li>Describe how virtual machines and <strong>snapshots</strong> make malware analysis safer, and what VM detection means.</li>
+<li>Compare private, public, and hybrid cloud deployment models.</li>
+<li>Explain the <strong>Shared Responsibility Model</strong> and why hybrid environments widen the attack surface.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#kali-linux-for-security-practice">Kali Linux for Security Practice</a><ul>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#what-kali-linux-is">What Kali Linux Is</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#getting-kali-safely">Getting Kali Safely</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#virtualization-for-malware-analysis">Virtualization for Malware Analysis</a><ul>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#isolated-and-contained-environments">Isolated and Contained Environments</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#snapshots">Snapshots</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#basic-lab-safety">Basic Lab Safety</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#vm-detection-by-malware">VM Detection by Malware</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#cloud-computing-deployment-models">Cloud Computing Deployment Models</a><ul>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#private-cloud">Private Cloud</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#public-cloud">Public Cloud</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#private-versus-public-comparison">Private Versus Public Comparison</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#hybrid-cloud">Hybrid Cloud</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#cloud-security-considerations">Cloud Security Considerations</a><ul>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#split-attack-surface">Split Attack Surface</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#shared-responsibility-model">Shared Responsibility Model</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#logging-across-environments">Logging Across Environments</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#common-cloud-misconfigurations">Common Cloud Misconfigurations</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#summary">Summary</a></li>
+</ul>
+<h2>Virtualization Fundamentals</h2>
+<h3>What Virtualization Is</h3>
+<p>الـ <strong>Virtualization</strong> بيخليك تشغّل أكتر من جهاز افتراضي (VM) على جهاز فيزيائي واحد، والـ <strong>Hypervisor</strong> هو اللي بيقسّم الـ CPU والـ RAM والـ storage بينهم. فيه نوعين: <strong>Type 1 (Bare-Metal)</strong> بيشتغل على الـ hardware مباشرة، و<strong>Type 2 (Hosted)</strong> بيشتغل فوق نظام تشغيل عادي.</p>
+<blockquote>
+<p>[!TIP]
+الشرح الكامل للـ Hypervisor وأنواعه موجود في <a href="https://ammaryasser28.github.io/?t=intro&n=02%20-%20Operating%20Systems%20%26%20Platforms%2F03%20-%20Virtualization.md">Virtualization</a>، والـ IaaS/PaaS/SaaS في <a href="https://ammaryasser28.github.io/?t=intro&n=02%20-%20Operating%20Systems%20%26%20Platforms%2F04%20-%20Cloud%20Computing%20%26%20Cloud-based%20Cybersecurity.md">Cloud Computing &amp; Cloud-based Cybersecurity</a>. هنا هنركز على استخدام الـ VMs في الشغل الأمني وأمان الـ Cloud.</p>
+</blockquote>
+<h3>Type 2 Hypervisors in This Course</h3>
+<p>الكورس بيركز على الـ **hosted hypervisors (Type 2)**، لأنها بتشتغل فوق نظام تشغيل عادي زي Windows أو macOS، فأسهل بكتير في الإعداد لأغراض التعلم. أمثلة: <strong>VMware Workstation</strong> و <strong>VirtualBox</strong> و <strong>Parallels</strong>.</p>
+<blockquote>
+<p>[!TIP]
+Before you start, check that hardware virtualization (Intel VT-x or AMD-V) is enabled in your computer&#39;s BIOS or UEFI settings. It is the most common reason a VM refuses to start or runs very slowly.</p>
+</blockquote>
+<h2>Kali Linux for Security Practice</h2>
+<h3>What Kali Linux Is</h3>
+<p><strong>Kali Linux</strong> هو Linux distribution متصمم خصيصاً للـ <strong>penetration testing</strong> والبحث الأمني. جاي معبأ مسبقاً بأدوات زي:</p>
+<ul>
+<li><strong>Nmap</strong> لاكتشاف الأجهزة والـ ports المفتوحة على الشبكة.</li>
+<li><strong>Metasploit</strong> لاختبار استغلال الثغرات في بيئة مصرح بيها.</li>
+<li><strong>Wireshark</strong> لالتقاط وتحليل الـ network traffic.</li>
+</ul>
+<p>بيتم صيانة Kali من <strong>OffSec</strong> (المعروفة سابقاً بـ Offensive Security)، وهو من أكتر الـ platforms استخداماً في صناعة الـ cybersecurity، سواء للتعلم أو لـ penetration testing engagements المحترفة.</p>
+<p>في الكورس ده هيتم تشغيل <strong>Kali Linux VM</strong>، وده هيديك بيئة تجريب كاملة من غير ما تغير أي حاجة في جهازك الأساسي.</p>
+<h3>Getting Kali Safely</h3>
+<p>نزل Kali من الموقع الرسمي بس، وتحقق من الـ checksum قبل ما تستخدمه، لأن نسخة معدلة من أداة أمنية هي بالظبط اللي مهاجم يحب يوزعها.</p>
+<pre><code class="language-bash"># Verify the integrity of a downloaded image (replace with your file name)
+sha256sum kali-linux-image.iso
+</code></pre>
+<p>قارن الناتج بالـ hash المنشور في صفحة التحميل الرسمية. لازم يتطابقوا بالكامل.</p>
+<blockquote>
+<p>[!WARNING]
+Pre-built VM images often ship with well-known default credentials. Change the default password immediately, especially if the VM will ever be reachable from a network. This is the same weakness that let the Mirai botnet spread through IoT devices, covered in Part 2.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+Tools like Nmap and Metasploit must only be used against systems you own or have explicit written permission to test. A home lab is the right place to practice.</p>
+</blockquote>
+<h2>Virtualization for Malware Analysis</h2>
+<h3>Isolated and Contained Environments</h3>
+<p>الـ VMs بتعمل بيئة <strong>معزولة ومحتواة</strong>، ودي بتسمح بتشغيل ودراسة الـ malware من غير ما تعرض الجهاز المضيف (host) أو الشبكة للخطر. لو الـ malware عمل ضرر، أو خرب ملفات، أو حاول ينتشر، فده كله بيفضل محصور جوه الـ VM.</p>
+<h3>Snapshots</h3>
+<p>الـ <strong>snapshot</strong> هو لقطة محفوظة لحالة الـ VM في لحظة معينة. الـ analyst بياخد snapshot <strong>قبل</strong> تشغيل الـ malware، وبعد التحليل يرجع للـ snapshot ده، فأي ضرر حصل بيتلغي فوراً.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Prepare clean VM&quot;] --&gt; B[&quot;Take snapshot&quot;]
+    B --&gt; C[&quot;Run and observe malware in isolation&quot;]
+    C --&gt; D[&quot;Collect findings&quot;]
+    D --&gt; E[&quot;Revert to clean snapshot&quot;]
+    E --&gt;|&quot;Next sample&quot;| C
+</code></pre>
+<p>مثال على إدارة الـ snapshots في VirtualBox من الـ command line (اسم الـ VM هنا توضيحي):</p>
+<pre><code class="language-bash"># List the virtual machines on this host
+VBoxManage list vms
+
+# Take a snapshot of a clean analysis VM
+VBoxManage snapshot &quot;Win10-Analysis&quot; take &quot;clean-baseline&quot;
+
+# After the analysis, power off the VM and restore the snapshot
+VBoxManage snapshot &quot;Win10-Analysis&quot; restore &quot;clean-baseline&quot;
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Snapshots restore the VM&#39;s state, but they do not protect anything outside the VM. If the VM had network access or shared folders, malware could already have reached them. That is why the next section matters.</p>
+</blockquote>
+<h3>Basic Lab Safety</h3>
+<p>العزل بيعتمد على الإعدادات الصح. ملاحظات أساسية:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Recommended Practice</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network mode</td>
+<td>Host-only or internal network, not bridged</td>
+<td>Prevents malware from reaching your real network and the internet</td>
+</tr>
+<tr>
+<td>Shared folders</td>
+<td>Disabled</td>
+<td>Prevents malware from touching host files</td>
+</tr>
+<tr>
+<td>Clipboard and drag-and-drop</td>
+<td>Disabled</td>
+<td>Removes a data path between guest and host</td>
+</tr>
+<tr>
+<td>Snapshots</td>
+<td>Always take a clean one first</td>
+<td>Enables quick recovery</td>
+</tr>
+<tr>
+<td>Host software</td>
+<td>Keep hypervisor and host OS updated</td>
+<td>Reduces the chance of a VM escape vulnerability</td>
+</tr>
+</tbody></table>
+<p>مثال على ضبط الـ network adapter لوضع host-only في VirtualBox (اسم الـ adapter بيختلف حسب النظام):</p>
+<pre><code class="language-bash">VBoxManage modifyvm &quot;Win10-Analysis&quot; --nic1 hostonly --hostonlyadapter1 vboxnet0
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+VM isolation is strong but not absolute. Vulnerabilities that allow code to escape from a VM to the host (called VM escapes) are rare but have existed. Never analyze real malware on a machine that holds important data, and only work with samples from trusted research sources.</p>
+</blockquote>
+<h3>VM Detection by Malware</h3>
+<p>المشكلة إن <strong>الـ malware المتقدم</strong> أحياناً بيحتوي على تقنيات <strong>VM detection</strong>. بيفحص هل هو شغال جوه virtual machine، ولو اكتشف كده، بيرفض التنفيذ أو بيتصرف بشكل مختلف، عشان يهرب من التحليل من قبل الباحثين.</p>
+<p>بيدور على مؤشرات زي:</p>
+<ul>
+<li>أسماء أجهزة وdrivers خاصة بالـ hypervisor.</li>
+<li>قيم معينة في الـ MAC address تخص شركات الـ virtualization.</li>
+<li>قلة الموارد المعتادة في الـ VMs (عدد cores قليل أو disk صغير).</li>
+<li>غياب علامات استخدام حقيقي للجهاز.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+This is a cat-and-mouse game. Analysts respond by hardening their lab VMs to look more like real machines, or by using bare-metal analysis systems for samples that detect virtual environments.</p>
+</blockquote>
+<h2>Cloud Computing Deployment Models</h2>
+<h3>Private Cloud</h3>
+<p>في الـ <strong>Private Cloud</strong>، المؤسسة نفسها <strong>بتبني وتملك وتصون</strong> كل البنية التحتية، سواء في مقرها أو في data center مخصص بتتحكم فيه بالكامل.</p>
+<p>ده بيدي <strong>أقصى تحكم</strong> في الأمان والداتا، لكنه <strong>مكلف جداً</strong> بسبب الـ hardware والصيانة والموظفين ومتطلبات الأمن الفيزيائي.</p>
+<h3>Public Cloud</h3>
+<p>في الـ <strong>Public Cloud</strong>، المؤسسة <strong>بتأجر موارد الحوسبة</strong> (servers, storage, databases) من مزود cloud تابع لطرف ثالث. من أمثلة المزودين:</p>
+<ul>
+<li><strong>Amazon Web Services (AWS)</strong></li>
+<li><strong>Microsoft Azure</strong></li>
+<li><strong>Google Cloud Platform (GCP)</strong></li>
+</ul>
+<p>ده بيقلل التكاليف المبدئية بشكل كبير لأن المؤسسة مش محتاجة تشتري أو تصون hardware فيزيائي.</p>
+<h3>Private Versus Public Comparison</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Private Cloud</th>
+<th>Public Cloud</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ownership</td>
+<td>Organization builds, owns, and maintains everything</td>
+<td>Resources are rented from a third-party provider</td>
+</tr>
+<tr>
+<td>Control over security and data</td>
+<td>Maximum</td>
+<td>Shared with the provider</td>
+</tr>
+<tr>
+<td>Upfront cost</td>
+<td>Very high (hardware, staffing, physical security)</td>
+<td>Low, no hardware to buy</td>
+</tr>
+<tr>
+<td>Maintenance burden</td>
+<td>On the organization</td>
+<td>Mostly on the provider for the infrastructure</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>On-premises data center</td>
+<td>AWS, Microsoft Azure, GCP</td>
+</tr>
+</tbody></table>
+<h3>Hybrid Cloud</h3>
+<p>معظم المؤسسات <strong>مبتختارش private بس أو public بس</strong>. بتستخدم <strong>hybrid cloud</strong>، وهو يجمع الاتنين، فبيوازن بين توفير التكلفة في الـ public cloud وبين التحكم والأمان في الـ private infrastructure.</p>
+<p>مثال: الشركة ممكن تحتفظ بالداتا شديدة الحساسية (زي السجلات المالية أو قواعد بيانات العملاء) على private cloud أو on-premises server لتحكم وامتثال (compliance) أعلى، وتستخدم الـ public cloud لأحمال العمل الأقل حساسية زي استضافة موقع أو تشغيل خدمات البريد أو التعامل مع traffic ويب متغير الحجم.</p>
+<pre><code class="language-mermaid">flowchart TD
+    ORG[&quot;Organization&quot;] --&gt; PRI[&quot;Private cloud or on-premises: financial records, customer databases&quot;]
+    ORG --&gt; PUB[&quot;Public cloud: website hosting, email, scalable web traffic&quot;]
+    PRI &lt;--&gt;|&quot;Secure connectivity&quot;| PUB
+</code></pre>
+<h2>Cloud Security Considerations</h2>
+<h3>Split Attack Surface</h3>
+<p>الـ hybrid model مهم جداً لفرق الأمن، لأن الـ <strong>attack surface</strong> بتاع المؤسسة بقى <strong>متقسم على بيئتين</strong>: on-premises و cloud. كل بيئة ليها security tools مختلفة، وأنظمة logging مختلفة، ونماذج مسؤولية مختلفة.</p>
+<p>الـ attack surface هو مجموع كل النقاط اللي مهاجم ممكن يحاول يدخل منها أو يستغلها. كل ما البيئات زادت، لازم فريق الأمن يراقب أماكن أكتر بأدوات أكتر.</p>
+<h3>Shared Responsibility Model</h3>
+<p>هنا بتظهر أهمية الـ <strong>Shared Responsibility Model</strong>: مزود الـ cloud بيأمن <strong>البنية التحتية</strong>، لكن المؤسسة لسه مسؤولة عن تأمين <strong>داتاها وconfigurations وaccess controls</strong> جوه بيئة الـ cloud.</p>
+<p>تشبيه: صاحب العمارة مسؤول عن الأساسات والباب الرئيسي والحراسة العامة، لكن إنت المسؤول عن قفل باب شقتك وعن مين بتدي المفتاح.</p>
+<p>توزيع المسؤولية بيتغير حسب نوع الخدمة:</p>
+<table>
+<thead>
+<tr>
+<th>Service Model</th>
+<th>Provider Typically Secures</th>
+<th>Customer Typically Secures</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IaaS (Infrastructure as a Service)</td>
+<td>Physical data centers, hardware, hypervisor</td>
+<td>Operating system, applications, data, network configuration, access control</td>
+</tr>
+<tr>
+<td>PaaS (Platform as a Service)</td>
+<td>Infrastructure and the platform runtime</td>
+<td>Applications, data, access control</td>
+</tr>
+<tr>
+<td>SaaS (Software as a Service)</td>
+<td>Infrastructure, platform, and the application</td>
+<td>Data, user accounts, access configuration</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+In every cloud service model, the customer remains responsible for their data and for who can access it. &quot;It is in the cloud&quot; never means &quot;the provider secures everything&quot;.</p>
+</blockquote>
+<h3>Logging Across Environments</h3>
+<p>الـ SOC لازم يجمع logs من البيئتين. كل مزود ليه أدوات خاصة:</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Example Activity Logging Service</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AWS</td>
+<td>AWS CloudTrail</td>
+</tr>
+<tr>
+<td>Microsoft Azure</td>
+<td>Azure Activity Log</td>
+</tr>
+<tr>
+<td>Google Cloud</td>
+<td>Cloud Audit Logs</td>
+</tr>
+</tbody></table>
+<p>وبالربط مع الأجزاء السابقة: نفس مبدأ الـ <strong>baselining</strong> ضروري في الـ cloud. من غير ما تعرف الـ activity الطبيعي بتاع الـ cloud accounts والـ resources، مش هتقدر تكتشف الشاذ.</p>
+<h3>Common Cloud Misconfigurations</h3>
+<p>المشاكل الأمنية في الـ cloud غالباً بتيجي من <strong>configuration غلط</strong> من العميل، مش من كسر في بنية المزود. أمثلة شائعة:</p>
+<ul>
+<li>Storage buckets متاحة للعامة بالغلط.</li>
+<li>صلاحيات زايدة عن اللزوم على الـ accounts والـ roles.</li>
+<li>Management interfaces معرضة للإنترنت من غير حماية كافية.</li>
+<li>غياب تفعيل الـ logging والـ monitoring.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Apply the same asset awareness principles from Part 1 to the cloud. If cloud resources are not in your inventory, you cannot classify them, prioritize alerts about them, or secure them.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Monitors logs from both on-premises and cloud environments and understands where each asset lives</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Builds attack labs with Kali in virtual machines and tests cloud configurations within authorized scope</td>
+</tr>
+<tr>
+<td>Malware Analyst</td>
+<td>Uses isolated VMs, snapshots, and hardened lab setups to study malicious software safely</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Evaluates cloud providers, maps the Shared Responsibility Model to compliance controls, and decides what data can go to the public cloud</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Secures configurations, identities, and data across AWS, Azure, and GCP environments</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Virtualization</td>
+<td>Running multiple isolated virtual machines on one physical computer</td>
+</tr>
+<tr>
+<td>Virtual Machine (VM)</td>
+<td>A software-based computer with its own virtual CPU, memory, storage, and network</td>
+</tr>
+<tr>
+<td>Hypervisor</td>
+<td>Software that creates and manages virtual machines</td>
+</tr>
+<tr>
+<td>Type 1 Hypervisor</td>
+<td>A bare-metal hypervisor that runs directly on hardware</td>
+</tr>
+<tr>
+<td>Type 2 Hypervisor</td>
+<td>A hosted hypervisor that runs on top of an existing operating system</td>
+</tr>
+<tr>
+<td>Kali Linux</td>
+<td>A Linux distribution built for penetration testing and security research, maintained by OffSec</td>
+</tr>
+<tr>
+<td>Snapshot</td>
+<td>A saved state of a VM that can be restored later</td>
+</tr>
+<tr>
+<td>VM Detection</td>
+<td>Malware techniques that check whether the code is running inside a virtual machine</td>
+</tr>
+<tr>
+<td>VM Escape</td>
+<td>A vulnerability that lets code break out of a VM and affect the host</td>
+</tr>
+<tr>
+<td>Private Cloud</td>
+<td>Infrastructure built, owned, and maintained by the organization itself</td>
+</tr>
+<tr>
+<td>Public Cloud</td>
+<td>Computing resources rented from a third-party provider</td>
+</tr>
+<tr>
+<td>Hybrid Cloud</td>
+<td>A combination of private and public cloud environments</td>
+</tr>
+<tr>
+<td>Attack Surface</td>
+<td>The total set of points where an attacker could try to enter or exploit a system</td>
+</tr>
+<tr>
+<td>Shared Responsibility Model</td>
+<td>The division of security duties between the cloud provider and the customer</td>
+</tr>
+<tr>
+<td>IaaS</td>
+<td>Infrastructure as a Service, where the customer manages OS, applications, and data on rented infrastructure</td>
+</tr>
+<tr>
+<td>PaaS</td>
+<td>Platform as a Service, where the provider manages the runtime and the customer manages applications and data</td>
+</tr>
+<tr>
+<td>SaaS</td>
+<td>Software as a Service, where the provider manages the application and the customer manages data and access</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Virtualization runs isolated systems:</strong> كذا VM على جهاز واحد، والـ hypervisor هو اللي بيديرهم.</li>
+<li><strong>Two hypervisor types:</strong> Type 1 (bare-metal) بيشتغل على الـ hardware مباشرة، وType 2 (hosted) بيشتغل فوق OS عادي وهو اللي بنستخدمه في الكورس.</li>
+<li><strong>Kali Linux is the practice platform:</strong> distribution متخصصة في الـ pentesting فيها Nmap وMetasploit وWireshark، وبتتشغل في VM.</li>
+<li><strong>VMs make malware analysis safer:</strong> العزل بيحصر الضرر، والـ snapshot بيرجع الحالة الأصلية فوراً، بشرط ضبط الـ network والـ shared folders صح.</li>
+<li><strong>Malware can detect VMs:</strong> بعض الـ malware المتقدم بيرفض يشتغل أو بيتصرف بشكل مختلف لو اكتشف إنه في VM.</li>
+<li><strong>Private cloud gives control, public cloud gives savings:</strong> الأولى مكلفة وبتديك تحكم كامل، والتانية بتقلل التكلفة المبدئية.</li>
+<li><strong>Most organizations use hybrid cloud:</strong> الداتا الحساسة على private، والأحمال الأقل حساسية على public.</li>
+<li><strong>Hybrid splits the attack surface:</strong> بيئتين بأدوات وlogs ونماذج مسؤولية مختلفة، وده بيزود شغل فريق الأمن.</li>
+<li><strong>Shared Responsibility Model:</strong> المزود بيأمن البنية التحتية، والمؤسسة مسؤولة عن الداتا والـ configurations والـ access controls.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Virtualization and Cloud Computing</td>
+<td>Beginner</td>
+<td>~15 min</td>
+<td>Basic idea of what an operating system is</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand what virtualization is and how to use it in a security lab, and you&#39;ll be able to tell the types of cloud apart and know what your security responsibility is in each.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Differentiate between Type 1 (bare-metal) and Type 2 (hosted) <strong>hypervisors</strong> and give examples of each.</li>
+<li>Explain what Kali Linux is and why security practitioners run it inside a virtual machine.</li>
+<li>Describe how virtual machines and <strong>snapshots</strong> make malware analysis safer, and what VM detection means.</li>
+<li>Compare private, public, and hybrid cloud deployment models.</li>
+<li>Explain the <strong>Shared Responsibility Model</strong> and why hybrid environments widen the attack surface.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#kali-linux-for-security-practice">Kali Linux for Security Practice</a><ul>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#what-kali-linux-is">What Kali Linux Is</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#getting-kali-safely">Getting Kali Safely</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#virtualization-for-malware-analysis">Virtualization for Malware Analysis</a><ul>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#isolated-and-contained-environments">Isolated and Contained Environments</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#snapshots">Snapshots</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#basic-lab-safety">Basic Lab Safety</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#vm-detection-by-malware">VM Detection by Malware</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#cloud-computing-deployment-models">Cloud Computing Deployment Models</a><ul>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#private-cloud">Private Cloud</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#public-cloud">Public Cloud</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#private-versus-public-comparison">Private Versus Public Comparison</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#hybrid-cloud">Hybrid Cloud</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#cloud-security-considerations">Cloud Security Considerations</a><ul>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#split-attack-surface">Split Attack Surface</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#shared-responsibility-model">Shared Responsibility Model</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#logging-across-environments">Logging Across Environments</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#common-cloud-misconfigurations">Common Cloud Misconfigurations</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/virtualization-and-cloud-security/#summary">Summary</a></li>
+</ul>
+<h2>Virtualization Fundamentals</h2>
+<h3>What Virtualization Is</h3>
+<p><strong>Virtualization</strong> lets you run more than one virtual machine (VM) on a single physical machine, and the <strong>hypervisor</strong> is what splits the CPU, RAM, and storage between them. There are two types: <strong>Type 1 (bare-metal)</strong> runs directly on the hardware, and <strong>Type 2 (hosted)</strong> runs on top of a normal operating system.</p>
+<blockquote>
+<p>[!TIP]
+The full explanation of the hypervisor and its types is in <a href="https://ammaryasser28.github.io/?t=intro&n=02%20-%20Operating%20Systems%20%26%20Platforms%2F03%20-%20Virtualization.md&lang=en">Virtualization</a>, and IaaS/PaaS/SaaS in <a href="https://ammaryasser28.github.io/?t=intro&n=02%20-%20Operating%20Systems%20%26%20Platforms%2F04%20-%20Cloud%20Computing%20%26%20Cloud-based%20Cybersecurity.md&lang=en">Cloud Computing &amp; Cloud-based Cybersecurity</a>. Here we focus on using VMs in security work and on cloud security.</p>
+</blockquote>
+<h3>Type 2 Hypervisors in This Course</h3>
+<p>The course focuses on <strong>hosted hypervisors (Type 2)</strong>, because they run on top of a regular operating system such as Windows or macOS, which makes them much easier to set up for learning purposes. Examples: <strong>VMware Workstation</strong>, <strong>VirtualBox</strong>, and <strong>Parallels</strong>.</p>
+<blockquote>
+<p>[!TIP]
+Before you start, check that hardware virtualization (Intel VT-x or AMD-V) is enabled in your computer&#39;s BIOS or UEFI settings. It is the most common reason a VM refuses to start or runs very slowly.</p>
+</blockquote>
+<h2>Kali Linux for Security Practice</h2>
+<h3>What Kali Linux Is</h3>
+<p><strong>Kali Linux</strong> is a Linux distribution designed specifically for <strong>penetration testing</strong> and security research. It comes preloaded with tools such as:</p>
+<ul>
+<li><strong>Nmap</strong> for discovering devices and open ports on the network.</li>
+<li><strong>Metasploit</strong> for testing vulnerability exploitation in an authorized environment.</li>
+<li><strong>Wireshark</strong> for capturing and analyzing network traffic.</li>
+</ul>
+<p>Kali is maintained by <strong>OffSec</strong> (formerly known as Offensive Security), and it&#39;s one of the most widely used platforms in the cybersecurity industry, both for learning and for professional penetration testing engagements.</p>
+<p>In this course, you&#39;ll run a <strong>Kali Linux VM</strong>, which gives you a complete testing environment without changing anything on your main machine.</p>
+<h3>Getting Kali Safely</h3>
+<p>Download Kali only from the official website, and verify the checksum before using it, because a modified copy of a security tool is exactly what an attacker would love to distribute.</p>
+<pre><code class="language-bash"># Verify the integrity of a downloaded image (replace with your file name)
+sha256sum kali-linux-image.iso
+</code></pre>
+<p>Compare the output with the hash published on the official download page. They must match exactly.</p>
+<blockquote>
+<p>[!WARNING]
+Pre-built VM images often ship with well-known default credentials. Change the default password immediately, especially if the VM will ever be reachable from a network. This is the same weakness that let the Mirai botnet spread through IoT devices, covered in Part 2.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+Tools like Nmap and Metasploit must only be used against systems you own or have explicit written permission to test. A home lab is the right place to practice.</p>
+</blockquote>
+<h2>Virtualization for Malware Analysis</h2>
+<h3>Isolated and Contained Environments</h3>
+<p>VMs create an <strong>isolated and contained</strong> environment, which makes it possible to run and study malware without putting the host machine or the network at risk. If the malware causes damage, corrupts files, or tries to spread, all of that stays confined inside the VM.</p>
+<h3>Snapshots</h3>
+<p>A <strong>snapshot</strong> is a saved capture of the VM&#39;s state at a specific moment. The analyst takes a snapshot <strong>before</strong> running the malware, and after the analysis reverts to that snapshot, so any damage that happened is undone immediately.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Prepare clean VM&quot;] --&gt; B[&quot;Take snapshot&quot;]
+    B --&gt; C[&quot;Run and observe malware in isolation&quot;]
+    C --&gt; D[&quot;Collect findings&quot;]
+    D --&gt; E[&quot;Revert to clean snapshot&quot;]
+    E --&gt;|&quot;Next sample&quot;| C
+</code></pre>
+<p>An example of managing snapshots in VirtualBox from the command line (the VM name here is illustrative):</p>
+<pre><code class="language-bash"># List the virtual machines on this host
+VBoxManage list vms
+
+# Take a snapshot of a clean analysis VM
+VBoxManage snapshot &quot;Win10-Analysis&quot; take &quot;clean-baseline&quot;
+
+# After the analysis, power off the VM and restore the snapshot
+VBoxManage snapshot &quot;Win10-Analysis&quot; restore &quot;clean-baseline&quot;
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Snapshots restore the VM&#39;s state, but they do not protect anything outside the VM. If the VM had network access or shared folders, malware could already have reached them. That is why the next section matters.</p>
+</blockquote>
+<h3>Basic Lab Safety</h3>
+<p>Isolation depends on the right settings. Key notes:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Recommended Practice</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network mode</td>
+<td>Host-only or internal network, not bridged</td>
+<td>Prevents malware from reaching your real network and the internet</td>
+</tr>
+<tr>
+<td>Shared folders</td>
+<td>Disabled</td>
+<td>Prevents malware from touching host files</td>
+</tr>
+<tr>
+<td>Clipboard and drag-and-drop</td>
+<td>Disabled</td>
+<td>Removes a data path between guest and host</td>
+</tr>
+<tr>
+<td>Snapshots</td>
+<td>Always take a clean one first</td>
+<td>Enables quick recovery</td>
+</tr>
+<tr>
+<td>Host software</td>
+<td>Keep hypervisor and host OS updated</td>
+<td>Reduces the chance of a VM escape vulnerability</td>
+</tr>
+</tbody></table>
+<p>An example of setting the network adapter to host-only mode in VirtualBox (the adapter name varies by system):</p>
+<pre><code class="language-bash">VBoxManage modifyvm &quot;Win10-Analysis&quot; --nic1 hostonly --hostonlyadapter1 vboxnet0
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+VM isolation is strong but not absolute. Vulnerabilities that allow code to escape from a VM to the host (called VM escapes) are rare but have existed. Never analyze real malware on a machine that holds important data, and only work with samples from trusted research sources.</p>
+</blockquote>
+<h3>VM Detection by Malware</h3>
+<p>The problem is that <strong>advanced malware</strong> sometimes includes <strong>VM detection</strong> techniques. It checks whether it&#39;s running inside a virtual machine, and if it detects that, it refuses to execute or behaves differently, to evade analysis by researchers.</p>
+<p>It looks for indicators such as:</p>
+<ul>
+<li>Device and driver names specific to the hypervisor.</li>
+<li>Certain MAC address values belonging to virtualization vendors.</li>
+<li>The limited resources typical of VMs (few cores or a small disk).</li>
+<li>The absence of signs of real use of the machine.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+This is a cat-and-mouse game. Analysts respond by hardening their lab VMs to look more like real machines, or by using bare-metal analysis systems for samples that detect virtual environments.</p>
+</blockquote>
+<h2>Cloud Computing Deployment Models</h2>
+<h3>Private Cloud</h3>
+<p>In a <strong>Private Cloud</strong>, the organization itself <strong>builds, owns, and maintains</strong> all the infrastructure, whether on its own premises or in a dedicated data center that it fully controls.</p>
+<p>This gives <strong>maximum control</strong> over security and data, but it&#39;s <strong>very expensive</strong> because of the hardware, maintenance, staff, and physical security requirements.</p>
+<h3>Public Cloud</h3>
+<p>In a <strong>Public Cloud</strong>, the organization <strong>rents computing resources</strong> (servers, storage, databases) from a third-party cloud provider. Examples of providers:</p>
+<ul>
+<li><strong>Amazon Web Services (AWS)</strong></li>
+<li><strong>Microsoft Azure</strong></li>
+<li><strong>Google Cloud Platform (GCP)</strong></li>
+</ul>
+<p>This greatly reduces upfront costs, because the organization doesn&#39;t need to buy or maintain physical hardware.</p>
+<h3>Private Versus Public Comparison</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Private Cloud</th>
+<th>Public Cloud</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ownership</td>
+<td>Organization builds, owns, and maintains everything</td>
+<td>Resources are rented from a third-party provider</td>
+</tr>
+<tr>
+<td>Control over security and data</td>
+<td>Maximum</td>
+<td>Shared with the provider</td>
+</tr>
+<tr>
+<td>Upfront cost</td>
+<td>Very high (hardware, staffing, physical security)</td>
+<td>Low, no hardware to buy</td>
+</tr>
+<tr>
+<td>Maintenance burden</td>
+<td>On the organization</td>
+<td>Mostly on the provider for the infrastructure</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>On-premises data center</td>
+<td>AWS, Microsoft Azure, GCP</td>
+</tr>
+</tbody></table>
+<h3>Hybrid Cloud</h3>
+<p>Most organizations <strong>don&#39;t choose only private or only public</strong>. They use a <strong>hybrid cloud</strong>, which combines the two, balancing the cost savings of the public cloud with the control and security of private infrastructure.</p>
+<p>Example: a company might keep highly sensitive data (such as financial records or customer databases) on a private cloud or an on-premises server for greater control and compliance, and use the public cloud for less sensitive workloads such as hosting a website, running email services, or handling web traffic that varies in volume.</p>
+<pre><code class="language-mermaid">flowchart TD
+    ORG[&quot;Organization&quot;] --&gt; PRI[&quot;Private cloud or on-premises: financial records, customer databases&quot;]
+    ORG --&gt; PUB[&quot;Public cloud: website hosting, email, scalable web traffic&quot;]
+    PRI &lt;--&gt;|&quot;Secure connectivity&quot;| PUB
+</code></pre>
+<h2>Cloud Security Considerations</h2>
+<h3>Split Attack Surface</h3>
+<p>The hybrid model is very important for security teams, because the organization&#39;s <strong>attack surface</strong> is now <strong>split across two environments</strong>: on-premises and cloud. Each environment has different security tools, different logging systems, and different responsibility models.</p>
+<p>The attack surface is the total of all the points an attacker might try to enter through or exploit. The more environments there are, the more places the security team has to monitor with more tools.</p>
+<h3>Shared Responsibility Model</h3>
+<p>This is where the <strong>Shared Responsibility Model</strong> comes in: the cloud provider secures the <strong>infrastructure</strong>, but the organization is still responsible for securing its <strong>data, configurations, and access controls</strong> inside the cloud environment.</p>
+<p>Analogy: the building owner is responsible for the foundations, the main entrance, and general security, but you&#39;re responsible for locking your own apartment door and for who you give the key to.</p>
+<p>The division of responsibility changes depending on the type of service:</p>
+<table>
+<thead>
+<tr>
+<th>Service Model</th>
+<th>Provider Typically Secures</th>
+<th>Customer Typically Secures</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IaaS (Infrastructure as a Service)</td>
+<td>Physical data centers, hardware, hypervisor</td>
+<td>Operating system, applications, data, network configuration, access control</td>
+</tr>
+<tr>
+<td>PaaS (Platform as a Service)</td>
+<td>Infrastructure and the platform runtime</td>
+<td>Applications, data, access control</td>
+</tr>
+<tr>
+<td>SaaS (Software as a Service)</td>
+<td>Infrastructure, platform, and the application</td>
+<td>Data, user accounts, access configuration</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+In every cloud service model, the customer remains responsible for their data and for who can access it. &quot;It is in the cloud&quot; never means &quot;the provider secures everything&quot;.</p>
+</blockquote>
+<h3>Logging Across Environments</h3>
+<p>The SOC has to collect logs from both environments. Each provider has its own tools:</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Example Activity Logging Service</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AWS</td>
+<td>AWS CloudTrail</td>
+</tr>
+<tr>
+<td>Microsoft Azure</td>
+<td>Azure Activity Log</td>
+</tr>
+<tr>
+<td>Google Cloud</td>
+<td>Cloud Audit Logs</td>
+</tr>
+</tbody></table>
+<p>And connecting this to the earlier sections: the same <strong>baselining</strong> principle is essential in the cloud. Without knowing the normal activity of the cloud accounts and resources, you won&#39;t be able to detect what&#39;s abnormal.</p>
+<h3>Common Cloud Misconfigurations</h3>
+<p>Security problems in the cloud usually come from a <strong>wrong configuration</strong> by the customer, not from a breach of the provider&#39;s infrastructure. Common examples:</p>
+<ul>
+<li>Storage buckets accidentally left publicly accessible.</li>
+<li>Excessive permissions on accounts and roles.</li>
+<li>Management interfaces exposed to the internet without sufficient protection.</li>
+<li>Logging and monitoring not being enabled.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Apply the same asset awareness principles from Part 1 to the cloud. If cloud resources are not in your inventory, you cannot classify them, prioritize alerts about them, or secure them.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Monitors logs from both on-premises and cloud environments and understands where each asset lives</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Builds attack labs with Kali in virtual machines and tests cloud configurations within authorized scope</td>
+</tr>
+<tr>
+<td>Malware Analyst</td>
+<td>Uses isolated VMs, snapshots, and hardened lab setups to study malicious software safely</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Evaluates cloud providers, maps the Shared Responsibility Model to compliance controls, and decides what data can go to the public cloud</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Secures configurations, identities, and data across AWS, Azure, and GCP environments</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Virtualization</td>
+<td>Running multiple isolated virtual machines on one physical computer</td>
+</tr>
+<tr>
+<td>Virtual Machine (VM)</td>
+<td>A software-based computer with its own virtual CPU, memory, storage, and network</td>
+</tr>
+<tr>
+<td>Hypervisor</td>
+<td>Software that creates and manages virtual machines</td>
+</tr>
+<tr>
+<td>Type 1 Hypervisor</td>
+<td>A bare-metal hypervisor that runs directly on hardware</td>
+</tr>
+<tr>
+<td>Type 2 Hypervisor</td>
+<td>A hosted hypervisor that runs on top of an existing operating system</td>
+</tr>
+<tr>
+<td>Kali Linux</td>
+<td>A Linux distribution built for penetration testing and security research, maintained by OffSec</td>
+</tr>
+<tr>
+<td>Snapshot</td>
+<td>A saved state of a VM that can be restored later</td>
+</tr>
+<tr>
+<td>VM Detection</td>
+<td>Malware techniques that check whether the code is running inside a virtual machine</td>
+</tr>
+<tr>
+<td>VM Escape</td>
+<td>A vulnerability that lets code break out of a VM and affect the host</td>
+</tr>
+<tr>
+<td>Private Cloud</td>
+<td>Infrastructure built, owned, and maintained by the organization itself</td>
+</tr>
+<tr>
+<td>Public Cloud</td>
+<td>Computing resources rented from a third-party provider</td>
+</tr>
+<tr>
+<td>Hybrid Cloud</td>
+<td>A combination of private and public cloud environments</td>
+</tr>
+<tr>
+<td>Attack Surface</td>
+<td>The total set of points where an attacker could try to enter or exploit a system</td>
+</tr>
+<tr>
+<td>Shared Responsibility Model</td>
+<td>The division of security duties between the cloud provider and the customer</td>
+</tr>
+<tr>
+<td>IaaS</td>
+<td>Infrastructure as a Service, where the customer manages OS, applications, and data on rented infrastructure</td>
+</tr>
+<tr>
+<td>PaaS</td>
+<td>Platform as a Service, where the provider manages the runtime and the customer manages applications and data</td>
+</tr>
+<tr>
+<td>SaaS</td>
+<td>Software as a Service, where the provider manages the application and the customer manages data and access</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Virtualization runs isolated systems:</strong> several VMs on a single machine, managed by the hypervisor.</li>
+<li><strong>Two hypervisor types:</strong> Type 1 (bare-metal) runs directly on the hardware, and Type 2 (hosted) runs on top of a regular OS and is the one we use in the course.</li>
+<li><strong>Kali Linux is the practice platform:</strong> a distribution specialized in pentesting that includes Nmap, Metasploit, and Wireshark, and it runs in a VM.</li>
+<li><strong>VMs make malware analysis safer:</strong> isolation contains the damage, and a snapshot restores the original state immediately, provided the network and shared folders are configured correctly.</li>
+<li><strong>Malware can detect VMs:</strong> some advanced malware refuses to run or behaves differently if it detects that it&#39;s in a VM.</li>
+<li><strong>Private cloud gives control, public cloud gives savings:</strong> the first is expensive and gives you full control, and the second reduces upfront costs.</li>
+<li><strong>Most organizations use hybrid cloud:</strong> sensitive data on private, less sensitive workloads on public.</li>
+<li><strong>Hybrid splits the attack surface:</strong> two environments with different tools, logs, and responsibility models, which adds to the security team&#39;s workload.</li>
+<li><strong>Shared Responsibility Model:</strong> the provider secures the infrastructure, and the organization is responsible for the data, configurations, and access controls.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/interview-questions-review-ransomware-and-backup-resilience/"><small>Previous</small>Interview Questions Review — Ransomware &amp; Backup Resilience</a>
+        <a class="next" href="notes/essentials/mobile-threats-and-platform-security/"><small>Next</small>Mobile Threats &amp; Platform Security</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backup Strategies &amp; Data Recovery | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand the three types of backups and how to compare them, learn the 3-2-1 rule (and its modern version, 3-2-1-1-0) and the concepts of RPO and…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/backup-strategies-and-data-recovery/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/backup-strategies-and-data-recovery/">
+<meta property="og:title" content="Backup Strategies &amp; Data Recovery | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand the three types of backups and how to compare them, learn the 3-2-1 rule (and its modern version, 3-2-1-1-0) and the concepts of RPO and…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/backup-strategies-and-data-recovery.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Backup Strategies &amp; Data Recovery, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Backup Strategies & Data Recovery","description":"You'll understand the three types of backups and how to compare them, learn the 3-2-1 rule (and its modern version, 3-2-1-1-0) and the concepts of RPO and…","url":"https://ammaryasser28.github.io/notes/essentials/backup-strategies-and-data-recovery/","image":"https://ammaryasser28.github.io/og/essentials/backup-strategies-and-data-recovery.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-10-18"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Backup Strategies & Data Recovery","item":"https://ammaryasser28.github.io/notes/essentials/backup-strategies-and-data-recovery/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Backup Strategies &amp; Data Recovery</li></ol></nav>
+      <header class="note-head"><h1>Backup Strategies &amp; Data Recovery</h1>
+        <p class="meta">Cybersecurity Essentials · Ransomware &amp; Backup Resilience · Note 50 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Backup Strategies and Data Recovery</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Redundancy, High Availability, and RAID</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم أنواع الـ backups التلاتة وإزاي تقارن بينهم، هتتعلم قاعدة الـ 3-2-1 (والنسخة الحديثة 3-2-1-1-0) ومفاهيم RPO وRTO، وهتفهم ليه الـ backups لازم تكون معزولة عن الشبكة وإزاي تقلل نافذة التعرض، وهتعرف إزاي تتحقق إن الـ backup فعلاً اشتغل، وأخيراً هتفهم التكلفة القانونية والسمعية الحقيقية لفشل الحماية.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define a <strong>backup</strong> and explain its purpose across deletion, theft, ransomware, corruption, and disaster scenarios.</li>
+<li>Compare <strong>full</strong>, <strong>incremental</strong>, and <strong>differential</strong> backups by speed, storage, and restore complexity.</li>
+<li>Apply the <strong>3-2-1 rule</strong> and its modern extension <strong>3-2-1-1-0</strong>, and define <strong>RPO</strong> and <strong>RTO</strong>.</li>
+<li>Explain why backups must be <strong>isolated</strong> from the network, and describe the connect-only-during-window solution.</li>
+<li>Describe a technique for <strong>reducing the backup window</strong> using fast RAID storage.</li>
+<li>Design a <strong>SIEM rule</strong> that detects a failed backup through the absence of an expected log.</li>
+<li>Explain the <strong>regulatory and reputational cost</strong> of a breach, including GDPR and Egypt&#39;s Personal Data Protection Law.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#incremental-backup">Incremental Backup</a><ul>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#how-it-works">How It Works</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#advantages-and-disadvantages">Advantages and Disadvantages</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#differential-backup">Differential Backup</a><ul>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#how-it-works-1">How It Works</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#advantages-and-disadvantages-1">Advantages and Disadvantages</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#full-versus-incremental-versus-differential">Full Versus Incremental Versus Differential</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#backup-best-practices-the-3-2-1-rule">Backup Best Practices: The 3-2-1 Rule</a><ul>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#the-classic-rule">The Classic Rule</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#the-modern-version-3-2-1-1-0">The Modern Version: 3-2-1-1-0</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#rpo-and-rto">RPO and RTO</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#backups-must-be-isolated">Backups Must Be Isolated</a><ul>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#why-isolation-matters">Why Isolation Matters</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#the-dilemma-and-its-solution">The Dilemma and Its Solution</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#the-risk-window">The Risk Window</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#reducing-the-backup-window">Reducing the Backup Window</a><ul>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#the-two-stage-technique">The Two-Stage Technique</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#verify-that-backups-actually-work">Verify That Backups Actually Work</a><ul>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#the-scenario">The Scenario</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#the-detection-steps">The Detection Steps</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#encryption-regulation-and-reputation">Encryption, Regulation, and Reputation</a><ul>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#encrypt-data-at-rest">Encrypt Data at Rest</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#gdpr">GDPR</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#egypts-personal-data-protection-law">Egypt&#39;s Personal Data Protection Law</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#reputation-damage">Reputation Damage</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#summary">Summary</a></li>
+</ul>
+<h2>What Is a Backup</h2>
+<h3>Core Definition</h3>
+<p><strong>Backup</strong> هو نسخة من داتاك مخزّنة في مكان تاني، بحيث تقدر <strong>تسترجعها</strong> بعد الحذف، أو السرقة، أو التشفير بـ ransomware، أو الـ corruption، أو الكارثة.</p>
+<h3>Full Backup</h3>
+<p><strong>Full backup (image backup)</strong>: نسخة كاملة من كل حاجة، أو snapshot للنظام كله، شبيه بإزاي الـ virtual machine snapshot بيلتقط الجهاز بالظبط زي ما هو. لو استرجعت الـ image، بتاخد <strong>نفس الكمبيوتر بكل داتاه</strong>.</p>
+<pre><code class="language-text">Source: [File A][File B][File C][File D][File E]
+Backup: [File A][File B][File C][File D][File E]  &lt;- everything copied
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ميزة</td>
+<td>الأبسط والأسرع في الاسترجاع</td>
+</tr>
+<tr>
+<td>عيب</td>
+<td>محتاج أكتر مساحة ووقت، وتكلفته أعلى</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Full Backup&quot;] --&gt; B[&quot;Copies every file completely&quot;]
+    B --&gt; C[&quot;Restore: fastest, single backup needed&quot;]
+    B --&gt; D[&quot;Cost: largest storage, longest backup time&quot;]
+</code></pre>
+<p>المؤسسات عادةً بتعمل full backups <strong>للأنظمة الأكتر أهمية بس</strong>، بسبب التكلفة ومساحة التخزين وقيود وقت الاسترجاع.</p>
+<h2>Incremental Backup</h2>
+<h3>How It Works</h3>
+<p><strong>Incremental backup</strong> بينسخ <strong>بس اللي اتغيّر من آخر backup من أي نوع</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Backup Type</th>
+<th>What Is Stored</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sunday</td>
+<td>Full</td>
+<td>A, B, C, D, E</td>
+</tr>
+<tr>
+<td>Monday</td>
+<td>Incremental</td>
+<td>F (ملف جديد)</td>
+</tr>
+<tr>
+<td>Tuesday</td>
+<td>Incremental</td>
+<td>G (جديد)، C* (C معدّل)</td>
+</tr>
+<tr>
+<td>Wednesday</td>
+<td>Incremental</td>
+<td>H (جديد)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Sunday: Full (A,B,C,D,E)&quot;] --&gt; B[&quot;Monday: Incremental (F)&quot;]
+    B --&gt; C[&quot;Tuesday: Incremental (G, C*)&quot;]
+    C --&gt; D[&quot;Wednesday: Incremental (H)&quot;]
+</code></pre>
+<h3>Advantages and Disadvantages</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ميزة</td>
+<td>أسرع backup، وأصغر مساحة تخزين</td>
+</tr>
+<tr>
+<td>عيب</td>
+<td>أبطأ استرجاع. عشان تسترجع Wednesday، محتاج Sunday&#39;s full backup <strong>بالإضافة</strong> لـ Monday وTuesday وWednesday <strong>بالترتيب</strong>. لو أي حلقة من السلسلة ناقصة أو تالفة، السلسلة كلها بتنكسر</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+If Tuesday&#39;s incremental backup is corrupted, the entire chain breaks from that point forward, meaning Wednesday cannot be restored either, even though Wednesday&#39;s own backup file is perfectly intact. This single weakness is the main reason many organizations choose differential backups despite the extra storage cost.</p>
+</blockquote>
+<h2>Differential Backup</h2>
+<h3>How It Works</h3>
+<p><strong>Differential backup</strong> بينسخ <strong>كل حاجة اتغيّرت من آخر FULL backup</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Backup Type</th>
+<th>What Is Stored</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sunday</td>
+<td>Full</td>
+<td>A, B, C, D, E</td>
+</tr>
+<tr>
+<td>Monday</td>
+<td>Differential</td>
+<td>F</td>
+</tr>
+<tr>
+<td>Tuesday</td>
+<td>Differential</td>
+<td>F, G, C*</td>
+</tr>
+<tr>
+<td>Wednesday</td>
+<td>Differential</td>
+<td>F, G, C*, H (تراكمي)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Sunday: Full&quot;] --&gt; B[&quot;Monday: Differential (F)&quot;]
+    A --&gt; C[&quot;Tuesday: Differential (F, G, C*)&quot;]
+    A --&gt; D[&quot;Wednesday: Differential (F, G, C*, H)&quot;]
+</code></pre>
+<h3>Advantages and Disadvantages</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ميزة</td>
+<td>استرجاع أسرع من الـ incremental. محتاج بس الـ full backup <strong>بالإضافة</strong> لآخر differential</td>
+</tr>
+<tr>
+<td>عيب</td>
+<td>حجم الـ backup <strong>بيكبر كل يوم</strong> مع مرور الأسبوع، فبياخد مساحة ووقت أكتر</td>
+</tr>
+</tbody></table>
+<h2>Full Versus Incremental Versus Differential</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Full</th>
+<th>Incremental</th>
+<th>Differential</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Backup speed</strong></td>
+<td>الأبطأ</td>
+<td>الأسرع</td>
+<td>متوسط</td>
+</tr>
+<tr>
+<td><strong>Storage</strong></td>
+<td>الأكبر</td>
+<td>الأصغر</td>
+<td>متوسط</td>
+</tr>
+<tr>
+<td><strong>Restore speed</strong></td>
+<td>الأسرع</td>
+<td>الأبطأ</td>
+<td>متوسط</td>
+</tr>
+<tr>
+<td><strong>Restore needs</strong></td>
+<td>نسخة واحدة</td>
+<td>Full + كل الـ incrementals</td>
+<td>Full + آخر differential</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Incremental[&quot;Incremental chain to restore Wednesday&quot;]
+        A1[&quot;Full&quot;] --&gt; A2[&quot;Mon&quot;] --&gt; A3[&quot;Tue&quot;] --&gt; A4[&quot;Wed&quot;]
+    end
+    subgraph Differential[&quot;Differential, only two pieces needed&quot;]
+        B1[&quot;Full&quot;] --&gt; B2[&quot;Latest differential&quot;]
+    end
+</code></pre>
+<h2>Backup Best Practices: The 3-2-1 Rule</h2>
+<h3>The Classic Rule</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>3</strong></td>
+<td>نسخ من داتاك (الأصلية + نسختين backup)</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>نوعين مختلفين من وسائط التخزين</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>نسخة واحدة مخزّنة بره الموقع (off-site)، أو في منطقة تانية</td>
+</tr>
+</tbody></table>
+<h3>The Modern Version: 3-2-1-1-0</h3>
+<p>النسخة الحديثة: <strong>3-2-1-1-0</strong>:</p>
+<ul>
+<li>نسخة واحدة <strong>offline أو immutable</strong> (مش قابلة للتغيير أو الحذف، حتى من الـ administrator).</li>
+<li><strong>0 أخطاء</strong> بعد التحقق من الـ backup (backup verification).</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;3 copies&quot;] --&gt; F[&quot;3-2-1-1-0&quot;]
+    B[&quot;2 storage media types&quot;] --&gt; F
+    C[&quot;1 off-site copy&quot;] --&gt; F
+    D[&quot;1 offline/immutable copy&quot;] --&gt; F
+    E[&quot;0 errors after verification&quot;] --&gt; F
+</code></pre>
+<h3>RPO and RTO</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Full Name</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>RPO</strong></td>
+<td>Recovery Point Objective</td>
+<td>أقصى كمية داتا تقدر تتحمل خسارتها، بالوقت. backup يومي يدّي RPO لحد 24 ساعة</td>
+</tr>
+<tr>
+<td><strong>RTO</strong></td>
+<td>Recovery Time Objective</td>
+<td>أقصى وقت تقدر تتحمله وإنت واقف. بيحدد إزاي المفروض تسترجع بسرعة</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Last backup taken&quot;] --&gt;|&quot;RPO: max acceptable data loss&quot;| B[&quot;Incident occurs&quot;]
+    B --&gt;|&quot;RTO: max acceptable downtime&quot;| C[&quot;Service restored&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+RPO and RTO are business decisions, not purely technical ones. A daily backup schedule implies the business has accepted up to 24 hours of potential data loss as tolerable; if that is not acceptable, the backup frequency itself must change.</p>
+</blockquote>
+<h2>Backups Must Be Isolated</h2>
+<h3>Why Isolation Matters</h3>
+<p>الـ backups موجودة عشان تنقذك من الـ ransomware، لكن <strong>ممكن تتدمر بيه هو نفسه</strong>.</p>
+<p>الـ ransomware بينتشر عبر الشبكة ويدوّر على الـ backups عشان <strong>يشفّرها أو يمسحها الأول</strong>. بعض المؤسسات المصرية <strong>اتضربت بشدة</strong> لأن سيرفرات الـ backup بتاعتها كانت <strong>جوه نفس الشبكة المخترقة</strong>.</p>
+<p><strong>تخزين الـ backup لازم يكون في شبكة معزولة أو منفصلة.</strong></p>
+<h3>The Dilemma and Its Solution</h3>
+<p><strong>المعضلة:</strong> سيرفر الـ backup <strong>لازم يتصل بالشبكة</strong> عشان ينسخ الداتا. <strong>الحل:</strong> وصّله <strong>بس وقت نافذة الـ backup المجدولة</strong>، وبعدين افصله <strong>فوراً</strong>.</p>
+<p>بعض البيئات شديدة الحساسية (عسكرية، منشآت نووية) بتفضل <strong>مفصولة عن الإنترنت</strong> إلا وقت ما تحتاج تستقبل تحديثات.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Backup window opens&quot;] --&gt; B[&quot;Backup server connects, copies data&quot;]
+    B --&gt; C[&quot;Backup window closes&quot;]
+    C --&gt; D[&quot;Backup server disconnects immediately&quot;]
+</code></pre>
+<h3>The Risk Window</h3>
+<p><strong>الخطر أثناء الاتصال:</strong> نافذة الـ backup هي <strong>لحظة تعرّض</strong>. مهاجمين ماهرين <strong>استنوا جوه الشبكة</strong> لحد ما نافذة اتصال الـ backup تفتح، وبعدين عدّوا الـ backup files. <strong>راقب الشبكة بعناية أثناء النافذة دي</strong>.</p>
+<p>ترك الـ backup <strong>متصل بشكل دائم</strong> (اللي بعض المؤسسات بتعمله) <strong>بيلغي معظم قيمته</strong>.</p>
+<blockquote>
+<p>[!WARNING]
+A skilled attacker may wait days or weeks inside a network specifically for the backup connection window to open, then infect the backup files during that brief period. Network monitoring during the connection window is just as critical as the disconnect-after rule.</p>
+</blockquote>
+<h2>Reducing the Backup Window</h2>
+<h3>The Two-Stage Technique</h3>
+<p>تقنية ذكية: استخدام <strong>تخزين سريع</strong> أثناء نافذة الـ backup.</p>
+<ul>
+<li>اكتب الـ backup الأول على إعداد <strong>RAID سريع</strong> (مثلاً RAID 0، اللي هو speed-only)، بحيث النسخ يخلص في <strong>5 دقايق بدل 30</strong>.</li>
+<li><strong>افصل الشبكة فوراً</strong> بعد النسخ.</li>
+<li>بعد كده، <strong>offline</strong>، انقل الداتا لترتيب أأمن ومتكرر (مثلاً <strong>RAID 10</strong> أو <strong>RAID 6</strong>).</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Backup window opens&quot;] --&gt; B[&quot;Write fast to RAID 0: 5 minutes instead of 30&quot;]
+    B --&gt; C[&quot;Disconnect network immediately&quot;]
+    C --&gt; D[&quot;Offline: move data to safer RAID 10 or RAID 6&quot;]
+</code></pre>
+<p><strong>كل ما قلّ وقت اتصال سيرفر الـ backup، قلّت فرصة استهدافه.</strong></p>
+<blockquote>
+<p>[!TIP]
+This is a great point to mention in an interview because it shows you understand both RAID and backup security together, not just one of them in isolation. For the full comparison of RAID levels and the RAID-is-not-a-backup distinction, see the Redundancy, High Availability, and RAID file.</p>
+</blockquote>
+<h2>Verify That Backups Actually Work</h2>
+<p><strong>Backup فشل بصمت (silently) هو عديم الفايدة لحد ما تحتاجه.</strong></p>
+<h3>The Scenario</h3>
+<p>الـ backup بيشتغل كل يوم الساعة 6:00 مساءً. فريق الـ backup مش شغال 24/7، لكن الـ <strong>SOC شغال</strong>. نظام الـ backup بيبعت log زي <strong>&quot;Backup Successful&quot;</strong>.</p>
+<h3>The Detection Steps</h3>
+<ul>
+<li>ابعت للـ <strong>SIEM بس الـ logs اللازمة</strong>. نظام الـ backup ممكن ينتج ملايين logs في الساعة، وبعت الكل هيغرق الـ SIEM.</li>
+<li>اعمل <strong>rule مبنية على غياب log</strong>: لو مفيش &quot;Backup Successful&quot; log وصل بين <strong>5:55 و6:15 مساءً</strong>، أطلق alert اسمه <strong>&quot;Backup Failed&quot;</strong>.</li>
+<li>خلّي النافذة تبدأ شوية بدري وتخلص شوية متأخر، عشان تستوعب أي فرق توقيت بسيط.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Backup scheduled at 6:00 PM&quot;] --&gt; B[&quot;Monitoring window: 5:55 to 6:15 PM&quot;]
+    B --&gt; C{&quot;&#39;Backup Successful&#39; log received in window?&quot;}
+    C --&gt;|&quot;Yes&quot;| D[&quot;No alert, normal&quot;]
+    C --&gt;|&quot;No&quot;| E[&quot;Alert: Backup Failed&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+This &quot;expected event did NOT happen&quot; type of rule is very useful in SOC work generally, not just for backups. It is a distinct detection pattern from the usual &quot;a bad event DID happen&quot; alert logic, and worth naming explicitly in an interview.</p>
+</blockquote>
+<h2>Encryption, Regulation, and Reputation</h2>
+<h3>Encrypt Data at Rest</h3>
+<p>شفّر الداتا at rest. لو مهاجمين سرقوا ملفات مشفرة، <strong>مش هيقدروا يقروها</strong>.</p>
+<h3>GDPR</h3>
+<p>ليه تصرف ملايين على الأمان والـ backups؟ <strong>بسبب تكلفة الفشل</strong>.</p>
+<p><strong>GDPR</strong> (لائحة حماية البيانات الأوروبية) بتسمح بغرامات <strong>تصل لـ 4% من الإيراد السنوي العالمي للشركة</strong> (أو <strong>20 مليون يورو</strong>، أيهما أعلى) على الانتهاكات الجسيمة. لشركة بتكسب مليارات، <strong>ده غرامة ضخمة جداً</strong>.</p>
+<h3>Egypt&#39;s Personal Data Protection Law</h3>
+<p><strong>قانون حماية البيانات الشخصية المصري (القانون رقم 151 لسنة 2020)</strong> كمان بيحدد <strong>التزامات</strong> على إزاي المؤسسات المفروض تحمي البيانات الشخصية.</p>
+<h3>Reputation Damage</h3>
+<p><strong>الضرر السمعي ممكن يكلّف أكتر من الغرامة نفسها</strong>. العملاء والبنوك والشركاء بيفقدوا الثقة، وبعض الشركات لازم تدفع تعويضات. المؤسسات الكبيرة كمان محتاجة <strong>شهادات دولية</strong> عشان تشتغل مع شركاء عالميين، والشهادات دي بتتطلب <strong>controls أمنية قوية</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Data breach occurs&quot;] --&gt; B[&quot;Regulatory fine: GDPR up to 4% global revenue or €20M&quot;]
+    A --&gt; C[&quot;Egypt PDPL obligations and penalties&quot;]
+    A --&gt; D[&quot;Reputation damage: lost trust, compensation&quot;]
+    A --&gt; E[&quot;Loss of international certifications and partnerships&quot;]
+</code></pre>
+<p><strong>ببساطة: ميزانية الأمان صغيرة مقارنة بتكلفة الاختراق.</strong></p>
+<blockquote>
+<p>[!IMPORTANT]
+This connects directly back to the legal dimension of double extortion covered in Ransomware and the LockBit Case Study: a ransomware group publishing stolen customer data is not just a technical incident, it is the trigger that converts a breach into regulatory fines, compensation claims, and lost certifications all at once.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Builds and monitors &quot;expected event did not happen&quot; alert rules for backup failures as part of daily operations</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Testing whether backup servers are genuinely isolated is a standard objective in internal ransomware-resilience assessments</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>RPO/RTO definitions, the 3-2-1-1-0 rule, and regulatory compliance (GDPR, Egypt PDPL) are core GRC responsibilities</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud-native backup services implement immutable storage and geographic distribution as built-in features</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Backup</td>
+<td>A copy of data stored elsewhere, enabling restoration after loss</td>
+</tr>
+<tr>
+<td>Full Backup</td>
+<td>A complete copy of all data, fastest to restore but largest and slowest to create</td>
+</tr>
+<tr>
+<td>Incremental Backup</td>
+<td>A backup of only what changed since the last backup of any type</td>
+</tr>
+<tr>
+<td>Differential Backup</td>
+<td>A backup of everything changed since the last full backup, growing daily</td>
+</tr>
+<tr>
+<td>3-2-1 Rule</td>
+<td>Three copies of data, on two media types, with one copy off-site</td>
+</tr>
+<tr>
+<td>3-2-1-1-0</td>
+<td>The modern extension adding one offline/immutable copy and zero verification errors</td>
+</tr>
+<tr>
+<td>RPO</td>
+<td>Recovery Point Objective, the maximum tolerable data loss, measured in time</td>
+</tr>
+<tr>
+<td>RTO</td>
+<td>Recovery Time Objective, the maximum tolerable downtime</td>
+</tr>
+<tr>
+<td>Immutable Backup</td>
+<td>A backup that cannot be altered or deleted, even by an administrator</td>
+</tr>
+<tr>
+<td>GDPR</td>
+<td>The European Union&#39;s General Data Protection Regulation</td>
+</tr>
+<tr>
+<td>Egypt PDPL</td>
+<td>Egypt&#39;s Personal Data Protection Law, Law No. 151 of 2020</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A backup restores data lost to deletion, theft, ransomware, corruption, or disaster.</strong></li>
+<li><strong>Full backups are simplest to restore but costliest to create:</strong> بيستخدموا بس للأنظمة الأكتر أهمية غالباً.</li>
+<li><strong>Incremental backups are fastest to make but slowest and most fragile to restore:</strong> سلسلة كاملة لازم تكون سليمة.</li>
+<li><strong>Differential backups balance speed and restore simplicity:</strong> لكن حجمهم بيكبر كل يوم.</li>
+<li><strong>The 3-2-1 rule, extended to 3-2-1-1-0, adds immutability and verification:</strong> نسخة offline محصّنة وصفر أخطاء.</li>
+<li><strong>RPO and RTO translate backup strategy into business tolerance for loss and downtime.</strong></li>
+<li><strong>Backups must be isolated, connected only during the scheduled window:</strong> الترك الدائم بيلغي قيمتهم كطبقة حماية مستقلة.</li>
+<li><strong>Fast RAID can shrink the exposure window, then data moves offline to safer storage.</strong></li>
+<li><strong>Silent backup failure is as dangerous as no backup:</strong> &quot;expected event did not happen&quot; rules بتحل المشكلة دي.</li>
+<li><strong>The real cost of a breach is regulatory, reputational, and contractual, not just technical:</strong> GDPR، Egypt PDPL، وفقدان الثقة والشهادات الدولية.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Backup Strategies and Data Recovery</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>Redundancy, High Availability, and RAID</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand the three types of backups and how to compare them, learn the 3-2-1 rule (and its modern version, 3-2-1-1-0) and the concepts of RPO and RTO, understand why backups must be isolated from the network and how to shrink the exposure window, learn how to verify that a backup actually worked, and finally understand the real legal and reputational cost of failing to protect data.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define a <strong>backup</strong> and explain its purpose across deletion, theft, ransomware, corruption, and disaster scenarios.</li>
+<li>Compare <strong>full</strong>, <strong>incremental</strong>, and <strong>differential</strong> backups by speed, storage, and restore complexity.</li>
+<li>Apply the <strong>3-2-1 rule</strong> and its modern extension <strong>3-2-1-1-0</strong>, and define <strong>RPO</strong> and <strong>RTO</strong>.</li>
+<li>Explain why backups must be <strong>isolated</strong> from the network, and describe the connect-only-during-window solution.</li>
+<li>Describe a technique for <strong>reducing the backup window</strong> using fast RAID storage.</li>
+<li>Design a <strong>SIEM rule</strong> that detects a failed backup through the absence of an expected log.</li>
+<li>Explain the <strong>regulatory and reputational cost</strong> of a breach, including GDPR and Egypt&#39;s Personal Data Protection Law.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#incremental-backup">Incremental Backup</a><ul>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#how-it-works">How It Works</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#advantages-and-disadvantages">Advantages and Disadvantages</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#differential-backup">Differential Backup</a><ul>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#how-it-works-1">How It Works</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#advantages-and-disadvantages-1">Advantages and Disadvantages</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#full-versus-incremental-versus-differential">Full Versus Incremental Versus Differential</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#backup-best-practices-the-3-2-1-rule">Backup Best Practices: The 3-2-1 Rule</a><ul>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#the-classic-rule">The Classic Rule</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#the-modern-version-3-2-1-1-0">The Modern Version: 3-2-1-1-0</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#rpo-and-rto">RPO and RTO</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#backups-must-be-isolated">Backups Must Be Isolated</a><ul>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#why-isolation-matters">Why Isolation Matters</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#the-dilemma-and-its-solution">The Dilemma and Its Solution</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#the-risk-window">The Risk Window</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#reducing-the-backup-window">Reducing the Backup Window</a><ul>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#the-two-stage-technique">The Two-Stage Technique</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#verify-that-backups-actually-work">Verify That Backups Actually Work</a><ul>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#the-scenario">The Scenario</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#the-detection-steps">The Detection Steps</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#encryption-regulation-and-reputation">Encryption, Regulation, and Reputation</a><ul>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#encrypt-data-at-rest">Encrypt Data at Rest</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#gdpr">GDPR</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#egypts-personal-data-protection-law">Egypt&#39;s Personal Data Protection Law</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#reputation-damage">Reputation Damage</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/backup-strategies-and-data-recovery/#summary">Summary</a></li>
+</ul>
+<h2>What Is a Backup</h2>
+<h3>Core Definition</h3>
+<p>A <strong>Backup</strong> is a copy of your data stored somewhere else, so you can <strong>restore it</strong> after deletion, theft, encryption by ransomware, corruption, or a disaster.</p>
+<h3>Full Backup</h3>
+<p><strong>Full backup (image backup)</strong>: a complete copy of everything, or a snapshot of the entire system, similar to how a virtual machine snapshot captures the machine exactly as it is. If you restore the image, you get <strong>the same computer with all its data</strong>.</p>
+<pre><code class="language-text">Source: [File A][File B][File C][File D][File E]
+Backup: [File A][File B][File C][File D][File E]  &lt;- everything copied
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Advantage</td>
+<td>The simplest and fastest to restore</td>
+</tr>
+<tr>
+<td>Disadvantage</td>
+<td>Needs the most space and time, and costs the most</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Full Backup&quot;] --&gt; B[&quot;Copies every file completely&quot;]
+    B --&gt; C[&quot;Restore: fastest, single backup needed&quot;]
+    B --&gt; D[&quot;Cost: largest storage, longest backup time&quot;]
+</code></pre>
+<p>Organizations usually run full backups <strong>only for their most important systems</strong>, because of the cost, the storage space, and restore-time constraints.</p>
+<h2>Incremental Backup</h2>
+<h3>How It Works</h3>
+<p>An <strong>Incremental backup</strong> copies <strong>only what has changed since the last backup of any type</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Backup Type</th>
+<th>What Is Stored</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sunday</td>
+<td>Full</td>
+<td>A, B, C, D, E</td>
+</tr>
+<tr>
+<td>Monday</td>
+<td>Incremental</td>
+<td>F (new file)</td>
+</tr>
+<tr>
+<td>Tuesday</td>
+<td>Incremental</td>
+<td>G (new), C* (C modified)</td>
+</tr>
+<tr>
+<td>Wednesday</td>
+<td>Incremental</td>
+<td>H (new)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Sunday: Full (A,B,C,D,E)&quot;] --&gt; B[&quot;Monday: Incremental (F)&quot;]
+    B --&gt; C[&quot;Tuesday: Incremental (G, C*)&quot;]
+    C --&gt; D[&quot;Wednesday: Incremental (H)&quot;]
+</code></pre>
+<h3>Advantages and Disadvantages</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Advantage</td>
+<td>The fastest backup, and the smallest storage footprint</td>
+</tr>
+<tr>
+<td>Disadvantage</td>
+<td>The slowest restore. To restore Wednesday, you need Sunday&#39;s full backup <strong>plus</strong> Monday, Tuesday, and Wednesday <strong>in order</strong>. If any link in the chain is missing or corrupted, the whole chain breaks</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+If Tuesday&#39;s incremental backup is corrupted, the entire chain breaks from that point forward, meaning Wednesday cannot be restored either, even though Wednesday&#39;s own backup file is perfectly intact. This single weakness is the main reason many organizations choose differential backups despite the extra storage cost.</p>
+</blockquote>
+<h2>Differential Backup</h2>
+<h3>How It Works</h3>
+<p>A <strong>Differential backup</strong> copies <strong>everything that has changed since the last FULL backup</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Backup Type</th>
+<th>What Is Stored</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sunday</td>
+<td>Full</td>
+<td>A, B, C, D, E</td>
+</tr>
+<tr>
+<td>Monday</td>
+<td>Differential</td>
+<td>F</td>
+</tr>
+<tr>
+<td>Tuesday</td>
+<td>Differential</td>
+<td>F, G, C*</td>
+</tr>
+<tr>
+<td>Wednesday</td>
+<td>Differential</td>
+<td>F, G, C*, H (cumulative)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Sunday: Full&quot;] --&gt; B[&quot;Monday: Differential (F)&quot;]
+    A --&gt; C[&quot;Tuesday: Differential (F, G, C*)&quot;]
+    A --&gt; D[&quot;Wednesday: Differential (F, G, C*, H)&quot;]
+</code></pre>
+<h3>Advantages and Disadvantages</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Advantage</td>
+<td>Faster restore than incremental. You only need the full backup <strong>plus</strong> the latest differential</td>
+</tr>
+<tr>
+<td>Disadvantage</td>
+<td>The backup size <strong>grows every day</strong> as the week goes on, so it takes more space and time</td>
+</tr>
+</tbody></table>
+<h2>Full Versus Incremental Versus Differential</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Full</th>
+<th>Incremental</th>
+<th>Differential</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Backup speed</strong></td>
+<td>Slowest</td>
+<td>Fastest</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>Storage</strong></td>
+<td>Largest</td>
+<td>Smallest</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>Restore speed</strong></td>
+<td>Fastest</td>
+<td>Slowest</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>Restore needs</strong></td>
+<td>A single copy</td>
+<td>Full + all the incrementals</td>
+<td>Full + the latest differential</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Incremental[&quot;Incremental chain to restore Wednesday&quot;]
+        A1[&quot;Full&quot;] --&gt; A2[&quot;Mon&quot;] --&gt; A3[&quot;Tue&quot;] --&gt; A4[&quot;Wed&quot;]
+    end
+    subgraph Differential[&quot;Differential, only two pieces needed&quot;]
+        B1[&quot;Full&quot;] --&gt; B2[&quot;Latest differential&quot;]
+    end
+</code></pre>
+<h2>Backup Best Practices: The 3-2-1 Rule</h2>
+<h3>The Classic Rule</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>3</strong></td>
+<td>Copies of your data (the original + two backup copies)</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Two different types of storage media</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>One copy stored off-site, or in another region</td>
+</tr>
+</tbody></table>
+<h3>The Modern Version: 3-2-1-1-0</h3>
+<p>The modern version: <strong>3-2-1-1-0</strong>:</p>
+<ul>
+<li>One copy that is <strong>offline or immutable</strong> (can&#39;t be changed or deleted, not even by the administrator).</li>
+<li><strong>0 errors</strong> after backup verification.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;3 copies&quot;] --&gt; F[&quot;3-2-1-1-0&quot;]
+    B[&quot;2 storage media types&quot;] --&gt; F
+    C[&quot;1 off-site copy&quot;] --&gt; F
+    D[&quot;1 offline/immutable copy&quot;] --&gt; F
+    E[&quot;0 errors after verification&quot;] --&gt; F
+</code></pre>
+<h3>RPO and RTO</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Full Name</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>RPO</strong></td>
+<td>Recovery Point Objective</td>
+<td>The maximum amount of data you can afford to lose, measured in time. A daily backup gives an RPO of up to 24 hours</td>
+</tr>
+<tr>
+<td><strong>RTO</strong></td>
+<td>Recovery Time Objective</td>
+<td>The maximum amount of downtime you can tolerate. It determines how quickly you need to restore</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Last backup taken&quot;] --&gt;|&quot;RPO: max acceptable data loss&quot;| B[&quot;Incident occurs&quot;]
+    B --&gt;|&quot;RTO: max acceptable downtime&quot;| C[&quot;Service restored&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+RPO and RTO are business decisions, not purely technical ones. A daily backup schedule implies the business has accepted up to 24 hours of potential data loss as tolerable; if that is not acceptable, the backup frequency itself must change.</p>
+</blockquote>
+<h2>Backups Must Be Isolated</h2>
+<h3>Why Isolation Matters</h3>
+<p>Backups exist to save you from ransomware, but <strong>they can be destroyed by it too</strong>.</p>
+<p>Ransomware spreads across the network and looks for backups so it can <strong>encrypt or wipe them first</strong>. Some Egyptian organizations <strong>were hit hard</strong> because their backup servers were <strong>inside the same compromised network</strong>.</p>
+<p><strong>Backup storage must be on an isolated or separate network.</strong></p>
+<h3>The Dilemma and Its Solution</h3>
+<p><strong>The dilemma:</strong> the backup server <strong>has to connect to the network</strong> to copy the data. <strong>The solution:</strong> connect it <strong>only during the scheduled backup window</strong>, and then disconnect it <strong>immediately</strong>.</p>
+<p>Some highly sensitive environments (military, nuclear facilities) remain <strong>disconnected from the internet</strong> except when they need to receive updates.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Backup window opens&quot;] --&gt; B[&quot;Backup server connects, copies data&quot;]
+    B --&gt; C[&quot;Backup window closes&quot;]
+    C --&gt; D[&quot;Backup server disconnects immediately&quot;]
+</code></pre>
+<h3>The Risk Window</h3>
+<p><strong>The risk during the connection:</strong> the backup window is <strong>a moment of exposure</strong>. Skilled attackers have <strong>waited inside the network</strong> until the backup connection window opened, and then infected the backup files. <strong>Monitor the network carefully during that window</strong>.</p>
+<p>Leaving the backup <strong>permanently connected</strong> (which some organizations do) <strong>cancels out most of its value</strong>.</p>
+<blockquote>
+<p>[!WARNING]
+A skilled attacker may wait days or weeks inside a network specifically for the backup connection window to open, then infect the backup files during that brief period. Network monitoring during the connection window is just as critical as the disconnect-after rule.</p>
+</blockquote>
+<h2>Reducing the Backup Window</h2>
+<h3>The Two-Stage Technique</h3>
+<p>A clever technique: using <strong>fast storage</strong> during the backup window.</p>
+<ul>
+<li>Write the backup first to a <strong>fast RAID</strong> setup (for example, RAID 0, which is speed-only), so the copy finishes in <strong>5 minutes instead of 30</strong>.</li>
+<li><strong>Disconnect the network immediately</strong> after copying.</li>
+<li>Then, <strong>offline</strong>, move the data to a safer, redundant arrangement (for example, <strong>RAID 10</strong> or <strong>RAID 6</strong>).</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Backup window opens&quot;] --&gt; B[&quot;Write fast to RAID 0: 5 minutes instead of 30&quot;]
+    B --&gt; C[&quot;Disconnect network immediately&quot;]
+    C --&gt; D[&quot;Offline: move data to safer RAID 10 or RAID 6&quot;]
+</code></pre>
+<p><strong>The shorter the backup server stays connected, the lower the chance of it being targeted.</strong></p>
+<blockquote>
+<p>[!TIP]
+This is a great point to mention in an interview because it shows you understand both RAID and backup security together, not just one of them in isolation. For the full comparison of RAID levels and the RAID-is-not-a-backup distinction, see the Redundancy, High Availability, and RAID file.</p>
+</blockquote>
+<h2>Verify That Backups Actually Work</h2>
+<p><strong>A backup that failed silently is useless, until the moment you need it.</strong></p>
+<h3>The Scenario</h3>
+<p>The backup runs every day at 6:00 PM. The backup team doesn&#39;t work 24/7, but the <strong>SOC does</strong>. The backup system sends a log such as <strong>&quot;Backup Successful&quot;</strong>.</p>
+<h3>The Detection Steps</h3>
+<ul>
+<li>Send the <strong>SIEM only the logs it needs</strong>. The backup system can produce millions of logs per hour, and sending all of them would flood the SIEM.</li>
+<li>Create a <strong>rule based on the absence of a log</strong>: if no &quot;Backup Successful&quot; log arrives between <strong>5:55 and 6:15 PM</strong>, fire an alert called <strong>&quot;Backup Failed&quot;</strong>.</li>
+<li>Make the window start a little early and end a little late, to absorb any small timing differences.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Backup scheduled at 6:00 PM&quot;] --&gt; B[&quot;Monitoring window: 5:55 to 6:15 PM&quot;]
+    B --&gt; C{&quot;&#39;Backup Successful&#39; log received in window?&quot;}
+    C --&gt;|&quot;Yes&quot;| D[&quot;No alert, normal&quot;]
+    C --&gt;|&quot;No&quot;| E[&quot;Alert: Backup Failed&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+This &quot;expected event did NOT happen&quot; type of rule is very useful in SOC work generally, not just for backups. It is a distinct detection pattern from the usual &quot;a bad event DID happen&quot; alert logic, and worth naming explicitly in an interview.</p>
+</blockquote>
+<h2>Encryption, Regulation, and Reputation</h2>
+<h3>Encrypt Data at Rest</h3>
+<p>Encrypt data at rest. If attackers steal encrypted files, <strong>they won&#39;t be able to read them</strong>.</p>
+<h3>GDPR</h3>
+<p>Why spend millions on security and backups? <strong>Because of the cost of failure</strong>.</p>
+<p><strong>GDPR</strong> (the European data protection regulation) allows fines <strong>of up to 4% of the company&#39;s annual global revenue</strong> (or <strong>€20 million</strong>, whichever is higher) for serious violations. For a company earning billions, <strong>that&#39;s an enormous fine</strong>.</p>
+<h3>Egypt&#39;s Personal Data Protection Law</h3>
+<p><strong>Egypt&#39;s Personal Data Protection Law (Law No. 151 of 2020)</strong> also sets <strong>obligations</strong> on how organizations must protect personal data.</p>
+<h3>Reputation Damage</h3>
+<p><strong>Reputational damage can cost more than the fine itself</strong>. Customers, banks, and partners lose trust, and some companies have to pay compensation. Large organizations also need <strong>international certifications</strong> to work with global partners, and those certifications require <strong>strong security controls</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Data breach occurs&quot;] --&gt; B[&quot;Regulatory fine: GDPR up to 4% global revenue or €20M&quot;]
+    A --&gt; C[&quot;Egypt PDPL obligations and penalties&quot;]
+    A --&gt; D[&quot;Reputation damage: lost trust, compensation&quot;]
+    A --&gt; E[&quot;Loss of international certifications and partnerships&quot;]
+</code></pre>
+<p><strong>Simply put: the security budget is small compared to the cost of a breach.</strong></p>
+<blockquote>
+<p>[!IMPORTANT]
+This connects directly back to the legal dimension of double extortion covered in Ransomware and the LockBit Case Study: a ransomware group publishing stolen customer data is not just a technical incident, it is the trigger that converts a breach into regulatory fines, compensation claims, and lost certifications all at once.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Builds and monitors &quot;expected event did not happen&quot; alert rules for backup failures as part of daily operations</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Testing whether backup servers are genuinely isolated is a standard objective in internal ransomware-resilience assessments</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>RPO/RTO definitions, the 3-2-1-1-0 rule, and regulatory compliance (GDPR, Egypt PDPL) are core GRC responsibilities</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud-native backup services implement immutable storage and geographic distribution as built-in features</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Backup</td>
+<td>A copy of data stored elsewhere, enabling restoration after loss</td>
+</tr>
+<tr>
+<td>Full Backup</td>
+<td>A complete copy of all data, fastest to restore but largest and slowest to create</td>
+</tr>
+<tr>
+<td>Incremental Backup</td>
+<td>A backup of only what changed since the last backup of any type</td>
+</tr>
+<tr>
+<td>Differential Backup</td>
+<td>A backup of everything changed since the last full backup, growing daily</td>
+</tr>
+<tr>
+<td>3-2-1 Rule</td>
+<td>Three copies of data, on two media types, with one copy off-site</td>
+</tr>
+<tr>
+<td>3-2-1-1-0</td>
+<td>The modern extension adding one offline/immutable copy and zero verification errors</td>
+</tr>
+<tr>
+<td>RPO</td>
+<td>Recovery Point Objective, the maximum tolerable data loss, measured in time</td>
+</tr>
+<tr>
+<td>RTO</td>
+<td>Recovery Time Objective, the maximum tolerable downtime</td>
+</tr>
+<tr>
+<td>Immutable Backup</td>
+<td>A backup that cannot be altered or deleted, even by an administrator</td>
+</tr>
+<tr>
+<td>GDPR</td>
+<td>The European Union&#39;s General Data Protection Regulation</td>
+</tr>
+<tr>
+<td>Egypt PDPL</td>
+<td>Egypt&#39;s Personal Data Protection Law, Law No. 151 of 2020</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A backup restores data lost to deletion, theft, ransomware, corruption, or disaster.</strong></li>
+<li><strong>Full backups are simplest to restore but costliest to create:</strong> they&#39;re usually used only for the most important systems.</li>
+<li><strong>Incremental backups are fastest to make but slowest and most fragile to restore:</strong> the entire chain has to be intact.</li>
+<li><strong>Differential backups balance speed and restore simplicity:</strong> but they grow larger every day.</li>
+<li><strong>The 3-2-1 rule, extended to 3-2-1-1-0, adds immutability and verification:</strong> a protected offline copy and zero errors.</li>
+<li><strong>RPO and RTO translate backup strategy into business tolerance for loss and downtime.</strong></li>
+<li><strong>Backups must be isolated, connected only during the scheduled window:</strong> leaving them permanently connected cancels their value as an independent layer of protection.</li>
+<li><strong>Fast RAID can shrink the exposure window, then data moves offline to safer storage.</strong></li>
+<li><strong>Silent backup failure is as dangerous as no backup:</strong> &quot;expected event did not happen&quot; rules solve this problem.</li>
+<li><strong>The real cost of a breach is regulatory, reputational, and contractual, not just technical:</strong> GDPR, Egypt PDPL, and the loss of trust and international certifications.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/redundancy-high-availability-and-raid/"><small>Previous</small>Redundancy, High Availability &amp; RAID</a>
+        <a class="next" href="notes/essentials/interview-questions-review-ransomware-and-backup-resilience/"><small>Next</small>Interview Questions Review — Ransomware &amp; Backup Resilience</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

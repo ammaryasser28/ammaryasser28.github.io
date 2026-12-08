@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DLP Tools &amp; SIEM Integration | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how DLP tools detect sensitive data and act on it, how DNS security tools categorize websites and block them or alert you about them,…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/dlp-tools-and-siem-integration/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/dlp-tools-and-siem-integration/">
+<meta property="og:title" content="DLP Tools &amp; SIEM Integration | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how DLP tools detect sensitive data and act on it, how DNS security tools categorize websites and block them or alert you about them,…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/dlp-tools-and-siem-integration.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DLP Tools &amp; SIEM Integration, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"DLP Tools & SIEM Integration","description":"You'll understand how DLP tools detect sensitive data and act on it, how DNS security tools categorize websites and block them or alert you about them,…","url":"https://ammaryasser28.github.io/notes/essentials/dlp-tools-and-siem-integration/","image":"https://ammaryasser28.github.io/og/essentials/dlp-tools-and-siem-integration.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-10-18"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"DLP Tools & SIEM Integration","item":"https://ammaryasser28.github.io/notes/essentials/dlp-tools-and-siem-integration/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">DLP Tools &amp; SIEM Integration</li></ol></nav>
+      <header class="note-head"><h1>DLP Tools &amp; SIEM Integration</h1>
+        <p class="meta">Cybersecurity Essentials · Data Loss Prevention &amp; Exfiltration · Note 45 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DLP Tools and SIEM Integration</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Data Loss Fundamentals and DLP Operations</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي أدوات الـ DLP بتكتشف الداتا الحساسة وبتتصرف معاها، وإزاي أدوات أمان الـ DNS بتصنّف المواقع وبتحجبها أو تنبّهك عنها، وليه مركزية الـ SIEM أهم من البحث المباشر في كل أداة أمنية، وإيه الفرق العملي بين SIEM وEDR.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what a <strong>DLP solution</strong> monitors, where it runs, and how policies decide its actions.</li>
+<li>List the detection methods DLP tools use: <strong>keywords</strong>, <strong>pattern matching</strong>, <strong>document fingerprinting</strong>, and <strong>classification labels</strong>.</li>
+<li>Explain how <strong>DNS security servers</strong> categorize domains, and the trade-offs between blocking a category and alerting on it.</li>
+<li>Explain, with five concrete reasons, why organizations route DNS logs through a <strong>SIEM</strong> instead of searching the DNS server directly.</li>
+<li>Differentiate between <strong>SIEM</strong> and <strong>EDR</strong>, and describe the typical workflow that moves between them.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#how-dlp-detects-sensitive-data-and-what-it-does">How DLP Detects Sensitive Data and What It Does</a><ul>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#detection-methods">Detection Methods</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#actions-it-can-take">Actions It Can Take</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#tuning-matters">Tuning Matters</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#dns-security-servers-and-website-categories">DNS Security Servers and Website Categories</a><ul>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#every-visit-starts-with-dns">Every Visit Starts with DNS</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#how-categorization-works">How Categorization Works</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#why-a-dedicated-appliance">Why a Dedicated Appliance</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#acting-on-categories-blocking-and-alerts">Acting on Categories: Blocking and Alerts</a><ul>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#two-ways-to-use-categories">Two Ways to Use Categories</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#why-not-just-block-everything">Why Not Just Block Everything</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#why-use-a-siem-instead-of-searching-the-dns-server-directly">Why Use a SIEM Instead of Searching the DNS Server Directly</a><ul>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#five-reasons">Five Reasons</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#a-realistic-scenario">A Realistic Scenario</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#siem-versus-edr">SIEM Versus EDR</a><ul>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#what-each-one-does">What Each One Does</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#typical-workflow">Typical Workflow</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#why-not-send-everything-from-edr-to-the-siem">Why Not Send Everything from EDR to the SIEM</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#sysmon">Sysmon</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#summary">Summary</a></li>
+</ul>
+<h2>DLP Tools</h2>
+<h3>What a DLP Solution Does</h3>
+<p>حل <strong>Data Loss Prevention</strong> بيراقب ويكتشف، وممكن <strong>يمنع نقل الداتا الحساسة</strong> بشكل غير مصرح بيه.</p>
+<h3>Channels and Where It Runs</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Coverage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>القنوات اللي بيراقبها</td>
+<td>الإيميل، رفع الملفات على الويب، خدمات الـ cloud، الوسائط القابلة للإزالة (USB)، الطباعة، والمراسلة</td>
+</tr>
+<tr>
+<td>أماكن تشغيله</td>
+<td>على الشبكة، على الـ endpoints (اللابتوبات)، وفي تطبيقات الـ cloud</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;DLP Solution&quot;] --&gt; B[&quot;Channels: email, web uploads, cloud, USB, printing, messaging&quot;]
+    A --&gt; C[&quot;Runs on: network, endpoints, cloud applications&quot;]
+</code></pre>
+<h3>Policies and SIEM Integration</h3>
+<p><strong>الـ policies</strong> هي القواعد اللي بتحدد إيه اللي حساس وإيه الإجراء المناسب. <strong>التصنيف (classification) شرط أساسي</strong>: الـ policies بتعتمد على معرفة إيه اللي حساس أصلاً (شرحناه بالتفصيل في ملف Data Loss Fundamentals and DLP Operations).</p>
+<p><strong>تكامل الـ SIEM</strong>: alerts الـ DLP بتظهر في الـ SIEM بتاعك. الـ logs غالباً محتاجة <strong>parsing</strong>، يعني تحويل الرسائل الخام لصيغة قابلة للقراءة عشان الـ Tier 1 analysts يفهموا إيه اللي أداة الـ DLP بتبلّغ عنه.</p>
+<blockquote>
+<p>[!NOTE]
+This connects directly to the asset and data classification work covered in the previous file. Without classification, a DLP policy has nothing concrete to check against.</p>
+</blockquote>
+<h2>How DLP Detects Sensitive Data and What It Does</h2>
+<h3>Detection Methods</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How It Works</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Keywords and dictionaries</strong></td>
+<td>كلمات زي &quot;confidential&quot;</td>
+</tr>
+<tr>
+<td><strong>Pattern matching (regular expressions)</strong></td>
+<td>بنيات زي أرقام كروت الائتمان أو أرقام الهوية الوطنية</td>
+</tr>
+<tr>
+<td><strong>Document fingerprinting</strong></td>
+<td>توقيع فريد (unique signature) لمستند حساس محدد، بحيث حتى <strong>أجزاء منه</strong> بتتعرف عليها الأداة</td>
+</tr>
+<tr>
+<td><strong>Classification labels</strong></td>
+<td>ملفات متوسمة مسبقاً زي &quot;Restricted&quot;</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Sensitive data detection&quot;] --&gt; B[&quot;Keywords and dictionaries&quot;]
+    A --&gt; C[&quot;Pattern matching (regex)&quot;]
+    A --&gt; D[&quot;Document fingerprinting&quot;]
+    A --&gt; E[&quot;Classification labels&quot;]
+</code></pre>
+<h3>Actions It Can Take</h3>
+<ul>
+<li>Alert فقط.</li>
+<li>Block النقل.</li>
+<li>Quarantine الملف.</li>
+<li>Encrypt الملف.</li>
+<li>يحذّر المستخدم ويطلب <strong>سبب عمل (business reason)</strong>.</li>
+</ul>
+<h3>Tuning Matters</h3>
+<p><strong>ضبط الدقة (tuning) مهم جداً</strong>. policy <strong>صارمة جداً</strong> بتغرق الـ analysts بـ false positives، وpolicy <strong>فضفاضة جداً</strong> بتفوّت تسريبات حقيقية.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Too strict policy&quot;] --&gt; B[&quot;Floods analysts with false positives&quot;]
+    C[&quot;Too loose policy&quot;] --&gt; D[&quot;Misses real leaks&quot;]
+    E[&quot;Well-tuned policy&quot;] --&gt; F[&quot;Balanced detection&quot;]
+</code></pre>
+<h2>DNS Security Servers and Website Categories</h2>
+<h3>Every Visit Starts with DNS</h3>
+<p>كل زيارة لموقع <strong>بتبدأ بـ DNS query</strong>. سيرفر أمان DNS (زي <strong>Infoblox</strong>) يقدر يشوف <strong>كل domain</strong> كل جهاز في الشركة بيستعلم عنه.</p>
+<h3>How Categorization Works</h3>
+<p>كتير من منتجات أمان الـ DNS بتصنّف الـ domains كمان. كل log يقدر يوضح اسم الـ domain (الـ query) وفئته (category)، مثلاً <strong>file sharing</strong>، <strong>crypto mining</strong>، أو <strong>malware</strong>.</p>
+<p>قواعد بيانات الـ category بتُبنى من المزودين (vendors)، غالباً أوتوماتيكياً عن طريق scripts بتفحص المواقع وتطابق أنماط. بعض مزودي الـ firewalls، زي <strong>Fortinet</strong>، معروفين بقواعد بيانات تصنيف قوية جداً.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Device makes DNS query&quot;] --&gt; B[&quot;DNS security server&quot;]
+    B --&gt; C[&quot;Categorizes domain: file sharing, crypto mining, malware, etc.&quot;]
+    C --&gt; D[&quot;Logged with domain name and category&quot;]
+</code></pre>
+<h3>Why a Dedicated Appliance</h3>
+<p>الشركات الكبيرة غالباً بتستخدم <strong>جهاز DNS security مخصص</strong>، منفصل عن الـ firewall، لأن <strong>عدد استعلامات الـ domain كبير جداً</strong> على إن الـ firewall يتعامل معاه بكفاءة.</p>
+<blockquote>
+<p>[!NOTE]
+This DNS categorization approach is conceptually related to the DNS sinkhole technique covered in the Network Security Architecture module, but the goal here is broader: monitoring and classifying all DNS activity, not just blocking a specific known-malicious domain list.</p>
+</blockquote>
+<h2>Acting on Categories: Blocking and Alerts</h2>
+<h3>Two Ways to Use Categories</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How It Works</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Block at the DNS server</strong></td>
+<td>تقول للسيرفر ماتردش على queries لفئة معينة (زي file sharing أو crypto mining). المستخدم مايقدرش يوصل للموقع خالص. ده شبيه بالـ DNS sinkhole</td>
+</tr>
+<tr>
+<td><strong>Alert in the SIEM</strong></td>
+<td>تعمل rule بتقول لو DNS log وصل بـ category = file sharing، أطلق alert</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;DNS query categorized&quot;] --&gt; B{&quot;Action type&quot;}
+    B --&gt;|&quot;Block&quot;| C[&quot;DNS server refuses to resolve, access impossible&quot;]
+    B --&gt;|&quot;Alert&quot;| D[&quot;SIEM rule fires, analyst investigates&quot;]
+</code></pre>
+<h3>Why Not Just Block Everything</h3>
+<ul>
+<li><strong>احتياجات العمل</strong>: فرق الأعمال أحياناً محتاجة خدمات file-sharing تشتغل مع شركات تانية. الحجب ممكن يوقف شغل شرعي.</li>
+<li><strong>التصنيف مش مثالي</strong>: domain ممكن يتصنف غلط، وحجب فئة ممكن يحجب موقع بريء بالغلط. مثلاً لو خدمة cache أو redirect اتوسمت &quot;file sharing&quot;، مواقع بتستخدمها ممكن تتحجب بالغلط.</li>
+</ul>
+<p><strong>الحجب أأمن</strong> للفئات اللي إنت متأكد منها تماماً، زي <strong>crypto mining</strong>. غير كده، ابعت المعلومة للـ SIEM واسيب الـ analysts يتحققوا.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Always verify: when an alert says a site belongs to a category, confirm the category is really correct before you report a violation. Blocking confidently misclassified categories is how legitimate business workflows get disrupted.</p>
+</blockquote>
+<h2>Why Use a SIEM Instead of Searching the DNS Server Directly</h2>
+<p>سؤال منطقي: <strong>لو الـ DNS server أصلاً عنده الداتا، ليه نبعتها للـ SIEM؟</strong></p>
+<h3>Five Reasons</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Reason</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Centralization والـ least privilege</strong></td>
+<td>الـ analyst مش المفروض يحتاج accounts على كل جهاز أمني. كل account إضافي هو مسار إضافي يقدر المهاجم يستغله. لو مهاجم سيطر على الـ DNS server، هتكون كارثة</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>مصادر متعددة</strong></td>
+<td>المؤسسات غالباً عندها عدة DNS servers وfirewalls وproxies. البحث في كل واحد لوحده بطيء ومعرّض للخطأ. في الـ SIEM، بحث واحد بيرجّع نتايج من الكل</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Correlation والسياق</strong></td>
+<td>لو نفس الـ domain ظهر في DNS وproxy وfirewall logs، تقدر تشوف كل جهاز قاله إيه في مكان واحد. تقدر تعمل pivot: تاخد الـ IP وتدوّر على إيه اللي الجهاز ده عمله قبل وبعد</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Reliability</strong></td>
+<td>الـ SIEM بيحتفظ بالداتا حتى لو الاتصال بالـ DNS server اتقطع</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Real-time integration</strong></td>
+<td>الـ DNS server بيبعت logs للـ SIEM لحظة حدوثها</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;DNS Server&quot;] --&gt;|&quot;Real-time logs&quot;| S[&quot;SIEM&quot;]
+    B[&quot;Firewall&quot;] --&gt;|&quot;Logs&quot;| S
+    C[&quot;Proxy&quot;] --&gt;|&quot;Logs&quot;| S
+    S --&gt; D[&quot;One search, correlated results across all sources&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Reason 1 is the one worth remembering most: centralizing access through the SIEM, rather than granting direct accounts on every security appliance, is itself a least-privilege control. This is the same principle covered in Access Control Models, applied specifically to security tooling access.</p>
+</blockquote>
+<h3>A Realistic Scenario</h3>
+<p>أحياناً المستخدم <strong>مختارش الموقع السيء بنفسه</strong>. موقع حكومي مخترق ممكن <strong>يعمل redirect</strong> للزوار. فلازم تتتبع إيه اللي المستخدم كان بيعمله <strong>قبل</strong> الزيارة، وده بالظبط النوع من الـ pivoting اللي الـ SIEM بيسهّله.</p>
+<h2>SIEM Versus EDR</h2>
+<h3>What Each One Does</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>SIEM</strong></td>
+<td>بيجمع ويربط (correlate) logs من مصادر كتير، وبيطلع alerts. ممكن ياخد بعض الإجراءات الخفيفة، لكن ده مش شغله الأساسي</td>
+</tr>
+<tr>
+<td><strong>EDR (Endpoint Detection and Response)</strong></td>
+<td>بيشتغل <strong>على الجهاز نفسه</strong>. يقدر يشوف تفاصيل عميقة، ويقدر <strong>يتصرف</strong>: يعزل الجهاز عن الشبكة، يشيل الـ malware، أو يطفي الجهاز</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;SIEM: collect, correlate, alert across many sources&quot;] --&gt; B[&quot;Broad visibility, light action&quot;]
+    C[&quot;EDR: deep visibility and active response on one device&quot;] --&gt; D[&quot;Isolate, remove malware, shut down&quot;]
+</code></pre>
+<h3>Typical Workflow</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Alert appears in SIEM&quot;] --&gt; B{&quot;Can it be closed here?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Close with SIEM-level evidence&quot;]
+    B --&gt;|&quot;No, need full device detail&quot;| D[&quot;Open EDR to investigate the device&quot;]
+    D --&gt; E[&quot;How malware arrived, what the machine did&quot;]
+</code></pre>
+<h3>Why Not Send Everything from EDR to the SIEM</h3>
+<p>الـ EDR ممكن <strong>ينتج عدد هائل من الـ alerts وfalse positives</strong>، وده ممكن <strong>يغرق الـ SIEM</strong>. لذلك بس المعلومات المهمة والمختصرة هي اللي بتتبعت، مش كل تفصيلة.</p>
+<h3>Sysmon</h3>
+<p>أداة ذات صلة: <strong>Sysmon</strong> بيسجّل أحداث تفصيلية على أجهزة Windows. بيدي فرق الـ digital forensics <strong>رؤية دقيقة جداً</strong> لإيه اللي حصل، وده أحد الأسباب اللي فرق الـ forensics محتاجة access مُتحكم فيه ليه بعناية.</p>
+<blockquote>
+<p>[!TIP]
+A clean way to summarize SIEM vs EDR in an interview: &quot;SIEM answers &#39;what happened across the organization&#39;, EDR answers &#39;exactly what happened on this one machine, and I can act on it directly&#39;.&quot;</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Daily work moves between SIEM triage and EDR deep-dives, exactly as described in the typical workflow above</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Understanding DLP detection methods and DNS categorization helps design evasive techniques during authorized engagements</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>DLP policy tuning and category-blocking decisions are documented, auditable risk-management choices</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud-native SIEM and DLP integrations follow the exact same centralization and correlation principles</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DLP Solution</td>
+<td>A tool that monitors, detects, and can block unauthorized transfer of sensitive data</td>
+</tr>
+<tr>
+<td>Document Fingerprinting</td>
+<td>A unique signature of a specific sensitive document, recognized even in partial form</td>
+</tr>
+<tr>
+<td>DNS Security Server</td>
+<td>An appliance that logs and categorizes every DNS query made by devices on the network</td>
+</tr>
+<tr>
+<td>Category Database</td>
+<td>A vendor-maintained classification of domains by type (file sharing, malware, crypto mining, etc.)</td>
+</tr>
+<tr>
+<td>SIEM</td>
+<td>Security Information and Event Management, a tool that centralizes and correlates logs from many sources</td>
+</tr>
+<tr>
+<td>EDR</td>
+<td>Endpoint Detection and Response, a tool that monitors and acts directly on an individual device</td>
+</tr>
+<tr>
+<td>Pivoting</td>
+<td>Using one piece of evidence (such as an IP address) to search related activity across other log sources</td>
+</tr>
+<tr>
+<td>Sysmon</td>
+<td>A Windows logging tool providing detailed, forensic-level visibility into system events</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>DLP tools monitor multiple channels across network, endpoint, and cloud:</strong> email، web uploads، cloud، USB، printing، messaging.</li>
+<li><strong>Four detection methods power DLP:</strong> keywords، pattern matching، document fingerprinting، وclassification labels.</li>
+<li><strong>Tuning is critical:</strong> policy صارمة جداً بتغرق الـ analysts، وفضفاضة جداً بتفوّت تسريبات.</li>
+<li><strong>DNS security servers see and categorize every domain lookup:</strong> بس كل زيارة موقع بتبدأ بـ DNS query.</li>
+<li><strong>Blocking a category is safest when certainty is high (e.g. crypto mining), alerting is safer otherwise:</strong> عشان تجنب تعطيل شغل شرعي أو حجب مواقع بالغلط.</li>
+<li><strong>Five reasons justify routing DNS logs through a SIEM:</strong> centralization/least privilege، تعدد المصادر، correlation، reliability، وreal-time integration.</li>
+<li><strong>SIEM and EDR solve different problems:</strong> SIEM بيجمع ويربط عبر مصادر كتير، EDR بيشوف ويتصرف بعمق على جهاز واحد.</li>
+<li><strong>The typical workflow moves from SIEM triage to EDR investigation when needed.</strong></li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DLP Tools and SIEM Integration</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Data Loss Fundamentals and DLP Operations</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how DLP tools detect sensitive data and act on it, how DNS security tools categorize websites and block them or alert you about them, why centralizing in the SIEM is more important than searching each security tool directly, and what the practical difference is between a SIEM and an EDR.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what a <strong>DLP solution</strong> monitors, where it runs, and how policies decide its actions.</li>
+<li>List the detection methods DLP tools use: <strong>keywords</strong>, <strong>pattern matching</strong>, <strong>document fingerprinting</strong>, and <strong>classification labels</strong>.</li>
+<li>Explain how <strong>DNS security servers</strong> categorize domains, and the trade-offs between blocking a category and alerting on it.</li>
+<li>Explain, with five concrete reasons, why organizations route DNS logs through a <strong>SIEM</strong> instead of searching the DNS server directly.</li>
+<li>Differentiate between <strong>SIEM</strong> and <strong>EDR</strong>, and describe the typical workflow that moves between them.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#how-dlp-detects-sensitive-data-and-what-it-does">How DLP Detects Sensitive Data and What It Does</a><ul>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#detection-methods">Detection Methods</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#actions-it-can-take">Actions It Can Take</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#tuning-matters">Tuning Matters</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#dns-security-servers-and-website-categories">DNS Security Servers and Website Categories</a><ul>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#every-visit-starts-with-dns">Every Visit Starts with DNS</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#how-categorization-works">How Categorization Works</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#why-a-dedicated-appliance">Why a Dedicated Appliance</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#acting-on-categories-blocking-and-alerts">Acting on Categories: Blocking and Alerts</a><ul>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#two-ways-to-use-categories">Two Ways to Use Categories</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#why-not-just-block-everything">Why Not Just Block Everything</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#why-use-a-siem-instead-of-searching-the-dns-server-directly">Why Use a SIEM Instead of Searching the DNS Server Directly</a><ul>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#five-reasons">Five Reasons</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#a-realistic-scenario">A Realistic Scenario</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#siem-versus-edr">SIEM Versus EDR</a><ul>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#what-each-one-does">What Each One Does</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#typical-workflow">Typical Workflow</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#why-not-send-everything-from-edr-to-the-siem">Why Not Send Everything from EDR to the SIEM</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#sysmon">Sysmon</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/dlp-tools-and-siem-integration/#summary">Summary</a></li>
+</ul>
+<h2>DLP Tools</h2>
+<h3>What a DLP Solution Does</h3>
+<p>A <strong>Data Loss Prevention</strong> solution monitors, detects, and can <strong>prevent the unauthorized transfer of sensitive data</strong>.</p>
+<h3>Channels and Where It Runs</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Coverage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Channels it monitors</td>
+<td>Email, web file uploads, cloud services, removable media (USB), printing, and messaging</td>
+</tr>
+<tr>
+<td>Where it runs</td>
+<td>On the network, on endpoints (laptops), and in cloud applications</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;DLP Solution&quot;] --&gt; B[&quot;Channels: email, web uploads, cloud, USB, printing, messaging&quot;]
+    A --&gt; C[&quot;Runs on: network, endpoints, cloud applications&quot;]
+</code></pre>
+<h3>Policies and SIEM Integration</h3>
+<p><strong>Policies</strong> are the rules that define what is sensitive and what the appropriate action is. <strong>Classification is a prerequisite</strong>: policies depend on knowing what is sensitive in the first place (we explained this in detail in the Data Loss Fundamentals and DLP Operations note).</p>
+<p><strong>SIEM integration</strong>: DLP alerts show up in your SIEM. The logs often need <strong>parsing</strong>, meaning converting the raw messages into a readable format so Tier 1 analysts understand what the DLP tool is reporting.</p>
+<blockquote>
+<p>[!NOTE]
+This connects directly to the asset and data classification work covered in the previous file. Without classification, a DLP policy has nothing concrete to check against.</p>
+</blockquote>
+<h2>How DLP Detects Sensitive Data and What It Does</h2>
+<h3>Detection Methods</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How It Works</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Keywords and dictionaries</strong></td>
+<td>Words like &quot;confidential&quot;</td>
+</tr>
+<tr>
+<td><strong>Pattern matching (regular expressions)</strong></td>
+<td>Structures such as credit card numbers or national ID numbers</td>
+</tr>
+<tr>
+<td><strong>Document fingerprinting</strong></td>
+<td>A unique signature for a specific sensitive document, so that even <strong>parts of it</strong> are recognized by the tool</td>
+</tr>
+<tr>
+<td><strong>Classification labels</strong></td>
+<td>Files that are already labeled, such as &quot;Restricted&quot;</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Sensitive data detection&quot;] --&gt; B[&quot;Keywords and dictionaries&quot;]
+    A --&gt; C[&quot;Pattern matching (regex)&quot;]
+    A --&gt; D[&quot;Document fingerprinting&quot;]
+    A --&gt; E[&quot;Classification labels&quot;]
+</code></pre>
+<h3>Actions It Can Take</h3>
+<ul>
+<li>Alert only.</li>
+<li>Block the transfer.</li>
+<li>Quarantine the file.</li>
+<li>Encrypt the file.</li>
+<li>Warn the user and ask for a <strong>business reason</strong>.</li>
+</ul>
+<h3>Tuning Matters</h3>
+<p><strong>Tuning is very important</strong>. A policy that&#39;s <strong>too strict</strong> floods analysts with false positives, and a policy that&#39;s <strong>too loose</strong> misses real leaks.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Too strict policy&quot;] --&gt; B[&quot;Floods analysts with false positives&quot;]
+    C[&quot;Too loose policy&quot;] --&gt; D[&quot;Misses real leaks&quot;]
+    E[&quot;Well-tuned policy&quot;] --&gt; F[&quot;Balanced detection&quot;]
+</code></pre>
+<h2>DNS Security Servers and Website Categories</h2>
+<h3>Every Visit Starts with DNS</h3>
+<p>Every website visit <strong>starts with a DNS query</strong>. A DNS security server (such as <strong>Infoblox</strong>) can see <strong>every domain</strong> that every device in the company queries.</p>
+<h3>How Categorization Works</h3>
+<p>Many DNS security products also categorize domains. Each log can show the domain name (the query) and its category, for example <strong>file sharing</strong>, <strong>crypto mining</strong>, or <strong>malware</strong>.</p>
+<p>Category databases are built by the vendors, often automatically through scripts that scan websites and match patterns. Some firewall vendors, such as <strong>Fortinet</strong>, are known for very strong categorization databases.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Device makes DNS query&quot;] --&gt; B[&quot;DNS security server&quot;]
+    B --&gt; C[&quot;Categorizes domain: file sharing, crypto mining, malware, etc.&quot;]
+    C --&gt; D[&quot;Logged with domain name and category&quot;]
+</code></pre>
+<h3>Why a Dedicated Appliance</h3>
+<p>Large companies often use a <strong>dedicated DNS security appliance</strong>, separate from the firewall, because <strong>the volume of domain queries is too large</strong> for the firewall to handle efficiently.</p>
+<blockquote>
+<p>[!NOTE]
+This DNS categorization approach is conceptually related to the DNS sinkhole technique covered in the Network Security Architecture module, but the goal here is broader: monitoring and classifying all DNS activity, not just blocking a specific known-malicious domain list.</p>
+</blockquote>
+<h2>Acting on Categories: Blocking and Alerts</h2>
+<h3>Two Ways to Use Categories</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How It Works</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Block at the DNS server</strong></td>
+<td>You tell the server not to answer queries for a specific category (such as file sharing or crypto mining). The user can&#39;t reach the site at all. This is similar to a DNS sinkhole</td>
+</tr>
+<tr>
+<td><strong>Alert in the SIEM</strong></td>
+<td>You create a rule that says if a DNS log arrives with category = file sharing, trigger an alert</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;DNS query categorized&quot;] --&gt; B{&quot;Action type&quot;}
+    B --&gt;|&quot;Block&quot;| C[&quot;DNS server refuses to resolve, access impossible&quot;]
+    B --&gt;|&quot;Alert&quot;| D[&quot;SIEM rule fires, analyst investigates&quot;]
+</code></pre>
+<h3>Why Not Just Block Everything</h3>
+<ul>
+<li><strong>Business needs</strong>: business teams sometimes need file-sharing services to work with other companies. Blocking could stop legitimate work.</li>
+<li><strong>Categorization isn&#39;t perfect</strong>: a domain can be miscategorized, and blocking a category can block an innocent site by mistake. For example, if a cache or redirect service is labeled &quot;file sharing,&quot; websites that use it could be blocked by mistake.</li>
+</ul>
+<p><strong>Blocking is safer</strong> for categories you&#39;re completely sure about, such as <strong>crypto mining</strong>. Otherwise, send the information to the SIEM and let the analysts investigate.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Always verify: when an alert says a site belongs to a category, confirm the category is really correct before you report a violation. Blocking confidently misclassified categories is how legitimate business workflows get disrupted.</p>
+</blockquote>
+<h2>Why Use a SIEM Instead of Searching the DNS Server Directly</h2>
+<p>A logical question: <strong>if the DNS server already has the data, why send it to the SIEM?</strong></p>
+<h3>Five Reasons</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Reason</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Centralization and least privilege</strong></td>
+<td>The analyst shouldn&#39;t need accounts on every security device. Every additional account is an additional path the attacker can exploit. If an attacker took control of the DNS server, it would be a disaster</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Multiple sources</strong></td>
+<td>Organizations often have several DNS servers, firewalls, and proxies. Searching each one individually is slow and error-prone. In the SIEM, a single search returns results from all of them</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Correlation and context</strong></td>
+<td>If the same domain appears in DNS, proxy, and firewall logs, you can see what each device said in one place. You can pivot: take the IP and look up what that device did before and after</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Reliability</strong></td>
+<td>The SIEM keeps the data even if the connection to the DNS server is lost</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Real-time integration</strong></td>
+<td>The DNS server sends logs to the SIEM the moment they occur</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;DNS Server&quot;] --&gt;|&quot;Real-time logs&quot;| S[&quot;SIEM&quot;]
+    B[&quot;Firewall&quot;] --&gt;|&quot;Logs&quot;| S
+    C[&quot;Proxy&quot;] --&gt;|&quot;Logs&quot;| S
+    S --&gt; D[&quot;One search, correlated results across all sources&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Reason 1 is the one worth remembering most: centralizing access through the SIEM, rather than granting direct accounts on every security appliance, is itself a least-privilege control. This is the same principle covered in Access Control Models, applied specifically to security tooling access.</p>
+</blockquote>
+<h3>A Realistic Scenario</h3>
+<p>Sometimes the user <strong>didn&#39;t choose the bad website themselves</strong>. A compromised government website could <strong>redirect</strong> its visitors. So you need to trace what the user was doing <strong>before</strong> the visit, and that&#39;s exactly the kind of pivoting the SIEM makes easy.</p>
+<h2>SIEM Versus EDR</h2>
+<h3>What Each One Does</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>SIEM</strong></td>
+<td>Collects and correlates logs from many sources and generates alerts. It can take some light actions, but that isn&#39;t its main job</td>
+</tr>
+<tr>
+<td><strong>EDR (Endpoint Detection and Response)</strong></td>
+<td>Runs <strong>on the device itself</strong>. It can see deep details, and it can <strong>take action</strong>: isolate the device from the network, remove the malware, or shut the device down</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;SIEM: collect, correlate, alert across many sources&quot;] --&gt; B[&quot;Broad visibility, light action&quot;]
+    C[&quot;EDR: deep visibility and active response on one device&quot;] --&gt; D[&quot;Isolate, remove malware, shut down&quot;]
+</code></pre>
+<h3>Typical Workflow</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Alert appears in SIEM&quot;] --&gt; B{&quot;Can it be closed here?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Close with SIEM-level evidence&quot;]
+    B --&gt;|&quot;No, need full device detail&quot;| D[&quot;Open EDR to investigate the device&quot;]
+    D --&gt; E[&quot;How malware arrived, what the machine did&quot;]
+</code></pre>
+<h3>Why Not Send Everything from EDR to the SIEM</h3>
+<p>EDR can <strong>generate a huge number of alerts and false positives</strong>, which can <strong>flood the SIEM</strong>. That&#39;s why only the important, condensed information is sent, not every detail.</p>
+<h3>Sysmon</h3>
+<p>A related tool: <strong>Sysmon</strong> records detailed events on Windows machines. It gives digital forensics teams <strong>very precise visibility</strong> into what happened, which is one of the reasons forensics teams need carefully controlled access to it.</p>
+<blockquote>
+<p>[!TIP]
+A clean way to summarize SIEM vs EDR in an interview: &quot;SIEM answers &#39;what happened across the organization&#39;, EDR answers &#39;exactly what happened on this one machine, and I can act on it directly&#39;.&quot;</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Daily work moves between SIEM triage and EDR deep-dives, exactly as described in the typical workflow above</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Understanding DLP detection methods and DNS categorization helps design evasive techniques during authorized engagements</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>DLP policy tuning and category-blocking decisions are documented, auditable risk-management choices</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud-native SIEM and DLP integrations follow the exact same centralization and correlation principles</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DLP Solution</td>
+<td>A tool that monitors, detects, and can block unauthorized transfer of sensitive data</td>
+</tr>
+<tr>
+<td>Document Fingerprinting</td>
+<td>A unique signature of a specific sensitive document, recognized even in partial form</td>
+</tr>
+<tr>
+<td>DNS Security Server</td>
+<td>An appliance that logs and categorizes every DNS query made by devices on the network</td>
+</tr>
+<tr>
+<td>Category Database</td>
+<td>A vendor-maintained classification of domains by type (file sharing, malware, crypto mining, etc.)</td>
+</tr>
+<tr>
+<td>SIEM</td>
+<td>Security Information and Event Management, a tool that centralizes and correlates logs from many sources</td>
+</tr>
+<tr>
+<td>EDR</td>
+<td>Endpoint Detection and Response, a tool that monitors and acts directly on an individual device</td>
+</tr>
+<tr>
+<td>Pivoting</td>
+<td>Using one piece of evidence (such as an IP address) to search related activity across other log sources</td>
+</tr>
+<tr>
+<td>Sysmon</td>
+<td>A Windows logging tool providing detailed, forensic-level visibility into system events</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>DLP tools monitor multiple channels across network, endpoint, and cloud:</strong> email, web uploads, cloud, USB, printing, messaging.</li>
+<li><strong>Four detection methods power DLP:</strong> keywords, pattern matching, document fingerprinting, and classification labels.</li>
+<li><strong>Tuning is critical:</strong> a policy that&#39;s too strict floods the analysts, and one that&#39;s too loose misses leaks.</li>
+<li><strong>DNS security servers see and categorize every domain lookup:</strong> because every website visit starts with a DNS query.</li>
+<li><strong>Blocking a category is safest when certainty is high (e.g. crypto mining), alerting is safer otherwise:</strong> to avoid disrupting legitimate work or blocking sites by mistake.</li>
+<li><strong>Five reasons justify routing DNS logs through a SIEM:</strong> centralization/least privilege, multiple sources, correlation, reliability, and real-time integration.</li>
+<li><strong>SIEM and EDR solve different problems:</strong> the SIEM collects and correlates across many sources, while EDR sees and acts in depth on a single device.</li>
+<li><strong>The typical workflow moves from SIEM triage to EDR investigation when needed.</strong></li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/data-loss-fundamentals-and-dlp-operations/"><small>Previous</small>Data Loss Fundamentals &amp; DLP Operations</a>
+        <a class="next" href="notes/essentials/data-exfiltration-and-dns-tunneling/"><small>Next</small>Data Exfiltration &amp; DNS Tunneling</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

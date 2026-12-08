@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Injection Basics &amp; In-Band Attacks | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how a single quote (&#39;) is enough to change the meaning of an entire query, how to read a normal query and one built unsafely, the types…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/sql-injection-basics-and-in-band-attacks/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/sql-injection-basics-and-in-band-attacks/">
+<meta property="og:title" content="SQL Injection Basics &amp; In-Band Attacks | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how a single quote (&#39;) is enough to change the meaning of an entire query, how to read a normal query and one built unsafely, the types…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/sql-injection-basics-and-in-band-attacks.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SQL Injection Basics &amp; In-Band Attacks, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"SQL Injection Basics & In-Band Attacks","description":"You'll understand how a single quote (') is enough to change the meaning of an entire query, how to read a normal query and one built unsafely, the types…","url":"https://ammaryasser28.github.io/notes/essentials/sql-injection-basics-and-in-band-attacks/","image":"https://ammaryasser28.github.io/og/essentials/sql-injection-basics-and-in-band-attacks.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-11-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"SQL Injection Basics & In-Band Attacks","item":"https://ammaryasser28.github.io/notes/essentials/sql-injection-basics-and-in-band-attacks/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">SQL Injection Basics &amp; In-Band Attacks</li></ol></nav>
+      <header class="note-head"><h1>SQL Injection Basics &amp; In-Band Attacks</h1>
+        <p class="meta">Cybersecurity Essentials · Web Attacks &amp; Injection · Note 33 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SQL Injection Basics and In-Band Attacks</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Input Attacks Fundamentals</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي علامة التنصيص الواحدة (&#39;) كفاية تغيّر معنى query كاملة، وإزاي تقرا الـ query العادية والـ query المبنية بشكل غير آمن، وإيه أنواع الـ SQL injection حسب طريقة رجوع النتيجة، وإزاي الـ in-band attacks (error-based وUNION-based) بتسرّب الداتا مباشرة في رد التطبيق.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>SQL injection (SQLi)</strong> and explain why the single quote is the key to the classic attack.</li>
+<li>Read a normal <strong>login query</strong> and the vulnerable code that builds it by concatenation.</li>
+<li>Explain two basic <strong>authentication bypass</strong> attacks: commenting out the password check and the tautology.</li>
+<li>Classify SQLi by <strong>how the attacker gets results back</strong>: in-band, inferential (blind), out-of-band, and other.</li>
+<li>Describe <strong>error-based</strong> SQLi, what it leaks, and the defence.</li>
+<li>Describe the three steps of <strong>UNION-based</strong> SQLi: count columns, find displayed columns, extract data.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#understanding-the-query">Understanding the Query</a><ul>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#a-normal-login-query">A Normal Login Query</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#how-the-vulnerable-code-builds-it">How the Vulnerable Code Builds It</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#basic-attacks-authentication-bypass">Basic Attacks: Authentication Bypass</a><ul>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#comment-out-the-password-check">Comment Out the Password Check</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#tautology-always-true">Tautology: Always True</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#comment-syntax-varies">Comment Syntax Varies</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#types-of-sql-injection-overview">Types of SQL Injection: Overview</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#error-based-sql-injection">Error-Based SQL Injection</a><ul>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#how-it-works">How It Works</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#what-leaks">What Leaks</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#defence">Defence</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#union-based-sql-injection">UNION-Based SQL Injection</a><ul>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#the-idea">The Idea</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#the-three-steps">The Three Steps</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#summary">Summary</a></li>
+</ul>
+<h2>What Is SQL Injection</h2>
+<h3>Definition</h3>
+<p>الـ <strong>SQL injection (SQLi)</strong> هي ثغرة فيها المهاجم <strong>بيحقن SQL code خبيث</strong> في query قاعدة بيانات التطبيق، وده بيسمحله <strong>يتلاعب بقاعدة البيانات.</strong></p>
+<p>التطبيق <strong>بيبني الـ queries بتلزيق (concatenation) مدخل غير موثوق</strong>، ومدخل المهاجم <strong>بيغيّر بنية الـ query ومعناها.</strong></p>
+<h3>The Role of the Single Quote</h3>
+<p><strong>مفتاح الهجوم الكلاسيكي هو القدرة على إدخال علامة تنصيص واحدة (<code>&#39;</code>).</strong> هي <strong>بتقفل الـ string اللي المطور كان قاصدها</strong> وبتسمح للمهاجم <strong>يكتب SQL بتاعه بعدها.</strong></p>
+<h3>Where It Can Be Found</h3>
+<p>الـ SQLi ممكن يتلاقى في <strong>URL parameters وPOST bodies وcookies وHTTP headers.</strong> <strong>أي قيمة بتوصل لـ query هي مرشحة.</strong></p>
+<p>مثال من المحاضرة:</p>
+<pre><code class="language-text">http://www.example.com/login.php?passwd=&#39; or userID=&#39;admin&#39;;--
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Untrusted input concatenated into a query&quot;] --&gt; B[&quot;Single quote closes the intended string&quot;]
+    B --&gt; C[&quot;Attacker writes their own SQL after it&quot;]
+    C --&gt; D[&quot;Query structure and meaning change&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This is the database version of the mix-data-with-instructions root cause from Input Attacks Fundamentals. The input was meant to be a value to compare against, but the quote lets it become part of the query&#39;s grammar.</p>
+</blockquote>
+<h2>Understanding the Query</h2>
+<h3>A Normal Login Query</h3>
+<pre><code class="language-sql">SELECT * FROM users
+WHERE username = &#39;admin&#39;
+AND password = &#39;1234&#39;;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SELECT</code></td>
+<td>بتجيب داتا من قاعدة البيانات</td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>كل الأعمدة</td>
+</tr>
+<tr>
+<td><code>users</code></td>
+<td>اسم الجدول</td>
+</tr>
+<tr>
+<td><code>WHERE ... AND ...</code></td>
+<td>فلتر: رجّع <strong>بس الصف</strong> اللي username بتاعه admin وpassword بتاعه 1234</td>
+</tr>
+</tbody></table>
+<h3>How the Vulnerable Code Builds It</h3>
+<pre><code class="language-python">query = (&quot;SELECT * FROM users &quot;
+         &quot;WHERE username=&#39;&quot; + u +
+         &quot;&#39; AND password=&#39;&quot; + p + &quot;&#39;&quot;)
+</code></pre>
+<p>الـ username (<code>u</code>) والـ password (<code>p</code>) <strong>اللي المستخدم كتبهم بيتلزقوا مباشرة في نص الـ SQL.</strong> <strong>قاعدة البيانات مابتقدرش تفرّق أنهي جزء المطور كتبه وأنهي جزء المستخدم كتبه.</strong> هي ببساطة <strong>بتنفذ الـ string كله.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Developer text: SELECT ... WHERE username equals quote&quot;] --&gt; D[&quot;One combined string&quot;]
+    B[&quot;User text: u and p pasted in&quot;] --&gt; D
+    D --&gt; E[&quot;Database cannot tell the two apart, runs everything&quot;]
+</code></pre>
+<h2>Basic Attacks: Authentication Bypass</h2>
+<h3>Comment Out the Password Check</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Username</td>
+<td><code>admin&#39;--</code></td>
+</tr>
+<tr>
+<td>Password</td>
+<td><code>anything</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-sql">SELECT * FROM users
+WHERE username=&#39;admin&#39;--&#39;
+AND password=&#39;x&#39;;
+</code></pre>
+<p>الـ quote <strong>بيقفل الـ string بتاعة الـ username.</strong> الـ <code>--</code> <strong>بيبدأ comment</strong>، فـ <strong>فحص الـ password بيتتجاهل.</strong> المهاجم <strong>بيسجل دخول كـ admin من غير password.</strong></p>
+<h3>Tautology: Always True</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Password</td>
+<td><code>&#39; OR &#39;1&#39;=&#39;1</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-sql">SELECT * FROM users
+WHERE username=&#39;admin&#39;
+AND password=&#39;&#39; OR &#39;1&#39;=&#39;1&#39;;
+</code></pre>
+<p>الشرط <code>&#39;1&#39;=&#39;1&#39;</code> <strong>صحيح دايماً</strong>، فالشرط <strong>بيطابق كل الصفوف.</strong> التطبيق غالباً <strong>بيسجل دخول أول مستخدم بيرجع</strong>، وده <strong>غالباً admin.</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Authentication bypass&quot;] --&gt; B[&quot;Comment out: admin quote dash dash, password check ignored&quot;]
+    A --&gt; C[&quot;Tautology: OR 1 equals 1, condition matches every row&quot;]
+    B --&gt; D[&quot;Logged in as admin with no password&quot;]
+    C --&gt; E[&quot;First returned user logged in, often admin&quot;]
+</code></pre>
+<h3>Comment Syntax Varies</h3>
+<blockquote>
+<p>[!WARNING]
+Comment syntax varies by database: <code>--</code> (needs a trailing space in MySQL), <code>#</code> (MySQL), and <code>/* */</code> (most databases). A payload that works against one database can fail against another, which is why attackers first fingerprint the database and why detection rules should cover all the comment styles, not just <code>--</code>.</p>
+</blockquote>
+<h2>Types of SQL Injection: Overview</h2>
+<p>الـ SQLi بيتصنّف حسب <strong>إزاي المهاجم بيرجّع النتايج.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Type</th>
+<th>How Data Comes Back</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>In-band</strong></td>
+<td>Error-based</td>
+<td>رسايل أخطاء قاعدة البيانات بتسرّب الداتا</td>
+</tr>
+<tr>
+<td><strong>In-band</strong></td>
+<td>UNION-based</td>
+<td>النتايج بتتضاف لمخرجات الصفحة العادية</td>
+</tr>
+<tr>
+<td><strong>Inferential (blind)</strong></td>
+<td>Boolean-based</td>
+<td>سلوك الصفحة بيتغير (true مقابل false)</td>
+</tr>
+<tr>
+<td><strong>Inferential (blind)</strong></td>
+<td>Time-based</td>
+<td>تأخير الرد بيكشف true أو false</td>
+</tr>
+<tr>
+<td><strong>Out-of-band</strong></td>
+<td>DNS / HTTP</td>
+<td>الداتا بتتبعت لسيرفر بيتحكم فيه المهاجم</td>
+</tr>
+<tr>
+<td><strong>Other</strong></td>
+<td>Second-order</td>
+<td>الـ payload بيتخزن الأول ويتفعّل بعدين</td>
+</tr>
+<tr>
+<td><strong>Other</strong></td>
+<td>Stacked queries</td>
+<td>عدة statements بتتنفذ مع بعض</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;SQL injection by how results return&quot;] --&gt; B[&quot;In-band: error-based, UNION-based&quot;]
+    A --&gt; C[&quot;Inferential blind: boolean-based, time-based&quot;]
+    A --&gt; D[&quot;Out-of-band: DNS or HTTP to attacker&#39;s server&quot;]
+    A --&gt; E[&quot;Other: second-order, stacked queries&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+The classification is a ladder of difficulty for the attacker. In-band is easiest because the answer shows up on the page. Each step down (blind, then out-of-band) is for situations where the application reveals less, so the attacker works harder and the techniques get slower. This file covers the in-band pair; the next file covers the rest.</p>
+</blockquote>
+<h2>Error-Based SQL Injection</h2>
+<h3>How It Works</h3>
+<p>المهاجم <strong>بيعمل أخطاء في قاعدة البيانات عن قصد</strong> وبيقرا <strong>معلومات حساسة من رسالة الخطأ المفصّلة</strong> اللي التطبيق بيعرضها.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>أضف علامة تنصيص واحدة (<code>&#39;</code>). لو الصفحة عرضت خطأ زي <code>&quot;You have an error in your SQL syntax&quot;</code>، يبقى <strong>المدخل بيوصل للـ query من غير فلترة</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>اجبر قاعدة البيانات <strong>تحط داتا جوه الخطأ</strong>. مثال لـ Microsoft SQL Server:</td>
+</tr>
+</tbody></table>
+<pre><code class="language-sql">&#39; AND 1=CONVERT(int, (SELECT @@version))--
+</code></pre>
+<p>قاعدة البيانات <strong>بتحاول تحوّل قيمة نصية (version string) لـ integer، بتفشل، وبتطبع النص ده جوه رسالة الخطأ.</strong></p>
+<h3>What Leaks</h3>
+<p><strong>نوع قاعدة البيانات وإصدارها، وأسماء الجداول والأعمدة.</strong> وهو <strong>سريع وفعّال</strong> للمهاجم.</p>
+<h3>Defence</h3>
+<p><strong>متعرضش أخطاء قاعدة البيانات الخام للمستخدمين أبداً.</strong> رجّع <strong>صفحة خطأ عامة</strong> وسجّل التفاصيل <strong>على السيرفر.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Add a single quote&quot;] --&gt; B{&quot;SQL syntax error shown?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Input reaches the query unfiltered&quot;]
+    C --&gt; D[&quot;Force the database to place data inside the error message&quot;]
+    D --&gt; E[&quot;Version, table names, column names leak&quot;]
+    F[&quot;Defence: generic error page, details logged server-side&quot;] -.-&gt; B
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Error-based injection only works because the application is helpful to the attacker. Showing a raw database error to a user is an information leak by itself, even without a vulnerability. Generic error pages with detailed server-side logging remove the attacker&#39;s easiest feedback channel.</p>
+</blockquote>
+<h2>UNION-Based SQL Injection</h2>
+<h3>The Idea</h3>
+<p>الـ <strong><code>UNION</code></strong> operator <strong>بيدمج نتايج <code>SELECT</code> statements اتنين</strong>، فالداتا المسروقة <strong>بتظهر في مخرجات الصفحة العادية.</strong> <strong>الـ queries الاتنين لازم يرجّعوا نفس عدد الأعمدة وبأنواع بيانات متوافقة.</strong></p>
+<h3>The Three Steps</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>اعرف عدد الأعمدة</strong>: زوّد <code>ORDER BY</code> لحد ما يحصل خطأ، أو ضيف <code>NULL</code>s لـ <code>UNION</code></td>
+<td><code>&#39; ORDER BY 4--</code> (خطأ: يعني 3 أعمدة)، <code>&#39; UNION SELECT NULL,NULL,NULL--</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>اعرف أنهي أعمدة بتتعرض</strong>: حط test strings في كل عمود وشوف أنهي بيظهر في الصفحة</td>
+<td><code>&#39; UNION SELECT &#39;a&#39;,&#39;b&#39;,&#39;c&#39;--</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>استخرج الداتا</strong>: الصفحة بتعرض usernames وpassword hashes جنب النتايج العادية. <code>information_schema</code> بيكشف أسماء الجداول والأعمدة</td>
+<td><code>&#39; UNION SELECT username, password, NULL FROM users--</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;1. Find the number of columns: ORDER BY or UNION SELECT NULLs&quot;] --&gt; B[&quot;2. Find which columns are displayed: test strings&quot;]
+    B --&gt; C[&quot;3. Extract data: UNION SELECT from the target table&quot;]
+    C --&gt; D[&quot;Results appear beside the normal page output&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+The stolen password hashes in step 3 are exactly the material discussed in Password Hashing, Salting, and Peppering and Password Cracking Techniques. A strong, salted, slow hash does not stop the injection, but it decides whether the leaked hashes are usable afterward. That is why the next file lists hashing passwords as one of the supporting defences.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+A basic example of this attack as it appears in a web server log, including the <code>sqlmap</code> user agent, is shown in Core Log Types and Web Server Logs.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Recognizes encoded quotes, UNION SELECT, and ORDER BY probing in web, WAF, and application logs</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Probes parameters with a quote, reads error messages, then enumerates columns and tables to demonstrate impact</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>SQL injection prevention is a baseline requirement in secure development standards and PCI DSS-style audits</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Managed databases and cloud-hosted apps are equally exposed, and the database account&#39;s permissions limit the blast radius</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SQL Injection (SQLi)</td>
+<td>Injecting malicious SQL into an application&#39;s database query to manipulate the database</td>
+</tr>
+<tr>
+<td>Concatenation</td>
+<td>Building a query by joining strings, mixing developer text with user input</td>
+</tr>
+<tr>
+<td>Tautology</td>
+<td>A condition that is always true, such as <code>&#39;1&#39;=&#39;1&#39;</code></td>
+</tr>
+<tr>
+<td>Comment Injection</td>
+<td>Using <code>--</code>, <code>#</code>, or <code>/* */</code> to make the database ignore the rest of a query</td>
+</tr>
+<tr>
+<td>In-Band SQLi</td>
+<td>SQLi where results come back through the same channel as the request</td>
+</tr>
+<tr>
+<td>Error-Based SQLi</td>
+<td>In-band SQLi that reads data from verbose database error messages</td>
+</tr>
+<tr>
+<td>UNION-Based SQLi</td>
+<td>In-band SQLi that appends stolen data to the normal results with the <code>UNION</code> operator</td>
+</tr>
+<tr>
+<td><code>information_schema</code></td>
+<td>A standard database schema describing table and column names</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>SQLi injects SQL into a query built by concatenation:</strong> مفتاحه علامة التنصيص الواحدة اللي بتقفل الـ string.</li>
+<li><strong>The database cannot tell developer text from user text:</strong> هي بتنفذ الـ string كله.</li>
+<li><strong>Two basic bypasses exist:</strong> comment out الـ password check، وtautology زي <code>OR &#39;1&#39;=&#39;1&#39;</code>.</li>
+<li><strong>Comment syntax differs by database:</strong> <code>--</code> وـ<code>#</code> وـ<code>/* */</code>.</li>
+<li><strong>SQLi is classified by how results return:</strong> in-band وblind وout-of-band وأنواع تانية (second-order وstacked).</li>
+<li><strong>Error-based SQLi reads data from verbose error messages:</strong> والدفاع صفحة خطأ عامة مع logging على السيرفر.</li>
+<li><strong>UNION-based SQLi follows three steps:</strong> عدد الأعمدة، الأعمدة المعروضة، واستخراج الداتا.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SQL Injection Basics and In-Band Attacks</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Input Attacks Fundamentals</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand how a single quote (&#39;) is enough to change the meaning of an entire query, how to read a normal query and one built unsafely, the types of SQL injection by how the result comes back, and how in-band attacks (error-based and UNION-based) leak data directly in the application&#39;s response.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>SQL injection (SQLi)</strong> and explain why the single quote is the key to the classic attack.</li>
+<li>Read a normal <strong>login query</strong> and the vulnerable code that builds it by concatenation.</li>
+<li>Explain two basic <strong>authentication bypass</strong> attacks: commenting out the password check and the tautology.</li>
+<li>Classify SQLi by <strong>how the attacker gets results back</strong>: in-band, inferential (blind), out-of-band, and other.</li>
+<li>Describe <strong>error-based</strong> SQLi, what it leaks, and the defence.</li>
+<li>Describe the three steps of <strong>UNION-based</strong> SQLi: count columns, find displayed columns, extract data.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#understanding-the-query">Understanding the Query</a><ul>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#a-normal-login-query">A Normal Login Query</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#how-the-vulnerable-code-builds-it">How the Vulnerable Code Builds It</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#basic-attacks-authentication-bypass">Basic Attacks: Authentication Bypass</a><ul>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#comment-out-the-password-check">Comment Out the Password Check</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#tautology-always-true">Tautology: Always True</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#comment-syntax-varies">Comment Syntax Varies</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#types-of-sql-injection-overview">Types of SQL Injection: Overview</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#error-based-sql-injection">Error-Based SQL Injection</a><ul>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#how-it-works">How It Works</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#what-leaks">What Leaks</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#defence">Defence</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#union-based-sql-injection">UNION-Based SQL Injection</a><ul>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#the-idea">The Idea</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#the-three-steps">The Three Steps</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/sql-injection-basics-and-in-band-attacks/#summary">Summary</a></li>
+</ul>
+<h2>What Is SQL Injection</h2>
+<h3>Definition</h3>
+<p><strong>SQL injection (SQLi)</strong> is a vulnerability where the attacker <strong>injects malicious SQL code</strong> into the application&#39;s database query, which lets them <strong>manipulate the database.</strong></p>
+<p>The application <strong>builds queries by concatenating untrusted input</strong>, and the attacker&#39;s input <strong>changes the structure and meaning of the query.</strong></p>
+<h3>The Role of the Single Quote</h3>
+<p><strong>The key to the classic attack is the ability to enter a single quote (<code>&#39;</code>).</strong> It <strong>closes the string the developer intended</strong> and lets the attacker <strong>write their own SQL after it.</strong></p>
+<h3>Where It Can Be Found</h3>
+<p>SQLi can be found in <strong>URL parameters, POST bodies, cookies, and HTTP headers.</strong> <strong>Any value that reaches a query is a candidate.</strong></p>
+<p>An example from the lecture:</p>
+<pre><code class="language-text">http://www.example.com/login.php?passwd=&#39; or userID=&#39;admin&#39;;--
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Untrusted input concatenated into a query&quot;] --&gt; B[&quot;Single quote closes the intended string&quot;]
+    B --&gt; C[&quot;Attacker writes their own SQL after it&quot;]
+    C --&gt; D[&quot;Query structure and meaning change&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This is the database version of the mix-data-with-instructions root cause from Input Attacks Fundamentals. The input was meant to be a value to compare against, but the quote lets it become part of the query&#39;s grammar.</p>
+</blockquote>
+<h2>Understanding the Query</h2>
+<h3>A Normal Login Query</h3>
+<pre><code class="language-sql">SELECT * FROM users
+WHERE username = &#39;admin&#39;
+AND password = &#39;1234&#39;;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SELECT</code></td>
+<td>Retrieves data from the database</td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>All columns</td>
+</tr>
+<tr>
+<td><code>users</code></td>
+<td>The table name</td>
+</tr>
+<tr>
+<td><code>WHERE ... AND ...</code></td>
+<td>A filter: return <strong>only the row</strong> whose username is admin and whose password is 1234</td>
+</tr>
+</tbody></table>
+<h3>How the Vulnerable Code Builds It</h3>
+<pre><code class="language-python">query = (&quot;SELECT * FROM users &quot;
+         &quot;WHERE username=&#39;&quot; + u +
+         &quot;&#39; AND password=&#39;&quot; + p + &quot;&#39;&quot;)
+</code></pre>
+<p>The username (<code>u</code>) and password (<code>p</code>) <strong>that the user typed are concatenated directly into the SQL text.</strong> <strong>The database can&#39;t tell which part the developer wrote and which part the user wrote.</strong> It simply <strong>executes the whole string.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Developer text: SELECT ... WHERE username equals quote&quot;] --&gt; D[&quot;One combined string&quot;]
+    B[&quot;User text: u and p pasted in&quot;] --&gt; D
+    D --&gt; E[&quot;Database cannot tell the two apart, runs everything&quot;]
+</code></pre>
+<h2>Basic Attacks: Authentication Bypass</h2>
+<h3>Comment Out the Password Check</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Username</td>
+<td><code>admin&#39;--</code></td>
+</tr>
+<tr>
+<td>Password</td>
+<td><code>anything</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-sql">SELECT * FROM users
+WHERE username=&#39;admin&#39;--&#39;
+AND password=&#39;x&#39;;
+</code></pre>
+<p>The quote <strong>closes the username string.</strong> The <code>--</code> <strong>starts a comment</strong>, so <strong>the password check is ignored.</strong> The attacker <strong>logs in as admin without a password.</strong></p>
+<h3>Tautology: Always True</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Password</td>
+<td><code>&#39; OR &#39;1&#39;=&#39;1</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-sql">SELECT * FROM users
+WHERE username=&#39;admin&#39;
+AND password=&#39;&#39; OR &#39;1&#39;=&#39;1&#39;;
+</code></pre>
+<p>The condition <code>&#39;1&#39;=&#39;1&#39;</code> <strong>is always true</strong>, so the condition <strong>matches every row.</strong> The application usually <strong>logs in the first user returned</strong>, which is <strong>often the admin.</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Authentication bypass&quot;] --&gt; B[&quot;Comment out: admin quote dash dash, password check ignored&quot;]
+    A --&gt; C[&quot;Tautology: OR 1 equals 1, condition matches every row&quot;]
+    B --&gt; D[&quot;Logged in as admin with no password&quot;]
+    C --&gt; E[&quot;First returned user logged in, often admin&quot;]
+</code></pre>
+<h3>Comment Syntax Varies</h3>
+<blockquote>
+<p>[!WARNING]
+Comment syntax varies by database: <code>--</code> (needs a trailing space in MySQL), <code>#</code> (MySQL), and <code>/* */</code> (most databases). A payload that works against one database can fail against another, which is why attackers first fingerprint the database and why detection rules should cover all the comment styles, not just <code>--</code>.</p>
+</blockquote>
+<h2>Types of SQL Injection: Overview</h2>
+<p>SQLi is classified by <strong>how the attacker gets the results back.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Type</th>
+<th>How Data Comes Back</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>In-band</strong></td>
+<td>Error-based</td>
+<td>Database error messages leak the data</td>
+</tr>
+<tr>
+<td><strong>In-band</strong></td>
+<td>UNION-based</td>
+<td>The results are appended to the page&#39;s normal output</td>
+</tr>
+<tr>
+<td><strong>Inferential (blind)</strong></td>
+<td>Boolean-based</td>
+<td>The page&#39;s behaviour changes (true versus false)</td>
+</tr>
+<tr>
+<td><strong>Inferential (blind)</strong></td>
+<td>Time-based</td>
+<td>A delayed response reveals true or false</td>
+</tr>
+<tr>
+<td><strong>Out-of-band</strong></td>
+<td>DNS / HTTP</td>
+<td>The data is sent to a server the attacker controls</td>
+</tr>
+<tr>
+<td><strong>Other</strong></td>
+<td>Second-order</td>
+<td>The payload is stored first and triggers later</td>
+</tr>
+<tr>
+<td><strong>Other</strong></td>
+<td>Stacked queries</td>
+<td>Several statements run together</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;SQL injection by how results return&quot;] --&gt; B[&quot;In-band: error-based, UNION-based&quot;]
+    A --&gt; C[&quot;Inferential blind: boolean-based, time-based&quot;]
+    A --&gt; D[&quot;Out-of-band: DNS or HTTP to attacker&#39;s server&quot;]
+    A --&gt; E[&quot;Other: second-order, stacked queries&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+The classification is a ladder of difficulty for the attacker. In-band is easiest because the answer shows up on the page. Each step down (blind, then out-of-band) is for situations where the application reveals less, so the attacker works harder and the techniques get slower. This file covers the in-band pair; the next file covers the rest.</p>
+</blockquote>
+<h2>Error-Based SQL Injection</h2>
+<h3>How It Works</h3>
+<p>The attacker <strong>deliberately causes database errors</strong> and reads <strong>sensitive information from the detailed error message</strong> the application displays.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Add a single quote (<code>&#39;</code>). If the page shows an error such as <code>&quot;You have an error in your SQL syntax&quot;</code>, then <strong>the input reaches the query unfiltered</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Force the database <strong>to put data inside the error</strong>. An example for Microsoft SQL Server:</td>
+</tr>
+</tbody></table>
+<pre><code class="language-sql">&#39; AND 1=CONVERT(int, (SELECT @@version))--
+</code></pre>
+<p>The database <strong>tries to convert a text value (the version string) to an integer, fails, and prints that text inside the error message.</strong></p>
+<h3>What Leaks</h3>
+<p><strong>The database type and version, and the table and column names.</strong> It is <strong>fast and effective</strong> for the attacker.</p>
+<h3>Defence</h3>
+<p><strong>Never show raw database errors to users.</strong> Return <strong>a generic error page</strong> and log the details <strong>on the server.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Add a single quote&quot;] --&gt; B{&quot;SQL syntax error shown?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Input reaches the query unfiltered&quot;]
+    C --&gt; D[&quot;Force the database to place data inside the error message&quot;]
+    D --&gt; E[&quot;Version, table names, column names leak&quot;]
+    F[&quot;Defence: generic error page, details logged server-side&quot;] -.-&gt; B
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Error-based injection only works because the application is helpful to the attacker. Showing a raw database error to a user is an information leak by itself, even without a vulnerability. Generic error pages with detailed server-side logging remove the attacker&#39;s easiest feedback channel.</p>
+</blockquote>
+<h2>UNION-Based SQL Injection</h2>
+<h3>The Idea</h3>
+<p>The <strong><code>UNION</code></strong> operator <strong>combines the results of two <code>SELECT</code> statements</strong>, so the stolen data <strong>appears in the page&#39;s normal output.</strong> <strong>Both queries must return the same number of columns with compatible data types.</strong></p>
+<h3>The Three Steps</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Find the number of columns</strong>: increase <code>ORDER BY</code> until an error occurs, or add <code>NULL</code>s to the <code>UNION</code></td>
+<td><code>&#39; ORDER BY 4--</code> (an error means 3 columns), <code>&#39; UNION SELECT NULL,NULL,NULL--</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Find which columns are displayed</strong>: put test strings in each column and see which one appears on the page</td>
+<td><code>&#39; UNION SELECT &#39;a&#39;,&#39;b&#39;,&#39;c&#39;--</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Extract the data</strong>: the page shows usernames and password hashes next to the normal results. <code>information_schema</code> reveals the table and column names</td>
+<td><code>&#39; UNION SELECT username, password, NULL FROM users--</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;1. Find the number of columns: ORDER BY or UNION SELECT NULLs&quot;] --&gt; B[&quot;2. Find which columns are displayed: test strings&quot;]
+    B --&gt; C[&quot;3. Extract data: UNION SELECT from the target table&quot;]
+    C --&gt; D[&quot;Results appear beside the normal page output&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+The stolen password hashes in step 3 are exactly the material discussed in Password Hashing, Salting, and Peppering and Password Cracking Techniques. A strong, salted, slow hash does not stop the injection, but it decides whether the leaked hashes are usable afterward. That is why the next file lists hashing passwords as one of the supporting defences.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+A basic example of this attack as it appears in a web server log, including the <code>sqlmap</code> user agent, is shown in Core Log Types and Web Server Logs.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Recognizes encoded quotes, UNION SELECT, and ORDER BY probing in web, WAF, and application logs</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Probes parameters with a quote, reads error messages, then enumerates columns and tables to demonstrate impact</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>SQL injection prevention is a baseline requirement in secure development standards and PCI DSS-style audits</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Managed databases and cloud-hosted apps are equally exposed, and the database account&#39;s permissions limit the blast radius</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SQL Injection (SQLi)</td>
+<td>Injecting malicious SQL into an application&#39;s database query to manipulate the database</td>
+</tr>
+<tr>
+<td>Concatenation</td>
+<td>Building a query by joining strings, mixing developer text with user input</td>
+</tr>
+<tr>
+<td>Tautology</td>
+<td>A condition that is always true, such as <code>&#39;1&#39;=&#39;1&#39;</code></td>
+</tr>
+<tr>
+<td>Comment Injection</td>
+<td>Using <code>--</code>, <code>#</code>, or <code>/* */</code> to make the database ignore the rest of a query</td>
+</tr>
+<tr>
+<td>In-Band SQLi</td>
+<td>SQLi where results come back through the same channel as the request</td>
+</tr>
+<tr>
+<td>Error-Based SQLi</td>
+<td>In-band SQLi that reads data from verbose database error messages</td>
+</tr>
+<tr>
+<td>UNION-Based SQLi</td>
+<td>In-band SQLi that appends stolen data to the normal results with the <code>UNION</code> operator</td>
+</tr>
+<tr>
+<td><code>information_schema</code></td>
+<td>A standard database schema describing table and column names</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>SQLi injects SQL into a query built by concatenation:</strong> its key is the single quote that closes the string.</li>
+<li><strong>The database cannot tell developer text from user text:</strong> it executes the whole string.</li>
+<li><strong>Two basic bypasses exist:</strong> commenting out the password check, and a tautology such as <code>OR &#39;1&#39;=&#39;1&#39;</code>.</li>
+<li><strong>Comment syntax differs by database:</strong> <code>--</code>, <code>#</code>, and <code>/* */</code>.</li>
+<li><strong>SQLi is classified by how results return:</strong> in-band, blind, out-of-band, and other types (second-order and stacked).</li>
+<li><strong>Error-based SQLi reads data from verbose error messages:</strong> and the defence is a generic error page with logging on the server.</li>
+<li><strong>UNION-based SQLi follows three steps:</strong> the number of columns, the displayed columns, and extracting the data.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/input-attacks-fundamentals/"><small>Previous</small>Input Attacks Fundamentals</a>
+        <a class="next" href="notes/essentials/blind-and-advanced-sql-injection-with-defences/"><small>Next</small>Blind &amp; Advanced SQL Injection with Defences</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

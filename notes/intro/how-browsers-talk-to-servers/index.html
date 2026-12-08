@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Browsers Talk to Servers | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how the browser and the server talk to each other through HTTP, get to know the most common request types (GET and POST), understand all…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/how-browsers-talk-to-servers/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/how-browsers-talk-to-servers/">
+<meta property="og:title" content="How Browsers Talk to Servers | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how the browser and the server talk to each other through HTTP, get to know the most common request types (GET and POST), understand all…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/how-browsers-talk-to-servers.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How Browsers Talk to Servers, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"How Browsers Talk to Servers","description":"You'll understand how the browser and the server talk to each other through HTTP, get to know the most common request types (GET and POST), understand all…","url":"https://ammaryasser28.github.io/notes/intro/how-browsers-talk-to-servers/","image":"https://ammaryasser28.github.io/og/intro/how-browsers-talk-to-servers.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-09-13"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"How Browsers Talk to Servers","item":"https://ammaryasser28.github.io/notes/intro/how-browsers-talk-to-servers/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">How Browsers Talk to Servers</li></ol></nav>
+      <header class="note-head"><h1>How Browsers Talk to Servers</h1>
+        <p class="meta">Introduction to Cybersecurity · How the Web &amp; Email Work · Note 25 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP: How Browsers Talk to Servers</td>
+<td>Beginner</td>
+<td>~16 min</td>
+<td>Basic understanding of how websites are built and hosted</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي المتصفح والسيرفر بيتكلموا مع بعض عن طريق HTTP، هتتعرف على أشهر أنواع الطلبات (GET وPOST)، هتفهم كل فئات أكواد الحالة (status codes)، وهتشوف ليه الـ 403 error بالذات مهم جدًا لمحلل الأمان.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the <strong>client-server relationship</strong> and why it&#39;s a strict one-directional flow.</li>
+<li>Distinguish between the <strong>GET</strong> and <strong>POST</strong> HTTP methods.</li>
+<li>Classify <strong>HTTP status codes</strong> into their four main categories: 200, 300, 400, and 500 series.</li>
+<li>Explain the difference between a <strong>404</strong> and a <strong>403</strong> error.</li>
+<li>Explain why a pattern of repeated 403 errors from the same source is a security red flag.</li>
+<li>Distinguish between <strong>301</strong> and <strong>302</strong> redirect codes.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/how-browsers-talk-to-servers/#403-errors-and-security-monitoring">403 Errors and Security Monitoring</a></li>
+<li><a href="notes/intro/how-browsers-talk-to-servers/#when-a-file-has-moved-redirect-codes">When a File Has Moved: Redirect Codes</a></li>
+<li><a href="notes/intro/how-browsers-talk-to-servers/#request-response-flow-diagram">Request-Response Flow Diagram</a></li>
+<li><a href="notes/intro/how-browsers-talk-to-servers/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/how-browsers-talk-to-servers/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/how-browsers-talk-to-servers/#summary">Summary</a></li>
+</ul>
+<h2>How a Browser Talks to a Server</h2>
+<p>الاتصال بيحصل باستخدام <strong>HTTP (HyperText Transfer Protocol)</strong> أو نسخته الآمنة <strong>HTTPS</strong>. العلاقة دايمًا واحدة: <strong>الـ client بيسأل، والـ server بيرد</strong>.</p>
+<h2>The One-Directional Flow</h2>
+<ul>
+<li>الـ <strong>Client</strong> (متصفحك) بيبعت طلب (<strong>request</strong>)، مثلًا: <code>GET /homepage.html</code>.</li>
+<li>الـ <strong>Server</strong> بيعالج الطلب وبيرد برد (<strong>response</strong>)، بيتضمن كود حالة (<strong>status code</strong>) بالإضافة للمحتوى المطلوب (لو متاح).</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+ده تدفق (<strong>flow</strong>) صارم في اتجاه واحد: السيرفر أبدًا مبيبعتش حاجة عشوائيًا للمتصفح من غير ما يتطلب منه الأول. كل قطعة محتوى إنت بتشوفها كانت مطلوبة (<strong>requested</strong>) من طرف متصفحك.</p>
+</blockquote>
+<h2>GET vs. POST</h2>
+<p>فيه أنواع مختلفة من طلبات HTTP، لكن أشهرهم للتصفح العادي هما:</p>
+<table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>GET</strong></td>
+<td>طلب مورد (<strong>resource</strong>) معين، زي صفحة أو صورة</td>
+</tr>
+<tr>
+<td><strong>POST</strong></td>
+<td>إرسال بيانات للسيرفر، زي تقديم فورم تسجيل دخول</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+فيه أنواع تانية زي <code>PUT</code> و<code>DELETE</code>، لكن <code>GET</code> و<code>POST</code> هما الأكتر استخدامًا في التصفح الأساسي.</p>
+</blockquote>
+<h2>Understanding HTTP Status Codes</h2>
+<p>كل رد من السيرفر بيتضمن كود حالة (<strong>status code</strong>) مكوّن من 3 أرقام، بيقول للمتصفح إيه اللي حصل. الأكواد دي مقسّمة لفئات:</p>
+<h3>200 Series: Success</h3>
+<p>الطلب اشتغل. مثال: <strong>200 OK</strong> معناه إن الصفحة اتلاقت وتسلّمت بنجاح.</p>
+<h3>300 Series: Redirection</h3>
+<p>المورد المطلوب اتنقل لمكان تاني. المتصفح بيتقال له العنوان الجديد يروح يجيبه منه.</p>
+<h3>400 Series: Client-Side Errors</h3>
+<p>فيه حاجة غلط في الطلب نفسه:</p>
+<ul>
+<li><strong>404 Not Found</strong>: الـ client طلب ملف مش موجود.</li>
+<li><strong>403 Forbidden</strong>: الملف موجود، لكن الـ client مش مسموحله يوصله.</li>
+</ul>
+<h3>500 Series: Server-Side Errors</h3>
+<p>حاجة اتكسرت على السيرفر وهو بيحاول يعالج الطلب (مثلًا، bug في كود السيرفر، انهيار قاعدة بيانات، أو إعداد خاطئ <strong>misconfiguration</strong>).</p>
+<h2>403 Errors and Security Monitoring</h2>
+<p><strong>403 Forbidden</strong> معناها: &quot;أنا عارف إن ده موجود، لكن إنت مش مسموحلك تدخل.&quot; ده مختلف عن <strong>404</strong>، اللي فيها المورد مش موجود خالص.</p>
+<p>ده مهم جدًا للمراقبة الأمنية (<strong>security monitoring</strong>): لو محلل أمان شاف عنوان IP واحد بيولّد أخطاء 403 كتيرة في وقت قصير، ده <strong>علامة تحذير حمراء (red flag)</strong>.</p>
+<blockquote>
+<p>[!WARNING]
+<strong>ليه؟</strong> لأنه عادةً معناه إن حد بيحاول عمدًا يوصل لملفات أو مجلدات مقيّدة مش المفروض يعرف عنها، وده علامة شائعة على استطلاع (<strong>reconnaissance</strong>) أو محاولة اختراق (زي حد بيحاول يتصفح <code>/admin</code>، <code>/config</code>، أو <code>/backup</code> بشكل متكرر).</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>403 واحد طبيعي تمامًا</strong>. لكن <strong>نمط من محاولات 403 متكررة من نفس المصدر</strong> مشبوه، وغالبًا بيتم التحقيق فيه.</p>
+</blockquote>
+<h2>When a File Has Moved: Redirect Codes</h2>
+<p>لو الملف المطلوب اتنقل، السيرفر مش بيفشل بس، هو ممكن يرد بكود إعادة توجيه (<strong>redirect status code</strong>) ويقول للمتصفح بالظبط فين يروح بدل كده، عن طريق <strong>Location header</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>الكود</th>
+<th>الاسم</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>301</strong></td>
+<td><strong>Moved Permanently</strong></td>
+<td>المورد انتقل بشكل دائم لعنوان جديد. المتصفحات (ومحركات البحث) بتفتكر ده وتستخدم العنوان الجديد بشكل دائم</td>
+</tr>
+<tr>
+<td><strong>302</strong></td>
+<td><strong>Found (Temporary Redirect)</strong></td>
+<td>المورد انتقل، لكن مؤقتًا بس. المتصفح المفروض يفضل يستخدم العنوان الأصلي للطلبات المستقبلية</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+بمجرد ما المتصفح يستقبل رد الـ redirect، هو تلقائيًا بيبعت طلب جديد للـ URL الجديد، من غير ما المستخدم يحتاج يعمل أي حاجة.</p>
+</blockquote>
+<h2>Request-Response Flow Diagram</h2>
+<p>المخطط التالي بيوضح دورة الطلب والرد الأساسية، بالإضافة لمسار كل فئة من فئات الأكواد:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;Browser Sends Request&lt;br/&gt;GET or POST&quot;] --&gt; B[&quot;Server Processes Request&quot;]
+    B --&gt; C{&quot;Server Response&quot;}
+    C --&gt;|&quot;2xx&quot;| D[&quot;Success&lt;br/&gt;Content Delivered&quot;]
+    C --&gt;|&quot;3xx&quot;| E[&quot;Redirection&lt;br/&gt;Browser Sent to New Location&quot;]
+    C --&gt;|&quot;4xx&quot;| F[&quot;Client-Side Error&lt;br/&gt;404 Not Found or 403 Forbidden&quot;]
+    C --&gt;|&quot;5xx&quot;| G[&quot;Server-Side Error&lt;br/&gt;Something Broke on the Server&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>فهم HTTP وأكواد الحالة له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>SOC</strong>، مراقبة أنماط أخطاء 403 المتكررة من نفس المصدر جزء أساسي من اكتشاف محاولات الاستطلاع أو الاختراق.</li>
+<li>في مجال <strong>Web Application Security</strong>، فهم الفرق بين 404 و403 بيساعد في تشخيص هل هجوم معين نجح جزئيًا في اكتشاف بنية الموقع.</li>
+<li>في مجال <strong>Pentesting</strong>، أنماط الردود (زي 403 المتكرر) بتُستخدم لرسم خريطة (<strong>mapping</strong>) المسارات الموجودة والمقيّدة على الموقع.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>HTTP (HyperText Transfer Protocol)</strong></td>
+<td>بروتوكول الاتصال الأساسي بين المتصفح والسيرفر.</td>
+</tr>
+<tr>
+<td><strong>Client-Server Relationship</strong></td>
+<td>العلاقة حيث يرسل العميل الطلبات ويستجيب السيرفر لها فقط.</td>
+</tr>
+<tr>
+<td><strong>GET</strong></td>
+<td>طلب HTTP لجلب مورد معين.</td>
+</tr>
+<tr>
+<td><strong>POST</strong></td>
+<td>طلب HTTP لإرسال بيانات إلى السيرفر.</td>
+</tr>
+<tr>
+<td><strong>Status Code</strong></td>
+<td>رمز مكوّن من 3 أرقام يوضح نتيجة معالجة الطلب من طرف السيرفر.</td>
+</tr>
+<tr>
+<td><strong>404 Not Found</strong></td>
+<td>كود خطأ يشير إلى أن المورد المطلوب غير موجود.</td>
+</tr>
+<tr>
+<td><strong>403 Forbidden</strong></td>
+<td>كود خطأ يشير إلى أن المورد موجود لكن الوصول إليه غير مسموح.</td>
+</tr>
+<tr>
+<td><strong>Redirect (301 / 302)</strong></td>
+<td>كود يوجّه المتصفح تلقائيًا إلى عنوان جديد، إما بشكل دائم أو مؤقت.</td>
+</tr>
+<tr>
+<td><strong>Reconnaissance</strong></td>
+<td>مرحلة جمع المعلومات عن الهدف قبل تنفيذ الهجوم.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>الاتصال بين المتصفح والسيرفر بيحصل عن طريق <strong>HTTP/HTTPS</strong>، بعلاقة صارمة في اتجاه واحد: الـ client بيسأل، والـ server بيرد.</li>
+<li>أشهر أنواع الطلبات هما <strong>GET</strong> (طلب مورد) و <strong>POST</strong> (إرسال بيانات).</li>
+<li>أكواد الحالة مقسّمة لأربع فئات: <strong>200</strong> (نجاح)، <strong>300</strong> (إعادة توجيه)، <strong>400</strong> (خطأ من طرف الـ client)، و <strong>500</strong> (خطأ من طرف السيرفر).</li>
+<li><strong>404</strong> معناها المورد مش موجود خالص، بينما <strong>403</strong> معناها المورد موجود لكن الوصول ليه ممنوع.</li>
+<li>نمط من أخطاء <strong>403 متكررة</strong> من نفس المصدر علامة تحذير أمنية، غالبًا بتدل على استطلاع أو محاولة اختراق.</li>
+<li>أكواد <strong>301</strong> و <strong>302</strong> بتوجّه المتصفح تلقائيًا لعنوان جديد، الأول دائم والتاني مؤقت.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP: How Browsers Talk to Servers</td>
+<td>Beginner</td>
+<td>~16 min</td>
+<td>Basic understanding of how websites are built and hosted</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong><br>You&#39;ll understand how the browser and the server talk to each other through HTTP, get to know the most common request types (GET and POST), understand all the status code categories, and see why the 403 error in particular is very important for a security analyst.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the <strong>client-server relationship</strong> and why it&#39;s a strict one-directional flow.</li>
+<li>Distinguish between the <strong>GET</strong> and <strong>POST</strong> HTTP methods.</li>
+<li>Classify <strong>HTTP status codes</strong> into their four main categories: 200, 300, 400, and 500 series.</li>
+<li>Explain the difference between a <strong>404</strong> and a <strong>403</strong> error.</li>
+<li>Explain why a pattern of repeated 403 errors from the same source is a security red flag.</li>
+<li>Distinguish between <strong>301</strong> and <strong>302</strong> redirect codes.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/how-browsers-talk-to-servers/#403-errors-and-security-monitoring">403 Errors and Security Monitoring</a></li>
+<li><a href="notes/intro/how-browsers-talk-to-servers/#when-a-file-has-moved-redirect-codes">When a File Has Moved: Redirect Codes</a></li>
+<li><a href="notes/intro/how-browsers-talk-to-servers/#request-response-flow-diagram">Request-Response Flow Diagram</a></li>
+<li><a href="notes/intro/how-browsers-talk-to-servers/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/how-browsers-talk-to-servers/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/how-browsers-talk-to-servers/#summary">Summary</a></li>
+</ul>
+<h2>How a Browser Talks to a Server</h2>
+<p>The communication happens using <strong>HTTP (HyperText Transfer Protocol)</strong> or its secure version <strong>HTTPS</strong>. The relationship is always the same: <strong>the client asks, and the server responds</strong>.</p>
+<h2>The One-Directional Flow</h2>
+<ul>
+<li>The <strong>Client</strong> (your browser) sends a <strong>request</strong>, for example: <code>GET /homepage.html</code>.</li>
+<li>The <strong>Server</strong> processes the request and sends back a <strong>response</strong>, which includes a <strong>status code</strong> plus the requested content (if available).</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+This is a strict one-directional <strong>flow</strong>: the server never sends anything to the browser at random without being asked first. Every piece of content you see was <strong>requested</strong> by your browser.</p>
+</blockquote>
+<h2>GET vs. POST</h2>
+<p>There are different types of HTTP requests, but the most common for ordinary browsing are:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>GET</strong></td>
+<td>Requests a particular <strong>resource</strong>, such as a page or an image</td>
+</tr>
+<tr>
+<td><strong>POST</strong></td>
+<td>Sends data to the server, such as submitting a login form</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+There are other types such as <code>PUT</code> and <code>DELETE</code>, but <code>GET</code> and <code>POST</code> are the most used in basic browsing.</p>
+</blockquote>
+<h2>Understanding HTTP Status Codes</h2>
+<p>Every response from the server includes a 3-digit <strong>status code</strong> that tells the browser what happened. These codes are divided into categories:</p>
+<h3>200 Series: Success</h3>
+<p>The request worked. Example: <strong>200 OK</strong> means the page was found and delivered successfully.</p>
+<h3>300 Series: Redirection</h3>
+<p>The requested resource has moved somewhere else. The browser is told the new address to go fetch it from.</p>
+<h3>400 Series: Client-Side Errors</h3>
+<p>There&#39;s something wrong with the request itself:</p>
+<ul>
+<li><strong>404 Not Found</strong>: the client requested a file that doesn&#39;t exist.</li>
+<li><strong>403 Forbidden</strong>: the file exists, but the client isn&#39;t allowed to access it.</li>
+</ul>
+<h3>500 Series: Server-Side Errors</h3>
+<p>Something broke on the server while it was trying to process the request (for example, a bug in the server code, a database crash, or a <strong>misconfiguration</strong>).</p>
+<h2>403 Errors and Security Monitoring</h2>
+<p><strong>403 Forbidden</strong> means: &quot;I know this exists, but you aren&#39;t allowed in.&quot; This is different from <strong>404</strong>, where the resource doesn&#39;t exist at all.</p>
+<p>This is very important for <strong>security monitoring</strong>: if a security analyst sees a single IP address generating many 403 errors in a short time, that&#39;s a <strong>red flag</strong>.</p>
+<blockquote>
+<p>[!WARNING]
+<strong>Why?</strong> Because it usually means someone is deliberately trying to access restricted files or folders they shouldn&#39;t know about, which is a common sign of <strong>reconnaissance</strong> or a hacking attempt (such as someone repeatedly trying to browse <code>/admin</code>, <code>/config</code>, or <code>/backup</code>).</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>A single 403 is completely normal.</strong> But <strong>a pattern of repeated 403 attempts from the same source</strong> is suspicious, and it&#39;s usually investigated.</p>
+</blockquote>
+<h2>When a File Has Moved: Redirect Codes</h2>
+<p>If the requested file has moved, the server doesn&#39;t just fail; it can respond with a <strong>redirect status code</strong> and tell the browser exactly where to go instead, via the <strong>Location header</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>301</strong></td>
+<td><strong>Moved Permanently</strong></td>
+<td>The resource has permanently moved to a new address. Browsers (and search engines) remember this and use the new address permanently</td>
+</tr>
+<tr>
+<td><strong>302</strong></td>
+<td><strong>Found (Temporary Redirect)</strong></td>
+<td>The resource has moved, but only temporarily. The browser should keep using the original address for future requests</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+As soon as the browser receives the redirect response, it automatically sends a new request to the new URL, without the user needing to do anything.</p>
+</blockquote>
+<h2>Request-Response Flow Diagram</h2>
+<p>The following diagram shows the basic request-response cycle, plus the path for each category of codes:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;Browser Sends Request&lt;br/&gt;GET or POST&quot;] --&gt; B[&quot;Server Processes Request&quot;]
+    B --&gt; C{&quot;Server Response&quot;}
+    C --&gt;|&quot;2xx&quot;| D[&quot;Success&lt;br/&gt;Content Delivered&quot;]
+    C --&gt;|&quot;3xx&quot;| E[&quot;Redirection&lt;br/&gt;Browser Sent to New Location&quot;]
+    C --&gt;|&quot;4xx&quot;| F[&quot;Client-Side Error&lt;br/&gt;404 Not Found or 403 Forbidden&quot;]
+    C --&gt;|&quot;5xx&quot;| G[&quot;Server-Side Error&lt;br/&gt;Something Broke on the Server&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>Understanding HTTP and status codes has direct applications across several career paths:</p>
+<ul>
+<li>In the <strong>SOC</strong>, monitoring patterns of repeated 403 errors from the same source is a core part of detecting reconnaissance or hacking attempts.</li>
+<li>In <strong>Web Application Security</strong>, understanding the difference between 404 and 403 helps diagnose whether a particular attack partially succeeded in discovering the site&#39;s structure.</li>
+<li>In <strong>Pentesting</strong>, response patterns (such as repeated 403s) are used to <strong>map out</strong> which paths exist and which are restricted on the site.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>HTTP (HyperText Transfer Protocol)</strong></td>
+<td>The core communication protocol between the browser and the server.</td>
+</tr>
+<tr>
+<td><strong>Client-Server Relationship</strong></td>
+<td>The relationship where the client sends requests and the server only responds to them.</td>
+</tr>
+<tr>
+<td><strong>GET</strong></td>
+<td>An HTTP request to fetch a particular resource.</td>
+</tr>
+<tr>
+<td><strong>POST</strong></td>
+<td>An HTTP request to send data to the server.</td>
+</tr>
+<tr>
+<td><strong>Status Code</strong></td>
+<td>A 3-digit code that indicates the result of the server processing the request.</td>
+</tr>
+<tr>
+<td><strong>404 Not Found</strong></td>
+<td>An error code indicating that the requested resource doesn&#39;t exist.</td>
+</tr>
+<tr>
+<td><strong>403 Forbidden</strong></td>
+<td>An error code indicating that the resource exists but access to it isn&#39;t allowed.</td>
+</tr>
+<tr>
+<td><strong>Redirect (301 / 302)</strong></td>
+<td>A code that automatically directs the browser to a new address, either permanently or temporarily.</td>
+</tr>
+<tr>
+<td><strong>Reconnaissance</strong></td>
+<td>The phase of gathering information about the target before carrying out the attack.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>Communication between the browser and the server happens through <strong>HTTP/HTTPS</strong>, with a strict one-directional relationship: the client asks, and the server responds.</li>
+<li>The most common request types are <strong>GET</strong> (requesting a resource) and <strong>POST</strong> (sending data).</li>
+<li>Status codes are divided into four categories: <strong>200</strong> (success), <strong>300</strong> (redirection), <strong>400</strong> (client-side error), and <strong>500</strong> (server-side error).</li>
+<li><strong>404</strong> means the resource doesn&#39;t exist at all, while <strong>403</strong> means the resource exists but access to it is forbidden.</li>
+<li>A pattern of <strong>repeated 403 errors</strong> from the same source is a security warning sign, usually indicating reconnaissance or a hacking attempt.</li>
+<li>The <strong>301</strong> and <strong>302</strong> codes automatically direct the browser to a new address, the first permanent and the second temporary.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/how-websites-are-built-and-hosted/"><small>Previous</small>How Websites Are Built and Hosted</a>
+        <a class="next" href="notes/intro/cookies-how-websites-remember-you/"><small>Next</small>Cookies — How Websites Remember You</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Access Control &amp; Honeypots | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how NAC makes every device prove it deserves to join the network instead of letting anyone plug in a cable and get in, how the posture…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/network-access-control-and-honeypots/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/network-access-control-and-honeypots/">
+<meta property="og:title" content="Network Access Control &amp; Honeypots | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how NAC makes every device prove it deserves to join the network instead of letting anyone plug in a cable and get in, how the posture…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/network-access-control-and-honeypots.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Network Access Control &amp; Honeypots, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Network Access Control & Honeypots","description":"You'll understand how NAC makes every device prove it deserves to join the network instead of letting anyone plug in a cable and get in, how the posture…","url":"https://ammaryasser28.github.io/notes/essentials/network-access-control-and-honeypots/","image":"https://ammaryasser28.github.io/og/essentials/network-access-control-and-honeypots.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-11-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Network Access Control & Honeypots","item":"https://ammaryasser28.github.io/notes/essentials/network-access-control-and-honeypots/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Network Access Control &amp; Honeypots</li></ol></nav>
+      <header class="note-head"><h1>Network Access Control &amp; Honeypots</h1>
+        <p class="meta">Cybersecurity Essentials · Network Security Architecture · Note 12 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network Access Control and Honeypots</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Firewalls and Network Placement</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي الـ NAC بيخلي كل جهاز يثبت إنه يستاهل يدخل الشبكة بدل ما أي حد يوصّل كابل ويدخل، وإزاي الـ posture assessment بيحدد النتيجة (full access أو limited أو quarantine)، وإزاي الـ honeypot بيقلب اللعبة: بدل ما يحجب المهاجم، بيدعوه لبيئة وهمية ويسجل كل حركته.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>Network Access Control (NAC)</strong> and explain why device health matters as much as identity.</li>
+<li>Explain the shift from <strong>open networks</strong> to <strong>policy-based access</strong>, and the role of <strong>802.1X</strong>.</li>
+<li>List what a <strong>posture assessment</strong> checks and the three possible outcomes.</li>
+<li>Walk through the six stages of a NAC flow, including the remediation loop and continuous monitoring.</li>
+<li>Define a <strong>honeypot</strong> and explain why its alerts are very high-fidelity.</li>
+<li>Compare <strong>low-interaction</strong> honeypots, <strong>high-interaction</strong> honeypots, and <strong>honeytokens</strong>.</li>
+<li>Explain why a honeypot must be isolated.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#nac-posture-assessment-and-outcomes">NAC Posture Assessment and Outcomes</a><ul>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#what-nac-checks">What NAC Checks</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#the-three-outcomes">The Three Outcomes</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#the-six-stage-flow">The Six-Stage Flow</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#honeypots">Honeypots</a><ul>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#the-core-idea">The Core Idea</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#why-the-alerts-are-high-fidelity">Why the Alerts Are High-Fidelity</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#benefits">Benefits</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#how-a-honeypot-works">How a Honeypot Works</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#honeypot-types-and-cautions">Honeypot Types and Cautions</a><ul>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#three-types">Three Types</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#the-isolation-caution">The Isolation Caution</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#summary">Summary</a></li>
+</ul>
+<h2>Network Access Control (NAC)</h2>
+<h3>What It Is</h3>
+<p>الـ <strong>NAC</strong> هو حل بيتحكم <strong>مين وإيه الأجهزة تقدر تتصل بالشبكة، وتقدر توصل لإيه بعد ما تتصل</strong>.</p>
+<h3>Beyond Identity</h3>
+<p>الموضوع <strong>مش هوية بس</strong>، هو كمان <strong>صحة (health) وامتثال (compliance) الجهاز</strong>. <strong>username صحيح مالوش قيمة لو اللابتوب مش متحدّث أو مصاب.</strong></p>
+<h3>From Open to Policy-Based</h3>
+<p>في الشبكات التقليدية، <strong>توصّل كابل أو تعرف password الـ Wi-Fi وإنت جوه.</strong> الـ NAC بيفرض <strong>وصول مبني على policy</strong>، فكل جهاز <strong>لازم يثبت إنه يستاهل يكون على الشبكة.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Traditional network: plug in a cable or know the Wi-Fi password&quot;] --&gt; B[&quot;You are in&quot;]
+    C[&quot;NAC: policy-based access&quot;] --&gt; D[&quot;Every device must prove it deserves to be on the network&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This is NAC&#39;s place in the network layer of defense in depth: only authorized, compliant devices can even join the network. The device-health idea is also the network-level cousin of the trust scoring in Zero Trust Model, where device state feeds the access decision.</p>
+</blockquote>
+<h2>NAC Posture Assessment and Outcomes</h2>
+<h3>What NAC Checks</h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Patch level</td>
+<td>هل الـ OS محدّث؟</td>
+</tr>
+<tr>
+<td>Antivirus</td>
+<td>هل مثبت ومحدّث؟</td>
+</tr>
+<tr>
+<td>Host firewall</td>
+<td>هل مفعّل؟</td>
+</tr>
+<tr>
+<td>Disk encryption</td>
+<td>هل شغّال؟</td>
+</tr>
+<tr>
+<td>Applications</td>
+<td>هل فيه تطبيقات غير مصرح بيها شغالة؟</td>
+</tr>
+<tr>
+<td>Ownership</td>
+<td>هل الجهاز domain-joined أو registered corporate asset؟</td>
+</tr>
+<tr>
+<td>Device type</td>
+<td>نوعه إيه (laptop، phone، IoT، printer)؟</td>
+</tr>
+</tbody></table>
+<p><strong>بيتبني غالباً على authentication من نوع 802.1X.</strong></p>
+<h3>The Three Outcomes</h3>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Full access</strong></td>
+<td>الجهاز متوافق</td>
+</tr>
+<tr>
+<td><strong>Limited access</strong></td>
+<td>وصول مقيّد</td>
+</tr>
+<tr>
+<td><strong>Quarantine VLAN</strong></td>
+<td><strong>للأجهزة غير المتوافقة</strong></td>
+</tr>
+</tbody></table>
+<h3>The Six-Stage Flow</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Stage</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Connect</strong></td>
+<td>الجهاز بيتصل (cable، Wi-Fi، أو VPN)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Identify</strong></td>
+<td>Identity authentication: 802.1X، certificate، أو credentials</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Assess</strong></td>
+<td>Posture assessment: OS patches، antivirus، encryption، config</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Decide</strong></td>
+<td>Policy check</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Access</strong></td>
+<td>لو متوافق: <strong>full network access</strong> بـ VLAN مخصص وصلاحيات حسب الدور</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Monitor</strong></td>
+<td>حالة الجهاز بتتفحص <strong>طول الـ session</strong></td>
+</tr>
+</tbody></table>
+<p>لو الجهاز <strong>غير متوافق</strong>، بيروح <strong>Quarantine (isolated VLAN)</strong> وبعدين <strong>Remediation</strong> (auto-patch وتحديث)، وبعدين <strong>re-check</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;1. Device connects: cable, Wi-Fi, or VPN&quot;] --&gt; B[&quot;2. Identity authentication: 802.1X, certificate, credentials&quot;]
+    B --&gt; C[&quot;3. Posture assessment: patches, antivirus, encryption, config&quot;]
+    C --&gt; D{&quot;4. Policy check: compliant?&quot;}
+    D --&gt;|&quot;Yes&quot;| E[&quot;5. Full network access: assigned VLAN, role-based permissions&quot;]
+    D --&gt;|&quot;No&quot;| F[&quot;Quarantine: isolated VLAN&quot;]
+    F --&gt; G[&quot;Remediation: auto-patch and update&quot;]
+    G --&gt; C
+    E --&gt; H[&quot;6. Continuous monitoring of device state&quot;]
+    H --&gt;|&quot;State change&quot;| F
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+NAC continuously re-evaluates device state, so access can be revoked mid-session. A device that was compliant at 9:00 and had its antivirus disabled at 11:00 can be moved to quarantine without the user logging in again. This is continuous verification applied to the network port.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+The quarantine VLAN is not a punishment, it is a waiting room: the device can usually still reach the update servers it needs to fix itself, and nothing else. That is why remediation loops back into the posture check.</p>
+</blockquote>
+<h2>Honeypots</h2>
+<h3>The Core Idea</h3>
+<p>الـ <strong>honeypot</strong> هو <strong>أداة خداع متعمدة</strong>. بدل ما <strong>تحجب</strong> المهاجمين، <strong>بتدعيهم لبيئة وهمية</strong> مايقدروش يعملوا فيها ضرر حقيقي، وإنت <strong>بتراقب كل حاجة بيعملوها.</strong></p>
+<h3>Why the Alerts Are High-Fidelity</h3>
+<p><strong>الفكرة الجوهرية:</strong> لو <strong>مفيش مستخدم شرعي المفروض يلمس النظام ده</strong>، فأي حد بيلمسه <strong>تهديد بالتعريف.</strong> وده بيخلي الـ alerts <strong>عالية الدقة (high-fidelity)، وفيها false positives قليلة جداً.</strong></p>
+<h3>Benefits</h3>
+<ul>
+<li><strong>إنذار مبكر</strong> بالاختراقات وبالـ scanning الداخلي.</li>
+<li><strong>جمع أدوات وتقنيات المهاجمين ومؤشرات الاختراق (IOCs).</strong></li>
+<li><strong>إلهاء المهاجمين</strong> عن الـ assets الحقيقية.</li>
+</ul>
+<h3>How a Honeypot Works</h3>
+<p>الـ attacker بيعمل network scan ويلاقي خدمات مفتوحة. <strong>السيرفر الحقيقي محمي ومش مستهدف</strong>، لكن الـ honeypot <strong>شكله حقيقي وهو وهمي</strong>. المهاجم يتفاعل معاه، فكل نشاطه بيتسجل، والـ alert بيتفعّل، وبيتحط في containment بينما الـ assets الحقيقية سليمة. والـ TTPs المسجّلة بتتحول لـ <strong>threat intelligence</strong> بتغذي الـ SIEM وبتحدّث قواعد الـ firewall.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacker scans the network&quot;] --&gt; B[&quot;Finds open services&quot;]
+    B --&gt; C[&quot;Real server: protected, not targeted&quot;]
+    B --&gt; D[&quot;Honeypot: looks real, is fake&quot;]
+    D --&gt; E[&quot;Attacker engages: explores, probes, attacks&quot;]
+    E --&gt; F[&quot;All activity logged: TTPs recorded in full&quot;]
+    E --&gt; G[&quot;Alert triggered: security team notified&quot;]
+    E --&gt; H[&quot;Attacker contained: real assets untouched&quot;]
+    F --&gt; I[&quot;Threat intelligence fed into SIEM, firewall rules updated&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Every action inside a honeypot is recorded while the attacker believes they are winning. The recorded TTPs are exactly the kind of data that feeds the MITRE ATT&amp;CK mapping described in the MITRE ATT&amp;CK file, and the IOCs feed the IP-based blocklists discussed in the DNS Sinkhole file.</p>
+</blockquote>
+<h2>Honeypot Types and Cautions</h2>
+<h3>Three Types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Low-interaction</strong></td>
+<td>بيحاكي <strong>بعض الخدمات</strong> بس. <strong>أأمن وأبسط</strong> في التشغيل</td>
+</tr>
+<tr>
+<td><strong>High-interaction</strong></td>
+<td><strong>أنظمة حقيقية كاملة</strong>، وده <strong>أخطر</strong></td>
+</tr>
+<tr>
+<td><strong>Honeytokens</strong></td>
+<td><strong>credentials أو ملفات وهمية</strong> بتطلّع alert <strong>لما تتستخدم</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Low-interaction: emulates a few services, safer and simpler&quot;] --&gt; D[&quot;Honeypot choices&quot;]
+    B[&quot;High-interaction: full real systems, riskier, richer data&quot;] --&gt; D
+    C[&quot;Honeytokens: fake credentials or files that alert when used&quot;] --&gt; D
+</code></pre>
+<h3>The Isolation Caution</h3>
+<blockquote>
+<p>[!WARNING]
+A honeypot must be isolated, or attackers could use it as a pivot. A high-interaction honeypot is a real system an attacker can fully compromise, so if it can reach the production network it becomes the attacker&#39;s best stepping stone. Place it in its own segment with strict rules in both directions.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+Honeytokens are the cheapest honeypot to start with: a fake &quot;admin_backup&quot; credential or a decoy spreadsheet named like payroll data costs nothing to run, carries no pivot risk, and alerts the moment anyone uses it. This is the same &quot;nobody legitimate should touch this&quot; logic, with no server to maintain.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Treats any honeypot or honeytoken alert as high-priority because legitimate use is essentially zero</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Must recognize honeypots during an engagement, since touching one can alert the defenders and waste time</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>NAC posture policies and device-compliance requirements are direct, auditable access controls</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud-native equivalents include device-compliance-based conditional access and decoy resources with alerting</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NAC</td>
+<td>Network Access Control, controlling which devices can connect and what they can access</td>
+</tr>
+<tr>
+<td>802.1X</td>
+<td>A port-based authentication standard commonly used by NAC</td>
+</tr>
+<tr>
+<td>Posture Assessment</td>
+<td>Checking a device&#39;s health and compliance before granting access</td>
+</tr>
+<tr>
+<td>Quarantine VLAN</td>
+<td>An isolated VLAN for non-compliant devices</td>
+</tr>
+<tr>
+<td>Remediation</td>
+<td>Fixing a non-compliant device so it can pass the posture check</td>
+</tr>
+<tr>
+<td>Honeypot</td>
+<td>A deliberately deceptive system designed to attract and record attackers</td>
+</tr>
+<tr>
+<td>High-Fidelity Alert</td>
+<td>An alert with very few false positives</td>
+</tr>
+<tr>
+<td>IOC</td>
+<td>Indicator of Compromise, an artifact associated with malicious activity</td>
+</tr>
+<tr>
+<td>Low-Interaction Honeypot</td>
+<td>A honeypot emulating only a few services</td>
+</tr>
+<tr>
+<td>High-Interaction Honeypot</td>
+<td>A honeypot built from full real systems</td>
+</tr>
+<tr>
+<td>Honeytoken</td>
+<td>A fake credential or file that triggers an alert when used</td>
+</tr>
+<tr>
+<td>Pivot</td>
+<td>Using a compromised system as a stepping stone to reach others</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>NAC controls who and what can connect:</strong> وبعدين توصل لإيه، مش هوية بس.</li>
+<li><strong>Device health matters as much as identity:</strong> username صحيح على لابتوب مصاب مالوش قيمة.</li>
+<li><strong>Posture assessment checks seven things:</strong> patches، antivirus، host firewall، encryption، applications، ownership، ونوع الجهاز.</li>
+<li><strong>Three outcomes exist:</strong> full access، limited access، وquarantine VLAN.</li>
+<li><strong>The flow has six stages with a remediation loop:</strong> connect، identify، assess، decide، access، monitor، والمراقبة المستمرة ممكن ترجّع الجهاز للـ quarantine.</li>
+<li><strong>A honeypot invites attackers instead of blocking them:</strong> وكل حركتهم بتتسجل.</li>
+<li><strong>Honeypot alerts are high-fidelity:</strong> لأن مفيش مستخدم شرعي المفروض يلمسه.</li>
+<li><strong>Three honeypot types:</strong> low-interaction أأمن، high-interaction أغنى وأخطر، وhoneytokens أرخص.</li>
+<li><strong>A honeypot must be isolated:</strong> وإلا بيتحول لنقطة ارتكاز للمهاجم.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network Access Control and Honeypots</td>
+<td>Intermediate</td>
+<td>~20 min</td>
+<td>Firewalls and Network Placement</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand how NAC makes every device prove it deserves to join the network instead of letting anyone plug in a cable and get in, how the posture assessment decides the outcome (full access, limited, or quarantine), and how a honeypot flips the game: instead of blocking the attacker, it invites them into a fake environment and records their every move.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define <strong>Network Access Control (NAC)</strong> and explain why device health matters as much as identity.</li>
+<li>Explain the shift from <strong>open networks</strong> to <strong>policy-based access</strong>, and the role of <strong>802.1X</strong>.</li>
+<li>List what a <strong>posture assessment</strong> checks and the three possible outcomes.</li>
+<li>Walk through the six stages of a NAC flow, including the remediation loop and continuous monitoring.</li>
+<li>Define a <strong>honeypot</strong> and explain why its alerts are very high-fidelity.</li>
+<li>Compare <strong>low-interaction</strong> honeypots, <strong>high-interaction</strong> honeypots, and <strong>honeytokens</strong>.</li>
+<li>Explain why a honeypot must be isolated.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#nac-posture-assessment-and-outcomes">NAC Posture Assessment and Outcomes</a><ul>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#what-nac-checks">What NAC Checks</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#the-three-outcomes">The Three Outcomes</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#the-six-stage-flow">The Six-Stage Flow</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#honeypots">Honeypots</a><ul>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#the-core-idea">The Core Idea</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#why-the-alerts-are-high-fidelity">Why the Alerts Are High-Fidelity</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#benefits">Benefits</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#how-a-honeypot-works">How a Honeypot Works</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#honeypot-types-and-cautions">Honeypot Types and Cautions</a><ul>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#three-types">Three Types</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#the-isolation-caution">The Isolation Caution</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/network-access-control-and-honeypots/#summary">Summary</a></li>
+</ul>
+<h2>Network Access Control (NAC)</h2>
+<h3>What It Is</h3>
+<p><strong>NAC</strong> is a solution that controls <strong>who and which devices can connect to the network, and what they can reach once connected</strong>.</p>
+<h3>Beyond Identity</h3>
+<p>It is <strong>not only about identity</strong>, it is also about <strong>the device&#39;s health and compliance</strong>. <strong>A valid username is worthless if the laptop is outdated or infected.</strong></p>
+<h3>From Open to Policy-Based</h3>
+<p>In traditional networks, <strong>plug in a cable or know the Wi-Fi password and you are in.</strong> NAC enforces <strong>policy-based access</strong>, so every device <strong>must prove it deserves to be on the network.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Traditional network: plug in a cable or know the Wi-Fi password&quot;] --&gt; B[&quot;You are in&quot;]
+    C[&quot;NAC: policy-based access&quot;] --&gt; D[&quot;Every device must prove it deserves to be on the network&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+This is NAC&#39;s place in the network layer of defense in depth: only authorized, compliant devices can even join the network. The device-health idea is also the network-level cousin of the trust scoring in Zero Trust Model, where device state feeds the access decision.</p>
+</blockquote>
+<h2>NAC Posture Assessment and Outcomes</h2>
+<h3>What NAC Checks</h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Patch level</td>
+<td>Is the OS up to date?</td>
+</tr>
+<tr>
+<td>Antivirus</td>
+<td>Is it installed and up to date?</td>
+</tr>
+<tr>
+<td>Host firewall</td>
+<td>Is it enabled?</td>
+</tr>
+<tr>
+<td>Disk encryption</td>
+<td>Is it on?</td>
+</tr>
+<tr>
+<td>Applications</td>
+<td>Are any unauthorized applications running?</td>
+</tr>
+<tr>
+<td>Ownership</td>
+<td>Is the device domain-joined or a registered corporate asset?</td>
+</tr>
+<tr>
+<td>Device type</td>
+<td>What type is it (laptop, phone, IoT, printer)?</td>
+</tr>
+</tbody></table>
+<p><strong>It is usually built on 802.1X authentication.</strong></p>
+<h3>The Three Outcomes</h3>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Full access</strong></td>
+<td>The device is compliant</td>
+</tr>
+<tr>
+<td><strong>Limited access</strong></td>
+<td>Restricted access</td>
+</tr>
+<tr>
+<td><strong>Quarantine VLAN</strong></td>
+<td><strong>For non-compliant devices</strong></td>
+</tr>
+</tbody></table>
+<h3>The Six-Stage Flow</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Stage</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Connect</strong></td>
+<td>The device connects (cable, Wi-Fi, or VPN)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Identify</strong></td>
+<td>Identity authentication: 802.1X, certificate, or credentials</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Assess</strong></td>
+<td>Posture assessment: OS patches, antivirus, encryption, config</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Decide</strong></td>
+<td>Policy check</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Access</strong></td>
+<td>If compliant: <strong>full network access</strong> with a dedicated VLAN and role-based permissions</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Monitor</strong></td>
+<td>The device&#39;s state is checked <strong>throughout the session</strong></td>
+</tr>
+</tbody></table>
+<p>If the device is <strong>non-compliant</strong>, it goes to <strong>Quarantine (isolated VLAN)</strong>, then <strong>Remediation</strong> (auto-patch and update), then a <strong>re-check</strong>.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;1. Device connects: cable, Wi-Fi, or VPN&quot;] --&gt; B[&quot;2. Identity authentication: 802.1X, certificate, credentials&quot;]
+    B --&gt; C[&quot;3. Posture assessment: patches, antivirus, encryption, config&quot;]
+    C --&gt; D{&quot;4. Policy check: compliant?&quot;}
+    D --&gt;|&quot;Yes&quot;| E[&quot;5. Full network access: assigned VLAN, role-based permissions&quot;]
+    D --&gt;|&quot;No&quot;| F[&quot;Quarantine: isolated VLAN&quot;]
+    F --&gt; G[&quot;Remediation: auto-patch and update&quot;]
+    G --&gt; C
+    E --&gt; H[&quot;6. Continuous monitoring of device state&quot;]
+    H --&gt;|&quot;State change&quot;| F
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+NAC continuously re-evaluates device state, so access can be revoked mid-session. A device that was compliant at 9:00 and had its antivirus disabled at 11:00 can be moved to quarantine without the user logging in again. This is continuous verification applied to the network port.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+The quarantine VLAN is not a punishment, it is a waiting room: the device can usually still reach the update servers it needs to fix itself, and nothing else. That is why remediation loops back into the posture check.</p>
+</blockquote>
+<h2>Honeypots</h2>
+<h3>The Core Idea</h3>
+<p>A <strong>honeypot</strong> is <strong>a deliberate deception tool</strong>. Instead of <strong>blocking</strong> attackers, <strong>it invites them into a fake environment</strong> where they can do no real damage, while you <strong>watch everything they do.</strong></p>
+<h3>Why the Alerts Are High-Fidelity</h3>
+<p><strong>The core idea:</strong> if <strong>no legitimate user is supposed to touch this system</strong>, then anyone who touches it <strong>is a threat by definition.</strong> That makes its alerts <strong>high-fidelity, with very few false positives.</strong></p>
+<h3>Benefits</h3>
+<ul>
+<li><strong>Early warning</strong> of intrusions and internal scanning.</li>
+<li><strong>Collecting attacker tools, techniques, and indicators of compromise (IOCs).</strong></li>
+<li><strong>Distracting attackers</strong> from the real assets.</li>
+</ul>
+<h3>How a Honeypot Works</h3>
+<p>The attacker runs a network scan and finds open services. <strong>The real server is protected and not targeted</strong>, but the honeypot <strong>looks real and is fake</strong>. The attacker interacts with it, so all their activity is recorded, the alert fires, and they are placed in containment while the real assets stay safe. The recorded TTPs then become <strong>threat intelligence</strong> that feeds the SIEM and updates the firewall rules.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Attacker scans the network&quot;] --&gt; B[&quot;Finds open services&quot;]
+    B --&gt; C[&quot;Real server: protected, not targeted&quot;]
+    B --&gt; D[&quot;Honeypot: looks real, is fake&quot;]
+    D --&gt; E[&quot;Attacker engages: explores, probes, attacks&quot;]
+    E --&gt; F[&quot;All activity logged: TTPs recorded in full&quot;]
+    E --&gt; G[&quot;Alert triggered: security team notified&quot;]
+    E --&gt; H[&quot;Attacker contained: real assets untouched&quot;]
+    F --&gt; I[&quot;Threat intelligence fed into SIEM, firewall rules updated&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Every action inside a honeypot is recorded while the attacker believes they are winning. The recorded TTPs are exactly the kind of data that feeds the MITRE ATT&amp;CK mapping described in the MITRE ATT&amp;CK file, and the IOCs feed the IP-based blocklists discussed in the DNS Sinkhole file.</p>
+</blockquote>
+<h2>Honeypot Types and Cautions</h2>
+<h3>Three Types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Low-interaction</strong></td>
+<td>Emulates <strong>only some services</strong>. <strong>Safer and simpler</strong> to run</td>
+</tr>
+<tr>
+<td><strong>High-interaction</strong></td>
+<td><strong>Full real systems</strong>, which makes it <strong>more dangerous</strong></td>
+</tr>
+<tr>
+<td><strong>Honeytokens</strong></td>
+<td><strong>Fake credentials or files</strong> that raise an alert <strong>when they are used</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Low-interaction: emulates a few services, safer and simpler&quot;] --&gt; D[&quot;Honeypot choices&quot;]
+    B[&quot;High-interaction: full real systems, riskier, richer data&quot;] --&gt; D
+    C[&quot;Honeytokens: fake credentials or files that alert when used&quot;] --&gt; D
+</code></pre>
+<h3>The Isolation Caution</h3>
+<blockquote>
+<p>[!WARNING]
+A honeypot must be isolated, or attackers could use it as a pivot. A high-interaction honeypot is a real system an attacker can fully compromise, so if it can reach the production network it becomes the attacker&#39;s best stepping stone. Place it in its own segment with strict rules in both directions.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+Honeytokens are the cheapest honeypot to start with: a fake &quot;admin_backup&quot; credential or a decoy spreadsheet named like payroll data costs nothing to run, carries no pivot risk, and alerts the moment anyone uses it. This is the same &quot;nobody legitimate should touch this&quot; logic, with no server to maintain.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Treats any honeypot or honeytoken alert as high-priority because legitimate use is essentially zero</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Must recognize honeypots during an engagement, since touching one can alert the defenders and waste time</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>NAC posture policies and device-compliance requirements are direct, auditable access controls</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud-native equivalents include device-compliance-based conditional access and decoy resources with alerting</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NAC</td>
+<td>Network Access Control, controlling which devices can connect and what they can access</td>
+</tr>
+<tr>
+<td>802.1X</td>
+<td>A port-based authentication standard commonly used by NAC</td>
+</tr>
+<tr>
+<td>Posture Assessment</td>
+<td>Checking a device&#39;s health and compliance before granting access</td>
+</tr>
+<tr>
+<td>Quarantine VLAN</td>
+<td>An isolated VLAN for non-compliant devices</td>
+</tr>
+<tr>
+<td>Remediation</td>
+<td>Fixing a non-compliant device so it can pass the posture check</td>
+</tr>
+<tr>
+<td>Honeypot</td>
+<td>A deliberately deceptive system designed to attract and record attackers</td>
+</tr>
+<tr>
+<td>High-Fidelity Alert</td>
+<td>An alert with very few false positives</td>
+</tr>
+<tr>
+<td>IOC</td>
+<td>Indicator of Compromise, an artifact associated with malicious activity</td>
+</tr>
+<tr>
+<td>Low-Interaction Honeypot</td>
+<td>A honeypot emulating only a few services</td>
+</tr>
+<tr>
+<td>High-Interaction Honeypot</td>
+<td>A honeypot built from full real systems</td>
+</tr>
+<tr>
+<td>Honeytoken</td>
+<td>A fake credential or file that triggers an alert when used</td>
+</tr>
+<tr>
+<td>Pivot</td>
+<td>Using a compromised system as a stepping stone to reach others</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>NAC controls who and what can connect:</strong> and then what they can reach, not only identity.</li>
+<li><strong>Device health matters as much as identity:</strong> a valid username on an infected laptop is worthless.</li>
+<li><strong>Posture assessment checks seven things:</strong> patches, antivirus, host firewall, encryption, applications, ownership, and device type.</li>
+<li><strong>Three outcomes exist:</strong> full access, limited access, and quarantine VLAN.</li>
+<li><strong>The flow has six stages with a remediation loop:</strong> connect, identify, assess, decide, access, monitor, and continuous monitoring can send the device back to quarantine.</li>
+<li><strong>A honeypot invites attackers instead of blocking them:</strong> and every move they make is recorded.</li>
+<li><strong>Honeypot alerts are high-fidelity:</strong> because no legitimate user is supposed to touch it.</li>
+<li><strong>Three honeypot types:</strong> low-interaction is the safest, high-interaction is richer and more dangerous, and honeytokens are the cheapest.</li>
+<li><strong>A honeypot must be isolated:</strong> otherwise it becomes a pivot point for the attacker.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/proxies-and-load-balancers/"><small>Previous</small>Proxies &amp; Load Balancers</a>
+        <a class="next" href="notes/essentials/secure-network-design-case-study/"><small>Next</small>Secure Network Design — Case Study</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

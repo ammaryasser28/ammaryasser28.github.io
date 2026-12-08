@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UDP | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand UDP in detail - how it works without a Handshake or Acknowledgment, and which applications rely on it - and you&#39;ll be able to connect…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/udp/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/udp/">
+<meta property="og:title" content="UDP | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand UDP in detail - how it works without a Handshake or Acknowledgment, and which applications rely on it - and you&#39;ll be able to connect…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/udp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="UDP, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"UDP","description":"You'll understand UDP in detail - how it works without a Handshake or Acknowledgment, and which applications rely on it - and you'll be able to connect…","url":"https://ammaryasser28.github.io/notes/pre-security/udp/","image":"https://ammaryasser28.github.io/og/pre-security/udp.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"UDP","item":"https://ammaryasser28.github.io/notes/pre-security/udp/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">UDP</li></ol></nav>
+      <header class="note-head"><h1>UDP</h1>
+        <p class="meta">Pre-Security · The OSI Model — Transport &amp; Upper Layers · Note 15 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم UDP بالتفصيل - إزاي بيشتغل من غير Handshake ولا Acknowledgment، وإيه هي التطبيقات اللي بتعتمد عليه، وهتقدر تربط بساطته دي بإزاي بيتستغل في هجمات الـ Amplification وDDoS اللي منتشرة جدًا.</p>
+</blockquote>
+<h1>User Datagram Protocol (UDP)</h1>
+
+<hr>
+<h2>Overview</h2>
+<p><strong>User Datagram Protocol (UDP)</strong> هو بروتوكول Transport Layer (<strong>Layer 4</strong> في الـ OSI Model) مصمم للتواصل السريع والخفيف (Fast and Lightweight). على عكس TCP، الـ UDP بروتوكول <strong>Connectionless</strong> ومبيضمنش التوصيل، ولا الترتيب، ولا الموثوقية، وده اللي بيخليه مثالي للتطبيقات اللحظية (Real-Time) اللي السرعة فيها أهم من الدقة.</p>
+<pre><code class="language-mermaid">flowchart LR
+    App[&quot;Application&quot;] --&gt; UDP[&quot;UDP Layer - Add Header&quot;] --&gt; IP[&quot;IP Layer - Routing&quot;] --&gt; Dest[&quot;Destination Application&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+فكر في UDP زي &quot;طرد بريدي سريع&quot; بيتبعت من غير Tracking Number ومن غير ما تتأكد إنه وصل - سريع وبسيط، لكن لو ضاع، مفيش حد هيبلغك أو يعيد إرساله تلقائيًا.</p>
+</blockquote>
+<hr>
+<h2>Key Characteristics of UDP</h2>
+<ul>
+<li><strong>Connectionless protocol</strong> (no session establishment)</li>
+<li><strong>Fast data transmission</strong> with low latency</li>
+<li><strong>No acknowledgments or retransmissions</strong></li>
+<li><strong>Minimal protocol overhead</strong></li>
+<li><strong>Suitable for time-sensitive communication</strong></li>
+</ul>
+<hr>
+<h2>UDP Header Structure</h2>
+<p>الـ UDP Header طوله <strong>8 bytes</strong> ثابتة، وبيتبعه الـ Data Payload مباشرة.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph UDPHeader[&quot;UDP Header - Fixed 8 Bytes&quot;]
+        direction LR
+        U1[&quot;Source Port (2 bytes)&quot;]
+        U2[&quot;Destination Port (2 bytes)&quot;]
+        U3[&quot;Length (2 bytes)&quot;]
+        U4[&quot;Checksum (2 bytes)&quot;]
+    end
+    UDPHeader --&gt; Payload[&quot;Data Payload&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Size</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source Port</td>
+<td>2 bytes</td>
+<td>تحديد الـ Application المرسل (اختياري، ممكن يكون صفر لو مفيش رد متوقع)</td>
+</tr>
+<tr>
+<td>Destination Port</td>
+<td>2 bytes</td>
+<td>تحديد الـ Application المستقبل على الجهاز التاني</td>
+</tr>
+<tr>
+<td>Length</td>
+<td>2 bytes</td>
+<td>طول الـ Header + الـ Data مع بعض</td>
+</tr>
+<tr>
+<td>Checksum</td>
+<td>2 bytes</td>
+<td>تحقق أساسي بسيط من سلامة البيانات</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+UDP بيوفر <strong>Basic Error Checking بس</strong> عن طريق الـ Checksum، <strong>ومفيهوش أي Flow Control أو Congestion Control</strong>. يعني لو الشبكة مزدحمة أو الـ Receiver مش قادر يستوعب، UDP مش هيبطئ أو يتحكم في نفسه زي TCP.</p>
+</blockquote>
+<hr>
+<h2>How UDP Works</h2>
+<ol>
+<li>The application sends data to the UDP layer</li>
+<li>UDP adds its header (ports, length, checksum)</li>
+<li>The packet is passed to the IP layer for routing</li>
+<li>At the destination, UDP delivers the data directly to the target application</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TB
+    S1[&quot;Application generates data&quot;] --&gt; S2[&quot;UDP adds header (Ports, Length, Checksum)&quot;]
+    S2 --&gt; S3[&quot;Passed to IP Layer for Routing&quot;]
+    S3 --&gt; S4[&quot;Delivered directly to target Application at destination&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+لاحظ إن الخطوات دي أبسط بكتير من TCP - مفيش Handshake، مفيش انتظار Acknowledgment، مفيش إعادة إرسال. البيانات بتتبعت وخلاص.</p>
+</blockquote>
+<hr>
+<h2>Applications of UDP</h2>
+<p>UDP بيستخدم بكثرة في السيناريوهات اللي السرعة فيها أهم حاجة:</p>
+<ul>
+<li><strong>DNS</strong> – Fast domain name resolution</li>
+<li><strong>VoIP</strong> – Real-time voice communication</li>
+<li><strong>Video Streaming</strong> – Live broadcasts and streaming</li>
+<li><strong>DHCP</strong> – Automatic IP address assignment</li>
+<li><strong>NTP</strong> – Network time synchronization</li>
+<li><strong>RIP</strong> – Routing information exchange</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Why UDP Fits</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DNS</td>
+<td>استعلام وسؤال سريع، لو الرد اتأخر ممكن يتكرر السؤال بسهولة</td>
+</tr>
+<tr>
+<td>VoIP</td>
+<td>التأخير (Latency) بيدمر جودة المكالمة أكتر من فقد جزء بسيط من الصوت</td>
+</tr>
+<tr>
+<td>Video Streaming</td>
+<td>فقد فريم أو اتنين مش هيبين، لكن التقطيع بسبب انتظار إعادة إرسال هيبين</td>
+</tr>
+<tr>
+<td>DHCP</td>
+<td>عملية بسيطة وسريعة لتوزيع إعدادات الشبكة وقت الاتصال</td>
+</tr>
+<tr>
+<td>NTP</td>
+<td>مزامنة الوقت محتاجة تكون سريعة ومتكررة، مش لازم Reliability عالية</td>
+</tr>
+<tr>
+<td>RIP</td>
+<td>تبادل معلومات التوجيه بشكل دوري وسريع بين الـ Routers</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Advantages and Disadvantages</h2>
+<h3>Advantages</h3>
+<ul>
+<li>Very fast and efficient</li>
+<li>Low overhead</li>
+<li>Ideal for real-time applications</li>
+</ul>
+<h3>Disadvantages</h3>
+<ul>
+<li>No guaranteed delivery</li>
+<li>No packet ordering</li>
+<li>No congestion control</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+بساطة UDP هي نفسها نقطة ضعفه الأمنية الأساسية. غياب الـ Handshake والـ Acknowledgment بيخليه أداة مفضلة في هجمات معينة، ومهم إنك كـ SOC Analyst تعرف تفرق بين UDP Traffic طبيعي وUDP Traffic مشبوه.</p>
+</blockquote>
+<h3>Common Threats Involving UDP</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UDP Flood</td>
+<td>إغراق الجهاز أو الـ Server بعدد ضخم من الـ UDP Packets عشوائية الـ Port، بهدف استنزاف الموارد</td>
+<td>T1498 - Network Denial of Service</td>
+</tr>
+<tr>
+<td>DNS Amplification</td>
+<td>استغلال إن رد DNS ممكن يكون أكبر بكتير من الطلب، مع تزوير الـ Source IP (Spoofing) عشان الرد يوصل للضحية مش للمهاجم</td>
+<td>T1498 - Network Denial of Service</td>
+</tr>
+<tr>
+<td>NTP Amplification</td>
+<td>نفس فكرة DNS Amplification لكن باستخدام بروتوكول NTP، واللي بيدي نسبة تضخيم (Amplification Ratio) عالية جدًا</td>
+<td>T1498 - Network Denial of Service</td>
+</tr>
+<tr>
+<td>UDP-based Port Scanning</td>
+<td>فحص الـ Ports المفتوحة عن طريق إرسال UDP Packets ومراقبة الردود (أو غياب الردود)</td>
+<td>T1046 - Network Service Discovery</td>
+</tr>
+<tr>
+<td>Data Exfiltration over UDP (e.g., DNS Tunneling)</td>
+<td>تهريب بيانات مسروقة عن طريق تغليفها جوه طلبات DNS أو بروتوكولات UDP تانية لتفادي الكشف</td>
+<td>T1071.004 - Application Layer Protocol: DNS</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+<strong>DNS Amplification</strong> و<strong>NTP Amplification</strong> من أخطر أنواع هجمات الـ DDoS لأن نسبة التضخيم (Amplification Factor) ممكن توصل لعشرات الأضعاف - يعني طلب صغير جدًا من المهاجم يقدر ينتج رد ضخم يتوجه بالكامل للضحية، وكل ده بسبب غياب أي تحقق من هوية المرسل الحقيقي في UDP.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+لو لاحظت حجم غير طبيعي من الـ UDP Responses (خصوصًا من DNS أو NTP Servers) متجهة لجهاز واحد معين من غير ما يكون فيه طلبات مقابلة بنفس الحجم، ده مؤشر قوي على <strong>Amplification Attack</strong>، والجهاز المستهدف هنا هو <strong>الضحية مش المصدر</strong>.</p>
+</blockquote>
+<p>من ناحية أدوات الـ Detection:</p>
+<ul>
+<li><strong>NetFlow Analysis</strong> مفيد جدًا لرصد أي زيادة مفاجئة وغير طبيعية في حجم UDP Traffic</li>
+<li><strong>DNS Query Logs</strong> بتساعد في اكتشاف محاولات الـ <strong>DNS Tunneling</strong> عن طريق تحليل طول وتكرار الـ Queries غير الطبيعية</li>
+</ul>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>UDP</strong> بروتوكول <strong>Connectionless</strong> خفيف وسريع، بيشتغل على <strong>Layer 4</strong>، بيقدم سرعة عالية مقابل التضحية بالـ Reliability</li>
+<li>الـ <strong>Header</strong> بتاعه ثابت <strong>8 bytes</strong> بس (Source Port, Destination Port, Length, Checksum)</li>
+<li>مفيهوش <strong>Acknowledgment ولا Retransmission ولا Flow/Congestion Control</strong></li>
+<li>مستخدم في تطبيقات حساسة للتأخير: <strong>DNS, VoIP, Video Streaming, DHCP, NTP, RIP</strong></li>
+<li>المميزات: سرعة وكفاءة وOverhead قليل / العيوب: مفيش ضمان توصيل ولا ترتيب ولا Congestion Control</li>
+<li>من ناحية الـ SOC: بساطة UDP بتفتح الباب لهجمات خطيرة زي **UDP Flood وDNS/NTP Amplification (T1498)**، وكمان بتستخدم في **Data Exfiltration عبر DNS Tunneling (T1071.004)**، فمراقبة حجم وأنماط UDP Traffic جزء أساسي من عمل أي SOC</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand UDP in detail - how it works without a Handshake or Acknowledgment, and which applications rely on it - and you&#39;ll be able to connect its simplicity to how it&#39;s exploited in the very widespread Amplification and DDoS attacks.</p>
+</blockquote>
+<h1>User Datagram Protocol (UDP)</h1>
+
+<hr>
+<h2>Overview</h2>
+<p><strong>User Datagram Protocol (UDP)</strong> is a Transport Layer protocol (<strong>Layer 4</strong> in the OSI Model) designed for Fast and Lightweight communication. Unlike TCP, UDP is a <strong>Connectionless</strong> protocol that doesn&#39;t guarantee delivery, ordering, or reliability, which makes it ideal for Real-Time applications where speed matters more than accuracy.</p>
+<pre><code class="language-mermaid">flowchart LR
+    App[&quot;Application&quot;] --&gt; UDP[&quot;UDP Layer - Add Header&quot;] --&gt; IP[&quot;IP Layer - Routing&quot;] --&gt; Dest[&quot;Destination Application&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Think of UDP as an &quot;express parcel&quot; sent without a Tracking Number and without confirming that it arrived - fast and simple, but if it gets lost, no one will notify you or resend it automatically.</p>
+</blockquote>
+<hr>
+<h2>Key Characteristics of UDP</h2>
+<ul>
+<li><strong>Connectionless protocol</strong> (no session establishment)</li>
+<li><strong>Fast data transmission</strong> with low latency</li>
+<li><strong>No acknowledgments or retransmissions</strong></li>
+<li><strong>Minimal protocol overhead</strong></li>
+<li><strong>Suitable for time-sensitive communication</strong></li>
+</ul>
+<hr>
+<h2>UDP Header Structure</h2>
+<p>The UDP Header is a fixed <strong>8 bytes</strong> long, and it&#39;s followed directly by the Data Payload.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph UDPHeader[&quot;UDP Header - Fixed 8 Bytes&quot;]
+        direction LR
+        U1[&quot;Source Port (2 bytes)&quot;]
+        U2[&quot;Destination Port (2 bytes)&quot;]
+        U3[&quot;Length (2 bytes)&quot;]
+        U4[&quot;Checksum (2 bytes)&quot;]
+    end
+    UDPHeader --&gt; Payload[&quot;Data Payload&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Size</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source Port</td>
+<td>2 bytes</td>
+<td>Identifies the sending Application (optional; it can be zero if no reply is expected)</td>
+</tr>
+<tr>
+<td>Destination Port</td>
+<td>2 bytes</td>
+<td>Identifies the receiving Application on the other machine</td>
+</tr>
+<tr>
+<td>Length</td>
+<td>2 bytes</td>
+<td>The length of the Header + the Data combined</td>
+</tr>
+<tr>
+<td>Checksum</td>
+<td>2 bytes</td>
+<td>A simple, basic check of data integrity</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+UDP provides <strong>only Basic Error Checking</strong> through the Checksum, <strong>and has no Flow Control or Congestion Control at all</strong>. This means that if the network is congested or the Receiver can&#39;t keep up, UDP won&#39;t slow down or regulate itself the way TCP does.</p>
+</blockquote>
+<hr>
+<h2>How UDP Works</h2>
+<ol>
+<li>The application sends data to the UDP layer</li>
+<li>UDP adds its header (ports, length, checksum)</li>
+<li>The packet is passed to the IP layer for routing</li>
+<li>At the destination, UDP delivers the data directly to the target application</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TB
+    S1[&quot;Application generates data&quot;] --&gt; S2[&quot;UDP adds header (Ports, Length, Checksum)&quot;]
+    S2 --&gt; S3[&quot;Passed to IP Layer for Routing&quot;]
+    S3 --&gt; S4[&quot;Delivered directly to target Application at destination&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Notice that these steps are much simpler than TCP - no Handshake, no waiting for an Acknowledgment, no retransmission. The data is sent, and that&#39;s it.</p>
+</blockquote>
+<hr>
+<h2>Applications of UDP</h2>
+<p>UDP is used heavily in scenarios where speed matters most:</p>
+<ul>
+<li><strong>DNS</strong> – Fast domain name resolution</li>
+<li><strong>VoIP</strong> – Real-time voice communication</li>
+<li><strong>Video Streaming</strong> – Live broadcasts and streaming</li>
+<li><strong>DHCP</strong> – Automatic IP address assignment</li>
+<li><strong>NTP</strong> – Network time synchronization</li>
+<li><strong>RIP</strong> – Routing information exchange</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Why UDP Fits</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DNS</td>
+<td>A quick query and question; if the reply is delayed, the question can easily be repeated</td>
+</tr>
+<tr>
+<td>VoIP</td>
+<td>Latency ruins call quality more than losing a small part of the audio</td>
+</tr>
+<tr>
+<td>Video Streaming</td>
+<td>Losing a frame or two won&#39;t be noticeable, but stuttering from waiting for retransmission will</td>
+</tr>
+<tr>
+<td>DHCP</td>
+<td>A simple, fast process for distributing network settings at connection time</td>
+</tr>
+<tr>
+<td>NTP</td>
+<td>Time synchronization needs to be fast and frequent; it doesn&#39;t need high Reliability</td>
+</tr>
+<tr>
+<td>RIP</td>
+<td>Exchanging routing information between Routers periodically and quickly</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Advantages and Disadvantages</h2>
+<h3>Advantages</h3>
+<ul>
+<li>Very fast and efficient</li>
+<li>Low overhead</li>
+<li>Ideal for real-time applications</li>
+</ul>
+<h3>Disadvantages</h3>
+<ul>
+<li>No guaranteed delivery</li>
+<li>No packet ordering</li>
+<li>No congestion control</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+UDP&#39;s simplicity is also its main security weakness. The absence of a Handshake and Acknowledgment makes it a favorite tool for certain attacks, and as a SOC Analyst it&#39;s important to be able to tell normal UDP Traffic apart from suspicious UDP Traffic.</p>
+</blockquote>
+<h3>Common Threats Involving UDP</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UDP Flood</td>
+<td>Flooding a machine or Server with a huge number of UDP Packets to random Ports, with the aim of exhausting its resources</td>
+<td>T1498 - Network Denial of Service</td>
+</tr>
+<tr>
+<td>DNS Amplification</td>
+<td>Exploiting the fact that a DNS reply can be much larger than the request, combined with forging the Source IP (Spoofing) so the reply reaches the victim rather than the attacker</td>
+<td>T1498 - Network Denial of Service</td>
+</tr>
+<tr>
+<td>NTP Amplification</td>
+<td>The same idea as DNS Amplification but using the NTP protocol, which gives a very high Amplification Ratio</td>
+<td>T1498 - Network Denial of Service</td>
+</tr>
+<tr>
+<td>UDP-based Port Scanning</td>
+<td>Probing for open Ports by sending UDP Packets and watching the replies (or the absence of replies)</td>
+<td>T1046 - Network Service Discovery</td>
+</tr>
+<tr>
+<td>Data Exfiltration over UDP (e.g., DNS Tunneling)</td>
+<td>Smuggling stolen data by wrapping it inside DNS requests or other UDP protocols to avoid detection</td>
+<td>T1071.004 - Application Layer Protocol: DNS</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+<strong>DNS Amplification</strong> and <strong>NTP Amplification</strong> are among the most dangerous types of DDoS attacks because the Amplification Factor can reach dozens of times - meaning a very small request from the attacker can produce a huge reply directed entirely at the victim, all because UDP has no verification of the real sender&#39;s identity.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+If you notice an abnormal volume of UDP Responses (especially from DNS or NTP Servers) headed to one specific machine without matching requests of the same volume, that&#39;s a strong indicator of an <strong>Amplification Attack</strong>, and the targeted machine here is <strong>the victim, not the source</strong>.</p>
+</blockquote>
+<p>In terms of Detection tools:</p>
+<ul>
+<li><strong>NetFlow Analysis</strong> is very useful for spotting any sudden, abnormal increase in UDP Traffic volume</li>
+<li><strong>DNS Query Logs</strong> help detect <strong>DNS Tunneling</strong> attempts by analyzing abnormal Query length and frequency</li>
+</ul>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>UDP</strong> is a lightweight, fast <strong>Connectionless</strong> protocol that operates at <strong>Layer 4</strong>, offering high speed at the cost of Reliability</li>
+<li>Its <strong>Header</strong> is a fixed <strong>8 bytes</strong> only (Source Port, Destination Port, Length, Checksum)</li>
+<li>It has <strong>no Acknowledgment, Retransmission, or Flow/Congestion Control</strong></li>
+<li>It&#39;s used in latency-sensitive applications: <strong>DNS, VoIP, Video Streaming, DHCP, NTP, RIP</strong></li>
+<li>Advantages: speed, efficiency, and low Overhead / Disadvantages: no guarantee of delivery or ordering, and no Congestion Control</li>
+<li>From a SOC standpoint: UDP&#39;s simplicity opens the door to dangerous attacks such as <strong>UDP Flood and DNS/NTP Amplification (T1498)</strong>, and it&#39;s also used for <strong>Data Exfiltration via DNS Tunneling (T1071.004)</strong>, so monitoring the volume and patterns of UDP Traffic is an essential part of any SOC&#39;s work</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/tcp/"><small>Previous</small>TCP</a>
+        <a class="next" href="notes/pre-security/tcp-vs-udp/"><small>Next</small>TCP vs UDP</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

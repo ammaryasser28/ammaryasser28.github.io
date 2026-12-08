@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryptography Fundamentals | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what Cryptography fundamentally is, the most important terms you&#39;ll encounter in every upcoming topic (Plaintext, Ciphertext, Key,…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/cryptography-fundamentals/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/cryptography-fundamentals/">
+<meta property="og:title" content="Cryptography Fundamentals | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what Cryptography fundamentally is, the most important terms you&#39;ll encounter in every upcoming topic (Plaintext, Ciphertext, Key,…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/cryptography-fundamentals.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cryptography Fundamentals, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Cryptography Fundamentals","description":"You'll understand what Cryptography fundamentally is, the most important terms you'll encounter in every upcoming topic (Plaintext, Ciphertext, Key,…","url":"https://ammaryasser28.github.io/notes/intro/cryptography-fundamentals/","image":"https://ammaryasser28.github.io/og/intro/cryptography-fundamentals.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-08-16"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Cryptography Fundamentals","item":"https://ammaryasser28.github.io/notes/intro/cryptography-fundamentals/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Cryptography Fundamentals</li></ol></nav>
+      <header class="note-head"><h1>Cryptography Fundamentals</h1>
+        <p class="meta">Introduction to Cybersecurity · Cryptography · Note 9 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم الـ Cryptography أساساً إيه، وإيه أهم المصطلحات اللي هتقابلك في كل موضوع جاي (Plaintext, Ciphertext, Key, Algorithm...)، وليه الـ Algorithm ممكن يكون معروف للعامة بينما الـ Key لازم يفضل سري. الـ Section ده هو الأساس اللي كل الـ Sections الجاية هتبني عليه.</p>
+</blockquote>
+
+<hr>
+<h2>What is Cryptography?</h2>
+<p>الـ <strong>Cryptography</strong> هي علم وفن تأمين المعلومات عن طريق تحويلها لصيغة مش مقروءة للأشخاص الغير مخولين.</p>
+<p>الهدف منها إنها تضمن إن البيانات تكون:</p>
+<table>
+<thead>
+<tr>
+<th>الخاصية</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Confidential</strong></td>
+<td>محدش يشوفها غير صاحبها</td>
+</tr>
+<tr>
+<td><strong>Authentic</strong></td>
+<td>البيانات فعلاً جاية من المصدر الصح</td>
+</tr>
+<tr>
+<td><strong>Unaltered</strong></td>
+<td>محدش عدّل فيها في الطريق</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+المبادئ التلاتة دي هي جزء بسيط من مجموعة أكبر من الـ <strong>Security Properties</strong> (Confidentiality, Integrity, Authentication, Non-repudiation, Key Exchange) هنشرحها بالتفصيل الكامل في الـ Section الجاي، وكل موضوع تشفير هنتكلم عنه بعد كده هيتقاس عليها.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+الجملة: <code>Ygneqog vq Eadgt Ugewtkva Htkgpfu</code> — دي مش كلام فاضي، دي جملة متشفرة بالـ <strong>Caesar Cipher</strong> بـ Shift قيمته 2. لو فككت الشفرة هتلاقي: <strong>&quot;Welcome to Cyber Security Friends&quot;</strong>. ده بيوضح إن لو معرفتش الـ Algorithm أو الـ Key، مش هتقدر تفك الشفرة حتى لو الجملة قدامك بالكامل.</p>
+</blockquote>
+<hr>
+<h2>Without Encryption vs With Encryption</h2>
+<p>قبل ما ندخل في المصطلحات، خلينا نفهم ليه أصلاً محتاجين الـ Cryptography بمثال بسيط:</p>
+<table>
+<thead>
+<tr>
+<th>الحالة</th>
+<th>التشبيه</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>من غير Encryption</strong></td>
+<td>زي <strong>كارت بوستال (Postcard)</strong></td>
+<td>أي حد يشيله في الطريق يقدر يقراه بسهولة — الباسوردات، الرسائل، بيانات البنك كلها بتبقى مكشوفة</td>
+</tr>
+<tr>
+<td><strong>مع Encryption</strong></td>
+<td>زي <strong>خزنة عالية الأمان (High-Security Vault)</strong></td>
+<td>حتى لو حد اعترض البيانات وهي ماشية، هتبان له كلام مالوش معنى (Gibberish)، والسرية (Confidentiality) بتفضل محفوظة</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Important Terms in Cryptography</h2>
+<p>دي المصطلحات الأساسية اللي لازم تحفظها وتفهمها كويس، لأنها هتتكرر في كل موضوع جاي:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Plaintext] --&gt;|Encryption| B[Ciphertext]
+    B --&gt;|Decryption| A
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>المصطلح</th>
+<th>التعريف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Plaintext</strong></td>
+<td>النص الأصلي المقروء — اللي بتقرأه دلوقتي</td>
+</tr>
+<tr>
+<td><strong>Ciphertext</strong></td>
+<td>النص المشفر — مش مقروء للإنسان العادي</td>
+</tr>
+<tr>
+<td><strong>Encryption</strong></td>
+<td>عملية تحويل الـ Plaintext لـ Ciphertext</td>
+</tr>
+<tr>
+<td><strong>Decryption</strong></td>
+<td>عملية إرجاع الـ Ciphertext لـ Plaintext</td>
+</tr>
+<tr>
+<td><strong>Algorithm</strong></td>
+<td>مجموعة القواعد العلنية اللي بيتبنى عليها نظام التشفير</td>
+</tr>
+<tr>
+<td><strong>Cryptanalysis</strong></td>
+<td>علم كسر خوارزميات التشفير</td>
+</tr>
+<tr>
+<td><strong>Key</strong></td>
+<td>قيمة رقمية بطول محدد بالـ Bits — هي الجزء السري في التشفير</td>
+</tr>
+<tr>
+<td><strong>Key Space</strong></td>
+<td>عدد القيم الممكنة اللي ممكن تتكون منها الـ Key</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Algorithm vs Key — Who Stays Secret?</h2>
+<blockquote>
+<p>[!IMPORTANT]
+الـ <strong>Algorithm</strong> بيكون معروف للعامة — يعني الكل عارف إن Caesar Cipher بيعمل Shift، وإن AES بيشتغل بطريقة معينة معروفة ومنشورة رسمياً. اللي بيفرق فعلياً هو الـ <strong>Key</strong> اللي المفروض يكون سري. لو حد عرف الـ Key وعارف الـ Algorithm، هيقدر يفك أي حاجة مشفرة بيهم.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+ده مبدأ أساسي في الـ Cryptography الحديثة اسمه <strong>Kerckhoffs&#39;s Principle</strong>: نظام التشفير المفروض يفضل آمن حتى لو كل حاجة فيه معروفة <strong>إلا الـ Key</strong>. عشان كده الخوارزميات القوية (زي AES) بتكون منشورة ومتاحة للجميع يفحصوها، والأمان بيعتمد بالكامل على سرية الـ Key مش على إخفاء طريقة عمل الخوارزمية.</p>
+</blockquote>
+<hr>
+<h2>The Conceptual Formula</h2>
+<p>كل اللي اتكلمنا عنه فوق ممكن يتلخص في معادلة بسيطة:</p>
+<pre><code>Ciphertext = Encrypt(Plaintext, Key)
+Plaintext  = Decrypt(Ciphertext, Key)
+</code></pre>
+<blockquote>
+<p>[!TIP]
+ارجع للمعادلة دي كل ما تتلخبط في أي موضوع تشفير جاي — كل نوع تشفير هنشرحه (Symmetric, Asymmetric) هو أساساً طريقة مختلفة لتنفيذ نفس المعادلة دي، بس بيختلفوا في نوع الـ Key المستخدم وعدده.</p>
+</blockquote>
+<hr>
+<h2>Key Space</h2>
+<p>الـ <strong>Key Space</strong> هو عدد القيم الممكنة اللي ممكن تتكون منها الـ Key، وده بيحدد بشكل مباشر قوة التشفير ضد هجمات زي الـ Brute Force.</p>
+<table>
+<thead>
+<tr>
+<th>طول الـ Key</th>
+<th>عدد التركيبات الممكنة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>56-bit</strong></td>
+<td>تقريباً 72 كوادريليون تركيبة ممكنة (72,000,000,000,000,000)</td>
+</tr>
+<tr>
+<td><strong>128-bit</strong></td>
+<td>عدد خيالي جداً، أكبر بمراحل من الـ 56-bit</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+كل ما الـ Key طال بالـ Bits، كل ما عدد التركيبات الممكنة زاد بشكل <strong>أُسّي (Exponential)</strong> مش خطي. هنتكلم بالتفصيل عن قوة الخوارزميات المختلفة (Algorithm Strength) في مواضيع لاحقة.</p>
+</blockquote>
+<hr>
+<h2>A Historical Note: Steganography</h2>
+<p>قصة طريفة من التاريخ: الناس قديماً كانوا بيحلقوا راس العبد، يكتبوا الرسالة على راسه، يستنوا الشعر يطول، وبعدين يبعتوه للطرف التاني. الطرف التاني يحلق راسه ويقرأ الرسالة.</p>
+<blockquote>
+<p>[!WARNING]
+ده مثال قديم على <strong>Steganography</strong> مش <strong>Cryptography</strong> — والفرق مهم جداً: الـ Steganography هي فن <strong>إخفاء وجود</strong> الرسالة أصلاً (محدش يعرف إن فيه رسالة من الأساس)، بينما الـ Cryptography هي فن <strong>تشفير محتوى</strong> رسالة معروف وجودها بحيث محدش يقدر يقراها من غير الـ Key.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ Cryptography هي علم وفن تأمين المعلومات عن طريق تحويلها لصيغة مش مقروءة للأشخاص الغير مخولين</li>
+<li>بتضمن إن البيانات تكون: <strong>Confidential, Authentic, Unaltered</strong></li>
+<li>أهم المصطلحات: <strong>Plaintext, Ciphertext, Encryption, Decryption, Algorithm, Cryptanalysis, Key, Key Space</strong></li>
+<li><strong>الـ Algorithm معروف للعامة، الـ Key هو الجزء السري</strong> — ده أساس أمان أي نظام تشفير حديث</li>
+<li>المعادلة المختصرة لكل حاجة: <code>Ciphertext = Encrypt(Plaintext, Key)</code> و <code>Plaintext = Decrypt(Ciphertext, Key)</code></li>
+<li>كل ما الـ Key Space كبر، كل ما هجمات الـ Brute Force بقت أصعب بشكل أُسّي</li>
+<li>الـ Cryptography مختلفة عن الـ Steganography — الأولى بتشفّر المحتوى، والتانية بتخبي وجود الرسالة نفسها</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>لما تحلل أي Malware أو Traffic مشفر، أول سؤال تسأله لنفسك: <strong>&quot;إيه الـ Algorithm المستخدم؟&quot;</strong> — لأنه غالباً معروف ومنشور، والتحدي الحقيقي هو الوصول للـ Key أو كسره</li>
+<li>من زاوية الـ Threat Hunting: لو لقيت بيانات غريبة الشكل في ملف أو Traffic، اسأل نفسك الأول لو هي <strong>Encrypted</strong> (محتوى مشفر ظاهر) ولا <strong>Steganographic</strong> (مخبأة جوه ملف تاني زي صورة أو صوت) — الفرق ده بيغيّر طريقة التحليل بالكامل</li>
+<li>MITRE ATT&amp;CK: تقنية <strong>T1027.003 (Steganography)</strong> بتوصف استخدام مهاجمين لإخفاء Payloads خبيثة جوه ملفات عادية (صور، مستندات) — ده تطبيق مباشر للفرق اللي شرحناه بين Cryptography وSteganography</li>
+<li>مبدأ Kerckhoffs&#39;s Principle مهم جداً في تقييم أي أداة أمان جديدة تستخدمها الشركة — لو أداة بتعتمد على إخفاء طريقة عملها (Security through Obscurity) بدل ما تعتمد على سرية الـ Key بس، ده علامة تحذير (Red Flag) على جودة التصميم الأمني بتاعها</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand what Cryptography fundamentally is, the most important terms you&#39;ll encounter in every upcoming topic (Plaintext, Ciphertext, Key, Algorithm...), and why the Algorithm can be publicly known while the Key must stay secret. This section is the foundation that all the upcoming sections will build on.</p>
+</blockquote>
+
+<hr>
+<h2>What is Cryptography?</h2>
+<p><strong>Cryptography</strong> is the science and art of securing information by transforming it into a format that&#39;s unreadable to unauthorized people.</p>
+<p>Its goal is to ensure that data is:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Confidential</strong></td>
+<td>No one sees it except its owner</td>
+</tr>
+<tr>
+<td><strong>Authentic</strong></td>
+<td>The data really comes from the right source</td>
+</tr>
+<tr>
+<td><strong>Unaltered</strong></td>
+<td>No one modified it along the way</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+These three principles are a small part of a larger set of <strong>Security Properties</strong> (Confidentiality, Integrity, Authentication, Non-repudiation, Key Exchange) that we&#39;ll explain in full detail in the next section, and every encryption topic we discuss after that will be measured against them.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+The sentence <code>Ygneqog vq Eadgt Ugewtkva Htkgpfu</code> isn&#39;t gibberish — it&#39;s a sentence encrypted with the <strong>Caesar Cipher</strong> using a shift of 2. If you decrypt it, you&#39;ll find: <strong>&quot;Welcome to Cyber Security Friends&quot;</strong>. This shows that if you don&#39;t know the Algorithm or the Key, you won&#39;t be able to decrypt it, even with the whole sentence right in front of you.</p>
+</blockquote>
+<hr>
+<h2>Without Encryption vs With Encryption</h2>
+<p>Before we get into the terms, let&#39;s understand why we need Cryptography in the first place with a simple example:</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Analogy</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Without Encryption</strong></td>
+<td>Like a <strong>Postcard</strong></td>
+<td>Anyone who handles it along the way can easily read it — passwords, messages, and bank details are all exposed</td>
+</tr>
+<tr>
+<td><strong>With Encryption</strong></td>
+<td>Like a <strong>High-Security Vault</strong></td>
+<td>Even if someone intercepts the data in transit, it will look like gibberish to them, and Confidentiality stays protected</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Important Terms in Cryptography</h2>
+<p>These are the basic terms you need to memorize and understand well, because they&#39;ll come up again in every upcoming topic:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[Plaintext] --&gt;|Encryption| B[Ciphertext]
+    B --&gt;|Decryption| A
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Plaintext</strong></td>
+<td>The original readable text — what you&#39;re reading right now</td>
+</tr>
+<tr>
+<td><strong>Ciphertext</strong></td>
+<td>The encrypted text — unreadable to an ordinary person</td>
+</tr>
+<tr>
+<td><strong>Encryption</strong></td>
+<td>The process of converting Plaintext into Ciphertext</td>
+</tr>
+<tr>
+<td><strong>Decryption</strong></td>
+<td>The process of converting Ciphertext back into Plaintext</td>
+</tr>
+<tr>
+<td><strong>Algorithm</strong></td>
+<td>The set of public rules the encryption system is built on</td>
+</tr>
+<tr>
+<td><strong>Cryptanalysis</strong></td>
+<td>The science of breaking encryption algorithms</td>
+</tr>
+<tr>
+<td><strong>Key</strong></td>
+<td>A numeric value with a specific length in bits — it&#39;s the secret part of encryption</td>
+</tr>
+<tr>
+<td><strong>Key Space</strong></td>
+<td>The number of possible values the Key can take</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Algorithm vs Key — Who Stays Secret?</h2>
+<blockquote>
+<p>[!IMPORTANT]
+The <strong>Algorithm</strong> is publicly known — everyone knows that the Caesar Cipher performs a shift, and that AES works in a specific way that&#39;s known and officially published. What actually makes the difference is the <strong>Key</strong>, which is supposed to be secret. If someone knows the Key and knows the Algorithm, they can decrypt anything encrypted with them.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+This is a core principle of modern Cryptography called <strong>Kerckhoffs&#39;s Principle</strong>: an encryption system should stay secure even if everything about it is known <strong>except the Key</strong>. That&#39;s why strong algorithms (such as AES) are published and available for everyone to examine, and security relies entirely on the secrecy of the Key, not on hiding how the algorithm works.</p>
+</blockquote>
+<hr>
+<h2>The Conceptual Formula</h2>
+<p>Everything we discussed above can be summed up in a simple formula:</p>
+<pre><code>Ciphertext = Encrypt(Plaintext, Key)
+Plaintext  = Decrypt(Ciphertext, Key)
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Come back to this formula whenever you get confused in any upcoming encryption topic — every type of encryption we&#39;ll explain (Symmetric, Asymmetric) is basically a different way of carrying out this same formula; they just differ in the type and number of keys used.</p>
+</blockquote>
+<hr>
+<h2>Key Space</h2>
+<p>The <strong>Key Space</strong> is the number of possible values the Key can take, and it directly determines the strength of the encryption against attacks such as Brute Force.</p>
+<table>
+<thead>
+<tr>
+<th>Key Length</th>
+<th>Number of Possible Combinations</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>56-bit</strong></td>
+<td>Roughly 72 quadrillion possible combinations (72,000,000,000,000,000)</td>
+</tr>
+<tr>
+<td><strong>128-bit</strong></td>
+<td>An astronomically large number, vastly bigger than 56-bit</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+The longer the Key in bits, the more the number of possible combinations grows — <strong>exponentially</strong>, not linearly. We&#39;ll talk in detail about the strength of different algorithms (Algorithm Strength) in later topics.</p>
+</blockquote>
+<hr>
+<h2>A Historical Note: Steganography</h2>
+<p>A fun story from history: in ancient times, people would shave a slave&#39;s head, write the message on his scalp, wait for the hair to grow back, and then send him to the other party. The other party would shave his head and read the message.</p>
+<blockquote>
+<p>[!WARNING]
+This is an ancient example of <strong>Steganography</strong>, not <strong>Cryptography</strong> — and the difference is very important: Steganography is the art of <strong>hiding the existence</strong> of the message in the first place (no one knows there&#39;s a message at all), while Cryptography is the art of <strong>encrypting the content</strong> of a message whose existence is known, so that no one can read it without the Key.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>Cryptography is the science and art of securing information by transforming it into a format that&#39;s unreadable to unauthorized people</li>
+<li>It ensures that data is: <strong>Confidential, Authentic, Unaltered</strong></li>
+<li>The most important terms: <strong>Plaintext, Ciphertext, Encryption, Decryption, Algorithm, Cryptanalysis, Key, Key Space</strong></li>
+<li><strong>The Algorithm is publicly known; the Key is the secret part</strong> — this is the foundation of every modern encryption system&#39;s security</li>
+<li>The short formula for everything: <code>Ciphertext = Encrypt(Plaintext, Key)</code> and <code>Plaintext = Decrypt(Ciphertext, Key)</code></li>
+<li>The bigger the Key Space, the exponentially harder Brute Force attacks become</li>
+<li>Cryptography is different from Steganography — the first encrypts the content, and the second hides the existence of the message itself</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<ul>
+<li>When you analyze any malware or encrypted traffic, the first question to ask yourself is: <strong>&quot;Which Algorithm is being used?&quot;</strong> — because it&#39;s usually known and published, and the real challenge is obtaining or breaking the Key</li>
+<li>From a Threat Hunting angle: if you find strange-looking data in a file or in traffic, first ask yourself whether it&#39;s <strong>Encrypted</strong> (visibly encrypted content) or <strong>Steganographic</strong> (hidden inside another file, such as an image or audio) — that difference completely changes how you analyze it</li>
+<li>MITRE ATT&amp;CK: technique <strong>T1027.003 (Steganography)</strong> describes attackers hiding malicious payloads inside ordinary files (images, documents) — a direct application of the difference we explained between Cryptography and Steganography</li>
+<li>Kerckhoffs&#39;s Principle is very important when evaluating any new security tool your company uses — if a tool relies on hiding how it works (Security through Obscurity) instead of relying only on the secrecy of the Key, that&#39;s a red flag about the quality of its security design</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/cloud-computing-and-cloud-based-cybersecurity/"><small>Previous</small>Cloud Computing &amp; Cloud-based Cybersecurity</a>
+        <a class="next" href="notes/intro/cryptography-journey-overview/"><small>Next</small>Cryptography Journey — Overview</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

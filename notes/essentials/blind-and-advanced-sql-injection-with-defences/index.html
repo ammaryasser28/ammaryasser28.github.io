@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind &amp; Advanced SQL Injection with Defences | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how an attacker leaks data even when the application shows no result and no error (blind), how they make the database itself send the…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/blind-and-advanced-sql-injection-with-defences/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/blind-and-advanced-sql-injection-with-defences/">
+<meta property="og:title" content="Blind &amp; Advanced SQL Injection with Defences | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how an attacker leaks data even when the application shows no result and no error (blind), how they make the database itself send the…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/blind-and-advanced-sql-injection-with-defences.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Blind &amp; Advanced SQL Injection with Defences, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Blind & Advanced SQL Injection with Defences","description":"You'll understand how an attacker leaks data even when the application shows no result and no error (blind), how they make the database itself send the…","url":"https://ammaryasser28.github.io/notes/essentials/blind-and-advanced-sql-injection-with-defences/","image":"https://ammaryasser28.github.io/og/essentials/blind-and-advanced-sql-injection-with-defences.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-11-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Blind & Advanced SQL Injection with Defences","item":"https://ammaryasser28.github.io/notes/essentials/blind-and-advanced-sql-injection-with-defences/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Blind &amp; Advanced SQL Injection with Defences</li></ol></nav>
+      <header class="note-head"><h1>Blind &amp; Advanced SQL Injection with Defences</h1>
+        <p class="meta">Cybersecurity Essentials · Web Attacks &amp; Injection · Note 34 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Blind and Advanced SQL Injection with Defences</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>SQL Injection Basics and In-Band Attacks</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي المهاجم بيسرّب داتا حتى لما التطبيق مابيعرضش أي نتيجة ولا أي خطأ (blind)، وإزاي بيخلي قاعدة البيانات نفسها تبعت الداتا برّه (out-of-band)، وإيه الـ second-order والـ stacked queries، وإيه أثر الهجوم الكامل، وإزاي تدافع بالـ parameterized queries كخط أساسي مع طبقات الدعم، وإيه اللي الـ SOC يدوّر عليه.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain <strong>boolean-based blind</strong> SQLi and the SOC clue of many near-identical requests.</li>
+<li>Explain <strong>time-based blind</strong> SQLi, list the delay payload idea per database, and recognize its SOC clue.</li>
+<li>Explain <strong>out-of-band (OOB)</strong> SQLi, its requirement, and the defence of blocking outbound traffic from database servers.</li>
+<li>Explain <strong>second-order (stored)</strong> SQLi and why it is hard to detect.</li>
+<li>Describe <strong>stacked queries</strong>, other injectable inputs and SQL contexts, and the related <strong>NoSQL injection</strong>.</li>
+<li>List the six impact areas of SQL injection.</li>
+<li>Apply the main defences (<strong>parameterized queries</strong>, ORMs, stored procedures) and the six supporting layers.</li>
+<li>Use the SOC cheat sheet to detect SQLi across web, WAF, application, and database logs.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#impact-of-sql-injection">Impact of SQL Injection</a></li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#preventing-sql-injection">Preventing SQL Injection</a><ul>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#the-main-defences">The Main Defences</a></li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#supporting-layers">Supporting Layers</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#detecting-sql-injection-soc-cheat-sheet">Detecting SQL Injection: SOC Cheat Sheet</a></li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#blind-techniques-compared">Blind Techniques Compared</a></li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#summary">Summary</a></li>
+</ul>
+<h2>Boolean-Based Blind SQL Injection</h2>
+<h3>How It Works</h3>
+<p>التطبيق <strong>مابيعرضش داتا ولا أخطاء</strong>، لكن <strong>سلوكه بيتغير حسب</strong> هل الشرط المحقون <strong>true أو false</strong>: محتوى مختلف، أو عنصر ناقص، أو redirect.</p>
+<pre><code class="language-text">product.php?id=5 AND 1=1   -&gt; page loads normally
+product.php?id=5 AND 1=2   -&gt; page is empty
+</code></pre>
+<p>لو الرديّن <strong>مختلفين</strong>، يبقى الـ parameter <strong>قابل للحقن.</strong> المهاجم بعد كده <strong>بيسأل أسئلة yes/no</strong>، مثلاً: **&quot;هل أول حرف من password hash بتاع الـ admin هو a؟&quot;**، وبيبني الإجابة <strong>من طلبات كتيرة.</strong></p>
+<p><strong>بطيء</strong>، فالمهاجمين <strong>بيأتمتوه</strong> بأدوات زي <strong>sqlmap</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Inject: AND 1=1&quot;] --&gt; B[&quot;Page loads normally&quot;]
+    C[&quot;Inject: AND 1=2&quot;] --&gt; D[&quot;Page is empty&quot;]
+    B --&gt; E{&quot;Responses differ?&quot;}
+    D --&gt; E
+    E --&gt;|&quot;Yes&quot;| F[&quot;Parameter is injectable: ask yes/no questions character by character&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+SOC clue: hundreds of nearly identical requests from one IP address, with a single value changing slightly each time. That is the fingerprint of automated character-by-character extraction, and it is visible even when no single request looks alarming.</p>
+</blockquote>
+<h2>Time-Based Blind SQL Injection</h2>
+<h3>How It Works</h3>
+<p>بيتستخدم لما <strong>الصفحة شكلها واحد سواء الشرط true أو false.</strong> المهاجم <strong>بيخلي قاعدة البيانات تستنى لو الشرط true</strong> وبيقيس <strong>وقت الرد.</strong></p>
+<p><strong>تأخير 5 ثواني = true. من غير تأخير = false.</strong></p>
+<p>بيشتغل <strong>تقريباً في أي مكان</strong>، حتى لو مفيش output ظاهر، لكنه <strong>أبطأ تقنية</strong> ومتأثر بالـ network latency.</p>
+<h3>Delay Payloads by Database</h3>
+<table>
+<thead>
+<tr>
+<th>Database</th>
+<th>Payload</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MySQL</td>
+<td><code>&#39; AND IF(1=1, SLEEP(5), 0)--</code></td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td><code>&#39;; WAITFOR DELAY &#39;0:0:5&#39;--</code></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td><code>&#39;; SELECT pg_sleep(5)--</code></td>
+</tr>
+<tr>
+<td>Oracle</td>
+<td><code>&#39; AND 1=DBMS_PIPE.RECEIVE_MESSAGE(&#39;a&#39;,5)--</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Inject: if condition true, wait 5 seconds&quot;] --&gt; B{&quot;Response delayed?&quot;}
+    B --&gt;|&quot;Yes, about 5 seconds&quot;| C[&quot;Condition is true&quot;]
+    B --&gt;|&quot;No delay&quot;| D[&quot;Condition is false&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+SOC clue: unusually slow requests, and the words <code>SLEEP</code>, <code>WAITFOR</code>, <code>pg_sleep</code>, or <code>BENCHMARK</code> in parameters. The same delay idea was used for blind command injection in OS Command Injection, which is a useful parallel: when output is hidden, attackers turn time itself into the signal.</p>
+</blockquote>
+<h2>Out-of-Band (OOB) SQL Injection</h2>
+<h3>How It Works</h3>
+<p>المهاجم <strong>مايقدرش يشوف النتايج في الرد</strong> ومايقدرش يعتمد على التوقيت، فبيخلي <strong>سيرفر قاعدة البيانات نفسه يبعت الداتا لنظام بيتحكم فيه</strong>، غالباً عن طريق <strong>DNS أو HTTP requests.</strong></p>
+<p>فكرة المثال: الـ query تخلي قاعدة البيانات تعمل resolve لـ <code>stolen-data.attacker.com</code>. المهاجم <strong>بيقرا الداتا المسروقة من DNS server logs بتاعه.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Database features abused</strong></td>
+<td><code>xp_dirtree</code> و<code>xp_cmdshell</code> (SQL Server)، <code>UTL_HTTP</code> و<code>UTL_INADDR</code> (Oracle)، <code>LOAD_FILE</code> مع UNC paths (MySQL على Windows)</td>
+</tr>
+<tr>
+<td><strong>Requirement</strong></td>
+<td>سيرفر قاعدة البيانات <strong>لازم يكون مسموحله يعمل outbound connections</strong></td>
+</tr>
+<tr>
+<td><strong>Defence</strong></td>
+<td><strong>احجب الـ outbound traffic من سيرفرات قواعد البيانات</strong></td>
+</tr>
+<tr>
+<td><strong>SOC clue</strong></td>
+<td><strong>DNS queries أو HTTP connections من database server لـ domains خارجية مجهولة</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Injected query makes the database resolve stolen-data.attacker.com&quot;] --&gt; B[&quot;Database server sends a DNS or HTTP request outward&quot;]
+    B --&gt; C[&quot;Attacker reads the stolen data in their DNS server logs&quot;]
+    D[&quot;Defence: block outbound traffic from database servers&quot;] -.-&gt; B
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+A database server has almost no legitimate reason to start connections to the internet. Blocking that outbound path closes this whole technique, and monitoring for it gives a high-quality alert. This is the same data-smuggling-through-DNS idea covered in Data Exfiltration and DNS Tunneling, reached through a different door.</p>
+</blockquote>
+<h2>Second-Order (Stored) SQL Injection</h2>
+<h3>How It Works</h3>
+<p>الـ input الخبيث <strong>بيتخزن بأمان في المرة الأولى</strong> (مثلاً وقت التسجيل) <strong>وبيعمل ضرر بعدين</strong> لما جزء تاني من التطبيق <strong>يقراه ويستخدمه بشكل غير آمن</strong> في query مختلفة.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>المهاجم بيسجّل باسم مستخدم <code>admin&#39;--</code>. الـ insert <strong>متعمل له parameterization صح</strong>، فمفيش حاجة بتحصل</td>
+</tr>
+<tr>
+<td>2</td>
+<td>بعدين، دالة change password بتبني query من الـ username المخزّن: <code>UPDATE users SET password=&#39;newpass&#39; WHERE username=&#39;admin&#39;--&#39;</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>الـ comment <strong>بيقطع باقي الـ query</strong>، فالمهاجم <strong>بيغيّر password الـ admin الحقيقي</strong></td>
+</tr>
+</tbody></table>
+<p><strong>ليه صعب يتكتشف:</strong> <strong>نقطة الحقن ونقطة التنفيذ في أماكن مختلفة.</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;1. Register as admin quote dash dash: insert is parameterized, nothing happens&quot;] --&gt; B[&quot;Value stored in the database&quot;]
+    B --&gt; C[&quot;2. Later: change password function builds a query from the stored username&quot;]
+    C --&gt; D[&quot;3. Comment cuts off the rest of the query&quot;]
+    D --&gt; E[&quot;The real admin&#39;s password is changed&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+The defence is to treat data from your own database as untrusted too, and to use parameterized queries everywhere, not only on user-facing forms. A secure insert does not make the stored value safe; it only moves the danger to whichever code reads it next.</p>
+</blockquote>
+<h2>Stacked Queries and Other Variants</h2>
+<h3>Stacked (Batched) Queries</h3>
+<p>المهاجم <strong>بيخلص الـ statement الأصلي بـ semicolon</strong> وبيضيف <strong>واحد جديد تماماً</strong>:</p>
+<pre><code class="language-sql">&#39;; DROP TABLE users;--
+&#39;; INSERT INTO users(username,role) VALUES(&#39;hacker&#39;,&#39;admin&#39;);--
+</code></pre>
+<p>الدعم <strong>بيعتمد على قاعدة البيانات والـ driver</strong>: شائع على <strong>SQL Server وPostgreSQL</strong>، و<strong>غالباً محجوب في MySQL مع PHP.</strong> بيسمح بالإدخال والتعديل والحذف، وأحياناً <strong>أوامر نظام التشغيل</strong> (<code>xp_cmdshell</code>).</p>
+<h3>Other Variants</h3>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Other inputs</strong></td>
+<td>cookies وHTTP headers (User-Agent وX-Forwarded-For وReferer) وحقول JSON/XML في الـ APIs</td>
+</tr>
+<tr>
+<td><strong>Other SQL contexts</strong></td>
+<td><code>WHERE</code> و<code>ORDER BY</code> و<code>INSERT</code> و<code>UPDATE</code> و<code>LIMIT</code> بتتصرف بشكل مختلف، والـ <strong>numeric parameters مش محتاجة quote خالص</strong></td>
+</tr>
+<tr>
+<td><strong>NoSQL injection</strong> (ذات صلة)</td>
+<td>نفس الفكرة ضد MongoDB وقواعد مشابهة، باستخدام operators زي <code>{&quot;$ne&quot;: null}</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+The header list matters for detection: X-Forwarded-For and User-Agent are logged constantly, so an injection in a header is stored in the logs themselves. This is the same attacker-controlled-header point from Input Attacks Fundamentals and Core Log Types and Web Server Logs.</p>
+</blockquote>
+<h2>Impact of SQL Injection</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Confidentiality</strong></td>
+<td>سرقة سجلات العملاء والـ credentials وأرقام كروت الائتمان والداتا الشخصية</td>
+</tr>
+<tr>
+<td><strong>Integrity</strong></td>
+<td>تعديل أو حذف داتا، زي تغيير أرصدة أو درجات أو أسعار</td>
+</tr>
+<tr>
+<td><strong>Availability</strong></td>
+<td>حذف جداول أو إغراق قاعدة البيانات</td>
+</tr>
+<tr>
+<td><strong>Authentication bypass</strong></td>
+<td>تسجيل الدخول كأي مستخدم، بما فيهم الـ admins</td>
+</tr>
+<tr>
+<td><strong>Server compromise</strong></td>
+<td>قراءة أو كتابة ملفات وتنفيذ أوامر OS (<code>xp_cmdshell</code>)، وبعدين pivoting في الشبكة</td>
+</tr>
+<tr>
+<td><strong>Business impact</strong></td>
+<td>غرامات تنظيمية، وإجراءات قانونية، وضرر سمعي، وتكاليف الإخطار بالاختراق</td>
+</tr>
+</tbody></table>
+<p><strong>الـ SQL injection كان ورا اختراقات كبيرة كتير ولسه من أكتر أسباب سرقة الداتا شيوعاً.</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;SQL injection&quot;] --&gt; B[&quot;Confidentiality: theft of records and credentials&quot;]
+    A --&gt; C[&quot;Integrity: modify or delete data&quot;]
+    A --&gt; D[&quot;Availability: drop tables, overload&quot;]
+    A --&gt; E[&quot;Authentication bypass: log in as anyone&quot;]
+    A --&gt; F[&quot;Server compromise: files, OS commands, pivoting&quot;]
+    A --&gt; G[&quot;Business impact: fines, legal action, reputation, notification costs&quot;]
+</code></pre>
+<h2>Preventing SQL Injection</h2>
+<h3>The Main Defences</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Defence</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Parameterized queries (prepared statements)</strong></td>
+<td><strong>الدفاع الأساسي.</strong> بنية الـ query بتتبعت لقاعدة البيانات الأول، والقيم <strong>بتتبعت منفصلة</strong>، فالمدخل <strong>دايماً بيتعامل كداتا، مش SQL</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>ORMs وquery builders</strong></td>
+<td>SQLAlchemy وHibernate وEntity Framework <strong>بتستخدم parameters افتراضياً.</strong> <strong>تجنب string concatenation الخام جواهم</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Stored procedures</strong></td>
+<td><strong>آمنة بس لو بتستخدم parameters جواها.</strong> procedure بتلزق strings <strong>لسه معرضة</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-python">cursor.execute(
+    &quot;SELECT * FROM users WHERE name = %s&quot;,
+    (username,))
+</code></pre>
+<p>الـ payload زي <code>admin&#39;--</code> دلوقتي <strong>مجرد string عادية بيدوّر عليها.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Query structure sent to the database first&quot;] --&gt; C[&quot;Database compiles the structure&quot;]
+    B[&quot;Values sent separately&quot;] --&gt; C
+    C --&gt; D[&quot;Input is always treated as data, never as SQL&quot;]
+</code></pre>
+<h3>Supporting Layers</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Layer</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4</td>
+<td><strong>Allowlist validation</strong></td>
+<td>لأي حاجة <strong>مابتتعملهاش parameterization</strong>، زي أسماء الجداول والأعمدة واتجاه <code>ORDER BY</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Least privilege</strong></td>
+<td>حساب قاعدة البيانات **ماينفعش يكون <code>sa</code> أو <code>root</code>**، ومايقدرش يحذف جداول أو يشغّل أوامر OS</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Hide errors</strong></td>
+<td>رسايل عامة للمستخدمين، والأخطاء المفصلة في logs للـ admins</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>WAF and monitoring</strong></td>
+<td><strong>طبقات إضافية، مش بديل</strong> عن إصلاح الكود</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Hash passwords</strong></td>
+<td><strong>bcrypt أو Argon2</strong>، فالتسريب مايكشفش passwords صريحة</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Test regularly</strong></td>
+<td>code review وSAST وDAST، واختبارات اختراق مصرح بيها</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Parameterization cannot protect parts of a query that are not values, such as table names, column names, and ORDER BY direction. For those, the only safe approach is an allowlist of known-good names, which is the same allowlist-over-blocklist rule from Input Attacks Fundamentals.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+Items 7 and 8 connect to earlier files: the WAF file explains why a WAF is a mitigation and not a fix, and Password Hashing, Salting, and Peppering explains why bcrypt or Argon2 decides whether a leaked hash is useful. Least privilege connects to Access Control Models.</p>
+</blockquote>
+<h2>Detecting SQL Injection: SOC Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>What to Look For</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Web server, WAF, and application logs: characters</strong></td>
+<td>علامات خاصة وأشكالها المشفرة في الـ URL: <code>&#39;</code> (<code>%27</code>) و<code>--</code> و<code>;</code> و<code>/*</code> و<code>#</code></td>
+</tr>
+<tr>
+<td><strong>Keywords</strong></td>
+<td><code>UNION SELECT</code> و<code>OR 1=1</code> و<code>ORDER BY</code> و<code>information_schema</code> و<code>SLEEP(</code> و<code>WAITFOR DELAY</code> و<code>pg_sleep</code> و<code>xp_cmdshell</code> و<code>CONVERT(</code> و<code>CAST(</code></td>
+</tr>
+<tr>
+<td><strong>Responses</strong></td>
+<td><strong>ارتفاعات في HTTP 500</strong> (الـ query اتكسرت) أو <strong>ردود كبيرة جداً</strong> (الداتا اتفرّغت)</td>
+</tr>
+<tr>
+<td><strong>Behavior: blind extraction</strong></td>
+<td><strong>طلبات كتيرة شبه متطابقة من IP واحد، وقيمة واحدة بتتغير</strong></td>
+</tr>
+<tr>
+<td><strong>Behavior: time-based</strong></td>
+<td>أوقات رد غير معتادة</td>
+</tr>
+<tr>
+<td><strong>Tools</strong></td>
+<td>User-Agent strings لأدوات آلية زي <code>sqlmap</code></td>
+</tr>
+<tr>
+<td><strong>Database logs</strong></td>
+<td>syntax errors، ووصول لجداول النظام، واتصالات outbound غير معتادة من سيرفر قاعدة البيانات</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Detection sources&quot;] --&gt; B[&quot;Request: encoded quotes, comments, SQL keywords&quot;]
+    A --&gt; C[&quot;Response: HTTP 500 spikes, very large responses&quot;]
+    A --&gt; D[&quot;Behavior: near-identical requests, slow responses, tool user agents&quot;]
+    A --&gt; E[&quot;Database: syntax errors, system table access, unusual outbound connections&quot;]
+    B --&gt; F[&quot;SIEM correlation&quot;]
+    C --&gt; F
+    D --&gt; F
+    E --&gt; F
+</code></pre>
+<blockquote>
+<p>[!TIP]
+A single signal is weak and a combination is strong. A <code>%27</code> in a URL is only an attempt. The same request followed by an HTTP 200 with an unusually large response, or by an outbound DNS query from the database server, is evidence the injection worked. This is the same attempt-versus-success reasoning used in Core Log Types and Web Server Logs.</p>
+</blockquote>
+<h2>Blind Techniques Compared</h2>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Signal Used</th>
+<th>Speed</th>
+<th>Main SOC Clue</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Boolean-based</strong></td>
+<td>Page content or behavior differs</td>
+<td>بطيء، بيتأتمت</td>
+<td>طلبات كتيرة شبه متطابقة، قيمة واحدة بتتغير</td>
+</tr>
+<tr>
+<td><strong>Time-based</strong></td>
+<td>Response delay</td>
+<td>الأبطأ، وبيتأثر بالـ latency</td>
+<td>بطء غير معتاد، وكلمات <code>SLEEP</code> و<code>WAITFOR</code> و<code>pg_sleep</code></td>
+</tr>
+<tr>
+<td><strong>Out-of-band</strong></td>
+<td>DNS or HTTP request to attacker</td>
+<td>أسرع لما يكون متاح</td>
+<td>اتصالات outbound من الـ database server</td>
+</tr>
+</tbody></table>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Uses the cheat sheet to detect blind extraction, time-based probing, and outbound database connections across log sources</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Chooses the technique based on what the application reveals, and reports the real impact with evidence</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Verifies that parameterized queries, least-privilege database accounts, and regular testing are enforced as controls</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Restricts egress from managed database instances and applies least-privilege database roles in cloud environments</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Blind SQLi</td>
+<td>SQLi where the application shows no data or errors, and results are inferred indirectly</td>
+</tr>
+<tr>
+<td>Boolean-Based Blind</td>
+<td>Inferring data from different page behavior for true and false conditions</td>
+</tr>
+<tr>
+<td>Time-Based Blind</td>
+<td>Inferring data from a deliberate delay in the response</td>
+</tr>
+<tr>
+<td>Out-of-Band SQLi</td>
+<td>Making the database server send data to an attacker-controlled system via DNS or HTTP</td>
+</tr>
+<tr>
+<td>Second-Order SQLi</td>
+<td>A payload stored safely first and triggered later when read unsafely elsewhere</td>
+</tr>
+<tr>
+<td>Stacked Queries</td>
+<td>Ending a statement with a semicolon and adding a completely new statement</td>
+</tr>
+<tr>
+<td>NoSQL Injection</td>
+<td>Injection against non-relational databases using their own operators</td>
+</tr>
+<tr>
+<td>Parameterized Query</td>
+<td>A query where structure and values are sent separately so input is always data</td>
+</tr>
+<tr>
+<td>ORM</td>
+<td>Object-Relational Mapper, a library that builds queries with parameters by default</td>
+</tr>
+<tr>
+<td>SAST / DAST</td>
+<td>Static and dynamic application security testing</td>
+</tr>
+<tr>
+<td><code>sqlmap</code></td>
+<td>An automated SQL injection tool whose user agent is a common detection signal</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Boolean-based blind SQLi asks yes/no questions through page behavior:</strong> والـ SOC clue هو طلبات كتيرة شبه متطابقة.</li>
+<li><strong>Time-based blind SQLi uses a deliberate delay as the answer:</strong> الأبطأ، لكنه بيشتغل تقريباً في أي مكان.</li>
+<li><strong>Out-of-band SQLi makes the database send data outward:</strong> والدفاع حجب الـ outbound من سيرفرات قواعد البيانات.</li>
+<li><strong>Second-order SQLi stores the payload first and triggers it later:</strong> والدفاع معاملة داتا قاعدة بياناتك كغير موثوقة كمان.</li>
+<li><strong>Stacked queries add whole new statements:</strong> وده بيعتمد على قاعدة البيانات والـ driver، والـ NoSQL injection نفس الفكرة بأدوات تانية.</li>
+<li><strong>Impact spans six areas:</strong> confidentiality وintegrity وavailability وauthentication bypass وserver compromise وbusiness impact.</li>
+<li><strong>Parameterized queries are the primary defence:</strong> ORMs وstored procedures آمنين بس لو بيستخدموا parameters.</li>
+<li><strong>Six supporting layers complete the defence:</strong> allowlist وleast privilege وإخفاء الأخطاء وWAF وhashing وtesting.</li>
+<li><strong>SOC detection combines request, response, behavior, and database signals.</strong></li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Blind and Advanced SQL Injection with Defences</td>
+<td>Intermediate</td>
+<td>~25 min</td>
+<td>SQL Injection Basics and In-Band Attacks</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand how an attacker leaks data even when the application shows no result and no error (blind), how they make the database itself send the data out (out-of-band), what second-order and stacked queries are, the full impact of the attack, how to defend with parameterized queries as the primary line plus supporting layers, and what the SOC should look for.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain <strong>boolean-based blind</strong> SQLi and the SOC clue of many near-identical requests.</li>
+<li>Explain <strong>time-based blind</strong> SQLi, list the delay payload idea per database, and recognize its SOC clue.</li>
+<li>Explain <strong>out-of-band (OOB)</strong> SQLi, its requirement, and the defence of blocking outbound traffic from database servers.</li>
+<li>Explain <strong>second-order (stored)</strong> SQLi and why it is hard to detect.</li>
+<li>Describe <strong>stacked queries</strong>, other injectable inputs and SQL contexts, and the related <strong>NoSQL injection</strong>.</li>
+<li>List the six impact areas of SQL injection.</li>
+<li>Apply the main defences (<strong>parameterized queries</strong>, ORMs, stored procedures) and the six supporting layers.</li>
+<li>Use the SOC cheat sheet to detect SQLi across web, WAF, application, and database logs.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#impact-of-sql-injection">Impact of SQL Injection</a></li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#preventing-sql-injection">Preventing SQL Injection</a><ul>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#the-main-defences">The Main Defences</a></li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#supporting-layers">Supporting Layers</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#detecting-sql-injection-soc-cheat-sheet">Detecting SQL Injection: SOC Cheat Sheet</a></li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#blind-techniques-compared">Blind Techniques Compared</a></li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/blind-and-advanced-sql-injection-with-defences/#summary">Summary</a></li>
+</ul>
+<h2>Boolean-Based Blind SQL Injection</h2>
+<h3>How It Works</h3>
+<p>The application <strong>shows no data and no errors</strong>, but <strong>its behaviour changes depending on</strong> whether the injected condition is <strong>true or false</strong>: different content, a missing element, or a redirect.</p>
+<pre><code class="language-text">product.php?id=5 AND 1=1   -&gt; page loads normally
+product.php?id=5 AND 1=2   -&gt; page is empty
+</code></pre>
+<p>If the two responses <strong>differ</strong>, the parameter <strong>is injectable.</strong> The attacker then <strong>asks yes/no questions</strong>, for example: <strong>&quot;Is the first character of the admin&#39;s password hash an a?&quot;</strong>, and builds the answer <strong>from many requests.</strong></p>
+<p><strong>It is slow</strong>, so attackers <strong>automate it</strong> with tools such as <strong>sqlmap</strong>.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Inject: AND 1=1&quot;] --&gt; B[&quot;Page loads normally&quot;]
+    C[&quot;Inject: AND 1=2&quot;] --&gt; D[&quot;Page is empty&quot;]
+    B --&gt; E{&quot;Responses differ?&quot;}
+    D --&gt; E
+    E --&gt;|&quot;Yes&quot;| F[&quot;Parameter is injectable: ask yes/no questions character by character&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+SOC clue: hundreds of nearly identical requests from one IP address, with a single value changing slightly each time. That is the fingerprint of automated character-by-character extraction, and it is visible even when no single request looks alarming.</p>
+</blockquote>
+<h2>Time-Based Blind SQL Injection</h2>
+<h3>How It Works</h3>
+<p>Used when <strong>the page looks the same whether the condition is true or false.</strong> The attacker <strong>makes the database wait if the condition is true</strong> and measures <strong>the response time.</strong></p>
+<p><strong>A 5-second delay = true. No delay = false.</strong></p>
+<p>It works <strong>almost anywhere</strong>, even with no visible output, but it is <strong>the slowest technique</strong> and is affected by network latency.</p>
+<h3>Delay Payloads by Database</h3>
+<table>
+<thead>
+<tr>
+<th>Database</th>
+<th>Payload</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MySQL</td>
+<td><code>&#39; AND IF(1=1, SLEEP(5), 0)--</code></td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td><code>&#39;; WAITFOR DELAY &#39;0:0:5&#39;--</code></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td><code>&#39;; SELECT pg_sleep(5)--</code></td>
+</tr>
+<tr>
+<td>Oracle</td>
+<td><code>&#39; AND 1=DBMS_PIPE.RECEIVE_MESSAGE(&#39;a&#39;,5)--</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Inject: if condition true, wait 5 seconds&quot;] --&gt; B{&quot;Response delayed?&quot;}
+    B --&gt;|&quot;Yes, about 5 seconds&quot;| C[&quot;Condition is true&quot;]
+    B --&gt;|&quot;No delay&quot;| D[&quot;Condition is false&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+SOC clue: unusually slow requests, and the words <code>SLEEP</code>, <code>WAITFOR</code>, <code>pg_sleep</code>, or <code>BENCHMARK</code> in parameters. The same delay idea was used for blind command injection in OS Command Injection, which is a useful parallel: when output is hidden, attackers turn time itself into the signal.</p>
+</blockquote>
+<h2>Out-of-Band (OOB) SQL Injection</h2>
+<h3>How It Works</h3>
+<p>The attacker <strong>can&#39;t see the results in the response</strong> and can&#39;t rely on timing, so they make <strong>the database server itself send the data to a system they control</strong>, usually through <strong>DNS or HTTP requests.</strong></p>
+<p>The idea of the example: the query makes the database resolve <code>stolen-data.attacker.com</code>. The attacker <strong>reads the stolen data from their own DNS server logs.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Database features abused</strong></td>
+<td><code>xp_dirtree</code> and <code>xp_cmdshell</code> (SQL Server), <code>UTL_HTTP</code> and <code>UTL_INADDR</code> (Oracle), <code>LOAD_FILE</code> with UNC paths (MySQL on Windows)</td>
+</tr>
+<tr>
+<td><strong>Requirement</strong></td>
+<td>The database server <strong>must be allowed to make outbound connections</strong></td>
+</tr>
+<tr>
+<td><strong>Defence</strong></td>
+<td><strong>Block outbound traffic from database servers</strong></td>
+</tr>
+<tr>
+<td><strong>SOC clue</strong></td>
+<td><strong>DNS queries or HTTP connections from a database server to unknown external domains</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Injected query makes the database resolve stolen-data.attacker.com&quot;] --&gt; B[&quot;Database server sends a DNS or HTTP request outward&quot;]
+    B --&gt; C[&quot;Attacker reads the stolen data in their DNS server logs&quot;]
+    D[&quot;Defence: block outbound traffic from database servers&quot;] -.-&gt; B
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+A database server has almost no legitimate reason to start connections to the internet. Blocking that outbound path closes this whole technique, and monitoring for it gives a high-quality alert. This is the same data-smuggling-through-DNS idea covered in Data Exfiltration and DNS Tunneling, reached through a different door.</p>
+</blockquote>
+<h2>Second-Order (Stored) SQL Injection</h2>
+<h3>How It Works</h3>
+<p>The malicious input <strong>is stored safely the first time</strong> (for example at registration) <strong>and causes harm later</strong> when another part of the application <strong>reads it and uses it unsafely</strong> in a different query.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>The attacker registers with the username <code>admin&#39;--</code>. The insert <strong>is parameterized correctly</strong>, so nothing happens</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Later, a change-password function builds a query from the stored username: <code>UPDATE users SET password=&#39;newpass&#39; WHERE username=&#39;admin&#39;--&#39;</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>The comment <strong>cuts off the rest of the query</strong>, so the attacker <strong>changes the real admin&#39;s password</strong></td>
+</tr>
+</tbody></table>
+<p><strong>Why it is hard to detect:</strong> <strong>the injection point and the execution point are in different places.</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;1. Register as admin quote dash dash: insert is parameterized, nothing happens&quot;] --&gt; B[&quot;Value stored in the database&quot;]
+    B --&gt; C[&quot;2. Later: change password function builds a query from the stored username&quot;]
+    C --&gt; D[&quot;3. Comment cuts off the rest of the query&quot;]
+    D --&gt; E[&quot;The real admin&#39;s password is changed&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+The defence is to treat data from your own database as untrusted too, and to use parameterized queries everywhere, not only on user-facing forms. A secure insert does not make the stored value safe; it only moves the danger to whichever code reads it next.</p>
+</blockquote>
+<h2>Stacked Queries and Other Variants</h2>
+<h3>Stacked (Batched) Queries</h3>
+<p>The attacker <strong>ends the original statement with a semicolon</strong> and adds <strong>an entirely new one</strong>:</p>
+<pre><code class="language-sql">&#39;; DROP TABLE users;--
+&#39;; INSERT INTO users(username,role) VALUES(&#39;hacker&#39;,&#39;admin&#39;);--
+</code></pre>
+<p>Support <strong>depends on the database and the driver</strong>: common on <strong>SQL Server and PostgreSQL</strong>, and <strong>often blocked in MySQL with PHP.</strong> It allows inserting, updating, and deleting, and sometimes <strong>operating system commands</strong> (<code>xp_cmdshell</code>).</p>
+<h3>Other Variants</h3>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Other inputs</strong></td>
+<td>Cookies, HTTP headers (User-Agent, X-Forwarded-For, and Referer), and JSON/XML fields in APIs</td>
+</tr>
+<tr>
+<td><strong>Other SQL contexts</strong></td>
+<td><code>WHERE</code>, <code>ORDER BY</code>, <code>INSERT</code>, <code>UPDATE</code>, and <code>LIMIT</code> behave differently, and <strong>numeric parameters don&#39;t need a quote at all</strong></td>
+</tr>
+<tr>
+<td><strong>NoSQL injection</strong> (related)</td>
+<td>The same idea against MongoDB and similar databases, using operators such as <code>{&quot;$ne&quot;: null}</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+The header list matters for detection: X-Forwarded-For and User-Agent are logged constantly, so an injection in a header is stored in the logs themselves. This is the same attacker-controlled-header point from Input Attacks Fundamentals and Core Log Types and Web Server Logs.</p>
+</blockquote>
+<h2>Impact of SQL Injection</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Confidentiality</strong></td>
+<td>Stealing customer records, credentials, credit card numbers, and personal data</td>
+</tr>
+<tr>
+<td><strong>Integrity</strong></td>
+<td>Modifying or deleting data, such as changing balances, grades, or prices</td>
+</tr>
+<tr>
+<td><strong>Availability</strong></td>
+<td>Dropping tables or flooding the database</td>
+</tr>
+<tr>
+<td><strong>Authentication bypass</strong></td>
+<td>Logging in as any user, including admins</td>
+</tr>
+<tr>
+<td><strong>Server compromise</strong></td>
+<td>Reading or writing files and running OS commands (<code>xp_cmdshell</code>), then pivoting through the network</td>
+</tr>
+<tr>
+<td><strong>Business impact</strong></td>
+<td>Regulatory fines, legal action, reputational damage, and breach notification costs</td>
+</tr>
+</tbody></table>
+<p><strong>SQL injection has been behind many major breaches and is still one of the most common causes of data theft.</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;SQL injection&quot;] --&gt; B[&quot;Confidentiality: theft of records and credentials&quot;]
+    A --&gt; C[&quot;Integrity: modify or delete data&quot;]
+    A --&gt; D[&quot;Availability: drop tables, overload&quot;]
+    A --&gt; E[&quot;Authentication bypass: log in as anyone&quot;]
+    A --&gt; F[&quot;Server compromise: files, OS commands, pivoting&quot;]
+    A --&gt; G[&quot;Business impact: fines, legal action, reputation, notification costs&quot;]
+</code></pre>
+<h2>Preventing SQL Injection</h2>
+<h3>The Main Defences</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Defence</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Parameterized queries (prepared statements)</strong></td>
+<td><strong>The primary defence.</strong> The query structure is sent to the database first, and the values <strong>are sent separately</strong>, so the input <strong>is always treated as data, never as SQL</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>ORMs and query builders</strong></td>
+<td>SQLAlchemy, Hibernate, and Entity Framework <strong>use parameters by default.</strong> <strong>Avoid raw string concatenation inside them</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Stored procedures</strong></td>
+<td><strong>Safe only if they use parameters inside.</strong> A procedure that concatenates strings <strong>is still vulnerable</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-python">cursor.execute(
+    &quot;SELECT * FROM users WHERE name = %s&quot;,
+    (username,))
+</code></pre>
+<p>A payload such as <code>admin&#39;--</code> is now <strong>just an ordinary string to search for.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Query structure sent to the database first&quot;] --&gt; C[&quot;Database compiles the structure&quot;]
+    B[&quot;Values sent separately&quot;] --&gt; C
+    C --&gt; D[&quot;Input is always treated as data, never as SQL&quot;]
+</code></pre>
+<h3>Supporting Layers</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Layer</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4</td>
+<td><strong>Allowlist validation</strong></td>
+<td>For anything that <strong>can&#39;t be parameterized</strong>, such as table and column names and the <code>ORDER BY</code> direction</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Least privilege</strong></td>
+<td>The database account <strong>must not be <code>sa</code> or <code>root</code></strong>, and can&#39;t drop tables or run OS commands</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Hide errors</strong></td>
+<td>Generic messages for users, and detailed errors in logs for admins</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>WAF and monitoring</strong></td>
+<td><strong>Extra layers, not a replacement</strong> for fixing the code</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Hash passwords</strong></td>
+<td><strong>bcrypt or Argon2</strong>, so a leak doesn&#39;t expose plaintext passwords</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Test regularly</strong></td>
+<td>Code review, SAST, DAST, and authorized penetration tests</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Parameterization cannot protect parts of a query that are not values, such as table names, column names, and ORDER BY direction. For those, the only safe approach is an allowlist of known-good names, which is the same allowlist-over-blocklist rule from Input Attacks Fundamentals.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+Items 7 and 8 connect to earlier files: the WAF file explains why a WAF is a mitigation and not a fix, and Password Hashing, Salting, and Peppering explains why bcrypt or Argon2 decides whether a leaked hash is useful. Least privilege connects to Access Control Models.</p>
+</blockquote>
+<h2>Detecting SQL Injection: SOC Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>What to Look For</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Web server, WAF, and application logs: characters</strong></td>
+<td>Special characters and their URL-encoded forms: <code>&#39;</code> (<code>%27</code>), <code>--</code>, <code>;</code>, <code>/*</code>, and <code>#</code></td>
+</tr>
+<tr>
+<td><strong>Keywords</strong></td>
+<td><code>UNION SELECT</code>, <code>OR 1=1</code>, <code>ORDER BY</code>, <code>information_schema</code>, <code>SLEEP(</code>, <code>WAITFOR DELAY</code>, <code>pg_sleep</code>, <code>xp_cmdshell</code>, <code>CONVERT(</code>, and <code>CAST(</code></td>
+</tr>
+<tr>
+<td><strong>Responses</strong></td>
+<td><strong>Spikes in HTTP 500</strong> (the query broke) or <strong>very large responses</strong> (the data was dumped)</td>
+</tr>
+<tr>
+<td><strong>Behavior: blind extraction</strong></td>
+<td><strong>Many near-identical requests from one IP, with a single value changing</strong></td>
+</tr>
+<tr>
+<td><strong>Behavior: time-based</strong></td>
+<td>Unusual response times</td>
+</tr>
+<tr>
+<td><strong>Tools</strong></td>
+<td>User-Agent strings of automated tools such as <code>sqlmap</code></td>
+</tr>
+<tr>
+<td><strong>Database logs</strong></td>
+<td>Syntax errors, access to system tables, and unusual outbound connections from the database server</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Detection sources&quot;] --&gt; B[&quot;Request: encoded quotes, comments, SQL keywords&quot;]
+    A --&gt; C[&quot;Response: HTTP 500 spikes, very large responses&quot;]
+    A --&gt; D[&quot;Behavior: near-identical requests, slow responses, tool user agents&quot;]
+    A --&gt; E[&quot;Database: syntax errors, system table access, unusual outbound connections&quot;]
+    B --&gt; F[&quot;SIEM correlation&quot;]
+    C --&gt; F
+    D --&gt; F
+    E --&gt; F
+</code></pre>
+<blockquote>
+<p>[!TIP]
+A single signal is weak and a combination is strong. A <code>%27</code> in a URL is only an attempt. The same request followed by an HTTP 200 with an unusually large response, or by an outbound DNS query from the database server, is evidence the injection worked. This is the same attempt-versus-success reasoning used in Core Log Types and Web Server Logs.</p>
+</blockquote>
+<h2>Blind Techniques Compared</h2>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Signal Used</th>
+<th>Speed</th>
+<th>Main SOC Clue</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Boolean-based</strong></td>
+<td>Page content or behavior differs</td>
+<td>Slow, automated</td>
+<td>Many near-identical requests, one value changing</td>
+</tr>
+<tr>
+<td><strong>Time-based</strong></td>
+<td>Response delay</td>
+<td>The slowest, affected by latency</td>
+<td>Unusual slowness, and the words <code>SLEEP</code>, <code>WAITFOR</code>, and <code>pg_sleep</code></td>
+</tr>
+<tr>
+<td><strong>Out-of-band</strong></td>
+<td>DNS or HTTP request to attacker</td>
+<td>Faster when available</td>
+<td>Outbound connections from the database server</td>
+</tr>
+</tbody></table>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Uses the cheat sheet to detect blind extraction, time-based probing, and outbound database connections across log sources</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Chooses the technique based on what the application reveals, and reports the real impact with evidence</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Verifies that parameterized queries, least-privilege database accounts, and regular testing are enforced as controls</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Restricts egress from managed database instances and applies least-privilege database roles in cloud environments</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Blind SQLi</td>
+<td>SQLi where the application shows no data or errors, and results are inferred indirectly</td>
+</tr>
+<tr>
+<td>Boolean-Based Blind</td>
+<td>Inferring data from different page behavior for true and false conditions</td>
+</tr>
+<tr>
+<td>Time-Based Blind</td>
+<td>Inferring data from a deliberate delay in the response</td>
+</tr>
+<tr>
+<td>Out-of-Band SQLi</td>
+<td>Making the database server send data to an attacker-controlled system via DNS or HTTP</td>
+</tr>
+<tr>
+<td>Second-Order SQLi</td>
+<td>A payload stored safely first and triggered later when read unsafely elsewhere</td>
+</tr>
+<tr>
+<td>Stacked Queries</td>
+<td>Ending a statement with a semicolon and adding a completely new statement</td>
+</tr>
+<tr>
+<td>NoSQL Injection</td>
+<td>Injection against non-relational databases using their own operators</td>
+</tr>
+<tr>
+<td>Parameterized Query</td>
+<td>A query where structure and values are sent separately so input is always data</td>
+</tr>
+<tr>
+<td>ORM</td>
+<td>Object-Relational Mapper, a library that builds queries with parameters by default</td>
+</tr>
+<tr>
+<td>SAST / DAST</td>
+<td>Static and dynamic application security testing</td>
+</tr>
+<tr>
+<td><code>sqlmap</code></td>
+<td>An automated SQL injection tool whose user agent is a common detection signal</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Boolean-based blind SQLi asks yes/no questions through page behavior:</strong> and the SOC clue is many near-identical requests.</li>
+<li><strong>Time-based blind SQLi uses a deliberate delay as the answer:</strong> the slowest, but it works almost anywhere.</li>
+<li><strong>Out-of-band SQLi makes the database send data outward:</strong> and the defence is blocking outbound traffic from database servers.</li>
+<li><strong>Second-order SQLi stores the payload first and triggers it later:</strong> and the defence is treating your own database&#39;s data as untrusted too.</li>
+<li><strong>Stacked queries add whole new statements:</strong> this depends on the database and driver, and NoSQL injection is the same idea with other tools.</li>
+<li><strong>Impact spans six areas:</strong> confidentiality, integrity, availability, authentication bypass, server compromise, and business impact.</li>
+<li><strong>Parameterized queries are the primary defence:</strong> ORMs and stored procedures are safe only if they use parameters.</li>
+<li><strong>Six supporting layers complete the defence:</strong> allowlist, least privilege, hiding errors, WAF, hashing, and testing.</li>
+<li><strong>SOC detection combines request, response, behavior, and database signals.</strong></li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/sql-injection-basics-and-in-band-attacks/"><small>Previous</small>SQL Injection Basics &amp; In-Band Attacks</a>
+        <a class="next" href="notes/essentials/cross-site-scripting-xss/"><small>Next</small>Cross-Site Scripting (XSS)</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

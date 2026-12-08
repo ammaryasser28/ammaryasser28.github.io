@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP &amp; HTTPS | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand how HTTP works without any protection, how SSL and then TLS came along to solve this problem through encryption, leading to the HTTPS we…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/http-and-https/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/http-and-https/">
+<meta property="og:title" content="HTTP &amp; HTTPS | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand how HTTP works without any protection, how SSL and then TLS came along to solve this problem through encryption, leading to the HTTPS we…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/http-and-https.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HTTP &amp; HTTPS, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"HTTP & HTTPS","description":"You'll understand how HTTP works without any protection, how SSL and then TLS came along to solve this problem through encryption, leading to the HTTPS we…","url":"https://ammaryasser28.github.io/notes/pre-security/http-and-https/","image":"https://ammaryasser28.github.io/og/pre-security/http-and-https.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-25"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"HTTP & HTTPS","item":"https://ammaryasser28.github.io/notes/pre-security/http-and-https/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">HTTP &amp; HTTPS</li></ol></nav>
+      <header class="note-head"><h1>HTTP &amp; HTTPS</h1>
+        <p class="meta">Pre-Security · Network Protocols &amp; Services · Note 29 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إزاي HTTP بيشتغل من غير أي حماية، وإزاي SSL وبعده TLS جم يحلوا المشكلة دي عن طريق التشفير، ووصلنا لـ HTTPS اللي بنستخدمه دلوقتي، وهتقدر تشرح لأي حد ليه شبكة الـ HTTP خطر حقيقي على أي بيانات حساسة.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>كل مرة بتفتح فيها موقع، فيه بروتوكول شغال في الخلفية عشان ينقل الصفحة من الـ Server لمتصفحك. الجزء ده هيشرح التطور من HTTP العادي للـ HTTPS الآمن باستخدام SSL/TLS.</p>
+<pre><code class="language-mermaid">flowchart LR
+    HTTP[&quot;HTTP - Unencrypted&quot;] --&gt; SSL[&quot;SSL - First Encryption Attempt&quot;]
+    SSL --&gt; TLS[&quot;TLS - Secure Modern Replacement&quot;]
+    TLS --&gt; HTTPS[&quot;HTTPS = HTTP + TLS&quot;]
+</code></pre>
+<hr>
+<h2>1. HTTP – HyperText Transfer Protocol</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Application Layer (Layer 7)</td>
+</tr>
+<tr>
+<td>Port</td>
+<td>80</td>
+</tr>
+<tr>
+<td>Function</td>
+<td>Transfers web pages between client and server</td>
+</tr>
+</tbody></table>
+<h3>How it works</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Browser as Browser (Client)
+    participant Server as Web Server
+
+    Browser-&gt;&gt;Server: GET /index.html (Request)
+    Server-&gt;&gt;Browser: 200 OK + HTML Content (Response)
+    Note over Browser: Page is displayed
+</code></pre>
+<h3>Key Characteristics</h3>
+<ul>
+<li><strong>Client-Server Model</strong>: The client initiates the request; the server responds</li>
+<li><strong>Stateless</strong>: HTTP does not remember previous requests. Each request is independent<ul>
+<li>Websites use <strong>Cookies and Sessions</strong> to maintain user sessions</li>
+</ul>
+</li>
+<li><strong>Plain Text</strong>: All data is sent unencrypted - usernames, passwords, credit card data. Anyone on the network can see it</li>
+</ul>
+<h3>Major Problem</h3>
+<pre><code class="language-mermaid">flowchart LR
+    Browser[&quot;Browser&quot;] --&gt;|HTTP - Plain Text| Server[&quot;Server&quot;]
+    Attacker[&quot;Attacker on the Network&quot;] -.-&gt;|Can Intercept| Browser
+</code></pre>
+<p>أي مهاجم على الشبكة يقدر يعترض البيانات الحساسة.</p>
+<p><strong>Example</strong>:</p>
+<pre><code>Browser ─── username=admin ───► Server
+        ─── password=12345
+</code></pre>
+<p>المهاجم يقدر يشوف كل حاجة.</p>
+<blockquote>
+<p>[!WARNING]
+&quot;Stateless&quot; معناه إن كل Request منفصل تمامًا عن اللي قبله - الـ Server مش فاكر إنك عملت Login قبل كده أصلاً، وده سبب وجود الـ Cookies من الأساس. لو الـ Cookie دي اتسرقت على شبكة HTTP غير مشفرة، المهاجم يقدر ينتحل شخصيتك بالكامل من غير ما يعرف الباسورد خالص.</p>
+</blockquote>
+<hr>
+<h2>2. SSL – Secure Sockets Layer</h2>
+<p>اتقدم في التسعينات بواسطة <strong>Netscape</strong>.</p>
+<p><strong>Purpose</strong>: Solve the problem of unencrypted HTTP data.</p>
+<h3>What SSL does</h3>
+<ul>
+<li>Encrypts data between client and server</li>
+<li>Makes intercepted data unreadable</li>
+<li>Supports secure communication between client-server and server-server</li>
+</ul>
+<h3>Limitation</h3>
+<ul>
+<li>Vulnerabilities were discovered over time</li>
+<li>Replaced by TLS for better security</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+SSL بكل إصداراته (1.0, 2.0, 3.0) بقى <strong>Deprecated بالكامل</strong> حاليًا بسبب ثغرات معروفة (زي POODLE Attack)، ومفيش أي متصفح حديث بيدعمه دلوقتي.</p>
+</blockquote>
+<hr>
+<h2>3. TLS – Transport Layer Security</h2>
+<ul>
+<li>TLS is the improved successor of SSL</li>
+<li>Same idea but more secure and modern</li>
+<li>Provides three main functions: <strong>Authentication, Encryption, Integrity</strong></li>
+</ul>
+<h3>How TLS works</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Browser
+    participant Server
+
+    Browser-&gt;&gt;Server: I want a secure connection (Client Hello)
+    Server-&gt;&gt;Browser: Here is my Digital Certificate
+    Browser-&gt;&gt;Browser: Certificate verified by trusted CA?
+    Note over Browser,Server: Both agree on a common encryption method
+    Note over Browser,Server: All communication is encrypted
+</code></pre>
+<h3>Digital Certificate</h3>
+<ul>
+<li>Confirms the server&#39;s identity</li>
+<li>Contains the <strong>Public Key</strong> used for encryption</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+خطوة &quot;Certificate verified by trusted CA?&quot; هي أهم خطوة في العملية كلها. لو المتصفح قبل شهادة مش موقعة من جهة موثوقة (Certificate Authority) من غير تحقق، فده بيفتح الباب بالكامل لهجمات MITM باستخدام شهادات مزيفة.</p>
+</blockquote>
+<hr>
+<h2>4. HTTPS – HTTP Secure</h2>
+<ul>
+<li>HTTPS = HTTP + TLS</li>
+<li>HTTP runs inside a secure encrypted tunnel</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph HTTPS_Tunnel[&quot;HTTPS&quot;]
+        TLSLayer[&quot;TLS - Encryption, Authentication, Integrity&quot;]
+        HTTPInside[&quot;HTTP Traffic - runs inside the TLS Tunnel&quot;]
+        TLSLayer --&gt; HTTPInside
+    end
+</code></pre>
+<hr>
+<h2>Protocol Evolution Timeline</h2>
+<pre><code class="language-mermaid">flowchart TB
+    Y1990[&quot;1990s - HTTP: Unencrypted data&quot;]
+    Y1995[&quot;1995 - SSL 2.0: First encryption attempt (Netscape)&quot;]
+    Y1999[&quot;1999 - TLS 1.0: Official SSL successor (IETF)&quot;]
+    Y2008[&quot;2008 - TLS 1.2: Stronger security and performance&quot;]
+    Y2018[&quot;2018 - TLS 1.3: Fastest and most secure version&quot;]
+    Today[&quot;Today - HTTPS: Modern Internet standard&quot;]
+
+    Y1990 --&gt; Y1995 --&gt; Y1999 --&gt; Y2008 --&gt; Y2018 --&gt; Today
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Year</th>
+<th>Milestone</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1990s</td>
+<td>HTTP</td>
+<td>Unencrypted data</td>
+</tr>
+<tr>
+<td>1995</td>
+<td>SSL 2.0</td>
+<td>First encryption attempt (Netscape)</td>
+</tr>
+<tr>
+<td>1999</td>
+<td>TLS 1.0</td>
+<td>Official SSL successor (IETF)</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>TLS 1.2</td>
+<td>Stronger security and performance</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>TLS 1.3</td>
+<td>Fastest and most secure version</td>
+</tr>
+<tr>
+<td>Today</td>
+<td>HTTPS</td>
+<td>Modern Internet standard</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>HTTP vs HTTPS</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>HTTP</th>
+<th>HTTPS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Port</td>
+<td>80</td>
+<td>443</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td>None (Plain Text)</td>
+<td>Encrypted via TLS</td>
+</tr>
+<tr>
+<td>Data Integrity</td>
+<td>Not guaranteed</td>
+<td>Guaranteed</td>
+</tr>
+<tr>
+<td>Server Authentication</td>
+<td>None</td>
+<td>Verified via Digital Certificate</td>
+</tr>
+<tr>
+<td>Vulnerability</td>
+<td>Easily intercepted (Sniffing)</td>
+<td>Protected against interception</td>
+</tr>
+<tr>
+<td>Browser Indicator</td>
+<td>No lock icon / &quot;Not Secure&quot; warning</td>
+<td>Lock icon shown</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Takeaways</h2>
+<ul>
+<li><strong>HTTP</strong>: Transfers web pages, Port 80, unencrypted</li>
+<li><strong>SSL</strong>: First encryption layer, outdated</li>
+<li><strong>TLS</strong>: Secure and modern replacement for SSL</li>
+<li><strong>HTTPS</strong>: HTTP + TLS, Port 443, encrypted</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Golden Rule</strong>: أي موقع بيطلب بيانات حساسة من غير HTTPS يعتبر غير آمن. اتأكد دايمًا من وجود <code>https://</code> في المتصفح قبل ما تدخل أي بيانات شخصية.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+الانتقال من HTTP لـ HTTPS مش بس تحسين تقني، ده تحول أمني جوهري غيّر إزاي المهاجمين بيهاجموا وإزاي الـ SOC بيراقب الـ Traffic.</p>
+</blockquote>
+<h3>Threats Related to HTTP/HTTPS</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network Sniffing on HTTP</td>
+<td>التقاط بيانات حساسة (Usernames, Passwords) بشكل مباشر من Traffic غير مشفر</td>
+<td>T1040 - Network Sniffing</td>
+</tr>
+<tr>
+<td>SSL/TLS Downgrade Attack</td>
+<td>إجبار الاتصال على استخدام SSL أو إصدار TLS قديم وضعيف بدل TLS 1.3</td>
+<td>T1600 - Weaken Encryption</td>
+</tr>
+<tr>
+<td>Certificate Spoofing / Fake CA</td>
+<td>استخدام شهادة مزيفة أو موقعة من جهة غير موثوقة لانتحال هوية Server وعمل MITM</td>
+<td>T1553.002 - Subvert Trust Controls: Code Signing</td>
+</tr>
+<tr>
+<td>HTTPS-based C2 Communication</td>
+<td>استخدام HTTPS العادي لإخفاء اتصال Command and Control وسط Traffic مشفر شرعي</td>
+<td>T1071.001 - Application Layer Protocol: Web Protocols</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+التشفير في HTTPS <strong>بيحمي محتوى البيانات</strong>، لكنه <strong>مش بيمنع</strong> استخدام HTTPS نفسه كقناة لهجمات زي C2 Communication. المهاجم يقدر يستخدم HTTPS الطبيعي عشان يخبي نشاطه، وده بيخلي تحليل الـ Metadata (زي حجم الـ Traffic، تكراره، والـ Domain المتصل بيه) أهم من محاولة &quot;فك تشفير&quot; الـ Traffic نفسه.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>تفعيل <strong>HSTS (HTTP Strict Transport Security)</strong> على الـ Web Servers عشان تمنع المتصفح من قبول أي اتصال HTTP غير مشفر بالخطأ</li>
+<li>مراقبة أي محاولة اتصال على <strong>Port 80</strong> لخدمات المفروض تشتغل بس على HTTPS، لأن ده ممكن يكون مؤشر Misconfiguration أو محاولة Downgrade</li>
+<li>استخدام أدوات <strong>SSL/TLS Inspection</strong> (لو السياسة الأمنية تسمح) لفحص محتوى الـ HTTPS Traffic في نقاط معينة من الشبكة</li>
+<li>تحليل <strong>JA3/JA3S Fingerprints</strong> والـ <strong>SNI (Server Name Indication)</strong> في الـ TLS Handshake للتعرف على أدوات Malware اللي بتحاول تتخفى وسط HTTPS الطبيعي</li>
+<li>التأكد من صحة الشهادات الرقمية ورصد أي <strong>Self-Signed Certificates</strong> غريبة داخل الشبكة</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لو موظف بيتصل بموقع داخلي أو خارجي وظهر تحذير &quot;Certificate Not Trusted&quot; أو &quot;Connection Not Private&quot;، ده مش مجرد إزعاج تقني - ده ممكن يكون أول مؤشر على محاولة <strong>MITM Attack</strong> جارية فعلاً على الشبكة، ولازم يتاخد بجدية فورية.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>HTTP</strong> بروتوكول بسيط لنقل صفحات الويب على <strong>Port 80</strong>، لكنه <strong>غير مشفر بالكامل</strong> وأي بيانات حساسة فيه ممكن تتسرق بسهولة</li>
+<li><strong>SSL</strong> كان أول محاولة لحل المشكلة دي، لكنه بقى <strong>قديم وضعيف</strong> وتم استبداله بالكامل</li>
+<li><strong>TLS</strong> هو البديل الآمن والحديث، بيوفر <strong>Authentication, Encryption, Integrity</strong> عن طريق عملية Handshake بتتضمن التحقق من Digital Certificate</li>
+<li><strong>HTTPS = HTTP + TLS</strong>، بيشتغل على <strong>Port 443</strong>، وهو المعيار الحالي لأي موقع آمن</li>
+<li>من ناحية الـ SOC: أهم التهديدات المرتبطة هي **Network Sniffing على HTTP (T1040)**، **SSL/TLS Downgrade (T1600)**، <strong>Certificate Spoofing (T1553.002)<strong>، و</strong>استخدام HTTPS لإخفاء C2 Communication (T1071.001)</strong></li>
+<li>أدوات الحماية الأساسية: <strong>HSTS، SSL/TLS Inspection، تحليل JA3/SNI Fingerprints،</strong> ومراقبة صحة الشهادات الرقمية باستمرار</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll understand how HTTP works without any protection, how SSL and then TLS came along to solve this problem through encryption, leading to the HTTPS we use today, and you&#39;ll be able to explain to anyone why HTTP is a real danger to any sensitive data.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>Every time you open a website, there&#39;s a protocol running in the background to transfer the page from the server to your browser. This part explains the evolution from plain HTTP to secure HTTPS using SSL/TLS.</p>
+<pre><code class="language-mermaid">flowchart LR
+    HTTP[&quot;HTTP - Unencrypted&quot;] --&gt; SSL[&quot;SSL - First Encryption Attempt&quot;]
+    SSL --&gt; TLS[&quot;TLS - Secure Modern Replacement&quot;]
+    TLS --&gt; HTTPS[&quot;HTTPS = HTTP + TLS&quot;]
+</code></pre>
+<hr>
+<h2>1. HTTP – HyperText Transfer Protocol</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layer</td>
+<td>Application Layer (Layer 7)</td>
+</tr>
+<tr>
+<td>Port</td>
+<td>80</td>
+</tr>
+<tr>
+<td>Function</td>
+<td>Transfers web pages between client and server</td>
+</tr>
+</tbody></table>
+<h3>How it works</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Browser as Browser (Client)
+    participant Server as Web Server
+
+    Browser-&gt;&gt;Server: GET /index.html (Request)
+    Server-&gt;&gt;Browser: 200 OK + HTML Content (Response)
+    Note over Browser: Page is displayed
+</code></pre>
+<h3>Key Characteristics</h3>
+<ul>
+<li><strong>Client-Server Model</strong>: The client initiates the request; the server responds</li>
+<li><strong>Stateless</strong>: HTTP does not remember previous requests. Each request is independent<ul>
+<li>Websites use <strong>Cookies and Sessions</strong> to maintain user sessions</li>
+</ul>
+</li>
+<li><strong>Plain Text</strong>: All data is sent unencrypted - usernames, passwords, credit card data. Anyone on the network can see it</li>
+</ul>
+<h3>Major Problem</h3>
+<pre><code class="language-mermaid">flowchart LR
+    Browser[&quot;Browser&quot;] --&gt;|HTTP - Plain Text| Server[&quot;Server&quot;]
+    Attacker[&quot;Attacker on the Network&quot;] -.-&gt;|Can Intercept| Browser
+</code></pre>
+<p>Any attacker on the network can intercept sensitive data.</p>
+<p><strong>Example</strong>:</p>
+<pre><code>Browser ─── username=admin ───► Server
+        ─── password=12345
+</code></pre>
+<p>The attacker can see everything.</p>
+<blockquote>
+<p>[!WARNING]
+&quot;Stateless&quot; means every request is completely separate from the one before it — the server doesn&#39;t even remember that you logged in before, which is why cookies exist in the first place. If that cookie is stolen on an unencrypted HTTP network, the attacker can fully impersonate you without ever knowing the password.</p>
+</blockquote>
+<hr>
+<h2>2. SSL – Secure Sockets Layer</h2>
+<p>Introduced in the 1990s by <strong>Netscape</strong>.</p>
+<p><strong>Purpose</strong>: Solve the problem of unencrypted HTTP data.</p>
+<h3>What SSL does</h3>
+<ul>
+<li>Encrypts data between client and server</li>
+<li>Makes intercepted data unreadable</li>
+<li>Supports secure communication between client-server and server-server</li>
+</ul>
+<h3>Limitation</h3>
+<ul>
+<li>Vulnerabilities were discovered over time</li>
+<li>Replaced by TLS for better security</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+SSL in all its versions (1.0, 2.0, 3.0) is now <strong>fully deprecated</strong> because of known vulnerabilities (such as the POODLE Attack), and no modern browser supports it today.</p>
+</blockquote>
+<hr>
+<h2>3. TLS – Transport Layer Security</h2>
+<ul>
+<li>TLS is the improved successor of SSL</li>
+<li>Same idea but more secure and modern</li>
+<li>Provides three main functions: <strong>Authentication, Encryption, Integrity</strong></li>
+</ul>
+<h3>How TLS works</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Browser
+    participant Server
+
+    Browser-&gt;&gt;Server: I want a secure connection (Client Hello)
+    Server-&gt;&gt;Browser: Here is my Digital Certificate
+    Browser-&gt;&gt;Browser: Certificate verified by trusted CA?
+    Note over Browser,Server: Both agree on a common encryption method
+    Note over Browser,Server: All communication is encrypted
+</code></pre>
+<h3>Digital Certificate</h3>
+<ul>
+<li>Confirms the server&#39;s identity</li>
+<li>Contains the <strong>Public Key</strong> used for encryption</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+The &quot;Certificate verified by trusted CA?&quot; step is the most important step in the whole process. If the browser accepts a certificate that isn&#39;t signed by a trusted Certificate Authority without verification, that opens the door wide to MITM attacks using fake certificates.</p>
+</blockquote>
+<hr>
+<h2>4. HTTPS – HTTP Secure</h2>
+<ul>
+<li>HTTPS = HTTP + TLS</li>
+<li>HTTP runs inside a secure encrypted tunnel</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph HTTPS_Tunnel[&quot;HTTPS&quot;]
+        TLSLayer[&quot;TLS - Encryption, Authentication, Integrity&quot;]
+        HTTPInside[&quot;HTTP Traffic - runs inside the TLS Tunnel&quot;]
+        TLSLayer --&gt; HTTPInside
+    end
+</code></pre>
+<hr>
+<h2>Protocol Evolution Timeline</h2>
+<pre><code class="language-mermaid">flowchart TB
+    Y1990[&quot;1990s - HTTP: Unencrypted data&quot;]
+    Y1995[&quot;1995 - SSL 2.0: First encryption attempt (Netscape)&quot;]
+    Y1999[&quot;1999 - TLS 1.0: Official SSL successor (IETF)&quot;]
+    Y2008[&quot;2008 - TLS 1.2: Stronger security and performance&quot;]
+    Y2018[&quot;2018 - TLS 1.3: Fastest and most secure version&quot;]
+    Today[&quot;Today - HTTPS: Modern Internet standard&quot;]
+
+    Y1990 --&gt; Y1995 --&gt; Y1999 --&gt; Y2008 --&gt; Y2018 --&gt; Today
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Year</th>
+<th>Milestone</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1990s</td>
+<td>HTTP</td>
+<td>Unencrypted data</td>
+</tr>
+<tr>
+<td>1995</td>
+<td>SSL 2.0</td>
+<td>First encryption attempt (Netscape)</td>
+</tr>
+<tr>
+<td>1999</td>
+<td>TLS 1.0</td>
+<td>Official SSL successor (IETF)</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>TLS 1.2</td>
+<td>Stronger security and performance</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>TLS 1.3</td>
+<td>Fastest and most secure version</td>
+</tr>
+<tr>
+<td>Today</td>
+<td>HTTPS</td>
+<td>Modern Internet standard</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>HTTP vs HTTPS</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>HTTP</th>
+<th>HTTPS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Port</td>
+<td>80</td>
+<td>443</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td>None (Plain Text)</td>
+<td>Encrypted via TLS</td>
+</tr>
+<tr>
+<td>Data Integrity</td>
+<td>Not guaranteed</td>
+<td>Guaranteed</td>
+</tr>
+<tr>
+<td>Server Authentication</td>
+<td>None</td>
+<td>Verified via Digital Certificate</td>
+</tr>
+<tr>
+<td>Vulnerability</td>
+<td>Easily intercepted (Sniffing)</td>
+<td>Protected against interception</td>
+</tr>
+<tr>
+<td>Browser Indicator</td>
+<td>No lock icon / &quot;Not Secure&quot; warning</td>
+<td>Lock icon shown</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Takeaways</h2>
+<ul>
+<li><strong>HTTP</strong>: Transfers web pages, Port 80, unencrypted</li>
+<li><strong>SSL</strong>: First encryption layer, outdated</li>
+<li><strong>TLS</strong>: Secure and modern replacement for SSL</li>
+<li><strong>HTTPS</strong>: HTTP + TLS, Port 443, encrypted</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Golden Rule</strong>: any site that asks for sensitive data without HTTPS is considered insecure. Always make sure <code>https://</code> is in the browser before entering any personal data.</p>
+</blockquote>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<blockquote>
+<p>[!IMPORTANT]
+The move from HTTP to HTTPS isn&#39;t just a technical improvement; it&#39;s a fundamental security shift that changed how attackers attack and how the SOC monitors traffic.</p>
+</blockquote>
+<h3>Threats Related to HTTP/HTTPS</h3>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network Sniffing on HTTP</td>
+<td>Capturing sensitive data (Usernames, Passwords) directly from unencrypted traffic</td>
+<td>T1040 - Network Sniffing</td>
+</tr>
+<tr>
+<td>SSL/TLS Downgrade Attack</td>
+<td>Forcing the connection to use SSL or an old, weak TLS version instead of TLS 1.3</td>
+<td>T1600 - Weaken Encryption</td>
+</tr>
+<tr>
+<td>Certificate Spoofing / Fake CA</td>
+<td>Using a fake certificate, or one signed by an untrusted authority, to impersonate a server and perform MITM</td>
+<td>T1553.002 - Subvert Trust Controls: Code Signing</td>
+</tr>
+<tr>
+<td>HTTPS-based C2 Communication</td>
+<td>Using ordinary HTTPS to hide Command and Control communication among legitimate encrypted traffic</td>
+<td>T1071.001 - Application Layer Protocol: Web Protocols</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+Encryption in HTTPS <strong>protects the content of the data</strong>, but it <strong>doesn&#39;t prevent</strong> HTTPS itself from being used as a channel for attacks such as C2 Communication. The attacker can use normal HTTPS to hide their activity, which makes analyzing the metadata (such as traffic volume, frequency, and the domain being contacted) more important than trying to &quot;decrypt&quot; the traffic itself.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>Enable <strong>HSTS (HTTP Strict Transport Security)</strong> on web servers to prevent the browser from accidentally accepting any unencrypted HTTP connection</li>
+<li>Monitor any connection attempt on <strong>Port 80</strong> to services that are supposed to run only on HTTPS, because it may indicate a misconfiguration or a downgrade attempt</li>
+<li>Use <strong>SSL/TLS Inspection</strong> tools (if the security policy allows it) to inspect the content of HTTPS traffic at specific points in the network</li>
+<li>Analyze <strong>JA3/JA3S Fingerprints</strong> and the <strong>SNI (Server Name Indication)</strong> in the TLS Handshake to identify malware tools trying to hide among normal HTTPS</li>
+<li>Verify the validity of digital certificates and detect any unusual <strong>Self-Signed Certificates</strong> inside the network</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+If an employee connects to an internal or external site and gets a &quot;Certificate Not Trusted&quot; or &quot;Connection Not Private&quot; warning, that&#39;s not just a technical annoyance — it could be the first indicator of an <strong>MITM Attack</strong> actually underway on the network, and it must be taken seriously right away.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li><strong>HTTP</strong> is a simple protocol for transferring web pages on <strong>Port 80</strong>, but it&#39;s <strong>completely unencrypted</strong>, and any sensitive data in it can easily be stolen</li>
+<li><strong>SSL</strong> was the first attempt to solve this problem, but it became <strong>outdated and weak</strong> and has been fully replaced</li>
+<li><strong>TLS</strong> is the secure, modern replacement; it provides <strong>Authentication, Encryption, Integrity</strong> through a handshake process that includes verifying the Digital Certificate</li>
+<li><strong>HTTPS = HTTP + TLS</strong>, runs on <strong>Port 443</strong>, and is the current standard for any secure website</li>
+<li>From the SOC perspective: the most important related threats are <strong>Network Sniffing on HTTP (T1040)</strong>, <strong>SSL/TLS Downgrade (T1600)</strong>, <strong>Certificate Spoofing (T1553.002)</strong>, and <strong>Using HTTPS to hide C2 Communication (T1071.001)</strong></li>
+<li>The core protection tools: <strong>HSTS, SSL/TLS Inspection, JA3/SNI Fingerprint analysis,</strong> and continuous monitoring of digital certificate validity</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/dns/"><small>Previous</small>DNS</a>
+        <a class="next" href="notes/pre-security/ftp-and-sftp/"><small>Next</small>FTP &amp; SFTP</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

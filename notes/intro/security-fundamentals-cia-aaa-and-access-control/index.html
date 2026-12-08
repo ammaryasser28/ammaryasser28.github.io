@@ -1,0 +1,1228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Fundamentals — CIA, AAA &amp; Access Control | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll take a comprehensive tour of the most important foundational concepts in cybersecurity: from the CIA Triad and the AAA and PPT frameworks, through…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/security-fundamentals-cia-aaa-and-access-control/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/security-fundamentals-cia-aaa-and-access-control/">
+<meta property="og:title" content="Security Fundamentals — CIA, AAA &amp; Access Control | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll take a comprehensive tour of the most important foundational concepts in cybersecurity: from the CIA Triad and the AAA and PPT frameworks, through…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/security-fundamentals-cia-aaa-and-access-control.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Security Fundamentals — CIA, AAA &amp; Access Control, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Security Fundamentals — CIA, AAA & Access Control","description":"You'll take a comprehensive tour of the most important foundational concepts in cybersecurity: from the CIA Triad and the AAA and PPT frameworks, through…","url":"https://ammaryasser28.github.io/notes/intro/security-fundamentals-cia-aaa-and-access-control/","image":"https://ammaryasser28.github.io/og/intro/security-fundamentals-cia-aaa-and-access-control.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-09-22"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Security Fundamentals — CIA, AAA & Access Control","item":"https://ammaryasser28.github.io/notes/intro/security-fundamentals-cia-aaa-and-access-control/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Security Fundamentals — CIA, AAA &amp; Access Control</li></ol></nav>
+      <header class="note-head"><h1>Security Fundamentals — CIA, AAA &amp; Access Control</h1>
+        <p class="meta">Introduction to Cybersecurity · Security Foundations · Note 2 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Identity, Access Control, and Security Fundamentals</td>
+<td>Beginner</td>
+<td>~55 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتاخد جولة شاملة على أهم المفاهيم التأسيسية في الأمن السيبراني، من الـ CIA Triad وإطاري AAA وPPT، مرورًا بأمان كلمات المرور واكتشاف هجمات تخمين بيانات الاعتماد، لحد موديلات التحكم في الوصول (DAC, MAC, RBAC, ABAC) وأهمية الـ Logging، مع تمارين عملية حقيقية تطبّق المفاهيم دي على سيناريوهات واقعية.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the <strong>CIA Triad</strong> (Confidentiality, Integrity, Availability) and why its priority differs by industry.</li>
+<li>Define <strong>Non-Repudiation</strong> and <strong>Authenticity</strong>.</li>
+<li>Explain the <strong>AAA</strong> framework (Authentication, Authorization, Accounting) and the <strong>PPT</strong> framework (Policy, Procedure, Training).</li>
+<li>Apply the <strong>Least Privilege Principle</strong> and describe best practices for password security.</li>
+<li>Distinguish between a <strong>Brute Force Attack</strong> and a <strong>Password Spraying Attack</strong>, and describe how a SIEM detects each.</li>
+<li>List the five <strong>Authentication Factors</strong>.</li>
+<li>Compare the four major <strong>Access Control Models</strong>: DAC, MAC, RBAC, and ABAC.</li>
+<li>Explain why <strong>Logging and Audit</strong> matter, and compare local versus centralized logging.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#non-repudiation-and-authenticity">Non-Repudiation and Authenticity</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#aaa-authentication-authorization-accounting">AAA: Authentication, Authorization, Accounting</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#ppt-policy-procedure-training">PPT: Policy, Procedure, Training</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#exercise-1-applying-aaa-to-a-vpn-scenario">Exercise 1: Applying AAA to a VPN Scenario</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#exercise-2-applying-ppt-to-a-password-sharing-incident">Exercise 2: Applying PPT to a Password-Sharing Incident</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#the-least-privilege-principle">The Least Privilege Principle</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#creating-strong-passwords">Creating Strong Passwords</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#account-lockout">Account Lockout</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#password-managers">Password Managers</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#soc-interview-question-brute-force-vs-password-spraying">SOC Interview Question: Brute Force vs. Password Spraying</a><ul>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#brute-force-attack">Brute Force Attack</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#password-spraying-attack">Password Spraying Attack</a></li>
+</ul>
+</li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#authentication-factors">Authentication Factors</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#access-control-models-authorization-models">Access Control Models (Authorization Models)</a><ul>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#dac-discretionary-access-control">DAC: Discretionary Access Control</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#mac-mandatory-access-control">MAC: Mandatory Access Control</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#rbac-role-based-access-control">RBAC: Role-Based Access Control</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#abac-attribute-based-access-control">ABAC: Attribute-Based Access Control</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#comparing-the-four-models">Comparing the Four Models</a></li>
+</ul>
+</li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#logging-and-audit">Logging and Audit</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#logging-challenges">Logging Challenges</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#summary">Summary</a></li>
+</ul>
+<h2>The CIA Triad</h2>
+<p><strong>CIA Triad</strong> (Confidentiality, Integrity, Availability) هو النموذج الأساسي (<strong>fundamental model</strong>) المستخدم لتصميم وتقييم السياسات الأمنية وبنية الأنظمة. النظام الآمن فعليًا لازم يحافظ على الأبعاد التلاتة دي <strong>في نفس الوقت</strong>، والإخلال بأي بُعد فيهم بيضعف الوضع الأمني العام بشكل كبير.</p>
+<h3>Confidentiality</h3>
+<p>بتضمن إن المعلومات متاحة بس للأشخاص المصرح لهم بمشاهدتها.</p>
+<p><strong>تقنيات</strong>: التشفير (<strong>Encryption</strong>)، قوائم التحكم في الوصول القوية (<strong>ACLs</strong>)، المصادقة متعددة العوامل (<strong>MFA</strong>)، وسياسات كلمة مرور قوية.</p>
+<h3>Integrity</h3>
+<p>بتحمي البيانات من التعديل أو التلف من طرف جهات غير مصرح لها.</p>
+<p><strong>تقنيات</strong>: الـ <strong>Hashing</strong>، الـ <strong>checksums</strong>، التوقيعات الرقمية (<strong>digital signatures</strong>)، وأنظمة التحكم في الإصدارات (<strong>version control</strong>) لتتبع التغييرات.</p>
+<h3>Availability</h3>
+<p>بتضمن إن الأنظمة والبيانات موثوقة ومتاحة وقت ما المستخدمين المصرح لهم محتاجينها.</p>
+<p><strong>تقنيات</strong>: التكرار (<strong>redundancy</strong>)، النسخ الاحتياطي المنتظم، النسخ المتماثلة (<strong>replicas</strong>)، تصميم شبكة قوي، خطط التعافي من الكوارث (<strong>Disaster Recovery</strong>)، حلول مقاومة الـ Ransomware، وحماية من هجمات الـ <strong>DDoS</strong>.</p>
+<blockquote>
+<p>[!TIP]
+باختصار: مين يقدر <strong>يقرأ</strong> الملف (Confidentiality)؟ مين يقدر <strong>يكتب</strong> على الملف (Integrity)؟ هل الملف <strong>متاح دايمًا</strong> لعمليات القراءة والكتابة دي (Availability)؟</p>
+</blockquote>
+<h2>CIA Priorities Vary by Industry</h2>
+<p>أهمية عناصر الـ CIA Triad بتعتمد على طبيعة عمل المؤسسة. صناعات مختلفة بتعطي أولوية لأهداف أمنية مختلفة، والضوابط الأمنية لازم تتماشى مع احتياجات ومخاطر البيزنس.</p>
+<h3>Pharmaceutical Industry: Confidentiality</h3>
+<p><strong>أهم عنصر: Confidentiality</strong></p>
+<p><strong>ليه؟</strong> تركيبات الأدوية والأبحاث دي ملكية فكرية قيّمة جدًا. تسريبها للمنافسين ممكن يسبب خسائر بمليارات الدولارات.</p>
+<blockquote>
+<p>[!NOTE]
+<strong>مثال حقيقي</strong>: شركة <strong>AbbVie</strong> (2017)، دواء <strong>Humira®</strong> حقق مبيعات سنوية بقيمة <strong>18.43 مليار دولار</strong>. حماية تركيبة الدواء دي كانت حاسمة جدًا للحفاظ على الإيراد ده.</p>
+</blockquote>
+<h3>Financial Industry: Integrity</h3>
+<p><strong>أهم عنصر: Integrity</strong></p>
+<p><strong>ليه؟</strong> البيانات المالية لازم تكون دايمًا دقيقة. أي أرصدة أو معاملات غير صحيحة ممكن تقوّض الثقة وتسبب ضرر مالي.</p>
+<blockquote>
+<p>[!NOTE]
+<strong>مثال توضيحي</strong>: تخيل رصيد حسابك اتغيّر من <strong>1,000,000 دولار</strong> لـ <strong>1.27 دولار</strong> بسبب خطأ في النظام. حتى لو النظام كان متاح وسري، البنك يكون فشل لأن البيانات فاقدة للـ <strong>Integrity</strong>.</p>
+</blockquote>
+<h3>Online Services: Availability</h3>
+<p><strong>أهم عنصر: Availability</strong></p>
+<p><strong>ليه؟</strong> لو العملاء مقدروش يوصلوا للخدمة، البيزنس بيخسر إيرادات وسمعة.</p>
+<blockquote>
+<p>[!WARNING]
+<strong>مثال حقيقي - Amazon Prime Day (2018)</strong>: موقع Prime Day تعرّض لانقطاع كبير، العملاء ماقدروش يتسوقوا لمدة تقريبًا <strong>75 دقيقة</strong>، الخسارة التقديرية في الإيرادات كانت <strong>90-99 مليون دولار</strong>.</p>
+<p><strong>الدرس المستفاد</strong>: حتى لو البيانات آمنة ودقيقة، لو العملاء مقدروش يوصلوا للخدمة، البيزنس بيخسر فلوس.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>الخلاصة الأساسية</strong>: مفيش عنصر واحد &quot;الأهم عالميًا&quot; من الـ CIA Triad، الأولوية بتعتمد على مهمة المؤسسة وأهداف البيزنس بتاعتها.</p>
+</blockquote>
+<h2>Non-Repudiation and Authenticity</h2>
+<p><strong>Non-Repudiation</strong> (عدم الإنكار): ضمان إن طرف في اتصال معين مايقدرش ينكر أفعاله. هي بتوفر دليل قاطع على أصل ووصول البيانات في نفس الوقت.</p>
+<p><strong>Authenticity</strong> (الأصالة): إثبات إن الاتصال فعليًا جاي من المصدر المُدّعى (مش مزوّر).</p>
+<h2>AAA: Authentication, Authorization, Accounting</h2>
+<p><strong>Authentication</strong> (المصادقة) - <strong>مين إنت؟</strong></p>
+<p>بتتحقق من هوية المستخدم قبل ما تدّيه وصول.</p>
+<p><strong>مثال</strong>: تسجيل دخول باسم مستخدم وكلمة مرور، أو استخدام <strong>Multi-Factor Authentication (MFA)</strong>.</p>
+<p><strong>Authorization</strong> (التفويض) - <strong>مسموحلك تعمل إيه؟</strong></p>
+<p>بتحدد إيه المستخدم المصادق عليه مسموحله يوصله أو ينفذه.</p>
+<p><strong>مثال</strong>: موظف يقدر يقرا ملفات لكن مايقدرش يمسحها.</p>
+<p><strong>Accounting</strong> (المحاسبة) - <strong>إيه اللي عملته؟</strong></p>
+<p>بتسجل وتراقب أنشطة المستخدمين لأغراض التدقيق، الامتثال، والتحقيق في الحوادث.</p>
+<p><strong>مثال</strong>: تسجيل أوقات الدخول، الملفات اللي اتوصلها، والأفعال اللي اتنفذت جوه النظام.</p>
+<h2>PPT: Policy, Procedure, Training</h2>
+<p><strong>Policy</strong> (السياسة) - <strong>إيه اللي المفروض يتعمل؟</strong></p>
+<p>قواعد عالية المستوى بتحدد إزاي الأمان بيُدار جوه المؤسسة.</p>
+<p><strong>مثال</strong>: سياسة كلمة مرور بتطلب كلمات مرور قوية وتغييرات دورية.</p>
+<p><strong>Procedure</strong> (الإجراء) - <strong>إزاي بيتعمل ده؟</strong></p>
+<p>تعليمات خطوة بخطوة لتنفيذ سياسات المؤسسة.</p>
+<p><strong>مثال</strong>: إجراء موثق لإعادة تعيين كلمة مرور المستخدم بأمان.</p>
+<p><strong>Training</strong> (التدريب) - <strong>إزاي الناس بتطبق ده؟</strong></p>
+<p>بيثقّف الموظفين حول السياسات، الإجراءات، وأفضل الممارسات الأمنية.</p>
+<p><strong>مثال</strong>: تدريب دوري على التوعية بالتصيد الاحتيالي وجلسات توعية أمنية.</p>
+<h2>Exercise 1: Applying AAA to a VPN Scenario</h2>
+<p><strong>السيناريو</strong>: شركتك بتستخدم VPN للموظفين اللي بيشتغلوا عن بعد.</p>
+<p><strong>Q1: اشرح إزاي AAA بتشتغل مع بعض لما موظف يسجّل دخول من البيت.</strong></p>
+<ul>
+<li><strong>Authentication</strong>: بتتحقق من هوية الموظف باستخدام بيانات الاعتماد (زي اسم مستخدم/كلمة مرور و<strong>MFA</strong>).</li>
+<li><strong>Authorization</strong>: بتحدد إيه الموارد اللي الموظف يقدر يوصلها بعد المصادقة الناجحة (زي السيرفرات الداخلية، التطبيقات، أو المجلدات المشتركة).</li>
+<li><strong>Accounting</strong>: بتسجل نشاط المستخدم، زي وقت الدخول، وقت الخروج، عنوان IP، مدة اتصال الـ VPN، والموارد اللي اتوصلت.</li>
+</ul>
+<p><strong>Q2: إيه أفضل طريقة مصادقة؟</strong></p>
+<p><strong>الإجابة: Multi-Factor Authentication (MFA)</strong></p>
+<p><strong>ليه؟</strong> بتجمع اتنين أو أكتر من عوامل المصادقة (زي كلمة مرور + تطبيق مصادقة موبايل أو مفتاح أمان). حتى لو كلمة المرور اتسرقت، المهاجم لسه محتاج العامل الثاني للمصادقة.</p>
+<p><strong>Q3: إيه البيانات اللي هتظهر في سجلات المحاسبة (accounting logs)؟</strong></p>
+<p>سجلات محاسبة VPN النموذجية بتشمل: اسم المستخدم، تاريخ ووقت الدخول/الخروج، عنوان IP المصدر، عنوان IP الخاص بالـ VPN، حالة المصادقة (نجاح/فشل)، مدة الجلسة، اسم الجهاز أو الـ hostname، الموارد أو الخدمات اللي اتوصلت، كمية البيانات المرسلة والمستقبلة، وسبب قطع الاتصال.</p>
+<blockquote>
+<p>[!NOTE]
+<strong>مثال على سجل حقيقي</strong>:</p>
+<pre><code>Username: John.Smith
+Login Time: 09:02 AM
+Logout Time: 05:15 PM
+Source IP: 197.x.x.x
+VPN IP: 10.10.20.45
+Authentication: Success (MFA)
+Session Duration: 8h 13m
+Resources Accessed: File Server, HR Portal
+Data Transferred: 1.8 GB
+</code></pre>
+</blockquote>
+<h2>Exercise 2: Applying PPT to a Password-Sharing Incident</h2>
+<p><strong>السيناريو</strong>: فريقك اكتشف إن موظفين بيشاركوا كلمات المرور عبر الإيميل.</p>
+<p><strong>Q1: إيه السياسة (Policy)؟</strong></p>
+<p><strong>سياسة كلمة المرور</strong>:</p>
+<ul>
+<li>الموظفين لازم أبدًا ما يشاركوش كلمات المرور مع أي حد.</li>
+<li>كل مستخدم مسؤول عن حماية بيانات اعتماد حسابه.</li>
+<li>كلمات المرور لازم تكون فريدة، سرية، ومتخزنة بس في password manager معتمد.</li>
+</ul>
+<p><strong>Q2: إيه المفروض يكون الإجراء (Procedure)؟</strong></p>
+<ol>
+<li>وقف مشاركة كلمات المرور فورًا.</li>
+<li>تغيير أي كلمات مرور اتشاركت.</li>
+<li>الإبلاغ عن الحادثة لفريق الـ IT.</li>
+<li>استخدام طرق معتمدة لمشاركة الوصول (زي تفويض الحساب أو password manager) بدل الإيميل.</li>
+<li>مراجعة ومراقبة الحسابات المتأثرة بحثًا عن نشاط مشبوه.</li>
+</ol>
+<p><strong>Q3: إزاي هتدرّب الموظفين؟</strong></p>
+<ul>
+<li>اشرح ليه مشاركة كلمة المرور خطيرة.</li>
+<li>وضّح إزاي المهاجمين يقدروا يسيئوا استخدام بيانات الاعتماد المشتركة.</li>
+<li>علّم الموظفين استخدام password managers.</li>
+<li>شجّع استخدام <strong>MFA</strong>.</li>
+<li>نفّذ تدريب دوري على التوعية الأمنية والتصيد الاحتيالي.</li>
+</ul>
+<p><strong>Q4: إمتى ماتبقاش مسؤولية الموظف؟</strong></p>
+<p>لما الاختراق يحصل رغم إن الموظف اتبع السياسات والإجراءات الأمنية. مثال:</p>
+<ul>
+<li>نظام الشركة اتخترق بسبب ثغرة غير مُصلّحة (unpatched).</li>
+<li>نظام المصادقة أو الـ password manager نفسه اتخترق.</li>
+<li>خدمة طرف ثالث تعرضت لاختراق بيانات.</li>
+<li>الموظف اتبع كل الإرشادات الأمنية، لكن المؤسسة فشلت في تطبيق ضوابط أمنية كافية.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>النقطة الأساسية</strong>: الموظفين مسؤولين عن اتباع السياسات الأمنية. المؤسسة مسؤولة عن توفير أنظمة آمنة، سياسات، تدريب، وضوابط تقنية.</p>
+</blockquote>
+<h2>The Least Privilege Principle</h2>
+<p>المستخدمين، التطبيقات، والأنظمة لازم تُمنح بس الحد الأدنى من الصلاحيات اللازمة لتنفيذ مهامها، <strong>مش أكتر</strong>.</p>
+<ul>
+<li>بيقلل خطر الأفعال غير المصرح بها.</li>
+<li>بيحدّ من تأثير الحسابات المخترقة.</li>
+<li>بيساعد في منع سوء الاستخدام العرضي أو المتعمد للصلاحيات.</li>
+</ul>
+<p><strong>أمثلة</strong>:</p>
+<ul>
+<li>المستخدم العادي يقدر يستخدم التطبيقات المثبتة لكن مايقدرش يثبت برامج جديدة، ده بس للأدمن.</li>
+<li>المطور عنده صلاحية كتابة على سيرفرات التطوير/الاختبار لكن مالوش أي وصول لسيرفرات الإنتاج (<strong>production</strong>).</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>الخلاصة الأساسية</strong>: الحسابات الإدارية عندها أعلى صلاحيات، ولازم تتحكم فيها، تتراقب، وتُستخدم بس وقت الحاجة.</p>
+</blockquote>
+<h2>Creating Strong Passwords</h2>
+<p><strong>أفضل الممارسات</strong>:</p>
+<ul>
+<li>استخدم كلمات مرور طويلة ومعقدة، بحروف كبيرة، صغيرة، أرقام، ورموز خاصة.</li>
+<li>تجنّب المعلومات الشخصية زي الأسماء، تواريخ الميلاد، أو فرق رياضية مفضلة.</li>
+<li>استخدم كلمة مرور فريدة لكل حساب.</li>
+<li>فكّر في استخدام <strong>password manager</strong> لتوليد وتخزين كلمات مرور قوية.</li>
+</ul>
+<p><strong>ليه ده مهم</strong>:</p>
+<ul>
+<li>كل ما قوة المعالجة زادت، كلمات المرور الضعيفة بتبقى أسهل للكسر عن طريق هجمات <strong>brute-force</strong>.</li>
+<li>التقنيات الناشئة، بما فيها الـ <strong>quantum computing</strong>، ممكن تقلل مستقبلًا من أمان بعض أنظمة المصادقة المعتمدة على كلمة المرور.</li>
+</ul>
+<h2>Account Lockout</h2>
+<p><strong>سياسة قفل الحساب (Account Lockout Policy)</strong> ليه مهمة؟</p>
+<ul>
+<li>بتحمي الحسابات من هجمات الـ brute-force وتخمين كلمة المرور.</li>
+<li>بتقفل الحساب مؤقتًا بعد عدد محدد من محاولات الدخول الفاشلة.</li>
+</ul>
+<p><strong>أفضل الممارسات</strong>:</p>
+<ul>
+<li>اضبط حد معقول لعدد محاولات الدخول الفاشلة.</li>
+<li>اختر مدة قفل مناسبة توازن بين الأمان وسهولة الاستخدام.</li>
+<li>استخدم password manager موثوق بدل تخزين كلمات المرور في ملفات نصية أو ملاحظات.</li>
+</ul>
+<h2>Password Managers</h2>
+<p><strong>Password Manager</strong> هو تطبيق آمن بيخزّن، يولّد، ويملأ تلقائيًا كلمات المرور لحسابات مختلفة. المستخدم محتاج بس يفتكر كلمة مرور رئيسية (<strong>master password</strong>) واحدة قوية.</p>
+<p><strong>الفوائد</strong>:</p>
+<ul>
+<li>يولّد كلمات مرور قوية وفريدة.</li>
+<li>بيلغي إعادة استخدام كلمة المرور عبر الحسابات.</li>
+<li>بيخزّن كلمات المرور بأمان في خزنة مشفرة (<strong>encrypted vault</strong>).</li>
+<li>بيبسّط تسجيل الدخول عن طريق ميزات الملء التلقائي.</li>
+<li>بيدعم <strong>MFA</strong>.</li>
+</ul>
+<p><strong>أشهر Password Managers</strong>: Bitwarden، 1Password، Keeper، Dashlane، NordPass، وProton Pass.</p>
+<blockquote>
+<p>[!TIP]
+Password managers أأمن بكتير من تخزين كلمات المرور في المتصفحات، ملفات نصية، أو ورقة ملاحظات لاصقة (<strong>sticky notes</strong>).</p>
+</blockquote>
+<h2>SOC Interview Question: Brute Force vs. Password Spraying</h2>
+<p>الجدول التالي (وهو سؤال شائع في مقابلات وظائف الـ SOC) بيوضح الفرق الجوهري بين النوعين:</p>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th>Brute Force</th>
+<th>Password Spraying</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>المنطق الأساسي</td>
+<td>كلمات مرور كتير ← حساب واحد</td>
+<td>كلمة مرور واحدة (أو قليلة) ← حسابات كتير</td>
+</tr>
+<tr>
+<td>الهدف</td>
+<td>يستهدف مستخدم محدد</td>
+<td>يستهدف مستخدمين كتير</td>
+</tr>
+<tr>
+<td>قفل الحساب</td>
+<td>عادةً بيفعّل قفل الحساب</td>
+<td>مصمم لتجنب قفل الحساب</td>
+</tr>
+<tr>
+<td>مثال</td>
+<td>500 كلمة مرور ضد حساب admin</td>
+<td>كلمة مرور &quot;Summer2025!&quot; ضد 500 مستخدم</td>
+</tr>
+</tbody></table>
+<h3>Brute Force Attack</h3>
+<p>المهاجم بيجرّب كلمات مرور كتير ضد حساب مستخدم واحد لحد ما يلاقي كلمة المرور الصحيحة.</p>
+<p><strong>اكتشاف SIEM</strong>:</p>
+<ul>
+<li>محاولات دخول فاشلة متعددة.</li>
+<li>نفس اسم المستخدم.</li>
+<li>عادةً من نفس عنوان IP المصدر.</li>
+<li>في فترة زمنية قصيرة.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>مثال rule</strong>: أكتر من 10 محاولات دخول فاشلة لنفس المستخدم خلال 5 دقايق.</p>
+</blockquote>
+<h3>Password Spraying Attack</h3>
+<p>المهاجم بيجرّب كلمة مرور شائعة واحدة ضد حسابات مستخدمين كتير عشان يتفادى قفل الحساب.</p>
+<p><strong>اكتشاف SIEM</strong>:</p>
+<ul>
+<li>محاولات دخول فاشلة متعددة.</li>
+<li>أسماء مستخدمين مختلفة.</li>
+<li>عادةً من نفس عنوان IP المصدر.</li>
+<li>في فترة زمنية قصيرة.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>مثال rule</strong>: أكتر من 20 اسم مستخدم مختلف فشلوا في المصادقة من نفس عنوان IP خلال 10 دقايق.</p>
+</blockquote>
+<h2>Authentication Factors</h2>
+<p>فيه خمس فئات من عوامل المصادقة (<strong>authentication factors</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>العامل</th>
+<th>الوصف</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Something you know</strong></td>
+<td>معلومة المفروض المستخدم بس عارفها</td>
+<td>كلمة مرور، PIN، سؤال أمان</td>
+</tr>
+<tr>
+<td><strong>Something you have</strong></td>
+<td>شيء فيزيائي المستخدم حائز عليه</td>
+<td>هاتف ذكي، بطاقة ذكية، مفتاح أمان هاردوير</td>
+</tr>
+<tr>
+<td><strong>Something you are</strong></td>
+<td>خصائص بيولوجية فريدة</td>
+<td>بصمة إصبع، تعرف على الوجه، مسح القزحية، نمط الصوت</td>
+</tr>
+<tr>
+<td><strong>Somewhere you are</strong></td>
+<td>الموقع الفيزيائي للمستخدم</td>
+<td>تسجيل دخول من شبكة مكتب موثوقة أو منطقة جغرافية محددة</td>
+</tr>
+<tr>
+<td><strong>Something you do</strong></td>
+<td>أنماط سلوكية فريدة</td>
+<td>إيقاع الكتابة، حركات الماوس، إيماءات الشاشة اللمسية، ديناميكيات التوقيع</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+كل ما استخدمت عوامل مصادقة أكتر من فئات مختلفة (زي كلمة مرور + بصمة إصبع)، كل ما المصادقة بقت أقوى، لأن المهاجم محتاج يخترق أكتر من نوع واحد من الأدلة.</p>
+</blockquote>
+<h2>Access Control Models (Authorization Models)</h2>
+<p>فيه أربع موديلات رئيسية للتحكم في الوصول (بتُعرف كمان بموديلات التفويض):</p>
+<ol>
+<li><strong>DAC</strong> (Discretionary Access Control)</li>
+<li><strong>MAC</strong> (Mandatory Access Control)</li>
+<li><strong>RBAC</strong> (Role-Based Access Control)</li>
+<li><strong>ABAC</strong> (Attribute-Based Access Control)</li>
+</ol>
+<h3>DAC: Discretionary Access Control</h3>
+<p>نموذج أمني بيكون فيه مالك المورد (زي ملف أو مجلد) هو اللي بيقرر مين يقدر يوصله وإيه صلاحياته (قراءة، كتابة، تنفيذ).</p>
+<p><strong>إزاي بيشتغل</strong>:</p>
+<ul>
+<li>كل ملف أو مجلد عنده مالك.</li>
+<li>المالك بيخصص صلاحيات لمستخدمين أو مجموعات تانية باستخدام قوائم التحكم في الوصول (<strong>ACLs</strong>).</li>
+<li>نظام التشغيل بيفرض الصلاحيات دي كل مرة حد يحاول يوصل المورد.</li>
+</ul>
+<p><strong>فين بيُستخدم؟</strong>: النموذج الافتراضي في Windows ومعظم أنظمة Linux/Unix، شائع في أجهزة الكمبيوتر الشخصية وبيئات مشاركة الملفات في الشركات.</p>
+<p><strong>ليه بيُسمى &quot;Discretionary&quot;؟</strong> لأن مالك المورد عنده حرية التصرف (<strong>discretion</strong>) في منح، تعديل، أو إلغاء صلاحيات الوصول.</p>
+<h3>MAC: Mandatory Access Control</h3>
+<p>نموذج أمني بيكون فيه التحكم في الوصول محدد من طرف سياسة أمان مركزية، مش مالك المورد. المستخدمين مايقدروش يغيّروا الصلاحيات.</p>
+<p><strong>إزاي بيشتغل</strong>:</p>
+<ul>
+<li>كل مستخدم عنده تصريح أمني (<strong>security clearance</strong>، زي Confidential، Secret، Top Secret).</li>
+<li>كل مورد عنده تصنيف أمني.</li>
+<li>النظام بيقارن تصريح المستخدم بتصنيف المورد.</li>
+<li>الوصول بيتمنح أو بيتمنع بناءً على سياسة أمان المؤسسة.</li>
+</ul>
+<p><strong>فين بيُستخدم؟</strong>: المؤسسات العسكرية والدفاعية، الجهات الحكومية، منظمات الاستخبارات، والبيئات عالية الأمان.</p>
+<p><strong>ليه بيُسمى &quot;Mandatory&quot;؟</strong> لأن قرارات الوصول إلزامية ومُفروضة من طرف النظام حسب سياسات الأمان، لا المستخدمين ولا مالكي الموارد يقدروا يغيّروا الصلاحيات.</p>
+<h3>RBAC: Role-Based Access Control</h3>
+<p>نموذج أمني بتُخصص فيه الصلاحيات للأدوار (<strong>roles</strong>)، والمستخدمين بيرثوا الصلاحيات بناءً على الدور (أو الأدوار) اللي اتخصصوا ليها.</p>
+<p><strong>إزاي بيشتغل</strong>:</p>
+<ul>
+<li>المؤسسة بتحدد أدوار (زي HR، Manager، Administrator).</li>
+<li>الصلاحيات بتُخصص لكل دور.</li>
+<li>المستخدمين بيتخصصلهم دور واحد أو أكتر.</li>
+<li>المستخدمين تلقائيًا بياخدوا الصلاحيات المرتبطة بأدوارهم.</li>
+</ul>
+<p><strong>فين بيُستخدم؟</strong>: الشركات والبيئات المؤسسية، المستشفيات، البنوك، الجامعات.</p>
+<p><strong>ليه بيُسمى &quot;Role-Based&quot;؟</strong> لأن قرارات الوصول مبنية على دور المستخدم الوظيفي، مش على المستخدم الفردي أو مالك المورد.</p>
+<h3>ABAC: Attribute-Based Access Control</h3>
+<p>نموذج أمني بتكون فيه قرارات الوصول مبنية على خصائص (<strong>attributes</strong>) المستخدم، المورد، الفعل، والبيئة، بدل الاعتماد بس على الأدوار أو الملكية.</p>
+<p><strong>إزاي بيشتغل</strong>:</p>
+<ul>
+<li>النظام بيقيّم خصائص متعددة قبل ما يمنح الوصول.</li>
+<li>الوصول بيتسمح بيه بس لو شروط السياسة المحددة اتحققت.</li>
+</ul>
+<p><strong>خصائص شائعة</strong>:</p>
+<ul>
+<li><strong>المستخدم</strong>: القسم، المسمى الوظيفي، مستوى التصريح.</li>
+<li><strong>المورد</strong>: التصنيف، المالك، الحساسية.</li>
+<li><strong>الفعل</strong>: قراءة، كتابة، حذف، تعديل.</li>
+<li><strong>البيئة</strong>: الوقت، الموقع، الجهاز، عنوان IP.</li>
+</ul>
+<p><strong>فين بيُستخدم؟</strong>: منصات الكلاود (AWS، Azure، Google Cloud)، بنية <strong>Zero Trust</strong> والتطبيقات المؤسسية.</p>
+<p><strong>ليه بيُسمى &quot;Attribute-Based&quot;؟</strong> لأن قرارات الوصول بتتم عن طريق تقييم خصائص، مش الاعتماد فقط على الأدوار أو الملكية.</p>
+<h3>Comparing the Four Models</h3>
+<p>الجدول التالي بيلخّص مميزات وعيوب كل موديل:</p>
+<table>
+<thead>
+<tr>
+<th>الموديل</th>
+<th>المميزات</th>
+<th>العيوب</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>DAC</strong></td>
+<td>بسيط في التطبيق والإدارة؛ مرن، المالك بيتحكم في موارده؛ مناسب للاستخدام الشخصي والشركات الصغيرة</td>
+<td>أمان أقل لأن المستخدمين يقدروا يمنحوا صلاحيات لغيرهم؛ الـ malware اللي بيشتغل باسم المالك يقدر يرث صلاحياته؛ صعب الإدارة في المؤسسات الكبيرة</td>
+</tr>
+<tr>
+<td><strong>MAC</strong></td>
+<td>مستوى أمان مرتفع جدًا؛ فرض سياسة مركزي؛ بيمنع المستخدمين من تغيير الصلاحيات</td>
+<td>غير مرن؛ معقد ومكلف للتطبيق؛ عبء إداري مرتفع</td>
+</tr>
+<tr>
+<td><strong>RBAC</strong></td>
+<td>سهل الإدارة في المؤسسات الكبيرة؛ بيبسّط إدارة الصلاحيات؛ بيدعم مبدأ الصلاحية الأقل</td>
+<td>تصميم الأدوار ممكن يبقى معقد (<strong>role explosion</strong>)؛ أقل مرونة للمستخدمين ذوي احتياجات وصول فريدة</td>
+</tr>
+<tr>
+<td><strong>ABAC</strong></td>
+<td>مرن جدًا ودقيق التفاصيل؛ يدعم قرارات ديناميكية وواعية بالسياق؛ مثالي لبيئات Zero Trust</td>
+<td>معقد في التصميم والصيانة؛ السياسات ممكن تبقى صعبة استكشاف أخطائها؛ يتطلب معالجة أكتر من الموديلات الأبسط</td>
+</tr>
+</tbody></table>
+<h2>Logging and Audit</h2>
+<p><strong>ليه الـ Logging مهم؟</strong></p>
+<ul>
+<li>بيسجل الأنشطة المهمة للنظام والمستخدمين، خصوصًا الأفعال الإدارية.</li>
+<li>بيساعد في اكتشاف الحوادث الأمنية ودعم استكشاف أخطاء النظام.</li>
+<li>بيوفر أدلة للتدقيقات، الامتثال، والتحقيقات الجنائية (<strong>forensic investigations</strong>).</li>
+</ul>
+<p><strong>ليه لازم تفهم الـ Logs؟</strong></p>
+<ul>
+<li>معرفة السلوك الطبيعي بتساعدك تحدد النشاط غير الطبيعي.</li>
+<li>محللي SOC ومسؤولي النظم على حد سواء بيعتمدوا على الـ logs لمراقبة الأنظمة والتحقيق في المشاكل.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>مثال</strong>: 40 محاولة دخول فاشلة خلال دقيقة واحدة ممكن تدل على هجوم brute-force. ارتفاع مفاجئ في نشاط حساب متميز (<strong>privileged account</strong>) برة ساعات العمل ممكن يدل على حساب مخترق.</p>
+</blockquote>
+<p><strong>مصادر Logs شائعة</strong>: Windows Event Logs، Linux Syslog، Firewall Logs، Authentication Logs، Web Server Logs، وEndpoint Security Logs.</p>
+<p><strong>حلول SIEM</strong>: Splunk، LogRhythm، Microsoft Sentinel، وIBM QRadar.</p>
+<h2>Logging Challenges</h2>
+<p><strong>تحديات شائعة</strong>:</p>
+<ul>
+<li><strong>متطلبات التخزين</strong>: المؤسسات الكبيرة بتولّد كميات ضخمة من بيانات الـ logs، محتاجة سعة تخزين كبيرة.</li>
+<li><strong>الاحتفاظ بالـ Logs (Retention)</strong>: المؤسسات لازم تقرر لأد إيه هتحتفظ بالـ logs بناءً على احتياجات البيزنس، متطلبات الامتثال، واللوائح.</li>
+<li><strong>تأثير الأداء</strong>: جمع وتخزين logs زيادة عن اللزوم يقدر يستهلك موارد النظام، الشبكة، والتخزين.</li>
+<li><strong>إدارة الـ Logs</strong>: إدارة logs من أنظمة وأجهزة متعددة ممكن تبقى معقدة من غير حلول مركزية.</li>
+</ul>
+<p><strong>طرق الـ Logging</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>الطريقة</th>
+<th>الميزة</th>
+<th>العيب</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Local Logging</strong></td>
+<td>بسيط في التطبيق</td>
+<td>الـ logs ممكن تضيع لو الجهاز فشل أو اتخترق</td>
+</tr>
+<tr>
+<td><strong>Centralized Logging</strong></td>
+<td>مراقبة، ربط، بحث، وتخزين طويل المدى أسهل</td>
+<td>يحتاج بنية تحتية وإدارة إضافية</td>
+</tr>
+</tbody></table>
+<h2>Career Connection</h2>
+<p>فهم أساسيات الهوية والتحكم في الوصول له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>SOC</strong>، فهم قواعد الكشف عن brute force وpassword spraying، بالإضافة لتحليل الـ logs، هو أساس العمل اليومي في مراقبة التنبيهات.</li>
+<li>في مجال <strong>GRC</strong>، إطار <strong>PPT</strong> (Policy, Procedure, Training) هو حجر الأساس لبناء وتوثيق برنامج أمان المؤسسة.</li>
+<li>في مجال <strong>Cloud Security</strong>، فهم <strong>ABAC</strong> أساسي جدًا لأنه النموذج السائد في بيئات Zero Trust والمنصات السحابية الحديثة.</li>
+<li>في مجال **Identity and Access Management (IAM)**، اختيار الموديل المناسب (DAC، MAC، RBAC، أو ABAC) قرار استراتيجي بيحدد كيف تدار الصلاحيات في المؤسسة بالكامل.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CIA Triad</strong></td>
+<td>نموذج أساسي يشمل Confidentiality وIntegrity وAvailability، أساس تصميم السياسات الأمنية.</td>
+</tr>
+<tr>
+<td><strong>Non-Repudiation</strong></td>
+<td>ضمان عدم قدرة طرف على إنكار أفعاله في اتصال معين.</td>
+</tr>
+<tr>
+<td><strong>AAA</strong></td>
+<td>إطار عمل يشمل Authentication وAuthorization وAccounting.</td>
+</tr>
+<tr>
+<td><strong>PPT</strong></td>
+<td>إطار عمل يشمل Policy وProcedure وTraining.</td>
+</tr>
+<tr>
+<td><strong>Least Privilege</strong></td>
+<td>مبدأ منح أقل صلاحية ضرورية فقط لأداء المهمة.</td>
+</tr>
+<tr>
+<td><strong>Brute Force Attack</strong></td>
+<td>هجوم يجرب كلمات مرور كثيرة ضد حساب واحد.</td>
+</tr>
+<tr>
+<td><strong>Password Spraying</strong></td>
+<td>هجوم يجرب كلمة مرور واحدة ضد حسابات كثيرة لتفادي قفل الحساب.</td>
+</tr>
+<tr>
+<td><strong>Authentication Factor</strong></td>
+<td>فئة من الأدلة تُستخدم لإثبات هوية المستخدم (شيء تعرفه، تملكه، تكونه، إلخ).</td>
+</tr>
+<tr>
+<td><strong>DAC</strong></td>
+<td>نموذج تحكم في الوصول يقرر فيه مالك المورد من يصل إليه.</td>
+</tr>
+<tr>
+<td><strong>MAC</strong></td>
+<td>نموذج تحكم في الوصول تُفرض فيه القرارات مركزيًا حسب تصنيفات أمنية.</td>
+</tr>
+<tr>
+<td><strong>RBAC</strong></td>
+<td>نموذج تحكم في الوصول تُمنح فيه الصلاحيات بناءً على الدور الوظيفي.</td>
+</tr>
+<tr>
+<td><strong>ABAC</strong></td>
+<td>نموذج تحكم في الوصول تُتخذ فيه القرارات بناءً على خصائص متعددة.</td>
+</tr>
+<tr>
+<td><strong>SIEM</strong></td>
+<td>نظام يجمع ويحلل سجلات الأمان من مصادر متعددة لاكتشاف التهديدات.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>CIA Triad</strong> (Confidentiality, Integrity, Availability) هو النموذج الأساسي للأمان، وأولويته بتختلف حسب الصناعة: Confidentiality للأدوية، Integrity للمالية، وAvailability للخدمات الأونلاين.</li>
+<li><strong>Non-Repudiation</strong> و<strong>Authenticity</strong> بيضمنوا إن أطراف الاتصال مايقدروش ينكروا أفعالهم وإن الاتصال حقيقي فعلًا.</li>
+<li>إطار <strong>AAA</strong> (Authentication, Authorization, Accounting) بيغطي مين إنت، مسموحلك تعمل إيه، وإيه اللي عملته.</li>
+<li>إطار <strong>PPT</strong> (Policy, Procedure, Training) بيغطي إيه المفروض يتعمل، إزاي بيتعمل، وإزاي الناس بتطبقه.</li>
+<li><strong>Least Privilege</strong> بيقلل المخاطر عن طريق منح أقل صلاحية ضرورية فقط.</li>
+<li>أمان كلمة المرور بيعتمد على كلمات مرور قوية، سياسة قفل الحساب، واستخدام <strong>password managers</strong>.</li>
+<li><strong>Brute Force</strong> بيستهدف حساب واحد بكلمات مرور كتير، بينما <strong>Password Spraying</strong> بيستهدف حسابات كتير بكلمة مرور واحدة لتفادي القفل.</li>
+<li>فيه خمس عوامل مصادقة: شيء تعرفه، تملكه، تكونه، مكان تواجدك، وشيء بتعمله.</li>
+<li>أربع موديلات تحكم في الوصول: <strong>DAC</strong> (مالك المورد بيقرر)، <strong>MAC</strong> (سياسة مركزية إلزامية)، <strong>RBAC</strong> (بناءً على الدور)، و<strong>ABAC</strong> (بناءً على خصائص متعددة).</li>
+<li>الـ <strong>Logging والـ Audit</strong> أساسيين لاكتشاف الحوادث والامتثال، مع تحديات زي التخزين، الاحتفاظ، والأداء، وحلول تتراوح بين local وcentralized logging.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Identity, Access Control, and Security Fundamentals</td>
+<td>Beginner</td>
+<td>~55 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You&#39;ll take a comprehensive tour of the most important foundational concepts in cybersecurity: from the CIA Triad and the AAA and PPT frameworks, through password security and detecting credential-guessing attacks, all the way to access control models (DAC, MAC, RBAC, ABAC) and the importance of logging, with real hands-on exercises that apply these concepts to realistic scenarios.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain the <strong>CIA Triad</strong> (Confidentiality, Integrity, Availability) and why its priority differs by industry.</li>
+<li>Define <strong>Non-Repudiation</strong> and <strong>Authenticity</strong>.</li>
+<li>Explain the <strong>AAA</strong> framework (Authentication, Authorization, Accounting) and the <strong>PPT</strong> framework (Policy, Procedure, Training).</li>
+<li>Apply the <strong>Least Privilege Principle</strong> and describe best practices for password security.</li>
+<li>Distinguish between a <strong>Brute Force Attack</strong> and a <strong>Password Spraying Attack</strong>, and describe how a SIEM detects each.</li>
+<li>List the five <strong>Authentication Factors</strong>.</li>
+<li>Compare the four major <strong>Access Control Models</strong>: DAC, MAC, RBAC, and ABAC.</li>
+<li>Explain why <strong>Logging and Audit</strong> matter, and compare local versus centralized logging.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#non-repudiation-and-authenticity">Non-Repudiation and Authenticity</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#aaa-authentication-authorization-accounting">AAA: Authentication, Authorization, Accounting</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#ppt-policy-procedure-training">PPT: Policy, Procedure, Training</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#exercise-1-applying-aaa-to-a-vpn-scenario">Exercise 1: Applying AAA to a VPN Scenario</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#exercise-2-applying-ppt-to-a-password-sharing-incident">Exercise 2: Applying PPT to a Password-Sharing Incident</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#the-least-privilege-principle">The Least Privilege Principle</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#creating-strong-passwords">Creating Strong Passwords</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#account-lockout">Account Lockout</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#password-managers">Password Managers</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#soc-interview-question-brute-force-vs-password-spraying">SOC Interview Question: Brute Force vs. Password Spraying</a><ul>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#brute-force-attack">Brute Force Attack</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#password-spraying-attack">Password Spraying Attack</a></li>
+</ul>
+</li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#authentication-factors">Authentication Factors</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#access-control-models-authorization-models">Access Control Models (Authorization Models)</a><ul>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#dac-discretionary-access-control">DAC: Discretionary Access Control</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#mac-mandatory-access-control">MAC: Mandatory Access Control</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#rbac-role-based-access-control">RBAC: Role-Based Access Control</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#abac-attribute-based-access-control">ABAC: Attribute-Based Access Control</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#comparing-the-four-models">Comparing the Four Models</a></li>
+</ul>
+</li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#logging-and-audit">Logging and Audit</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#logging-challenges">Logging Challenges</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/security-fundamentals-cia-aaa-and-access-control/#summary">Summary</a></li>
+</ul>
+<h2>The CIA Triad</h2>
+<p>The <strong>CIA Triad</strong> (Confidentiality, Integrity, Availability) is the <strong>fundamental model</strong> used to design and evaluate security policies and system architecture. A truly secure system must preserve all three dimensions <strong>at the same time</strong>, and a failure in any one of them significantly weakens the overall security posture.</p>
+<h3>Confidentiality</h3>
+<p>Ensures that information is available only to the people authorized to view it.</p>
+<p><strong>Techniques</strong>: <strong>Encryption</strong>, strong access control lists (<strong>ACLs</strong>), multi-factor authentication (<strong>MFA</strong>), and strong password policies.</p>
+<h3>Integrity</h3>
+<p>Protects data from modification or corruption by unauthorized parties.</p>
+<p><strong>Techniques</strong>: <strong>Hashing</strong>, <strong>checksums</strong>, <strong>digital signatures</strong>, and <strong>version control</strong> systems to track changes.</p>
+<h3>Availability</h3>
+<p>Ensures that systems and data are reliable and available whenever authorized users need them.</p>
+<p><strong>Techniques</strong>: <strong>redundancy</strong>, regular backups, <strong>replicas</strong>, robust network design, <strong>Disaster Recovery</strong> plans, ransomware-resilient solutions, and protection against <strong>DDoS</strong> attacks.</p>
+<blockquote>
+<p>[!TIP]
+In short: who can <strong>read</strong> the file (Confidentiality)? Who can <strong>write</strong> to the file (Integrity)? Is the file <strong>always available</strong> for those reads and writes (Availability)?</p>
+</blockquote>
+<h2>CIA Priorities Vary by Industry</h2>
+<p>The importance of each element of the CIA Triad depends on the nature of the organization&#39;s business. Different industries prioritize different security goals, and security controls must align with the business&#39;s needs and risks.</p>
+<h3>Pharmaceutical Industry: Confidentiality</h3>
+<p><strong>Most important element: Confidentiality</strong></p>
+<p><strong>Why?</strong> Drug formulas and research are extremely valuable intellectual property. Leaking them to competitors could cause losses worth billions of dollars.</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Real-world example</strong>: <strong>AbbVie</strong> (2017): the drug <strong>Humira®</strong> generated annual sales of <strong>$18.43 billion</strong>. Protecting that drug&#39;s formula was critical to preserving that revenue.</p>
+</blockquote>
+<h3>Financial Industry: Integrity</h3>
+<p><strong>Most important element: Integrity</strong></p>
+<p><strong>Why?</strong> Financial data must always be accurate. Any incorrect balances or transactions can undermine trust and cause financial harm.</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Illustrative example</strong>: Imagine your account balance changed from <strong>$1,000,000</strong> to <strong>$1.27</strong> because of a system error. Even if the system was available and confidential, the bank has failed because the data has lost its <strong>Integrity</strong>.</p>
+</blockquote>
+<h3>Online Services: Availability</h3>
+<p><strong>Most important element: Availability</strong></p>
+<p><strong>Why?</strong> If customers can&#39;t reach the service, the business loses revenue and reputation.</p>
+<blockquote>
+<p>[!WARNING]
+<strong>Real-world example - Amazon Prime Day (2018)</strong>: The Prime Day site suffered a major outage. Customers couldn&#39;t shop for roughly <strong>75 minutes</strong>, and the estimated revenue loss was <strong>$90-99 million</strong>.</p>
+<p><strong>Lesson learned</strong>: Even if the data is secure and accurate, if customers can&#39;t reach the service, the business loses money.</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Key takeaway</strong>: No single element of the CIA Triad is &quot;the most important&quot; universally. The priority depends on the organization&#39;s mission and business goals.</p>
+</blockquote>
+<h2>Non-Repudiation and Authenticity</h2>
+<p><strong>Non-Repudiation</strong>: Ensuring that a party to a given communication cannot deny its actions. It provides undeniable proof of both the origin and the delivery of data.</p>
+<p><strong>Authenticity</strong>: Proving that a communication actually comes from the claimed source (and is not forged).</p>
+<h2>AAA: Authentication, Authorization, Accounting</h2>
+<p><strong>Authentication</strong> - <strong>Who are you?</strong></p>
+<p>Verifies the user&#39;s identity before granting access.</p>
+<p><strong>Example</strong>: Logging in with a username and password, or using <strong>Multi-Factor Authentication (MFA)</strong>.</p>
+<p><strong>Authorization</strong> - <strong>What are you allowed to do?</strong></p>
+<p>Determines what an authenticated user is allowed to access or perform.</p>
+<p><strong>Example</strong>: An employee can read files but can&#39;t delete them.</p>
+<p><strong>Accounting</strong> - <strong>What did you do?</strong></p>
+<p>Records and monitors user activity for auditing, compliance, and incident investigation.</p>
+<p><strong>Example</strong>: Recording login times, the files accessed, and the actions performed within the system.</p>
+<h2>PPT: Policy, Procedure, Training</h2>
+<p><strong>Policy</strong> - <strong>What should be done?</strong></p>
+<p>High-level rules that define how security is managed within the organization.</p>
+<p><strong>Example</strong>: A password policy that requires strong passwords and periodic changes.</p>
+<p><strong>Procedure</strong> - <strong>How is it done?</strong></p>
+<p>Step-by-step instructions for carrying out the organization&#39;s policies.</p>
+<p><strong>Example</strong>: A documented procedure for securely resetting a user&#39;s password.</p>
+<p><strong>Training</strong> - <strong>How do people apply it?</strong></p>
+<p>Educates employees about policies, procedures, and security best practices.</p>
+<p><strong>Example</strong>: Regular phishing awareness training and security awareness sessions.</p>
+<h2>Exercise 1: Applying AAA to a VPN Scenario</h2>
+<p><strong>Scenario</strong>: Your company uses a VPN for employees who work remotely.</p>
+<p><strong>Q1: Explain how AAA works together when an employee logs in from home.</strong></p>
+<ul>
+<li><strong>Authentication</strong>: Verifies the employee&#39;s identity using credentials (such as a username/password and <strong>MFA</strong>).</li>
+<li><strong>Authorization</strong>: Determines which resources the employee can access after successful authentication (such as internal servers, applications, or shared folders).</li>
+<li><strong>Accounting</strong>: Records the user&#39;s activity, such as login time, logout time, IP address, VPN connection duration, and the resources accessed.</li>
+</ul>
+<p><strong>Q2: What is the best authentication method?</strong></p>
+<p><strong>Answer: Multi-Factor Authentication (MFA)</strong></p>
+<p><strong>Why?</strong> It combines two or more authentication factors (such as a password + a mobile authenticator app or a security key). Even if the password is stolen, the attacker still needs the second factor to authenticate.</p>
+<p><strong>Q3: What data would appear in the accounting logs?</strong></p>
+<p>Typical VPN accounting logs include: username, login/logout date and time, source IP address, VPN IP address, authentication status (success/failure), session duration, device name or hostname, resources or services accessed, amount of data sent and received, and the reason for disconnection.</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Example of a real log</strong>:</p>
+<pre><code>Username: John.Smith
+Login Time: 09:02 AM
+Logout Time: 05:15 PM
+Source IP: 197.x.x.x
+VPN IP: 10.10.20.45
+Authentication: Success (MFA)
+Session Duration: 8h 13m
+Resources Accessed: File Server, HR Portal
+Data Transferred: 1.8 GB
+</code></pre>
+</blockquote>
+<h2>Exercise 2: Applying PPT to a Password-Sharing Incident</h2>
+<p><strong>Scenario</strong>: Your team discovered that employees are sharing passwords over email.</p>
+<p><strong>Q1: What is the policy?</strong></p>
+<p><strong>Password policy</strong>:</p>
+<ul>
+<li>Employees must never share passwords with anyone.</li>
+<li>Every user is responsible for protecting their account credentials.</li>
+<li>Passwords must be unique, confidential, and stored only in an approved password manager.</li>
+</ul>
+<p><strong>Q2: What should the procedure be?</strong></p>
+<ol>
+<li>Stop sharing passwords immediately.</li>
+<li>Change any passwords that were shared.</li>
+<li>Report the incident to the IT team.</li>
+<li>Use approved methods to share access (such as account delegation or a password manager) instead of email.</li>
+<li>Review and monitor the affected accounts for suspicious activity.</li>
+</ol>
+<p><strong>Q3: How would you train employees?</strong></p>
+<ul>
+<li>Explain why password sharing is dangerous.</li>
+<li>Show how attackers can misuse shared credentials.</li>
+<li>Teach employees to use password managers.</li>
+<li>Encourage the use of <strong>MFA</strong>.</li>
+<li>Run regular security awareness and phishing training.</li>
+</ul>
+<p><strong>Q4: When is it no longer the employee&#39;s responsibility?</strong></p>
+<p>When a breach happens even though the employee followed the security policies and procedures. For example:</p>
+<ul>
+<li>The company&#39;s system was breached through an unpatched vulnerability.</li>
+<li>The authentication system or the password manager itself was breached.</li>
+<li>A third-party service suffered a data breach.</li>
+<li>The employee followed all security guidelines, but the organization failed to implement adequate security controls.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Key point</strong>: Employees are responsible for following security policies. The organization is responsible for providing secure systems, policies, training, and technical controls.</p>
+</blockquote>
+<h2>The Least Privilege Principle</h2>
+<p>Users, applications, and systems should be granted only the minimum permissions needed to perform their tasks, <strong>and no more</strong>.</p>
+<ul>
+<li>Reduces the risk of unauthorized actions.</li>
+<li>Limits the impact of compromised accounts.</li>
+<li>Helps prevent accidental or intentional misuse of privileges.</li>
+</ul>
+<p><strong>Examples</strong>:</p>
+<ul>
+<li>A standard user can use installed applications but can&#39;t install new software; that&#39;s for admins only.</li>
+<li>A developer has write access to development/test servers but no access at all to <strong>production</strong> servers.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Key takeaway</strong>: Administrative accounts have the highest privileges, and they must be controlled, monitored, and used only when needed.</p>
+</blockquote>
+<h2>Creating Strong Passwords</h2>
+<p><strong>Best practices</strong>:</p>
+<ul>
+<li>Use long, complex passwords with uppercase letters, lowercase letters, numbers, and special characters.</li>
+<li>Avoid personal information such as names, birth dates, or favorite sports teams.</li>
+<li>Use a unique password for every account.</li>
+<li>Consider using a <strong>password manager</strong> to generate and store strong passwords.</li>
+</ul>
+<p><strong>Why this matters</strong>:</p>
+<ul>
+<li>As processing power increases, weak passwords become easier to crack through <strong>brute-force</strong> attacks.</li>
+<li>Emerging technologies, including <strong>quantum computing</strong>, may reduce the security of some password-based authentication systems in the future.</li>
+</ul>
+<h2>Account Lockout</h2>
+<p>Why does an <strong>Account Lockout Policy</strong> matter?</p>
+<ul>
+<li>It protects accounts from brute-force and password-guessing attacks.</li>
+<li>It temporarily locks the account after a set number of failed login attempts.</li>
+</ul>
+<p><strong>Best practices</strong>:</p>
+<ul>
+<li>Set a reasonable threshold for the number of failed login attempts.</li>
+<li>Choose an appropriate lockout duration that balances security and usability.</li>
+<li>Use a trusted password manager instead of storing passwords in text files or notes.</li>
+</ul>
+<h2>Password Managers</h2>
+<p>A <strong>Password Manager</strong> is a secure application that stores, generates, and autofills passwords for different accounts. The user only needs to remember one strong <strong>master password</strong>.</p>
+<p><strong>Benefits</strong>:</p>
+<ul>
+<li>Generates strong, unique passwords.</li>
+<li>Eliminates password reuse across accounts.</li>
+<li>Stores passwords securely in an <strong>encrypted vault</strong>.</li>
+<li>Simplifies logging in through autofill features.</li>
+<li>Supports <strong>MFA</strong>.</li>
+</ul>
+<p><strong>Popular password managers</strong>: Bitwarden, 1Password, Keeper, Dashlane, NordPass, and Proton Pass.</p>
+<blockquote>
+<p>[!TIP]
+Password managers are far more secure than storing passwords in browsers, text files, or <strong>sticky notes</strong>.</p>
+</blockquote>
+<h2>SOC Interview Question: Brute Force vs. Password Spraying</h2>
+<p>The following table (a common question in SOC job interviews) shows the core difference between the two types:</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Brute Force</th>
+<th>Password Spraying</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Core logic</td>
+<td>Many passwords → one account</td>
+<td>One password (or a few) → many accounts</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>Targets a specific user</td>
+<td>Targets many users</td>
+</tr>
+<tr>
+<td>Account lockout</td>
+<td>Usually triggers account lockout</td>
+<td>Designed to avoid account lockout</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>500 passwords against an admin account</td>
+<td>The password &quot;Summer2025!&quot; against 500 users</td>
+</tr>
+</tbody></table>
+<h3>Brute Force Attack</h3>
+<p>The attacker tries many passwords against a single user account until finding the correct one.</p>
+<p><strong>SIEM detection</strong>:</p>
+<ul>
+<li>Multiple failed login attempts.</li>
+<li>The same username.</li>
+<li>Usually from the same source IP address.</li>
+<li>Within a short time window.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>Example rule</strong>: More than 10 failed login attempts for the same user within 5 minutes.</p>
+</blockquote>
+<h3>Password Spraying Attack</h3>
+<p>The attacker tries one common password against many user accounts to avoid account lockout.</p>
+<p><strong>SIEM detection</strong>:</p>
+<ul>
+<li>Multiple failed login attempts.</li>
+<li>Different usernames.</li>
+<li>Usually from the same source IP address.</li>
+<li>Within a short time window.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>Example rule</strong>: More than 20 different usernames failing authentication from the same IP address within 10 minutes.</p>
+</blockquote>
+<h2>Authentication Factors</h2>
+<p>There are five categories of <strong>authentication factors</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Something you know</strong></td>
+<td>Information only the user should know</td>
+<td>Password, PIN, security question</td>
+</tr>
+<tr>
+<td><strong>Something you have</strong></td>
+<td>A physical item the user possesses</td>
+<td>Smartphone, smart card, hardware security key</td>
+</tr>
+<tr>
+<td><strong>Something you are</strong></td>
+<td>Unique biological characteristics</td>
+<td>Fingerprint, facial recognition, iris scan, voice pattern</td>
+</tr>
+<tr>
+<td><strong>Somewhere you are</strong></td>
+<td>The user&#39;s physical location</td>
+<td>Logging in from a trusted office network or a specific geographic region</td>
+</tr>
+<tr>
+<td><strong>Something you do</strong></td>
+<td>Unique behavioral patterns</td>
+<td>Typing rhythm, mouse movements, touchscreen gestures, signature dynamics</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+The more authentication factors you use from different categories (such as a password + a fingerprint), the stronger the authentication, because the attacker needs to compromise more than one type of evidence.</p>
+</blockquote>
+<h2>Access Control Models (Authorization Models)</h2>
+<p>There are four main access control models (also known as authorization models):</p>
+<ol>
+<li><strong>DAC</strong> (Discretionary Access Control)</li>
+<li><strong>MAC</strong> (Mandatory Access Control)</li>
+<li><strong>RBAC</strong> (Role-Based Access Control)</li>
+<li><strong>ABAC</strong> (Attribute-Based Access Control)</li>
+</ol>
+<h3>DAC: Discretionary Access Control</h3>
+<p>A security model in which the owner of a resource (such as a file or folder) decides who can access it and with what permissions (read, write, execute).</p>
+<p><strong>How it works</strong>:</p>
+<ul>
+<li>Every file or folder has an owner.</li>
+<li>The owner assigns permissions to other users or groups using access control lists (<strong>ACLs</strong>).</li>
+<li>The operating system enforces these permissions every time someone tries to access the resource.</li>
+</ul>
+<p><strong>Where is it used?</strong>: The default model in Windows and most Linux/Unix systems; common on personal computers and corporate file-sharing environments.</p>
+<p><strong>Why is it called &quot;Discretionary&quot;?</strong> Because the resource owner has the <strong>discretion</strong> to grant, modify, or revoke access permissions.</p>
+<h3>MAC: Mandatory Access Control</h3>
+<p>A security model in which access control is determined by a central security policy, not by the resource owner. Users cannot change permissions.</p>
+<p><strong>How it works</strong>:</p>
+<ul>
+<li>Every user has a <strong>security clearance</strong> (such as Confidential, Secret, Top Secret).</li>
+<li>Every resource has a security classification.</li>
+<li>The system compares the user&#39;s clearance with the resource&#39;s classification.</li>
+<li>Access is granted or denied based on the organization&#39;s security policy.</li>
+</ul>
+<p><strong>Where is it used?</strong>: Military and defense organizations, government agencies, intelligence organizations, and high-security environments.</p>
+<p><strong>Why is it called &quot;Mandatory&quot;?</strong> Because access decisions are mandatory and enforced by the system according to security policies; neither users nor resource owners can change the permissions.</p>
+<h3>RBAC: Role-Based Access Control</h3>
+<p>A security model in which permissions are assigned to <strong>roles</strong>, and users inherit permissions based on the role (or roles) they are assigned.</p>
+<p><strong>How it works</strong>:</p>
+<ul>
+<li>The organization defines roles (such as HR, Manager, Administrator).</li>
+<li>Permissions are assigned to each role.</li>
+<li>Users are assigned one or more roles.</li>
+<li>Users automatically receive the permissions associated with their roles.</li>
+</ul>
+<p><strong>Where is it used?</strong>: Companies and enterprise environments, hospitals, banks, universities.</p>
+<p><strong>Why is it called &quot;Role-Based&quot;?</strong> Because access decisions are based on the user&#39;s job role, not on the individual user or the resource owner.</p>
+<h3>ABAC: Attribute-Based Access Control</h3>
+<p>A security model in which access decisions are based on the <strong>attributes</strong> of the user, the resource, the action, and the environment, rather than relying only on roles or ownership.</p>
+<p><strong>How it works</strong>:</p>
+<ul>
+<li>The system evaluates multiple attributes before granting access.</li>
+<li>Access is allowed only if the defined policy conditions are met.</li>
+</ul>
+<p><strong>Common attributes</strong>:</p>
+<ul>
+<li><strong>User</strong>: department, job title, clearance level.</li>
+<li><strong>Resource</strong>: classification, owner, sensitivity.</li>
+<li><strong>Action</strong>: read, write, delete, modify.</li>
+<li><strong>Environment</strong>: time, location, device, IP address.</li>
+</ul>
+<p><strong>Where is it used?</strong>: Cloud platforms (AWS, Azure, Google Cloud), <strong>Zero Trust</strong> architecture, and enterprise applications.</p>
+<p><strong>Why is it called &quot;Attribute-Based&quot;?</strong> Because access decisions are made by evaluating attributes, rather than relying solely on roles or ownership.</p>
+<h3>Comparing the Four Models</h3>
+<p>The following table summarizes the advantages and disadvantages of each model:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Advantages</th>
+<th>Disadvantages</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>DAC</strong></td>
+<td>Simple to implement and manage; flexible, since owners control their own resources; suitable for personal use and small businesses</td>
+<td>Less secure because users can grant permissions to others; malware running as the owner can inherit their permissions; hard to manage in large organizations</td>
+</tr>
+<tr>
+<td><strong>MAC</strong></td>
+<td>Very high level of security; centralized policy enforcement; prevents users from changing permissions</td>
+<td>Inflexible; complex and costly to implement; high administrative overhead</td>
+</tr>
+<tr>
+<td><strong>RBAC</strong></td>
+<td>Easy to manage in large organizations; simplifies permission management; supports the principle of least privilege</td>
+<td>Role design can become complex (<strong>role explosion</strong>); less flexible for users with unique access needs</td>
+</tr>
+<tr>
+<td><strong>ABAC</strong></td>
+<td>Highly flexible and fine-grained; supports dynamic, context-aware decisions; ideal for Zero Trust environments</td>
+<td>Complex to design and maintain; policies can be hard to troubleshoot; requires more processing than simpler models</td>
+</tr>
+</tbody></table>
+<h2>Logging and Audit</h2>
+<p><strong>Why does logging matter?</strong></p>
+<ul>
+<li>It records important system and user activity, especially administrative actions.</li>
+<li>It helps detect security incidents and supports system troubleshooting.</li>
+<li>It provides evidence for audits, compliance, and <strong>forensic investigations</strong>.</li>
+</ul>
+<p><strong>Why do you need to understand logs?</strong></p>
+<ul>
+<li>Knowing normal behavior helps you identify abnormal activity.</li>
+<li>SOC analysts and system administrators alike rely on logs to monitor systems and investigate problems.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>Example</strong>: 40 failed login attempts within a single minute could indicate a brute-force attack. A sudden spike in activity on a <strong>privileged account</strong> outside business hours could indicate a compromised account.</p>
+</blockquote>
+<p><strong>Common log sources</strong>: Windows Event Logs, Linux Syslog, Firewall Logs, Authentication Logs, Web Server Logs, and Endpoint Security Logs.</p>
+<p><strong>SIEM solutions</strong>: Splunk, LogRhythm, Microsoft Sentinel, and IBM QRadar.</p>
+<h2>Logging Challenges</h2>
+<p><strong>Common challenges</strong>:</p>
+<ul>
+<li><strong>Storage requirements</strong>: Large organizations generate huge volumes of log data, requiring large storage capacity.</li>
+<li><strong>Log retention</strong>: Organizations must decide how long to keep logs based on business needs, compliance requirements, and regulations.</li>
+<li><strong>Performance impact</strong>: Collecting and storing more logs than necessary can consume system, network, and storage resources.</li>
+<li><strong>Log management</strong>: Managing logs from multiple systems and devices can become complex without centralized solutions.</li>
+</ul>
+<p><strong>Logging methods</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Advantage</th>
+<th>Disadvantage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Local Logging</strong></td>
+<td>Simple to implement</td>
+<td>Logs can be lost if the device fails or is compromised</td>
+</tr>
+<tr>
+<td><strong>Centralized Logging</strong></td>
+<td>Easier monitoring, correlation, searching, and long-term storage</td>
+<td>Requires additional infrastructure and management</td>
+</tr>
+</tbody></table>
+<h2>Career Connection</h2>
+<p>Understanding the fundamentals of identity and access control has direct applications across several career paths:</p>
+<ul>
+<li>In <strong>SOC</strong>, understanding detection rules for brute force and password spraying, along with log analysis, is the foundation of day-to-day alert monitoring.</li>
+<li>In <strong>GRC</strong>, the <strong>PPT</strong> framework (Policy, Procedure, Training) is the cornerstone for building and documenting an organization&#39;s security program.</li>
+<li>In <strong>Cloud Security</strong>, understanding <strong>ABAC</strong> is essential because it is the dominant model in Zero Trust environments and modern cloud platforms.</li>
+<li>In <strong>Identity and Access Management (IAM)</strong>, choosing the right model (DAC, MAC, RBAC, or ABAC) is a strategic decision that determines how permissions are managed across the entire organization.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CIA Triad</strong></td>
+<td>A fundamental model covering Confidentiality, Integrity, and Availability; the basis for designing security policies.</td>
+</tr>
+<tr>
+<td><strong>Non-Repudiation</strong></td>
+<td>Ensuring that a party cannot deny its actions in a given communication.</td>
+</tr>
+<tr>
+<td><strong>AAA</strong></td>
+<td>A framework covering Authentication, Authorization, and Accounting.</td>
+</tr>
+<tr>
+<td><strong>PPT</strong></td>
+<td>A framework covering Policy, Procedure, and Training.</td>
+</tr>
+<tr>
+<td><strong>Least Privilege</strong></td>
+<td>The principle of granting only the minimum permissions necessary to perform a task.</td>
+</tr>
+<tr>
+<td><strong>Brute Force Attack</strong></td>
+<td>An attack that tries many passwords against a single account.</td>
+</tr>
+<tr>
+<td><strong>Password Spraying</strong></td>
+<td>An attack that tries one password against many accounts to avoid account lockout.</td>
+</tr>
+<tr>
+<td><strong>Authentication Factor</strong></td>
+<td>A category of evidence used to prove a user&#39;s identity (something you know, have, are, etc.).</td>
+</tr>
+<tr>
+<td><strong>DAC</strong></td>
+<td>An access control model in which the resource owner decides who can access it.</td>
+</tr>
+<tr>
+<td><strong>MAC</strong></td>
+<td>An access control model in which decisions are enforced centrally according to security classifications.</td>
+</tr>
+<tr>
+<td><strong>RBAC</strong></td>
+<td>An access control model in which permissions are granted based on job role.</td>
+</tr>
+<tr>
+<td><strong>ABAC</strong></td>
+<td>An access control model in which decisions are made based on multiple attributes.</td>
+</tr>
+<tr>
+<td><strong>SIEM</strong></td>
+<td>A system that collects and analyzes security logs from multiple sources to detect threats.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>The <strong>CIA Triad</strong> (Confidentiality, Integrity, Availability) is the fundamental security model, and its priority varies by industry: Confidentiality for pharmaceuticals, Integrity for finance, and Availability for online services.</li>
+<li><strong>Non-Repudiation</strong> and <strong>Authenticity</strong> ensure that parties to a communication cannot deny their actions and that the communication is genuine.</li>
+<li>The <strong>AAA</strong> framework (Authentication, Authorization, Accounting) covers who you are, what you&#39;re allowed to do, and what you did.</li>
+<li>The <strong>PPT</strong> framework (Policy, Procedure, Training) covers what should be done, how it&#39;s done, and how people apply it.</li>
+<li><strong>Least Privilege</strong> reduces risk by granting only the minimum permissions necessary.</li>
+<li>Password security depends on strong passwords, an account lockout policy, and the use of <strong>password managers</strong>.</li>
+<li><strong>Brute Force</strong> targets one account with many passwords, while <strong>Password Spraying</strong> targets many accounts with one password to avoid lockout.</li>
+<li>There are five authentication factors: something you know, something you have, something you are, somewhere you are, and something you do.</li>
+<li>Four access control models: <strong>DAC</strong> (the resource owner decides), <strong>MAC</strong> (mandatory central policy), <strong>RBAC</strong> (based on role), and <strong>ABAC</strong> (based on multiple attributes).</li>
+<li><strong>Logging and Audit</strong> are essential for incident detection and compliance, with challenges such as storage, retention, and performance, and solutions ranging from local to centralized logging.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/assets-threats-vulnerabilities-and-risk/"><small>Previous</small>Assets, Threats, Vulnerabilities &amp; Risk</a>
+        <a class="next" href="notes/intro/social-engineering-and-phishing/"><small>Next</small>Social Engineering &amp; Phishing</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

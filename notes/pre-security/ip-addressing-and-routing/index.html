@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP Addressing &amp; Routing | Pre-Security | Bn Yasser</title>
+<meta name="description" content="Understand the fundamentals of IP Addressing and Routing, how Packets are routed within the network, and the role of protocols such as ARP and NAT in…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/ip-addressing-and-routing/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/ip-addressing-and-routing/">
+<meta property="og:title" content="IP Addressing &amp; Routing | Blue Team Notes">
+<meta property="og:description" content="Understand the fundamentals of IP Addressing and Routing, how Packets are routed within the network, and the role of protocols such as ARP and NAT in…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/ip-addressing-and-routing.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="IP Addressing &amp; Routing, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"IP Addressing & Routing","description":"Understand the fundamentals of IP Addressing and Routing, how Packets are routed within the network, and the role of protocols such as ARP and NAT in…","url":"https://ammaryasser28.github.io/notes/pre-security/ip-addressing-and-routing/","image":"https://ammaryasser28.github.io/og/pre-security/ip-addressing-and-routing.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-12-04"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"IP Addressing & Routing","item":"https://ammaryasser28.github.io/notes/pre-security/ip-addressing-and-routing/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">IP Addressing &amp; Routing</li></ol></nav>
+      <header class="note-head"><h1>IP Addressing &amp; Routing</h1>
+        <p class="meta">Pre-Security · TCP-IP &amp; the Packet Journey · Note 23 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>فهم أساسيات الـ IP Addressing والـ Routing، وإزاي الـ Packets بتتوجه داخل الشبكة، ودور بروتوكولات زي ARP وNAT في توصيل الأجهزة ببعض.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>IP Addressing and Routing</h2>
+<h3>IPv4 Header</h3>
+<p>الـ <strong>IPv4 Header</strong> هو الـ Header الموجود في الـ Network Layer (Layer 3). كل صف فيه بيمثل **32 Bit (4 Bytes)**، والحد الأدنى لحجم الـ Header هو <strong>20 Bytes</strong>.</p>
+<pre><code class="language-mermaid">graph TD
+    H[IPv4 Header Fields]
+    H --&gt; V[Version - 4 bits]
+    H --&gt; IHL[IHL - 4 bits]
+    H --&gt; TTL[Time To Live - 8 bits]
+    H --&gt; PROTO[Protocol - 8 bits]
+    H --&gt; SRC[Source IP Address - 32 bits]
+    H --&gt; DST[Destination IP Address - 32 bits]
+</code></pre>
+<h4>أهم Fields في الـ IPv4 Header:</h4>
+<p><strong>Version</strong>
+بيحدد إصدار الـ IP المستخدم.</p>
+<ul>
+<li>القيم المسموح بيها بس: <code>4</code> لـ IPv4 أو <code>6</code> لـ IPv6</li>
+<li>أي قيمة تانية = <strong>Malformed Packet</strong> ولازم يتشال بالـ Router</li>
+</ul>
+<p><strong>Time-To-Live (TTL)</strong>
+الـ TTL بيحدد <strong>الحد الأقصى من الـ Hops (Routers)</strong> اللي الـ Packet ممكن يعدي عليها.</p>
+<ul>
+<li>كل ما الـ Packet يعدي على Router، الـ TTL بينزل بـ 1</li>
+<li>لو وصل لـ 0، الـ Packet بيتحذف</li>
+<li>الحد الأقصى للـ TTL هو <strong>255</strong></li>
+<li>الهدف: منع الـ Packets من التهيّم على الشبكة للأبد</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+الـ TTL مفيد جداً في الـ Network Forensics — ممكن تعرف من قيمة الـ TTL تقريباً جاي من نظام تشغيل إيه (Windows بيبدأ بـ 128، Linux بيبدأ بـ 64).</p>
+</blockquote>
+<p><strong>Protocol</strong>
+بيحدد <strong>البروتوكول اللي موجود في الـ Payload</strong> وهيتبعتله في الـ Transport Layer.</p>
+<table>
+<thead>
+<tr>
+<th>Protocol Number</th>
+<th>Protocol</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>6</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>17</td>
+<td>UDP</td>
+</tr>
+<tr>
+<td>1</td>
+<td>ICMP</td>
+</tr>
+</tbody></table>
+<p><strong>Source &amp; Destination IP Address</strong></p>
+<ul>
+<li><strong>Source Address:</strong> عنوان الجهاز اللي بعت الـ Packet — بنقول &quot;المفروض&quot; لأن ممكن يتعمل <strong>IP Spoofing</strong></li>
+<li><strong>Destination Address:</strong> عنوان الجهاز اللي الـ Packet رايحله</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+لما بتشوف الـ Source IP في الـ Packet، متثقش فيه 100%. الـ Attacker ممكن يحط أي IP Address كـ Source. ده الأساس في هجمة الـ IP Spoofing.</p>
+</blockquote>
+<hr>
+<h3>IP Protocol Requirements</h3>
+<p>عشان الكومبيوتر يقدر يتواصل على الشبكة، لازم يكون عنده 3 حاجات أساسية:</p>
+<pre><code class="language-mermaid">graph TD
+    REQ[IP Communication Requirements]
+    REQ --&gt; IP[IP Address - عنوان الجهاز على الشبكة]
+    REQ --&gt; SM[Subnet Mask - بيحدد حدود الشبكة]
+    REQ --&gt; GW[Default Gateway - بوابة الخروج للشبكات التانية]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IP Address</strong></td>
+<td>عنوان الجهاز على الشبكة</td>
+</tr>
+<tr>
+<td><strong>Subnet Mask</strong></td>
+<td>بيحدد إيه الجزء من الـ IP اللي بيمثل الشبكة وإيه اللي بيمثل الجهاز</td>
+</tr>
+<tr>
+<td><strong>Default Gateway</strong></td>
+<td>الـ Router اللي الجهاز بيبعت عليه كل الـ Traffic الخارج من الشبكة</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+الـ PC نفسه عنده <strong>Routing Table</strong> فيها على الأقل Entry واحدة وهي الـ <strong>Default Gateway</strong>. أي Packet رايح لشبكة تانية بيتبعت للـ Default Gateway الأول.</p>
+</blockquote>
+<hr>
+<h3>Routing and Routing Table</h3>
+<p>الـ <strong>Routing Table</strong> هي جدول موجود في كل Router (وحتى في الـ PC الخاص بك) بيوضح إزاي الـ Packets بتتوجه لوجهتها.</p>
+<p><strong>إزاي الـ Routing بيشتغل:</strong></p>
+<ol>
+<li>الـ Packet وصل للـ Router</li>
+<li>الـ Router بيبص على الـ Destination IP</li>
+<li>بيفتش في الـ Routing Table على أنسب طريق</li>
+<li>بيبعت الـ Packet على الـ Interface المناسب</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    A[Packet arrives at Router] --&gt; B{Check Routing Table}
+    B -- Match Found --&gt; C[Forward to correct interface]
+    B -- No Match --&gt; D[Send to Default Route]
+    D --&gt; E[Or send ICMP Unreachable]
+</code></pre>
+<hr>
+<h3>ARP Protocol</h3>
+<h4>ما هو الـ ARP؟</h4>
+<p>الـ <strong>ARP (Address Resolution Protocol)</strong> هو البروتوكول اللي بيربط الـ <strong>IP Address بالـ MAC Address</strong> داخل الـ LAN. هو الحلقة الوصل بين الـ Layer 2 والـ Layer 3.</p>
+<p><strong>ليه محتاجينه؟</strong>
+الداتا بتتوجه باستخدام الـ IP Address، لكن فعلياً على الشبكة المحلية بتتنقل باستخدام الـ <strong>MAC Address</strong>.</p>
+<h4>إزاي الـ ARP بيشتغل؟</h4>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Sys2 as Sys2 (Sender)
+    participant Net1 as All devices on Net1 (Broadcast)
+    participant GW as Net1 Gateway
+
+    Sys2-&gt;&gt;Net1: ARP Broadcast: Who has IP x.x.x.x? Tell Sys2
+    Net1--&gt;&gt;Sys2: Other devices ignore
+    GW-&gt;&gt;Sys2: ARP Reply: IP x.x.x.x is at MAC AA:BB:CC:DD:EE:FF
+    Sys2-&gt;&gt;Sys2: Store in ARP Cache
+</code></pre>
+<ol>
+<li>الجهاز بيبعت <strong>ARP Broadcast</strong> على الشبكة: &quot;مين عنده الـ IP ده؟ قولي الـ MAC بتاعه&quot;</li>
+<li>كل الأجهزة بتشوف الـ Broadcast، بس اللي IP مختلف بيتجاهله</li>
+<li>الجهاز اللي عنده الـ IP بيرد: &quot;أنا! وده الـ MAC Address بتاعي&quot;</li>
+<li>الجهاز الأول بيحط المعلومات دي في الـ <strong>ARP Cache</strong> في الـ RAM</li>
+</ol>
+<h4>ARP Cache</h4>
+<p>الـ <strong>ARP Cache</strong> (أو ARP Table) هو جدول مؤقت بيتخزن في الـ RAM بيخلي الجهاز يتذكر الإجابات ومش يسأل كل شوية.</p>
+<pre><code class="language-bash"># عشان تشوف الـ ARP Cache على Windows:
+arp -a
+</code></pre>
+<blockquote>
+<p>[!TIP]
+الـ ARP Cache مفيد في الـ Incident Response — لو شفت MAC Address غريب معاه IP address مهم (زي الـ Gateway) ممكن يكون في هجوم ARP Spoofing/Poisoning.</p>
+</blockquote>
+<hr>
+<h3>Private and Public IPs — NAT</h3>
+<h4>Private vs Public IP Addresses</h4>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Public IP</strong></td>
+<td>بتسافر على الإنترنت، فريدة عالمياً</td>
+<td>8.8.8.8</td>
+</tr>
+<tr>
+<td><strong>Private IP</strong></td>
+<td>بتُستخدم داخل الشبكة المحلية فقط</td>
+<td>192.168.1.1</td>
+</tr>
+</tbody></table>
+<h4>نطاقات الـ Private IP Addresses</h4>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Range</th>
+<th>Number of Addresses</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Class A</td>
+<td>10.0.0.0 – 10.255.255.255</td>
+<td>16,777,216</td>
+</tr>
+<tr>
+<td>Class B</td>
+<td>172.16.0.0 – 172.31.255.255</td>
+<td>1,048,576</td>
+</tr>
+<tr>
+<td>Class C</td>
+<td>192.168.0.0 – 192.168.255.255</td>
+<td>65,536</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+الـ Routers على الإنترنت <strong>مش بتوجّه</strong> الـ Packets اللي عنوانها Private IP. الـ Private IPs موجودة بس على الـ Internal Networks.</p>
+</blockquote>
+<h4>NAT — Network Address Translation</h4>
+<p><strong>ليه بنستخدم NAT؟</strong>
+الـ IPv4 عنده حوالي <strong>3.4 مليار</strong> عنوان IP، لكن في أكتر من 4 مليار مستخدم للإنترنت — يعني في مشكلة نقص في الـ IP Addresses. الحل هو الـ <strong>NAT</strong>.</p>
+<p><strong>إزاي الـ NAT بيشتغل؟</strong></p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant PC as Internal PC (192.168.1.10)
+    participant Router as Router/NAT (Public: 203.0.113.1)
+    participant Server as Google Server
+
+    PC-&gt;&gt;Router: Packet from 192.168.1.10
+    Router-&gt;&gt;Server: Packet from 203.0.113.1 (NAT Translation)
+    Server-&gt;&gt;Router: Reply to 203.0.113.1
+    Router-&gt;&gt;PC: Reply to 192.168.1.10 (Reverse NAT)
+</code></pre>
+<ul>
+<li>الـ Traffic الخارج من الشبكة الداخلية، الـ Router بيغيّر الـ Source IP من Private لـ Public IP بتاعته</li>
+<li>الـ Replies الراجعة بترجع للـ Router، وهو بيعرف يرجّعها للجهاز الداخلي الصح</li>
+</ul>
+<h4>PAT — Port Address Translation</h4>
+<p>الـ <strong>PAT</strong> هو النوع الأكتر استخداماً من الـ NAT، وبيخلي أجهزة كتير داخل الشبكة تشارك نفس الـ Public IP باستخدام <strong>Port Numbers</strong> مختلفة.</p>
+<blockquote>
+<p>[!NOTE]
+الـ PAT بيشتغل بس للـ Traffic الخارج من الشبكة الداخلية للإنترنت — مش بيشتغل للـ Incoming Traffic من الإنترنت.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ IPv4 Header بيحتوي على TTL، Protocol، Source/Destination IP</li>
+<li>كل جهاز محتاج IP + Subnet Mask + Gateway</li>
+<li>الـ ARP بيربط IP بـ MAC داخل الـ LAN</li>
+<li>الـ NAT بيحل مشكلة نقص الـ IP Addresses</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+Understand the fundamentals of IP Addressing and Routing, how Packets are routed within the network, and the role of protocols such as ARP and NAT in connecting devices to each other.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>IP Addressing and Routing</h2>
+<h3>IPv4 Header</h3>
+<p>The <strong>IPv4 Header</strong> is the Header found at the Network Layer (Layer 3). Each row in it represents <strong>32 Bits (4 Bytes)</strong>, and the minimum Header size is <strong>20 Bytes</strong>.</p>
+<pre><code class="language-mermaid">graph TD
+    H[IPv4 Header Fields]
+    H --&gt; V[Version - 4 bits]
+    H --&gt; IHL[IHL - 4 bits]
+    H --&gt; TTL[Time To Live - 8 bits]
+    H --&gt; PROTO[Protocol - 8 bits]
+    H --&gt; SRC[Source IP Address - 32 bits]
+    H --&gt; DST[Destination IP Address - 32 bits]
+</code></pre>
+<h4>The most important Fields in the IPv4 Header:</h4>
+<p><strong>Version</strong>
+It specifies the version of IP being used.</p>
+<ul>
+<li>The only allowed values: <code>4</code> for IPv4 or <code>6</code> for IPv6</li>
+<li>Any other value = a <strong>Malformed Packet</strong>, which must be dropped by the Router</li>
+</ul>
+<p><strong>Time-To-Live (TTL)</strong>
+The TTL specifies <strong>the maximum number of Hops (Routers)</strong> the Packet can pass through.</p>
+<ul>
+<li>Every time the Packet passes through a Router, the TTL decreases by 1</li>
+<li>If it reaches 0, the Packet is discarded</li>
+<li>The maximum TTL is <strong>255</strong></li>
+<li>The goal: to stop Packets from wandering around the network forever</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+The TTL is very useful in Network Forensics — from the TTL value you can roughly tell which operating system a packet came from (Windows starts at 128, Linux starts at 64).</p>
+</blockquote>
+<p><strong>Protocol</strong>
+It specifies <strong>the protocol contained in the Payload</strong>, which the Payload will be handed to at the Transport Layer.</p>
+<table>
+<thead>
+<tr>
+<th>Protocol Number</th>
+<th>Protocol</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>6</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>17</td>
+<td>UDP</td>
+</tr>
+<tr>
+<td>1</td>
+<td>ICMP</td>
+</tr>
+</tbody></table>
+<p><strong>Source &amp; Destination IP Address</strong></p>
+<ul>
+<li><strong>Source Address:</strong> The address of the device that sent the Packet — we say &quot;supposedly,&quot; because <strong>IP Spoofing</strong> is possible</li>
+<li><strong>Destination Address:</strong> The address of the device the Packet is headed to</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+When you see the Source IP in a Packet, don&#39;t trust it 100%. The Attacker can put any IP Address as the Source. This is the basis of the IP Spoofing attack.</p>
+</blockquote>
+<hr>
+<h3>IP Protocol Requirements</h3>
+<p>For a computer to communicate on the network, it needs 3 essential things:</p>
+<pre><code class="language-mermaid">graph TD
+    REQ[IP Communication Requirements]
+    REQ --&gt; IP[IP Address - The device&#39;s address on the network]
+    REQ --&gt; SM[Subnet Mask - Defines the network boundaries]
+    REQ --&gt; GW[Default Gateway - The exit to other networks]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IP Address</strong></td>
+<td>The device&#39;s address on the network</td>
+</tr>
+<tr>
+<td><strong>Subnet Mask</strong></td>
+<td>Determines which part of the IP represents the network and which part represents the device</td>
+</tr>
+<tr>
+<td><strong>Default Gateway</strong></td>
+<td>The Router to which the device sends all Traffic leaving the network</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+The PC itself has a <strong>Routing Table</strong> with at least one Entry, which is the <strong>Default Gateway</strong>. Any Packet headed to another network is sent to the Default Gateway first.</p>
+</blockquote>
+<hr>
+<h3>Routing and Routing Table</h3>
+<p>The <strong>Routing Table</strong> is a table found in every Router (and even in your own PC) that shows how Packets are routed to their destination.</p>
+<p><strong>How Routing works:</strong></p>
+<ol>
+<li>The Packet arrives at the Router</li>
+<li>The Router looks at the Destination IP</li>
+<li>It searches the Routing Table for the best route</li>
+<li>It sends the Packet out on the appropriate Interface</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    A[Packet arrives at Router] --&gt; B{Check Routing Table}
+    B -- Match Found --&gt; C[Forward to correct interface]
+    B -- No Match --&gt; D[Send to Default Route]
+    D --&gt; E[Or send ICMP Unreachable]
+</code></pre>
+<hr>
+<h3>ARP Protocol</h3>
+<h4>What is ARP?</h4>
+<p><strong>ARP (Address Resolution Protocol)</strong> is the protocol that maps the <strong>IP Address to the MAC Address</strong> within the LAN. It is the link between Layer 2 and Layer 3.</p>
+<p><strong>Why do we need it?</strong>
+Data is routed using the IP Address, but on the local network it is actually delivered using the <strong>MAC Address</strong>.</p>
+<h4>How does ARP work?</h4>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Sys2 as Sys2 (Sender)
+    participant Net1 as All devices on Net1 (Broadcast)
+    participant GW as Net1 Gateway
+
+    Sys2-&gt;&gt;Net1: ARP Broadcast: Who has IP x.x.x.x? Tell Sys2
+    Net1--&gt;&gt;Sys2: Other devices ignore
+    GW-&gt;&gt;Sys2: ARP Reply: IP x.x.x.x is at MAC AA:BB:CC:DD:EE:FF
+    Sys2-&gt;&gt;Sys2: Store in ARP Cache
+</code></pre>
+<ol>
+<li>The device sends an <strong>ARP Broadcast</strong> on the network: &quot;Who has this IP? Tell me its MAC&quot;</li>
+<li>All devices see the Broadcast, but those with a different IP ignore it</li>
+<li>The device that has the IP replies: &quot;Me! And here&#39;s my MAC Address&quot;</li>
+<li>The first device stores this information in the <strong>ARP Cache</strong> in RAM</li>
+</ol>
+<h4>ARP Cache</h4>
+<p>The <strong>ARP Cache</strong> (or ARP Table) is a temporary table stored in RAM that lets the device remember answers instead of asking over and over.</p>
+<pre><code class="language-bash"># To view the ARP Cache on Windows:
+arp -a
+</code></pre>
+<blockquote>
+<p>[!TIP]
+The ARP Cache is useful in Incident Response — if you see an unusual MAC Address paired with an important IP address (such as the Gateway), there may be an ARP Spoofing/Poisoning attack.</p>
+</blockquote>
+<hr>
+<h3>Private and Public IPs — NAT</h3>
+<h4>Private vs Public IP Addresses</h4>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Public IP</strong></td>
+<td>Travels across the internet; globally unique</td>
+<td>8.8.8.8</td>
+</tr>
+<tr>
+<td><strong>Private IP</strong></td>
+<td>Used only within the local network</td>
+<td>192.168.1.1</td>
+</tr>
+</tbody></table>
+<h4>Private IP Address ranges</h4>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Range</th>
+<th>Number of Addresses</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Class A</td>
+<td>10.0.0.0 – 10.255.255.255</td>
+<td>16,777,216</td>
+</tr>
+<tr>
+<td>Class B</td>
+<td>172.16.0.0 – 172.31.255.255</td>
+<td>1,048,576</td>
+</tr>
+<tr>
+<td>Class C</td>
+<td>192.168.0.0 – 192.168.255.255</td>
+<td>65,536</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Routers on the internet <strong>do not route</strong> Packets addressed to a Private IP. Private IPs exist only on Internal Networks.</p>
+</blockquote>
+<h4>NAT — Network Address Translation</h4>
+<p><strong>Why do we use NAT?</strong>
+IPv4 has about <strong>3.4 billion</strong> IP addresses, but there are more than 4 billion internet users — meaning there&#39;s a shortage of IP Addresses. The solution is <strong>NAT</strong>.</p>
+<p><strong>How does NAT work?</strong></p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant PC as Internal PC (192.168.1.10)
+    participant Router as Router/NAT (Public: 203.0.113.1)
+    participant Server as Google Server
+
+    PC-&gt;&gt;Router: Packet from 192.168.1.10
+    Router-&gt;&gt;Server: Packet from 203.0.113.1 (NAT Translation)
+    Server-&gt;&gt;Router: Reply to 203.0.113.1
+    Router-&gt;&gt;PC: Reply to 192.168.1.10 (Reverse NAT)
+</code></pre>
+<ul>
+<li>For Traffic leaving the internal network, the Router changes the Source IP from Private to its own Public IP</li>
+<li>Returning Replies come back to the Router, which knows how to send them back to the correct internal device</li>
+</ul>
+<h4>PAT — Port Address Translation</h4>
+<p><strong>PAT</strong> is the most commonly used type of NAT, and it lets many devices inside the network share the same Public IP by using different <strong>Port Numbers</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+PAT works only for Traffic going out from the internal network to the internet — it doesn&#39;t work for Incoming Traffic from the internet.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>The IPv4 Header contains the TTL, Protocol, and Source/Destination IP</li>
+<li>Every device needs an IP + Subnet Mask + Gateway</li>
+<li>ARP maps an IP to a MAC within the LAN</li>
+<li>NAT solves the shortage of IP Addresses</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/data-transmission-and-encapsulation/"><small>Previous</small>Data Transmission &amp; Encapsulation</a>
+        <a class="next" href="notes/pre-security/subnetting-and-cidr/"><small>Next</small>Subnetting &amp; CIDR</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

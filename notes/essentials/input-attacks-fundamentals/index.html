@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input Attacks Fundamentals | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand the shared root behind most application attacks: the developer trusts what the user sends. You&#39;ll see how data turns into instructions,…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/input-attacks-fundamentals/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/input-attacks-fundamentals/">
+<meta property="og:title" content="Input Attacks Fundamentals | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand the shared root behind most application attacks: the developer trusts what the user sends. You&#39;ll see how data turns into instructions,…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/input-attacks-fundamentals.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Input Attacks Fundamentals, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Input Attacks Fundamentals","description":"You'll understand the shared root behind most application attacks: the developer trusts what the user sends. You'll see how data turns into instructions,…","url":"https://ammaryasser28.github.io/notes/essentials/input-attacks-fundamentals/","image":"https://ammaryasser28.github.io/og/essentials/input-attacks-fundamentals.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-11-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Input Attacks Fundamentals","item":"https://ammaryasser28.github.io/notes/essentials/input-attacks-fundamentals/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Input Attacks Fundamentals</li></ol></nav>
+      <header class="note-head"><h1>Input Attacks Fundamentals</h1>
+        <p class="meta">Cybersecurity Essentials · Web Attacks &amp; Injection · Note 32 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Input Attacks Fundamentals</td>
+<td>Beginner</td>
+<td>~15 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم الجذر المشترك ورا معظم هجمات التطبيقات: إن المطور بيثق في اللي المستخدم بيبعته، وإزاي الداتا بتتحول لتعليمات، وهتشوف كل المصادر اللي ممكن تيجي منها مدخلات (حتى اللي بننساها)، وإيه خطوط الدفاع الأساسية اللي بتتكرر في كل نوع هجوم هتدرسه بعد كده.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define an <strong>input attack</strong> and state its root cause: mixing data with instructions.</li>
+<li>List both the obvious and the easily forgotten <strong>sources of input</strong>.</li>
+<li>Apply the golden rule: anything outside your <strong>trust boundary</strong> is untrusted.</li>
+<li>Differentiate between <strong>validation</strong>, <strong>sanitization</strong>, and <strong>encoding/escaping</strong>, and explain why an allowlist beats a blocklist.</li>
+<li>Explain why <strong>server-side enforcement</strong>, <strong>safe APIs</strong>, and <strong>least privilege</strong> remove whole classes of vulnerability.</li>
+<li>Explain what <strong>fuzzing</strong> is and why a <strong>layered defence</strong> is required.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#where-inputs-come-from">Where Inputs Come From</a><ul>
+<li><a href="notes/essentials/input-attacks-fundamentals/#everyday-inputs">Everyday Inputs</a></li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#easy-to-forget">Easy to Forget</a></li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#the-golden-rule">The Golden Rule</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#how-to-mitigate-input-attacks">How to Mitigate Input Attacks</a><ul>
+<li><a href="notes/essentials/input-attacks-fundamentals/#check-and-clean-the-input">Check and Clean the Input</a></li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#make-the-system-safe-by-design">Make the System Safe by Design</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#fuzzing-and-layered-defence">Fuzzing and Layered Defence</a><ul>
+<li><a href="notes/essentials/input-attacks-fundamentals/#fuzzing">Fuzzing</a></li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#layered-defence">Layered Defence</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#summary">Summary</a></li>
+</ul>
+<h2>What Are Input Attacks</h2>
+<h3>Definition</h3>
+<p>الـ <strong>input attack</strong> هو أي هجوم فيه المهاجم <strong>بيتلاعب بالداتا اللي التطبيق بيستقبلها</strong> عشان التطبيق <strong>يتصرف بشكل غير مقصود أو خبيث.</strong></p>
+<p>المهاجم بيبعت <strong>input مصنوع خصيصاً</strong> بدل داتا مستخدم عادية، والتطبيق <strong>بيعالجه من غير validation مناسب.</strong></p>
+<h3>The Root Cause</h3>
+<p><strong>السبب الجذري:</strong> المطورين <strong>بيثقوا في مدخلات المستخدم زيادة عن اللزوم.</strong> التطبيق مابيعملش <strong>validate أو sanitize أو encode</strong> للمدخل قبل ما يستخدمه.</p>
+<p><strong>المشكلة الأساسية هي خلط الداتا بالتعليمات.</strong> لما المدخل <strong>بيتعامل معاه كـ code</strong> (shell command أو SQL query أو script)، <strong>المهاجم هو اللي بيتحكم في اللي بيتنفذ.</strong></p>
+<p>تشبيه: لو سكرتيرة بتكتب أي حاجة العميل يمليها عليها حرفياً في خطاب رسمي بتوقّعه المدير، فالعميل يقدر يملي &quot;وأضف إن المدير وافق على صرف مليون جنيه&quot;. الخطأ إن النص اللي المفروض يكون <strong>داتا</strong> اتعامل معاه كـ <strong>تعليمات.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker sends crafted input&quot;] --&gt; B[&quot;Application does not validate, sanitize, or encode&quot;]
+    B --&gt; C[&quot;Input treated as code: shell command, SQL query, script&quot;]
+    C --&gt; D[&quot;Attacker controls what runs&quot;]
+</code></pre>
+<h3>One Cause, Many Attacks</h3>
+<p>نفس الجذر ورا <strong>injection وXSS وbuffer overflow وpath traversal.</strong> ومعظم الـ <strong>OWASP Top 10</strong> بيبدأ بمعالجة غير آمنة للمدخلات.</p>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>What the Input Becomes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OS command injection</td>
+<td>A shell command</td>
+</tr>
+<tr>
+<td>SQL injection</td>
+<td>A database query</td>
+</tr>
+<tr>
+<td>Cross-site scripting (XSS)</td>
+<td>A script running in a victim&#39;s browser</td>
+</tr>
+<tr>
+<td>Buffer overflow</td>
+<td>Data that spills into adjacent memory</td>
+</tr>
+<tr>
+<td>Path traversal</td>
+<td>A file path escaping the intended folder</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Each of the next files in this category is one row of this table in detail. They look different on the surface, but the question to ask is always the same: where does this application mix data and instructions, and who controls the data?</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+Log4Shell, covered in the Log4Shell Case Study file, is the same root cause in a logging library: text that should have been plain data was processed as an instruction. Input attacks are not an old topic; they produced the maximum-severity vulnerability of the decade.</p>
+</blockquote>
+<h2>Where Inputs Come From</h2>
+<h3>Everyday Inputs</h3>
+<table>
+<thead>
+<tr>
+<th>Input Source</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Login forms وsearch bars</strong></td>
+<td>أوضح المدخلات</td>
+</tr>
+<tr>
+<td><strong>URL parameters</strong> زي <code>?id=123</code></td>
+<td>سهل تتعدّل من address bar</td>
+</tr>
+<tr>
+<td><strong>HTTP headers</strong> زي User-Agent وReferer وX-Forwarded-For</td>
+<td><strong>بتتسجّل كتير ونادراً بتتعمل لها validation</strong></td>
+</tr>
+<tr>
+<td><strong>Cookies وhidden fields</strong></td>
+<td><strong>عايشين على الـ client</strong>، فالمهاجم بيتحكم فيهم</td>
+</tr>
+</tbody></table>
+<h3>Easy to Forget</h3>
+<table>
+<thead>
+<tr>
+<th>Input Source</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>File uploads</strong></td>
+<td>اسم الملف ونوعه ومحتواه <strong>كلهم ممكن يكونوا خبيثين</strong></td>
+</tr>
+<tr>
+<td><strong>APIs</strong> (JSON/XML bodies)</td>
+<td>مدخلات machine-to-machine <strong>لسه تحت سيطرة المهاجم</strong></td>
+</tr>
+<tr>
+<td><strong>مصادر غير مباشرة</strong></td>
+<td>داتا من database أو طرف تالت أو إيميل <strong>المستخدم هو اللي كتبها أصلاً</strong></td>
+</tr>
+</tbody></table>
+<h3>The Golden Rule</h3>
+<p><strong>أي حاجة جاية من بره الـ trust boundary بتعتبر untrusted</strong>، حتى الداتا اللي شكلها جاية من الـ front end بتاعك. <strong>المهاجم يقدر يتخطى الـ browser ويبعت requests مباشرة.</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Trust boundary&quot;] --&gt; B[&quot;Inside: your own server-side code&quot;]
+    A --&gt; C[&quot;Outside: forms, URLs, headers, cookies, uploads, APIs, indirect data&quot;]
+    C --&gt; D[&quot;All untrusted, even if it looks like it came from your front end&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+HTTP headers deserve special attention because they are logged constantly and validated rarely. An attacker-controlled header such as User-Agent or X-Forwarded-For flows straight into log files, databases, and sometimes dashboards, where it can be processed as something more than text.</p>
+</blockquote>
+<h2>How to Mitigate Input Attacks</h2>
+<h3>Check and Clean the Input</h3>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Validation</strong></td>
+<td>افحص النوع والطول والصيغة والمدى. <strong>فضّل allowlist</strong> (اقبل المعروف إنه سليم بس) <strong>على blocklist</strong> (سهل يتخطى)</td>
+</tr>
+<tr>
+<td><strong>Sanitization</strong></td>
+<td>شيل أو عطّل الحروف الخطرة</td>
+</tr>
+<tr>
+<td><strong>Encoding / escaping</strong></td>
+<td>حوّل الحروف الخاصة بحيث تتعامل كـ <strong>داتا مش code</strong>، حسب سياق الإخراج (HTML أو URL أو SQL أو shell)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Blocklist: reject known-bad patterns&quot;] --&gt; B[&quot;Attacker finds a pattern not on the list&quot;]
+    C[&quot;Allowlist: accept only known-good format&quot;] --&gt; D[&quot;Everything else is rejected by default&quot;]
+</code></pre>
+<h3>Make the System Safe by Design</h3>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Server-side enforcement</strong></td>
+<td>فحوصات الـ client <strong>بتحسّن تجربة المستخدم بس، مابتديش أمان</strong></td>
+</tr>
+<tr>
+<td><strong>Safe APIs</strong></td>
+<td>parameterized queries، وargument arrays بدل shell strings، وauto-escaping في الـ frameworks <strong>بتشيل أنواع كاملة من الثغرات</strong></td>
+</tr>
+<tr>
+<td><strong>Least privilege</strong></td>
+<td>لو الـ injection نجح، <strong>الضرر بيتحدد بصلاحيات حساب التطبيق</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+The allowlist-over-blocklist rule is the single most reusable idea in this whole category. A blocklist has to anticipate every attack; an allowlist only has to describe what valid input looks like, which the developer already knows.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+Least privilege here is the same principle from the Access Control Models file, applied to the application&#39;s own service account: if an injection succeeds, a low-privilege account limits what the attacker can reach.</p>
+</blockquote>
+<h2>Fuzzing and Layered Defence</h2>
+<h3>Fuzzing</h3>
+<p><strong>Fuzzing:</strong> المختبرين <strong>بيبعتوا تلقائياً كميات كبيرة من مدخلات مشوّهة أو غير متوقعة</strong> لحقول الإدخال: strings طويلة جداً، حروف خاصة، أنواع بيانات غلط، وقيم فاضية. وبعدين <strong>بيراقبوا الـ crashes والأخطاء والسلوك الغريب.</strong> الـ fuzzing <strong>بيتأكد من شغل المطور</strong> وبيلاقي فجوات اتفوّتت.</p>
+<h3>Layered Defence</h3>
+<p><strong>اجمع</strong> الـ validation مع الـ safe APIs والـ least privilege وـ <strong>WAF</strong> والـ monitoring. <strong>مفيش control واحد كافي</strong>: لو طبقة فشلت، اللي بعدها <strong>بتحد الضرر أو بتطلّع alert.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Validation&quot;] --&gt; B[&quot;Safe APIs&quot;]
+    B --&gt; C[&quot;Least privilege&quot;]
+    C --&gt; D[&quot;WAF&quot;]
+    D --&gt; E[&quot;Monitoring&quot;]
+    F[&quot;If one layer fails, the next limits the damage or raises an alert&quot;] -.-&gt; E
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Remember: developers must never trust user input. This is defense in depth at the application layer: the WAF described in the WAF file is one valuable layer, but it is a mitigation, not a substitute for fixing the code that mishandles input.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Recognizes that attacker-controlled input appears in URLs, headers, and parameters in the logs being reviewed</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Maps every input source of an application first, including headers, APIs, and uploads, then fuzzes and manipulates each one</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Secure coding standards and input validation requirements appear in application security policies and audits</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>APIs and serverless functions are input surfaces too, and every one needs the same validation discipline</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Input Attack</td>
+<td>An attack where the attacker manipulates data an application receives so it behaves in an unintended way</td>
+</tr>
+<tr>
+<td>Trust Boundary</td>
+<td>The line separating data you control from data you must treat as untrusted</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Checking input type, length, format, and range</td>
+</tr>
+<tr>
+<td>Allowlist</td>
+<td>Accepting only known-good input</td>
+</tr>
+<tr>
+<td>Blocklist</td>
+<td>Rejecting only known-bad input, which is easy to bypass</td>
+</tr>
+<tr>
+<td>Sanitization</td>
+<td>Removing or neutralizing dangerous characters</td>
+</tr>
+<tr>
+<td>Encoding / Escaping</td>
+<td>Converting special characters so they are treated as data in the output context</td>
+</tr>
+<tr>
+<td>Parameterized Query</td>
+<td>A query where user input is passed separately from the SQL command</td>
+</tr>
+<tr>
+<td>Fuzzing</td>
+<td>Automatically sending large volumes of malformed or unexpected input to find crashes and flaws</td>
+</tr>
+<tr>
+<td>Layered Defence</td>
+<td>Combining several independent controls so no single failure is decisive</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Input attacks manipulate the data an application receives:</strong> والتطبيق بيعالجها من غير validation.</li>
+<li><strong>The root cause is mixing data with instructions:</strong> لما المدخل بيتعامل كـ code، المهاجم بيتحكم في اللي بيتنفذ.</li>
+<li><strong>One cause sits behind many attacks:</strong> injection وXSS وbuffer overflow وpath traversal.</li>
+<li><strong>Inputs come from everywhere:</strong> forms وURLs وheaders وcookies، وكمان uploads وAPIs ومصادر غير مباشرة.</li>
+<li><strong>Anything outside the trust boundary is untrusted:</strong> حتى لو شكلها جاية من الـ front end.</li>
+<li><strong>Validate with an allowlist, sanitize, and encode for the output context.</strong></li>
+<li><strong>Enforce on the server, use safe APIs, and apply least privilege.</strong></li>
+<li><strong>Fuzzing finds what developers missed, and no single control is enough:</strong> لازم layered defence.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Input Attacks Fundamentals</td>
+<td>Beginner</td>
+<td>~15 min</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand the shared root behind most application attacks: the developer trusts what the user sends. You&#39;ll see how data turns into instructions, every source input can come from (including the ones we forget), and the core lines of defence that repeat in every attack type you&#39;ll study next.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define an <strong>input attack</strong> and state its root cause: mixing data with instructions.</li>
+<li>List both the obvious and the easily forgotten <strong>sources of input</strong>.</li>
+<li>Apply the golden rule: anything outside your <strong>trust boundary</strong> is untrusted.</li>
+<li>Differentiate between <strong>validation</strong>, <strong>sanitization</strong>, and <strong>encoding/escaping</strong>, and explain why an allowlist beats a blocklist.</li>
+<li>Explain why <strong>server-side enforcement</strong>, <strong>safe APIs</strong>, and <strong>least privilege</strong> remove whole classes of vulnerability.</li>
+<li>Explain what <strong>fuzzing</strong> is and why a <strong>layered defence</strong> is required.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#where-inputs-come-from">Where Inputs Come From</a><ul>
+<li><a href="notes/essentials/input-attacks-fundamentals/#everyday-inputs">Everyday Inputs</a></li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#easy-to-forget">Easy to Forget</a></li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#the-golden-rule">The Golden Rule</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#how-to-mitigate-input-attacks">How to Mitigate Input Attacks</a><ul>
+<li><a href="notes/essentials/input-attacks-fundamentals/#check-and-clean-the-input">Check and Clean the Input</a></li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#make-the-system-safe-by-design">Make the System Safe by Design</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#fuzzing-and-layered-defence">Fuzzing and Layered Defence</a><ul>
+<li><a href="notes/essentials/input-attacks-fundamentals/#fuzzing">Fuzzing</a></li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#layered-defence">Layered Defence</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/input-attacks-fundamentals/#summary">Summary</a></li>
+</ul>
+<h2>What Are Input Attacks</h2>
+<h3>Definition</h3>
+<p>An <strong>input attack</strong> is any attack where the attacker <strong>manipulates the data the application receives</strong> so that the application <strong>behaves in an unintended or malicious way.</strong></p>
+<p>The attacker sends <strong>specially crafted input</strong> instead of normal user data, and the application <strong>processes it without proper validation.</strong></p>
+<h3>The Root Cause</h3>
+<p><strong>The root cause:</strong> developers <strong>trust user input more than they should.</strong> The application doesn&#39;t <strong>validate, sanitize, or encode</strong> the input before using it.</p>
+<p><strong>The core problem is mixing data with instructions.</strong> When input <strong>is treated as code</strong> (a shell command, an SQL query, or a script), <strong>the attacker controls what gets executed.</strong></p>
+<p>An analogy: if a secretary types whatever a client dictates, word for word, into an official letter the manager signs, the client can dictate &quot;and add that the manager approved a payment of one million pounds&quot;. The mistake is that text meant to be <strong>data</strong> was treated as <strong>instructions.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker sends crafted input&quot;] --&gt; B[&quot;Application does not validate, sanitize, or encode&quot;]
+    B --&gt; C[&quot;Input treated as code: shell command, SQL query, script&quot;]
+    C --&gt; D[&quot;Attacker controls what runs&quot;]
+</code></pre>
+<h3>One Cause, Many Attacks</h3>
+<p>The same root sits behind <strong>injection, XSS, buffer overflow, and path traversal.</strong> And most of the <strong>OWASP Top 10</strong> starts with unsafe input handling.</p>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>What the Input Becomes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OS command injection</td>
+<td>A shell command</td>
+</tr>
+<tr>
+<td>SQL injection</td>
+<td>A database query</td>
+</tr>
+<tr>
+<td>Cross-site scripting (XSS)</td>
+<td>A script running in a victim&#39;s browser</td>
+</tr>
+<tr>
+<td>Buffer overflow</td>
+<td>Data that spills into adjacent memory</td>
+</tr>
+<tr>
+<td>Path traversal</td>
+<td>A file path escaping the intended folder</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+Each of the next files in this category is one row of this table in detail. They look different on the surface, but the question to ask is always the same: where does this application mix data and instructions, and who controls the data?</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+Log4Shell, covered in the Log4Shell Case Study file, is the same root cause in a logging library: text that should have been plain data was processed as an instruction. Input attacks are not an old topic; they produced the maximum-severity vulnerability of the decade.</p>
+</blockquote>
+<h2>Where Inputs Come From</h2>
+<h3>Everyday Inputs</h3>
+<table>
+<thead>
+<tr>
+<th>Input Source</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Login forms and search bars</strong></td>
+<td>The most obvious inputs</td>
+</tr>
+<tr>
+<td><strong>URL parameters</strong> such as <code>?id=123</code></td>
+<td>Easy to change from the address bar</td>
+</tr>
+<tr>
+<td><strong>HTTP headers</strong> such as User-Agent, Referer, and X-Forwarded-For</td>
+<td><strong>Logged often and rarely validated</strong></td>
+</tr>
+<tr>
+<td><strong>Cookies and hidden fields</strong></td>
+<td><strong>They live on the client</strong>, so the attacker controls them</td>
+</tr>
+</tbody></table>
+<h3>Easy to Forget</h3>
+<table>
+<thead>
+<tr>
+<th>Input Source</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>File uploads</strong></td>
+<td>The file name, type, and content <strong>can all be malicious</strong></td>
+</tr>
+<tr>
+<td><strong>APIs</strong> (JSON/XML bodies)</td>
+<td>Machine-to-machine input that is <strong>still under the attacker&#39;s control</strong></td>
+</tr>
+<tr>
+<td><strong>Indirect sources</strong></td>
+<td>Data from a database, a third party, or an email <strong>that a user originally wrote</strong></td>
+</tr>
+</tbody></table>
+<h3>The Golden Rule</h3>
+<p><strong>Anything coming from outside the trust boundary is untrusted</strong>, even data that looks like it comes from your own front end. <strong>The attacker can skip the browser and send requests directly.</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Trust boundary&quot;] --&gt; B[&quot;Inside: your own server-side code&quot;]
+    A --&gt; C[&quot;Outside: forms, URLs, headers, cookies, uploads, APIs, indirect data&quot;]
+    C --&gt; D[&quot;All untrusted, even if it looks like it came from your front end&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+HTTP headers deserve special attention because they are logged constantly and validated rarely. An attacker-controlled header such as User-Agent or X-Forwarded-For flows straight into log files, databases, and sometimes dashboards, where it can be processed as something more than text.</p>
+</blockquote>
+<h2>How to Mitigate Input Attacks</h2>
+<h3>Check and Clean the Input</h3>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Validation</strong></td>
+<td>Check type, length, format, and range. <strong>Prefer an allowlist</strong> (accept only what is known to be good) <strong>over a blocklist</strong> (easy to bypass)</td>
+</tr>
+<tr>
+<td><strong>Sanitization</strong></td>
+<td>Remove or neutralize dangerous characters</td>
+</tr>
+<tr>
+<td><strong>Encoding / escaping</strong></td>
+<td>Convert special characters so they are treated as <strong>data, not code</strong>, according to the output context (HTML, URL, SQL, or shell)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Blocklist: reject known-bad patterns&quot;] --&gt; B[&quot;Attacker finds a pattern not on the list&quot;]
+    C[&quot;Allowlist: accept only known-good format&quot;] --&gt; D[&quot;Everything else is rejected by default&quot;]
+</code></pre>
+<h3>Make the System Safe by Design</h3>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Server-side enforcement</strong></td>
+<td>Client-side checks <strong>improve the user experience only; they don&#39;t provide security</strong></td>
+</tr>
+<tr>
+<td><strong>Safe APIs</strong></td>
+<td>Parameterized queries, argument arrays instead of shell strings, and auto-escaping in frameworks <strong>remove entire classes of vulnerabilities</strong></td>
+</tr>
+<tr>
+<td><strong>Least privilege</strong></td>
+<td>If an injection succeeds, <strong>the damage is limited by the application account&#39;s permissions</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+The allowlist-over-blocklist rule is the single most reusable idea in this whole category. A blocklist has to anticipate every attack; an allowlist only has to describe what valid input looks like, which the developer already knows.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+Least privilege here is the same principle from the Access Control Models file, applied to the application&#39;s own service account: if an injection succeeds, a low-privilege account limits what the attacker can reach.</p>
+</blockquote>
+<h2>Fuzzing and Layered Defence</h2>
+<h3>Fuzzing</h3>
+<p><strong>Fuzzing:</strong> testers <strong>automatically send large volumes of malformed or unexpected input</strong> to input fields: very long strings, special characters, wrong data types, and empty values. Then they <strong>watch for crashes, errors, and strange behaviour.</strong> Fuzzing <strong>verifies the developer&#39;s work</strong> and finds gaps that were missed.</p>
+<h3>Layered Defence</h3>
+<p><strong>Combine</strong> validation with safe APIs, least privilege, a <strong>WAF</strong>, and monitoring. <strong>No single control is enough</strong>: if one layer fails, the next one <strong>limits the damage or raises an alert.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Validation&quot;] --&gt; B[&quot;Safe APIs&quot;]
+    B --&gt; C[&quot;Least privilege&quot;]
+    C --&gt; D[&quot;WAF&quot;]
+    D --&gt; E[&quot;Monitoring&quot;]
+    F[&quot;If one layer fails, the next limits the damage or raises an alert&quot;] -.-&gt; E
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Remember: developers must never trust user input. This is defense in depth at the application layer: the WAF described in the WAF file is one valuable layer, but it is a mitigation, not a substitute for fixing the code that mishandles input.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Recognizes that attacker-controlled input appears in URLs, headers, and parameters in the logs being reviewed</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Maps every input source of an application first, including headers, APIs, and uploads, then fuzzes and manipulates each one</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Secure coding standards and input validation requirements appear in application security policies and audits</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>APIs and serverless functions are input surfaces too, and every one needs the same validation discipline</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Input Attack</td>
+<td>An attack where the attacker manipulates data an application receives so it behaves in an unintended way</td>
+</tr>
+<tr>
+<td>Trust Boundary</td>
+<td>The line separating data you control from data you must treat as untrusted</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Checking input type, length, format, and range</td>
+</tr>
+<tr>
+<td>Allowlist</td>
+<td>Accepting only known-good input</td>
+</tr>
+<tr>
+<td>Blocklist</td>
+<td>Rejecting only known-bad input, which is easy to bypass</td>
+</tr>
+<tr>
+<td>Sanitization</td>
+<td>Removing or neutralizing dangerous characters</td>
+</tr>
+<tr>
+<td>Encoding / Escaping</td>
+<td>Converting special characters so they are treated as data in the output context</td>
+</tr>
+<tr>
+<td>Parameterized Query</td>
+<td>A query where user input is passed separately from the SQL command</td>
+</tr>
+<tr>
+<td>Fuzzing</td>
+<td>Automatically sending large volumes of malformed or unexpected input to find crashes and flaws</td>
+</tr>
+<tr>
+<td>Layered Defence</td>
+<td>Combining several independent controls so no single failure is decisive</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Input attacks manipulate the data an application receives:</strong> and the application processes it without validation.</li>
+<li><strong>The root cause is mixing data with instructions:</strong> when input is treated as code, the attacker controls what gets executed.</li>
+<li><strong>One cause sits behind many attacks:</strong> injection, XSS, buffer overflow, and path traversal.</li>
+<li><strong>Inputs come from everywhere:</strong> forms, URLs, headers, and cookies, but also uploads, APIs, and indirect sources.</li>
+<li><strong>Anything outside the trust boundary is untrusted:</strong> even when it looks like it comes from the front end.</li>
+<li><strong>Validate with an allowlist, sanitize, and encode for the output context.</strong></li>
+<li><strong>Enforce on the server, use safe APIs, and apply least privilege.</strong></li>
+<li><strong>Fuzzing finds what developers missed, and no single control is enough:</strong> layered defence is required.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/cookies-and-session-security/"><small>Previous</small>Cookies &amp; Session Security</a>
+        <a class="next" href="notes/essentials/sql-injection-basics-and-in-band-attacks/"><small>Next</small>SQL Injection Basics &amp; In-Band Attacks</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

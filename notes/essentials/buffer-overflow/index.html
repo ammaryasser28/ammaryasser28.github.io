@@ -1,0 +1,1081 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buffer Overflow | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what happens when a program writes more data than the space it reserved in memory, how the stack frame is built and why the return…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/buffer-overflow/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/buffer-overflow/">
+<meta property="og:title" content="Buffer Overflow | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what happens when a program writes more data than the space it reserved in memory, how the stack frame is built and why the return…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/buffer-overflow.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Buffer Overflow, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Buffer Overflow","description":"You'll understand what happens when a program writes more data than the space it reserved in memory, how the stack frame is built and why the return…","url":"https://ammaryasser28.github.io/notes/essentials/buffer-overflow/","image":"https://ammaryasser28.github.io/og/essentials/buffer-overflow.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-11-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Buffer Overflow","item":"https://ammaryasser28.github.io/notes/essentials/buffer-overflow/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Buffer Overflow</li></ol></nav>
+      <header class="note-head"><h1>Buffer Overflow</h1>
+        <p class="meta">Cybersecurity Essentials · Web Attacks &amp; Injection · Note 37 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Buffer Overflow</td>
+<td>Intermediate</td>
+<td>~30 min</td>
+<td>Input Attacks Fundamentals</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم إيه اللي بيحصل لما برنامج يكتب داتا أكتر من المساحة اللي حجزها في الذاكرة، وإزاي الـ stack frame بيتكوّن وليه الـ return pointer هو الهدف، وإيه أنواع الـ buffer overflow ونتايجها، وإيه الدفاعات (من اللغات الآمنة لحد stack canaries وASLR) وإيه اللي الـ SOC يلاحظه.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define a <strong>buffer overflow</strong> and explain how unchecked copying lets surplus data overwrite adjacent memory.</li>
+<li>Name the <strong>unsafe C/C++ functions</strong> that commonly cause it.</li>
+<li>Describe a <strong>stack frame</strong> and why an overflow reaches the <strong>saved frame pointer</strong> and <strong>return pointer</strong>.</li>
+<li>Follow the four-step overflow example and explain why a crash can become code execution.</li>
+<li>Explain how a <strong>NOP sled</strong> and a hijacked <strong>return address</strong> redirect the <strong>instruction pointer</strong> to the attacker&#39;s shellcode, and why the program can continue without crashing.</li>
+<li>List the types of overflow and their consequences, including <strong>Heartbleed</strong> as an over-read.</li>
+<li>Explain the defences: bounded functions, memory-safe languages, <strong>stack canaries</strong>, <strong>DEP/NX</strong>, and <strong>ASLR</strong>.</li>
+<li>List the SOC signals that suggest overflow attempts.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/buffer-overflow/#the-stack-where-the-danger-lives">The Stack: Where the Danger Lives</a><ul>
+<li><a href="notes/essentials/buffer-overflow/#a-stack-frame">A Stack Frame</a></li>
+<li><a href="notes/essentials/buffer-overflow/#vulnerable-code">Vulnerable Code</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/buffer-overflow/#the-overflow-step-by-step">The Overflow, Step by Step</a></li>
+<li><a href="notes/essentials/buffer-overflow/#from-crash-to-code-execution-hijacking-the-return-address">From Crash to Code Execution: Hijacking the Return Address</a><ul>
+<li><a href="notes/essentials/buffer-overflow/#a-simpler-model-the-memory-street">A Simpler Model: The Memory Street</a></li>
+<li><a href="notes/essentials/buffer-overflow/#normal-execution-flow">Normal Execution Flow</a></li>
+<li><a href="notes/essentials/buffer-overflow/#the-attackers-payload-nop-sled-and-shellcode">The Attacker&#39;s Payload: NOP Sled and Shellcode</a></li>
+<li><a href="notes/essentials/buffer-overflow/#overwriting-the-return-pointer">Overwriting the Return Pointer</a></li>
+<li><a href="notes/essentials/buffer-overflow/#why-bother-overwriting-the-return-address">Why Bother Overwriting the Return Address</a></li>
+<li><a href="notes/essentials/buffer-overflow/#why-this-is-so-dangerous-the-trust-problem">Why This Is So Dangerous: The Trust Problem</a></li>
+<li><a href="notes/essentials/buffer-overflow/#attack-flow">Attack Flow</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/buffer-overflow/#types-and-consequences">Types and Consequences</a><ul>
+<li><a href="notes/essentials/buffer-overflow/#types">Types</a></li>
+<li><a href="notes/essentials/buffer-overflow/#consequences">Consequences</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/buffer-overflow/#defending-against-buffer-overflows">Defending Against Buffer Overflows</a><ul>
+<li><a href="notes/essentials/buffer-overflow/#prevention">Prevention</a></li>
+<li><a href="notes/essentials/buffer-overflow/#soc-detection">SOC Detection</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/buffer-overflow/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/buffer-overflow/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/buffer-overflow/#summary">Summary</a></li>
+</ul>
+<h2>What Is a Buffer Overflow</h2>
+<h3>Definition</h3>
+<p>الـ <strong>buffer overflow</strong> هي ثغرة بتحصل لما برنامج <strong>يكتب داتا في memory buffer أكتر من اللي يتسع</strong>، فالداتا الزيادة <strong>بتكتب فوق الذاكرة المجاورة.</strong></p>
+<h3>Why It Is an Input Problem</h3>
+<p>الـ validation الضعيف <strong>مش بس بيسمح للمهاجم ينفذ أوامر</strong>، ده كمان <strong>ممكن يعمل crash للنظام أو denial of service.</strong> string مكتوبة في حقل &quot;age&quot; ممكن <strong>تعمل crash لتطبيق مابيعملش validate.</strong></p>
+<p>لما buffer بيتحجز، البرنامج بيقول للنظام محتاج كام byte، والـ buffer بيتعمل <strong>بالحجم ده بالظبط.</strong> لو الداتا اتنسخت من غير فحص الحجم، <strong>الزيادة بتتسرب للذاكرة المجاورة</strong>: متغيرات تانية، وsaved registers، وـ <strong>return address.</strong></p>
+<p>تشبيه: كوباية بتسع 200 مل، وإنت بتصب فيها لتر من غير ما تبص. الزيادة مابتختفيش، بتنزل على الترابيزة وعلى الورق اللي جنبها.</p>
+<h3>Typical Cause</h3>
+<p>دوال C/C++ غير آمنة زي **<code>strcpy</code> و<code>gets</code> و<code>sprintf</code>**، <strong>بتنسخ من غير ما تفحص الطول.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Buffer allocated at an exact size, e.g. 16 bytes&quot;] --&gt; B[&quot;Data copied in without a length check&quot;]
+    B --&gt; C[&quot;Surplus spills into neighboring memory&quot;]
+    C --&gt; D[&quot;Other variables, saved registers, return address overwritten&quot;]
+</code></pre>
+<h3>Why C and C++ Are Especially Vulnerable</h3>
+<p>لغتي <strong>C</strong> و <strong>C++</strong> زي إنك تدّي لحد مفاتيح مخزن (<strong>warehouse</strong>) بدون أي حارس أمن. المفروض إنك موثوق فيك تاخد بس اللي محتاجه، ومحدش بيتأكد إنك ماعديتش الحد المسموح.</p>
+<p>اللغتين دول <strong>مبيعملوش bounds checking تلقائي</strong> لما تكتب بيانات جوه buffer، يعني مفيش فحص تلقائي بيتأكد إن البيانات المكتوبة مش هتتعدى حدود الـ buffer.</p>
+<p>قارن كده بلغات زي <strong>Python</strong> أو <strong>Java</strong>، اللي بتتصرف كأنها مدير مخزن صارم: لو حاولت تحط عدد أصناف أكتر من اللي الرف بيستحمله، المدير بيوقفك فورًا برسالة خطأ.</p>
+<p>مثال عملي:</p>
+<pre><code class="language-c">char buffer[10];  // البافر ده يقدر يستحمل 10 بايتات بأمان
+</code></pre>
+<p>لو الكود بتاعك حاول يكتب 50 بايت جواه، لغات C وC++ مش هتوقفك أو تحذرك. البرنامج ببساطة هيسيب الـ 40 بايت الزيادة تكتب فوق أي حاجة موجودة في الذاكرة اللي بعده.</p>
+<blockquote>
+<p>[!NOTE]
+ده trade-off واضح: لغات C وC++ بتدّي المبرمج تحكم مباشر في الذاكرة، وده ممتاز للسرعة والأداء (زي في أنظمة التشغيل)، لكن القوة دي جاية مع مسؤولية إن المبرمج نفسه يتأكد يدويًا إن المدخلات (inputs) أبدًا ما بتتعداش حدود الـ buffer.</p>
+</blockquote>
+<h2>The Stack: Where the Danger Lives</h2>
+<h3>A Stack Frame</h3>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>buff[16]</code></td>
+<td>الـ buffer ذو الـ 16 byte</td>
+</tr>
+<tr>
+<td><strong>SFP</strong></td>
+<td>Saved frame pointer</td>
+</tr>
+<tr>
+<td><strong>Return pointer</strong></td>
+<td><strong>المكان اللي التنفيذ هيكمّل منه</strong></td>
+</tr>
+<tr>
+<td><code>main()</code>&#39;s stack frame</td>
+<td>الـ frame بتاع الدالة المستدعية</td>
+</tr>
+</tbody></table>
+<p>الداتا المكتوبة في الـ buffer <strong>بتتملي ناحية العناوين الأعلى</strong>، فالـ overflow بيجري في <strong>الـ SFP وبعدين الـ return pointer.</strong></p>
+<h3>Vulnerable Code</h3>
+<pre><code class="language-c">int overflow(char* input1) {
+    char buff[16];
+    strcpy(buff, input1);
+    return 0;
+}
+
+int main(int argc, char* argv[]) {
+    overflow(argv[1]);
+}
+</code></pre>
+<p>الـ <code>strcpy</code> <strong>بينسخ لحد نهاية الـ input</strong>، من غير أي فحص للطول مقابل الـ buffer ذو الـ 16 byte.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Lower addresses&quot;] --&gt; B[&quot;buff 16 bytes: filled first&quot;]
+    B --&gt; C[&quot;SFP: saved frame pointer&quot;]
+    C --&gt; D[&quot;Return pointer: where execution resumes&quot;]
+    D --&gt; E[&quot;main stack frame&quot;]
+    F[&quot;Writing past the buffer moves upward: buffer, then SFP, then return pointer&quot;] -.-&gt; B
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+The stack frame order matters because of direction: the buffer sits below the saved frame pointer and the return pointer, and writes move upward. An overflow therefore does not randomly corrupt memory, it walks straight into the two values that control where the function returns.</p>
+</blockquote>
+<h2>The Overflow, Step by Step</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Input</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Normal input</strong></td>
+<td>string قصيرة بتتسع في الـ 16 byte، والبرنامج شغال</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Input بيملا الـ buffer</strong></td>
+<td>الـ 16 byte كلها مستخدمة ومفيش حاجة وراها اتكتب فوقها</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Oversized input</strong> (32 × <code>A</code>)</td>
+<td><code>strcpy</code> بيكمّل نسخ بعد الـ 16 byte: الـ A&#39;s الزيادة <strong>بتكتب فوق الـ SFP وبعدين الـ return pointer</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>الدالة بترجع</strong></td>
+<td>الـ return pointer دلوقتي فيه <code>0x41414141</code> (ASCII لـ &quot;AAAA&quot;)، فالـ CPU <strong>بيقفز لعنوان غير صالح</strong>: <strong>segmentation fault</strong></td>
+</tr>
+</tbody></table>
+<p><strong>ليه ده مهم:</strong> لو المهاجم <strong>زوّد عنوان بيتحكم فيه</strong> بدل داتا عشوائية، <strong>الـ crash بيتحول لـ code execution.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;32 A characters copied into a 16-byte buffer&quot;] --&gt; B[&quot;Overwrites SFP then return pointer with 0x41414141&quot;]
+    B --&gt; C[&quot;Function returns to an invalid address&quot;]
+    C --&gt; D[&quot;Segmentation fault: crash&quot;]
+    E[&quot;If the attacker controls the address instead of random data&quot;] --&gt; F[&quot;Crash becomes code execution&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+The lecture&#39;s small numeric example is illustrative. In practice the input must exceed the buffer plus the saved frame pointer to reach the return pointer, and the exact distance depends on the architecture and compiler. The point to remember is the principle: oversized input can reach the return pointer, and control of that value is control of execution.</p>
+</blockquote>
+<h2>From Crash to Code Execution: Hijacking the Return Address</h2>
+<p>الـ Step by step اللي فوق انتهى بـ crash لأن الـ return pointer اتكتب فوقه بـ <code>AAAA</code>. الجزء ده بيشرح إزاي المهاجم بيحوّل نفس الـ overflow ده لتنفيذ كود، بنفس طريقة الـ Exploit الحقيقي.</p>
+<h3>A Simpler Model: The Memory Street</h3>
+<p>تخيل ذاكرة البرنامج زي شارع طويل مليان بيوت، كل بيت (memory address) عنده عنوان مميز: A, B, C, D, E... (في الأنظمة الحقيقية دي بتكون عناوين hex طويلة زي <code>0x7ffee23a</code>، لكن هنبسّطها لحروف).</p>
+<p>كل بيت (عنوان ذاكرة) بيخزّن واحد من الاتنين دول:</p>
+<ul>
+<li>تعليمة برنامج (<strong>instruction</strong>) هتتنفذ.</li>
+<li>بيانات (<strong>data</strong>)، زي حاجة المستخدم كتبها.</li>
+</ul>
+<p>كل مرة البرنامج بيستقبل إدخال (<strong>input</strong>) من المستخدم، زي اسم، كلمة مرور، أو ملف، البيانات دي بتتحط في واحد من عناوين الذاكرة دول كمان.</p>
+<blockquote>
+<p>[!IMPORTANT]
+ده بالظبط السبب اللي بيخلي التعامل مع الإدخال (<strong>input handling</strong>) أمر حرج جدًا: بيانات المستخدم وتعليمات البرنامج عايشين في نفس &quot;الحي&quot; (فضاء الذاكرة). لو معندكش تحكم في اللي المستخدم بيحطه، هو ممكن نظريًا يتدخل في التعليمات اللي جنبه.</p>
+</blockquote>
+<h3>Normal Execution Flow</h3>
+<p>نتخيل الجانب الشمال من &quot;شارع الذاكرة&quot; بتاعنا: التعليمات بتشتغل بالترتيب، الأول في عنوان A، بعدين B.</p>
+<ul>
+<li>عند عنوان <strong>C</strong>، البرنامج بيقول: &quot;أنا محتاج أروح أعالج الـ buffer الموجود في عنوان <strong>Q</strong>، ده المكان اللي هعالج فيه إدخال المستخدم.&quot;</li>
+<li>البرنامج بيقفز لـ Q، ويعالج البيانات هناك (مثلًا: يتحقق من كلمة مرور، أو يقرأ اسم ملف).</li>
+<li>لما يخلص، هو بيدوّر على <strong>return pointer</strong>، وهي ملاحظة متسيبة (<strong>note left behind</strong>) بتقول: &quot;لما تخلص هنا، ارجع لعنوان D.&quot;</li>
+<li>البرنامج بيتبع الـ pointer ده، بيرجع لـ D، ويكمّل شغله بشكل طبيعي.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+فكّر في الموضوع ده زي مدير بيسيب مكتبه (C) عشان يشيك على حاجة بسرعة في غرفة الملفات (Q)، وعنده ورقة صغيرة (sticky note) مكتوب فيها &quot;ارجع لمكتبك (D) لما تخلص.&quot; طالما الورقة دي مالهاش أي تلاعب، كل حاجة هتمشي بسلاسة.</p>
+</blockquote>
+<h3>The Attacker&#39;s Payload: NOP Sled and Shellcode</h3>
+<p>دلوقتي نبص على الجانب اليمين، النسخة المُستغَلّة (<strong>exploited</strong>) من نفس البرنامج.</p>
+<p>عنوان <strong>Q</strong> هو نفسه المكان اللي البرنامج بيخزّن ويعالج فيه إدخال المستخدم، بالظبط زي قبل كده. لكن المرة دي، المستخدم فعليًا مهاجم (<strong>attacker</strong>)، وبدل ما يكتب اسم أو كلمة مرور عادية، هو عن قصد بيبعت بيانات أكتر بكتير من اللي Q اتصمم يستحملها.</p>
+<p>فيضان البيانات الزيادة ده مش بيختفي، هو بيفيض على الذاكرة المجاورة لـ Q مباشرة، بنفس الطريقة اللي مثال الـ 15 عربية فاض بيها من موقف عنده 10 أماكن بس.</p>
+<p>كتير من بيانات الفيضان ده بتتملى بحاجة اسمها **NOP (No Operation)**، وهي تعليمة خاصة معناها حرفيًا &quot;متعملش حاجة، بس انتقل للتعليمة اللي بعدها&quot;.</p>
+<blockquote>
+<p>[!NOTE]
+فكّر في الـ NOPs كـ &quot;حشو&quot; (<strong>padding</strong>)، زي الفقاعات البلاستيكية (bubble wrap) اللي المهاجم بيستخدمها عشان يملى المساحة بأمان لحد ما يوصل بالظبط للنقطة اللي عايز يضربها.</p>
+</blockquote>
+<h3>Overwriting the Return Pointer</h3>
+<p>فتكر الـ sticky note من قبل كده؟ الـ <strong>return pointer</strong> اللي بيقول للبرنامج &quot;ارجع لعنوان D لما تخلص&quot;؟</p>
+<p>فيضان الـ NOP padding بيكون كبير بما فيه الكفاية إنه <strong>يكتب فوق الملاحظة دي بالكامل (overwrites)</strong>. المهاجم بيستبدلها بعنوان من عنده هو، عنوان بيشاور على كود ضار (<strong>malicious code</strong>) هو خبّاه سرًا في الذاكرة، غالبًا جوه نفس الإدخال الفائض ده.</p>
+<p>في آخر الكود الضار بتاعه، المهاجم بيضيف تعليمة أخيرة: &quot;ارجع لعنوان D الأصلي.&quot;</p>
+<p>ليه المهاجم يتعب نفسه ويرجع لـ D؟ عشان البرنامج يبان كإنه خلص شغله بشكل طبيعي تمامًا، من غير أي انهيار (<strong>crash</strong>)، من غير أي رسالة خطأ، مفيش أي حاجة تلفت نظر المستخدم أو النظام.</p>
+<p><strong>النتيجة</strong>: الكود الضار بيتنفذ بالكامل، وبعدين البرنامج بيكمّل شغله كإن مفيش حاجة حصلت.</p>
+<h3>Why Bother Overwriting the Return Address</h3>
+<p>سؤال مهم لازم نطرحه: لو المهاجم أصلًا قدر يحط كود ضار (<strong>shellcode</strong>) جوه الذاكرة، ليه هو محتاج الخطوة الإضافية دي بتاعة اختطاف الـ return address؟</p>
+<p><strong>الإجابة</strong>: لأن <strong>memory ≠ execution</strong> (وجود الكود في الذاكرة مش نفس تنفيذه).</p>
+<p>الـ CPU مبيمسحش الذاكرة كلها بادوّر على كود يشغّله. هو بينفذ بس التعليمة الموجودة في العنوان اللي بيشاور عليه سجل خاص اسمه <strong>instruction pointer</strong> (بيتسمى IP، EIP، أو RIP على حسب النظام).</p>
+<blockquote>
+<p>[!TIP]
+فكّر في الذاكرة زي رف كتب ضخم مليان صفحات. مجرد إن صفحة فيها تعليمات خطيرة موجودة على الرف مش معناه إن حد بيقراها. لازم حد يفتح الكتاب فعليًا على الصفحة دي بالظبط عشان الكلام اللي فيها يكون له تأثير. الـ instruction pointer زي علامة الكتاب (<strong>bookmark</strong>) اللي بتقول للـ CPU بالظبط أي صفحة (عنوان) يقرأ بعد كده.</p>
+</blockquote>
+<p>يعني حتى لو الـ shellcode الضار موجود بهدوء في الـ RAM، هو مجرد بيانات خاملة (<strong>inert data</strong>)، غير ضارة تمامًا، لحد ما علامة الكتاب بتاعة الـ CPU (الـ instruction pointer) يتم توجيهها ليه.</p>
+<p>وده بالظبط الغرض الكامل من اختطاف الـ return address: هي طريقة المهاجم إنه يجبر الـ CPU على تحريك علامة الكتاب بتاعته لتشاور على الكود الضار بتاعه، وبكده يجبر المعالج (<strong>processor</strong>) أخيرًا يقرأ الصفحة دي وينفذها.</p>
+<h3>Why This Is So Dangerous: The Trust Problem</h3>
+<p>تخيل برنامج موثوق ومعروف جدًا، زي حاجة صادرة من Microsoft مثلًا، فيه الثغرة دي.</p>
+<p>لما الـ exploit يشتغل، نظام التشغيل مبيشوفش &quot;برنامج مهاجم&quot; شغال، هو بيشوف البرنامج الشرعي، الموقّع (<strong>signed</strong>)، والموثوق فيه، بيعمل شغله العادي.</p>
+<p>حتى محلل أمان بيراقب النظام ممكن يشوف الموضوع ويقول: &quot;ده بس برنامج Microsoft شغال، مفيش حاجة تقلق.&quot;</p>
+<blockquote>
+<p>[!IMPORTANT]
+ده بالظبط اللي بيخلي هجمات الـ Buffer Overflow خطيرة جدًا، هي بتختبي جوه برامج موثوقة وبتستغل الثقة اللي البرنامج ده أصلًا عنده. ده كمان السبب اللي بيخلي تحديثات البرامج والـ patches مهمة جدًا: كل مرة تشوف &quot;critical security update&quot; في patch note، فيه احتمال كبير إن ده بيصلّح bug زي ده بالظبط، وبيقفل باب كان المهاجمين ممكن يعدوا منه متنكرين كضيف موثوق.</p>
+</blockquote>
+<h3>Attack Flow</h3>
+<p>المخطط التالي بيوضح تسلسل هجوم الـ Buffer Overflow، من الإدخال الفائض وحتى تنفيذ الكود الضار والعودة للتنفيذ الطبيعي:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker Sends Oversized Input&lt;br/&gt;Exceeds Buffer Q Capacity&quot;] --&gt; B[&quot;Data Overflows&lt;br/&gt;Into Neighboring Memory&quot;]
+    B --&gt; C[&quot;NOP Padding Fills Space&lt;br/&gt;Until Reaching Target Location&quot;]
+    C --&gt; D[&quot;Return Address&lt;br/&gt;Overwritten&quot;]
+    D --&gt; E[&quot;CPU Instruction Pointer&lt;br/&gt;Redirected to Malicious Code&quot;]
+    E --&gt; F[&quot;Malicious Code Executes&quot;]
+    F --&gt; G[&quot;Jump Back to Original&lt;br/&gt;Return Address D&quot;]
+    G --&gt; H[&quot;Program Continues Normally&lt;br/&gt;No Visible Crash or Error&quot;]
+</code></pre>
+<p>والمخطط التالي بيوضح الفرق بين مسار التنفيذ الطبيعي ومسار التنفيذ بعد الاستغلال:</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Normal[&quot;Normal Execution Path&quot;]
+        direction LR
+        A1[&quot;Address C&quot;] --&gt; A2[&quot;Jump to Buffer Q&lt;br/&gt;Process Input&quot;] --&gt; A3[&quot;Follow Return Pointer&quot;] --&gt; A4[&quot;Return to Address D&quot;]
+    end
+    subgraph Exploited[&quot;Exploited Execution Path&quot;]
+        direction LR
+        B1[&quot;Address C&quot;] --&gt; B2[&quot;Jump to Buffer Q&lt;br/&gt;Oversized Input Received&quot;] --&gt; B3[&quot;Return Pointer Overwritten&quot;] --&gt; B4[&quot;Execute Malicious Code&quot;] --&gt; B5[&quot;Jump Back to Address D&quot;]
+    end
+</code></pre>
+<h2>Types and Consequences</h2>
+<h3>Types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Stack-based</strong></td>
+<td>بيكتب فوق الـ stack (return address، saved registers). <strong>النوع الكلاسيكي</strong> المشروح في المحاضرة</td>
+</tr>
+<tr>
+<td><strong>Heap-based</strong></td>
+<td>بيكتب فوق الذاكرة المحجوزة ديناميكياً (<code>malloc</code>, <code>new</code>)، زي objects مجاورة أو heap metadata</td>
+</tr>
+<tr>
+<td><strong>Integer overflow</strong></td>
+<td>حساب الحجم **بيلف (wraps around)**، فبيتحجز buffer أصغر من اللازم وبعدين بيتملي زيادة</td>
+</tr>
+<tr>
+<td><strong>Off-by-one error</strong></td>
+<td>كتابة <strong>byte واحد بس</strong> بعد نهاية الـ buffer</td>
+</tr>
+<tr>
+<td><strong>Format string flaws</strong> (ذات صلة)</td>
+<td>مدخل المستخدم بيتستخدم كـ <code>printf</code> format string، وده بيسمح بقراءة أو كتابة الذاكرة</td>
+</tr>
+</tbody></table>
+<h3>Consequences</h3>
+<table>
+<thead>
+<tr>
+<th>Consequence</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Crash أو denial of service</strong></td>
+<td>البرنامج بيقع</td>
+</tr>
+<tr>
+<td><strong>Corrupted data أو logic</strong></td>
+<td>قلب متغير زي <code>isAdmin</code></td>
+</tr>
+<tr>
+<td><strong>Arbitrary code execution وprivilege escalation</strong></td>
+<td>shellcode، return-to-libc، ROP</td>
+</tr>
+<tr>
+<td><strong>Information disclosure</strong></td>
+<td>تسريب من الذاكرة، زي <strong>Heartbleed</strong> (over-read)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Buffer overflow&quot;] --&gt; B[&quot;Crash or denial of service&quot;]
+    A --&gt; C[&quot;Corrupted data or logic: flip isAdmin&quot;]
+    A --&gt; D[&quot;Code execution and privilege escalation&quot;]
+    A --&gt; E[&quot;Information disclosure via memory leaks: Heartbleed&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Heartbleed shows that the same bug family does not only write: an over-read returns more memory than it should, leaking secrets without any code being run. Both directions are &quot;the program trusted a length it never checked&quot;.</p>
+</blockquote>
+<h2>Defending Against Buffer Overflows</h2>
+<h3>Prevention</h3>
+<table>
+<thead>
+<tr>
+<th>Defence</th>
+<th>How It Helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Secure coding</strong></td>
+<td>فحص طول المدخل. استخدم دوال بتحدد الطول (<code>fgets</code>, <code>snprintf</code>, <code>strncpy</code> بحذر) و<strong>ماتستخدمش <code>gets</code> ولا <code>strcpy</code> من غير فحص</strong></td>
+</tr>
+<tr>
+<td><strong>Memory-safe languages</strong></td>
+<td><strong>Rust وGo وJava وPython وC#</strong> بتفحص الحدود أوتوماتيك</td>
+</tr>
+<tr>
+<td><strong>Stack canaries</strong></td>
+<td>قيمة عشوائية قبل الـ return address؛ <strong>لو اتغيرت، البرنامج بيوقف نفسه</strong></td>
+</tr>
+<tr>
+<td><strong>DEP / NX bit</strong></td>
+<td>بيعلّم الـ stack والـ heap كذاكرة <strong>غير قابلة للتنفيذ</strong></td>
+</tr>
+<tr>
+<td><strong>ASLR</strong></td>
+<td>بيعشّوي تخطيط الذاكرة فالعناوين <strong>صعب تتوقع</strong></td>
+</tr>
+<tr>
+<td><strong>Testing and patching</strong></td>
+<td>fuzzing، وstatic analysis (SAST)، وAddressSanitizer، وتحديث الـ libraries</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Overflow attempt&quot;] --&gt; B{&quot;Canary value changed?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Program aborts before the corrupted return&quot;]
+    B --&gt;|&quot;No&quot;| D{&quot;Memory executable?&quot;}
+    D --&gt;|&quot;No: DEP/NX&quot;| E[&quot;Injected code cannot run&quot;]
+    D --&gt;|&quot;Yes&quot;| F{&quot;Addresses predictable?&quot;}
+    F --&gt;|&quot;No: ASLR&quot;| G[&quot;Attacker cannot reliably aim&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Each defence breaks a different step of an exploit: canaries catch the overwrite, DEP/NX stops injected code from running, and ASLR makes the target address unpredictable. This is defense in depth inside a single process, and it is why a bare overflow rarely gives an attacker code execution on a modern, well-built system.</p>
+</blockquote>
+<h3>SOC Detection</h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>What It Suggests</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Service crashes متكررة</strong> وسجلات <strong>segmentation fault</strong></td>
+<td>محاولات overflow فاشلة</td>
+</tr>
+<tr>
+<td><strong>EDR alerts</strong> على child processes غير طبيعية</td>
+<td>استغلال ناجح</td>
+</tr>
+<tr>
+<td><strong>سلاسل طويلة من حروف مكررة</strong> (<code>AAAA…</code>) أو <strong>NOP sleds</strong> في الـ requests</td>
+<td>payload بيحاول يوصل للـ return pointer</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+Unlike the injection attacks in this category, a buffer overflow is not specific to web applications: it affects any program written in an unsafe language, including network services, drivers, and desktop software. The web is only one place the oversized input can arrive from, so it sits next to the injection attacks in this module because the root cause is the same: input trusted without checking it.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Correlates repeated service crashes and EDR child-process alerts with suspicious oversized requests</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Uses fuzzing to find crashes in services, then analyzes whether control of the return pointer is achievable</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Memory-safety and secure-coding requirements appear in software assurance and vendor risk assessments</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Native-code components, containers, and agents carry the same risk, and patching base images is the defence</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Buffer Overflow</td>
+<td>Writing more data into a memory buffer than it can hold, overwriting adjacent memory</td>
+</tr>
+<tr>
+<td>Stack Frame</td>
+<td>The memory region holding a function&#39;s local variables, saved registers, and return address</td>
+</tr>
+<tr>
+<td>SFP</td>
+<td>Saved Frame Pointer, stored in the stack frame</td>
+</tr>
+<tr>
+<td>Return Pointer</td>
+<td>The saved address where execution resumes after a function returns</td>
+</tr>
+<tr>
+<td>Segmentation Fault</td>
+<td>A crash caused by accessing invalid memory</td>
+</tr>
+<tr>
+<td>Stack Canary</td>
+<td>A random value placed before the return address and checked before returning</td>
+</tr>
+<tr>
+<td>DEP / NX</td>
+<td>Data Execution Prevention, marking memory regions as non-executable</td>
+</tr>
+<tr>
+<td>ASLR</td>
+<td>Address Space Layout Randomization, randomizing memory layout</td>
+</tr>
+<tr>
+<td>NOP Sled</td>
+<td>A long run of no-operation instructions used to make a jump target easier to hit</td>
+</tr>
+<tr>
+<td>Over-Read</td>
+<td>Reading beyond a buffer&#39;s bounds, leaking memory contents</td>
+</tr>
+<tr>
+<td>Heartbleed</td>
+<td>A well-known over-read vulnerability that leaked memory from affected servers</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A buffer overflow writes more data than a buffer holds:</strong> والزيادة بتكتب فوق الذاكرة المجاورة.</li>
+<li><strong>Unsafe C/C++ functions are the typical cause:</strong> <code>strcpy</code> و<code>gets</code> و<code>sprintf</code> من غير فحص طول.</li>
+<li><strong>The stack layout makes the return pointer reachable:</strong> buffer ثم SFP ثم return pointer، والكتابة بتتحرك لفوق.</li>
+<li><strong>A crash can become code execution:</strong> لو المهاجم تحكم في العنوان اللي بيتكتب في الـ return pointer.</li>
+<li><strong>Memory ≠ execution:</strong> الـ shellcode في الذاكرة مجرد داتا لحد ما الـ instruction pointer يشاور عليه، وده بالظبط اللي الـ return address المخطوف بيعمله.</li>
+<li><strong>Five related types exist:</strong> stack-based وheap-based وinteger overflow وoff-by-one وformat string.</li>
+<li><strong>Consequences range from a crash to code execution and data leaks:</strong> Heartbleed مثال على الـ over-read.</li>
+<li><strong>Defences stack up:</strong> دوال محددة الطول، لغات آمنة، canaries، DEP/NX، ASLR، وtesting.</li>
+<li><strong>SOC signals are crashes, EDR child-process alerts, and repeated-character or NOP-sled payloads.</strong></li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Buffer Overflow</td>
+<td>Intermediate</td>
+<td>~30 min</td>
+<td>Input Attacks Fundamentals</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand what happens when a program writes more data than the space it reserved in memory, how the stack frame is built and why the return pointer is the target, the types of buffer overflow and their consequences, the defences (from safe languages to stack canaries and ASLR), and what the SOC notices.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define a <strong>buffer overflow</strong> and explain how unchecked copying lets surplus data overwrite adjacent memory.</li>
+<li>Name the <strong>unsafe C/C++ functions</strong> that commonly cause it.</li>
+<li>Describe a <strong>stack frame</strong> and why an overflow reaches the <strong>saved frame pointer</strong> and <strong>return pointer</strong>.</li>
+<li>Follow the four-step overflow example and explain why a crash can become code execution.</li>
+<li>Explain how a <strong>NOP sled</strong> and a hijacked <strong>return address</strong> redirect the <strong>instruction pointer</strong> to the attacker&#39;s shellcode, and why the program can continue without crashing.</li>
+<li>List the types of overflow and their consequences, including <strong>Heartbleed</strong> as an over-read.</li>
+<li>Explain the defences: bounded functions, memory-safe languages, <strong>stack canaries</strong>, <strong>DEP/NX</strong>, and <strong>ASLR</strong>.</li>
+<li>List the SOC signals that suggest overflow attempts.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/buffer-overflow/#the-stack-where-the-danger-lives">The Stack: Where the Danger Lives</a><ul>
+<li><a href="notes/essentials/buffer-overflow/#a-stack-frame">A Stack Frame</a></li>
+<li><a href="notes/essentials/buffer-overflow/#vulnerable-code">Vulnerable Code</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/buffer-overflow/#the-overflow-step-by-step">The Overflow, Step by Step</a></li>
+<li><a href="notes/essentials/buffer-overflow/#from-crash-to-code-execution-hijacking-the-return-address">From Crash to Code Execution: Hijacking the Return Address</a><ul>
+<li><a href="notes/essentials/buffer-overflow/#a-simpler-model-the-memory-street">A Simpler Model: The Memory Street</a></li>
+<li><a href="notes/essentials/buffer-overflow/#normal-execution-flow">Normal Execution Flow</a></li>
+<li><a href="notes/essentials/buffer-overflow/#the-attackers-payload-nop-sled-and-shellcode">The Attacker&#39;s Payload: NOP Sled and Shellcode</a></li>
+<li><a href="notes/essentials/buffer-overflow/#overwriting-the-return-pointer">Overwriting the Return Pointer</a></li>
+<li><a href="notes/essentials/buffer-overflow/#why-bother-overwriting-the-return-address">Why Bother Overwriting the Return Address</a></li>
+<li><a href="notes/essentials/buffer-overflow/#why-this-is-so-dangerous-the-trust-problem">Why This Is So Dangerous: The Trust Problem</a></li>
+<li><a href="notes/essentials/buffer-overflow/#attack-flow">Attack Flow</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/buffer-overflow/#types-and-consequences">Types and Consequences</a><ul>
+<li><a href="notes/essentials/buffer-overflow/#types">Types</a></li>
+<li><a href="notes/essentials/buffer-overflow/#consequences">Consequences</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/buffer-overflow/#defending-against-buffer-overflows">Defending Against Buffer Overflows</a><ul>
+<li><a href="notes/essentials/buffer-overflow/#prevention">Prevention</a></li>
+<li><a href="notes/essentials/buffer-overflow/#soc-detection">SOC Detection</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/buffer-overflow/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/buffer-overflow/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/buffer-overflow/#summary">Summary</a></li>
+</ul>
+<h2>What Is a Buffer Overflow</h2>
+<h3>Definition</h3>
+<p>A <strong>buffer overflow</strong> is a vulnerability that happens when a program <strong>writes more data into a memory buffer than it can hold</strong>, so the extra data <strong>overwrites adjacent memory.</strong></p>
+<h3>Why It Is an Input Problem</h3>
+<p>Weak validation <strong>doesn&#39;t only let an attacker run commands</strong>, it <strong>can also crash the system or cause a denial of service.</strong> A string typed into an &quot;age&quot; field can <strong>crash an application that doesn&#39;t validate.</strong></p>
+<p>When a buffer is allocated, the program tells the system how many bytes it needs, and the buffer is created <strong>at exactly that size.</strong> If data is copied without checking its size, <strong>the excess spills into adjacent memory</strong>: other variables, saved registers, and the <strong>return address.</strong></p>
+<p>An analogy: a glass holds 200 ml, and you pour a litre into it without looking. The excess doesn&#39;t disappear; it runs onto the table and the papers next to it.</p>
+<h3>Typical Cause</h3>
+<p>Unsafe C/C++ functions such as <strong><code>strcpy</code>, <code>gets</code>, and <code>sprintf</code></strong> <strong>copy without checking the length.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Buffer allocated at an exact size, e.g. 16 bytes&quot;] --&gt; B[&quot;Data copied in without a length check&quot;]
+    B --&gt; C[&quot;Surplus spills into neighboring memory&quot;]
+    C --&gt; D[&quot;Other variables, saved registers, return address overwritten&quot;]
+</code></pre>
+<h3>Why C and C++ Are Especially Vulnerable</h3>
+<p>The <strong>C</strong> and <strong>C++</strong> languages are like giving someone the keys to a <strong>warehouse</strong> without any security guard. You are trusted to take only what you need, and nobody checks that you haven&#39;t gone over the allowed limit.</p>
+<p>These two languages <strong>don&#39;t perform automatic bounds checking</strong> when you write data into a buffer, meaning there is no automatic check to make sure the written data won&#39;t exceed the buffer&#39;s boundaries.</p>
+<p>Compare this with languages like <strong>Python</strong> or <strong>Java</strong>, which act like a strict warehouse manager: if you try to put more items on a shelf than it can hold, the manager stops you immediately with an error message.</p>
+<p>A practical example:</p>
+<pre><code class="language-c">char buffer[10];  // This buffer can safely hold 10 bytes
+</code></pre>
+<p>If your code tries to write 50 bytes into it, C and C++ won&#39;t stop you or warn you. The program will simply let the extra 40 bytes overwrite whatever is in the memory right after it.</p>
+<blockquote>
+<p>[!NOTE]
+This is a clear trade-off: C and C++ give the programmer direct control over memory, which is excellent for speed and performance (as in operating systems), but that power comes with the responsibility for the programmer to manually make sure that inputs never exceed the buffer&#39;s boundaries.</p>
+</blockquote>
+<h2>The Stack: Where the Danger Lives</h2>
+<h3>A Stack Frame</h3>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>buff[16]</code></td>
+<td>The 16-byte buffer</td>
+</tr>
+<tr>
+<td><strong>SFP</strong></td>
+<td>Saved frame pointer</td>
+</tr>
+<tr>
+<td><strong>Return pointer</strong></td>
+<td><strong>Where execution will continue from</strong></td>
+</tr>
+<tr>
+<td><code>main()</code>&#39;s stack frame</td>
+<td>The calling function&#39;s frame</td>
+</tr>
+</tbody></table>
+<p>Data written into the buffer <strong>fills toward higher addresses</strong>, so the overflow runs into <strong>the SFP and then the return pointer.</strong></p>
+<h3>Vulnerable Code</h3>
+<pre><code class="language-c">int overflow(char* input1) {
+    char buff[16];
+    strcpy(buff, input1);
+    return 0;
+}
+
+int main(int argc, char* argv[]) {
+    overflow(argv[1]);
+}
+</code></pre>
+<p><code>strcpy</code> <strong>copies until the end of the input</strong>, with no check of the length against the 16-byte buffer.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Lower addresses&quot;] --&gt; B[&quot;buff 16 bytes: filled first&quot;]
+    B --&gt; C[&quot;SFP: saved frame pointer&quot;]
+    C --&gt; D[&quot;Return pointer: where execution resumes&quot;]
+    D --&gt; E[&quot;main stack frame&quot;]
+    F[&quot;Writing past the buffer moves upward: buffer, then SFP, then return pointer&quot;] -.-&gt; B
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+The stack frame order matters because of direction: the buffer sits below the saved frame pointer and the return pointer, and writes move upward. An overflow therefore does not randomly corrupt memory, it walks straight into the two values that control where the function returns.</p>
+</blockquote>
+<h2>The Overflow, Step by Step</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Input</th>
+<th>What Happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Normal input</strong></td>
+<td>A short string fits in the 16 bytes, and the program works</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Input that fills the buffer</strong></td>
+<td>All 16 bytes are used and nothing beyond them is overwritten</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Oversized input</strong> (32 × <code>A</code>)</td>
+<td><code>strcpy</code> keeps copying past the 16 bytes: the extra A&#39;s <strong>overwrite the SFP and then the return pointer</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>The function returns</strong></td>
+<td>The return pointer now holds <code>0x41414141</code> (ASCII for &quot;AAAA&quot;), so the CPU <strong>jumps to an invalid address</strong>: <strong>segmentation fault</strong></td>
+</tr>
+</tbody></table>
+<p><strong>Why this matters:</strong> if the attacker <strong>supplies an address they control</strong> instead of random data, <strong>the crash turns into code execution.</strong></p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;32 A characters copied into a 16-byte buffer&quot;] --&gt; B[&quot;Overwrites SFP then return pointer with 0x41414141&quot;]
+    B --&gt; C[&quot;Function returns to an invalid address&quot;]
+    C --&gt; D[&quot;Segmentation fault: crash&quot;]
+    E[&quot;If the attacker controls the address instead of random data&quot;] --&gt; F[&quot;Crash becomes code execution&quot;]
+</code></pre>
+<blockquote>
+<p>[!WARNING]
+The lecture&#39;s small numeric example is illustrative. In practice the input must exceed the buffer plus the saved frame pointer to reach the return pointer, and the exact distance depends on the architecture and compiler. The point to remember is the principle: oversized input can reach the return pointer, and control of that value is control of execution.</p>
+</blockquote>
+<h2>From Crash to Code Execution: Hijacking the Return Address</h2>
+<p>The step by step above ended in a crash because the return pointer was overwritten with <code>AAAA</code>. This part explains how an attacker turns that same overflow into code execution, the way a real exploit does.</p>
+<h3>A Simpler Model: The Memory Street</h3>
+<p>Imagine a program&#39;s memory as a long street full of houses. Each house (memory address) has a unique address: A, B, C, D, E... (In real systems these are long hex addresses like <code>0x7ffee23a</code>, but we&#39;ll simplify them to letters.)</p>
+<p>Each house (memory address) stores one of these two things:</p>
+<ul>
+<li>A program <strong>instruction</strong> to be executed.</li>
+<li><strong>Data</strong>, such as something the user typed.</li>
+</ul>
+<p>Every time the program receives <strong>input</strong> from the user, such as a name, a password, or a file, that data is also placed in one of these memory addresses.</p>
+<blockquote>
+<p>[!IMPORTANT]
+This is exactly why <strong>input handling</strong> is so critical: user data and program instructions live in the same &quot;neighborhood&quot; (the memory space). If you don&#39;t control what the user puts in, they could theoretically interfere with the instructions next to it.</p>
+</blockquote>
+<h3>Normal Execution Flow</h3>
+<p>Picture the left side of our &quot;memory street&quot;: the instructions run in order, first at address A, then B.</p>
+<ul>
+<li>At address <strong>C</strong>, the program says: &quot;I need to go process the buffer at address <strong>Q</strong>. That&#39;s where I&#39;ll process the user&#39;s input.&quot;</li>
+<li>The program jumps to Q and processes the data there (for example, checking a password or reading a file name).</li>
+<li>When it&#39;s done, it looks for the <strong>return pointer</strong>, which is a <strong>note left behind</strong> that says: &quot;When you&#39;re done here, go back to address D.&quot;</li>
+<li>The program follows that pointer, returns to D, and continues its work normally.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Think of it like a manager who leaves their office (C) to quickly check something in the file room (Q), carrying a sticky note that says &quot;Go back to your office (D) when you&#39;re done.&quot; As long as nobody tampers with that note, everything runs smoothly.</p>
+</blockquote>
+<h3>The Attacker&#39;s Payload: NOP Sled and Shellcode</h3>
+<p>Now let&#39;s look at the right side, the <strong>exploited</strong> version of the same program.</p>
+<p>Address <strong>Q</strong> is the same place where the program stores and processes user input, exactly as before. But this time, the user is actually an <strong>attacker</strong>, and instead of typing a normal name or password, they deliberately send far more data than Q was designed to hold.</p>
+<p>This flood of extra data doesn&#39;t disappear; it spills over into the memory directly next to Q, the same way the 15 cars spilled out of a lot with only 10 spaces.</p>
+<p>Much of this overflow data is filled with something called <strong>NOP (No Operation)</strong>, a special instruction that literally means &quot;do nothing, just move on to the next instruction.&quot;</p>
+<blockquote>
+<p>[!NOTE]
+Think of NOPs as <strong>padding</strong>, like the bubble wrap the attacker uses to safely fill the space until they reach exactly the point they want to hit.</p>
+</blockquote>
+<h3>Overwriting the Return Pointer</h3>
+<p>Remember the sticky note from earlier? The <strong>return pointer</strong> that tells the program &quot;go back to address D when you&#39;re done&quot;?</p>
+<p>The flood of NOP padding is large enough to <strong>completely overwrite that note</strong>. The attacker replaces it with an address of their own, one that points to <strong>malicious code</strong> they secretly hid in memory, often inside that same overflowing input.</p>
+<p>At the end of their malicious code, the attacker adds one final instruction: &quot;Go back to the original address D.&quot;</p>
+<p>Why would the attacker bother going back to D? So the program looks like it finished its work completely normally, with no <strong>crash</strong>, no error message, nothing that catches the attention of the user or the system.</p>
+<p><strong>The result</strong>: the malicious code runs in full, and then the program carries on as if nothing happened.</p>
+<h3>Why Bother Overwriting the Return Address</h3>
+<p>An important question to ask: if the attacker has already managed to place malicious code (<strong>shellcode</strong>) in memory, why do they need the extra step of hijacking the return address?</p>
+<p><strong>The answer</strong>: because <strong>memory ≠ execution</strong> (code being in memory is not the same as it being executed).</p>
+<p>The CPU doesn&#39;t scan all of memory looking for code to run. It only executes the instruction at the address pointed to by a special register called the <strong>instruction pointer</strong> (called IP, EIP, or RIP depending on the system).</p>
+<blockquote>
+<p>[!TIP]
+Think of memory as a huge bookshelf full of pages. Just because a page with dangerous instructions sits on the shelf doesn&#39;t mean anyone is reading it. Someone has to actually open the book to that exact page for its words to have any effect. The instruction pointer is like the <strong>bookmark</strong> that tells the CPU exactly which page (address) to read next.</p>
+</blockquote>
+<p>So even if the malicious shellcode is sitting quietly in RAM, it is just <strong>inert data</strong>, completely harmless, until the CPU&#39;s bookmark (the instruction pointer) is directed to it.</p>
+<p>And that is the whole purpose of hijacking the return address: it is the attacker&#39;s way of forcing the CPU to move its bookmark to point at their malicious code, finally forcing the <strong>processor</strong> to read that page and execute it.</p>
+<h3>Why This Is So Dangerous: The Trust Problem</h3>
+<p>Imagine a well-known, highly trusted program, something from Microsoft, for example, that has this vulnerability.</p>
+<p>When the exploit runs, the operating system doesn&#39;t see an &quot;attacker program&quot; running. It sees the legitimate, <strong>signed</strong>, trusted program doing its normal work.</p>
+<p>Even a security analyst monitoring the system might look at it and say: &quot;That&#39;s just a Microsoft program running, nothing to worry about.&quot;</p>
+<blockquote>
+<p>[!IMPORTANT]
+This is exactly what makes Buffer Overflow attacks so dangerous: they hide inside trusted software and abuse the trust that software already has. It is also why software updates and patches are so important: every time you see a &quot;critical security update&quot; in a patch note, there&#39;s a good chance it fixes a bug exactly like this one, closing a door attackers could have walked through disguised as a trusted guest.</p>
+</blockquote>
+<h3>Attack Flow</h3>
+<p>The following diagram shows the sequence of a Buffer Overflow attack, from the oversized input through the execution of the malicious code and the return to normal execution:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Attacker Sends Oversized Input&lt;br/&gt;Exceeds Buffer Q Capacity&quot;] --&gt; B[&quot;Data Overflows&lt;br/&gt;Into Neighboring Memory&quot;]
+    B --&gt; C[&quot;NOP Padding Fills Space&lt;br/&gt;Until Reaching Target Location&quot;]
+    C --&gt; D[&quot;Return Address&lt;br/&gt;Overwritten&quot;]
+    D --&gt; E[&quot;CPU Instruction Pointer&lt;br/&gt;Redirected to Malicious Code&quot;]
+    E --&gt; F[&quot;Malicious Code Executes&quot;]
+    F --&gt; G[&quot;Jump Back to Original&lt;br/&gt;Return Address D&quot;]
+    G --&gt; H[&quot;Program Continues Normally&lt;br/&gt;No Visible Crash or Error&quot;]
+</code></pre>
+<p>The following diagram shows the difference between the normal execution path and the execution path after exploitation:</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Normal[&quot;Normal Execution Path&quot;]
+        direction LR
+        A1[&quot;Address C&quot;] --&gt; A2[&quot;Jump to Buffer Q&lt;br/&gt;Process Input&quot;] --&gt; A3[&quot;Follow Return Pointer&quot;] --&gt; A4[&quot;Return to Address D&quot;]
+    end
+    subgraph Exploited[&quot;Exploited Execution Path&quot;]
+        direction LR
+        B1[&quot;Address C&quot;] --&gt; B2[&quot;Jump to Buffer Q&lt;br/&gt;Oversized Input Received&quot;] --&gt; B3[&quot;Return Pointer Overwritten&quot;] --&gt; B4[&quot;Execute Malicious Code&quot;] --&gt; B5[&quot;Jump Back to Address D&quot;]
+    end
+</code></pre>
+<h2>Types and Consequences</h2>
+<h3>Types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Stack-based</strong></td>
+<td>Overwrites the stack (return address, saved registers). <strong>The classic type</strong> explained in the lecture</td>
+</tr>
+<tr>
+<td><strong>Heap-based</strong></td>
+<td>Overwrites dynamically allocated memory (<code>malloc</code>, <code>new</code>), such as adjacent objects or heap metadata</td>
+</tr>
+<tr>
+<td><strong>Integer overflow</strong></td>
+<td>The size calculation <strong>wraps around</strong>, so a buffer smaller than needed is allocated and then overfilled</td>
+</tr>
+<tr>
+<td><strong>Off-by-one error</strong></td>
+<td>Writing <strong>just one byte</strong> past the end of the buffer</td>
+</tr>
+<tr>
+<td><strong>Format string flaws</strong> (related)</td>
+<td>User input is used as a <code>printf</code> format string, which allows reading or writing memory</td>
+</tr>
+</tbody></table>
+<h3>Consequences</h3>
+<table>
+<thead>
+<tr>
+<th>Consequence</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Crash or denial of service</strong></td>
+<td>The program goes down</td>
+</tr>
+<tr>
+<td><strong>Corrupted data or logic</strong></td>
+<td>Flipping a variable such as <code>isAdmin</code></td>
+</tr>
+<tr>
+<td><strong>Arbitrary code execution and privilege escalation</strong></td>
+<td>Shellcode, return-to-libc, ROP</td>
+</tr>
+<tr>
+<td><strong>Information disclosure</strong></td>
+<td>Leaking memory, as in <strong>Heartbleed</strong> (an over-read)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Buffer overflow&quot;] --&gt; B[&quot;Crash or denial of service&quot;]
+    A --&gt; C[&quot;Corrupted data or logic: flip isAdmin&quot;]
+    A --&gt; D[&quot;Code execution and privilege escalation&quot;]
+    A --&gt; E[&quot;Information disclosure via memory leaks: Heartbleed&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+Heartbleed shows that the same bug family does not only write: an over-read returns more memory than it should, leaking secrets without any code being run. Both directions are &quot;the program trusted a length it never checked&quot;.</p>
+</blockquote>
+<h2>Defending Against Buffer Overflows</h2>
+<h3>Prevention</h3>
+<table>
+<thead>
+<tr>
+<th>Defence</th>
+<th>How It Helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Secure coding</strong></td>
+<td>Check input length. Use length-limited functions (<code>fgets</code>, <code>snprintf</code>, <code>strncpy</code> with care) and <strong>never use <code>gets</code> or an unchecked <code>strcpy</code></strong></td>
+</tr>
+<tr>
+<td><strong>Memory-safe languages</strong></td>
+<td><strong>Rust, Go, Java, Python, and C#</strong> check bounds automatically</td>
+</tr>
+<tr>
+<td><strong>Stack canaries</strong></td>
+<td>A random value placed before the return address; <strong>if it changes, the program stops itself</strong></td>
+</tr>
+<tr>
+<td><strong>DEP / NX bit</strong></td>
+<td>Marks the stack and heap as <strong>non-executable</strong> memory</td>
+</tr>
+<tr>
+<td><strong>ASLR</strong></td>
+<td>Randomizes the memory layout so addresses are <strong>hard to predict</strong></td>
+</tr>
+<tr>
+<td><strong>Testing and patching</strong></td>
+<td>Fuzzing, static analysis (SAST), AddressSanitizer, and updating libraries</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Overflow attempt&quot;] --&gt; B{&quot;Canary value changed?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Program aborts before the corrupted return&quot;]
+    B --&gt;|&quot;No&quot;| D{&quot;Memory executable?&quot;}
+    D --&gt;|&quot;No: DEP/NX&quot;| E[&quot;Injected code cannot run&quot;]
+    D --&gt;|&quot;Yes&quot;| F{&quot;Addresses predictable?&quot;}
+    F --&gt;|&quot;No: ASLR&quot;| G[&quot;Attacker cannot reliably aim&quot;]
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Each defence breaks a different step of an exploit: canaries catch the overwrite, DEP/NX stops injected code from running, and ASLR makes the target address unpredictable. This is defense in depth inside a single process, and it is why a bare overflow rarely gives an attacker code execution on a modern, well-built system.</p>
+</blockquote>
+<h3>SOC Detection</h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>What It Suggests</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Repeated service crashes</strong> and <strong>segmentation fault</strong> logs</td>
+<td>Failed overflow attempts</td>
+</tr>
+<tr>
+<td><strong>EDR alerts</strong> on abnormal child processes</td>
+<td>Successful exploitation</td>
+</tr>
+<tr>
+<td><strong>Long runs of repeated characters</strong> (<code>AAAA…</code>) or <strong>NOP sleds</strong> in requests</td>
+<td>A payload trying to reach the return pointer</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+Unlike the injection attacks in this category, a buffer overflow is not specific to web applications: it affects any program written in an unsafe language, including network services, drivers, and desktop software. The web is only one place the oversized input can arrive from, so it sits next to the injection attacks in this module because the root cause is the same: input trusted without checking it.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Correlates repeated service crashes and EDR child-process alerts with suspicious oversized requests</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Uses fuzzing to find crashes in services, then analyzes whether control of the return pointer is achievable</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Memory-safety and secure-coding requirements appear in software assurance and vendor risk assessments</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Native-code components, containers, and agents carry the same risk, and patching base images is the defence</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Buffer Overflow</td>
+<td>Writing more data into a memory buffer than it can hold, overwriting adjacent memory</td>
+</tr>
+<tr>
+<td>Stack Frame</td>
+<td>The memory region holding a function&#39;s local variables, saved registers, and return address</td>
+</tr>
+<tr>
+<td>SFP</td>
+<td>Saved Frame Pointer, stored in the stack frame</td>
+</tr>
+<tr>
+<td>Return Pointer</td>
+<td>The saved address where execution resumes after a function returns</td>
+</tr>
+<tr>
+<td>Segmentation Fault</td>
+<td>A crash caused by accessing invalid memory</td>
+</tr>
+<tr>
+<td>Stack Canary</td>
+<td>A random value placed before the return address and checked before returning</td>
+</tr>
+<tr>
+<td>DEP / NX</td>
+<td>Data Execution Prevention, marking memory regions as non-executable</td>
+</tr>
+<tr>
+<td>ASLR</td>
+<td>Address Space Layout Randomization, randomizing memory layout</td>
+</tr>
+<tr>
+<td>NOP Sled</td>
+<td>A long run of no-operation instructions used to make a jump target easier to hit</td>
+</tr>
+<tr>
+<td>Over-Read</td>
+<td>Reading beyond a buffer&#39;s bounds, leaking memory contents</td>
+</tr>
+<tr>
+<td>Heartbleed</td>
+<td>A well-known over-read vulnerability that leaked memory from affected servers</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A buffer overflow writes more data than a buffer holds:</strong> and the excess overwrites adjacent memory.</li>
+<li><strong>Unsafe C/C++ functions are the typical cause:</strong> <code>strcpy</code>, <code>gets</code>, and <code>sprintf</code> without a length check.</li>
+<li><strong>The stack layout makes the return pointer reachable:</strong> buffer, then SFP, then return pointer, and writing moves upward.</li>
+<li><strong>A crash can become code execution:</strong> if the attacker controls the address written into the return pointer.</li>
+<li><strong>Memory ≠ execution:</strong> shellcode in memory is just data until the instruction pointer points at it, which is exactly what a hijacked return address does.</li>
+<li><strong>Five related types exist:</strong> stack-based, heap-based, integer overflow, off-by-one, and format string.</li>
+<li><strong>Consequences range from a crash to code execution and data leaks:</strong> Heartbleed is an example of an over-read.</li>
+<li><strong>Defences stack up:</strong> length-limited functions, safe languages, canaries, DEP/NX, ASLR, and testing.</li>
+<li><strong>SOC signals are crashes, EDR child-process alerts, and repeated-character or NOP-sled payloads.</strong></li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/os-command-injection/"><small>Previous</small>OS Command Injection</a>
+        <a class="next" href="notes/essentials/owasp-top-10/"><small>Next</small>OWASP Top 10</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

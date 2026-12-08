@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presentation Layer | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You will understand how the Presentation Layer translates, encrypts, and compresses data so that different systems can understand each other, and you will…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/presentation-layer/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/presentation-layer/">
+<meta property="og:title" content="Presentation Layer | Blue Team Notes">
+<meta property="og:description" content="You will understand how the Presentation Layer translates, encrypts, and compresses data so that different systems can understand each other, and you will…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/presentation-layer.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Presentation Layer, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Presentation Layer","description":"You will understand how the Presentation Layer translates, encrypts, and compresses data so that different systems can understand each other, and you will…","url":"https://ammaryasser28.github.io/notes/pre-security/presentation-layer/","image":"https://ammaryasser28.github.io/og/pre-security/presentation-layer.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-07-19"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Presentation Layer","item":"https://ammaryasser28.github.io/notes/pre-security/presentation-layer/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Presentation Layer</li></ol></nav>
+      <header class="note-head"><h1>Presentation Layer</h1>
+        <p class="meta">Pre-Security · The OSI Model — Transport &amp; Upper Layers · Note 19 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم إزاي الـ Presentation Layer بتترجم وتشفر وتضغط البيانات عشان الأنظمة المختلفة تفهم بعضها، وهتتعرف على أشهر هجمات الـ TLS/SSL اللي بتستهدف الطبقة دي تحديدًا زي Downgrade Attacks وCertificate Spoofing.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>الـ <strong>Presentation Layer</strong> هي الطبقة السادسة في الـ OSI Model. مسؤوليتها ترجمة (Translating)، تشفير (Encrypting)، ضغط (Compressing)، وتنسيق (Formatting) البيانات عشان الأنظمة المتواصلة تقدر تفهم بعضها صح.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OSI Layer</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Also Known As</td>
+<td>Translation Layer / Syntax Layer</td>
+</tr>
+<tr>
+<td>Primary Role</td>
+<td>Data representation, security, and efficiency</td>
+</tr>
+</tbody></table>
+<p>الـ Presentation Layer بتضمن إن البيانات المبعوتة من الـ Application Layer بتتحول لصيغة موحدة (Standard Format) قبل النقل، وإن البيانات المستقبلة بترجع تتترجم لصيغة قابلة للاستخدام.</p>
+<pre><code class="language-mermaid">flowchart LR
+    App[&quot;Application Layer Data&quot;] --&gt; Presentation[&quot;Presentation Layer&quot;]
+    Presentation --&gt; Translate[&quot;Translate to Standard Format&quot;]
+    Translate --&gt; Compress[&quot;Compress&quot;]
+    Compress --&gt; Encrypt[&quot;Encrypt&quot;]
+    Encrypt --&gt; Session[&quot;Passed to Session Layer&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+فكر في الطبقة دي زي &quot;المترجم الفوري&quot; في اجتماع دولي - بياخد الكلام من لغة (Format) ويترجمه للغة تانية يفهمها الطرف التاني، مع ضمان إن المعنى (Semantics) ما يتغيرش أثناء الترجمة.</p>
+</blockquote>
+<hr>
+<h2>Key Responsibilities</h2>
+<h3>1. Data Translation</h3>
+<p>بتحول البيانات بين الصيغ الخاصة بالـ Application والصيغ الموحدة للشبكة. ده بيسمح لأنظمة وبنى (Architectures) وترميزات (Encodings) مختلفة إنها تتواصل بفعالية.</p>
+<p><strong>Example</strong>: ASCII ↔ Unicode</p>
+<h3>2. Data Compression</h3>
+<p>بتقلل حجم البيانات قبل النقل عشان تحسّن استخدام الـ Bandwidth وتزود الأداء.</p>
+<h3>3. Data Encryption &amp; Decryption</h3>
+<p>بتحمي البيانات أثناء النقل عن طريق تشفيرها عند المرسل وفك تشفيرها عند المستقبل.</p>
+<h3>4. Syntax and Semantics Management</h3>
+<p>بتضمن إن بنية البيانات (Syntax) ومعناها (Semantics) يفضلوا متسقين بين المرسل والمستقبل.</p>
+<h3>5. Transfer Syntax Negotiation</h3>
+<p>بيتم الاتفاق على قواعد تمثيل البيانات (الصيغة، الترميز، الضغط) قبل ما الاتصال يبدأ.</p>
+<blockquote>
+<p>[!IMPORTANT]
+عملية الـ <strong>Transfer Syntax Negotiation</strong> دي هي أساسيًا اللي بتحصل عمليًا في <strong>TLS Handshake</strong> لما الجهازين بيتفقوا على نوع التشفير (Cipher Suite) اللي هيستخدموه قبل تبادل أي بيانات فعلية.</p>
+</blockquote>
+<hr>
+<h2>How the Presentation Layer Works</h2>
+<h3>Sender Side</h3>
+<ol>
+<li>Receives data from the Application Layer</li>
+<li>Translates data into a standard format</li>
+<li>Applies compression (if needed)</li>
+<li>Encrypts data for security</li>
+<li>Passes data to the Session Layer</li>
+</ol>
+<h3>Receiver Side</h3>
+<ol>
+<li>Receives data from the Session Layer</li>
+<li>Decrypts the data</li>
+<li>Decompresses the data</li>
+<li>Translates it into a readable format</li>
+<li>Delivers data to the Application Layer</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph SenderFlow[&quot;Sender Side&quot;]
+        S1[&quot;Receive from Application Layer&quot;] --&gt; S2[&quot;Translate to Standard Format&quot;] --&gt; S3[&quot;Compress&quot;] --&gt; S4[&quot;Encrypt&quot;] --&gt; S5[&quot;Pass to Session Layer&quot;]
+    end
+
+    subgraph ReceiverFlow[&quot;Receiver Side&quot;]
+        R1[&quot;Receive from Session Layer&quot;] --&gt; R2[&quot;Decrypt&quot;] --&gt; R3[&quot;Decompress&quot;] --&gt; R4[&quot;Translate to Readable Format&quot;] --&gt; R5[&quot;Deliver to Application Layer&quot;]
+    end
+
+    S5 --&gt; R1
+</code></pre>
+<hr>
+<h2>Services Provided</h2>
+<ul>
+<li>Format Translation</li>
+<li>Data Compression</li>
+<li>Data Encryption and Decryption</li>
+<li>Cross-platform Compatibility</li>
+</ul>
+<hr>
+<h2>Common Protocols</h2>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SSL (Secure Socket Layer)</td>
+<td>Legacy encryption protocol</td>
+</tr>
+<tr>
+<td>TLS (Transport Layer Security)</td>
+<td>Secure successor to SSL</td>
+</tr>
+<tr>
+<td>XDR (External Data Representation)</td>
+<td>Standard data encoding</td>
+</tr>
+<tr>
+<td>NDR (Network Data Representation)</td>
+<td>Data representation for network communication</td>
+</tr>
+<tr>
+<td>AFP (Apple Filing Protocol)</td>
+<td>File services for macOS</td>
+</tr>
+<tr>
+<td>NCP (NetWare Core Protocol)</td>
+<td>File and print services in Novell NetWare</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+بروتوكول <strong>SSL</strong> بكل إصداراته (بما فيها SSLv3) بقى <strong>Deprecated</strong> رسميًا بسبب ثغرات أمنية معروفة (زي POODLE Attack)، والاعتماد الكامل دلوقتي لازم يكون على <strong>TLS</strong> (الإصدارات 1.2 و1.3 تحديدًا).</p>
+</blockquote>
+<hr>
+<h2>Security Considerations and Attacks</h2>
+<p>بما إن الـ Presentation Layer بتتعامل مع التشفير وتنسيق البيانات، فهي هدف متكرر للهجمات:</p>
+<ul>
+<li><strong>Man-in-the-Middle (MITM)</strong> – Intercepting communications</li>
+<li><strong>SSL/TLS Downgrade Attacks</strong> – Forcing weaker encryption</li>
+<li><strong>Certificate Spoofing</strong> – Using fake digital certificates</li>
+<li><strong>Code Injection</strong> – Exploiting data parsing vulnerabilities</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<pre><code class="language-mermaid">flowchart TB
+    Threats[&quot;Layer 6 Threats&quot;]
+    Threats --&gt; MITM[&quot;Man-in-the-Middle&quot;]
+    Threats --&gt; Downgrade[&quot;SSL/TLS Downgrade&quot;]
+    Threats --&gt; CertSpoof[&quot;Certificate Spoofing&quot;]
+    Threats --&gt; Injection[&quot;Code Injection via Parsing&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Man-in-the-Middle (MITM)</td>
+<td>المهاجم بيحط نفسه بين طرفين اتصال عشان يعترض أو يعدل البيانات المشفرة</td>
+<td>T1557 - Adversary-in-the-Middle</td>
+</tr>
+<tr>
+<td>SSL/TLS Downgrade Attack</td>
+<td>إجبار الجهازين على استخدام إصدار تشفير أضعف (زي SSLv3 بدل TLS 1.3) عشان يسهل فك التشفير أو استغلال ثغرات معروفة</td>
+<td>T1600 - Weaken Encryption</td>
+</tr>
+<tr>
+<td>Certificate Spoofing</td>
+<td>استخدام شهادة رقمية مزيفة أو مسروقة عشان ينتحل هوية Server موثوق</td>
+<td>T1553.002 - Subvert Trust Controls: Code Signing</td>
+</tr>
+<tr>
+<td>Code Injection (Parsing Vulnerabilities)</td>
+<td>استغلال ثغرات في طريقة تفسير (Parsing) صيغ البيانات (زي XML أو JSON) لتنفيذ كود ضار</td>
+<td>T1190 - Exploit Public-Facing Application</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>SSL/TLS Downgrade Attacks</strong> خطيرة جدًا لأنها بتحصل غالبًا من غير ما المستخدم يلاحظ أي حاجة غريبة - المتصفح لسه بيوريه &quot;قفل أمان&quot; لكن التشفير الفعلي بقى أضعف بكتير وسهل الاختراق.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>مراقبة الـ <strong>Certificate Validity</strong> ومطابقتها مع Certificate Authorities (CAs) موثوقة، ورصد أي <strong>Self-Signed Certificates</strong> غير متوقعة</li>
+<li>استخدام <strong>Certificate Pinning</strong> في التطبيقات الحساسة عشان تمنع قبول أي شهادة غير الشهادة المتوقعة، حتى لو موقعة من CA موثوق</li>
+<li>تحليل <strong>JA3/JA3S Fingerprints</strong> لتحديد أنماط TLS Handshake غير طبيعية، واللي ممكن تكشف أدوات هجوم أو Malware بيحاول يقلد Traffic شرعي</li>
+<li>مراقبة أي محاولة اتصال بتستخدم إصدارات TLS قديمة (زي TLS 1.0/1.1) أو SSL، لأن ده مؤشر على محاولة Downgrade أو نظام قديم محتاج تحديث</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+لو شفت في الـ Logs اتصال بيبدأ بمحاولة TLS 1.3 وبعدين يرجع فجأة لـ TLS 1.0 أو SSLv3 من غير سبب واضح، ده مؤشر قوي على <strong>Downgrade Attack</strong> محتمل، ويستاهل تحقيق فوري.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>الـ <strong>Presentation Layer</strong> (Layer 6) مسؤولة عن <strong>الترجمة، الضغط، والتشفير</strong> عشان الأنظمة المختلفة تفهم بعضها</li>
+<li>أهم وظائفها: <strong>Data Translation, Data Compression, Encryption/Decryption, Syntax/Semantics Management, Transfer Syntax Negotiation</strong></li>
+<li>أهم البروتوكولات: <strong>SSL (Legacy/Deprecated)</strong> و **TLS (الحالي والآمن)**، بالإضافة لـ XDR, NDR, AFP, NCP</li>
+<li>أشهر الهجمات على الطبقة دي: <strong>MITM, SSL/TLS Downgrade, Certificate Spoofing, Code Injection</strong></li>
+<li>من ناحية الـ SOC: مراقبة صحة الشهادات الرقمية، استخدام Certificate Pinning، وتحليل JA3 Fingerprints كلها أدوات أساسية لاكتشاف محاولات الاستغلال على مستوى التشفير، ومرتبطة بـ MITRE <strong>T1557, T1600, T1553.002, T1190</strong></li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+ You will understand how the Presentation Layer translates, encrypts, and compresses data so that different systems can understand each other, and you will get to know the most common TLS/SSL attacks that specifically target this layer, such as Downgrade Attacks and Certificate Spoofing.</p>
+</blockquote>
+
+<hr>
+<h2>Overview</h2>
+<p>The <strong>Presentation Layer</strong> is the sixth layer of the OSI Model. It is responsible for translating, encrypting, compressing, and formatting data so that the communicating systems can understand each other correctly.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OSI Layer</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Also Known As</td>
+<td>Translation Layer / Syntax Layer</td>
+</tr>
+<tr>
+<td>Primary Role</td>
+<td>Data representation, security, and efficiency</td>
+</tr>
+</tbody></table>
+<p>The Presentation Layer ensures that data sent from the Application Layer is converted into a Standard Format before transmission, and that received data is translated back into a usable format.</p>
+<pre><code class="language-mermaid">flowchart LR
+    App[&quot;Application Layer Data&quot;] --&gt; Presentation[&quot;Presentation Layer&quot;]
+    Presentation --&gt; Translate[&quot;Translate to Standard Format&quot;]
+    Translate --&gt; Compress[&quot;Compress&quot;]
+    Compress --&gt; Encrypt[&quot;Encrypt&quot;]
+    Encrypt --&gt; Session[&quot;Passed to Session Layer&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Think of this layer as the &quot;simultaneous interpreter&quot; at an international meeting: it takes speech in one language (format) and translates it into another language the other party understands, while making sure the meaning (Semantics) doesn&#39;t change during translation.</p>
+</blockquote>
+<hr>
+<h2>Key Responsibilities</h2>
+<h3>1. Data Translation</h3>
+<p>It converts data between application-specific formats and standard network formats. This allows different systems, architectures, and encodings to communicate effectively.</p>
+<p><strong>Example</strong>: ASCII ↔ Unicode</p>
+<h3>2. Data Compression</h3>
+<p>It reduces the size of data before transmission to improve bandwidth usage and boost performance.</p>
+<h3>3. Data Encryption &amp; Decryption</h3>
+<p>It protects data in transit by encrypting it at the sender and decrypting it at the receiver.</p>
+<h3>4. Syntax and Semantics Management</h3>
+<p>It ensures that the structure of the data (Syntax) and its meaning (Semantics) remain consistent between the sender and the receiver.</p>
+<h3>5. Transfer Syntax Negotiation</h3>
+<p>The rules for representing the data (format, encoding, compression) are agreed upon before communication begins.</p>
+<blockquote>
+<p>[!IMPORTANT]
+This <strong>Transfer Syntax Negotiation</strong> process is essentially what happens in practice in the <strong>TLS Handshake</strong>, when the two devices agree on the type of encryption (Cipher Suite) they will use before exchanging any actual data.</p>
+</blockquote>
+<hr>
+<h2>How the Presentation Layer Works</h2>
+<h3>Sender Side</h3>
+<ol>
+<li>Receives data from the Application Layer</li>
+<li>Translates data into a standard format</li>
+<li>Applies compression (if needed)</li>
+<li>Encrypts data for security</li>
+<li>Passes data to the Session Layer</li>
+</ol>
+<h3>Receiver Side</h3>
+<ol>
+<li>Receives data from the Session Layer</li>
+<li>Decrypts the data</li>
+<li>Decompresses the data</li>
+<li>Translates it into a readable format</li>
+<li>Delivers data to the Application Layer</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph SenderFlow[&quot;Sender Side&quot;]
+        S1[&quot;Receive from Application Layer&quot;] --&gt; S2[&quot;Translate to Standard Format&quot;] --&gt; S3[&quot;Compress&quot;] --&gt; S4[&quot;Encrypt&quot;] --&gt; S5[&quot;Pass to Session Layer&quot;]
+    end
+
+    subgraph ReceiverFlow[&quot;Receiver Side&quot;]
+        R1[&quot;Receive from Session Layer&quot;] --&gt; R2[&quot;Decrypt&quot;] --&gt; R3[&quot;Decompress&quot;] --&gt; R4[&quot;Translate to Readable Format&quot;] --&gt; R5[&quot;Deliver to Application Layer&quot;]
+    end
+
+    S5 --&gt; R1
+</code></pre>
+<hr>
+<h2>Services Provided</h2>
+<ul>
+<li>Format Translation</li>
+<li>Data Compression</li>
+<li>Data Encryption and Decryption</li>
+<li>Cross-platform Compatibility</li>
+</ul>
+<hr>
+<h2>Common Protocols</h2>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SSL (Secure Socket Layer)</td>
+<td>Legacy encryption protocol</td>
+</tr>
+<tr>
+<td>TLS (Transport Layer Security)</td>
+<td>Secure successor to SSL</td>
+</tr>
+<tr>
+<td>XDR (External Data Representation)</td>
+<td>Standard data encoding</td>
+</tr>
+<tr>
+<td>NDR (Network Data Representation)</td>
+<td>Data representation for network communication</td>
+</tr>
+<tr>
+<td>AFP (Apple Filing Protocol)</td>
+<td>File services for macOS</td>
+</tr>
+<tr>
+<td>NCP (NetWare Core Protocol)</td>
+<td>File and print services in Novell NetWare</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!WARNING]
+The <strong>SSL</strong> protocol in all its versions (including SSLv3) is now officially <strong>Deprecated</strong> because of known security vulnerabilities (such as the POODLE Attack), and you should now rely entirely on <strong>TLS</strong> (specifically versions 1.2 and 1.3).</p>
+</blockquote>
+<hr>
+<h2>Security Considerations and Attacks</h2>
+<p>Since the Presentation Layer handles encryption and data formatting, it is a frequent target of attacks:</p>
+<ul>
+<li><strong>Man-in-the-Middle (MITM)</strong> – Intercepting communications</li>
+<li><strong>SSL/TLS Downgrade Attacks</strong> – Forcing weaker encryption</li>
+<li><strong>Certificate Spoofing</strong> – Using fake digital certificates</li>
+<li><strong>Code Injection</strong> – Exploiting data parsing vulnerabilities</li>
+</ul>
+<hr>
+<h2>SOC Analyst Perspective</h2>
+<pre><code class="language-mermaid">flowchart TB
+    Threats[&quot;Layer 6 Threats&quot;]
+    Threats --&gt; MITM[&quot;Man-in-the-Middle&quot;]
+    Threats --&gt; Downgrade[&quot;SSL/TLS Downgrade&quot;]
+    Threats --&gt; CertSpoof[&quot;Certificate Spoofing&quot;]
+    Threats --&gt; Injection[&quot;Code Injection via Parsing&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Description</th>
+<th>MITRE ATT&amp;CK Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Man-in-the-Middle (MITM)</td>
+<td>The attacker places themselves between the two parties of a connection to intercept or modify the encrypted data</td>
+<td>T1557 - Adversary-in-the-Middle</td>
+</tr>
+<tr>
+<td>SSL/TLS Downgrade Attack</td>
+<td>Forcing the two devices to use a weaker encryption version (such as SSLv3 instead of TLS 1.3) to make decryption or the exploitation of known vulnerabilities easier</td>
+<td>T1600 - Weaken Encryption</td>
+</tr>
+<tr>
+<td>Certificate Spoofing</td>
+<td>Using a fake or stolen digital certificate to impersonate a trusted server</td>
+<td>T1553.002 - Subvert Trust Controls: Code Signing</td>
+</tr>
+<tr>
+<td>Code Injection (Parsing Vulnerabilities)</td>
+<td>Exploiting vulnerabilities in how data formats (such as XML or JSON) are parsed to execute malicious code</td>
+<td>T1190 - Exploit Public-Facing Application</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>SSL/TLS Downgrade Attacks</strong> are very dangerous because they often happen without the user noticing anything unusual: the browser still shows a &quot;security padlock,&quot; but the actual encryption has become much weaker and easy to break.</p>
+</blockquote>
+<h3>Detection &amp; Best Practices</h3>
+<ul>
+<li>Monitor <strong>Certificate Validity</strong> and verify certificates against trusted Certificate Authorities (CAs), and flag any unexpected <strong>Self-Signed Certificates</strong></li>
+<li>Use <strong>Certificate Pinning</strong> in sensitive applications to prevent accepting any certificate other than the expected one, even if it is signed by a trusted CA</li>
+<li>Analyze <strong>JA3/JA3S Fingerprints</strong> to identify abnormal TLS Handshake patterns, which can reveal attack tools or malware trying to mimic legitimate traffic</li>
+<li>Monitor any connection attempt that uses old TLS versions (such as TLS 1.0/1.1) or SSL, because this indicates a downgrade attempt or an old system that needs updating</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+If you see in the logs a connection that starts with a TLS 1.3 attempt and then suddenly falls back to TLS 1.0 or SSLv3 for no clear reason, that&#39;s a strong indicator of a possible <strong>Downgrade Attack</strong> and deserves immediate investigation.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<ul>
+<li>The <strong>Presentation Layer</strong> (Layer 6) is responsible for <strong>translation, compression, and encryption</strong> so that different systems can understand each other</li>
+<li>Its most important functions: <strong>Data Translation, Data Compression, Encryption/Decryption, Syntax/Semantics Management, Transfer Syntax Negotiation</strong></li>
+<li>The most important protocols: <strong>SSL (Legacy/Deprecated)</strong> and <strong>TLS (current and secure)</strong>, in addition to XDR, NDR, AFP, NCP</li>
+<li>The most common attacks on this layer: <strong>MITM, SSL/TLS Downgrade, Certificate Spoofing, Code Injection</strong></li>
+<li>From the SOC&#39;s perspective: monitoring the validity of digital certificates, using Certificate Pinning, and analyzing JA3 Fingerprints are all essential tools for detecting exploitation attempts at the encryption level, and they map to MITRE <strong>T1557, T1600, T1553.002, T1190</strong></li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/transmission-modes/"><small>Previous</small>Transmission Modes</a>
+        <a class="next" href="notes/pre-security/application-layer/"><small>Next</small>Application Layer</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

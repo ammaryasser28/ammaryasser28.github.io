@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAN, WAN, Routers, Switches &amp; ARP | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You will understand the difference between a LAN and a WAN and the fundamental difference between a router and a switch. You will trace the complete…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/lan-wan-routers-switches-and-arp/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/lan-wan-routers-switches-and-arp/">
+<meta property="og:title" content="LAN, WAN, Routers, Switches &amp; ARP | Blue Team Notes">
+<meta property="og:description" content="You will understand the difference between a LAN and a WAN and the fundamental difference between a router and a switch. You will trace the complete…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/lan-wan-routers-switches-and-arp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LAN, WAN, Routers, Switches &amp; ARP, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"LAN, WAN, Routers, Switches & ARP","description":"You will understand the difference between a LAN and a WAN and the fundamental difference between a router and a switch. You will trace the complete…","url":"https://ammaryasser28.github.io/notes/pre-security/lan-wan-routers-switches-and-arp/","image":"https://ammaryasser28.github.io/og/pre-security/lan-wan-routers-switches-and-arp.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-12-04"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"LAN, WAN, Routers, Switches & ARP","item":"https://ammaryasser28.github.io/notes/pre-security/lan-wan-routers-switches-and-arp/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">LAN, WAN, Routers, Switches &amp; ARP</li></ol></nav>
+      <header class="note-head"><h1>LAN, WAN, Routers, Switches &amp; ARP</h1>
+        <p class="meta">Pre-Security · TCP-IP &amp; the Packet Journey · Note 25 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Networking: LAN, WAN, Routers, Switches, and ARP</td>
+<td>Beginner</td>
+<td>~28 min</td>
+<td>Basic understanding of IP addresses and MAC addresses</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br>هتفهم الفرق بين LAN وWAN، الفرق الجوهري بين الراوتر والسويتش، وهتتتبع رحلة حزمة بيانات حقيقية بالكامل عبر شبكات متعددة لحد ما توصل لوجهتها، وهتفهم بالتفصيل إزاي بروتوكول ARP بيخلي الحزمة دي تلاقي طريقها لجهاز مقابلتوش قبل كده.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Distinguish between <strong>LAN (Local Area Network)</strong> and <strong>WAN (Wide Area Network)</strong>, and explain the role of subnets.</li>
+<li>Compare a <strong>Switch</strong> and a <strong>Router</strong> in terms of what they forward to, what they connect, and which layer they operate at.</li>
+<li>Trace the complete journey of a single packet across multiple networks, hop by hop.</li>
+<li>Define <strong>ARP (Address Resolution Protocol)</strong> and explain how it maps an IP address to a MAC address.</li>
+<li>Read a real ARP request/reply exchange at the packet level.</li>
+<li>Explain why ARP has no built-in authentication, and how to inspect your own ARP cache.</li>
+</ul>
+
+<h2>LAN and WAN</h2>
+<p><strong>LAN — Local Area Network</strong></p>
+<p>موقع واحد: مكتب، دور، مبنى.</p>
+<p>الـ LAN ممكن يتبني من عدة شبكات أصغر متوصلة مع بعض، وده بيخليه أكفأ وأسهل بكتير في الإدارة. القطع الأصغر دي بتُسمى <strong>subnets</strong>، عدة subnets بتتصل مع بعض عشان تكوّن الـ LAN.</p>
+<blockquote>
+<p>[!NOTE]
+تقريبًا كل حاجة في الكورس ده بتحصل جوه LAN.</p>
+</blockquote>
+<p><strong>WAN — Wide Area Network</strong></p>
+<p>مواقع كتير: مدينة، دولة، قارة.</p>
+<p>الـ WAN بيغطي منطقة جغرافية واسعة. الشركة عادةً بتستخدمه عشان توصل الـ LANs بتاعتها في مواقع مختلفة، زي مكتب القاهرة بيوصل مكتب دبي، أو الاتنين بيوصلوا منطقة كلاود معينة.</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>الإنترنت هو أكبر WAN موجود.</strong></p>
+<p>الـ Subnets موجودة لسببين: الأداء (<strong>performance</strong>)، والاحتواء (<strong>containment</strong>).</p>
+</blockquote>
+<h2>Routers vs. Switches</h2>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th><strong>Switch</strong></th>
+<th><strong>Router</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>النطاق</strong></td>
+<td>جوه شبكة واحدة</td>
+<td>بين شبكات مختلفة</td>
+</tr>
+<tr>
+<td><strong>بيوجّه لـ</strong></td>
+<td>عنوان هاردوير (<strong>MAC address</strong>)</td>
+<td>عنوان IP الوجهة</td>
+</tr>
+<tr>
+<td><strong>بيوصل</strong></td>
+<td>أجهزة الكمبيوتر، السيرفرات، والطابعات ببعض</td>
+<td>السويتشات، وبالتالي شبكات كاملة ببعض</td>
+</tr>
+<tr>
+<td><strong>بيشتغل على</strong></td>
+<td><strong>Layer 2</strong> — طبقة ربط البيانات (<strong>data link layer</strong>)</td>
+<td><strong>Layer 3</strong> — طبقة الشبكة (<strong>network layer</strong>)</td>
+</tr>
+<tr>
+<td><strong>بيفهم</strong></td>
+<td>عناوين MAC</td>
+<td>عناوين IP</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+نفس السلك، لكن سؤالين مختلفين: &quot;أي جهاز هنا؟&quot; (السويتش) مقابل &quot;أي شبكة بعد كده؟&quot; (الراوتر).</p>
+</blockquote>
+<h2>The Journey of One Packet</h2>
+<p><strong>السيناريو</strong>: <strong>Net1 Sys2</strong> عايز يبعت بيانات لـ <strong>Net3 Sys2</strong>، جهاز على شبكة مختلفة تمامًا، بينه وبينه ثلاث بوابات (<strong>gateways</strong>).</p>
+<p>بنية الشبكة:</p>
+<ul>
+<li><strong>Net1</strong>: فيها Sys1، Sys2، Sys3، متصلين بسويتش، وبعده Net1 Gateway.</li>
+<li><strong>Intermediate</strong>: gateway وسيط بين الشبكتين.</li>
+<li><strong>Net3</strong>: فيها Net3 Gateway، متصل بسويتش، وبعده Sys1، Sys2، Sys3.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+الحزمة (<strong>packet</strong>) بتعرف عنوان IP الوجهة. <strong>هي مش عارفة ولا عنوان MAC واحد على طول الطريق.</strong></p>
+<p>كل قفزة (<strong>hop</strong>) لازم تتحل (<strong>resolved</strong>) لوحدها، وده بالظبط اللي بروتوكول <strong>ARP</strong> بيعمله.</p>
+</blockquote>
+<h2>ARP: The Address Resolution Protocol</h2>
+<p><strong>ARP</strong> بيعمل إيه بالظبط: <strong>&quot;بيربط عنوان IP بعنوان MAC على الشبكة المحلية.&quot;</strong></p>
+<p><strong>الرابط (The Link)</strong>: بين Layer 3 وLayer 2</p>
+<p>البيانات بتتوجّه لعنوان IP، لكنها فيزيائيًا بتتبعت لعنوان MAC. الـ ARP هو الترجمة بين العالمين دول.</p>
+<p><strong>الطريقة (The Method)</strong>: اسأل الكل، مرة واحدة</p>
+<p>المرسل بيبث سؤال (<strong>broadcasts a question</strong>) لكل الشبكة المحلية. كل جهاز بيسمعه، لكن بس صاحب الـ IP ده هو اللي بيرد.</p>
+<p><strong>الذاكرة (The Memory)</strong>: الـ ARP Cache</p>
+<p>الإجابة بتتخزن في الذاكرة لفترة زمنية معينة، بحيث السؤال معتحتاجش يتسأل تاني لكل حزمة.</p>
+<blockquote>
+<p>[!WARNING]
+<strong>مفيش حاجة في ARP بتتحقق من الإجابة، أي جهاز يقدر يرد، وهيتم تصديقه.</strong></p>
+</blockquote>
+<h2>Hop 1: Getting Out of Net1</h2>
+<p>الخطوات اللي بتحصل لما <strong>Net1 Sys2</strong> يبدأ رحلته:</p>
+<ol>
+<li><strong>الوجهة موجودة على الشبكة دي؟</strong> → لأ. يبقى استخدم Net1 Gateway.</li>
+<li><strong>&quot;مين اللي هو Net1 Gateway؟&quot;</strong> (بث لكل حد على Net1).</li>
+<li>الـ gateway بيرد: &quot;أنا Net1 Gateway، ده الـ MAC بتاعي.&quot;</li>
+<li>اتفتكر الإجابة دي لفترة، خزّنها في الـ ARP cache.</li>
+<li>ابعت الحزمة لعنوان MAC بتاع Net1 Gateway.</li>
+</ol>
+<h2>The Middle Hops: The Same Question, Again</h2>
+<p>عند <strong>كل gateway</strong>، نفس السؤال بيتسأل: &quot;أنا عارف فين الوجهة دي؟&quot; لو لأ، وجّه للـ gateway اللي بعده، واعمل ARP لعنوان MAC بتاع القفزة الجاية.</p>
+<p><strong>قرار التوجيه (The Routing Decision)</strong>: كل gateway بيقرر يبعت الحزمة فين بناءً على إعداده، جدول التوجيه (<strong>routing table</strong>) بتاعه. لو مش عارف الوجهة، هو بيستخدم مسار افتراضي (<strong>default route</strong>).</p>
+<blockquote>
+<p>[!NOTE]
+<strong>التكرار ده مش غلطة.</strong></p>
+<p>دي عملية متكررة جدًا، سؤال، إجابة، تفكّر، توجيه، بتحصل بسرعة قريبة من سرعة الضوء، عند كل قفزة على حدة.</p>
+<p><strong>الحزمة أبدًا ما بتاخدش المسار كامل، هي بس بتتعلم الخطوة الجاية.</strong></p>
+</blockquote>
+<h2>Final Hop: Arriving at Net3</h2>
+<ol>
+<li><strong>أقدر أوصل Net3 Sys2 مباشرة؟</strong> → أيوه، هو على الشبكة دي.</li>
+<li><strong>&quot;مين اللي هو Net3 Sys2؟&quot;</strong> (بث على Net3).</li>
+<li>السيرفر بيرد: &quot;أنا Net3 Sys2.&quot;</li>
+<li>اتفتكر الإجابة لفترة.</li>
+<li>ابعت الحزمة لـ Net3 Sys2. <strong>تم التسليم.</strong></li>
+</ol>
+<h2>What ARP Actually Looks Like on the Wire</h2>
+<p>المخطط التالي بيوضح شكل حزم ARP الحقيقية اللي بتتبادل، كمية بسيطة جدًا من البيانات:</p>
+<p><strong>Address Resolution Protocol (Request)</strong></p>
+<table>
+<thead>
+<tr>
+<th>الحقل</th>
+<th>القيمة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Opcode</td>
+<td>request (0x0001)</td>
+</tr>
+<tr>
+<td>Sender MAC</td>
+<td>00:50:da:ca:0f:33</td>
+</tr>
+<tr>
+<td>Sender IP</td>
+<td>10.64.0.164</td>
+</tr>
+<tr>
+<td>Target MAC</td>
+<td>ff:ff:ff:ff:ff:ff</td>
+</tr>
+<tr>
+<td>Target IP</td>
+<td>10.64.0.1</td>
+</tr>
+</tbody></table>
+<p><strong>بمعنى</strong>: &quot;مين عنده 10.64.0.1؟ قول لـ 00:50:da:ca:0f:33.&quot; الـ Target MAC كله Fs، وده بالظبط السؤال اللي بيتسأل.</p>
+<p><strong>Address Resolution Protocol (Reply)</strong></p>
+<table>
+<thead>
+<tr>
+<th>الحقل</th>
+<th>القيمة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Opcode</td>
+<td>reply (0x0002)</td>
+</tr>
+<tr>
+<td>Sender MAC</td>
+<td>00:80:3e:4b:3e:ce</td>
+</tr>
+<tr>
+<td>Sender IP</td>
+<td>10.64.0.1</td>
+</tr>
+<tr>
+<td>Target MAC</td>
+<td>00:50:da:ca:0f:33</td>
+</tr>
+<tr>
+<td>Target IP</td>
+<td>10.64.0.164</td>
+</tr>
+</tbody></table>
+<p><strong>بمعنى</strong>: &quot;10.64.0.1 موجود عند 00:80:3e:4b:3e:ce.&quot; الإجابة دي بتروح مباشرة لـ ARP cache الجهاز اللي طلبها.</p>
+<blockquote>
+<p>[!WARNING]
+<strong>حزمتين بس، من غير أي مصادقة (authentication) من أي نوع، ده كل البروتوكول.</strong></p>
+</blockquote>
+<h2>Exercise: Look Inside Your Own ARP Cache</h2>
+<p><strong>المهمة</strong>: دوّر على الإنترنت عن &quot;how to see my ARP cache&quot;، وبعدين شغّل الأمر على جهازك بنفسك.</p>
+<pre><code>&gt; arp -a
+
+Interface: 10.64.0.164 --- 0x5
+  Internet Address    Physical Address    Type
+  10.64.0.1           00-80-3e-4b-3e-ce   dynamic
+  10.64.0.7           00-1c-42-9a-11-04   dynamic
+  10.64.0.255         ff-ff-ff-ff-ff-ff   static
+</code></pre>
+<p><strong>بعد كده جاوب</strong>:</p>
+<ul>
+<li>أي سجل ده الـ gateway بتاعك، وإزاي عرفت؟</li>
+<li>ليه بعض السجلات &quot;dynamic&quot; وواحد &quot;static&quot;؟</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+فكّر في الفرق كده: السجلات الـ <strong>dynamic</strong> اتعلمت من ARP requests/replies حقيقية وبتنتهي صلاحيتها بعد فترة، بينما السجل الـ <strong>static</strong> (زي عنوان البث <code>ff-ff-ff-ff-ff-ff</code>) ثابت ومعرّف مسبقًا، مش محتاج ARP يتحل أصلًا.</p>
+</blockquote>
+<h2>Packet Journey Diagram</h2>
+<p>المخطط التالي بيلخّص رحلة الحزمة الكاملة من Net1 Sys2 لحد Net3 Sys2، بما فيها عمليات الـ ARP اللي بتحصل عند كل قفزة:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Net1 Sys2&lt;br/&gt;Wants to Reach Net3 Sys2&quot;] --&gt; B[&quot;ARP: Who is Net1 Gateway?&lt;br/&gt;Reply Received, Cached&quot;]
+    B --&gt; C[&quot;Packet Sent to Net1 Gateway&quot;]
+    C --&gt; D[&quot;Intermediate Gateway&lt;br/&gt;Checks Routing Table, Forwards&quot;]
+    D --&gt; E[&quot;Net3 Gateway&lt;br/&gt;Destination is on This Network&quot;]
+    E --&gt; F[&quot;ARP: Who is Net3 Sys2?&lt;br/&gt;Reply Received, Cached&quot;]
+    F --&gt; G[&quot;Packet Delivered to Net3 Sys2&quot;]
+</code></pre>
+<p>والمخطط التالي بيوضح الفرق بين مسار السويتش (داخل شبكة واحدة) ومسار الراوتر (بين شبكات):</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph SwitchPath[&quot;Switch: Inside One Network&quot;]
+        direction LR
+        S1[&quot;Device A&quot;] --&gt;|&quot;Forwards to MAC Address&lt;br/&gt;Layer 2&quot;| S2[&quot;Device B&lt;br/&gt;Same Network&quot;]
+    end
+    subgraph RouterPath[&quot;Router: Between Networks&quot;]
+        direction LR
+        R1[&quot;Network A&quot;] --&gt;|&quot;Forwards to IP Address&lt;br/&gt;Layer 3&quot;| R2[&quot;Network B&quot;]
+    end
+</code></pre>
+<h2>Career Connection</h2>
+<p>فهم LAN، WAN، والـ ARP له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>SOC</strong>، تحليل حركة مرور ARP غير الطبيعية أساسي لاكتشاف هجمات زي <strong>ARP Poisoning</strong> اللي درسناها بالتفصيل قبل كده.</li>
+<li>في مجال <strong>Network Engineering</strong>، فهم الفرق الدقيق بين دور الراوتر (Layer 3) والسويتش (Layer 2) أساس تصميم أي بنية شبكة.</li>
+<li>في مجال <strong>Digital Forensics</strong>، فحص الـ ARP cache على جهاز معين يقدر يكشف أجهزة تواصلت معه مؤخرًا، وده مفيد في التحقيقات.</li>
+<li>في مجال <strong>Pentesting</strong>، استغلال غياب المصادقة في ARP هو أساس تقنيات زي الـ Man-in-the-Middle داخل الشبكة المحلية.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>LAN (Local Area Network)</strong></td>
+<td>شبكة محلية تغطي موقعًا واحدًا، كمكتب أو مبنى.</td>
+</tr>
+<tr>
+<td><strong>WAN (Wide Area Network)</strong></td>
+<td>شبكة تغطي منطقة جغرافية واسعة، تربط بين مواقع متعددة.</td>
+</tr>
+<tr>
+<td><strong>Subnet</strong></td>
+<td>قطعة أصغر من الشبكة تُستخدم لتحسين الأداء والاحتواء.</td>
+</tr>
+<tr>
+<td><strong>Switch</strong></td>
+<td>جهاز يوجّه حركة المرور داخل شبكة واحدة بناءً على عنوان MAC.</td>
+</tr>
+<tr>
+<td><strong>Router</strong></td>
+<td>جهاز يوجّه حركة المرور بين شبكات مختلفة بناءً على عنوان IP.</td>
+</tr>
+<tr>
+<td><strong>Gateway</strong></td>
+<td>نقطة الخروج من شبكة معينة نحو شبكة أخرى.</td>
+</tr>
+<tr>
+<td><strong>Routing Table</strong></td>
+<td>جدول يستخدمه الراوتر لتحديد أين يوجّه حركة المرور.</td>
+</tr>
+<tr>
+<td><strong>ARP (Address Resolution Protocol)</strong></td>
+<td>بروتوكول يربط عنوان IP بعنوان MAC على الشبكة المحلية.</td>
+</tr>
+<tr>
+<td><strong>ARP Cache</strong></td>
+<td>ذاكرة مؤقتة تخزن إجابات ARP السابقة لتجنب تكرار السؤال.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>LAN</strong> يغطي موقعًا واحدًا وممكن يتكون من عدة <strong>subnets</strong>، بينما <strong>WAN</strong> يغطي مناطق جغرافية واسعة، والإنترنت هو أكبر WAN موجود.</li>
+<li><strong>Switch</strong> بيوجّه لعنوان MAC داخل شبكة واحدة (Layer 2)، بينما <strong>Router</strong> بيوجّه لعنوان IP بين شبكات مختلفة (Layer 3).</li>
+<li>الحزمة بتعرف عنوان IP الوجهة النهائية بس، لكنها مش عارفة أي عنوان MAC على طول الطريق، كل قفزة لازم تتحل لوحدها.</li>
+<li><strong>ARP</strong> بيربط عنوان IP بعنوان MAC عن طريق بث سؤال لكل الشبكة المحلية، والإجابة بتتخزن مؤقتًا في <strong>ARP Cache</strong>.</li>
+<li>في كل hop على طول رحلة الحزمة، نفس العملية بتتكرر: هل الوجهة هنا؟ لو لأ، وجّه للـ gateway التالي واعمل ARP لعنوانه.</li>
+<li>بروتوكول ARP <strong>معندوش أي مصادقة مدمجة</strong>، أي جهاز يقدر يرد على سؤال ARP وهيتم تصديقه، وده الأساس اللي هجمات زي ARP Poisoning بتستغله.</li>
+<li>تقدر تفحص الـ ARP cache بتاعك بنفسك باستخدام أمر <code>arp -a</code>.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Networking: LAN, WAN, Routers, Switches, and ARP</td>
+<td>Beginner</td>
+<td>~28 min</td>
+<td>Basic understanding of IP addresses and MAC addresses</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+You will understand the difference between a LAN and a WAN and the fundamental difference between a router and a switch. You will trace the complete journey of a real data packet across multiple networks until it reaches its destination, and understand in detail how the ARP protocol lets that packet find its way to a device it has never met before.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Distinguish between <strong>LAN (Local Area Network)</strong> and <strong>WAN (Wide Area Network)</strong>, and explain the role of subnets.</li>
+<li>Compare a <strong>Switch</strong> and a <strong>Router</strong> in terms of what they forward to, what they connect, and which layer they operate at.</li>
+<li>Trace the complete journey of a single packet across multiple networks, hop by hop.</li>
+<li>Define <strong>ARP (Address Resolution Protocol)</strong> and explain how it maps an IP address to a MAC address.</li>
+<li>Read a real ARP request/reply exchange at the packet level.</li>
+<li>Explain why ARP has no built-in authentication, and how to inspect your own ARP cache.</li>
+</ul>
+
+<h2>LAN and WAN</h2>
+<p><strong>LAN — Local Area Network</strong></p>
+<p>A single location: an office, a floor, a building.</p>
+<p>A LAN can be built from several smaller networks connected together, which makes it more efficient and much easier to manage. These smaller pieces are called <strong>subnets</strong>; multiple subnets connect together to form the LAN.</p>
+<blockquote>
+<p>[!NOTE]
+Almost everything in this course happens inside a LAN.</p>
+</blockquote>
+<p><strong>WAN — Wide Area Network</strong></p>
+<p>Many locations: a city, a country, a continent.</p>
+<p>A WAN covers a wide geographic area. A company usually uses it to connect its LANs in different locations, such as the Cairo office connecting to the Dubai office, or both of them connecting to a specific cloud region.</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>The Internet is the largest WAN in existence.</strong></p>
+<p>Subnets exist for two reasons: <strong>performance</strong> and <strong>containment</strong>.</p>
+</blockquote>
+<h2>Routers vs. Switches</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th><strong>Switch</strong></th>
+<th><strong>Router</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Scope</strong></td>
+<td>Within a single network</td>
+<td>Between different networks</td>
+</tr>
+<tr>
+<td><strong>Forwards to</strong></td>
+<td>A hardware address (<strong>MAC address</strong>)</td>
+<td>The destination IP address</td>
+</tr>
+<tr>
+<td><strong>Connects</strong></td>
+<td>Computers, servers, and printers to each other</td>
+<td>Switches, and therefore entire networks, to each other</td>
+</tr>
+<tr>
+<td><strong>Operates at</strong></td>
+<td><strong>Layer 2</strong> — the <strong>data link layer</strong></td>
+<td><strong>Layer 3</strong> — the <strong>network layer</strong></td>
+</tr>
+<tr>
+<td><strong>Understands</strong></td>
+<td>MAC addresses</td>
+<td>IP addresses</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Same wire, but two different questions: &quot;Which device here?&quot; (the switch) versus &quot;Which network next?&quot; (the router).</p>
+</blockquote>
+<h2>The Journey of One Packet</h2>
+<p><strong>The scenario</strong>: <strong>Net1 Sys2</strong> wants to send data to <strong>Net3 Sys2</strong>, a device on a completely different network, with three <strong>gateways</strong> between them.</p>
+<p>The network layout:</p>
+<ul>
+<li><strong>Net1</strong>: contains Sys1, Sys2, and Sys3, connected to a switch, followed by the Net1 Gateway.</li>
+<li><strong>Intermediate</strong>: an intermediate gateway between the two networks.</li>
+<li><strong>Net3</strong>: contains the Net3 Gateway, connected to a switch, followed by Sys1, Sys2, and Sys3.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+The <strong>packet</strong> knows the destination IP address. <strong>It doesn&#39;t know a single MAC address along the way.</strong></p>
+<p>Each <strong>hop</strong> has to be <strong>resolved</strong> on its own, and that is exactly what the <strong>ARP</strong> protocol does.</p>
+</blockquote>
+<h2>ARP: The Address Resolution Protocol</h2>
+<p>What exactly does <strong>ARP</strong> do: <strong>&quot;It maps an IP address to a MAC address on the local network.&quot;</strong></p>
+<p><strong>The Link</strong>: between Layer 3 and Layer 2</p>
+<p>Data is addressed to an IP address, but it is physically sent to a MAC address. ARP is the translation between these two worlds.</p>
+<p><strong>The Method</strong>: ask everyone, once</p>
+<p>The sender <strong>broadcasts a question</strong> to the entire local network. Every device hears it, but only the owner of that IP replies.</p>
+<p><strong>The Memory</strong>: the ARP Cache</p>
+<p>The answer is stored in memory for a certain period of time, so the question doesn&#39;t need to be asked again for every packet.</p>
+<blockquote>
+<p>[!WARNING]
+<strong>Nothing in ARP verifies the answer. Any device can reply, and it will be believed.</strong></p>
+</blockquote>
+<h2>Hop 1: Getting Out of Net1</h2>
+<p>The steps that happen when <strong>Net1 Sys2</strong> starts its journey:</p>
+<ol>
+<li><strong>Is the destination on this network?</strong> → No. So use the Net1 Gateway.</li>
+<li><strong>&quot;Who is the Net1 Gateway?&quot;</strong> (broadcast to everyone on Net1).</li>
+<li>The gateway replies: &quot;I&#39;m the Net1 Gateway, here&#39;s my MAC.&quot;</li>
+<li>Remember this answer for a while: store it in the ARP cache.</li>
+<li>Send the packet to the Net1 Gateway&#39;s MAC address.</li>
+</ol>
+<h2>The Middle Hops: The Same Question, Again</h2>
+<p>At <strong>every gateway</strong>, the same question is asked: &quot;Do I know where this destination is?&quot; If not, forward to the next gateway, and ARP for the MAC address of the next hop.</p>
+<p><strong>The Routing Decision</strong>: each gateway decides where to send the packet based on its configuration, its <strong>routing table</strong>. If it doesn&#39;t know the destination, it uses a <strong>default route</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+<strong>This repetition isn&#39;t a mistake.</strong></p>
+<p>It&#39;s a highly repetitive process (question, answer, remember, forward) that happens at close to the speed of light, at each hop separately.</p>
+<p><strong>The packet never takes the whole path at once; it only learns the next step.</strong></p>
+</blockquote>
+<h2>Final Hop: Arriving at Net3</h2>
+<ol>
+<li><strong>Can I reach Net3 Sys2 directly?</strong> → Yes, it&#39;s on this network.</li>
+<li><strong>&quot;Who is Net3 Sys2?&quot;</strong> (broadcast on Net3).</li>
+<li>The server replies: &quot;I&#39;m Net3 Sys2.&quot;</li>
+<li>Remember the answer for a while.</li>
+<li>Send the packet to Net3 Sys2. <strong>Delivered.</strong></li>
+</ol>
+<h2>What ARP Actually Looks Like on the Wire</h2>
+<p>The following shows what the real ARP packets being exchanged look like, a very small amount of data:</p>
+<p><strong>Address Resolution Protocol (Request)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Opcode</td>
+<td>request (0x0001)</td>
+</tr>
+<tr>
+<td>Sender MAC</td>
+<td>00:50:da:ca:0f:33</td>
+</tr>
+<tr>
+<td>Sender IP</td>
+<td>10.64.0.164</td>
+</tr>
+<tr>
+<td>Target MAC</td>
+<td>ff:ff:ff:ff:ff:ff</td>
+</tr>
+<tr>
+<td>Target IP</td>
+<td>10.64.0.1</td>
+</tr>
+</tbody></table>
+<p><strong>Meaning</strong>: &quot;Who has 10.64.0.1? Tell 00:50:da:ca:0f:33.&quot; The Target MAC is all Fs, and that is exactly the question being asked.</p>
+<p><strong>Address Resolution Protocol (Reply)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Opcode</td>
+<td>reply (0x0002)</td>
+</tr>
+<tr>
+<td>Sender MAC</td>
+<td>00:80:3e:4b:3e:ce</td>
+</tr>
+<tr>
+<td>Sender IP</td>
+<td>10.64.0.1</td>
+</tr>
+<tr>
+<td>Target MAC</td>
+<td>00:50:da:ca:0f:33</td>
+</tr>
+<tr>
+<td>Target IP</td>
+<td>10.64.0.164</td>
+</tr>
+</tbody></table>
+<p><strong>Meaning</strong>: &quot;10.64.0.1 is at 00:80:3e:4b:3e:ce.&quot; This answer goes straight into the ARP cache of the device that asked for it.</p>
+<blockquote>
+<p>[!WARNING]
+<strong>Just two packets, with no authentication of any kind. That&#39;s the entire protocol.</strong></p>
+</blockquote>
+<h2>Exercise: Look Inside Your Own ARP Cache</h2>
+<p><strong>The task</strong>: Search online for &quot;how to see my ARP cache,&quot; and then run the command on your own machine.</p>
+<pre><code>&gt; arp -a
+
+Interface: 10.64.0.164 --- 0x5
+  Internet Address    Physical Address    Type
+  10.64.0.1           00-80-3e-4b-3e-ce   dynamic
+  10.64.0.7           00-1c-42-9a-11-04   dynamic
+  10.64.0.255         ff-ff-ff-ff-ff-ff   static
+</code></pre>
+<p><strong>Then answer</strong>:</p>
+<ul>
+<li>Which entry is your gateway, and how did you know?</li>
+<li>Why are some entries &quot;dynamic&quot; and one &quot;static&quot;?</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Think about the difference like this: the <strong>dynamic</strong> entries were learned from real ARP requests/replies and expire after a while, while the <strong>static</strong> entry (such as the broadcast address <code>ff-ff-ff-ff-ff-ff</code>) is fixed and predefined, so it doesn&#39;t need ARP to resolve it at all.</p>
+</blockquote>
+<h2>Packet Journey Diagram</h2>
+<p>The following diagram summarizes the packet&#39;s complete journey from Net1 Sys2 to Net3 Sys2, including the ARP operations that happen at each hop:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Net1 Sys2&lt;br/&gt;Wants to Reach Net3 Sys2&quot;] --&gt; B[&quot;ARP: Who is Net1 Gateway?&lt;br/&gt;Reply Received, Cached&quot;]
+    B --&gt; C[&quot;Packet Sent to Net1 Gateway&quot;]
+    C --&gt; D[&quot;Intermediate Gateway&lt;br/&gt;Checks Routing Table, Forwards&quot;]
+    D --&gt; E[&quot;Net3 Gateway&lt;br/&gt;Destination is on This Network&quot;]
+    E --&gt; F[&quot;ARP: Who is Net3 Sys2?&lt;br/&gt;Reply Received, Cached&quot;]
+    F --&gt; G[&quot;Packet Delivered to Net3 Sys2&quot;]
+</code></pre>
+<p>The following diagram shows the difference between the switch path (inside one network) and the router path (between networks):</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph SwitchPath[&quot;Switch: Inside One Network&quot;]
+        direction LR
+        S1[&quot;Device A&quot;] --&gt;|&quot;Forwards to MAC Address&lt;br/&gt;Layer 2&quot;| S2[&quot;Device B&lt;br/&gt;Same Network&quot;]
+    end
+    subgraph RouterPath[&quot;Router: Between Networks&quot;]
+        direction LR
+        R1[&quot;Network A&quot;] --&gt;|&quot;Forwards to IP Address&lt;br/&gt;Layer 3&quot;| R2[&quot;Network B&quot;]
+    end
+</code></pre>
+<h2>Career Connection</h2>
+<p>Understanding LAN, WAN, and ARP has direct applications in several career paths:</p>
+<ul>
+<li>In the <strong>SOC</strong>, analyzing abnormal ARP traffic is essential for detecting attacks such as <strong>ARP Poisoning</strong>, which we studied in detail earlier.</li>
+<li>In <strong>Network Engineering</strong>, understanding the precise difference between the role of the router (Layer 3) and the switch (Layer 2) is the foundation of designing any network infrastructure.</li>
+<li>In <strong>Digital Forensics</strong>, examining the ARP cache on a specific machine can reveal devices that recently communicated with it, which is useful in investigations.</li>
+<li>In <strong>Pentesting</strong>, exploiting the lack of authentication in ARP is the basis of techniques such as Man-in-the-Middle inside the local network.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>LAN (Local Area Network)</strong></td>
+<td>A local network covering a single location, such as an office or a building.</td>
+</tr>
+<tr>
+<td><strong>WAN (Wide Area Network)</strong></td>
+<td>A network covering a wide geographic area, connecting multiple locations.</td>
+</tr>
+<tr>
+<td><strong>Subnet</strong></td>
+<td>A smaller piece of the network used to improve performance and containment.</td>
+</tr>
+<tr>
+<td><strong>Switch</strong></td>
+<td>A device that forwards traffic within a single network based on the MAC address.</td>
+</tr>
+<tr>
+<td><strong>Router</strong></td>
+<td>A device that forwards traffic between different networks based on the IP address.</td>
+</tr>
+<tr>
+<td><strong>Gateway</strong></td>
+<td>The exit point from a specific network toward another network.</td>
+</tr>
+<tr>
+<td><strong>Routing Table</strong></td>
+<td>A table the router uses to decide where to forward traffic.</td>
+</tr>
+<tr>
+<td><strong>ARP (Address Resolution Protocol)</strong></td>
+<td>A protocol that maps an IP address to a MAC address on the local network.</td>
+</tr>
+<tr>
+<td><strong>ARP Cache</strong></td>
+<td>Temporary memory that stores previous ARP answers to avoid asking the question again.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>A <strong>LAN</strong> covers a single location and can be made up of several <strong>subnets</strong>, while a <strong>WAN</strong> covers wide geographic areas, and the Internet is the largest WAN in existence.</li>
+<li>A <strong>Switch</strong> forwards to a MAC address within a single network (Layer 2), while a <strong>Router</strong> forwards to an IP address between different networks (Layer 3).</li>
+<li>The packet only knows the final destination&#39;s IP address; it doesn&#39;t know any MAC address along the way, so each hop has to be resolved on its own.</li>
+<li><strong>ARP</strong> maps an IP address to a MAC address by broadcasting a question to the entire local network, and the answer is cached temporarily in the <strong>ARP Cache</strong>.</li>
+<li>At every hop along the packet&#39;s journey, the same process repeats: Is the destination here? If not, forward to the next gateway and ARP for its address.</li>
+<li>The ARP protocol <strong>has no built-in authentication</strong>: any device can answer an ARP question and it will be believed, and this is the foundation that attacks such as ARP Poisoning exploit.</li>
+<li>You can inspect your own ARP cache using the <code>arp -a</code> command.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/subnetting-and-cidr/"><small>Previous</small>Subnetting &amp; CIDR</a>
+        <a class="next" href="notes/pre-security/diagnostic-tools-ping-and-traceroute/"><small>Next</small>Diagnostic Tools — Ping &amp; Traceroute</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

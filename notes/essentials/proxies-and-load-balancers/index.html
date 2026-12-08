@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proxies &amp; Load Balancers | Cybersecurity Essentials | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand what a proxy is and why companies buy one, the difference between a forward and a reverse proxy, how to tell a firewall, a proxy, and a…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/essentials/proxies-and-load-balancers/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/essentials/proxies-and-load-balancers/">
+<meta property="og:title" content="Proxies &amp; Load Balancers | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand what a proxy is and why companies buy one, the difference between a forward and a reverse proxy, how to tell a firewall, a proxy, and a…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/essentials/proxies-and-load-balancers.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Proxies &amp; Load Balancers, a Cybersecurity Essentials note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Proxies & Load Balancers","description":"You'll understand what a proxy is and why companies buy one, the difference between a forward and a reverse proxy, how to tell a firewall, a proxy, and a…","url":"https://ammaryasser28.github.io/notes/essentials/proxies-and-load-balancers/","image":"https://ammaryasser28.github.io/og/essentials/proxies-and-load-balancers.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Cybersecurity Essentials","url":"https://ammaryasser28.github.io/?t=essentials"},"dateModified":"2026-12-04","datePublished":"2026-11-15"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Essentials","item":"https://ammaryasser28.github.io/?t=essentials"},{"@type":"ListItem","position":3,"name":"Proxies & Load Balancers","item":"https://ammaryasser28.github.io/notes/essentials/proxies-and-load-balancers/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="essentials">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=essentials">Cybersecurity Essentials</a></li><li aria-current="page">Proxies &amp; Load Balancers</li></ol></nav>
+      <header class="note-head"><h1>Proxies &amp; Load Balancers</h1>
+        <p class="meta">Cybersecurity Essentials · Network Security Architecture · Note 11 of 55 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Proxies and Load Balancers</td>
+<td>Beginner</td>
+<td>~15 min</td>
+<td>Firewalls and Network Placement</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم إيه هو الـ proxy وليه الشركات بتشتريه، وإيه الفرق بين forward وreverse proxy، وإزاي تفرّق بين الـ firewall والـ proxy والـ WAF، وإزاي الـ load balancer بيحل مشكلة الـ single point of failure وبيدي الـ availability والـ scalability والأمان في نفس الوقت.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define a <strong>proxy server</strong> and list the four reasons companies deploy one.</li>
+<li>Differentiate between <strong>forward</strong>, <strong>reverse</strong>, <strong>elite (high-anonymity)</strong>, and <strong>transparent</strong> proxies.</li>
+<li>Compare a <strong>firewall</strong>, a <strong>proxy</strong>, and a <strong>WAF</strong> across layer, protection target, function, and visibility into web content.</li>
+<li>Explain the problem a <strong>load balancer</strong> solves and its three benefits: availability, scalability, and security.</li>
+<li>Name the common load balancing algorithms and explain how health checks work.</li>
+<li>Explain why a proxy or load balancer in front of a web server affects what the server logs show.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#types-of-proxies">Types of Proxies</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#proxy-versus-firewall-versus-waf">Proxy Versus Firewall Versus WAF</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#load-balancer">Load Balancer</a><ul>
+<li><a href="notes/essentials/proxies-and-load-balancers/#the-problem-it-solves">The Problem It Solves</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#how-it-works">How It Works</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#three-benefits">Three Benefits</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#common-algorithms">Common Algorithms</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#logging-considerations">Logging Considerations</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#summary">Summary</a></li>
+</ul>
+<h2>Proxy Servers</h2>
+<h3>What a Proxy Is</h3>
+<p>الـ <strong>proxy</strong> هو <strong>وسيط (intermediary)</strong> بيقعد بين الـ client وسيرفر الوجهة.</p>
+<pre><code class="language-text">You  -&gt;  Proxy  -&gt;  Destination
+</code></pre>
+<p>والرد بيرجع <strong>بنفس الطريقة</strong>. بعض المتخصصين بيصنّفوه كنوع من الـ firewalls (وبيتسمى كمان <strong>application gateway</strong>).</p>
+<h3>Why Companies Buy Them</h3>
+<table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Anonymity</strong></td>
+<td>الوجهة بتشوف IP الـ proxy، مش IP بتاعك</td>
+</tr>
+<tr>
+<td><strong>Access control</strong></td>
+<td>حجب مواقع أو فئات محتوى معينة</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>تخزين المحتوى المطلوب كتير لتوفير bandwidth وتسريع الوصول</td>
+</tr>
+<tr>
+<td><strong>Filtering and monitoring</strong></td>
+<td>فحص الـ traffic لأغراض الأمان والامتثال</td>
+</tr>
+<tr>
+<td><strong>Visibility</strong></td>
+<td>الـ logs بتوضح أنهي URLs الموظفين بيدخلوا عليها، فالـ SOC يقدر <strong>يكتشف نشاط ويب مشبوه</strong> (زي اتصالات بـ domains ضارة أو جديدة التسجيل)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Employee&quot;] --&gt; B[&quot;Proxy: filter, cache, hide identity, log URLs&quot;]
+    B --&gt; C[&quot;Destination server&quot;]
+    C --&gt; B
+    B --&gt; A
+    B --&gt; D[&quot;Proxy logs: which URLs employees access&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+The visibility point is exactly what Network and Authentication Logs uses in practice: a proxy log is how an analyst finds the URL and the user behind a suspicious download, which started the five-log mini-investigation in that file.</p>
+</blockquote>
+<h2>Types of Proxies</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Forward proxy</strong></td>
+<td>بيقعد <strong>قدام الـ client</strong>. بيتستخدم للـ anonymity والـ filtering وتخطي القيود. <strong>ده اللي معظم الناس بتقصده بكلمة &quot;proxy&quot;</strong></td>
+</tr>
+<tr>
+<td><strong>Reverse proxy</strong></td>
+<td>بيقعد <strong>قدام الـ server</strong>. الـ clients <strong>مابيعرفوش أنهي backend بيوصلوله</strong>. بيتستخدم لـ load balancing وSSL termination وcaching وحماية DDoS. أمثلة: <strong>Nginx</strong> و<strong>HAProxy</strong></td>
+</tr>
+<tr>
+<td><strong>Elite (high-anonymity) proxy</strong></td>
+<td>بيخبّي IP بتاعك و<strong>مابيكشفش إنه proxy أصلاً</strong></td>
+</tr>
+<tr>
+<td><strong>Transparent proxy</strong></td>
+<td>بيعترض الـ traffic <strong>من غير ما الـ client يتظبط</strong>، وبيتستخدم كتير للفلترة في المؤسسات وشبكات Wi-Fi العامة</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Forward[&quot;Forward proxy: protects and serves users&quot;]
+        A[&quot;Clients&quot;] --&gt; B[&quot;Forward proxy&quot;] --&gt; C[&quot;Internet&quot;]
+    end
+    subgraph Reverse[&quot;Reverse proxy: protects and serves servers&quot;]
+        D[&quot;Internet&quot;] --&gt; E[&quot;Reverse proxy&quot;] --&gt; F[&quot;Backend servers&quot;]
+    end
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Easy way to remember: a forward proxy hides and controls the clients, a reverse proxy hides and protects the servers. The same word, opposite sides of the connection.</p>
+</blockquote>
+<h2>Proxy Versus Firewall Versus WAF</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Firewall</th>
+<th>Proxy</th>
+<th>WAF</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Works at</strong></td>
+<td>طبقات الشبكة والـ transport (IPs وports)؛ الـ NGFWs بتطلع أعلى</td>
+<td>طبقة الـ application، <strong>نيابة عن الـ clients أو الـ servers</strong></td>
+<td>طبقة الـ application (HTTP/HTTPS)</td>
+</tr>
+<tr>
+<td><strong>Protects</strong></td>
+<td>الشبكة</td>
+<td>المستخدمين (forward) أو السيرفرات (reverse)</td>
+<td>تطبيقات الويب</td>
+</tr>
+<tr>
+<td><strong>Typical function</strong></td>
+<td>السماح بالاتصالات أو حجبها</td>
+<td>فلترة، caching، إخفاء الهوية، تسجيل الـ URLs</td>
+<td>حجب SQL injection وXSS وهجمات الويب التانية</td>
+</tr>
+<tr>
+<td><strong>Sees web content?</strong></td>
+<td>الـ firewalls الأساسية: <strong>لأ</strong></td>
+<td><strong>آه، لـ HTTP</strong></td>
+<td><strong>آه، بعمق</strong></td>
+</tr>
+</tbody></table>
+<p><strong>مكمّلين لبعض، مش بدائل.</strong> الـ firewall هيسمح بـ port 443 بكل رضا، والـ <strong>WAF هو اللي بيفحص اللي بيعدّي جواه.</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Request on port 443&quot;] --&gt; B[&quot;Firewall: allows the connection&quot;]
+    B --&gt; C[&quot;Proxy: filters, caches, logs the URL&quot;]
+    C --&gt; D[&quot;WAF: inspects the HTTP content for SQL injection, XSS&quot;]
+    D --&gt; E[&quot;Web application&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+This table restates, from the device point of view, the layer distinction covered in full in the WAF file. The key sentence is the same: the firewall decides whether the connection is allowed, the WAF decides whether the request inside it is safe.</p>
+</blockquote>
+<h2>Load Balancer</h2>
+<h3>The Problem It Solves</h3>
+<p><strong>مع سيرفر واحد</strong>، الـ traffic ممكن <strong>يحمّل عليه زيادة</strong> أو يخليه <strong>single point of failure</strong>.</p>
+<h3>How It Works</h3>
+<p>الـ <strong>load balancer</strong> بيقعد <strong>قدام عدة سيرفرات</strong> وبيوزّع الـ traffic الوارد عليهم، بحيث <strong>مفيش سيرفر واحد يتحمل فوق طاقته</strong>. المستخدمين بيتصلوا بـ <strong>IP عام واحد أو domain واحد</strong>، والـ load balancer بيوزّع على السيرفرات الخلفية.</p>
+<p>مثال على التوزيع: User A وB وC بيبعتوا requests للـ load balancer، وهو بيوزعها على Server 1 (حمل 30%) وServer 2 (35%) وServer 3 (35%)، وكلهم healthy.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;User A&quot;] --&gt; D[&quot;Load balancer: one public IP or domain&quot;]
+    B[&quot;User B&quot;] --&gt; D
+    C[&quot;User C&quot;] --&gt; D
+    D --&gt; E[&quot;Server 1: healthy, 30% load&quot;]
+    D --&gt; F[&quot;Server 2: healthy, 35% load&quot;]
+    D --&gt; G[&quot;Server 3: healthy, 35% load&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Many load balancers, such as F5 BIG-IP, also offer WAF and traffic inspection features. A load balancer is therefore often both a traffic distributor and a security control, which is why it appears as one box in the defense-in-depth stack.</p>
+</blockquote>
+<h3>Three Benefits</h3>
+<table>
+<thead>
+<tr>
+<th>Benefit</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Availability</strong></td>
+<td>لو سيرفر فشل، الـ traffic بيروح للسيرفرات <strong>السليمة</strong> (عن طريق <strong>health checks</strong>)</td>
+</tr>
+<tr>
+<td><strong>Scalability</strong></td>
+<td>ضيف سيرفرات للتعامل مع النمو</td>
+</tr>
+<tr>
+<td><strong>Security</strong></td>
+<td>بيخبّي السيرفرات الخلفية، وبيعمل <strong>SSL termination</strong>، وبيمتص <strong>DDoS traffic</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Health check on every backend server&quot;] --&gt; B{&quot;Server healthy?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Keeps receiving traffic&quot;]
+    B --&gt;|&quot;No&quot;| D[&quot;Removed from rotation: traffic goes to healthy servers&quot;]
+</code></pre>
+<h3>Common Algorithms</h3>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>How It Distributes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Round robin</strong></td>
+<td>الطلبات بتتوزع على السيرفرات <strong>بالدور</strong></td>
+</tr>
+<tr>
+<td><strong>Least connections</strong></td>
+<td>الطلب الجديد بيروح للسيرفر <strong>اللي عنده أقل اتصالات نشطة</strong></td>
+</tr>
+<tr>
+<td><strong>IP hash</strong></td>
+<td>الـ IP بتاع الـ client بيحدد السيرفر، فنفس الـ client بيوصل لنفس السيرفر</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+IP hash is the algorithm to remember when a question mentions keeping one user on one server, for example so a session is not lost. Round robin and least connections spread load but do not guarantee that.</p>
+</blockquote>
+<h2>Logging Considerations</h2>
+<p>لما <strong>reverse proxy أو load balancer</strong> يكون قدام السيرفر، الـ web server log ممكن <strong>يوري IP الـ proxy نفسه</strong> كـ client، مش الزائر الحقيقي. الـ <strong>SSL termination</strong> كمان معناه إن فك التشفير بيحصل عند الـ proxy، وده ممكن يغيّر أنهي جهاز بيشوف المحتوى.</p>
+<blockquote>
+<p>[!WARNING]
+The real client IP is only recoverable if the X-Forwarded-For header is configured and logged. This is the same issue covered in Core Log Types and Web Server Logs, and it matters for security: blocking the &quot;client IP&quot; in a log that only shows the load balancer would block your own traffic.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+SSL termination also connects to a limit from the WAF file: a WAF cannot inspect encrypted traffic unless it sits where traffic is decrypted. A reverse proxy or load balancer that terminates TLS is often exactly that place.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Uses proxy logs to trace user web activity, and must account for load balancers hiding the real client IP</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Identifies reverse proxies and load balancers during reconnaissance, since they shape what is actually exposed</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Web filtering and logging policies for employee browsing are common compliance and acceptable-use requirements</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud load balancers and CDNs are managed reverse proxies, with the same availability, SSL termination, and DDoS benefits</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Proxy</td>
+<td>An intermediary between a client and a destination server</td>
+</tr>
+<tr>
+<td>Application Gateway</td>
+<td>Another name for a proxy classified as a type of firewall</td>
+</tr>
+<tr>
+<td>Forward Proxy</td>
+<td>A proxy in front of clients, used for anonymity, filtering, and bypassing restrictions</td>
+</tr>
+<tr>
+<td>Reverse Proxy</td>
+<td>A proxy in front of servers, hiding the backend and providing load balancing, SSL termination, caching, and DDoS protection</td>
+</tr>
+<tr>
+<td>Elite Proxy</td>
+<td>A high-anonymity proxy that hides the client IP and does not reveal that it is a proxy</td>
+</tr>
+<tr>
+<td>Transparent Proxy</td>
+<td>A proxy that intercepts traffic without client configuration</td>
+</tr>
+<tr>
+<td>Load Balancer</td>
+<td>A device distributing incoming traffic across multiple servers</td>
+</tr>
+<tr>
+<td>Health Check</td>
+<td>A periodic test used to detect failed servers and remove them from rotation</td>
+</tr>
+<tr>
+<td>SSL Termination</td>
+<td>Decrypting TLS traffic at an intermediary instead of at the backend server</td>
+</tr>
+<tr>
+<td>Round Robin</td>
+<td>A load balancing algorithm distributing requests in turn</td>
+</tr>
+<tr>
+<td>Least Connections</td>
+<td>A load balancing algorithm sending requests to the server with the fewest active connections</td>
+</tr>
+<tr>
+<td>IP Hash</td>
+<td>A load balancing algorithm choosing the server based on the client IP</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A proxy is an intermediary between client and destination:</strong> وبيتشترى لـ anonymity وaccess control وcaching وfiltering وvisibility.</li>
+<li><strong>Forward proxies sit in front of clients, reverse proxies in front of servers.</strong></li>
+<li><strong>Elite and transparent proxies are variations:</strong> الأول بيخبّي إنه proxy، والتاني بيعترض من غير إعداد على الـ client.</li>
+<li><strong>Firewall, proxy, and WAF are complementary, not interchangeable:</strong> firewall للاتصال، proxy للتحكم والتسجيل، وWAF لمحتوى الويب.</li>
+<li><strong>A load balancer removes the single point of failure:</strong> بيوزّع على عدة سيرفرات من IP أو domain واحد.</li>
+<li><strong>It gives availability, scalability, and security:</strong> health checks وإضافة سيرفرات وSSL termination وامتصاص DDoS.</li>
+<li><strong>Three algorithms to know:</strong> round robin وleast connections وIP hash.</li>
+<li><strong>Proxies and load balancers change what logs show:</strong> لازم X-Forwarded-For عشان تعرف الـ IP الحقيقي.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Proxies and Load Balancers</td>
+<td>Beginner</td>
+<td>~15 min</td>
+<td>Firewalls and Network Placement</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br>You&#39;ll understand what a proxy is and why companies buy one, the difference between a forward and a reverse proxy, how to tell a firewall, a proxy, and a WAF apart, and how a load balancer solves the single point of failure problem while providing availability, scalability, and security at the same time.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Define a <strong>proxy server</strong> and list the four reasons companies deploy one.</li>
+<li>Differentiate between <strong>forward</strong>, <strong>reverse</strong>, <strong>elite (high-anonymity)</strong>, and <strong>transparent</strong> proxies.</li>
+<li>Compare a <strong>firewall</strong>, a <strong>proxy</strong>, and a <strong>WAF</strong> across layer, protection target, function, and visibility into web content.</li>
+<li>Explain the problem a <strong>load balancer</strong> solves and its three benefits: availability, scalability, and security.</li>
+<li>Name the common load balancing algorithms and explain how health checks work.</li>
+<li>Explain why a proxy or load balancer in front of a web server affects what the server logs show.</li>
+</ul>
+
+</li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#types-of-proxies">Types of Proxies</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#proxy-versus-firewall-versus-waf">Proxy Versus Firewall Versus WAF</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#load-balancer">Load Balancer</a><ul>
+<li><a href="notes/essentials/proxies-and-load-balancers/#the-problem-it-solves">The Problem It Solves</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#how-it-works">How It Works</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#three-benefits">Three Benefits</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#common-algorithms">Common Algorithms</a></li>
+</ul>
+</li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#logging-considerations">Logging Considerations</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#career-path-connections">Career Path Connections</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/essentials/proxies-and-load-balancers/#summary">Summary</a></li>
+</ul>
+<h2>Proxy Servers</h2>
+<h3>What a Proxy Is</h3>
+<p>A <strong>proxy</strong> is an <strong>intermediary</strong> that sits between the client and the destination server.</p>
+<pre><code class="language-text">You  -&gt;  Proxy  -&gt;  Destination
+</code></pre>
+<p>The response comes back <strong>the same way</strong>. Some specialists classify it as a type of firewall (it is also called an <strong>application gateway</strong>).</p>
+<h3>Why Companies Buy Them</h3>
+<table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Anonymity</strong></td>
+<td>The destination sees the proxy&#39;s IP, not yours</td>
+</tr>
+<tr>
+<td><strong>Access control</strong></td>
+<td>Block specific sites or content categories</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>Store frequently requested content to save bandwidth and speed up access</td>
+</tr>
+<tr>
+<td><strong>Filtering and monitoring</strong></td>
+<td>Inspect traffic for security and compliance purposes</td>
+</tr>
+<tr>
+<td><strong>Visibility</strong></td>
+<td>The logs show which URLs employees visit, so the SOC can <strong>detect suspicious web activity</strong> (such as connections to malicious or newly registered domains)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;Employee&quot;] --&gt; B[&quot;Proxy: filter, cache, hide identity, log URLs&quot;]
+    B --&gt; C[&quot;Destination server&quot;]
+    C --&gt; B
+    B --&gt; A
+    B --&gt; D[&quot;Proxy logs: which URLs employees access&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+The visibility point is exactly what Network and Authentication Logs uses in practice: a proxy log is how an analyst finds the URL and the user behind a suspicious download, which started the five-log mini-investigation in that file.</p>
+</blockquote>
+<h2>Types of Proxies</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Forward proxy</strong></td>
+<td>Sits <strong>in front of the client</strong>. Used for anonymity, filtering, and bypassing restrictions. <strong>This is what most people mean by &quot;proxy&quot;</strong></td>
+</tr>
+<tr>
+<td><strong>Reverse proxy</strong></td>
+<td>Sits <strong>in front of the server</strong>. Clients <strong>don&#39;t know which backend they reach</strong>. Used for load balancing, SSL termination, caching, and DDoS protection. Examples: <strong>Nginx</strong> and <strong>HAProxy</strong></td>
+</tr>
+<tr>
+<td><strong>Elite (high-anonymity) proxy</strong></td>
+<td>Hides your IP and <strong>doesn&#39;t reveal that it is a proxy at all</strong></td>
+</tr>
+<tr>
+<td><strong>Transparent proxy</strong></td>
+<td>Intercepts traffic <strong>without the client being configured</strong>, and is widely used for filtering in organizations and public Wi-Fi networks</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Forward[&quot;Forward proxy: protects and serves users&quot;]
+        A[&quot;Clients&quot;] --&gt; B[&quot;Forward proxy&quot;] --&gt; C[&quot;Internet&quot;]
+    end
+    subgraph Reverse[&quot;Reverse proxy: protects and serves servers&quot;]
+        D[&quot;Internet&quot;] --&gt; E[&quot;Reverse proxy&quot;] --&gt; F[&quot;Backend servers&quot;]
+    end
+</code></pre>
+<blockquote>
+<p>[!TIP]
+Easy way to remember: a forward proxy hides and controls the clients, a reverse proxy hides and protects the servers. The same word, opposite sides of the connection.</p>
+</blockquote>
+<h2>Proxy Versus Firewall Versus WAF</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Firewall</th>
+<th>Proxy</th>
+<th>WAF</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Works at</strong></td>
+<td>The network and transport layers (IPs and ports); NGFWs go higher</td>
+<td>The application layer, <strong>on behalf of clients or servers</strong></td>
+<td>The application layer (HTTP/HTTPS)</td>
+</tr>
+<tr>
+<td><strong>Protects</strong></td>
+<td>The network</td>
+<td>Users (forward) or servers (reverse)</td>
+<td>Web applications</td>
+</tr>
+<tr>
+<td><strong>Typical function</strong></td>
+<td>Allow or block connections</td>
+<td>Filtering, caching, anonymity, URL logging</td>
+<td>Block SQL injection, XSS, and other web attacks</td>
+</tr>
+<tr>
+<td><strong>Sees web content?</strong></td>
+<td>Basic firewalls: <strong>no</strong></td>
+<td><strong>Yes, for HTTP</strong></td>
+<td><strong>Yes, in depth</strong></td>
+</tr>
+</tbody></table>
+<p><strong>They complement each other; they are not substitutes.</strong> The firewall will happily allow port 443, and <strong>the WAF is the one that inspects what passes inside it.</strong></p>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Request on port 443&quot;] --&gt; B[&quot;Firewall: allows the connection&quot;]
+    B --&gt; C[&quot;Proxy: filters, caches, logs the URL&quot;]
+    C --&gt; D[&quot;WAF: inspects the HTTP content for SQL injection, XSS&quot;]
+    D --&gt; E[&quot;Web application&quot;]
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+This table restates, from the device point of view, the layer distinction covered in full in the WAF file. The key sentence is the same: the firewall decides whether the connection is allowed, the WAF decides whether the request inside it is safe.</p>
+</blockquote>
+<h2>Load Balancer</h2>
+<h3>The Problem It Solves</h3>
+<p><strong>With a single server</strong>, the traffic can <strong>overload it</strong> or make it a <strong>single point of failure</strong>.</p>
+<h3>How It Works</h3>
+<p>A <strong>load balancer</strong> sits <strong>in front of several servers</strong> and distributes incoming traffic across them, so that <strong>no single server carries more than it can handle</strong>. Users connect to <strong>one public IP or one domain</strong>, and the load balancer distributes to the backend servers.</p>
+<p>An example of distribution: Users A, B, and C send requests to the load balancer, and it distributes them to Server 1 (30% load), Server 2 (35%), and Server 3 (35%), all of them healthy.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;User A&quot;] --&gt; D[&quot;Load balancer: one public IP or domain&quot;]
+    B[&quot;User B&quot;] --&gt; D
+    C[&quot;User C&quot;] --&gt; D
+    D --&gt; E[&quot;Server 1: healthy, 30% load&quot;]
+    D --&gt; F[&quot;Server 2: healthy, 35% load&quot;]
+    D --&gt; G[&quot;Server 3: healthy, 35% load&quot;]
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+Many load balancers, such as F5 BIG-IP, also offer WAF and traffic inspection features. A load balancer is therefore often both a traffic distributor and a security control, which is why it appears as one box in the defense-in-depth stack.</p>
+</blockquote>
+<h3>Three Benefits</h3>
+<table>
+<thead>
+<tr>
+<th>Benefit</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Availability</strong></td>
+<td>If a server fails, traffic goes to the <strong>healthy</strong> servers (through <strong>health checks</strong>)</td>
+</tr>
+<tr>
+<td><strong>Scalability</strong></td>
+<td>Add servers to handle growth</td>
+</tr>
+<tr>
+<td><strong>Security</strong></td>
+<td>Hides the backend servers, performs <strong>SSL termination</strong>, and absorbs <strong>DDoS traffic</strong></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;Health check on every backend server&quot;] --&gt; B{&quot;Server healthy?&quot;}
+    B --&gt;|&quot;Yes&quot;| C[&quot;Keeps receiving traffic&quot;]
+    B --&gt;|&quot;No&quot;| D[&quot;Removed from rotation: traffic goes to healthy servers&quot;]
+</code></pre>
+<h3>Common Algorithms</h3>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>How It Distributes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Round robin</strong></td>
+<td>Requests are distributed to the servers <strong>in turn</strong></td>
+</tr>
+<tr>
+<td><strong>Least connections</strong></td>
+<td>A new request goes to the server <strong>with the fewest active connections</strong></td>
+</tr>
+<tr>
+<td><strong>IP hash</strong></td>
+<td>The client&#39;s IP determines the server, so the same client reaches the same server</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+IP hash is the algorithm to remember when a question mentions keeping one user on one server, for example so a session is not lost. Round robin and least connections spread load but do not guarantee that.</p>
+</blockquote>
+<h2>Logging Considerations</h2>
+<p>When a <strong>reverse proxy or load balancer</strong> sits in front of the server, the web server log may <strong>show the proxy&#39;s own IP</strong> as the client, not the real visitor. <strong>SSL termination</strong> also means decryption happens at the proxy, which can change which device sees the content.</p>
+<blockquote>
+<p>[!WARNING]
+The real client IP is only recoverable if the X-Forwarded-For header is configured and logged. This is the same issue covered in Core Log Types and Web Server Logs, and it matters for security: blocking the &quot;client IP&quot; in a log that only shows the load balancer would block your own traffic.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+SSL termination also connects to a limit from the WAF file: a WAF cannot inspect encrypted traffic unless it sits where traffic is decrypted. A reverse proxy or load balancer that terminates TLS is often exactly that place.</p>
+</blockquote>
+<h2>Career Path Connections</h2>
+<table>
+<thead>
+<tr>
+<th>Career Path</th>
+<th>How This Topic Applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOC Analyst</td>
+<td>Uses proxy logs to trace user web activity, and must account for load balancers hiding the real client IP</td>
+</tr>
+<tr>
+<td>Penetration Tester</td>
+<td>Identifies reverse proxies and load balancers during reconnaissance, since they shape what is actually exposed</td>
+</tr>
+<tr>
+<td>GRC</td>
+<td>Web filtering and logging policies for employee browsing are common compliance and acceptable-use requirements</td>
+</tr>
+<tr>
+<td>Cloud Security</td>
+<td>Cloud load balancers and CDNs are managed reverse proxies, with the same availability, SSL termination, and DDoS benefits</td>
+</tr>
+</tbody></table>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Proxy</td>
+<td>An intermediary between a client and a destination server</td>
+</tr>
+<tr>
+<td>Application Gateway</td>
+<td>Another name for a proxy classified as a type of firewall</td>
+</tr>
+<tr>
+<td>Forward Proxy</td>
+<td>A proxy in front of clients, used for anonymity, filtering, and bypassing restrictions</td>
+</tr>
+<tr>
+<td>Reverse Proxy</td>
+<td>A proxy in front of servers, hiding the backend and providing load balancing, SSL termination, caching, and DDoS protection</td>
+</tr>
+<tr>
+<td>Elite Proxy</td>
+<td>A high-anonymity proxy that hides the client IP and does not reveal that it is a proxy</td>
+</tr>
+<tr>
+<td>Transparent Proxy</td>
+<td>A proxy that intercepts traffic without client configuration</td>
+</tr>
+<tr>
+<td>Load Balancer</td>
+<td>A device distributing incoming traffic across multiple servers</td>
+</tr>
+<tr>
+<td>Health Check</td>
+<td>A periodic test used to detect failed servers and remove them from rotation</td>
+</tr>
+<tr>
+<td>SSL Termination</td>
+<td>Decrypting TLS traffic at an intermediary instead of at the backend server</td>
+</tr>
+<tr>
+<td>Round Robin</td>
+<td>A load balancing algorithm distributing requests in turn</td>
+</tr>
+<tr>
+<td>Least Connections</td>
+<td>A load balancing algorithm sending requests to the server with the fewest active connections</td>
+</tr>
+<tr>
+<td>IP Hash</td>
+<td>A load balancing algorithm choosing the server based on the client IP</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>A proxy is an intermediary between client and destination:</strong> and it is bought for anonymity, access control, caching, filtering, and visibility.</li>
+<li><strong>Forward proxies sit in front of clients, reverse proxies in front of servers.</strong></li>
+<li><strong>Elite and transparent proxies are variations:</strong> the first hides that it is a proxy, the second intercepts without any setup on the client.</li>
+<li><strong>Firewall, proxy, and WAF are complementary, not interchangeable:</strong> the firewall for connections, the proxy for control and logging, and the WAF for web content.</li>
+<li><strong>A load balancer removes the single point of failure:</strong> it distributes across several servers from one IP or domain.</li>
+<li><strong>It gives availability, scalability, and security:</strong> health checks, adding servers, SSL termination, and absorbing DDoS.</li>
+<li><strong>Three algorithms to know:</strong> round robin, least connections, and IP hash.</li>
+<li><strong>Proxies and load balancers change what logs show:</strong> you need X-Forwarded-For to know the real IP.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/essentials/firewalls-and-network-placement/"><small>Previous</small>Firewalls &amp; Network Placement</a>
+        <a class="next" href="notes/essentials/network-access-control-and-honeypots/"><small>Next</small>Network Access Control &amp; Honeypots</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

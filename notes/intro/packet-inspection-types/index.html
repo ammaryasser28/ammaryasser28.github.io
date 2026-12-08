@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packet Inspection Types | Introduction to Cybersecurity | Bn Yasser</title>
+<meta name="description" content="You&#39;ll understand the difference between the Shallow Inspection that a normal firewall performs and Deep Packet Inspection, and you&#39;ll see a real example…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/intro/packet-inspection-types/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/intro/packet-inspection-types/">
+<meta property="og:title" content="Packet Inspection Types | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll understand the difference between the Shallow Inspection that a normal firewall performs and Deep Packet Inspection, and you&#39;ll see a real example…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/intro/packet-inspection-types.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Packet Inspection Types, a Introduction to Cybersecurity note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Packet Inspection Types","description":"You'll understand the difference between the Shallow Inspection that a normal firewall performs and Deep Packet Inspection, and you'll see a real example…","url":"https://ammaryasser28.github.io/notes/intro/packet-inspection-types/","image":"https://ammaryasser28.github.io/og/intro/packet-inspection-types.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Introduction to Cybersecurity","url":"https://ammaryasser28.github.io/?t=intro"},"dateModified":"2026-12-04","datePublished":"2026-09-06"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Introduction to Cybersecurity","item":"https://ammaryasser28.github.io/?t=intro"},{"@type":"ListItem","position":3,"name":"Packet Inspection Types","item":"https://ammaryasser28.github.io/notes/intro/packet-inspection-types/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="intro">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=intro">Introduction to Cybersecurity</a></li><li aria-current="page">Packet Inspection Types</li></ol></nav>
+      <header class="note-head"><h1>Packet Inspection Types</h1>
+        <p class="meta">Introduction to Cybersecurity · Firewalls · Note 21 of 44 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Deep Packet Inspection (DPI)</td>
+<td>Intermediate</td>
+<td>~18 min</td>
+<td>Basic understanding of firewalls, firewall rules, TCP/IP, and port numbers</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتفهم الفرق بين الفحص السطحي (Shallow Inspection) اللي الفايروول العادي بيعمله، والفحص العميق (Deep Packet Inspection)، وهتشوف مثال حقيقي بيوضح ليه بروتوكول زي SMB محتاج فحص أعمق من مجرد النظر على رقم البورت.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain how a normal firewall performs <strong>Shallow Packet Inspection</strong> by reading only the header of a packet.</li>
+<li>List the three main pieces of information a shallow inspection checks: source/destination IP, port numbers, and protocol.</li>
+<li>Define <strong>Deep Packet Inspection (DPI)</strong> and explain how it goes beyond the header to examine the actual payload.</li>
+<li>Explain, using a real SMB example, why checking a port number alone is not always enough to make a safe security decision.</li>
+<li>Connect this concept to a real-world incident: the <strong>WannaCry</strong> ransomware and the SMBv1 vulnerability.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/packet-inspection-types/#how-dpi-solves-the-problem">How DPI Solves the Problem</a></li>
+<li><a href="notes/intro/packet-inspection-types/#shallow-vs-deep-inspection-diagram">Shallow vs. Deep Inspection Diagram</a></li>
+<li><a href="notes/intro/packet-inspection-types/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/packet-inspection-types/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/packet-inspection-types/#summary">Summary</a></li>
+</ul>
+<h2>Why Start With the Normal Way</h2>
+<p>قبل ما نفهم **Deep Packet Inspection (DPI)**، لازم الأول نفهم الفايروول العادي بيعمل إيه بالظبط، لأن DPI فعليًا <strong>مبني فوق (built on top of)</strong> السلوك الأساسي ده.</p>
+<h2>Shallow Packet Inspection: Reading the Label</h2>
+<p>الفايروولات العادية &quot;كسولة&quot; شوية، بس بشكل إيجابي، الكسل ده هو اللي بيخليها سريعة. هي <strong>مبتقراش المحتوى الفعلي (payload)</strong> بتاع اللي بيتبعت. هي بس بتبص على الـ <strong>header</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+فكّر في الموضوع زي ملصق الشحن (<strong>shipping label</strong>) اللي على الصندوق. الفايروول بيقرأ الملصق (مين المرسل، مين المستقبل، نوع الطرد)، لكن أبدًا مش بيفتح الصندوق يشوف جواه فعليًا إيه.</p>
+</blockquote>
+<h2>What Exactly Does Shallow Inspection Check</h2>
+<p>الفحص السطحي بيتحقق من:</p>
+<ul>
+<li><strong>Source and Destination IP</strong>: حركة المرور دي جاية منين، ورايحة فين؟</li>
+<li><strong>Port Numbers</strong>: الخدمة دي بتحاول توصل لإيه؟ (زي بورت 80 لتصفح الويب، بورت 22 لـ SSH، إلخ).</li>
+<li><strong>Protocol</strong>: ده حركة مرور TCP ولا UDP؟</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+تخيل حارس أمن (<strong>security guard</strong>) عند مدخل مبنى بيتحقق بس من كارنيه هويتك (<strong>ID badge</strong>) وأي زرار دور إنت بتضغطه في الأسانسير. هو مش بيفتش الشنطة بتاعتك. ده بالظبط الفحص السطحي، تشيك على العنوان (label)، مش المحتوى الفعلي.</p>
+</blockquote>
+<h2>The Blind Spot in Shallow Inspection</h2>
+<p>الاسم اللي لازم تفتكره: الشكل الأساسي ده من الفحص بيتسمى <strong>Shallow Packet Inspection</strong>، أو أحيانًا بيتسمى بس <strong>Packet Filtering</strong>.</p>
+<p>هو سريع، بسيط، وشغال كويس لمعظم القواعد اليومية العادية، لكنه عنده <strong>نقطة عمياء (blind spot)</strong> واحدة مهمة جدًا، وده اللي بيوصلنا لموضوع <strong>Deep Packet Inspection</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+النقطة العمياء هي إن الفحص السطحي بيتحقق بس من &quot;الغلاف الخارجي&quot; لحركة المرور، وده معناه إنه مش قادر يميّز بين استخدامات مختلفة تمامًا لنفس البورت أو البروتوكول، حتى لو أحد الاستخدامات دي خطير جدًا.</p>
+</blockquote>
+<h2>Deep Packet Inspection: Opening the Box</h2>
+<p><strong>Deep Packet Inspection (DPI)</strong> بيعمل كل حاجة الفحص السطحي بيعملها، بيتحقق من الـ IP، البورت، والبروتوكول، لكن بعد كده بيروح خطوة أبعد.</p>
+<p>بمجرد ما الـ header يطابق الـ rule، الـ DPI فعليًا <strong>بيفتح الصندوق</strong> ويشوف جواه إيه المحتوى الفعلي اللي بيتبعت.</p>
+<h2>A Real Example: The SMB Problem</h2>
+<h3>Understanding the Rule</h3>
+<p>نتخيل الـ rule التالية:</p>
+<pre><code>ALLOW TCP 10.0.10.0/24 → 10.0.30.10 PORT 445
+</code></pre>
+<p><strong>المعنى</strong>: اسمح لأي جهاز في قطاع الشبكة <code>10.0.10.0/24</code> إنه يكلم السيرفر <code>10.0.30.10</code> على بورت <code>445</code>.</p>
+<h3>The Hidden Risk Behind Port 445</h3>
+<p>المشكلة إن بورت 445 بس بيقولنا إن حركة مرور من نوع <strong>SMB</strong> بتُستخدم، لكنه مش بيقولنا <strong>أي نسخة من SMB</strong> بالظبط بتُستخدم.</p>
+<blockquote>
+<p>[!WARNING]
+<strong>SMBv1</strong> هي نسخة قديمة وغير آمنة من SMB، وهي فعليًا نفس الثغرة البروتوكولية اللي استغلها الـ <strong>WannaCry ransomware</strong> بشكل عالمي في سنة 2017. فمجرد السماح بـ TCP 445 ممكن نظريًا يسمح كمان بمرور حركة مرور SMBv1.</p>
+</blockquote>
+<h3>What Is SMB, Exactly</h3>
+<p><strong>SMB (Server Message Block)</strong> هو بروتوكول شبكة بيُستخدم أساسًا في بيئات Windows لمشاركة الملفات، المجلدات، الطابعات، وموارد تانية عبر الشبكة.</p>
+<p>هو عادةً بيستخدم <strong>TCP port 445</strong>، والتطبيقات الأقدم من SMB كانت ممكن تستخدم NetBIOS over TCP على بورت 139.</p>
+<p>مثال عملي: لما إنت بتوصل لـ <code>\\Server\SharedFolder</code> من جهاز Windows، بروتوكول SMB هو اللي بيتحقق من هويتك (<strong>authenticate</strong>) ويوفرلك الوصول للمورد المشترك ده.</p>
+<h2>How DPI Solves the Problem</h2>
+<p><strong>Deep Packet Inspection</strong> بيروح أبعد من الـ headers وبيفحص <strong>payload</strong> الحزمة عشان يحدد معلومات عن التطبيق والبروتوكول المستخدم فعليًا.</p>
+<p>وبالتالي، الـ DPI يقدر يحدد نسخة الـ SMB بالظبط، ويسمح أو يمنع حركة المرور بناءً على معلومات دقيقة على مستوى التطبيق (<strong>application-level information</strong>).</p>
+<blockquote>
+<p>[!IMPORTANT]
+ده معناه إن المؤسسة تقدر، مثلًا، تسمح بـ <strong>SMBv2</strong> و <strong>SMBv3</strong> (النسخ الأحدث والأكتر أمانًا)، بينما تمنع <strong>SMBv1</strong> تحديدًا، حتى لو الاتنين بيستخدموا نفس البورت 445 بالظبط. الفحص السطحي مستحيل يقدر يميّز بينهم، لكن الـ DPI يقدر.</p>
+</blockquote>
+<h2>Shallow vs. Deep Inspection Diagram</h2>
+<p>المخطط التالي بيوضح الفرق بين مسار القرار في الفحص السطحي والفحص العميق لنفس حركة المرور:</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Shallow[&quot;Shallow Packet Inspection&quot;]
+        direction LR
+        S1[&quot;Check Source/Destination IP&quot;] --&gt; S2[&quot;Check Port Number 445&quot;] --&gt; S3[&quot;Check Protocol TCP&quot;] --&gt; S4[&quot;Rule Matches&lt;br/&gt;Traffic Allowed&lt;br/&gt;Regardless of SMB Version&quot;]
+    end
+    subgraph Deep[&quot;Deep Packet Inspection&quot;]
+        direction LR
+        D1[&quot;Check Source/Destination IP&quot;] --&gt; D2[&quot;Check Port Number 445&quot;] --&gt; D3[&quot;Check Protocol TCP&quot;] --&gt; D4[&quot;Inspect Payload&lt;br/&gt;Identify SMB Version&quot;]
+        D4 --&gt;|&quot;SMBv2 or SMBv3&quot;| D5[&quot;Traffic Allowed&quot;]
+        D4 --&gt;|&quot;SMBv1&quot;| D6[&quot;Traffic Blocked&quot;]
+    end
+</code></pre>
+<h2>Career Connection</h2>
+<p>فهم الفرق بين الفحص السطحي والفحص العميق له تطبيقات مباشرة في مسارات مهنية متعددة:</p>
+<ul>
+<li>في مجال <strong>SOC</strong>، فهم إن الفايروول العادي مش بيميّز بين نسخ البروتوكول المختلفة بيساعد في تفسير ليه بعض التهديدات عدّت رغم وجود rules تبدو صحيحة.</li>
+<li>في مجال <strong>Network Security Engineering</strong>، تفعيل واستخدام أجهزة تدعم <strong>DPI</strong> (زي Next-Generation Firewalls) جزء أساسي من تصميم دفاع متعدد الطبقات.</li>
+<li>في مجال <strong>Vulnerability Management</strong>، معرفة ثغرات بروتوكولات معينة (زي SMBv1) بتساعد في تحديد أولوية القواعد اللي محتاجة DPI للتحقق منها.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Shallow Packet Inspection</strong></td>
+<td>فحص أساسي يعتمد فقط على قراءة رأس الحزمة (header): عنوان المصدر والوجهة، البورت، والبروتوكول.</td>
+</tr>
+<tr>
+<td><strong>Deep Packet Inspection (DPI)</strong></td>
+<td>فحص متقدم يذهب إلى ما هو أبعد من الرأس ويفحص محتوى الحزمة (payload) الفعلي.</td>
+</tr>
+<tr>
+<td><strong>Header</strong></td>
+<td>الجزء من الحزمة الذي يحتوي على معلومات التوجيه الأساسية مثل عناوين IP والبورتات.</td>
+</tr>
+<tr>
+<td><strong>Payload</strong></td>
+<td>المحتوى الفعلي المنقول داخل الحزمة، بخلاف معلومات الرأس.</td>
+</tr>
+<tr>
+<td><strong>SMB (Server Message Block)</strong></td>
+<td>بروتوكول شبكة يُستخدم لمشاركة الملفات والموارد، شائع في بيئات Windows.</td>
+</tr>
+<tr>
+<td><strong>SMBv1</strong></td>
+<td>نسخة قديمة وغير آمنة من بروتوكول SMB، مرتبطة بثغرة استغلها WannaCry ransomware.</td>
+</tr>
+<tr>
+<td><strong>WannaCry</strong></td>
+<td>هجوم ransomware عالمي في عام 2017 استغل ثغرة في بروتوكول SMBv1.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>الفايروول العادي بيعمل <strong>Shallow Packet Inspection</strong>، بيقرأ بس الـ header (عنوان المصدر والوجهة، البورت، والبروتوكول)، من غير ما يشوف محتوى الحزمة الفعلي.</li>
+<li>الفحص السطحي زي حارس أمن بيتحقق من كارنيه الهوية بس من غير ما يفتش الشنطة، سريع وبسيط، لكن عنده نقطة عمياء.</li>
+<li>النقطة العمياء واضحة في مثال <strong>SMB</strong>: بورت 445 بيقولنا إن SMB بيُستخدم، لكن مش بيوضح أي نسخة، وده ممكن يسمح مرور <strong>SMBv1</strong> الضعيفة، نفس الثغرة اللي استغلها <strong>WannaCry</strong> في 2017.</li>
+<li><strong>Deep Packet Inspection (DPI)</strong> بيعمل كل حاجة الفحص السطحي بيعملها، لكن كمان بيفتح ويفحص محتوى الحزمة (<strong>payload</strong>) عشان يحدد معلومات دقيقة على مستوى التطبيق.</li>
+<li>بفضل DPI، المؤسسة تقدر تسمح بـ <strong>SMBv2</strong> و <strong>SMBv3</strong> الأكتر أمانًا، بينما تمنع <strong>SMBv1</strong> تحديدًا، حتى لو الاتنين بيستخدموا نفس البورت بالظبط.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Deep Packet Inspection (DPI)</td>
+<td>Intermediate</td>
+<td>~18 min</td>
+<td>Basic understanding of firewalls, firewall rules, TCP/IP, and port numbers</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>The goal of this section:</strong><br> You&#39;ll understand the difference between the Shallow Inspection that a normal firewall performs and Deep Packet Inspection, and you&#39;ll see a real example that shows why a protocol like SMB needs deeper inspection than just looking at the port number.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain how a normal firewall performs <strong>Shallow Packet Inspection</strong> by reading only the header of a packet.</li>
+<li>List the three main pieces of information a shallow inspection checks: source/destination IP, port numbers, and protocol.</li>
+<li>Define <strong>Deep Packet Inspection (DPI)</strong> and explain how it goes beyond the header to examine the actual payload.</li>
+<li>Explain, using a real SMB example, why checking a port number alone is not always enough to make a safe security decision.</li>
+<li>Connect this concept to a real-world incident: the <strong>WannaCry</strong> ransomware and the SMBv1 vulnerability.</li>
+</ul>
+
+</li>
+<li><a href="notes/intro/packet-inspection-types/#how-dpi-solves-the-problem">How DPI Solves the Problem</a></li>
+<li><a href="notes/intro/packet-inspection-types/#shallow-vs-deep-inspection-diagram">Shallow vs. Deep Inspection Diagram</a></li>
+<li><a href="notes/intro/packet-inspection-types/#career-connection">Career Connection</a></li>
+<li><a href="notes/intro/packet-inspection-types/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/intro/packet-inspection-types/#summary">Summary</a></li>
+</ul>
+<h2>Why Start With the Normal Way</h2>
+<p>Before we understand <strong>Deep Packet Inspection (DPI)</strong>, we first need to understand exactly what a normal firewall does, because DPI is actually <strong>built on top of</strong> that basic behavior.</p>
+<h2>Shallow Packet Inspection: Reading the Label</h2>
+<p>Normal firewalls are a bit &quot;lazy,&quot; but in a good way: that laziness is what makes them fast. They <strong>don&#39;t read the actual content (payload)</strong> of what&#39;s being sent. They only look at the <strong>header</strong>.</p>
+<blockquote>
+<p>[!NOTE]
+Think of it like the <strong>shipping label</strong> on a box. The firewall reads the label (who the sender is, who the recipient is, the type of package), but it never opens the box to see what&#39;s actually inside.</p>
+</blockquote>
+<h2>What Exactly Does Shallow Inspection Check</h2>
+<p>Shallow inspection checks:</p>
+<ul>
+<li><strong>Source and Destination IP</strong>: where is this traffic coming from, and where is it going?</li>
+<li><strong>Port Numbers</strong>: what service is it trying to reach? (such as port 80 for web browsing, port 22 for SSH, etc.)</li>
+<li><strong>Protocol</strong>: is this TCP or UDP traffic?</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Imagine a <strong>security guard</strong> at a building entrance who only checks your <strong>ID badge</strong> and which floor button you press in the elevator. He doesn&#39;t search your bag. That&#39;s exactly what shallow inspection is: checking the label, not the actual content.</p>
+</blockquote>
+<h2>The Blind Spot in Shallow Inspection</h2>
+<p>The name to remember: this basic form of inspection is called <strong>Shallow Packet Inspection</strong>, or sometimes just <strong>Packet Filtering</strong>.</p>
+<p>It&#39;s fast, simple, and works well for most ordinary everyday rules, but it has one very important <strong>blind spot</strong>, and that&#39;s what brings us to <strong>Deep Packet Inspection</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+The blind spot is that shallow inspection only checks the &quot;outer wrapper&quot; of the traffic, which means it can&#39;t distinguish between completely different uses of the same port or protocol, even if one of those uses is very dangerous.</p>
+</blockquote>
+<h2>Deep Packet Inspection: Opening the Box</h2>
+<p><strong>Deep Packet Inspection (DPI)</strong> does everything shallow inspection does — it checks the IP, the port, and the protocol — but then it goes one step further.</p>
+<p>Once the header matches the rule, DPI actually <strong>opens the box</strong> and looks at the actual content being sent inside.</p>
+<h2>A Real Example: The SMB Problem</h2>
+<h3>Understanding the Rule</h3>
+<p>Let&#39;s imagine the following rule:</p>
+<pre><code>ALLOW TCP 10.0.10.0/24 → 10.0.30.10 PORT 445
+</code></pre>
+<p><strong>Meaning</strong>: allow any device in the network segment <code>10.0.10.0/24</code> to talk to the server <code>10.0.30.10</code> on port <code>445</code>.</p>
+<h3>The Hidden Risk Behind Port 445</h3>
+<p>The problem is that port 445 only tells us that <strong>SMB</strong> traffic is being used, but it doesn&#39;t tell us exactly <strong>which version of SMB</strong> is being used.</p>
+<blockquote>
+<p>[!WARNING]
+<strong>SMBv1</strong> is an old, insecure version of SMB, and it&#39;s the very same protocol vulnerability that the <strong>WannaCry ransomware</strong> exploited globally in 2017. So simply allowing TCP 445 could, in theory, also let SMBv1 traffic through.</p>
+</blockquote>
+<h3>What Is SMB, Exactly</h3>
+<p><strong>SMB (Server Message Block)</strong> is a network protocol used mainly in Windows environments to share files, folders, printers, and other resources across the network.</p>
+<p>It usually uses <strong>TCP port 445</strong>, and older SMB implementations could use NetBIOS over TCP on port 139.</p>
+<p>A practical example: when you access <code>\\Server\SharedFolder</code> from a Windows machine, the SMB protocol is what <strong>authenticates</strong> you and gives you access to that shared resource.</p>
+<h2>How DPI Solves the Problem</h2>
+<p><strong>Deep Packet Inspection</strong> goes beyond the headers and examines the packet&#39;s <strong>payload</strong> to determine information about the application and the protocol actually in use.</p>
+<p>As a result, DPI can identify the exact SMB version and allow or block the traffic based on precise <strong>application-level information</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+This means the organization can, for example, allow <strong>SMBv2</strong> and <strong>SMBv3</strong> (the newer, more secure versions) while specifically blocking <strong>SMBv1</strong>, even though both use exactly the same port 445. Shallow inspection can&#39;t possibly tell them apart, but DPI can.</p>
+</blockquote>
+<h2>Shallow vs. Deep Inspection Diagram</h2>
+<p>The following diagram shows the difference between the decision path in shallow inspection and deep inspection for the same traffic:</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph Shallow[&quot;Shallow Packet Inspection&quot;]
+        direction LR
+        S1[&quot;Check Source/Destination IP&quot;] --&gt; S2[&quot;Check Port Number 445&quot;] --&gt; S3[&quot;Check Protocol TCP&quot;] --&gt; S4[&quot;Rule Matches&lt;br/&gt;Traffic Allowed&lt;br/&gt;Regardless of SMB Version&quot;]
+    end
+    subgraph Deep[&quot;Deep Packet Inspection&quot;]
+        direction LR
+        D1[&quot;Check Source/Destination IP&quot;] --&gt; D2[&quot;Check Port Number 445&quot;] --&gt; D3[&quot;Check Protocol TCP&quot;] --&gt; D4[&quot;Inspect Payload&lt;br/&gt;Identify SMB Version&quot;]
+        D4 --&gt;|&quot;SMBv2 or SMBv3&quot;| D5[&quot;Traffic Allowed&quot;]
+        D4 --&gt;|&quot;SMBv1&quot;| D6[&quot;Traffic Blocked&quot;]
+    end
+</code></pre>
+<h2>Career Connection</h2>
+<p>Understanding the difference between shallow and deep inspection has direct applications across several career paths:</p>
+<ul>
+<li>In <strong>SOC</strong>, understanding that a normal firewall doesn&#39;t distinguish between different protocol versions helps explain why some threats got through despite rules that look correct.</li>
+<li>In <strong>Network Security Engineering</strong>, enabling and using devices that support <strong>DPI</strong> (such as Next-Generation Firewalls) is an essential part of designing a layered defense.</li>
+<li>In <strong>Vulnerability Management</strong>, knowing the vulnerabilities of specific protocols (such as SMBv1) helps prioritize the rules that need DPI to verify them.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Shallow Packet Inspection</strong></td>
+<td>Basic inspection that relies only on reading the packet header: source and destination address, port, and protocol.</td>
+</tr>
+<tr>
+<td><strong>Deep Packet Inspection (DPI)</strong></td>
+<td>Advanced inspection that goes beyond the header and examines the packet&#39;s actual content (payload).</td>
+</tr>
+<tr>
+<td><strong>Header</strong></td>
+<td>The part of the packet that contains the basic routing information, such as IP addresses and ports.</td>
+</tr>
+<tr>
+<td><strong>Payload</strong></td>
+<td>The actual content carried inside the packet, apart from the header information.</td>
+</tr>
+<tr>
+<td><strong>SMB (Server Message Block)</strong></td>
+<td>A network protocol used to share files and resources, common in Windows environments.</td>
+</tr>
+<tr>
+<td><strong>SMBv1</strong></td>
+<td>An old, insecure version of the SMB protocol, associated with a vulnerability exploited by WannaCry ransomware.</td>
+</tr>
+<tr>
+<td><strong>WannaCry</strong></td>
+<td>A global ransomware attack in 2017 that exploited a vulnerability in the SMBv1 protocol.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li>A normal firewall performs <strong>Shallow Packet Inspection</strong>: it reads only the header (source and destination address, port, and protocol), without looking at the packet&#39;s actual content.</li>
+<li>Shallow inspection is like a security guard who only checks your ID badge without searching your bag: fast and simple, but it has a blind spot.</li>
+<li>The blind spot is clear in the <strong>SMB</strong> example: port 445 tells us SMB is being used, but not which version, and that could let the weak <strong>SMBv1</strong> through, the same vulnerability that <strong>WannaCry</strong> exploited in 2017.</li>
+<li><strong>Deep Packet Inspection (DPI)</strong> does everything shallow inspection does, but it also opens and examines the packet&#39;s content (<strong>payload</strong>) to determine precise application-level information.</li>
+<li>Thanks to DPI, the organization can allow the more secure <strong>SMBv2</strong> and <strong>SMBv3</strong> while specifically blocking <strong>SMBv1</strong>, even though both use exactly the same port.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/intro/stateless-vs-stateful-firewalls/"><small>Previous</small>Stateless vs Stateful Firewalls</a>
+        <a class="next" href="notes/intro/outbound-traffic-control-and-dns-sinkholes/"><small>Next</small>Outbound Traffic Control &amp; DNS Sinkholes</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

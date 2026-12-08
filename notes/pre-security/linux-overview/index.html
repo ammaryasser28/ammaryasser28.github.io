@@ -1,0 +1,2144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Overview | Pre-Security | Bn Yasser</title>
+<meta name="description" content="You&#39;ll take your first real step into the world of Linux, with no prior background needed. You&#39;ll understand how Linux is built on the inside, learn the…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/pre-security/linux-overview/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/pre-security/linux-overview/">
+<meta property="og:title" content="Linux Overview | Blue Team Notes">
+<meta property="og:description" content="You&#39;ll take your first real step into the world of Linux, with no prior background needed. You&#39;ll understand how Linux is built on the inside, learn the…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/pre-security/linux-overview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Linux Overview, a Pre-Security note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Linux Overview","description":"You'll take your first real step into the world of Linux, with no prior background needed. You'll understand how Linux is built on the inside, learn the…","url":"https://ammaryasser28.github.io/notes/pre-security/linux-overview/","image":"https://ammaryasser28.github.io/og/pre-security/linux-overview.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"Pre-Security","url":"https://ammaryasser28.github.io/?t=pre-security"},"dateModified":"2026-12-04","datePublished":"2026-08-11"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"Pre-Security","item":"https://ammaryasser28.github.io/?t=pre-security"},{"@type":"ListItem","position":3,"name":"Linux Overview","item":"https://ammaryasser28.github.io/notes/pre-security/linux-overview/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="pre-security">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=pre-security">Pre-Security</a></li><li aria-current="page">Linux Overview</li></ol></nav>
+      <header class="note-head"><h1>Linux Overview</h1>
+        <p class="meta">Pre-Security · Linux Fundamentals · Note 33 of 42 · Updated <time datetime="2026-12-04">4 Dec 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Linux Fundamentals</td>
+<td>Beginner</td>
+<td>~40 min</td>
+<td>None (no prior Linux or command-line experience needed)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>الهدف من الـ Section ده:</strong><br> هتاخد أول خطوة حقيقية في عالم Linux، من غير أي خلفية سابقة. هتفهم إزاي نظام Linux مبني من جوه، هتتعلم أهم أوامر التعامل مع الملفات والمجلدات، هتفهم نظام المستخدمين والصلاحيات، وهتاخد لمحة عملية عن إدارة الباكدجات، الخدمات، والشبكة. لو دي أول مرة تفتح Terminal في حياتك، إنت في المكان الصح.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what <strong>Linux</strong> is and why it&#39;s the backbone of servers, cloud platforms, and cybersecurity tools.</li>
+<li>Trace how a command travels through the system: <code>User → Shell → Kernel → Hardware</code>.</li>
+<li>Navigate the Linux file system and explain the purpose of key directories like <code>/etc</code>, <code>/home</code>, and <code>/var</code>.</li>
+<li>Use essential commands for navigation, file management, and viewing file content.</li>
+<li>Explain how <strong>Users</strong>, <strong>Groups</strong>, and <strong>File Permissions</strong> work together to control access.</li>
+<li>Manage packages with <strong>APT</strong> and services with <strong>systemd</strong>.</li>
+<li>Monitor running processes, disk space, and memory usage.</li>
+<li>Perform basic networking checks and understand how the <strong>UFW firewall</strong> and <strong>log files</strong> help you troubleshoot problems.</li>
+</ul>
+
+</li>
+<li><a href="notes/pre-security/linux-overview/#important-concept-everything-is-a-file">Important Concept: Everything Is a File</a></li>
+<li><a href="notes/pre-security/linux-overview/#the-linux-file-system-structure">The Linux File System Structure</a></li>
+<li><a href="notes/pre-security/linux-overview/#basic-navigation-commands">Basic Navigation Commands</a></li>
+<li><a href="notes/pre-security/linux-overview/#getting-help">Getting Help</a></li>
+<li><a href="notes/pre-security/linux-overview/#file-management-creating-and-organizing-files">File Management: Creating and Organizing Files</a></li>
+<li><a href="notes/pre-security/linux-overview/#viewing-file-content">Viewing File Content</a></li>
+<li><a href="notes/pre-security/linux-overview/#linux-users-and-groups">Linux Users and Groups</a><ul>
+<li><a href="notes/pre-security/linux-overview/#three-types-of-users">Three Types of Users</a></li>
+<li><a href="notes/pre-security/linux-overview/#creating-and-managing-users">Creating and Managing Users</a></li>
+<li><a href="notes/pre-security/linux-overview/#understanding-groups">Understanding Groups</a></li>
+<li><a href="notes/pre-security/linux-overview/#important-system-files">Important System Files</a></li>
+<li><a href="notes/pre-security/linux-overview/#real-admin-scenario">Real Admin Scenario</a></li>
+<li><a href="notes/pre-security/linux-overview/#the-sudo-group">The Sudo Group</a></li>
+</ul>
+</li>
+<li><a href="notes/pre-security/linux-overview/#file-permissions">File Permissions</a></li>
+<li><a href="notes/pre-security/linux-overview/#package-management-with-apt">Package Management with APT</a></li>
+<li><a href="notes/pre-security/linux-overview/#service-management-with-systemd">Service Management with Systemd</a></li>
+<li><a href="notes/pre-security/linux-overview/#process-management">Process Management</a></li>
+<li><a href="notes/pre-security/linux-overview/#disk-and-memory-monitoring">Disk and Memory Monitoring</a></li>
+<li><a href="notes/pre-security/linux-overview/#networking-basics">Networking Basics</a></li>
+<li><a href="notes/pre-security/linux-overview/#the-firewall-ufw">The Firewall: UFW</a></li>
+<li><a href="notes/pre-security/linux-overview/#logs-in-linux">Logs in Linux</a></li>
+<li><a href="notes/pre-security/linux-overview/#putting-it-all-together-a-practice-scenario">Putting It All Together: A Practice Scenario</a></li>
+<li><a href="notes/pre-security/linux-overview/#troubleshooting-checklist">Troubleshooting Checklist</a></li>
+<li><a href="notes/pre-security/linux-overview/#career-connection">Career Connection</a></li>
+<li><a href="notes/pre-security/linux-overview/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/pre-security/linux-overview/#summary">Summary</a></li>
+</ul>
+<h2>What Is Linux</h2>
+<p><strong>Linux</strong> مش مجرد نظام تشغيل عادي. هو العمود الفقري (<strong>backbone</strong>) اللي بيشغّل السيرفرات، منصات الكلاود، خطوط الـ DevOps، أدوات الأمن السيبراني، وبنية تحتية كاملة للشركات الكبيرة حوالين العالم.</p>
+<blockquote>
+<p>[!NOTE]
+لو إنت بتشتغل في أي مجال تقني، تقريبًا مستحيل تتجنب Linux. حتى لو جهازك الشخصي شغّال Windows أو macOS، السيرفرات اللي بتشغّل معظم مواقع الإنترنت، تطبيقات الموبايل، وأدوات الأمان، غالبًا شغالة على Linux.</p>
+</blockquote>
+<h2>Why Linux</h2>
+<p>فيه أسباب واضحة ليه Linux منتشر بالشكل ده:</p>
+<ul>
+<li><strong>Open Source</strong>: الكود مفتوح المصدر، أي حد يقدر يشوفه، يعدّله، ويحسّنه.</li>
+<li><strong>Stable &amp; Secure</strong>: مستقر جدًا وآمن، بيشتغل شهور من غير ما يحتاج إعادة تشغيل.</li>
+<li><strong>Lightweight</strong>: خفيف، بيقدر يشتغل حتى على أجهزة بموارد محدودة.</li>
+<li><strong>Used in Servers, Cloud, Containers, Networking</strong>: مستخدم في السيرفرات، الكلاود، الـ containers، وأجهزة الشبكات.</li>
+</ul>
+<h2>Common Distributions</h2>
+<p>Linux مش نظام واحد بس، هو &quot;عائلة&quot; كاملة من الأنظمة اسمها <strong>distributions</strong> (أو Distros). من أشهرها:</p>
+<table>
+<thead>
+<tr>
+<th>التوزيعة (Distribution)</th>
+<th>ملاحظات</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Ubuntu</strong></td>
+<td>الأسهل للمبتدئين، هنستخدمها كمرجع أساسي في الشرح ده</td>
+</tr>
+<tr>
+<td><strong>CentOS / Rocky Linux</strong></td>
+<td>شائعة جدًا في بيئات السيرفرات في الشركات</td>
+</tr>
+<tr>
+<td><strong>Debian</strong></td>
+<td>معروفة باستقرارها الشديد، وUbuntu نفسها مبنية عليها</td>
+</tr>
+<tr>
+<td><strong>RedHat Enterprise Linux (RHEL)</strong></td>
+<td>نسخة مدفوعة ومدعومة رسميًا، شائعة في الشركات الكبيرة</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+كل التوزيعات دي بتشترك في نفس المفاهيم الأساسية اللي هنشرحها هنا (الـ Kernel، نظام الملفات، المستخدمين والصلاحيات). لما تتعلم Ubuntu، إنت فعليًا بتتعلم أساس Linux كله.</p>
+</blockquote>
+<h2>Linux Architecture: How a Command Travels</h2>
+<p>لما نتكلم عن **بنية Linux (architecture)**، إحنا بنوصف إزاي نظام التشغيل متركّب من جوه، وإزاي أمر المستخدم بيسافر عبر النظام لحد ما يتنفذ فعليًا.</p>
+<p>المسار المبسط هو:</p>
+<pre><code>User → Shell → Kernel → Hardware
+</code></pre>
+<p>هنكسّر الرحلة دي طبقة طبقة.</p>
+<h3>The User Layer</h3>
+<p>دي الطبقة العلوية. الـ <strong>User</strong> ممكن يكون:</p>
+<ul>
+<li>مسؤول نظام (<strong>system administrator</strong>).</li>
+<li>مطوّر (<strong>developer</strong>).</li>
+<li>مستخدم عادي.</li>
+<li>حتى خدمة (<strong>service</strong>) زي <code>nginx</code> بتنفذ أوامر بنفسها.</li>
+</ul>
+<p>المستخدم بيتفاعل مع Linux عن طريق:</p>
+<ul>
+<li>الطرفية (<strong>Terminal / CLI</strong>).</li>
+<li>واجهة رسومية (<strong>GUI / Desktop Environment</strong>).</li>
+<li>جلسة SSH عن بعد (<strong>Remote SSH session</strong>).</li>
+</ul>
+<p>لما المستخدم يكتب:</p>
+<pre><code class="language-bash">ls
+</code></pre>
+<p>الأمر ده <strong>مبيكلمش الهاردوير مباشرة</strong>. هو بيعدي على طبقات.</p>
+<h3>The Shell Layer</h3>
+<p>الـ <strong>Shell</strong> هو مترجم أوامر (<strong>command interpreter</strong>).</p>
+<p>أشهر shell في Ubuntu هو <strong>bash (Bourne Again Shell)</strong>.</p>
+<p>تقدر تتحقق من الـ shell بتاعك بالأمر:</p>
+<pre><code class="language-bash">echo $SHELL
+</code></pre>
+<p><strong>الـ Shell بيعمل إيه بالظبط؟</strong></p>
+<ul>
+<li>بيقرا الأمر اللي إنت كتبته.</li>
+<li>بيفسّره.</li>
+<li>بيحوّله لـ <strong>system calls</strong> (استدعاءات نظام).</li>
+<li>بيبعته للـ kernel.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+فكّر في الـ Shell زي <strong>مترجم</strong> بين البشر والنظام.</p>
+</blockquote>
+<p><strong>مثال</strong>: لما تكتب:</p>
+<pre><code class="language-bash">mkdir test
+</code></pre>
+<p>الـ Shell بيفهم:</p>
+<ul>
+<li>إنت عايز تنشئ مجلد.</li>
+<li>بيترجم ده لـ system call.</li>
+<li>بيبعتها للـ kernel.</li>
+</ul>
+<p>فيه shells تانية زي <code>sh</code>، <code>zsh</code>، و<code>fish</code>، لكن كلهم بيعملوا نفس الشغلانة الأساسية: تفسير الأوامر.</p>
+<h3>The Kernel Layer</h3>
+<p><strong>الـ Kernel هو الجزء الأهم</strong>. هو &quot;مخ&quot; نظام التشغيل.</p>
+<p>هو المسؤول عن إدارة:</p>
+<ul>
+<li>المعالج (<strong>CPU</strong>).</li>
+<li>الذاكرة (<strong>Memory / RAM</strong>).</li>
+<li>عمليات القرص (<strong>Disk I/O</strong>).</li>
+<li>العمليات (<strong>Processes</strong>).</li>
+<li>تعريفات الأجهزة (<strong>Device Drivers</strong>).</li>
+<li>الشبكة (<strong>Networking</strong>).</li>
+</ul>
+<p>الـ Kernel دايمًا شغال في الذاكرة. تقدر تتحقق من نسخته بالأمر:</p>
+<pre><code class="language-bash">uname -r
+</code></pre>
+<p><strong>الـ Kernel بيعمل إيه بالتفصيل؟</strong></p>
+<p><strong>إدارة العمليات (Process Management)</strong></p>
+<p>لما تشغّل برنامج، زي:</p>
+<pre><code class="language-bash">top
+</code></pre>
+<p>الـ Kernel:</p>
+<ul>
+<li>بينشئ process (عملية).</li>
+<li>بيخصصلها ذاكرة.</li>
+<li>بيوزّع وقت المعالج عليها.</li>
+<li>بيدير جدولتها (<strong>scheduling</strong>).</li>
+</ul>
+<p><strong>إدارة الذاكرة (Memory Management)</strong></p>
+<p>لو عندك 10 تطبيقات شغالة:</p>
+<ul>
+<li>الـ Kernel بيقرر مين ياخد قد إيه من الـ RAM.</li>
+<li>بيمنع أي process من إنه يوصل لذاكرة process تاني.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+ده أمر حرج جدًا لاستقرار النظام. من غير الحماية دي، أي برنامج ممكن &quot;يتدخل&quot; في ذاكرة برنامج تاني ويسبب انهيار كامل للنظام.</p>
+</blockquote>
+<p><strong>إدارة نظام الملفات (File System Management)</strong></p>
+<p>لما تفتح ملف زي:</p>
+<pre><code class="language-bash">cat file.txt
+</code></pre>
+<p>الـ Kernel:</p>
+<ul>
+<li>بيدوّر على مكان الملف على القرص.</li>
+<li>بيقرا البيانات.</li>
+<li>بيرجّعها للـ Shell.</li>
+</ul>
+<p><strong>إدارة الأجهزة (Device Management)</strong></p>
+<p>لما توصّل USB:</p>
+<ul>
+<li>الـ Kernel بيكتشف الجهاز.</li>
+<li>بيحمّل الـ driver الصحيح.</li>
+<li>بيخليه متاح تحت <code>/dev</code>.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+أي حاجة متوصلة بالنظام، بتعدي عبر الـ Kernel.</p>
+</blockquote>
+<h3>The Hardware Layer</h3>
+<p>دي الطبقة الفيزيائية:</p>
+<ul>
+<li>المعالج (<strong>CPU</strong>).</li>
+<li>الذاكرة (<strong>RAM</strong>).</li>
+<li>القرص الصلب (<strong>Hard Disk</strong>).</li>
+<li>كارت الشبكة (<strong>Network Card</strong>).</li>
+<li>أجهزة USB.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+الهاردوير <strong>أبدًا مش بيكلم المستخدم مباشرة</strong>. هو بيتواصل بس من خلال الـ Kernel.</p>
+</blockquote>
+<h2>Important Concept: Everything Is a File</h2>
+<p>من أهم مفاهيم Linux: <strong>كل حاجة هي ملف (Everything is a File)</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>العنصر</th>
+<th>بيتمثل كـ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الأقراص الصلبة</td>
+<td><code>/dev/sda</code></td>
+</tr>
+<tr>
+<td>الأقسام (Partitions)</td>
+<td><code>/dev/sda1</code></td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/dev/sdb</code></td>
+</tr>
+<tr>
+<td>العمليات (Processes)</td>
+<td><code>/proc</code></td>
+</tr>
+<tr>
+<td>معلومات النظام</td>
+<td><code>/sys</code></td>
+</tr>
+</tbody></table>
+<p>حتى <strong>أجهزة الهاردوير</strong> بتتمثل كملفات.</p>
+<p>مثال:</p>
+<pre><code class="language-bash">ls /dev
+</code></pre>
+<p>التصميم ده بيخلي Linux:</p>
+<ul>
+<li>مرن (<strong>Flexible</strong>).</li>
+<li>قابل للسكربتة (<strong>Scriptable</strong>).</li>
+<li>سهل الأتمتة (<strong>Easy to automate</strong>).</li>
+</ul>
+<h2>The Linux File System Structure</h2>
+<p>هنستكشف نظام الملفات، وممكن تجرّب الأمر التالي على أي جهاز Linux أو VM عندك:</p>
+<pre><code class="language-bash">ls /
+</code></pre>
+<p>الجدول التالي بيلخّص أهم المجلدات وليه هي موجودة:</p>
+<table>
+<thead>
+<tr>
+<th>المجلد</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/bin</code></td>
+<td>ملفات تنفيذية أساسية (زي <code>ls</code>, <code>cp</code>, <code>grep</code>) متاحة لكل المستخدمين حتى في وضع الطوارئ</td>
+</tr>
+<tr>
+<td><code>/sbin</code></td>
+<td>ملفات تنفيذية خاصة بالصيانة، مخصصة لمسؤول النظام (root) (زي <code>iptables</code>, <code>fdisk</code>)</td>
+</tr>
+<tr>
+<td><code>/boot</code></td>
+<td>كل حاجة محتاجة لبدء تشغيل النظام: الـ kernel، الـ Initial RAM Disk، وإعدادات الـ GRUB</td>
+</tr>
+<tr>
+<td><code>/dev</code></td>
+<td>تمثيلات الأجهزة الفيزيائية (زي <code>/dev/sda</code> للقرص الصلب)</td>
+</tr>
+<tr>
+<td><code>/etc</code></td>
+<td>مركز إعدادات النظام بالكامل، زي <code>/etc/passwd</code> لمعلومات المستخدمين</td>
+</tr>
+<tr>
+<td><code>/home</code></td>
+<td>المجلدات الشخصية للمستخدمين، مثلًا ملفاتك في <code>/home/amr</code></td>
+</tr>
+<tr>
+<td><code>/root</code></td>
+<td>المجلد الشخصي لمستخدم root، منفصل عن <code>/home</code> لأسباب أمنية</td>
+</tr>
+<tr>
+<td><code>/var</code></td>
+<td>ملفات بتكبر مع الوقت، زي سجلات النظام في <code>/var/log</code></td>
+</tr>
+<tr>
+<td><code>/lib</code> و <code>/lib64</code></td>
+<td>المكتبات المشتركة اللازمة لتشغيل أوامر <code>/bin</code> و <code>/sbin</code></td>
+</tr>
+<tr>
+<td><code>/usr</code></td>
+<td>أكبر جزء من النظام، فيه البرامج والمكتبات اللي المستخدم ثبّتها</td>
+</tr>
+<tr>
+<td><code>/usr/local</code></td>
+<td>مكان تثبيت البرامج من الكود المصدري، عشان متتعارضش مع ملفات النظام</td>
+</tr>
+<tr>
+<td><code>/opt</code></td>
+<td>برامج إضافية أو تابعة لطرف ثالث، زي Google Chrome أو Zoom</td>
+</tr>
+<tr>
+<td><code>/proc</code></td>
+<td>نظام ملفات وهمي (<strong>pseudo-filesystem</strong>)، فيه معلومات عن العمليات الشغالة، مش موجود فعليًا على القرص</td>
+</tr>
+<tr>
+<td><code>/tmp</code></td>
+<td>ملفات مؤقتة، بتتمسح عادةً عند إعادة تشغيل النظام</td>
+</tr>
+<tr>
+<td><code>/media</code></td>
+<td>نقاط تحميل تلقائية لوسائط قابلة للإزالة (USB، CD-ROM)</td>
+</tr>
+<tr>
+<td><code>/mnt</code></td>
+<td>نقاط تحميل يدوية لأنظمة ملفات أو محركات شبكة</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+ملحوظة سريعة: <code>/proc</code> مش موجود فعليًا على القرص الصلب، هو بيتولّد في الذاكرة بشكل مباشر ويعكس حالة النظام في اللحظة دي بالتحديد.</p>
+</blockquote>
+<h2>Basic Navigation Commands</h2>
+<p>الأوامر دي هي أول حاجة لازم تتريّح فيها كمبتدئ:</p>
+<table>
+<thead>
+<tr>
+<th>الأمر</th>
+<th>الوصف</th>
+<th>يُستخدم لـ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>pwd</code></td>
+<td>يطبع مسار المجلد الحالي</td>
+<td>معرفة مكانك بالظبط قبل إنشاء أو حذف ملفات</td>
+</tr>
+<tr>
+<td><code>ls</code></td>
+<td>يعرض الملفات والمجلدات</td>
+<td>استعراض محتوى مجلد</td>
+</tr>
+<tr>
+<td><code>ls -l</code></td>
+<td>يعرض الملفات بصيغة تفصيلية (صلاحيات، مالك، حجم)</td>
+<td>التحقق من الصلاحيات والملكية</td>
+</tr>
+<tr>
+<td><code>ls -a</code></td>
+<td>يعرض الملفات المخفية (اللي بتبدأ بـ <code>.</code>)</td>
+<td>استعراض ملفات إعدادات زي <code>.bashrc</code></td>
+</tr>
+<tr>
+<td><code>cd</code></td>
+<td>تغيير المجلد الحالي</td>
+<td>التنقل بين المجلدات</td>
+</tr>
+<tr>
+<td><code>cd ..</code></td>
+<td>الانتقال مستوى واحد لفوق</td>
+<td>الرجوع للمجلد الأب</td>
+</tr>
+<tr>
+<td><code>clear</code></td>
+<td>تنظيف شاشة الطرفية</td>
+<td>تنظيف مساحة العمل لرؤية أوضح</td>
+</tr>
+<tr>
+<td><code>history</code></td>
+<td>عرض الأوامر المستخدمة سابقًا</td>
+<td>إعادة استخدام أو مراجعة أوامر سابقة</td>
+</tr>
+</tbody></table>
+<h2>Getting Help</h2>
+<p>لو محتاج مساعدة في أي أمر، إنت مش لوحدك، Linux عنده أدوات مدمجة لكده:</p>
+<pre><code class="language-bash">man ls
+ls --help
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>الأمر</th>
+<th>الوصف</th>
+<th>يُستخدم لـ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>whoami</code></td>
+<td>يعرض المستخدم المسجل دخوله حاليًا</td>
+<td>التحقق من الصلاحيات بتاعتك</td>
+</tr>
+<tr>
+<td><code>uname -a</code></td>
+<td>يعرض معلومات النظام والـ kernel</td>
+<td>معرفة نسخة النظام وتفاصيل الـ kernel</td>
+</tr>
+<tr>
+<td><code>man command</code></td>
+<td>يفتح صفحة الدليل (manual) الخاصة بالأمر</td>
+<td>تعلم الاستخدام التفصيلي والخيارات</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+<code>man</code> هي اختصار لـ <strong>manual</strong>. أي أمر مش متأكد منه، اكتب <code>man</code> قبله وهتلاقي شرح كامل. لو حابب تخرج من صفحة الـ man، دوس على حرف <code>q</code>.</p>
+</blockquote>
+<h2>File Management: Creating and Organizing Files</h2>
+<p>دلوقتي هنتعلم إزاي ننشئ، ننسخ، ننقل، ونمسح ملفات ومجلدات.</p>
+<h3>إنشاء الملفات والمجلدات</h3>
+<pre><code class="language-bash">touch file.txt
+</code></pre>
+<p><strong>الوصف</strong>: بينشئ ملف فاضي. <strong>يُستخدم لـ</strong>: عمل ملفات تجريبية أو placeholders.</p>
+<pre><code class="language-bash">mkdir myfolder
+</code></pre>
+<p><strong>الوصف</strong>: بينشئ مجلد. <strong>يُستخدم لـ</strong>: تنظيم الملفات.</p>
+<h3>نسخ الملفات</h3>
+<pre><code class="language-bash">cp file1.txt myfolder/
+</code></pre>
+<p>الصيغة العامة: <code>cp source destination</code></p>
+<p><strong>الوصف</strong>: بينسخ ملفات أو مجلدات. <strong>يُستخدم لـ</strong>: عمل نسخة احتياطية أو تكرار ملف.</p>
+<h3>نقل وإعادة تسمية الملفات</h3>
+<pre><code class="language-bash">mv file1.txt file2.txt
+</code></pre>
+<p>الصيغة العامة: <code>mv source destination</code></p>
+<p><strong>الوصف</strong>: بينقل أو بيعيد تسمية الملفات. <strong>يُستخدم لـ</strong>: إعادة تسمية أو نقل ملف لمكان تاني.</p>
+<blockquote>
+<p>[!TIP]
+ملحوظة مهمة: <code>mv</code> بتُستخدم في الحالتين، النقل وإعادة التسمية. لو الوجهة في نفس المجلد بس باسم مختلف، ده بيبقى &quot;إعادة تسمية&quot;. لو الوجهة مجلد مختلف، ده بيبقى &quot;نقل&quot;.</p>
+</blockquote>
+<h3>حذف الملفات والمجلدات</h3>
+<pre><code class="language-bash">rm file2.txt
+</code></pre>
+<p><strong>الوصف</strong>: بيمسح ملف. <strong>يُستخدم لـ</strong>: إزالة ملفات غير مرغوب فيها.</p>
+<pre><code class="language-bash">rm -r myfolder
+</code></pre>
+<p><strong>الوصف</strong>: بيمسح مجلد بكل محتوياته (<strong>recursively</strong>). <strong>يُستخدم لـ</strong>: إزالة مجلدات فيها محتوى.</p>
+<blockquote>
+<p>[!WARNING]
+خد بالك جدًا مع <code>rm</code>، خصوصًا مع <code>-r</code>. مفيش &quot;سلة مهملات&quot; في الطرفية بشكل افتراضي، الملف بيتمسح فورًا ونهائيًا. اتأكد دايمًا من المسار قبل ما تدوس Enter.</p>
+</blockquote>
+<h2>Viewing File Content</h2>
+<p>فيه أدوات مختلفة لعرض محتوى الملفات، كل واحدة ليها استخدام مناسب:</p>
+<table>
+<thead>
+<tr>
+<th>الأمر</th>
+<th>الوصف</th>
+<th>يُستخدم لـ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>cat file</code></td>
+<td>يعرض محتوى الملف كاملًا مرة واحدة</td>
+<td>عرض ملفات نصية صغيرة</td>
+</tr>
+<tr>
+<td><code>less file</code></td>
+<td>يعرض الملف صفحة بصفحة، بيمكنك التمرير للأمام وللخلف</td>
+<td>قراءة ملفات كبيرة بأمان من غير ما تغرق الشاشة</td>
+</tr>
+<tr>
+<td><code>more file</code></td>
+<td>يعرض المحتوى صفحة بصفحة (نسخة أبسط من <code>less</code>)</td>
+<td>عرض ملفات نصية</td>
+</tr>
+<tr>
+<td><code>head file</code></td>
+<td>يعرض أول 10 أسطر</td>
+<td>معاينة سريعة لملف كبير</td>
+</tr>
+<tr>
+<td><code>tail file</code></td>
+<td>يعرض آخر 10 أسطر</td>
+<td>التحقق من سجلات (logs) حديثة</td>
+</tr>
+<tr>
+<td><code>tail -f /var/log/syslog</code></td>
+<td>يتابع الملف بشكل حي وبيعرض أي إضافات جديدة فورًا</td>
+<td>مراقبة سجلات مباشرة أثناء حدوثها</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+استخدام حقيقي جدًا في الشغل: مراقبة الـ logs الحية (<strong>monitoring logs</strong>) وتشخيص مشاكل الخدمات (<strong>debugging services</strong>) بيعتمدوا بشكل أساسي على <code>tail -f</code>.</p>
+</blockquote>
+<h2>Linux Users and Groups</h2>
+<p>في Linux، التحكم في الوصول (<strong>access control</strong>) بيعتمد على:</p>
+<ul>
+<li>المستخدمين (<strong>Users</strong>).</li>
+<li>المجموعات (<strong>Groups</strong>).</li>
+<li>ملكية الملفات (<strong>File Ownership</strong>).</li>
+<li>الصلاحيات (<strong>Permissions</strong>).</li>
+</ul>
+<p>كل ملف وكل عملية بتنتمي لـ:</p>
+<ul>
+<li>مستخدم واحد.</li>
+<li>مجموعة واحدة.</li>
+</ul>
+<h3>Three Types of Users</h3>
+<p>فيه ثلاث أنواع من المستخدمين في Linux:</p>
+<p><strong>Root User (المستخدم الجذري)</strong></p>
+<ul>
+<li>المسؤول الأعلى (<strong>super administrator</strong>).</li>
+<li>الـ User ID (UID) بتاعه = <code>0</code>.</li>
+<li>وصول كامل للنظام بالكامل.</li>
+</ul>
+<p><strong>System Users (مستخدمو النظام)</strong></p>
+<ul>
+<li>بتُستخدم من طرف الخدمات (زي <code>nginx</code>, <code>mysql</code>).</li>
+<li>عادةً معندهاش صلاحية تسجيل دخول مباشر.</li>
+<li>الـ UID بتاعها أقل من 1000 (في Ubuntu).</li>
+</ul>
+<p><strong>Regular Users (المستخدمون العاديون)</strong></p>
+<ul>
+<li>المستخدمين البشريين العاديين.</li>
+<li>الـ UID بيبدأ من 1000.</li>
+<li>بيُستخدموا للشغل اليومي العادي.</li>
+</ul>
+<h3>Creating and Managing Users</h3>
+<p><strong>إنشاء مستخدم جديد</strong></p>
+<pre><code class="language-bash">sudo adduser user1
+</code></pre>
+<p><strong>الوصف</strong>: بينشئ حساب مستخدم جديد ومجلده الشخصي. <strong>يُستخدم لـ</strong>: إضافة مستخدم حقيقي جديد للنظام.</p>
+<p>الأمر ده بيعمل:</p>
+<ul>
+<li>ينشئ <code>/home/user1</code>.</li>
+<li>يضبط الـ shell الافتراضي.</li>
+<li>ينشئ مجموعة خاصة (<strong>private group</strong>) للمستخدم.</li>
+</ul>
+<p><strong>أمر بديل</strong></p>
+<pre><code class="language-bash">sudo useradd user1
+</code></pre>
+<p><strong>الوصف</strong>: أمر أساسي أكتر لإنشاء المستخدمين، على مستوى أقل (<strong>low-level</strong>). <strong>يُستخدم لـ</strong>: السكربتة المتقدمة أو الإعداد اليدوي للمستخدم.</p>
+<blockquote>
+<p>[!TIP]
+<strong>الفرق بينهم</strong>: <code>adduser</code> تفاعلي (بيسألك أسئلة) وهو الموصى بيه في Ubuntu، بينما <code>useradd</code> أكتر يدوي ومناسب للسكربتة.</p>
+</blockquote>
+<p><strong>ضبط أو تغيير كلمة المرور</strong></p>
+<pre><code class="language-bash">sudo passwd user1
+</code></pre>
+<p><strong>الوصف</strong>: بيضبط أو يغيّر كلمة مرور المستخدم. <strong>يُستخدم لـ</strong>: إدارة بيانات اعتماد المصادقة (<strong>authentication credentials</strong>).</p>
+<p><strong>حذف المستخدمين</strong></p>
+<pre><code class="language-bash">sudo deluser user1
+</code></pre>
+<p><strong>الوصف</strong>: بيمسح حساب المستخدم. <strong>يُستخدم لـ</strong>: إزالة مستخدمين غير نشطين.</p>
+<pre><code class="language-bash">sudo deluser --remove-home user1
+</code></pre>
+<p><strong>الوصف</strong>: بيمسح المستخدم <strong>مع</strong> المجلد الشخصي بتاعه. <strong>يُستخدم لـ</strong>: إزالة كاملة للمستخدم وبياناته.</p>
+<h3>Understanding Groups</h3>
+<p>الـ <strong>Group</strong> هي مجموعة من المستخدمين.</p>
+<p>الغرض منها:</p>
+<ul>
+<li>إدارة صلاحيات أسهل.</li>
+<li>مشاركة وصول للملفات.</li>
+<li>تحكم في الوصول مبني على الأدوار (<strong>role-based access control</strong>).</li>
+</ul>
+<p><strong>مثال</strong>: بدل ما تدّي 10 مستخدمين صلاحية وصول واحد واحد، إنت بتنشئ مجموعة واحدة وتضيف كل المستخدمين ليها.</p>
+<p><strong>عرض المجموعات</strong></p>
+<pre><code class="language-bash">cat /etc/group
+</code></pre>
+<p><strong>التحقق من مجموعات مستخدم معين</strong></p>
+<pre><code class="language-bash">groups user1
+</code></pre>
+<p>أو:</p>
+<pre><code class="language-bash">id user1
+</code></pre>
+<p><strong>الوصف</strong>: بيعرض الـ user ID وعضوية المجموعات. <strong>يُستخدم لـ</strong>: التحقق من صلاحيات الوصول.</p>
+<p><strong>إنشاء مجموعة</strong></p>
+<pre><code class="language-bash">sudo groupadd developers
+</code></pre>
+<p><strong>الوصف</strong>: بينشئ مجموعة جديدة. <strong>يُستخدم لـ</strong>: تنظيم المستخدمين حسب الدور الوظيفي.</p>
+<p><strong>حذف مجموعة</strong></p>
+<pre><code class="language-bash">sudo groupdel developers
+</code></pre>
+<p><strong>الوصف</strong>: بيمسح مجموعة. <strong>يُستخدم لـ</strong>: تنظيف الأدوار الغير مستخدمة.</p>
+<p><strong>إضافة مستخدم لمجموعة</strong></p>
+<pre><code class="language-bash">sudo usermod -aG developers user1
+</code></pre>
+<p><strong>الوصف</strong>: بيضيف المستخدم لمجموعة موجودة. <strong>يُستخدم لـ</strong>: منح صلاحيات إضافية.</p>
+<blockquote>
+<p>[!WARNING]
+مهم جدًا: <code>-a</code> معناها <strong>append</strong> (إضافة)، و <code>-G</code> معناها <strong>group</strong> (مجموعة). من غير <code>-a</code>، المستخدم ممكن <strong>يتشال</strong> من مجموعات تانية كان عضو فيها.</p>
+</blockquote>
+<p><strong>تغيير المجموعة الأساسية</strong></p>
+<pre><code class="language-bash">sudo usermod -g developers user1
+</code></pre>
+<p><strong>الوصف</strong>: بيغيّر المجموعة الأساسية (<strong>primary group</strong>) بتاعة المستخدم. <strong>يُستخدم لـ</strong>: إعادة هيكلة الأدوار.</p>
+<h3>Important System Files</h3>
+<p><strong><code>/etc/passwd</code></strong></p>
+<pre><code class="language-bash">cat /etc/passwd
+</code></pre>
+<p>بيحتوي على:</p>
+<ul>
+<li>اسم المستخدم.</li>
+<li>الـ UID.</li>
+<li>الـ GID.</li>
+<li>المجلد الشخصي.</li>
+<li>الـ shell الافتراضي.</li>
+</ul>
+<p>مثال على الصيغة:</p>
+<pre><code>user1:x:1001:1001::/home/user1:/bin/bash
+</code></pre>
+<p><strong><code>/etc/group</code></strong></p>
+<pre><code class="language-bash">cat /etc/group
+</code></pre>
+<p>بيحتوي على:</p>
+<ul>
+<li>اسم المجموعة.</li>
+<li>الـ GID.</li>
+<li>أعضاء المجموعة.</li>
+</ul>
+<p><strong><code>/etc/shadow</code> (متقدم)</strong></p>
+<pre><code class="language-bash">sudo cat /etc/shadow
+</code></pre>
+<p>بيحتوي على:</p>
+<ul>
+<li>كلمات المرور المشفّرة.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+الملف ده مقيّد لـ <strong>root فقط</strong>، لأنه بيحتوي على بيانات حساسة جدًا.</p>
+</blockquote>
+<h3>Real Admin Scenario</h3>
+<p><strong>السيناريو</strong>: عندك 3 مطورين و2 مختبرين، وعايز تنظّم صلاحيات الوصول بينهم.</p>
+<p><strong>الحل</strong>:</p>
+<pre><code class="language-bash">sudo groupadd developers
+sudo groupadd testers
+sudo usermod -aG developers dev1
+sudo usermod -aG developers dev2
+sudo usermod -aG developers dev3
+sudo usermod -aG testers test1
+sudo usermod -aG testers test2
+</code></pre>
+<p>بعد كده، اضبط صلاحية المجلد للمجموعة:</p>
+<pre><code class="language-bash">sudo chown :developers /project
+sudo chmod 770 /project
+</code></pre>
+<p><strong>دلوقتي</strong>: بس مجموعة الـ <code>developers</code> هي اللي تقدر توصل للمجلد ده.</p>
+<h3>The Sudo Group</h3>
+<p>في Ubuntu، المستخدمين اللي جوه مجموعة <strong>sudo</strong> يقدروا ينفذوا أوامر إدارية.</p>
+<p><strong>التحقق</strong>:</p>
+<pre><code class="language-bash">groups user1
+</code></pre>
+<p><strong>إضافة مستخدم لمجموعة sudo</strong>:</p>
+<pre><code class="language-bash">sudo usermod -aG sudo user1
+</code></pre>
+<p>ده بيدّي المستخدم صلاحيات إدارية (<strong>administrative privileges</strong>).</p>
+<blockquote>
+<p>[!IMPORTANT]
+امنح صلاحيات <code>sudo</code> بحذر شديد. أي مستخدم في مجموعة <code>sudo</code> عمليًا يقدر يتحكم في النظام بالكامل، زي الـ root تقريبًا.</p>
+</blockquote>
+<h2>File Permissions</h2>
+<p>الصلاحيات (<strong>Permissions</strong>) من أهم المفاهيم في Linux. خليني أوريك إزاي بتتقرأ:</p>
+<pre><code>- rwx rwx rwx
+</code></pre>
+<p>الجزء ده بيتقسم لأربع أجزاء أساسية:</p>
+<table>
+<thead>
+<tr>
+<th>الجزء</th>
+<th>يمثل</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>أول حرف (<code>-</code>, <code>d</code>, <code>l</code>)</td>
+<td>نوع الملف</td>
+</tr>
+<tr>
+<td>أول ثلاث حروف (<code>rwx</code>)</td>
+<td>صلاحيات <strong>المالك (User/Owner)</strong></td>
+</tr>
+<tr>
+<td>ثاني ثلاث حروف (<code>rwx</code>)</td>
+<td>صلاحيات <strong>المجموعة (Group)</strong></td>
+</tr>
+<tr>
+<td>ثالث ثلاث حروف (<code>rwx</code>)</td>
+<td>صلاحيات <strong>الآخرين (Others)</strong></td>
+</tr>
+</tbody></table>
+<p><strong>نوع الملف</strong>:</p>
+<ul>
+<li><code>d</code> = مجلد (<strong>Directory</strong>)</li>
+<li><code>-</code> = ملف عادي (<strong>Regular File</strong>)</li>
+<li><code>l</code> = رابط رمزي (<strong>Symbolic Link</strong>)</li>
+</ul>
+<p><strong>رموز الصلاحيات</strong>:</p>
+<ul>
+<li><code>r</code> = قابل للقراءة (<strong>Readable</strong>)</li>
+<li><code>w</code> = قابل للكتابة (<strong>Writeable</strong>)</li>
+<li><code>x</code> = قابل للتنفيذ (<strong>Executable</strong>)</li>
+<li><code>-</code> = ممنوع (<strong>Denied</strong>)</li>
+</ul>
+<p>كل صلاحية كمان ليها قيمة رقمية:</p>
+<table>
+<thead>
+<tr>
+<th>الرمز</th>
+<th>المعنى</th>
+<th>القيمة الرقمية</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>r</code></td>
+<td>قراءة (read)</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>كتابة (write)</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>تنفيذ (execute)</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>القيم دي بتتجمع لكل مجموعة (مالك، مجموعة، آخرين). مثلًا، <code>rwx</code> = <code>4+2+1 = 7</code>، و<code>rw-</code> = <code>4+2 = 6</code>، و<code>r--</code> = <code>4</code>.</p>
+<p>المخطط التالي بيوضح إزاي أي صلاحية بتتقرأ:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;File Permission String&lt;br/&gt;Example: -rwxrwxrwx&quot;] --&gt; B[&quot;File Type&lt;br/&gt;d = Directory, - = File, l = Symlink&quot;]
+    A --&gt; C[&quot;Owner Permissions&lt;br/&gt;First rwx&quot;]
+    A --&gt; D[&quot;Group Permissions&lt;br/&gt;Second rwx&quot;]
+    A --&gt; E[&quot;Others Permissions&lt;br/&gt;Third rwx&quot;]
+</code></pre>
+<p><strong>عرض الصلاحيات</strong>:</p>
+<pre><code class="language-bash">ls -l
+</code></pre>
+<p><strong>الوصف</strong>: بيعرض الصلاحيات والملكية. <strong>يُستخدم لـ</strong>: التحقق من التحكم في الوصول.</p>
+<p><strong>تغيير الصلاحيات</strong>:</p>
+<pre><code class="language-bash">chmod 755 script.sh
+</code></pre>
+<p><strong>الوصف</strong>: بيغيّر صلاحيات الملف. <strong>يُستخدم لـ</strong>: التحكم في مستويات الوصول.</p>
+<blockquote>
+<p>[!TIP]
+<code>755</code> معناها: المالك عنده <code>7</code> (rwx، قراءة+كتابة+تنفيذ)، المجموعة عندها <code>5</code> (r-x، قراءة+تنفيذ بس)، والآخرين عندهم <code>5</code> (r-x) كمان.</p>
+</blockquote>
+<pre><code class="language-bash">chmod 644 file.txt
+</code></pre>
+<p><strong>الوصف</strong>: بيغيّر صلاحيات الملف بحيث المالك يقدر يقرا ويكتب (<code>6</code> = rw-)، بينما المجموعة والآخرين يقدروا يقروا بس (<code>4</code> = r-- لكل واحد منهم). <strong>يُستخدم لـ</strong>: ملفات نصية عادية مش المفروض تتنفذ أو تتعدل من غير صلاحية.</p>
+<p><strong>تغيير الملكية</strong>:</p>
+<pre><code class="language-bash">chown user1 file.txt
+</code></pre>
+<p><strong>الوصف</strong>: بيغيّر مالك الملف. <strong>يُستخدم لـ</strong>: إصلاح مشاكل الصلاحيات.</p>
+<blockquote>
+<p>[!TIP]
+<strong>سيناريو حقيقي من الواقع</strong>: &quot;ليه Apache مش قادر يقرا ملفات الموقع؟&quot; الإجابة غالبًا: <strong>مشكلة صلاحيات (permission issue)</strong>. الخدمة (زي Apache) بتشتغل بمستخدم معين، ولو الملفات مالهاش صلاحية قراءة لنفس المستخدم أو المجموعة دي، الخدمة هتفشل توصلها.</p>
+</blockquote>
+<h2>Package Management with APT</h2>
+<p>Ubuntu بتستخدم نظام إدارة باكدجات اسمه <strong>APT (Advanced Package Tool)</strong>.</p>
+<pre><code class="language-bash">sudo apt update
+</code></pre>
+<p><strong>الوصف</strong>: بيحدّث قائمة الباكدجات المتاحة. <strong>يُستخدم لـ</strong>: تحديث بيانات الـ repository.</p>
+<pre><code class="language-bash">sudo apt upgrade
+</code></pre>
+<p><strong>الوصف</strong>: بيحدّث الباكدجات المثبتة فعليًا. <strong>يُستخدم لـ</strong>: تطبيق التحديثات.</p>
+<pre><code class="language-bash">sudo apt install nginx
+</code></pre>
+<p><strong>الوصف</strong>: بيثبّت باكدج معين. <strong>يُستخدم لـ</strong>: تثبيت تطبيقات زي <code>nginx</code>.</p>
+<pre><code class="language-bash">sudo apt remove nginx
+</code></pre>
+<p><strong>الوصف</strong>: بيمسح باكدج مثبت. <strong>يُستخدم لـ</strong>: إلغاء تثبيت برامج.</p>
+<p>مفاهيم مهمة لازم تفهمها:</p>
+<ul>
+<li><strong>Repository</strong>: مخزن مركزي فيه آلاف الباكدجات الجاهزة للتثبيت.</li>
+<li><strong>Dependency</strong>: باكدج معين ممكن يحتاج باكدجات تانية عشان يشتغل، دي بتتسمى dependencies.</li>
+<li><strong>ليه تعمل <code>update</code> قبل <code>install</code></strong>: عشان تتأكد إن قائمة الباكدجات عندك محدّثة، فتقدر تثبت أحدث نسخة متاحة فعليًا.</li>
+</ul>
+<h2>Service Management with Systemd</h2>
+<p><strong>Systemd</strong> هو النظام المسؤول عن إدارة الخدمات (<strong>services</strong>) في Ubuntu الحديثة.</p>
+<pre><code class="language-bash">sudo systemctl status nginx
+</code></pre>
+<p><strong>الوصف</strong>: بيعرض حالة الخدمة. <strong>يُستخدم لـ</strong>: التحقق هل الخدمة شغالة ولا لأ.</p>
+<pre><code class="language-bash">sudo systemctl start nginx
+</code></pre>
+<p><strong>الوصف</strong>: بيشغّل الخدمة. <strong>يُستخدم لـ</strong>: تشغيل خدمة متوقفة.</p>
+<pre><code class="language-bash">sudo systemctl stop nginx
+</code></pre>
+<p><strong>الوصف</strong>: بيوقف الخدمة. <strong>يُستخدم لـ</strong>: إيقاف خدمة شغالة.</p>
+<pre><code class="language-bash">sudo systemctl restart nginx
+</code></pre>
+<p><strong>الوصف</strong>: بيعيد تشغيل الخدمة. <strong>يُستخدم لـ</strong>: تطبيق تغييرات في الإعدادات.</p>
+<pre><code class="language-bash">sudo systemctl enable nginx
+</code></pre>
+<p><strong>الوصف</strong>: بيفعّل الخدمة عشان تشتغل تلقائيًا عند إقلاع النظام. <strong>يُستخدم لـ</strong>: التشغيل التلقائي عند إعادة تشغيل النظام.</p>
+<p>مفاهيم مهمة:</p>
+<ul>
+<li><strong>Active</strong>: الخدمة شغالة دلوقتي فعليًا.</li>
+<li><strong>Enabled</strong>: الخدمة متضبطة إنها تشتغل تلقائيًا عند الإقلاع (لكن مش بالضرورة شغالة دلوقتي).</li>
+<li><strong>Disabled</strong>: الخدمة مش متضبطة للتشغيل التلقائي عند الإقلاع.</li>
+</ul>
+<h2>Process Management</h2>
+<pre><code class="language-bash">ps aux
+</code></pre>
+<p><strong>الوصف</strong>: بيعرض قائمة العمليات الشغالة. <strong>يُستخدم لـ</strong>: التعرف على البرامج النشطة.</p>
+<pre><code class="language-bash">top
+</code></pre>
+<p><strong>الوصف</strong>: مراقبة حية للنظام في الوقت الفعلي. <strong>يُستخدم لـ</strong>: التحقق من استخدام المعالج والذاكرة.</p>
+<pre><code class="language-bash">htop
+</code></pre>
+<p><strong>الوصف</strong>: مراقب نظام تفاعلي متقدم (لو متثبت). <strong>يُستخدم لـ</strong>: إدارة عمليات أفضل وأسهل بصريًا من <code>top</code>.</p>
+<pre><code class="language-bash">kill PID
+</code></pre>
+<p><strong>الوصف</strong>: بينهي عملية معينة برقمها (<strong>PID</strong>). <strong>يُستخدم لـ</strong>: إيقاف برامج غير مرغوب فيها.</p>
+<pre><code class="language-bash">kill -9 PID
+</code></pre>
+<p><strong>الوصف</strong>: بيجبر إنهاء العملية بالقوة. <strong>يُستخدم لـ</strong>: قتل عمليات عالقة (<strong>stuck processes</strong>) مش برضاها بـ <code>kill</code> العادي.</p>
+<blockquote>
+<p>[!TIP]
+<strong>مثال من الواقع</strong>: المعالج شغال بنسبة عالية جدًا؟ افتح <code>top</code>، شوف مين العملية اللي مستهلكة الموارد، وبعدين اقتلها بـ <code>kill</code>.</p>
+</blockquote>
+<h2>Disk and Memory Monitoring</h2>
+<pre><code class="language-bash">df -h
+</code></pre>
+<p><strong>الوصف</strong>: بيعرض مساحة القرص المستخدمة بصيغة سهلة القراءة (<strong>human-readable</strong>). <strong>يُستخدم لـ</strong>: مراقبة مساحة القرص.</p>
+<pre><code class="language-bash">du -sh *
+</code></pre>
+<p><strong>الوصف</strong>: بيعرض حجم كل مجلد. <strong>يُستخدم لـ</strong>: اكتشاف المجلدات الكبيرة اللي بتاخد مساحة.</p>
+<pre><code class="language-bash">free -m
+</code></pre>
+<p><strong>الوصف</strong>: بيعرض استخدام الذاكرة. <strong>يُستخدم لـ</strong>: التحقق من مدى توفر الـ RAM.</p>
+<pre><code class="language-bash">uptime
+</code></pre>
+<p><strong>الوصف</strong>: بيعرض مدة تشغيل النظام ومتوسط الحمل (<strong>load average</strong>). <strong>يُستخدم لـ</strong>: مراقبة أداء النظام العام.</p>
+<p>مفاهيم مهمة لازم تفهمها:</p>
+<ul>
+<li><strong>Load Average</strong>: متوسط عدد العمليات اللي بتستنى معالجة، كل ما الرقم أعلى، النظام مشغول أكتر.</li>
+<li><strong>Disk Usage</strong>: مقدار المساحة المستخدمة على القرص.</li>
+<li><strong>Memory Usage</strong>: مقدار الذاكرة المستخدمة حاليًا.</li>
+</ul>
+<h2>Networking Basics</h2>
+<p><strong>التحقق من عنوان الـ IP</strong>:</p>
+<pre><code class="language-bash">ip a
+</code></pre>
+<p><strong>الوصف</strong>: بيعرض واجهات الشبكة وعناوين الـ IP. <strong>يُستخدم لـ</strong>: التحقق من IP السيرفر.</p>
+<pre><code class="language-bash">hostname -I
+</code></pre>
+<p><strong>الوصف</strong>: بيعرض عنوان IP النظام بسرعة. <strong>يُستخدم لـ</strong>: بحث سريع عن الـ IP.</p>
+<p><strong>التحقق من الاتصال</strong>:</p>
+<pre><code class="language-bash">ping google.com
+</code></pre>
+<p><strong>الوصف</strong>: بيختبر الاتصال بجهاز أو موقع معين. <strong>يُستخدم لـ</strong>: التحقق من الوصول للشبكة.</p>
+<p><strong>التحقق من البورتات المفتوحة</strong>:</p>
+<pre><code class="language-bash">ss -tulnp
+</code></pre>
+<p><strong>الوصف</strong>: بيعرض البورتات والخدمات اللي بتستمع (<strong>listening</strong>) حاليًا. <strong>يُستخدم لـ</strong>: التحقق من البورتات المفتوحة على السيرفر.</p>
+<h2>The Firewall: UFW</h2>
+<p>Ubuntu بتستخدم فايروول اسمه <strong>UFW (Uncomplicated Firewall)</strong>.</p>
+<pre><code class="language-bash">sudo ufw status
+</code></pre>
+<p><strong>الوصف</strong>: بيعرض حالة الفايروول. <strong>يُستخدم لـ</strong>: التحقق من قواعد الفايروول الحالية.</p>
+<pre><code class="language-bash">sudo ufw enable
+</code></pre>
+<p><strong>الوصف</strong>: بيفعّل الفايروول. <strong>يُستخدم لـ</strong>: تفعيل الحماية.</p>
+<pre><code class="language-bash">sudo ufw allow 22
+sudo ufw allow 80
+</code></pre>
+<p><strong>الوصف</strong>: بيفتح بورت معين. <strong>يُستخدم لـ</strong>: السماح بحركة مرور معينة (زي بورت 80 للويب، أو بورت 22 لـ SSH).</p>
+<blockquote>
+<p>[!TIP]
+ده مثال عملي جدًا على مفهوم <strong>Default Deny</strong> اللي درسناه في مواضيع أمان الشبكات: UFW بيقفل كل حاجة افتراضيًا، وإنت بتفتح بس البورتات اللي فعليًا محتاجها.</p>
+</blockquote>
+<h2>Logs in Linux</h2>
+<p>سجلات النظام (<strong>logs</strong>) موجودة في:</p>
+<pre><code>/var/log
+</code></pre>
+<p>من أهم السجلات:</p>
+<ul>
+<li><code>syslog</code>: سجل عام لأحداث النظام.</li>
+<li><code>auth.log</code>: سجل خاص بمحاولات المصادقة وتسجيل الدخول.</li>
+<li><code>nginx logs</code>: سجلات خاصة بخدمة nginx (لو مثبتة).</li>
+</ul>
+<p><strong>مثال عملي</strong>:</p>
+<pre><code class="language-bash">tail -f /var/log/syslog
+</code></pre>
+<p><strong>الوصف</strong>: مراقبة حية لسجل النظام. <strong>يُستخدم لـ</strong>: تشخيص الأخطاء أثناء حدوثها.</p>
+<blockquote>
+<p>[!IMPORTANT]
+السجلات (<strong>Logs</strong>) هي أفضل صديق لأي مسؤول نظام (<strong>sysadmin</strong>). أي مشكلة، أول حاجة تدوّر عليها هي الـ logs.</p>
+</blockquote>
+<h2>Putting It All Together: A Practice Scenario</h2>
+<p>خلينا نطبّق كل حاجة اتعلمناها في سيناريو واحد بسيط ومتكامل:</p>
+<ol>
+<li>ثبّت <code>nginx</code>.</li>
+<li>شغّل الخدمة.</li>
+<li>تحقق من حالتها.</li>
+<li>افتح بورت الفايروول المناسب.</li>
+<li>تحقق من عنوان الـ IP بتاعك.</li>
+<li>اختبر الوصول من خلال المتصفح.</li>
+</ol>
+<pre><code class="language-bash">sudo apt install nginx
+sudo systemctl start nginx
+sudo systemctl status nginx
+sudo ufw allow 80
+ip a
+</code></pre>
+<p>بعد كده افتح المتصفح واكتب عنوان الـ IP بتاع السيرفر، ولو كل حاجة شغالة صح، هتشوف صفحة nginx الافتراضية.</p>
+<h2>Troubleshooting Checklist</h2>
+<p>لو حاجة معطلة أو مش شغالة زي المتوقع، اتبع الترتيب ده لما تحاول تشخّص المشكلة:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;Something Is Broken&quot;] --&gt; B[&quot;Check Service Status&lt;br/&gt;systemctl status&quot;]
+    B --&gt; C[&quot;Check Logs&lt;br/&gt;tail -f /var/log/...&quot;]
+    C --&gt; D[&quot;Check Permissions&lt;br/&gt;ls -l, chmod, chown&quot;]
+    D --&gt; E[&quot;Check Firewall&lt;br/&gt;ufw status&quot;]
+    E --&gt; F[&quot;Check Disk Space&lt;br/&gt;df -h&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>فهم أساسيات Linux مهم جدًا مهما كان مسارك المهني في المجال التقني:</p>
+<ul>
+<li>في مجال <strong>SOC</strong>، معظم أدوات الأمان وأنظمة تحليل السجلات بتشتغل على سيرفرات Linux.</li>
+<li>في مجال <strong>Cloud Security</strong>، معظم بيئات الكلاود (AWS, Azure, GCP) بتعتمد بشكل كبير على أنظمة Linux.</li>
+<li>في مجال <strong>DevOps</strong>، Linux هو الأساس اللي بتُبنى عليه خطوط الـ CI/CD والـ containers (زي Docker).</li>
+<li>في مجال <strong>Pentesting</strong>، أغلب أدوات اختبار الاختراق (زي Nmap وWireshark اللي درسناهم قبل كده) بتشتغل بشكل أساسي على توزيعات Linux زي Kali Linux.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Kernel</strong></td>
+<td>نواة نظام التشغيل، المسؤولة عن إدارة المعالج، الذاكرة، والأجهزة.</td>
+</tr>
+<tr>
+<td><strong>Shell</strong></td>
+<td>مترجم أوامر يقرأ أوامر المستخدم ويحوّلها لاستدعاءات نظام.</td>
+</tr>
+<tr>
+<td><strong>Distribution (Distro)</strong></td>
+<td>نسخة معينة من نظام Linux، زي Ubuntu أو CentOS.</td>
+</tr>
+<tr>
+<td><strong>Root User</strong></td>
+<td>المستخدم الأعلى صلاحية في النظام، الـ UID بتاعه هو صفر.</td>
+</tr>
+<tr>
+<td><strong>UID / GID</strong></td>
+<td>رقم تعريف فريد للمستخدم أو المجموعة.</td>
+</tr>
+<tr>
+<td><strong>Permissions</strong></td>
+<td>صلاحيات القراءة، الكتابة، والتنفيذ المطبقة على ملف أو مجلد.</td>
+</tr>
+<tr>
+<td><strong>chmod</strong></td>
+<td>أمر لتغيير صلاحيات الملفات.</td>
+</tr>
+<tr>
+<td><strong>chown</strong></td>
+<td>أمر لتغيير مالك الملف.</td>
+</tr>
+<tr>
+<td><strong>APT</strong></td>
+<td>نظام إدارة الباكدجات المستخدم في Ubuntu وDebian.</td>
+</tr>
+<tr>
+<td><strong>Systemd</strong></td>
+<td>نظام إدارة الخدمات والعمليات في توزيعات Linux الحديثة.</td>
+</tr>
+<tr>
+<td><strong>Process</strong></td>
+<td>برنامج قيد التشغيل حاليًا على النظام.</td>
+</tr>
+<tr>
+<td><strong>PID</strong></td>
+<td>رقم تعريف فريد لكل عملية شغالة.</td>
+</tr>
+<tr>
+<td><strong>UFW</strong></td>
+<td>فايروول مبسط الاستخدام في Ubuntu.</td>
+</tr>
+<tr>
+<td><strong>Log File</strong></td>
+<td>ملف يسجل الأحداث والأخطاء التي تحدث في النظام أو خدمة معينة.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Linux</strong> هو العمود الفقري لمعظم السيرفرات، الكلاود، وأدوات الأمن السيبراني، وهو مفتوح المصدر، مستقر، وخفيف.</li>
+<li>بنية Linux بتتبع مسار: <code>User → Shell → Kernel → Hardware</code>، وكل طبقة ليها دور واضح ومحدد.</li>
+<li>من أهم مفاهيم Linux: **&quot;كل حاجة هي ملف&quot;**، حتى الهاردوير بيتمثل كملفات جوه <code>/dev</code>.</li>
+<li>نظام الملفات في Linux منظم في مجلدات واضحة الغرض، زي <code>/etc</code> للإعدادات، <code>/home</code> للمستخدمين، و <code>/var</code> للسجلات.</li>
+<li>التحكم في الوصول بيعتمد على <strong>Users</strong>، <strong>Groups</strong>، وملكية الملفات (<strong>File Ownership</strong>)، مع ثلاث أنواع مستخدمين: root، system، وregular.</li>
+<li><strong>الصلاحيات (Permissions)</strong> بتتحدد بصيغة <code>rwx</code> لكل من المالك، المجموعة، والآخرين، وبتترجم لأرقام (4، 2، 1) تُستخدم مع أمر <code>chmod</code>.</li>
+<li>إدارة الباكدجات بتتم عن طريق <strong>APT</strong>، وإدارة الخدمات عن طريق <strong>systemd</strong>.</li>
+<li>مراقبة العمليات، القرص، والذاكرة أدوات أساسية لأي مسؤول نظام يومي.</li>
+<li><strong>UFW</strong> فايروول بسيط بيتبع مبدأ &quot;افتح بس اللي محتاجه&quot;، والسجلات في <code>/var/log</code> هي أفضل نقطة بداية لتشخيص أي مشكلة.</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Level</th>
+<th>Reading Time</th>
+<th>Prerequisites</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Linux Fundamentals</td>
+<td>Beginner</td>
+<td>~40 min</td>
+<td>None (no prior Linux or command-line experience needed)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Goal of this section:</strong>
+ You&#39;ll take your first real step into the world of Linux, with no prior background needed. You&#39;ll understand how Linux is built on the inside, learn the most important commands for working with files and directories, understand the users and permissions system, and get a practical look at managing packages, services, and the network. If this is the first time you&#39;ve ever opened a Terminal, you&#39;re in the right place.</p>
+</blockquote>
+<h2>Learning Objectives</h2>
+<p>By the end of this section, you will be able to:</p>
+<ul>
+<li>Explain what <strong>Linux</strong> is and why it&#39;s the backbone of servers, cloud platforms, and cybersecurity tools.</li>
+<li>Trace how a command travels through the system: <code>User → Shell → Kernel → Hardware</code>.</li>
+<li>Navigate the Linux file system and explain the purpose of key directories like <code>/etc</code>, <code>/home</code>, and <code>/var</code>.</li>
+<li>Use essential commands for navigation, file management, and viewing file content.</li>
+<li>Explain how <strong>Users</strong>, <strong>Groups</strong>, and <strong>File Permissions</strong> work together to control access.</li>
+<li>Manage packages with <strong>APT</strong> and services with <strong>systemd</strong>.</li>
+<li>Monitor running processes, disk space, and memory usage.</li>
+<li>Perform basic networking checks and understand how the <strong>UFW firewall</strong> and <strong>log files</strong> help you troubleshoot problems.</li>
+</ul>
+
+</li>
+<li><a href="notes/pre-security/linux-overview/#important-concept-everything-is-a-file">Important Concept: Everything Is a File</a></li>
+<li><a href="notes/pre-security/linux-overview/#the-linux-file-system-structure">The Linux File System Structure</a></li>
+<li><a href="notes/pre-security/linux-overview/#basic-navigation-commands">Basic Navigation Commands</a></li>
+<li><a href="notes/pre-security/linux-overview/#getting-help">Getting Help</a></li>
+<li><a href="notes/pre-security/linux-overview/#file-management-creating-and-organizing-files">File Management: Creating and Organizing Files</a></li>
+<li><a href="notes/pre-security/linux-overview/#viewing-file-content">Viewing File Content</a></li>
+<li><a href="notes/pre-security/linux-overview/#linux-users-and-groups">Linux Users and Groups</a><ul>
+<li><a href="notes/pre-security/linux-overview/#three-types-of-users">Three Types of Users</a></li>
+<li><a href="notes/pre-security/linux-overview/#creating-and-managing-users">Creating and Managing Users</a></li>
+<li><a href="notes/pre-security/linux-overview/#understanding-groups">Understanding Groups</a></li>
+<li><a href="notes/pre-security/linux-overview/#important-system-files">Important System Files</a></li>
+<li><a href="notes/pre-security/linux-overview/#real-admin-scenario">Real Admin Scenario</a></li>
+<li><a href="notes/pre-security/linux-overview/#the-sudo-group">The Sudo Group</a></li>
+</ul>
+</li>
+<li><a href="notes/pre-security/linux-overview/#file-permissions">File Permissions</a></li>
+<li><a href="notes/pre-security/linux-overview/#package-management-with-apt">Package Management with APT</a></li>
+<li><a href="notes/pre-security/linux-overview/#service-management-with-systemd">Service Management with Systemd</a></li>
+<li><a href="notes/pre-security/linux-overview/#process-management">Process Management</a></li>
+<li><a href="notes/pre-security/linux-overview/#disk-and-memory-monitoring">Disk and Memory Monitoring</a></li>
+<li><a href="notes/pre-security/linux-overview/#networking-basics">Networking Basics</a></li>
+<li><a href="notes/pre-security/linux-overview/#the-firewall-ufw">The Firewall: UFW</a></li>
+<li><a href="notes/pre-security/linux-overview/#logs-in-linux">Logs in Linux</a></li>
+<li><a href="notes/pre-security/linux-overview/#putting-it-all-together-a-practice-scenario">Putting It All Together: A Practice Scenario</a></li>
+<li><a href="notes/pre-security/linux-overview/#troubleshooting-checklist">Troubleshooting Checklist</a></li>
+<li><a href="notes/pre-security/linux-overview/#career-connection">Career Connection</a></li>
+<li><a href="notes/pre-security/linux-overview/#key-terms-glossary">Key Terms Glossary</a></li>
+<li><a href="notes/pre-security/linux-overview/#summary">Summary</a></li>
+</ul>
+<h2>What Is Linux</h2>
+<p><strong>Linux</strong> is not just an ordinary operating system. It is the <strong>backbone</strong> that runs servers, cloud platforms, DevOps pipelines, cybersecurity tools, and the entire infrastructure of large companies around the world.</p>
+<blockquote>
+<p>[!NOTE]
+If you work in any technical field, it&#39;s almost impossible to avoid Linux. Even if your personal computer runs Windows or macOS, the servers that run most websites, mobile apps, and security tools most likely run on Linux.</p>
+</blockquote>
+<h2>Why Linux</h2>
+<p>There are clear reasons why Linux is so widespread:</p>
+<ul>
+<li><strong>Open Source</strong>: The source code is open, so anyone can view it, modify it, and improve it.</li>
+<li><strong>Stable &amp; Secure</strong>: It is very stable and secure, and it can run for months without needing a reboot.</li>
+<li><strong>Lightweight</strong>: It is light enough to run even on machines with limited resources.</li>
+<li><strong>Used in Servers, Cloud, Containers, Networking</strong>: It is used in servers, the cloud, containers, and networking devices.</li>
+</ul>
+<h2>Common Distributions</h2>
+<p>Linux is not a single system; it is a whole &quot;family&quot; of systems called <strong>distributions</strong> (or Distros). Some of the best known are:</p>
+<table>
+<thead>
+<tr>
+<th>Distribution</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Ubuntu</strong></td>
+<td>The easiest for beginners; we&#39;ll use it as the main reference in this guide</td>
+</tr>
+<tr>
+<td><strong>CentOS / Rocky Linux</strong></td>
+<td>Very common in corporate server environments</td>
+</tr>
+<tr>
+<td><strong>Debian</strong></td>
+<td>Known for its exceptional stability; Ubuntu itself is built on it</td>
+</tr>
+<tr>
+<td><strong>RedHat Enterprise Linux (RHEL)</strong></td>
+<td>A paid, officially supported edition, common in large companies</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+All of these distributions share the same core concepts we&#39;ll explain here (the Kernel, the file system, users and permissions). When you learn Ubuntu, you&#39;re really learning the foundation of all of Linux.</p>
+</blockquote>
+<h2>Linux Architecture: How a Command Travels</h2>
+<p>When we talk about <strong>Linux architecture</strong>, we&#39;re describing how the operating system is put together on the inside, and how a user&#39;s command travels through the system until it actually gets executed.</p>
+<p>The simplified path is:</p>
+<pre><code>User → Shell → Kernel → Hardware
+</code></pre>
+<p>Let&#39;s break this journey down layer by layer.</p>
+<h3>The User Layer</h3>
+<p>This is the top layer. The <strong>User</strong> can be:</p>
+<ul>
+<li>A <strong>system administrator</strong>.</li>
+<li>A <strong>developer</strong>.</li>
+<li>A regular user.</li>
+<li>Even a <strong>service</strong> like <code>nginx</code> that runs commands on its own.</li>
+</ul>
+<p>The user interacts with Linux through:</p>
+<ul>
+<li>The <strong>Terminal / CLI</strong>.</li>
+<li>A graphical interface (<strong>GUI / Desktop Environment</strong>).</li>
+<li>A <strong>Remote SSH session</strong>.</li>
+</ul>
+<p>When the user types:</p>
+<pre><code class="language-bash">ls
+</code></pre>
+<p>This command <strong>does not talk to the hardware directly</strong>. It passes through layers.</p>
+<h3>The Shell Layer</h3>
+<p>The <strong>Shell</strong> is a <strong>command interpreter</strong>.</p>
+<p>The most popular shell in Ubuntu is <strong>bash (Bourne Again Shell)</strong>.</p>
+<p>You can check which shell you&#39;re using with the command:</p>
+<pre><code class="language-bash">echo $SHELL
+</code></pre>
+<p><strong>What exactly does the Shell do?</strong></p>
+<ul>
+<li>It reads the command you typed.</li>
+<li>It interprets it.</li>
+<li>It converts it into <strong>system calls</strong>.</li>
+<li>It sends them to the kernel.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+Think of the Shell as a <strong>translator</strong> between humans and the system.</p>
+</blockquote>
+<p><strong>Example</strong>: When you type:</p>
+<pre><code class="language-bash">mkdir test
+</code></pre>
+<p>The Shell understands that:</p>
+<ul>
+<li>You want to create a directory.</li>
+<li>It translates that into a system call.</li>
+<li>It sends it to the kernel.</li>
+</ul>
+<p>There are other shells such as <code>sh</code>, <code>zsh</code>, and <code>fish</code>, but they all do the same core job: interpreting commands.</p>
+<h3>The Kernel Layer</h3>
+<p><strong>The Kernel is the most important part</strong>. It is the &quot;brain&quot; of the operating system.</p>
+<p>It is responsible for managing:</p>
+<ul>
+<li>The processor (<strong>CPU</strong>).</li>
+<li>Memory (<strong>Memory / RAM</strong>).</li>
+<li>Disk operations (<strong>Disk I/O</strong>).</li>
+<li><strong>Processes</strong>.</li>
+<li><strong>Device Drivers</strong>.</li>
+<li><strong>Networking</strong>.</li>
+</ul>
+<p>The Kernel is always running in memory. You can check its version with the command:</p>
+<pre><code class="language-bash">uname -r
+</code></pre>
+<p><strong>What does the Kernel do, in detail?</strong></p>
+<p><strong>Process Management</strong></p>
+<p>When you run a program, such as:</p>
+<pre><code class="language-bash">top
+</code></pre>
+<p>The Kernel:</p>
+<ul>
+<li>Creates a process.</li>
+<li>Allocates memory to it.</li>
+<li>Distributes CPU time to it.</li>
+<li>Manages its <strong>scheduling</strong>.</li>
+</ul>
+<p><strong>Memory Management</strong></p>
+<p>If you have 10 applications running:</p>
+<ul>
+<li>The Kernel decides how much RAM each one gets.</li>
+<li>It prevents any process from accessing another process&#39;s memory.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+This is critical for system stability. Without this protection, any program could &quot;interfere&quot; with another program&#39;s memory and crash the entire system.</p>
+</blockquote>
+<p><strong>File System Management</strong></p>
+<p>When you open a file such as:</p>
+<pre><code class="language-bash">cat file.txt
+</code></pre>
+<p>The Kernel:</p>
+<ul>
+<li>Locates the file on the disk.</li>
+<li>Reads the data.</li>
+<li>Returns it to the Shell.</li>
+</ul>
+<p><strong>Device Management</strong></p>
+<p>When you plug in a USB device:</p>
+<ul>
+<li>The Kernel detects the device.</li>
+<li>It loads the correct driver.</li>
+<li>It makes it available under <code>/dev</code>.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+Everything connected to the system goes through the Kernel.</p>
+</blockquote>
+<h3>The Hardware Layer</h3>
+<p>This is the physical layer:</p>
+<ul>
+<li>The processor (<strong>CPU</strong>).</li>
+<li>Memory (<strong>RAM</strong>).</li>
+<li>The <strong>Hard Disk</strong>.</li>
+<li>The <strong>Network Card</strong>.</li>
+<li>USB devices.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+The hardware <strong>never talks to the user directly</strong>. It communicates only through the Kernel.</p>
+</blockquote>
+<h2>Important Concept: Everything Is a File</h2>
+<p>One of the most important Linux concepts: <strong>Everything is a File</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Represented as</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hard disks</td>
+<td><code>/dev/sda</code></td>
+</tr>
+<tr>
+<td>Partitions</td>
+<td><code>/dev/sda1</code></td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/dev/sdb</code></td>
+</tr>
+<tr>
+<td>Processes</td>
+<td><code>/proc</code></td>
+</tr>
+<tr>
+<td>System information</td>
+<td><code>/sys</code></td>
+</tr>
+</tbody></table>
+<p>Even <strong>hardware devices</strong> are represented as files.</p>
+<p>Example:</p>
+<pre><code class="language-bash">ls /dev
+</code></pre>
+<p>This design makes Linux:</p>
+<ul>
+<li><strong>Flexible</strong>.</li>
+<li><strong>Scriptable</strong>.</li>
+<li><strong>Easy to automate</strong>.</li>
+</ul>
+<h2>The Linux File System Structure</h2>
+<p>Let&#39;s explore the file system. You can try the following command on any Linux machine or VM you have:</p>
+<pre><code class="language-bash">ls /
+</code></pre>
+<p>The following table summarizes the most important directories and why they exist:</p>
+<table>
+<thead>
+<tr>
+<th>Directory</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/bin</code></td>
+<td>Essential executables (such as <code>ls</code>, <code>cp</code>, <code>grep</code>) available to all users, even in emergency mode</td>
+</tr>
+<tr>
+<td><code>/sbin</code></td>
+<td>Maintenance executables intended for the system administrator (root) (such as <code>iptables</code>, <code>fdisk</code>)</td>
+</tr>
+<tr>
+<td><code>/boot</code></td>
+<td>Everything needed to boot the system: the kernel, the Initial RAM Disk, and the GRUB configuration</td>
+</tr>
+<tr>
+<td><code>/dev</code></td>
+<td>Representations of physical devices (such as <code>/dev/sda</code> for the hard disk)</td>
+</tr>
+<tr>
+<td><code>/etc</code></td>
+<td>The central location for all system configuration, such as <code>/etc/passwd</code> for user information</td>
+</tr>
+<tr>
+<td><code>/home</code></td>
+<td>Users&#39; personal directories; for example, your files live in <code>/home/amr</code></td>
+</tr>
+<tr>
+<td><code>/root</code></td>
+<td>The home directory of the root user, kept separate from <code>/home</code> for security reasons</td>
+</tr>
+<tr>
+<td><code>/var</code></td>
+<td>Files that grow over time, such as system logs in <code>/var/log</code></td>
+</tr>
+<tr>
+<td><code>/lib</code> and <code>/lib64</code></td>
+<td>Shared libraries required to run the commands in <code>/bin</code> and <code>/sbin</code></td>
+</tr>
+<tr>
+<td><code>/usr</code></td>
+<td>The largest part of the system, containing user-installed programs and libraries</td>
+</tr>
+<tr>
+<td><code>/usr/local</code></td>
+<td>Where programs built from source code are installed, so they don&#39;t conflict with system files</td>
+</tr>
+<tr>
+<td><code>/opt</code></td>
+<td>Add-on or third-party software, such as Google Chrome or Zoom</td>
+</tr>
+<tr>
+<td><code>/proc</code></td>
+<td>A <strong>pseudo-filesystem</strong> containing information about running processes; it doesn&#39;t actually exist on the disk</td>
+</tr>
+<tr>
+<td><code>/tmp</code></td>
+<td>Temporary files, usually deleted when the system reboots</td>
+</tr>
+<tr>
+<td><code>/media</code></td>
+<td>Automatic mount points for removable media (USB, CD-ROM)</td>
+</tr>
+<tr>
+<td><code>/mnt</code></td>
+<td>Manual mount points for file systems or network drives</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+Quick note: <code>/proc</code> doesn&#39;t actually exist on the hard disk; it is generated directly in memory and reflects the state of the system at that exact moment.</p>
+</blockquote>
+<h2>Basic Navigation Commands</h2>
+<p>These commands are the first thing you need to get comfortable with as a beginner:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>pwd</code></td>
+<td>Prints the path of the current directory</td>
+<td>Knowing exactly where you are before creating or deleting files</td>
+</tr>
+<tr>
+<td><code>ls</code></td>
+<td>Lists files and directories</td>
+<td>Browsing the contents of a directory</td>
+</tr>
+<tr>
+<td><code>ls -l</code></td>
+<td>Lists files in a detailed format (permissions, owner, size)</td>
+<td>Checking permissions and ownership</td>
+</tr>
+<tr>
+<td><code>ls -a</code></td>
+<td>Shows hidden files (those starting with <code>.</code>)</td>
+<td>Viewing configuration files such as <code>.bashrc</code></td>
+</tr>
+<tr>
+<td><code>cd</code></td>
+<td>Changes the current directory</td>
+<td>Moving between directories</td>
+</tr>
+<tr>
+<td><code>cd ..</code></td>
+<td>Moves up one level</td>
+<td>Going back to the parent directory</td>
+</tr>
+<tr>
+<td><code>clear</code></td>
+<td>Clears the terminal screen</td>
+<td>Tidying up the workspace for a clearer view</td>
+</tr>
+<tr>
+<td><code>history</code></td>
+<td>Shows previously used commands</td>
+<td>Reusing or reviewing earlier commands</td>
+</tr>
+</tbody></table>
+<h2>Getting Help</h2>
+<p>If you need help with any command, you&#39;re not on your own; Linux has built-in tools for that:</p>
+<pre><code class="language-bash">man ls
+ls --help
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>whoami</code></td>
+<td>Shows the currently logged-in user</td>
+<td>Checking your privileges</td>
+</tr>
+<tr>
+<td><code>uname -a</code></td>
+<td>Shows system and kernel information</td>
+<td>Finding the system version and kernel details</td>
+</tr>
+<tr>
+<td><code>man command</code></td>
+<td>Opens the manual page for the command</td>
+<td>Learning detailed usage and options</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+<code>man</code> is short for <strong>manual</strong>. For any command you&#39;re unsure about, type <code>man</code> before it and you&#39;ll find a full explanation. To exit a man page, press the <code>q</code> key.</p>
+</blockquote>
+<h2>File Management: Creating and Organizing Files</h2>
+<p>Now we&#39;ll learn how to create, copy, move, and delete files and directories.</p>
+<h3>Creating Files and Directories</h3>
+<pre><code class="language-bash">touch file.txt
+</code></pre>
+<p><strong>Description</strong>: Creates an empty file. <strong>Used for</strong>: Making test files or placeholders.</p>
+<pre><code class="language-bash">mkdir myfolder
+</code></pre>
+<p><strong>Description</strong>: Creates a directory. <strong>Used for</strong>: Organizing files.</p>
+<h3>Copying Files</h3>
+<pre><code class="language-bash">cp file1.txt myfolder/
+</code></pre>
+<p>General syntax: <code>cp source destination</code></p>
+<p><strong>Description</strong>: Copies files or directories. <strong>Used for</strong>: Making a backup or duplicating a file.</p>
+<h3>Moving and Renaming Files</h3>
+<pre><code class="language-bash">mv file1.txt file2.txt
+</code></pre>
+<p>General syntax: <code>mv source destination</code></p>
+<p><strong>Description</strong>: Moves or renames files. <strong>Used for</strong>: Renaming a file or moving it to another location.</p>
+<blockquote>
+<p>[!TIP]
+Important note: <code>mv</code> is used for both moving and renaming. If the destination is in the same directory but with a different name, that&#39;s a &quot;rename.&quot; If the destination is a different directory, that&#39;s a &quot;move.&quot;</p>
+</blockquote>
+<h3>Deleting Files and Directories</h3>
+<pre><code class="language-bash">rm file2.txt
+</code></pre>
+<p><strong>Description</strong>: Deletes a file. <strong>Used for</strong>: Removing unwanted files.</p>
+<pre><code class="language-bash">rm -r myfolder
+</code></pre>
+<p><strong>Description</strong>: Deletes a directory and all of its contents (<strong>recursively</strong>). <strong>Used for</strong>: Removing directories that contain files.</p>
+<blockquote>
+<p>[!WARNING]
+Be very careful with <code>rm</code>, especially with <code>-r</code>. There is no &quot;recycle bin&quot; in the terminal by default; the file is deleted immediately and permanently. Always double-check the path before you press Enter.</p>
+</blockquote>
+<h2>Viewing File Content</h2>
+<p>There are different tools for viewing file content, and each one has its own best use:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>cat file</code></td>
+<td>Displays the entire file content at once</td>
+<td>Viewing small text files</td>
+</tr>
+<tr>
+<td><code>less file</code></td>
+<td>Displays the file page by page, letting you scroll forward and backward</td>
+<td>Safely reading large files without flooding the screen</td>
+</tr>
+<tr>
+<td><code>more file</code></td>
+<td>Displays the content page by page (a simpler version of <code>less</code>)</td>
+<td>Viewing text files</td>
+</tr>
+<tr>
+<td><code>head file</code></td>
+<td>Displays the first 10 lines</td>
+<td>Quickly previewing a large file</td>
+</tr>
+<tr>
+<td><code>tail file</code></td>
+<td>Displays the last 10 lines</td>
+<td>Checking recent logs</td>
+</tr>
+<tr>
+<td><code>tail -f /var/log/syslog</code></td>
+<td>Follows the file live and shows any new additions immediately</td>
+<td>Monitoring logs in real time as events happen</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]
+A very real use case on the job: <strong>monitoring logs</strong> in real time and <strong>debugging services</strong> rely heavily on <code>tail -f</code>.</p>
+</blockquote>
+<h2>Linux Users and Groups</h2>
+<p>In Linux, <strong>access control</strong> is based on:</p>
+<ul>
+<li><strong>Users</strong>.</li>
+<li><strong>Groups</strong>.</li>
+<li><strong>File Ownership</strong>.</li>
+<li><strong>Permissions</strong>.</li>
+</ul>
+<p>Every file and every process belongs to:</p>
+<ul>
+<li>One user.</li>
+<li>One group.</li>
+</ul>
+<h3>Three Types of Users</h3>
+<p>There are three types of users in Linux:</p>
+<p><strong>Root User</strong></p>
+<ul>
+<li>The <strong>super administrator</strong>.</li>
+<li>Its User ID (UID) = <code>0</code>.</li>
+<li>Full access to the entire system.</li>
+</ul>
+<p><strong>System Users</strong></p>
+<ul>
+<li>Used by services (such as <code>nginx</code>, <code>mysql</code>).</li>
+<li>Usually have no permission to log in directly.</li>
+<li>Their UID is below 1000 (in Ubuntu).</li>
+</ul>
+<p><strong>Regular Users</strong></p>
+<ul>
+<li>Ordinary human users.</li>
+<li>UIDs start at 1000.</li>
+<li>Used for normal day-to-day work.</li>
+</ul>
+<h3>Creating and Managing Users</h3>
+<p><strong>Creating a new user</strong></p>
+<pre><code class="language-bash">sudo adduser user1
+</code></pre>
+<p><strong>Description</strong>: Creates a new user account and its home directory. <strong>Used for</strong>: Adding a new real user to the system.</p>
+<p>This command:</p>
+<ul>
+<li>Creates <code>/home/user1</code>.</li>
+<li>Sets the default shell.</li>
+<li>Creates a <strong>private group</strong> for the user.</li>
+</ul>
+<p><strong>Alternative command</strong></p>
+<pre><code class="language-bash">sudo useradd user1
+</code></pre>
+<p><strong>Description</strong>: A more basic, <strong>low-level</strong> command for creating users. <strong>Used for</strong>: Advanced scripting or manual user setup.</p>
+<blockquote>
+<p>[!TIP]
+<strong>The difference between them</strong>: <code>adduser</code> is interactive (it asks you questions) and is the recommended option in Ubuntu, while <code>useradd</code> is more manual and better suited to scripting.</p>
+</blockquote>
+<p><strong>Setting or changing a password</strong></p>
+<pre><code class="language-bash">sudo passwd user1
+</code></pre>
+<p><strong>Description</strong>: Sets or changes a user&#39;s password. <strong>Used for</strong>: Managing <strong>authentication credentials</strong>.</p>
+<p><strong>Deleting users</strong></p>
+<pre><code class="language-bash">sudo deluser user1
+</code></pre>
+<p><strong>Description</strong>: Deletes the user account. <strong>Used for</strong>: Removing inactive users.</p>
+<pre><code class="language-bash">sudo deluser --remove-home user1
+</code></pre>
+<p><strong>Description</strong>: Deletes the user <strong>along with</strong> their home directory. <strong>Used for</strong>: Completely removing the user and their data.</p>
+<h3>Understanding Groups</h3>
+<p>A <strong>Group</strong> is a collection of users.</p>
+<p>Its purpose:</p>
+<ul>
+<li>Easier permission management.</li>
+<li>Shared access to files.</li>
+<li><strong>Role-based access control</strong>.</li>
+</ul>
+<p><strong>Example</strong>: Instead of granting access to 10 users one by one, you create a single group and add all the users to it.</p>
+<p><strong>Viewing groups</strong></p>
+<pre><code class="language-bash">cat /etc/group
+</code></pre>
+<p><strong>Checking a specific user&#39;s groups</strong></p>
+<pre><code class="language-bash">groups user1
+</code></pre>
+<p>Or:</p>
+<pre><code class="language-bash">id user1
+</code></pre>
+<p><strong>Description</strong>: Shows the user ID and group memberships. <strong>Used for</strong>: Checking access privileges.</p>
+<p><strong>Creating a group</strong></p>
+<pre><code class="language-bash">sudo groupadd developers
+</code></pre>
+<p><strong>Description</strong>: Creates a new group. <strong>Used for</strong>: Organizing users by job role.</p>
+<p><strong>Deleting a group</strong></p>
+<pre><code class="language-bash">sudo groupdel developers
+</code></pre>
+<p><strong>Description</strong>: Deletes a group. <strong>Used for</strong>: Cleaning up unused roles.</p>
+<p><strong>Adding a user to a group</strong></p>
+<pre><code class="language-bash">sudo usermod -aG developers user1
+</code></pre>
+<p><strong>Description</strong>: Adds the user to an existing group. <strong>Used for</strong>: Granting additional permissions.</p>
+<blockquote>
+<p>[!WARNING]
+Very important: <code>-a</code> means <strong>append</strong>, and <code>-G</code> means <strong>group</strong>. Without <code>-a</code>, the user may be <strong>removed</strong> from other groups they were a member of.</p>
+</blockquote>
+<p><strong>Changing the primary group</strong></p>
+<pre><code class="language-bash">sudo usermod -g developers user1
+</code></pre>
+<p><strong>Description</strong>: Changes the user&#39;s <strong>primary group</strong>. <strong>Used for</strong>: Restructuring roles.</p>
+<h3>Important System Files</h3>
+<p><strong><code>/etc/passwd</code></strong></p>
+<pre><code class="language-bash">cat /etc/passwd
+</code></pre>
+<p>It contains:</p>
+<ul>
+<li>The username.</li>
+<li>The UID.</li>
+<li>The GID.</li>
+<li>The home directory.</li>
+<li>The default shell.</li>
+</ul>
+<p>Example of the format:</p>
+<pre><code>user1:x:1001:1001::/home/user1:/bin/bash
+</code></pre>
+<p><strong><code>/etc/group</code></strong></p>
+<pre><code class="language-bash">cat /etc/group
+</code></pre>
+<p>It contains:</p>
+<ul>
+<li>The group name.</li>
+<li>The GID.</li>
+<li>The group members.</li>
+</ul>
+<p><strong><code>/etc/shadow</code> (advanced)</strong></p>
+<pre><code class="language-bash">sudo cat /etc/shadow
+</code></pre>
+<p>It contains:</p>
+<ul>
+<li>Hashed passwords.</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+This file is restricted to <strong>root only</strong>, because it contains highly sensitive data.</p>
+</blockquote>
+<h3>Real Admin Scenario</h3>
+<p><strong>Scenario</strong>: You have 3 developers and 2 testers, and you want to organize access permissions between them.</p>
+<p><strong>Solution</strong>:</p>
+<pre><code class="language-bash">sudo groupadd developers
+sudo groupadd testers
+sudo usermod -aG developers dev1
+sudo usermod -aG developers dev2
+sudo usermod -aG developers dev3
+sudo usermod -aG testers test1
+sudo usermod -aG testers test2
+</code></pre>
+<p>Next, set the directory&#39;s permissions for the group:</p>
+<pre><code class="language-bash">sudo chown :developers /project
+sudo chmod 770 /project
+</code></pre>
+<p><strong>Now</strong>: Only the <code>developers</code> group can access this directory.</p>
+<h3>The Sudo Group</h3>
+<p>In Ubuntu, users in the <strong>sudo</strong> group can run administrative commands.</p>
+<p><strong>Check</strong>:</p>
+<pre><code class="language-bash">groups user1
+</code></pre>
+<p><strong>Adding a user to the sudo group</strong>:</p>
+<pre><code class="language-bash">sudo usermod -aG sudo user1
+</code></pre>
+<p>This gives the user <strong>administrative privileges</strong>.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Grant <code>sudo</code> privileges very carefully. Any user in the <code>sudo</code> group can effectively control the entire system, almost like root.</p>
+</blockquote>
+<h2>File Permissions</h2>
+<p><strong>Permissions</strong> are one of the most important concepts in Linux. Let me show you how to read them:</p>
+<pre><code>- rwx rwx rwx
+</code></pre>
+<p>This string breaks down into four main parts:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Represents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>First character (<code>-</code>, <code>d</code>, <code>l</code>)</td>
+<td>File type</td>
+</tr>
+<tr>
+<td>First three characters (<code>rwx</code>)</td>
+<td><strong>User/Owner</strong> permissions</td>
+</tr>
+<tr>
+<td>Second three characters (<code>rwx</code>)</td>
+<td><strong>Group</strong> permissions</td>
+</tr>
+<tr>
+<td>Third three characters (<code>rwx</code>)</td>
+<td><strong>Others</strong> permissions</td>
+</tr>
+</tbody></table>
+<p><strong>File type</strong>:</p>
+<ul>
+<li><code>d</code> = <strong>Directory</strong></li>
+<li><code>-</code> = <strong>Regular File</strong></li>
+<li><code>l</code> = <strong>Symbolic Link</strong></li>
+</ul>
+<p><strong>Permission symbols</strong>:</p>
+<ul>
+<li><code>r</code> = <strong>Readable</strong></li>
+<li><code>w</code> = <strong>Writeable</strong></li>
+<li><code>x</code> = <strong>Executable</strong></li>
+<li><code>-</code> = <strong>Denied</strong></li>
+</ul>
+<p>Each permission also has a numeric value:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Numeric value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>r</code></td>
+<td>read</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>write</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>execute</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>These values are added together for each set (owner, group, others). For example, <code>rwx</code> = <code>4+2+1 = 7</code>, <code>rw-</code> = <code>4+2 = 6</code>, and <code>r--</code> = <code>4</code>.</p>
+<p>The following diagram shows how any permission string is read:</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[&quot;File Permission String&lt;br/&gt;Example: -rwxrwxrwx&quot;] --&gt; B[&quot;File Type&lt;br/&gt;d = Directory, - = File, l = Symlink&quot;]
+    A --&gt; C[&quot;Owner Permissions&lt;br/&gt;First rwx&quot;]
+    A --&gt; D[&quot;Group Permissions&lt;br/&gt;Second rwx&quot;]
+    A --&gt; E[&quot;Others Permissions&lt;br/&gt;Third rwx&quot;]
+</code></pre>
+<p><strong>Viewing permissions</strong>:</p>
+<pre><code class="language-bash">ls -l
+</code></pre>
+<p><strong>Description</strong>: Shows permissions and ownership. <strong>Used for</strong>: Checking access control.</p>
+<p><strong>Changing permissions</strong>:</p>
+<pre><code class="language-bash">chmod 755 script.sh
+</code></pre>
+<p><strong>Description</strong>: Changes the file&#39;s permissions. <strong>Used for</strong>: Controlling access levels.</p>
+<blockquote>
+<p>[!TIP]
+<code>755</code> means: the owner has <code>7</code> (rwx, read+write+execute), the group has <code>5</code> (r-x, read+execute only), and others also have <code>5</code> (r-x).</p>
+</blockquote>
+<pre><code class="language-bash">chmod 644 file.txt
+</code></pre>
+<p><strong>Description</strong>: Changes the file&#39;s permissions so the owner can read and write (<code>6</code> = rw-), while the group and others can only read (<code>4</code> = r-- for each). <strong>Used for</strong>: Ordinary text files that shouldn&#39;t be executed or modified without permission.</p>
+<p><strong>Changing ownership</strong>:</p>
+<pre><code class="language-bash">chown user1 file.txt
+</code></pre>
+<p><strong>Description</strong>: Changes the file&#39;s owner. <strong>Used for</strong>: Fixing permission problems.</p>
+<blockquote>
+<p>[!TIP]
+<strong>A real-world scenario</strong>: &quot;Why can&#39;t Apache read the website files?&quot; The answer is usually a <strong>permission issue</strong>. The service (such as Apache) runs as a specific user, and if the files don&#39;t grant read permission to that user or group, the service will fail to access them.</p>
+</blockquote>
+<h2>Package Management with APT</h2>
+<p>Ubuntu uses a package management system called <strong>APT (Advanced Package Tool)</strong>.</p>
+<pre><code class="language-bash">sudo apt update
+</code></pre>
+<p><strong>Description</strong>: Updates the list of available packages. <strong>Used for</strong>: Refreshing repository data.</p>
+<pre><code class="language-bash">sudo apt upgrade
+</code></pre>
+<p><strong>Description</strong>: Updates the packages that are already installed. <strong>Used for</strong>: Applying updates.</p>
+<pre><code class="language-bash">sudo apt install nginx
+</code></pre>
+<p><strong>Description</strong>: Installs a specific package. <strong>Used for</strong>: Installing applications such as <code>nginx</code>.</p>
+<pre><code class="language-bash">sudo apt remove nginx
+</code></pre>
+<p><strong>Description</strong>: Removes an installed package. <strong>Used for</strong>: Uninstalling software.</p>
+<p>Important concepts you need to understand:</p>
+<ul>
+<li><strong>Repository</strong>: A central store containing thousands of packages ready to install.</li>
+<li><strong>Dependency</strong>: A package may need other packages in order to work; these are called dependencies.</li>
+<li><strong>Why run <code>update</code> before <code>install</code></strong>: To make sure your package list is up to date, so you can install the latest version that&#39;s actually available.</li>
+</ul>
+<h2>Service Management with Systemd</h2>
+<p><strong>Systemd</strong> is the system responsible for managing <strong>services</strong> in modern Ubuntu.</p>
+<pre><code class="language-bash">sudo systemctl status nginx
+</code></pre>
+<p><strong>Description</strong>: Shows the status of a service. <strong>Used for</strong>: Checking whether the service is running or not.</p>
+<pre><code class="language-bash">sudo systemctl start nginx
+</code></pre>
+<p><strong>Description</strong>: Starts the service. <strong>Used for</strong>: Starting a stopped service.</p>
+<pre><code class="language-bash">sudo systemctl stop nginx
+</code></pre>
+<p><strong>Description</strong>: Stops the service. <strong>Used for</strong>: Stopping a running service.</p>
+<pre><code class="language-bash">sudo systemctl restart nginx
+</code></pre>
+<p><strong>Description</strong>: Restarts the service. <strong>Used for</strong>: Applying configuration changes.</p>
+<pre><code class="language-bash">sudo systemctl enable nginx
+</code></pre>
+<p><strong>Description</strong>: Enables the service so it starts automatically when the system boots. <strong>Used for</strong>: Automatic startup when the system reboots.</p>
+<p>Important concepts:</p>
+<ul>
+<li><strong>Active</strong>: The service is actually running right now.</li>
+<li><strong>Enabled</strong>: The service is configured to start automatically at boot (but isn&#39;t necessarily running right now).</li>
+<li><strong>Disabled</strong>: The service is not configured to start automatically at boot.</li>
+</ul>
+<h2>Process Management</h2>
+<pre><code class="language-bash">ps aux
+</code></pre>
+<p><strong>Description</strong>: Shows a list of running processes. <strong>Used for</strong>: Identifying active programs.</p>
+<pre><code class="language-bash">top
+</code></pre>
+<p><strong>Description</strong>: Live, real-time monitoring of the system. <strong>Used for</strong>: Checking CPU and memory usage.</p>
+<pre><code class="language-bash">htop
+</code></pre>
+<p><strong>Description</strong>: An advanced, interactive system monitor (if installed). <strong>Used for</strong>: Better process management that is visually easier than <code>top</code>.</p>
+<pre><code class="language-bash">kill PID
+</code></pre>
+<p><strong>Description</strong>: Terminates a specific process by its number (<strong>PID</strong>). <strong>Used for</strong>: Stopping unwanted programs.</p>
+<pre><code class="language-bash">kill -9 PID
+</code></pre>
+<p><strong>Description</strong>: Forcefully terminates the process. <strong>Used for</strong>: Killing <strong>stuck processes</strong> that won&#39;t respond to a normal <code>kill</code>.</p>
+<blockquote>
+<p>[!TIP]
+<strong>A real-world example</strong>: Is the CPU running at a very high load? Open <code>top</code>, see which process is consuming the resources, and then kill it with <code>kill</code>.</p>
+</blockquote>
+<h2>Disk and Memory Monitoring</h2>
+<pre><code class="language-bash">df -h
+</code></pre>
+<p><strong>Description</strong>: Shows used disk space in a <strong>human-readable</strong> format. <strong>Used for</strong>: Monitoring disk space.</p>
+<pre><code class="language-bash">du -sh *
+</code></pre>
+<p><strong>Description</strong>: Shows the size of each directory. <strong>Used for</strong>: Finding large directories that take up space.</p>
+<pre><code class="language-bash">free -m
+</code></pre>
+<p><strong>Description</strong>: Shows memory usage. <strong>Used for</strong>: Checking how much RAM is available.</p>
+<pre><code class="language-bash">uptime
+</code></pre>
+<p><strong>Description</strong>: Shows how long the system has been running and the <strong>load average</strong>. <strong>Used for</strong>: Monitoring overall system performance.</p>
+<p>Important concepts you need to understand:</p>
+<ul>
+<li><strong>Load Average</strong>: The average number of processes waiting to be processed; the higher the number, the busier the system.</li>
+<li><strong>Disk Usage</strong>: The amount of space used on the disk.</li>
+<li><strong>Memory Usage</strong>: The amount of memory currently in use.</li>
+</ul>
+<h2>Networking Basics</h2>
+<p><strong>Checking the IP address</strong>:</p>
+<pre><code class="language-bash">ip a
+</code></pre>
+<p><strong>Description</strong>: Shows network interfaces and IP addresses. <strong>Used for</strong>: Checking the server&#39;s IP.</p>
+<pre><code class="language-bash">hostname -I
+</code></pre>
+<p><strong>Description</strong>: Quickly shows the system&#39;s IP address. <strong>Used for</strong>: A fast IP lookup.</p>
+<p><strong>Checking connectivity</strong>:</p>
+<pre><code class="language-bash">ping google.com
+</code></pre>
+<p><strong>Description</strong>: Tests connectivity to a specific host or website. <strong>Used for</strong>: Checking network reachability.</p>
+<p><strong>Checking open ports</strong>:</p>
+<pre><code class="language-bash">ss -tulnp
+</code></pre>
+<p><strong>Description</strong>: Shows the ports and services currently <strong>listening</strong>. <strong>Used for</strong>: Checking which ports are open on the server.</p>
+<h2>The Firewall: UFW</h2>
+<p>Ubuntu uses a firewall called <strong>UFW (Uncomplicated Firewall)</strong>.</p>
+<pre><code class="language-bash">sudo ufw status
+</code></pre>
+<p><strong>Description</strong>: Shows the firewall status. <strong>Used for</strong>: Checking the current firewall rules.</p>
+<pre><code class="language-bash">sudo ufw enable
+</code></pre>
+<p><strong>Description</strong>: Enables the firewall. <strong>Used for</strong>: Turning on protection.</p>
+<pre><code class="language-bash">sudo ufw allow 22
+sudo ufw allow 80
+</code></pre>
+<p><strong>Description</strong>: Opens a specific port. <strong>Used for</strong>: Allowing specific traffic (such as port 80 for the web, or port 22 for SSH).</p>
+<blockquote>
+<p>[!TIP]
+This is a very practical example of the <strong>Default Deny</strong> concept we studied in the network security topics: UFW blocks everything by default, and you open only the ports you actually need.</p>
+</blockquote>
+<h2>Logs in Linux</h2>
+<p>System <strong>logs</strong> are located in:</p>
+<pre><code>/var/log
+</code></pre>
+<p>Some of the most important logs:</p>
+<ul>
+<li><code>syslog</code>: A general log of system events.</li>
+<li><code>auth.log</code>: A log dedicated to authentication and login attempts.</li>
+<li><code>nginx logs</code>: Logs specific to the nginx service (if installed).</li>
+</ul>
+<p><strong>Practical example</strong>:</p>
+<pre><code class="language-bash">tail -f /var/log/syslog
+</code></pre>
+<p><strong>Description</strong>: Live monitoring of the system log. <strong>Used for</strong>: Diagnosing errors as they happen.</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Logs</strong> are any <strong>sysadmin</strong>&#39;s best friend. Whatever the problem, the first thing to look at is the logs.</p>
+</blockquote>
+<h2>Putting It All Together: A Practice Scenario</h2>
+<p>Let&#39;s apply everything we&#39;ve learned in one simple, complete scenario:</p>
+<ol>
+<li>Install <code>nginx</code>.</li>
+<li>Start the service.</li>
+<li>Check its status.</li>
+<li>Open the appropriate firewall port.</li>
+<li>Check your IP address.</li>
+<li>Test access through the browser.</li>
+</ol>
+<pre><code class="language-bash">sudo apt install nginx
+sudo systemctl start nginx
+sudo systemctl status nginx
+sudo ufw allow 80
+ip a
+</code></pre>
+<p>Then open the browser and type the server&#39;s IP address. If everything is working correctly, you&#39;ll see the default nginx page.</p>
+<h2>Troubleshooting Checklist</h2>
+<p>If something is broken or not working as expected, follow this order when trying to diagnose the problem:</p>
+<pre><code class="language-mermaid">flowchart TB
+    A[&quot;Something Is Broken&quot;] --&gt; B[&quot;Check Service Status&lt;br/&gt;systemctl status&quot;]
+    B --&gt; C[&quot;Check Logs&lt;br/&gt;tail -f /var/log/...&quot;]
+    C --&gt; D[&quot;Check Permissions&lt;br/&gt;ls -l, chmod, chown&quot;]
+    D --&gt; E[&quot;Check Firewall&lt;br/&gt;ufw status&quot;]
+    E --&gt; F[&quot;Check Disk Space&lt;br/&gt;df -h&quot;]
+</code></pre>
+<h2>Career Connection</h2>
+<p>Understanding Linux fundamentals is very important no matter what your career path in tech is:</p>
+<ul>
+<li>In <strong>SOC</strong>, most security tools and log analysis systems run on Linux servers.</li>
+<li>In <strong>Cloud Security</strong>, most cloud environments (AWS, Azure, GCP) rely heavily on Linux systems.</li>
+<li>In <strong>DevOps</strong>, Linux is the foundation on which CI/CD pipelines and containers (such as Docker) are built.</li>
+<li>In <strong>Pentesting</strong>, most penetration testing tools (such as Nmap and Wireshark, which we studied earlier) run primarily on Linux distributions such as Kali Linux.</li>
+</ul>
+<h2>Key Terms Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Kernel</strong></td>
+<td>The core of the operating system, responsible for managing the CPU, memory, and devices.</td>
+</tr>
+<tr>
+<td><strong>Shell</strong></td>
+<td>A command interpreter that reads user commands and converts them into system calls.</td>
+</tr>
+<tr>
+<td><strong>Distribution (Distro)</strong></td>
+<td>A specific version of Linux, such as Ubuntu or CentOS.</td>
+</tr>
+<tr>
+<td><strong>Root User</strong></td>
+<td>The highest-privileged user on the system; its UID is zero.</td>
+</tr>
+<tr>
+<td><strong>UID / GID</strong></td>
+<td>A unique identification number for a user or group.</td>
+</tr>
+<tr>
+<td><strong>Permissions</strong></td>
+<td>The read, write, and execute rights applied to a file or directory.</td>
+</tr>
+<tr>
+<td><strong>chmod</strong></td>
+<td>A command for changing file permissions.</td>
+</tr>
+<tr>
+<td><strong>chown</strong></td>
+<td>A command for changing a file&#39;s owner.</td>
+</tr>
+<tr>
+<td><strong>APT</strong></td>
+<td>The package management system used in Ubuntu and Debian.</td>
+</tr>
+<tr>
+<td><strong>Systemd</strong></td>
+<td>The service and process management system in modern Linux distributions.</td>
+</tr>
+<tr>
+<td><strong>Process</strong></td>
+<td>A program currently running on the system.</td>
+</tr>
+<tr>
+<td><strong>PID</strong></td>
+<td>A unique identification number for each running process.</td>
+</tr>
+<tr>
+<td><strong>UFW</strong></td>
+<td>An easy-to-use firewall in Ubuntu.</td>
+</tr>
+<tr>
+<td><strong>Log File</strong></td>
+<td>A file that records events and errors occurring in the system or in a specific service.</td>
+</tr>
+</tbody></table>
+<h2>Summary</h2>
+<ul>
+<li><strong>Linux</strong> is the backbone of most servers, cloud platforms, and cybersecurity tools; it is open source, stable, and lightweight.</li>
+<li>Linux architecture follows the path <code>User → Shell → Kernel → Hardware</code>, and each layer has a clear, well-defined role.</li>
+<li>One of the most important Linux concepts is <strong>&quot;Everything is a file&quot;</strong>; even hardware is represented as files inside <code>/dev</code>.</li>
+<li>The Linux file system is organized into directories with clear purposes, such as <code>/etc</code> for configuration, <code>/home</code> for users, and <code>/var</code> for logs.</li>
+<li>Access control is based on <strong>Users</strong>, <strong>Groups</strong>, and <strong>File Ownership</strong>, with three types of users: root, system, and regular.</li>
+<li><strong>Permissions</strong> are defined in <code>rwx</code> format for the owner, the group, and others, and they translate into numbers (4, 2, 1) used with the <code>chmod</code> command.</li>
+<li>Packages are managed with <strong>APT</strong>, and services are managed with <strong>systemd</strong>.</li>
+<li>Monitoring processes, disk, and memory are essential everyday tools for any system administrator.</li>
+<li><strong>UFW</strong> is a simple firewall that follows the principle of &quot;open only what you need,&quot; and the logs in <code>/var/log</code> are the best starting point for diagnosing any problem.</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/pre-security/remote-access-vpn-rdp-and-ssh/"><small>Previous</small>Remote Access — VPN, RDP &amp; SSH</a>
+        <a class="next" href="notes/pre-security/linux-file-hierarchy-structure/"><small>Next</small>Linux File Hierarchy Structure</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>

@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic Capture and Analysis | SANS SEC450 | Bn Yasser</title>
+<meta name="description" content="We&#39;ll understand how we collect network traffic data and the difference between the 3 main methods (Flow Logs, Layer 7 Metadata, Full PCAP), and when to…">
+<link rel="canonical" href="https://ammaryasser28.github.io/notes/sec450/traffic-capture-and-analysis/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ammaryasser28.github.io/notes/sec450/traffic-capture-and-analysis/">
+<meta property="og:title" content="Traffic Capture and Analysis | Blue Team Notes">
+<meta property="og:description" content="We&#39;ll understand how we collect network traffic data and the difference between the 3 main methods (Flow Logs, Layer 7 Metadata, Full PCAP), and when to…">
+<meta property="og:image" content="https://ammaryasser28.github.io/og/sec450/traffic-capture-and-analysis.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Traffic Capture and Analysis, a SANS SEC450 note on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Traffic Capture and Analysis","description":"We'll understand how we collect network traffic data and the difference between the 3 main methods (Flow Logs, Layer 7 Metadata, Full PCAP), and when to…","url":"https://ammaryasser28.github.io/notes/sec450/traffic-capture-and-analysis/","image":"https://ammaryasser28.github.io/og/sec450/traffic-capture-and-analysis.jpg","inLanguage":["ar","en"],"author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://ammaryasser28.github.io/?whoami"},"isPartOf":{"@type":"Course","name":"SANS SEC450","url":"https://ammaryasser28.github.io/?t=sec450"},"dateModified":"2026-04-19","datePublished":"2026-04-19"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://ammaryasser28.github.io/"},{"@type":"ListItem","position":2,"name":"SANS SEC450","item":"https://ammaryasser28.github.io/?t=sec450"},{"@type":"ListItem","position":3,"name":"Traffic Capture and Analysis","item":"https://ammaryasser28.github.io/notes/sec450/traffic-capture-and-analysis/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=1b2f9acf02">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language of the notes">
+        <button type="button" data-lang="mix" aria-pressed="true" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" title="Every note in English only">EN</button>
+      </div>
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="?whoami" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="note static-note" data-c="sec450">
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=sec450">SANS SEC450</a></li><li aria-current="page">Traffic Capture and Analysis</li></ol></nav>
+      <header class="note-head"><h1>Traffic Capture and Analysis</h1>
+        <p class="meta">SANS SEC450 · 450.2 - Understanding Your Network · Note 10 of 23 · Updated <time datetime="2026-04-19">19 Apr 2026</time> · by <a href="?whoami">Bn Yasser</a></p>
+      </header>
+      <div class="prose" dir="auto" lang="ar"><blockquote>
+<p><strong>الهدف من الـ Section ده:</strong>
+هنفهم إزاي بنجمع بيانات الـ Network Traffic وإيه الفرق بين الـ 3 طرق الأساسية (Flow Logs, Layer 7 Metadata, Full PCAP) — وامتى نستخدم كل واحدة في الـ SOC.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>لما بيحصل هجوم على الـ Network، أول سؤال بيتطرح:
+<strong>&quot;إيه اللي عندنا من بيانات عن الـ Traffic اللي عدى؟&quot;</strong></p>
+<p>الإجابة دي بتتحدد بناءً على <strong>إزاي</strong> بتجمع بيانات الشبكة. في 3 مستويات للجمع:</p>
+<ol>
+<li><strong>Flow Logs</strong> — بيانات عالية المستوى (Layer 3 و 4 بس)</li>
+<li><strong>Layer 7 Metadata</strong> — بيانات تفصيلية على مستوى التطبيق</li>
+<li><strong>Full PCAP</strong> — نسخة كاملة من كل بايت عدى على الشبكة</li>
+</ol>
+<p>كل واحدة ليها استخدامات ومميزات وعيوب. هنشرحهم واحد واحد.</p>
+<hr>
+<h2>Overview: The 3 Capture Formats</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Network Traffic] --&gt; B[Flow Logs - Layer 3/4 only]
+    A --&gt; C[Layer 7 Metadata - Zeek/Suricata]
+    A --&gt; D[Full PCAP - Complete copy]
+
+    B --&gt; E[SIEM - NetFlow Analysis]
+    C --&gt; F[SIEM - Protocol Logs]
+    D --&gt; G[Arkime / Wireshark]
+</code></pre>
+<hr>
+<h2>Level 1: Flow Logs (NetFlow)</h2>
+<h3>إيه هو الـ Flow Log؟</h3>
+<p>الـ Flow Log هو أخف أنواع البيانات اللي ممكن تجمعها عن الـ Network.
+بيشتغل على <strong>Layer 3 (IP)</strong> و <strong>Layer 4 (TCP/UDP)</strong> بس — يعني مش بيشوف محتوى الـ Packets.</p>
+<p>فكّر فيه زي <strong>فاتورة التليفون</strong> — بتعرف مين اتصل بمين، امتى، وكام دقيقة — بس مش بتعرف إيه اللي اتقال.</p>
+<h3>إيه اللي بيتسجل في الـ Flow Log؟</h3>
+<ul>
+<li>Source IP و Destination IP</li>
+<li>Source Port و Destination Port</li>
+<li>Protocol (TCP / UDP)</li>
+<li>حجم البيانات اللي اتبعتت في كل اتجاه</li>
+<li>وقت بدء الـ Session ومدتها</li>
+</ul>
+<h3>NetFlow وأشقاؤه</h3>
+<table>
+<thead>
+<tr>
+<th>الاسم</th>
+<th>الشركة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>NetFlow</strong></td>
+<td>Cisco</td>
+</tr>
+<tr>
+<td><strong>Jflow</strong></td>
+<td>Juniper</td>
+</tr>
+<tr>
+<td><strong>NetStream</strong></td>
+<td>HP</td>
+</tr>
+<tr>
+<td><strong>sFlow</strong></td>
+<td>Sampled — للشبكات عالية السرعة</td>
+</tr>
+<tr>
+<td><strong>IPFIX</strong></td>
+<td>المعيار الموحد (v10)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>ملاحظة على الـ sFlow:</strong> الـ sFlow مش بيسجّل كل الـ Packets، بيسجّل <strong>عيّنة</strong> منها (Sampled). يعني لو عندك sFlow، أنت شغال على بيانات ناقصة — خد بالك!</p>
+</blockquote>
+<h3>إزاي بيتجمع؟</h3>
+<p>الـ Flow Logs بيتبعتوا من الـ Router أو Firewall أو Switch مباشرةً لـ <strong>NetFlow Collector</strong> على UDP Port 2055 أو 9995 أو 9996. بعدين بيروح للـ SIEM.</p>
+<pre><code class="language-mermaid">flowchart LR
+    Router[Router / Switch / Firewall] --&gt;|UDP 9995| Collector[NetFlow Collector]
+    Collector --&gt; SIEM[SIEM]
+    Collector --&gt; Tool[NetFlow Analysis Tools]
+</code></pre>
+<h3>امتى تستخدم الـ Flow Logs؟</h3>
+<ul>
+<li>تحديد أكبر الـ Uploaders/Downloaders</li>
+<li>البحث عن الـ Lateral Movement داخل الشبكة</li>
+<li>مراقبة الـ Protocols زي RDP و SMB و PowerShell</li>
+<li>مطابقة IP Addresses مع الـ Threat Intelligence</li>
+<li>البحث عن Connections بمنافذ غريبة (Odd Ports)</li>
+<li>رصد الـ Long Running Connections اللي ممكن تكون C2</li>
+</ul>
+<blockquote>
+<p><strong>حقيقة مهمة:</strong> كتير من الـ Breaches اتكشفت في البداية عن طريق الـ Flow Logs بس!</p>
+</blockquote>
+<hr>
+<h2>Level 2: Layer 7 Metadata (Zeek / Suricata)</h2>
+<h3>إيه هو الـ Layer 7 Metadata؟</h3>
+<p>ده المستوى التاني، وهو <strong>أفضل قيمة مقابل الحجم</strong> في مجال الـ Network Monitoring.</p>
+<p>بدل ما تسجّل كل بايت زي الـ PCAP، أو تسجّل بس الـ IPs والـ Ports زي الـ Flow Logs — الـ Layer 7 Metadata بيسجّل <strong>معلومات تفصيلية عن كل Transaction على مستوى التطبيق</strong>.</p>
+<h3>أشهر الأدوات</h3>
+<table>
+<thead>
+<tr>
+<th>الأداة</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Zeek</strong> (اسمه القديم Bro)</td>
+<td>بيحلّل الـ Traffic ويطلع Logs منظمة لكل Protocol</td>
+</tr>
+<tr>
+<td><strong>Suricata</strong></td>
+<td>IDS/IPS بيقدر يعمل نفس وظيفة الـ Zeek</td>
+</tr>
+</tbody></table>
+<h3>Zeek: الـ Prism of PCAPs</h3>
+<p>فكّر في الـ Zeek زي <strong>منشور الضوء (Prism)</strong> — الـ PCAP بيدخل، وبيطلع منه:</p>
+<pre><code class="language-mermaid">flowchart LR
+    PCAP[example.pcap] --&gt; Zeek[Zeek Engine]
+    Zeek --&gt; HTTP[http.log]
+    Zeek --&gt; DNS[dns.log]
+    Zeek --&gt; TLS[ssl.log]
+    Zeek --&gt; NTLM[ntlm.log]
+    Zeek --&gt; Conn[conn.log - Flow Data]
+    HTTP --&gt; SIEM[SIEM]
+    DNS --&gt; SIEM
+    TLS --&gt; SIEM
+</code></pre>
+<h3>إيه اللي بيسجله Zeek؟</h3>
+<ul>
+<li><strong>HTTP:</strong> Method, URL, User-Agent, Status Code, Host</li>
+<li><strong>DNS:</strong> Query, Response, Record Type, TTL</li>
+<li><strong>SMTP:</strong> Sender, Receiver, Subject</li>
+<li><strong>TLS/SSL:</strong> Certificate details, Cipher Suite</li>
+<li><strong>conn.log:</strong> زي الـ Flow Logs بالظبط — يعني Zeek هو 2 in 1</li>
+</ul>
+<h3>Zeek Output مثال</h3>
+<pre><code class="language-json">{
+  &quot;ts&quot;: 1609459200.123,
+  &quot;uid&quot;: &quot;CHhAvVGS1DHFjwGM9&quot;,
+  &quot;id.orig_h&quot;: &quot;192.168.1.100&quot;,
+  &quot;id.orig_p&quot;: 54321,
+  &quot;id.resp_h&quot;: &quot;93.184.216.34&quot;,
+  &quot;id.resp_p&quot;: 80,
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;host&quot;: &quot;example.com&quot;,
+  &quot;uri&quot;: &quot;/malware.exe&quot;,
+  &quot;status_code&quot;: 200,
+  &quot;resp_mime_types&quot;: [&quot;application/octet-stream&quot;]
+}
+</code></pre>
+<blockquote>
+<p>لاحظ إن الـ Zeek بيطلع <strong>structured JSON</strong> — سهل يتبعت للـ SIEM ويتحلل.</p>
+</blockquote>
+<h3>مقارنة الحجم</h3>
+<p>الـ Zeek data = <strong>0.057%</strong> من حجم الـ Full PCAP!
+يعني لو عندك 1TB PCAP، الـ Zeek Logs هتبقى تقريباً <strong>570 MB</strong> بس.</p>
+<hr>
+<h2>Level 3: Full Packet Capture (PCAP)</h2>
+<h3>إيه هو الـ PCAP؟</h3>
+<p>الـ PCAP (Packet Capture) هو الحل الأكبر والأثقل — بيسجّل <strong>كل بايت</strong> عدى على الشبكة.</p>
+<p>لو مش متشفر، هتعرف <strong>بالظبط</strong> إيه اللي بعته ومين وامتى.</p>
+<h3>الـ File Formats</h3>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>التفاصيل</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>.pcap</strong></td>
+<td>الـ Format القديم، مدعوم من كل الأدوات</td>
+</tr>
+<tr>
+<td><strong>.pcapng</strong></td>
+<td>الـ Format الجديد، بيدعم معلومات إضافية زي Interface info وComments</td>
+</tr>
+</tbody></table>
+<h3>أدوات الـ PCAP</h3>
+<p><strong>GUI Tools:</strong></p>
+<ul>
+<li><strong>Wireshark</strong> — الأشهر، للتحليل اليدوي</li>
+<li><strong>Arkime</strong> (اسمه القديم Moloch) — للـ PCAP على مستوى الـ Enterprise</li>
+<li><strong>NetworkMiner</strong> — لاستخراج الملفات</li>
+</ul>
+<p><strong>CLI Tools:</strong></p>
+<ul>
+<li><strong>tcpdump</strong> — الـ Capture والـ Filtering</li>
+<li><strong>TShark</strong> — النسخة الـ Command Line من Wireshark</li>
+<li><strong>Zeek</strong> — لاستخراج الـ Metadata</li>
+<li><strong>Snort / Suricata</strong> — كـ IDS على الـ PCAP</li>
+<li><strong>ngrep / strings</strong> — للبحث في المحتوى</li>
+<li><strong>tcpxtract / foremost / scalpel</strong> — لاستخراج الملفات</li>
+</ul>
+<h3>عيب الـ PCAP: الحجم الهائل</h3>
+<p>لو عندك Connection بـ 1Gbps وهو مستخدم 50%:</p>
+<pre><code>1Gbps × 50% = 500Mbps
+500Mbps × 60ثانية × 60دقيقة × 24ساعة × 7أيام = 37.8 TB في الأسبوع!
+</code></pre>
+<p>عشان كده كتير من الشركات بتعمل Full PCAP في نقطة واحدة بس (الـ Perimeter) وباقي الشبكة بتستخدم Zeek.</p>
+<hr>
+<h2>Wireshark: أداة تحليل الـ PCAP</h2>
+<h3>الـ 3 Panels في Wireshark</h3>
+<pre><code class="language-mermaid">flowchart TD
+    WS[Wireshark Interface]
+    WS --&gt; P1[Top Panel - Packet List - كل Packet في سطر]
+    WS --&gt; P2[Middle Panel - Packet Details - تفاصيل الـ Layers]
+    WS --&gt; P3[Bottom Panel - Raw Bytes - البايتات الخام]
+    P2 --&gt; L1[Layer 1 - Frame Info]
+    P2 --&gt; L2[Layer 2 - MAC Addresses]
+    P2 --&gt; L3[Layer 3 - IP Addresses]
+    P2 --&gt; L4[Layer 4 - TCP/UDP Ports]
+    P2 --&gt; L7[Layer 7 - Application Data]
+</code></pre>
+<h3>Wireshark Display Filters الأهم</h3>
+<p><strong>فلترة على البروتوكول:</strong></p>
+<pre><code>http          -- كل الـ HTTP Traffic
+dns           -- كل الـ DNS Traffic
+tls           -- كل الـ TLS Traffic
+dns and tls   -- DNS over HTTPS
+http or dns   -- نقطة بداية جيدة للتحقيق
+</code></pre>
+<p><strong>فلترة على الشبكة:</strong></p>
+<pre><code>ip.addr eq 1.2.3.4              -- كل Traffic من أو لـ IP معين
+tcp.port eq 80                  -- كل Traffic على Port 80
+ip.addr eq 1.2.3.4 &amp;&amp; tcp.port eq 443  -- IP معين على Port محدد
+frame contains &quot;password&quot;       -- أي Packet بيحتوي على كلمة معينة
+</code></pre>
+<h3>سيناريو عملي: HTTP Stream Follow</h3>
+<p>في Wireshark، لو عايز تشوف محتوى الـ HTTP:</p>
+<ol>
+<li>Right Click على أي Packet</li>
+<li>اختار <strong>Follow</strong> ثم <strong>HTTP Stream</strong></li>
+<li>هتشوف الـ Request باللون الأحمر والـ Response باللون الأزرق</li>
+</ol>
+<p><strong>مثال حقيقي من الـ Course:</strong></p>
+<pre><code>GET /calc.exe HTTP/1.1
+Host: fewfewfewfew.ibiz.cc
+</code></pre>
+<p>الـ Response كان ملف EXE خبيث! — ده مثال كلاسيكي على Malware Download.</p>
+<blockquote>
+<p><strong>ملاحظة:</strong> Wireshark مش مناسب للـ Enterprise-scale Monitoring. لو عايز تحلل PCAP على مستوى المؤسسة، استخدم <strong>Arkime</strong>.</p>
+</blockquote>
+<hr>
+<h2>Comparison Diagram</h2>
+<pre><code class="language-mermaid">flowchart LR
+    NW[Network Traffic] --&gt; FL[Flow Logs]
+    NW --&gt; MD[Layer 7 Metadata]
+    NW --&gt; PC[Full PCAP]
+
+    FL --&gt; S1[Size: Very Small]
+    FL --&gt; D1[Detail: IP, Port, Protocol, Volume]
+    FL --&gt; U1[Use: Anomaly Hunting, Top Talkers]
+
+    MD --&gt; S2[Size: Small - 0.057 percent of PCAP]
+    MD --&gt; D2[Detail: HTTP, DNS, SMTP, TLS headers]
+    MD --&gt; U2[Use: Best value - Protocol Analysis]
+
+    PC --&gt; S3[Size: Huge - 37TB per week at 1Gbps]
+    PC --&gt; D3[Detail: Every single byte]
+    PC --&gt; U3[Use: Full Forensics - Last Resort]
+</code></pre>
+<hr>
+<h2>Comparison Table</h2>
+<table>
+<thead>
+<tr>
+<th>الخاصية</th>
+<th>Flow Logs</th>
+<th>Layer 7 Metadata</th>
+<th>Full PCAP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>الحجم</strong></td>
+<td>صغير جداً</td>
+<td>صغير نسبياً</td>
+<td>ضخم جداً</td>
+</tr>
+<tr>
+<td><strong>الـ Layer</strong></td>
+<td>3 و 4 فقط</td>
+<td>حتى Layer 7</td>
+<td>كل الـ Layers</td>
+</tr>
+<tr>
+<td><strong>المحتوى</strong></td>
+<td>IP, Port, Protocol</td>
+<td>HTTP, DNS, SMTP metadata</td>
+<td>كل البايتات</td>
+</tr>
+<tr>
+<td><strong>أمثلة الأدوات</strong></td>
+<td>NetFlow, nfdump</td>
+<td>Zeek, Suricata</td>
+<td>Wireshark, Arkime, tcpdump</td>
+</tr>
+<tr>
+<td><strong>الاستخدام الأمثل</strong></td>
+<td>Top Talkers, Lateral Movement</td>
+<td>Protocol Analysis, Threat Hunting</td>
+<td>Forensics العميقة</td>
+</tr>
+<tr>
+<td><strong>التكامل مع SIEM</strong></td>
+<td>مباشر</td>
+<td>مباشر (JSON Logs)</td>
+<td>غير مباشر (Arkime + Link)</td>
+</tr>
+<tr>
+<td><strong>الكلفة التخزينية</strong></td>
+<td>منخفضة</td>
+<td>منخفضة</td>
+<td>عالية جداً</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Notes</h2>
+<blockquote>
+<p>[!IMPORTANT]
+الـ <strong>sFlow</strong> هو نوع من الـ Flow Logs بيعمل <strong>Sampling</strong> (يأخذ عيّنة). لو بتستخدمه، اعرف إنك شغال على بيانات ناقصة وليست كاملة.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+الـ <strong>Zeek</strong> بيعمل <code>conn.log</code> تلقائياً — ده بيخلّيه بديل للـ Flow Logs في نفس الوقت. يعني Zeek = Flow Logs + Layer 7 Metadata معاً.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+أفضل استراتيجية هي امتلاك الـ 3 مستويات معاً:</p>
+<ul>
+<li>الـ <strong>Flow Logs</strong> للـ History والـ Trends</li>
+<li>الـ <strong>Layer 7 Metadata</strong> للـ Daily Analysis والـ Alerting</li>
+<li>الـ <strong>Full PCAP</strong> على الـ Perimeter فقط لحالات الـ Forensics العميقة</li>
+</ul>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+لو عندك PCAP فقط بدون Flow Logs أو Zeek — ده تحدي تخزيني ضخم ومش Scalable. وعكسه، لو عندك Flow Logs فقط — هتفوتك تفاصيل اللي بيحصل على مستوى التطبيق.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+الـ <strong>Wireshark</strong> مش الأداة المناسبة لتحليل الـ PCAP على مستوى الشبكة كلها. هو للتحليل اليدوي لـ PCAP محدودة الحجم. لتحليل الـ Enterprise، استخدم <strong>Arkime</strong>.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>ملخص سريع</h3>
+<ul>
+<li><strong>Flow Logs:</strong> Layer 3/4 فقط — أخف حل — مناسب للـ History والـ Anomaly Detection</li>
+<li><strong>Layer 7 Metadata (Zeek):</strong> أفضل قيمة — بيغطي الـ Application Layer — بيتبعت للـ SIEM</li>
+<li><strong>Full PCAP:</strong> كل شيء — ثقيل جداً — للـ Forensics العميقة فقط</li>
+<li><strong>NetFlow:</strong> بروتوكول Cisco الأشهر لإرسال الـ Flow Data على UDP 9995</li>
+<li><strong>sFlow:</strong> Sampled Flow — بيانات ناقصة — خليه في بالك</li>
+<li><strong>Zeek:</strong> الـ Prism للـ PCAP — يطلع Logs منظمة لكل Protocol</li>
+<li><strong>Wireshark:</strong> أداة تحليل PCAP يدوية — 3 Panels — Display Filters</li>
+</ul>
+</div>
+      <section class="prose" lang="en" dir="ltr"><h2>English version</h2><blockquote>
+<p><strong>Goal of this section:</strong>
+We&#39;ll understand how we collect network traffic data and the difference between the 3 main methods (Flow Logs, Layer 7 Metadata, Full PCAP), and when to use each one in the SOC.</p>
+</blockquote>
+<hr>
+
+<hr>
+<h2>Introduction</h2>
+<p>When an attack happens on the network, the first question asked is:
+<strong>&quot;What data do we have about the traffic that passed through?&quot;</strong></p>
+<p>The answer depends on <strong>how</strong> you collect network data. There are 3 levels of collection:</p>
+<ol>
+<li><strong>Flow Logs</strong>: high-level data (Layer 3 and 4 only)</li>
+<li><strong>Layer 7 Metadata</strong>: detailed application-level data</li>
+<li><strong>Full PCAP</strong>: a complete copy of every byte that crossed the network</li>
+</ol>
+<p>Each one has its own uses, advantages, and disadvantages. We&#39;ll explain them one by one.</p>
+<hr>
+<h2>Overview: The 3 Capture Formats</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Network Traffic] --&gt; B[Flow Logs - Layer 3/4 only]
+    A --&gt; C[Layer 7 Metadata - Zeek/Suricata]
+    A --&gt; D[Full PCAP - Complete copy]
+
+    B --&gt; E[SIEM - NetFlow Analysis]
+    C --&gt; F[SIEM - Protocol Logs]
+    D --&gt; G[Arkime / Wireshark]
+</code></pre>
+<hr>
+<h2>Level 1: Flow Logs (NetFlow)</h2>
+<h3>What Is a Flow Log?</h3>
+<p>A flow log is the lightest type of data you can collect about the network.
+It operates at <strong>Layer 3 (IP)</strong> and <strong>Layer 4 (TCP/UDP)</strong> only, which means it doesn&#39;t see the contents of the packets.</p>
+<p>Think of it like a <strong>phone bill</strong>: you know who called whom, when, and for how many minutes, but you don&#39;t know what was said.</p>
+<h3>What Gets Recorded in a Flow Log?</h3>
+<ul>
+<li>Source IP and Destination IP</li>
+<li>Source Port and Destination Port</li>
+<li>Protocol (TCP / UDP)</li>
+<li>The amount of data sent in each direction</li>
+<li>The session start time and its duration</li>
+</ul>
+<h3>NetFlow and Its Siblings</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Company</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>NetFlow</strong></td>
+<td>Cisco</td>
+</tr>
+<tr>
+<td><strong>Jflow</strong></td>
+<td>Juniper</td>
+</tr>
+<tr>
+<td><strong>NetStream</strong></td>
+<td>HP</td>
+</tr>
+<tr>
+<td><strong>sFlow</strong></td>
+<td>Sampled, for high-speed networks</td>
+</tr>
+<tr>
+<td><strong>IPFIX</strong></td>
+<td>The unified standard (v10)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>A note on sFlow:</strong> sFlow doesn&#39;t record every packet; it records a <strong>sample</strong> of them (Sampled). So if you have sFlow, you&#39;re working with incomplete data. Keep that in mind!</p>
+</blockquote>
+<h3>How Is It Collected?</h3>
+<p>Flow logs are sent from the router, firewall, or switch directly to a <strong>NetFlow Collector</strong> on UDP port 2055, 9995, or 9996. From there, they go to the SIEM.</p>
+<pre><code class="language-mermaid">flowchart LR
+    Router[Router / Switch / Firewall] --&gt;|UDP 9995| Collector[NetFlow Collector]
+    Collector --&gt; SIEM[SIEM]
+    Collector --&gt; Tool[NetFlow Analysis Tools]
+</code></pre>
+<h3>When Should You Use Flow Logs?</h3>
+<ul>
+<li>Identifying the biggest uploaders/downloaders</li>
+<li>Hunting for lateral movement inside the network</li>
+<li>Monitoring protocols such as RDP, SMB, and PowerShell</li>
+<li>Matching IP addresses against threat intelligence</li>
+<li>Looking for connections on odd ports</li>
+<li>Spotting long-running connections that could be C2</li>
+</ul>
+<blockquote>
+<p><strong>An important fact:</strong> Many breaches were initially discovered through flow logs alone!</p>
+</blockquote>
+<hr>
+<h2>Level 2: Layer 7 Metadata (Zeek / Suricata)</h2>
+<h3>What Is Layer 7 Metadata?</h3>
+<p>This is the second level, and it offers the <strong>best value for its size</strong> in network monitoring.</p>
+<p>Instead of recording every byte like PCAP, or recording only IPs and ports like flow logs, Layer 7 metadata records <strong>detailed information about every transaction at the application level</strong>.</p>
+<h3>The Most Popular Tools</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Zeek</strong> (formerly Bro)</td>
+<td>Analyzes traffic and produces organized logs for each protocol</td>
+</tr>
+<tr>
+<td><strong>Suricata</strong></td>
+<td>An IDS/IPS that can perform the same function as Zeek</td>
+</tr>
+</tbody></table>
+<h3>Zeek: The Prism of PCAPs</h3>
+<p>Think of Zeek like a <strong>prism</strong>: the PCAP goes in, and out comes:</p>
+<pre><code class="language-mermaid">flowchart LR
+    PCAP[example.pcap] --&gt; Zeek[Zeek Engine]
+    Zeek --&gt; HTTP[http.log]
+    Zeek --&gt; DNS[dns.log]
+    Zeek --&gt; TLS[ssl.log]
+    Zeek --&gt; NTLM[ntlm.log]
+    Zeek --&gt; Conn[conn.log - Flow Data]
+    HTTP --&gt; SIEM[SIEM]
+    DNS --&gt; SIEM
+    TLS --&gt; SIEM
+</code></pre>
+<h3>What Does Zeek Record?</h3>
+<ul>
+<li><strong>HTTP:</strong> Method, URL, User-Agent, Status Code, Host</li>
+<li><strong>DNS:</strong> Query, Response, Record Type, TTL</li>
+<li><strong>SMTP:</strong> Sender, Receiver, Subject</li>
+<li><strong>TLS/SSL:</strong> Certificate details, Cipher Suite</li>
+<li><strong>conn.log:</strong> Exactly like flow logs, so Zeek is 2 in 1</li>
+</ul>
+<h3>Zeek Output Example</h3>
+<pre><code class="language-json">{
+  &quot;ts&quot;: 1609459200.123,
+  &quot;uid&quot;: &quot;CHhAvVGS1DHFjwGM9&quot;,
+  &quot;id.orig_h&quot;: &quot;192.168.1.100&quot;,
+  &quot;id.orig_p&quot;: 54321,
+  &quot;id.resp_h&quot;: &quot;93.184.216.34&quot;,
+  &quot;id.resp_p&quot;: 80,
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;host&quot;: &quot;example.com&quot;,
+  &quot;uri&quot;: &quot;/malware.exe&quot;,
+  &quot;status_code&quot;: 200,
+  &quot;resp_mime_types&quot;: [&quot;application/octet-stream&quot;]
+}
+</code></pre>
+<blockquote>
+<p>Notice that Zeek outputs <strong>structured JSON</strong>, which is easy to send to the SIEM and analyze.</p>
+</blockquote>
+<h3>Size Comparison</h3>
+<p>Zeek data = <strong>0.057%</strong> of the size of the full PCAP!
+So if you have 1TB of PCAP, the Zeek logs will be only about <strong>570 MB</strong>.</p>
+<hr>
+<h2>Level 3: Full Packet Capture (PCAP)</h2>
+<h3>What Is PCAP?</h3>
+<p>PCAP (Packet Capture) is the biggest and heaviest solution: it records <strong>every byte</strong> that crossed the network.</p>
+<p>If it&#39;s not encrypted, you&#39;ll know <strong>exactly</strong> what was sent, by whom, and when.</p>
+<h3>File Formats</h3>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>.pcap</strong></td>
+<td>The older format, supported by every tool</td>
+</tr>
+<tr>
+<td><strong>.pcapng</strong></td>
+<td>The newer format, supports additional information such as interface info and comments</td>
+</tr>
+</tbody></table>
+<h3>PCAP Tools</h3>
+<p><strong>GUI Tools:</strong></p>
+<ul>
+<li><strong>Wireshark</strong>: the most popular, for manual analysis</li>
+<li><strong>Arkime</strong> (formerly Moloch): for enterprise-scale PCAP</li>
+<li><strong>NetworkMiner</strong>: for extracting files</li>
+</ul>
+<p><strong>CLI Tools:</strong></p>
+<ul>
+<li><strong>tcpdump</strong>: capture and filtering</li>
+<li><strong>TShark</strong>: the command-line version of Wireshark</li>
+<li><strong>Zeek</strong>: for extracting metadata</li>
+<li><strong>Snort / Suricata</strong>: as an IDS on the PCAP</li>
+<li><strong>ngrep / strings</strong>: for searching the content</li>
+<li><strong>tcpxtract / foremost / scalpel</strong>: for extracting files</li>
+</ul>
+<h3>The Downside of PCAP: Its Enormous Size</h3>
+<p>If you have a 1Gbps connection running at 50% utilization:</p>
+<pre><code>1Gbps × 50% = 500Mbps
+500Mbps × 60 seconds × 60 minutes × 24 hours × 7 days = 37.8 TB per week!
+</code></pre>
+<p>That&#39;s why many companies do full PCAP at only one point (the perimeter) and use Zeek for the rest of the network.</p>
+<hr>
+<h2>Wireshark: The PCAP Analysis Tool</h2>
+<h3>The 3 Panels in Wireshark</h3>
+<pre><code class="language-mermaid">flowchart TD
+    WS[Wireshark Interface]
+    WS --&gt; P1[Top Panel - Packet List - One packet per line]
+    WS --&gt; P2[Middle Panel - Packet Details - Layer details]
+    WS --&gt; P3[Bottom Panel - Raw Bytes - The raw bytes]
+    P2 --&gt; L1[Layer 1 - Frame Info]
+    P2 --&gt; L2[Layer 2 - MAC Addresses]
+    P2 --&gt; L3[Layer 3 - IP Addresses]
+    P2 --&gt; L4[Layer 4 - TCP/UDP Ports]
+    P2 --&gt; L7[Layer 7 - Application Data]
+</code></pre>
+<h3>The Most Important Wireshark Display Filters</h3>
+<p><strong>Filtering by protocol:</strong></p>
+<pre><code>http          -- All HTTP traffic
+dns           -- All DNS traffic
+tls           -- All TLS traffic
+dns and tls   -- DNS over HTTPS
+http or dns   -- A good starting point for an investigation
+</code></pre>
+<p><strong>Filtering by network:</strong></p>
+<pre><code>ip.addr eq 1.2.3.4              -- All traffic from or to a specific IP
+tcp.port eq 80                  -- All traffic on port 80
+ip.addr eq 1.2.3.4 &amp;&amp; tcp.port eq 443  -- A specific IP on a specific port
+frame contains &quot;password&quot;       -- Any packet containing a specific word
+</code></pre>
+<h3>Practical Scenario: Follow HTTP Stream</h3>
+<p>In Wireshark, if you want to see the HTTP content:</p>
+<ol>
+<li>Right-click any packet</li>
+<li>Choose <strong>Follow</strong> then <strong>HTTP Stream</strong></li>
+<li>You&#39;ll see the request in red and the response in blue</li>
+</ol>
+<p><strong>A real example from the course:</strong></p>
+<pre><code>GET /calc.exe HTTP/1.1
+Host: fewfewfewfew.ibiz.cc
+</code></pre>
+<p>The response was a malicious EXE file! This is a classic example of a malware download.</p>
+<blockquote>
+<p><strong>Note:</strong> Wireshark isn&#39;t suitable for enterprise-scale monitoring. If you want to analyze PCAP at the organization level, use <strong>Arkime</strong>.</p>
+</blockquote>
+<hr>
+<h2>Comparison Diagram</h2>
+<pre><code class="language-mermaid">flowchart LR
+    NW[Network Traffic] --&gt; FL[Flow Logs]
+    NW --&gt; MD[Layer 7 Metadata]
+    NW --&gt; PC[Full PCAP]
+
+    FL --&gt; S1[Size: Very Small]
+    FL --&gt; D1[Detail: IP, Port, Protocol, Volume]
+    FL --&gt; U1[Use: Anomaly Hunting, Top Talkers]
+
+    MD --&gt; S2[Size: Small - 0.057 percent of PCAP]
+    MD --&gt; D2[Detail: HTTP, DNS, SMTP, TLS headers]
+    MD --&gt; U2[Use: Best value - Protocol Analysis]
+
+    PC --&gt; S3[Size: Huge - 37TB per week at 1Gbps]
+    PC --&gt; D3[Detail: Every single byte]
+    PC --&gt; U3[Use: Full Forensics - Last Resort]
+</code></pre>
+<hr>
+<h2>Comparison Table</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Flow Logs</th>
+<th>Layer 7 Metadata</th>
+<th>Full PCAP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Size</strong></td>
+<td>Very small</td>
+<td>Relatively small</td>
+<td>Very large</td>
+</tr>
+<tr>
+<td><strong>Layer</strong></td>
+<td>3 and 4 only</td>
+<td>Up to Layer 7</td>
+<td>All layers</td>
+</tr>
+<tr>
+<td><strong>Content</strong></td>
+<td>IP, Port, Protocol</td>
+<td>HTTP, DNS, SMTP metadata</td>
+<td>Every byte</td>
+</tr>
+<tr>
+<td><strong>Example Tools</strong></td>
+<td>NetFlow, nfdump</td>
+<td>Zeek, Suricata</td>
+<td>Wireshark, Arkime, tcpdump</td>
+</tr>
+<tr>
+<td><strong>Best Use</strong></td>
+<td>Top Talkers, Lateral Movement</td>
+<td>Protocol Analysis, Threat Hunting</td>
+<td>Deep forensics</td>
+</tr>
+<tr>
+<td><strong>SIEM Integration</strong></td>
+<td>Direct</td>
+<td>Direct (JSON Logs)</td>
+<td>Indirect (Arkime + Link)</td>
+</tr>
+<tr>
+<td><strong>Storage Cost</strong></td>
+<td>Low</td>
+<td>Low</td>
+<td>Very high</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Notes</h2>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>sFlow</strong> is a type of flow log that performs <strong>Sampling</strong> (it takes a sample). If you use it, know that you&#39;re working with incomplete data, not the full picture.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+<strong>Zeek</strong> creates <code>conn.log</code> automatically, which makes it a substitute for flow logs at the same time. In other words, Zeek = Flow Logs + Layer 7 Metadata together.</p>
+</blockquote>
+<blockquote>
+<p>[!TIP]
+The best strategy is to have all 3 levels together:</p>
+<ul>
+<li><strong>Flow Logs</strong> for history and trends</li>
+<li><strong>Layer 7 Metadata</strong> for daily analysis and alerting</li>
+<li><strong>Full PCAP</strong> on the perimeter only, for deep forensic cases</li>
+</ul>
+</blockquote>
+<blockquote>
+<p>[!WARNING]
+If you have only PCAP without flow logs or Zeek, that&#39;s a huge storage challenge and not scalable. Conversely, if you have only flow logs, you&#39;ll miss the details of what&#39;s happening at the application level.</p>
+</blockquote>
+<blockquote>
+<p>[!NOTE]
+<strong>Wireshark</strong> isn&#39;t the right tool for analyzing PCAP across the whole network. It&#39;s for manual analysis of limited-size PCAPs. For enterprise analysis, use <strong>Arkime</strong>.</p>
+</blockquote>
+<hr>
+<h2>Summary</h2>
+<h3>Quick Summary</h3>
+<ul>
+<li><strong>Flow Logs:</strong> Layer 3/4 only; the lightest solution; suited for history and anomaly detection</li>
+<li><strong>Layer 7 Metadata (Zeek):</strong> The best value; covers the application layer; sent to the SIEM</li>
+<li><strong>Full PCAP:</strong> Everything; very heavy; for deep forensics only</li>
+<li><strong>NetFlow:</strong> The most popular Cisco protocol for sending flow data over UDP 9995</li>
+<li><strong>sFlow:</strong> Sampled Flow; incomplete data; keep it in mind</li>
+<li><strong>Zeek:</strong> The prism for PCAP; produces organized logs for each protocol</li>
+<li><strong>Wireshark:</strong> A manual PCAP analysis tool; 3 panels; display filters</li>
+</ul>
+</section>
+      <nav class="pager" aria-label="Previous and next note">
+        <a class="prev" href="notes/sec450/network-architecture/"><small>Previous</small>Network Architecture</a>
+        <a class="next" href="notes/sec450/understanding-smtp-and-email/"><small>Next</small>Understanding SMTP and Email</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="?whoami">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=1b2f9acf02"></script>
+<script src="assets/app.min.js?v=1b2f9acf02"></script>
+</body>
+</html>
