@@ -152,6 +152,13 @@
     if (chip) { chip.textContent = 'Read'; chip.classList.add('done', 'pop'); }
   }
 
+  // the search box's hint: the full one where it fits, a short one on a phone
+  const narrow = matchMedia('(max-width: 600px)');
+  function searchHint() {
+    const q = document.getElementById('q');
+    if (q && INDEX) q.placeholder = narrow.matches ? 'Search' : `Search ${INDEX.length} notes: Kerberos, DNS tunneling, 4624`;
+  }
+  narrow.addEventListener('change', searchHint);
   function buildIndex() {
     TITLES = null;
     SLUG.clear(); BYSLUG.clear();
@@ -160,8 +167,7 @@
       track: t, note: n, hay: [nameOf(n), n.section, ...n.sub, t.name].join(' ').toLowerCase(),
     })));
     // the search box counts the notes there are now, not the ones there were when the page was written
-    const q = document.getElementById('q');
-    if (q) q.placeholder = q.placeholder.replace(/\d+ notes/, `${INDEX.length} notes`);
+    searchHint();
   }
   // The headings inside every note, from each course repo's .site/search.json (written by its workflow on
   // every push), so a search finds sections too. Loaded the first time someone searches.
@@ -286,9 +292,11 @@
         <button class="collapse" type="button" aria-label="Collapse the sidebar" title="Collapse the sidebar">${ic('chev')}</button>
       </div>
       <nav class="nav-scroll" aria-label="Site">
+        <p class="nav-label">Main</p>
         <a class="nav-item${onHome ? ' active' : ''}" href="./">${ic('home')}<span>Dashboard</span></a>
         <a class="nav-item nav-stars${onStars ? ' active' : ''}" href="?starred">${ic('star')}<span>Starred</span>${STARS.length ? `<span class="nc-count">${STARS.length}</span>` : ''}</a>
         <a class="nav-item nav-who${onMe ? ' active' : ''}" href="?whoami" title="About the author">${ic('term')}<span><code>whoami</code></span></a>
+        <p class="nav-label">Learn</p>
         <a class="nav-item nav-courses${onCourses ? ' active' : ''}" href="?courses" aria-expanded="${open}" aria-controls="nav-courses">${ic('layers')}<span>Courses</span><span class="nc-count">${DATA.tracks.length}</span>${ic('chev', 'i nc-chev')}</a>
         <div class="nav-group${open && !animate ? ' open' : ''}" id="nav-courses"><div class="ng-inner">
         ${DATA.tracks.map((t, i) => {
@@ -308,8 +316,10 @@
         </div></div>
         <a class="nav-item nav-iv${onIv ? ' active' : ''}" href="?interview" title="Interview questions from the notes and real SOC interviews">${ic('qa')}<span>Interview Questions</span></a>
         ${WRITEUPS.length ? `<a class="nav-item nav-wu${onWu ? ' active' : ''}" href="?writeups" title="Investigations and lab write-ups">${ic('pen')}<span>Write-ups</span><span class="nc-count">${WRITEUPS.length}</span></a>` : ''}
+        <p class="nav-label">Explore</p>
         <a class="nav-item nav-new${onNew ? ' active' : ''}" href="?new" title="The newest and most recently updated notes">${ic('spark')}<span>What's new</span></a>
-      </nav>`;
+      </nav>
+      <a class="nav-me" href="?whoami" title="About the author">${avatar('sm')}<span><b>Bn Yasser</b><small>SOC Analyst &amp; Instructor</small></span>${ic('chev', 'i nm-go')}</a>`;
     navEl.querySelector('.collapse').addEventListener('click', () => {
       const c = document.body.classList.toggle('nav-collapsed');
       store.set('collapsed', c);
@@ -487,19 +497,39 @@
     .filter((p) => p.track && flatNotes(p.track).some((x) => x.path === p.n))
     .map((p) => ({ ...p, note: flatNotes(p.track).find((x) => x.path === p.n) }));
 
+  // the Courses page: the four courses as one study path, each a card with its topics and where to pick up
   const courseCards = () => `
-        <ol class="courses">
-          ${DATA.tracks.map((t, i) => { const d = readCount(t); return `
-            <li class="reveal" style="--d:${i}"><a class="course tilt" data-c="${t.slug}" href="?t=${t.slug}">
-              <div class="course-visual">${V.courseArt(t.slug)}<span class="course-step">${i + 1}</span></div>
-              <div class="course-body">
-                <h3>${esc(t.name)}</h3>
-                <span class="ar" dir="rtl" lang="ar">${esc(t.ar)}</span>
-                <p>${esc(t.blurb)}</p>
-                <span class="pbar thin"><i style="--w:${Math.round((d / t.count) * 100)}%"></i></span>
-                <div class="course-meta"><span><b>${d}</b> of ${t.count} read</span><span>About ${Math.round(t.words / 200 / 60)} hours</span>${t.status ? '<span class="status">In progress</span>' : ''}</div>
-              </div>
-            </a></li>`; }).join('')}
+        <ol class="cpath">
+          ${DATA.tracks.map((t, i) => {
+            const all = flatNotes(t), d = readCount(t), pct = Math.round((d / t.count) * 100);
+            const next = all.find((n) => !isRead(t, n.path)) || all[0];
+            const tops = topicsOf(t), hrs = Math.max(1, Math.round(t.words / 200 / 60));
+            const cta = d === 0 ? 'Start the course' : d >= t.count ? 'Review the course' : 'Continue';
+            return `
+            <li class="cp-step reveal" style="--d:${i}" data-c="${t.slug}">
+              <span class="cp-node" aria-hidden="true">${i + 1}</span>
+              <article class="cp-card">
+                <a class="cp-art" href="?t=${t.slug}" tabindex="-1" aria-hidden="true">${V.courseArt(t.slug)}</a>
+                <div class="cp-body">
+                  <div class="cp-top">
+                    <span class="cp-kicker">Course ${i + 1} of ${DATA.tracks.length}${i === 0 ? '<b>Start here</b>' : ''}${t.status ? '<em>In progress</em>' : ''}</span>
+                    <h2><a href="?t=${t.slug}">${esc(t.name)}</a></h2>
+                    <span class="ar" dir="rtl" lang="ar">${esc(t.ar)}</span>
+                  </div>
+                  <p class="cp-blurb">${esc(t.blurb)}</p>
+                  <ul class="cp-facts">
+                    <li>${ic('notes')}<b>${t.count}</b> notes</li>
+                    <li>${ic('layers')}<b>${tops.length}</b> topics</li>
+                    <li>${ic('clock')}<b>~${hrs}</b> hours</li>
+                  </ul>
+                  <ul class="cp-topics" aria-label="Topics">${tops.slice(0, 6).map((x) => `<li>${esc(x.name.replace(/^[\d.]+\s*-\s*/, ''))}</li>`).join('')}${tops.length > 6 ? `<li class="more">+${tops.length - 6} more</li>` : ''}</ul>
+                  <div class="cp-foot">
+                    <div class="cp-prog"><span class="pbar thin"><i style="--w:${pct}%"></i></span><small><b>${d}</b> of ${t.count} read · ${pct}%</small></div>
+                    <a class="btn primary cp-go" href="${noteHref(t, next.path)}" title="${esc(nameOf(next))}">${cta}${ic('chev', 'i cp-chev')}</a>
+                  </div>
+                </div>
+              </article>
+            </li>`; }).join('')}
         </ol>`;
 
   /* ---------- the Courses page ---------- */
@@ -1048,7 +1078,7 @@ ${trail([], '<code>whoami</code>')}
             <div class="actions">
               <a class="btn primary" href="${ME.cv}" download target="_blank" rel="noopener">${ic('download')}Download CV</a>
               <a class="btn" href="${ME.linkedin}" target="_blank" rel="noopener">${ic('linkedin')}LinkedIn</a>
-              <a class="btn" href="${ME.github}" target="_blank" rel="noopener">${ic('github')}GitHub</a>
+              <a class="btn icon-only" href="${ME.github}" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">${ic('github')}</a>
               <a class="btn icon-only" href="mailto:${ME.email}" aria-label="Send an email" title="Send an email">${ic('mail')}</a>
             </div>
           </div>
@@ -1333,6 +1363,31 @@ ${trail([], '<code>whoami</code>')}
           <p class="fine">Saved in this browser only.</p>
         </div>
       </section>
+
+      <section class="block" aria-labelledby="picks-h">
+        <div class="section-head reveal"><div><h2 id="picks-h">Essential reading</h2><p>Eight notes every SOC analyst should know, from all four courses.</p></div><a class="panel-link" href="?courses">All ${total} notes${ic('chev')}</a></div>
+        <div class="picks">${picks.map((p, k) => `
+          <a class="pick tilt reveal" style="--d:${k % 4}" data-c="${p.t}" href="${noteHref(p.track, p.n)}">
+            <span class="pick-ico">${V.icon(p.icon)}</span>
+            <span class="pick-course">${esc(p.track.name)}</span>
+            <strong>${esc(nameOf(p.note))}</strong>
+            <span class="pick-hook">${esc(p.hook)}</span>
+            <span class="pick-time">${minutes(p.note.words)} min read</span>
+          </a>`).join('')}
+        </div>
+      </section>
+
+      ${(() => { const fresh = DATA.tracks.flatMap((t) => flatNotes(t).map((n) => ({ t, n }))).filter((x) => x.n.added).sort((a, b) => b.n.added.localeCompare(a.n.added) || nameOf(a.n).localeCompare(nameOf(b.n))).slice(0, 4); return fresh.length ? `
+      <section class="block" aria-labelledby="fresh-h">
+        <div class="section-head reveal"><div><h2 id="fresh-h">Latest notes</h2><p>The newest additions to the courses.</p></div><a class="panel-link" href="?new">What's new${ic('chev')}</a></div>
+        <ul class="wn-list fresh">${fresh.map(({ t, n }, k) => `
+          <li class="reveal" style="--d:${k}"><a class="wn-row" data-c="${t.slug}" href="${noteHref(t, n.path)}">
+            <time datetime="${n.added}">${fmtDate(n.added)}</time>
+            <span class="wn-text"><b dir="auto">${esc(nameOf(n))}</b><small>${esc(t.name)} · ${esc(n.section)}</small></span>
+            ${ic('chev', 'i wn-go')}
+          </a></li>`).join('')}
+        </ul>
+      </section>` : ''; })()}
 
       ${STARS.length ? `
       <section class="block" id="stars" aria-labelledby="stars-h">
@@ -1902,14 +1957,14 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
           <b>${i + 1} / ${all.length}</b>
           ${i >= 0 && i < all.length - 1 ? `<a class="nx" href="${noteHref(t, all[i + 1].path)}" aria-label="Next note: ${esc(nameOf(all[i + 1]))}" title="Next: ${esc(nameOf(all[i + 1]))}">${ic('chev')}</a>` : `<span class="off nx">${ic('chev')}</span>`}
         </span>`, 'tr-note')}
-        <header class="note-head">
+        <header class="note-head" dir="ltr">
           ${(() => {
             const tops = topicsOf(t);
             let ti = tops.findIndex((x) => x.notes.some((m) => m.path === path)); if (ti < 0) ti = 0;
             const k = Math.max(0, tops[ti].notes.findIndex((m) => m.path === path));
             return V.noteMap(t.slug, tops.map((x) => ({ name: x.name, count: x.notes.length })), ti, k, (j) => `?t=${t.slug}#topic-${j}`);
           })()}
-          <h1>${esc(nameOf(n))}</h1>
+          <h1 dir="auto">${esc(nameOf(n))}</h1>
           <div class="meta">
             <span id="read-chip" class="read-chip${read ? ' done' : ''}">${read ? 'Read' : `${minutes(n.words || 200)} min read`}</span>
             ${starBtn({ kind: 'note', t: t.slug, n: path, title: nameOf(n) }, 'star-note', true)}
