@@ -34,14 +34,14 @@
   // search engines and link previews); a note the index has no slug for yet keeps the ?t=&n= address
   const SLUG = new Map(), BYSLUG = new Map();
   const NOTE_PATH = /^\/notes\/([a-z0-9-]+)\/([a-z0-9-]+)\/?$/;
-  // the profile has its own address too, so its link preview is the author's, not the site's: whoami/ and whoami/ar/
-  const WHO_PATH = /^\/whoami\/(?:(ar)\/?)?$/;
+  // the profile has its own address too, so its link preview is the author's, not the site's: whoami/
+  const WHO_PATH = /^\/whoami\/?$/;
   const noteHref = (t, path) => { const s = SLUG.get(`${t.slug}|${path}`); return s ? `notes/${t.slug}/${s}/` : `?t=${t.slug}&n=${encodeURIComponent(path)}`; };
   // the page's parameters, read from ?t=&n= or from a note's own address
   function qp() {
     const p = new URLSearchParams(location.search);
     const w = WHO_PATH.exec(location.pathname);
-    if (w) p.set('whoami', w[1] || '');
+    if (w) p.set('whoami', '');
     const m = NOTE_PATH.exec(location.pathname);
     if (m && !p.get('n')) {
       const path = BYSLUG.get(`${m[1]}|${m[2]}`);
@@ -73,11 +73,17 @@
     document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
   };
   setLangUI();
-  document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.lang === LANG) return;
+  // the switch sits only where the language changes something: on each note and on the interview page
+  const langSwitch = (label = 'Notes language') => `<div class="lang-pick"><span class="lang-lbl" aria-hidden="true">${ic('globe')}${label}</span><div class="lang" role="group" aria-label="Language of the notes">
+      <button type="button" data-lang="mix" aria-pressed="${LANG === 'mix'}" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
+      <button type="button" data-lang="en" aria-pressed="${LANG === 'en'}" title="Every note in English only">EN</button>
+    </div></div>`;
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest && ev.target.closest('.lang button[data-lang]');
+    if (!b || b.dataset.lang === LANG) return;
     LANG = b.dataset.lang; store.set('lang', LANG); setLangUI();
-    if (DATA) { const y = scrollY; route(true); if (!qp().get('n')) setTimeout(() => scrollTo(0, y), 0); }
-  }));
+    if (DATA) { const y = scrollY; route(true); setTimeout(() => scrollTo(0, y), 0); }
+  });
   const key = (t, path) => `${t.slug}|${path}`;
 
   /* ---------- stars: notes, sections and diagrams a reader wants to come back to ---------- */
@@ -465,7 +471,7 @@
     if (pretty && !NOTE_PATH.test(location.pathname)) history.replaceState(history.state, '', new URL(`notes/${t.slug}/${pretty}/${location.hash}`, document.baseURI));
     // an old ?whoami link moves to the profile's own address
     if (p.has('whoami') && !t) {
-      const to = p.get('whoami') === 'ar' ? 'whoami/ar/' : 'whoami/';
+      const to = 'whoami/';
       if (!WHO_PATH.test(location.pathname)) history.replaceState(history.state, '', new URL(`${to}${location.hash}`, document.baseURI));
       canonical(to); renderNav(); return renderWhoami();
     }
@@ -794,6 +800,7 @@ ${trail([], 'Interview Questions')}
         <div class="cp-text">
           <h1>Interview Questions</h1>
           <p>SOC and blue team interview questions with model answers: built from the notes on this site and from what is actually asked in SOC Analyst interviews. Read the question, answer it out loud, then open the answer to check yourself.</p>
+          ${langSwitch('Answers language')}
         </div>
         <div class="ch-stats cp-stats">
           <div><b data-count="${all.length}">${all.length}</b><span>Questions</span></div>
@@ -1123,62 +1130,10 @@ ${trail([], 'Interview Questions')}
       { id: 'anthropic-claude-101', t: 'Claude 101', sub: 'Certificate of Completion', by: 'Anthropic', when: '', meta: '', cred: '', url: 'https://verify.skilljar.com/c/rjnazd22nb47' },
     ],
   };
-  // whoami/ar/: the same profile in Arabic. Names of tools, skills, organisations and certificates stay in English.
-  const ME_AR = {
-    summary: 'متخصص في الأمن السيبراني بتركيز على الـ Blue Team والـ SOC، حاصل على بكالوريوس علوم الحاسب ودبلومة أمن سيبراني تخصص SOC. خبرة عملية في Security Monitoring وAlert Triage وLog Analysis والتحقيق في الحوادث باستخدام Splunk SIEM وWireshark وWindows Security Event Logs.',
-    about: [
-      'أدرّس دبلومة الأمن السيبراني (مسار SOC) كمدرّب في Route Academy، وأبني لابات Detection & Response مربوطة بـ MITRE ATT&CK، وأدير Active Directory يوميًا في بيئة مؤسسية.',
-      'وأكتب كل ما أدرسه وأنشره هنا في Blue Team Notes، حتى يتعلمه المحلل القادم بشكل أسرع.',
-    ],
-    facts: [['المدينة', 'القاهرة، مصر'], ['التركيز', 'SOC، الرصد والاستجابة'], ['اللغات', 'العربية (اللغة الأم)، الإنجليزية'], ['المؤهل', 'بكالوريوس علوم الحاسب'], ['الخدمة العسكرية', 'أُدّيت'], ['متاح لـ', 'وظائف SOC Analyst L1']],
-    groups: { 'Security Operations': 'عمليات الأمن', Frameworks: 'الأطر المرجعية', 'Network Security': 'أمن الشبكات', 'Windows & Identity': 'ويندوز والهوية', 'Systems & Tools': 'الأنظمة والأدوات', Security: 'الأمن', 'Networking & Systems': 'الشبكات والأنظمة' },
-    jobs: {
-      'Cybersecurity Instructor': { t: 'مدرّب أمن سيبراني', pts: [
-        'تمت ترقيتي من Mentor إلى Instructor. أدرّس دبلومة الأمن السيبراني مسار SOC كاملة، بكورساتها الأربعة من Introduction to Cybersecurity حتى Incident Response.',
-        'أجهّز الشرائح والعروض العملية والتطبيق داخل المحاضرة لكل جلسة، وأسجّل كل جلسة وأنشرها للطلاب.',
-        'مسؤول عن لابات المسار العملية: أصمّم لابات SOC من البداية للنهاية (Attack وDetect وMitigate) ببيئة اللاب والمهام خطوة بخطوة ومادة الشرح والتكليفات المقيّمة، ليكون عند المنتورز منهج لابات ثابت يطبّقونه مع الطلاب.'] },
-      'Cybersecurity Mentor': { t: 'منتور أمن سيبراني', pts: [
-        'تابعت طلاب دبلومة الأمن السيبراني (مسار SOC) وقدّمت ورش عمل تطبيقية أسبوعية في كورسَي Introduction to Cybersecurity وCybersecurity Essentials.',
-        'راجعت وقيّمت تقارير الحوادث التي يكتبها الطلاب، مع ملاحظات على الأدلة ومؤشرات الاختراق (IOCs) والحلول المقترحة.'] },
-      'Senior IT Support Specialist': { t: 'أخصائي دعم فني أول', pts: [
-        'تمت ترقيتي من IT Support Specialist.',
-        'مسؤول عن تحديثات Kaspersky على الأجهزة من خلال Kaspersky Security Center: نشر التحديثات على أجهزة الجامعة ومتابعة أي جهاز لم يستلمها.',
-        'إدارة حسابات المستخدمين والمجموعات الأمنية والصلاحيات وإعادة تعيين كلمات المرور في Active Directory، وفق مبادئ Access Control وLeast Privilege.',
-        'فرز وتوثيق وحل مشكلات المستخدمين وطلبات الخدمة من خلال Zoho ServiceDesk Plus، والتصعيد عند الحاجة.',
-        'إعداد سويتشات Cisco (VLANs وPort Security) وإدارة الأجهزة باستخدام ManageEngine Desktop Central وADManager Plus.'] },
-      'IT Support Specialist': { t: 'أخصائي دعم فني', pts: [] },
-      'Coding Instructor': { t: 'مدرّب برمجة', pts: [
-        'قدّمت جلسات برمجة عملية وتدريبًا تقنيًا لطلاب المنح، بتركيز على منطق البرمجة وأساسيات علوم الحاسب.'] },
-    },
-    edu: [
-      { t: 'دبلومة الأمن السيبراني، تخصص SOC', d: 'Introduction to Cybersecurity وCybersecurity Essentials وCybersecurity Attacks وIncident Response (SIEM وThreat Hunting والتعامل مع الحوادث).' },
-      { t: 'بكالوريوس علوم الحاسب', d: '' },
-    ],
-    lab: {
-      goal: 'التدرّب على دورة عمل المحلل كاملة على أدلة حقيقية: تنفيذ هجوم، ثم اكتشافه في اللوجز والباكتات، ثم إيقافه وكتابة تقرير عنه.',
-      built: 'لاب SOC منزلي على VMware (Kali Linux وUbuntu وWindows 11) بشبكة Host-only معزولة، بالإضافة إلى Cisco Packet Tracer. كل لاب يمشي بخطوات Attack ثم Detect ثم Mitigate، وينتهي بتقرير حادثة مربوط بـ MITRE ATT&CK.',
-      labs: [
-        'حقّقت في إنشاء حسابات مشبوهة وتغييرات في المجموعات ذات الصلاحيات من خلال Security Event IDs 4720 و4732 و4726، وطبّقت Least Privilege بصلاحيات NTFS.',
-        'نفّذت محاكاة لـ ARP Spoofing وDHCP Starvation / Rogue DHCP، واكتشفتها في Wireshark، وأوقفتها بـ Dynamic ARP Inspection وDHCP Snooping.',
-        'حلّلت ملف capture لهجوم MAC Flooding، وحدّدت مؤشرات امتلاء الـ CAM Table، واحتويت الهجوم بـ Port Security على السويتش.',
-        'حدّدت الشكل الطبيعي لترافيك ARP وICMP وDHCP وDNS وHTTP وTCP بفلاتر Wireshark، وكشفت بيانات الدخول المكشوفة في HTTP مقارنةً بـ HTTPS.',
-      ],
-    },
-    notes: {
-      goal: 'مكان مجاني لكل من يريد دخول مجال الـ SOC ليتعلمه من الصفر، بالعربية مع المصطلحات الإنجليزية أو بالإنجليزية فقط.',
-      built: 'هذا الموقع. كل push على مستودع أي كورس يعيد بناء الفهرس والبحث والرسومات تلقائيًا بـ GitHub Actions، فتظهر الملاحظات الجديدة بدون أي خطوة يدوية.',
-    },
-    months: { Jan: 'يناير', Feb: 'فبراير', Mar: 'مارس', Apr: 'أبريل', May: 'مايو', Jun: 'يونيو', Jul: 'يوليو', Aug: 'أغسطس', Sep: 'سبتمبر', Oct: 'أكتوبر', Nov: 'نوفمبر', Dec: 'ديسمبر' },
-  };
   let whoTimer = 0;
   let whoScroll = null;
   function renderWhoami() {
     document.title = `${ME.name} (${ME.legal}) | ${ME.role}`;
-    // the same page in Arabic at whoami/ar/: every sentence from ME_AR, skill and tool names stay in English
-    const A = qp().get('whoami') === 'ar';
-    const L = (en, ar) => (A ? ar : en);
-    const X = A ? ME_AR : null;
-    const when = (w) => (A ? w.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, (m) => ME_AR.months[m]).replace('Present', 'الآن') : w);
     const total = DATA.tracks.reduce((a, t) => a + t.count, 0);
     const issuers = [...new Set(ME.certs.map((c) => c.by))];
     const sec = (id, icon, title, sub, body, cls = '') => `
@@ -1188,7 +1143,7 @@ ${trail([], 'Interview Questions')}
       </section>`;
     const photo = `<span class="avatar xl"><img src="${PHOTO}" alt="${ME.name}" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>`;
     main.innerHTML = `
-    <div class="page who" dir="${A ? 'rtl' : 'ltr'}" lang="${A ? 'ar' : 'en'}">
+    <div class="page who" dir="ltr" lang="en">
 ${trail([], '<code>whoami</code>')}
 
       <header class="who-hero reveal">
@@ -1196,16 +1151,16 @@ ${trail([], '<code>whoami</code>')}
         <div class="who-id">
           <span class="who-ph">${photo}<i class="who-ring" aria-hidden="true"></i></span>
           <div class="who-text">
-            <p class="who-open"><i></i>${L('Open to SOC Analyst roles', 'متاح لوظائف SOC Analyst')}</p>
+            <p class="who-open"><i></i>Open to SOC Analyst roles</p>
             <h1 aria-label="${esc(ME.name)}" dir="ltr">${[...ME.name].map((ch, k) => `<span aria-hidden="true" style="--i:${k}">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('')}</h1>
             <p class="who-legal">${esc(ME.legal)}</p>
-            <p class="who-role"><span dir="ltr">${ME.role}</span><span>${ic('pin')}${L(ME.place, 'القاهرة، مصر')}</span></p>
-            <p class="who-sum">${esc(L(ME.summary, X && X.summary))}</p>
+            <p class="who-role"><span dir="ltr">${ME.role}</span><span>${ic('pin')}${ME.place}</span></p>
+            <p class="who-sum">${esc(ME.summary)}</p>
             <div class="actions">
-              <a class="btn primary" href="${ME.cv}" download target="_blank" rel="noopener">${ic('download')}${L('Download CV', 'تحميل الـ CV')}</a>
+              <a class="btn primary" href="${ME.cv}" download target="_blank" rel="noopener">${ic('download')}Download CV</a>
               <a class="btn" href="${ME.linkedin}" target="_blank" rel="noopener">${ic('linkedin')}LinkedIn</a>
               <a class="btn icon-only" href="${ME.github}" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">${ic('github')}</a>
-              <a class="btn icon-only" href="mailto:${ME.email}" aria-label="${L('Send an email', 'أرسل إيميل')}" title="${L('Send an email', 'أرسل إيميل')}">${ic('mail')}</a>
+              <a class="btn icon-only" href="mailto:${ME.email}" aria-label="Send an email" title="Send an email">${ic('mail')}</a>
             </div>
           </div>
         </div>
@@ -1215,35 +1170,34 @@ ${trail([], '<code>whoami</code>')}
         </div>
       </header>
 
-      <nav class="who-nav reveal" aria-label="${L('Sections of this page', 'أقسام الصفحة')}">
-        ${[['about', 'About', 'نبذة'], ['skills', 'Skills', 'المهارات'], ['experience', 'Experience', 'الخبرة'], ['projects', 'Projects', 'المشاريع'], ['education', 'Education', 'التعليم'], ['certifications', 'Certifications', 'الشهادات'], ...(ME.testimonials.length ? [['testimonials', 'Testimonials', 'آراء']] : []), ['contact', 'Contact', 'التواصل']].map(([h, l, a]) => `<a href="#${h}">${L(l, a)}</a>`).join('')}
-        <a class="who-lang" href="${A ? 'whoami/' : 'whoami/ar/'}" hreflang="${A ? 'en' : 'ar'}" lang="${A ? 'en' : 'ar'}" title="${A ? 'Read this page in English' : 'اقرأ الصفحة بالعربي'}">${ic('globe')}${A ? 'English' : 'عربي'}</a>
+      <nav class="who-nav reveal" aria-label="Sections of this page">
+        ${[['about', 'About'], ['skills', 'Skills'], ['experience', 'Experience'], ['projects', 'Projects'], ['education', 'Education'], ['certifications', 'Certifications'], ...(ME.testimonials.length ? [['testimonials', 'Testimonials']] : []), ['contact', 'Contact']].map(([h, l]) => `<a href="#${h}">${l}</a>`).join('')}
       </nav>
 
-      ${sec('about', 'user', L('About', 'نبذة'), '', `
+      ${sec('about', 'user', 'About', '', `
         <div class="who-about">
-          <div class="panel reveal who-bio">${(A ? X.about : ME.about).map((x) => `<p>${esc(x)}</p>`).join('')}
+          <div class="panel reveal who-bio">${ME.about.map((x) => `<p>${esc(x)}</p>`).join('')}
             <div class="who-nums">
-              <div><b data-count="${total}">${total}</b><span>${L('Notes published', 'ملاحظة منشورة')}</span></div>
-              <div><b data-count="${DIAGRAMS}">${DIAGRAMS}</b><span>${L('Interactive diagrams', 'رسم تفاعلي')}</span></div>
-              <div><b data-count="${ME.certs.length}">${ME.certs.length}</b><span>${L('Certificates', 'شهادات')}</span></div>
+              <div><b data-count="${total}">${total}</b><span>Notes published</span></div>
+              <div><b data-count="${DIAGRAMS}">${DIAGRAMS}</b><span>Interactive diagrams</span></div>
+              <div><b data-count="${ME.certs.length}">${ME.certs.length}</b><span>Certificates</span></div>
             </div>
           </div>
-          <dl class="panel reveal who-facts" style="--d:1">${(A ? X.facts : ME.facts).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+          <dl class="panel reveal who-facts" style="--d:1">${ME.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
         </div>`)}
 
-      ${sec('skills', 'shield', L('Skills', 'المهارات'), L('What I work with, grouped the way a SOC uses it. Highlighted skills link to the note I wrote on them.', 'ما أعمل به، مقسّمًا بالطريقة التي يعمل بها فريق الـ SOC. كل مهارة مميّزة تفتح الملاحظة التي كتبتها عنها.'), `
+      ${sec('skills', 'shield', 'Skills', 'What I work with, grouped the way a SOC uses it. Highlighted skills link to the note I wrote on them.', `
         <div class="who-skills">${ME.skills.map(([icon, name, list], i) => {
           const proofOf = (x) => { const pr = ME.proof[x]; const t = pr && trackBy(pr[0]); const path = t && BYSLUG.get(`${t.slug}|${pr[1]}`); return path ? { t, path, n: flatNotes(t).find((y) => y.path === path) } : null; };
           const backed = list.filter((x) => proofOf(x)).length;
           return `
           <div class="panel reveal skill${i === 0 ? ' wide' : ''}" style="--d:${i % 3}">
-            <div class="skill-head"><span class="skill-ico">${ic(icon)}</span><h3>${esc(L(name, X && X.groups[name]))}</h3>${backed ? `<span class="skill-proof" title="${L('Skills with a note of mine behind them', 'مهارات كتبت عنها ملاحظة')}">${ic('notes')}${backed}/${list.length}</span>` : ''}</div>
-            <ul class="chips skill-chips">${list.map((x) => { const pf = proofOf(x); return pf ? `<li class="has-proof"><a href="${noteHref(pf.t, pf.path)}" title="${L('Read my note', 'اقرأ ملاحظتي')}: ${esc(nameOf(pf.n))}">${esc(x)}${ic('chev', 'i sp-go')}</a></li>` : `<li>${esc(x)}</li>`; }).join('')}</ul>
+            <div class="skill-head"><span class="skill-ico">${ic(icon)}</span><h3>${esc(name)}</h3>${backed ? `<span class="skill-proof" title="Skills with a note of mine behind them">${ic('notes')}${backed}/${list.length}</span>` : ''}</div>
+            <ul class="chips skill-chips">${list.map((x) => { const pf = proofOf(x); return pf ? `<li class="has-proof"><a href="${noteHref(pf.t, pf.path)}" title="Read my note: ${esc(nameOf(pf.n))}">${esc(x)}${ic('chev', 'i sp-go')}</a></li>` : `<li>${esc(x)}</li>`; }).join('')}</ul>
           </div>`; }).join('')}
         </div>`)}
 
-      ${sec('experience', 'brief', L('Experience', 'الخبرة'), L('Each organisation with the roles I held there, newest first.', 'كل جهة عملت بها والأدوار التي شغلتها فيها، الأحدث أولًا.'), `
+      ${sec('experience', 'brief', 'Experience', 'Each organisation with the roles I held there, newest first.', `
         <ol class="tl xp">${(() => {
           const orgs = [];
           ME.jobs.forEach((j) => { const g = orgs.find((o) => o.org === j.org); if (g) g.roles.push(j); else orgs.push({ org: j.org, roles: [j] }); });
@@ -1256,73 +1210,73 @@ ${trail([], '<code>whoami</code>')}
             <div class="panel">
               <header class="xp-head">
                 <span class="xp-logo" aria-hidden="true">${esc(o.org.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase())}</span>
-                <div><h3>${esc(o.org)}</h3><p>${esc(when(span))}${o.roles.length > 1 ? ` · ${L(`${o.roles.length} roles`, o.roles.length === 2 ? 'دوران' : `${o.roles.length} أدوار`)}` : ''}</p></div>
-                ${o.roles.length > 1 ? `<span class="xp-badge">${ic('award')}${L('Promoted', 'ترقية')}</span>` : ''}${now ? `<span class="xp-now">${L('Current', 'حاليًا')}</span>` : ''}
+                <div><h3>${esc(o.org)}</h3><p>${esc(span)}${o.roles.length > 1 ? ` · ${`${o.roles.length} roles`}` : ''}</p></div>
+                ${o.roles.length > 1 ? `<span class="xp-badge">${ic('award')}Promoted</span>` : ''}${now ? `<span class="xp-now">Current</span>` : ''}
               </header>
               <ol class="xp-roles">${o.roles.map((r) => `
                 <li${r.now ? ' class="now"' : ''}>
-                  <div class="tl-top"><h4>${esc(A ? X.jobs[r.t].t : r.t)}${r.kind ? `<small>${L(r.kind, 'دوام جزئي')}</small>` : ''}</h4><span class="tl-when">${when(r.when)}</span></div>
-                  ${r.pts.length ? `<ul>${(A ? X.jobs[r.t].pts : r.pts).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+                  <div class="tl-top"><h4>${esc(r.t)}${r.kind ? `<small>${r.kind}</small>` : ''}</h4><span class="tl-when">${r.when}</span></div>
+                  ${r.pts.length ? `<ul>${r.pts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
                 </li>`).join('')}
               </ol>
             </div>
           </li>`; }).join(''); })()}
         </ol>`)}
 
-      ${sec('projects', 'diagram', L('Projects', 'المشاريع'), L('Two projects I built and run, laid out as case studies.', 'مشروعان بنيتهما وأديرهما، معروضان كدراسات حالة.'), `
+      ${sec('projects', 'diagram', 'Projects', 'Two projects I built and run, laid out as case studies.', `
         <div class="who-cases">
           <article class="panel reveal case">
-            <header class="case-head"><p class="proj-kind">${L('Home lab', 'لاب منزلي')} · 2026</p><h3>SOC Detection &amp; Response Lab Series</h3></header>
+            <header class="case-head"><p class="proj-kind">Home lab · 2026</p><h3>SOC Detection &amp; Response Lab Series</h3></header>
             <dl class="case-grid">
-              <div><dt>${ic('c_target')}${L('Goal', 'الهدف')}</dt><dd>${esc(L('Practise the full analyst loop on real evidence: run an attack, find it in the logs and packets, stop it, and report it.', X && X.lab.goal))}</dd></div>
-              <div><dt>${ic('tools')}${L('What I built', 'ما بنيته')}</dt><dd>${esc(L('A home SOC lab on VMware (Kali Linux, Ubuntu, Windows 11) with isolated host-only networking, plus Cisco Packet Tracer. Every lab follows an Attack, Detect, Mitigate workflow and ends with an incident report mapped to MITRE ATT&CK.', X && X.lab.built))}</dd></div>
+              <div><dt>${ic('c_target')}Goal</dt><dd>${esc('Practise the full analyst loop on real evidence: run an attack, find it in the logs and packets, stop it, and report it.')}</dd></div>
+              <div><dt>${ic('tools')}What I built</dt><dd>${esc('A home SOC lab on VMware (Kali Linux, Ubuntu, Windows 11) with isolated host-only networking, plus Cisco Packet Tracer. Every lab follows an Attack, Detect, Mitigate workflow and ends with an incident report mapped to MITRE ATT&CK.')}</dd></div>
             </dl>
-            <p class="case-sub">${L('Labs', 'اللابات')}</p>
+            <p class="case-sub">Labs</p>
             <div class="case-labs">
               ${[['Windows Security Monitoring', 'Investigated suspicious account creation and privileged group changes through Security Event IDs 4720, 4732 and 4726, and enforced least privilege with NTFS permissions.', ['4720', '4732', '4726']],
                 ['Man-in-the-Middle Attacks', 'Simulated ARP spoofing and DHCP starvation / rogue DHCP, detected them in Wireshark, and mitigated with Dynamic ARP Inspection and DHCP Snooping.', ['T1557.002', 'T1557.003']],
                 ['PCAP Investigation', 'Analyzed a MAC flooding capture, identified CAM table overflow indicators, and contained the attack with switch Port Security.', ['Port Security']],
                 ['Network Traffic Analysis', 'Baselined ARP, ICMP, DHCP, DNS, HTTP and TCP traffic with Wireshark filters, and exposed cleartext credentials in HTTP versus HTTPS.', ['Wireshark']]]
-                .map(([h, d, tags], k) => `<div class="case-lab"><b>${esc(h)}</b><p>${esc(A ? X.lab.labs[k] : d)}</p><span class="case-tags">${tags.map((x) => `<code>${esc(x)}</code>`).join('')}</span></div>`).join('')}
+                .map(([h, d, tags], k) => `<div class="case-lab"><b>${esc(h)}</b><p>${esc(d)}</p><span class="case-tags">${tags.map((x) => `<code>${esc(x)}</code>`).join('')}</span></div>`).join('')}
             </div>
             <footer class="case-foot"><ul class="chips sm">${['VMware', 'Wireshark', 'Windows Event Logs', 'Packet Tracer', 'MITRE ATT&CK'].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></footer>
           </article>
           <article class="panel reveal case" style="--d:1">
-            <header class="case-head"><p class="proj-kind">${L('Personal project', 'مشروع شخصي')} · 2026</p><h3>Blue Team Notes</h3></header>
+            <header class="case-head"><p class="proj-kind">Personal project · 2026</p><h3>Blue Team Notes</h3></header>
             <dl class="case-grid">
-              <div><dt>${ic('c_target')}${L('Goal', 'الهدف')}</dt><dd>${esc(L('A free place for aspiring SOC analysts to learn the field from zero, in Arabic with English terms or in English only.', X && X.notes.goal))}</dd></div>
-              <div><dt>${ic('tools')}${L('What I built', 'ما بنيته')}</dt><dd>${esc(L('This site. Every push to a course repository rebuilds the index, the search and the diagrams with GitHub Actions, so new notes go live with no manual steps.', X && X.notes.built))}</dd></div>
+              <div><dt>${ic('c_target')}Goal</dt><dd>${esc('A free place for aspiring SOC analysts to learn the field from zero, in Arabic with English terms or in English only.')}</dd></div>
+              <div><dt>${ic('tools')}What I built</dt><dd>${esc('This site. Every push to a course repository rebuilds the index, the search and the diagrams with GitHub Actions, so new notes go live with no manual steps.')}</dd></div>
             </dl>
-            <p class="case-sub">${L('By the numbers', 'بالأرقام')}</p>
+            <p class="case-sub">By the numbers</p>
             <div class="case-nums">
-              <div><b>${total}</b><span>${L('Notes', 'ملاحظة')}</span></div>
-              <div><b>${DATA.tracks.length}</b><span>${L('Courses', 'كورسات')}</span></div>
-              <div><b>${DIAGRAMS}</b><span>${L('Diagrams', 'رسم')}</span></div>
-              <div><b>2</b><span>${L('Languages', 'لغتان')}</span></div>
+              <div><b>${total}</b><span>Notes</span></div>
+              <div><b>${DATA.tracks.length}</b><span>Courses</span></div>
+              <div><b>${DIAGRAMS}</b><span>Diagrams</span></div>
+              <div><b>2</b><span>Languages</span></div>
             </div>
             <footer class="case-foot"><ul class="chips sm">${['JavaScript', 'GitHub Actions', 'GitHub Pages', 'Mermaid', 'Technical Writing'].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-              <a class="btn proj-go" href="?courses">${ic('layers')}${L('Browse the courses', 'تصفّح الكورسات')}</a></footer>
+              <a class="btn proj-go" href="?courses">${ic('layers')}Browse the courses</a></footer>
           </article>
         </div>`)}
 
-      ${sec('education', 'cap', L('Education &amp; Courses', 'التعليم والكورسات'), '', `
+      ${sec('education', 'cap', 'Education &amp; Courses', '', `
         <div class="who-edu">
           <div class="edu-col">${ME.edu.map((e, i) => `
             <div class="panel reveal edu" style="--d:${i}">
-              <div class="tl-top"><h3>${esc(A ? X.edu[i].t : e.t)}</h3><span class="tl-when">${when(e.when)}</span></div>
-              <p class="tl-org">${esc(e.org)}</p>${e.d ? `<p class="edu-d">${esc(A ? X.edu[i].d : e.d)}</p>` : ''}
+              <div class="tl-top"><h3>${esc(e.t)}</h3><span class="tl-when">${e.when}</span></div>
+              <p class="tl-org">${esc(e.org)}</p>${e.d ? `<p class="edu-d">${esc(e.d)}</p>` : ''}
             </div>`).join('')}
           </div>
           <div class="panel reveal who-courses" style="--d:1">
-            <h3>${L('Courses completed', 'كورسات أنهيتها')}</h3>
-            <p class="cg-note">${L('Training courses I completed. These are not certification exams.', 'كورسات تدريبية أنهيتها، وليست امتحانات شهادات.')}</p>
-            ${ME.courses.map(([g, list]) => `<p class="cg">${esc(A ? X.groups[g] : g)}</p><ul class="chips">${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}
+            <h3>Courses completed</h3>
+            <p class="cg-note">Training courses I completed. These are not certification exams.</p>
+            ${ME.courses.map(([g, list]) => `<p class="cg">${esc(g)}</p><ul class="chips">${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}
           </div>
         </div>`)}
 
-      ${sec('certifications', 'award', L('Certifications', 'الشهادات'), L('Select a certificate to view it full size.', 'اختر أي شهادة لعرضها بالحجم الكامل.'), `
-        <div class="cert-tabs reveal" role="group" aria-label="${L('Filter certificates by issuer', 'تصفية الشهادات حسب الجهة')}">
-          <button type="button" data-f="" aria-pressed="true">${L('All', 'الكل')}<span>${ME.certs.length}</span></button>
+      ${sec('certifications', 'award', 'Certifications', 'Select a certificate to view it full size.', `
+        <div class="cert-tabs reveal" role="group" aria-label="Filter certificates by issuer">
+          <button type="button" data-f="" aria-pressed="true">All<span>${ME.certs.length}</span></button>
           ${issuers.map((x) => `<button type="button" data-f="${esc(x)}" aria-pressed="false">${esc(x)}<span>${ME.certs.filter((c) => c.by === x).length}</span></button>`).join('')}
         </div>
         <ul class="certs">${ME.certs.map((c, i) => `
@@ -1334,12 +1288,12 @@ ${trail([], '<code>whoami</code>')}
               <span class="cert-sub">${esc([c.sub, c.when, c.meta].filter(Boolean).join(' · '))}</span>
               ${c.cred ? `<span class="cert-id">ID ${c.cred}</span>` : ''}
             </button>
-            ${c.url ? `<a class="cert-verify" href="${c.url}" target="_blank" rel="noopener">${ic('check')}${L('Verify certificate', 'تحقّق من الشهادة')}<span class="sr-only"> ${L('for', '')} ${esc(c.t)}</span></a>` : ''}
+            ${c.url ? `<a class="cert-verify" href="${c.url}" target="_blank" rel="noopener">${ic('check')}Verify certificate<span class="sr-only"> for ${esc(c.t)}</span></a>` : ''}
           </li>`).join('')}
         </ul>
         <dialog class="lightbox" aria-label="Certificate"><button type="button" class="lb-close" aria-label="Close">${ic('close')}</button><img alt=""></dialog>`)}
 
-      ${ME.testimonials.length ? sec('testimonials', 'quote', L('Testimonials', 'آراء'), L('What students and colleagues say.', 'ماذا يقول الطلاب والزملاء.'), `
+      ${ME.testimonials.length ? sec('testimonials', 'quote', 'Testimonials', 'What students and colleagues say.', `
         <div class="who-quotes">${ME.testimonials.map((q, k) => `
           <figure class="panel reveal tq" style="--d:${Math.min(k, 4)}">
             <blockquote dir="auto">${esc(q.quote)}</blockquote>
@@ -1347,21 +1301,21 @@ ${trail([], '<code>whoami</code>')}
           </figure>`).join('')}
         </div>`) : ''}
 
-      ${sec('contact', 'mail', L('Contact', 'التواصل'), L('The fastest way to reach me is email or LinkedIn.', 'أسرع طريقة للتواصل معي هي الإيميل أو LinkedIn.'), `
+      ${sec('contact', 'mail', 'Contact', 'The fastest way to reach me is email or LinkedIn.', `
         <div class="who-contact">
-          <a class="panel reveal ct" href="mailto:${ME.email}"><span class="panel-ico">${ic('mail')}</span><span><small>${L('Email', 'الإيميل')}</small><b dir="ltr">${ME.email}</b></span></a>
+          <a class="panel reveal ct" href="mailto:${ME.email}"><span class="panel-ico">${ic('mail')}</span><span><small>Email</small><b dir="ltr">${ME.email}</b></span></a>
           <a class="panel reveal ct" style="--d:1" href="${ME.linkedin}" target="_blank" rel="noopener"><span class="panel-ico">${ic('linkedin')}</span><span><small>LinkedIn</small><b>bn-yasser</b></span></a>
-          <div class="panel reveal ct" style="--d:2"><span class="panel-ico">${ic('pin')}</span><span><small>${L('Location', 'المكان')}</small><b>${L(ME.place, 'القاهرة، مصر')}</b></span></div>
+          <div class="panel reveal ct" style="--d:2"><span class="panel-ico">${ic('pin')}</span><span><small>Location</small><b>${ME.place}</b></span></div>
         </div>
         <div class="who-cta reveal">
-          <p>${L('Hiring for a SOC team, or have a question about the notes?', 'تبحث عن عضو لفريق SOC، أو عندك سؤال عن الملاحظات؟')}</p>
-          <div class="actions"><a class="btn primary" href="mailto:${ME.email}?subject=${encodeURIComponent('Hello Amr')}">${ic('mail')}${L('Send a message', 'أرسل رسالة')}</a><a class="btn" href="${ME.cv}" download target="_blank" rel="noopener">${ic('download')}${L('Download CV', 'تحميل الـ CV')}</a><button class="btn" type="button" data-print>${ic('notes')}${L('Print this page', 'اطبع الصفحة')}</button></div>
+          <p>Hiring for a SOC team, or have a question about the notes?</p>
+          <div class="actions"><a class="btn primary" href="mailto:${ME.email}?subject=${encodeURIComponent('Hello Amr')}">${ic('mail')}Send a message</a><a class="btn" href="${ME.cv}" download target="_blank" rel="noopener">${ic('download')}Download CV</a><button class="btn" type="button" data-print>${ic('notes')}Print this page</button></div>
         </div>`)}
     </div>
-    <div class="who-dock" role="region" aria-label="${L('Quick contact', 'تواصل سريع')}" dir="${A ? 'rtl' : 'ltr'}">
-      <p><i></i>${L('Open to SOC Analyst roles', 'متاح لوظائف SOC Analyst')}</p>
+    <div class="who-dock" role="region" aria-label="Quick contact" dir="ltr">
+      <p><i></i>Open to SOC Analyst roles</p>
       <a class="btn primary" href="${ME.cv}" download target="_blank" rel="noopener">${ic('download')}CV</a>
-      <a class="btn icon-only" href="mailto:${ME.email}" aria-label="${L('Send an email', 'أرسل إيميل')}">${ic('mail')}</a>
+      <a class="btn icon-only" href="mailto:${ME.email}" aria-label="Send an email">${ic('mail')}</a>
     </div>`;
     V.enhance(main);
 
@@ -2145,7 +2099,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
             ${starBtn({ kind: 'note', t: t.slug, n: path, title: nameOf(n) }, 'star-note', true)}
             <span>Note ${i + 1} of ${all.length}</span>
             ${n.updated ? `<span class="upd" title="Last changed on ${fmtDate(n.updated)}">Updated <time datetime="${n.updated}">${fmtDate(n.updated)}</time></span>` : ''}
-            <span id="lang-chip">${LANG === 'en' ? 'English' : 'Arabic, with English terms'}</span>
+            ${langSwitch()}
           </div>
         </header>
         <div class="prose" id="prose"><div class="skeleton" role="status" aria-label="Loading the note"><i></i><i></i><i></i><i></i></div></div>
@@ -2203,7 +2157,6 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
       }
       const html = DOMPurify.sanitize(marked.parse(got.text, { gfm: true, headerIds: false, mangle: false }));
       const box = prepare(html, t, path);
-      document.getElementById('lang-chip').textContent = got.en ? 'English' : 'Arabic, with English terms';
       if (LANG === 'en' && !got.en) box.insertAdjacentHTML('afterbegin', '<p class="en-missing">This note isn\'t translated yet, so it is shown in the original Arabic with English terms.</p>');
       const dir = noteDir(box);
       prose.setAttribute('dir', dir);
