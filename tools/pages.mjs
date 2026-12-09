@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(path.join(process.cwd(), 'package.json'));
 const { marked } = require('marked');
 const ROOT = process.cwd();
-const SITE = 'https://ammaryasser28.github.io';
+const SITE = 'https://bnyasser.com';
 const NOTES = process.env.NOTES_DIR;
 if (!NOTES) { console.error('NOTES_DIR is required'); process.exit(1); }
 const OG = process.env.OG_IMAGES !== '0';
@@ -206,7 +206,7 @@ const ogCard = (t, title, num) => `<!doctype html><html><head><meta charset="utf
 </style></head><body><div class="grid"></div><div class="glow"></div><div class="bar"></div>
 <div class="in"><div class="top"><img src="data:image/svg+xml;base64,${fs.readFileSync(path.join(ROOT, 'assets/logo.svg')).toString('base64')}"><span class="eyebrow">${esc(t.name)} · Note ${num}</span></div>
 <h1>${esc(title)}</h1>
-<div class="foot"><span><b>Blue Team Notes</b> · by Bn Yasser</span><span class="chip">ammaryasser28.github.io</span></div></div></body></html>`;
+<div class="foot"><span><b>Blue Team Notes</b> · by Bn Yasser</span><span class="chip">bnyasser.com</span></div></div></body></html>`;
 
 (async () => {
   const keep = new Set();

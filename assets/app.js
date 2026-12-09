@@ -486,7 +486,7 @@
   function canonical(rel) {
     let l = document.querySelector('link[rel="canonical"]');
     if (!l) { l = document.createElement('link'); l.rel = 'canonical'; document.head.appendChild(l); }
-    l.href = new URL(rel, 'https://ammaryasser28.github.io/').href;
+    l.href = new URL(rel, 'https://bnyasser.com/').href;
   }
   function canonicalSearch(p) {
     const keep = ['t', 'courses', 'whoami', 'interview', 'new', 'writeups'].filter((k) => p.has(k));

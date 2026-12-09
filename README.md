@@ -1,10 +1,10 @@
 # Blue Team Notes
 
-The source of **[ammaryasser28.github.io](https://ammaryasser28.github.io/)**: blue team study notes by **Bn Yasser**, SOC Analyst & Cybersecurity Instructor.
+The source of **[bnyasser.com](https://bnyasser.com/)**: blue team study notes by **Bn Yasser**, SOC Analyst & Cybersecurity Instructor.
 
 <p>
-  <img alt="Notes" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fammaryasser28.github.io%2Fdiagrams%2Fmeta.json&query=%24.notes&label=notes&color=2747c9&style=flat-square">
-  <img alt="Diagrams" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fammaryasser28.github.io%2Fdiagrams%2Fmeta.json&query=%24.diagrams&label=diagrams&color=6a55e0&style=flat-square">
+  <img alt="Notes" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fbnyasser.com%2Fdiagrams%2Fmeta.json&query=%24.notes&label=notes&color=2747c9&style=flat-square">
+  <img alt="Diagrams" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fbnyasser.com%2Fdiagrams%2Fmeta.json&query=%24.diagrams&label=diagrams&color=6a55e0&style=flat-square">
   <img alt="Courses" src="https://img.shields.io/badge/courses-4-1c9466?style=flat-square">
 </p>
 
