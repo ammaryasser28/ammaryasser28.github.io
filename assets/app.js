@@ -755,11 +755,11 @@ ${trail([], 'Starred')}
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((m) => { IV.questions.forEach((q) => { q[lang] = m[q.id]; delete q._t; }); IV.has[lang] = true; })
     .catch((e) => { delete ivGot[lang]; throw e; }));
-  const loadInterview = (lang = ivLang()) => (ivCore || (ivCore = fetch('data/interview.json', { cache: 'no-cache' })
+  const loadIvCore = () => ivCore || (ivCore = fetch('data/interview.json', { cache: 'no-cache' })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((d) => { IV = { ...d, has: {} }; })
-    .catch((e) => { ivCore = null; throw e; })))
-    .then(() => ivFetch(lang)).then(() => IV);
+    .catch((e) => { ivCore = null; throw e; }));
+  const loadInterview = (lang = ivLang()) => loadIvCore().then(() => ivFetch(lang)).then(() => IV);
   const ivFmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
   const ivReview = () => new Set(store.get('iv-review', []));
   const ivSaveReview = (set) => store.set('iv-review', [...set]);
@@ -802,6 +802,9 @@ ${trail([], 'Starred')}
     const ar = LANG !== 'en';
     const all = IV.questions;
     const fromNotes = all.filter((q) => q.src === 'notes').length;
+    // ?interview&q=<id> opens that one question (a shared link, or a search result)
+    const want = p.get('q') && all.find((q) => q.id === p.get('q'));
+    if (want) { ivOpen.add(want.id); topic = ''; ivLevel = ''; ivQuery = ''; ivRevOnly = false; }
     main.innerHTML = `
     <div class="page iv-page">
 ${trail([], 'Interview Questions')}
@@ -872,7 +875,7 @@ ${trail([], 'Interview Questions')}
               ${ivBody(q, ar)}
               <div class="iq-foot">
                 <span class="iq-src">${q.src === 'notes' ? `${ic('notes')}From the notes` : `${ic('brief')}Commonly asked in SOC interviews`}</span>
-                <button class="iq-mark" type="button" data-rev="${q.id}" aria-pressed="${rev.has(q.id)}">${ic('star')}<span>${rev.has(q.id) ? 'Marked to review' : 'Review later'}</span></button>
+                <span class="iq-acts"><button class="iq-mark" type="button" data-rev="${q.id}" aria-pressed="${rev.has(q.id)}">${ic('star')}<span>${rev.has(q.id) ? 'Marked to review' : 'Review later'}</span></button><button class="iq-mark iq-link" type="button" data-qlink="${q.id}">${ic('link')}<span>Copy link</span></button></span>
                 ${q.link ? `<a href="${trackBy(q.link.t) ? noteHref(trackBy(q.link.t), q.link.n) : `?t=${q.link.t}&n=${encodeURIComponent(q.link.n)}`}">Read the note: ${esc(q.link.title)} ${ic('chev', 'i')}</a>` : ''}
               </div>
             </div>
@@ -906,6 +909,13 @@ ${trail([], 'Interview Questions')}
       main.querySelector('#iv-seen-bar').style.setProperty('--w', `${Math.round((n / all.length) * 100)}%`);
     };
     list.addEventListener('click', (e) => {
+      const cl = e.target.closest('[data-qlink]');
+      if (cl) {
+        const url = `${location.origin}/?interview&q=${encodeURIComponent(cl.dataset.qlink)}`;
+        const done = () => { cl.classList.add('done'); cl.querySelector('span').textContent = 'Link copied'; setTimeout(() => { cl.classList.remove('done'); cl.querySelector('span').textContent = 'Copy link'; }, 1600); };
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(done).catch(done); else done();
+        return;
+      }
       const m = e.target.closest('[data-rev]');
       if (m) {
         rev = ivReview();
@@ -937,7 +947,14 @@ ${trail([], 'Interview Questions')}
       qs.forEach((q) => (openAll ? ivOpen.add(q.id) : ivOpen.delete(q.id)));
       draw();
     });
-    scrollTo(0, 0);
+    if (want) {
+      const art = list.querySelector(`.iq[data-id="${CSS.escape(want.id)}"]`);
+      if (art) { art.classList.add('linked'); requestAnimationFrame(() => art.scrollIntoView({ block: 'start' })); setTimeout(() => art.classList.remove('linked'), 2600); }
+    } else if (p.has('mock')) {
+      history.replaceState(history.state, '', '?interview');
+      scrollTo(0, 0);
+      main.querySelector('.iv-mock').click();
+    } else scrollTo(0, 0);
   }
 
   /* mock interview: one question at a time, a timer, then the key points as a checklist */
@@ -1492,6 +1509,18 @@ ${trail([], '<code>whoami</code>')}
         </div>
       </section>
 
+      <section class="panel reveal iv-home" aria-labelledby="ivh-h">
+        <div class="ivh-text">
+          <div class="panel-head"><span class="panel-ico">${ic('qa')}</span><div><h2 id="ivh-h">Interview practice</h2><p>SOC Analyst interview questions with model answers, in Arabic and English.</p></div></div>
+          <div class="ivh-prog"><span class="bar-top"><span>Practised</span><b id="ivh-n">${ivSeen.size}</b></span><span class="pbar"><i id="ivh-bar" style="--w:0%"></i></span>
+            <small id="ivh-rev">${ivReview().size ? `${ivReview().size} marked to review · ` : ''}Saved in this browser only.</small></div>
+        </div>
+        <div class="ivh-go">
+          <a class="btn primary" href="?interview&mock">${ic('qa')}Start a mock interview</a>
+          <a class="btn" href="?interview">Browse the questions${ic('chev', 'i ivh-chev')}</a>
+        </div>
+      </section>
+
       <section class="block" aria-labelledby="picks-h">
         <div class="section-head reveal"><div><h2 id="picks-h">Essential reading</h2><p>Eight notes every SOC analyst should know, from all four courses.</p></div><a class="panel-link" href="?courses">All ${total} notes${ic('chev')}</a></div>
         <div class="picks">${picks.map((p, k) => `
@@ -1525,10 +1554,15 @@ ${trail([], '<code>whoami</code>')}
 
     </div>`;
     V.enhance(main);
+    // the practice card's total comes from the questions file, fetched after the page is drawn
+    const ivFill = (n) => { const el = main.querySelector('#ivh-n'); if (!el) return; const d = IV.questions.filter((q) => ivSeen.has(q.id)).length; el.textContent = `${d} of ${n}`; main.querySelector('#ivh-bar').style.setProperty('--w', `${Math.round((d / n) * 100)}%`); };
+    if (IV) ivFill(IV.questions.length);
+    else loadIvCore().then(() => ivFill(IV.questions.length)).catch(() => {});
     if (location.hash) setTimeout(() => scrollToHash(location.hash), 50); else scrollTo(0, 0);
   }
 
   /* ---------- search (top bar, every page) ---------- */
+  let ivSearchLoad = null;
   (function wireSearch() {
     const input = document.getElementById('q');
     const list = document.getElementById('results');
@@ -1560,14 +1594,23 @@ ${trail([], '<code>whoami</code>')}
         if (head >= 0) { const s = slugger(); const ids = hs.map((h) => s(h)); href += `#${encodeURIComponent(ids[head])}`; }
         const score = (x.note.title.toLowerCase().includes(q) ? 4 : 0) + (inTitle ? 2 : 0) + (head >= 0 && hs[head].toLowerCase().includes(q) ? 1 : 0);
         return { ...x, hs, head, href, score };
-      }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 10);
+      }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 8);
+      // interview questions whose question matches, in the language on screen (loaded on the first search)
+      if (IV && IV.has[ivLang()]) {
+        const qh = IV.questions.filter((x) => { const L = x[ivLang()]; if (!L) return false; const t = L.q.toLowerCase(); return words.every((w) => t.includes(w)); }).slice(0, 4);
+        hits = hits.concat(qh.map((x) => ({ iq: x, href: `?interview&q=${encodeURIComponent(x.id)}` })));
+      } else if (q.length > 1 && !ivSearchLoad) {
+        ivSearchLoad = loadInterview().then(() => { if (document.activeElement === input && input.value.trim()) draw(); }).catch(() => { ivSearchLoad = null; });
+      }
       sel = hits.length ? 0 : -1;
       list.innerHTML = hits.length
-        ? hits.map((h, i) => `<li role="option" id="r${i}" aria-selected="${i === sel}"><a href="${h.href}">
+        ? hits.map((h, i) => h.iq ? `<li role="option" id="r${i}" aria-selected="${i === sel}"${i && !hits[i - 1].iq ? ' class="r-first-iq"' : ''}><a href="${h.href}">
+            <span class="r-title"><span class="r-iq">${ic('qa')}</span><span${ivLang() === 'ar' ? ' dir="rtl" lang="ar"' : ''}>${mark(h.iq[ivLang()].q.replace(/`/g, ''), words)}</span></span>
+            <small>Interview question · ${esc((IV.topics.find((x) => x.id === h.iq.topic) || {}).en || '')} · ${esc(h.iq.level)}</small></a></li>` : `<li role="option" id="r${i}" aria-selected="${i === sel}"><a href="${h.href}">
             <span class="r-title"><span>${mark(h.note.title, words)}</span>${starMark(h.track, h.note.path)}${isRead(h.track, h.note.path) ? `<span class="r-read">${ic('check')}</span>` : ''}</span>
             ${h.head >= 0 ? `<span class="r-head">${mark(h.hs[h.head], words)}</span>` : ''}
             <small>${esc(h.track.name)} / ${esc(h.note.section)}</small></a></li>`).join('')
-        : `<li class="none">No note matches "${esc(input.value.trim())}". Try a shorter word, like "DNS" or "hash".</li>`;
+        : `<li class="none">Nothing matches "${esc(input.value.trim())}". Try a shorter word, like "DNS" or "hash".</li>`;
       list.hidden = false;
       input.setAttribute('aria-expanded', 'true');
       input.setAttribute('aria-activedescendant', sel >= 0 ? 'r0' : '');
@@ -1592,6 +1635,13 @@ ${trail([], '<code>whoami</code>')}
       const typing = /input|textarea/i.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
       if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); input.focus(); input.select(); return; }
       if (e.key === '/' && document.activeElement !== input && !typing) { e.preventDefault(); input.focus(); }
+      // ← and → open the previous and next note, when nothing else on the page is using the keys
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && qp().get('n')) {
+        const busy = document.activeElement && document.activeElement !== document.body && document.activeElement.closest('figure, .diagram, .table, pre, [role="dialog"], .lightbox, input, select');
+        if (busy || document.querySelector('.lightbox:not([hidden]), dialog[open]')) return;
+        const a = main.querySelector(e.key === 'ArrowLeft' ? '.tr-pager a:not(.nx)' : '.tr-pager a.nx');
+        if (a) { e.preventDefault(); go(a.getAttribute('href')); }
+      }
     });
   })();
 
