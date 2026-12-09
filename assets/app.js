@@ -74,7 +74,8 @@
   };
   setLangUI();
   // the switch sits only where the language changes something: on each note and on the interview page
-  const langSwitch = (label = 'Notes language') => `<div class="lang-pick"><span class="lang-lbl" aria-hidden="true">${ic('globe')}${label}</span><div class="lang" role="group" aria-label="Language of the notes">
+  // compact: the small version in the sticky bar above a note (an icon instead of the written label)
+  const langSwitch = (label = 'Notes language', compact = false) => `<div class="lang-pick${compact ? ' compact' : ''}"${compact ? ` title="${label}"` : ''}><span class="lang-lbl" aria-hidden="true">${ic('globe')}${compact ? '' : label}</span><div class="lang" role="group" aria-label="${label}">
       <button type="button" data-lang="mix" aria-pressed="${LANG === 'mix'}" title="The original notes: Arabic explanations with English terms"><span lang="ar" class="l-ar">عربي</span><span class="l-plus">+</span><span class="l-en">EN</span></button>
       <button type="button" data-lang="en" aria-pressed="${LANG === 'en'}" title="Every note in English only">EN</button>
     </div></div>`;
@@ -82,7 +83,15 @@
     const b = ev.target.closest && ev.target.closest('.lang button[data-lang]');
     if (!b || b.dataset.lang === LANG) return;
     LANG = b.dataset.lang; store.set('lang', LANG); setLangUI();
-    if (DATA) { const y = scrollY; route(true); setTimeout(() => scrollTo(0, y), 0); }
+    if (!DATA) return;
+    // on a note, the reader stays at the section they were reading, now in the other language
+    if (qp().get('n')) {
+      const h = [...document.querySelectorAll('#prose [data-j]')].filter((x) => x.getBoundingClientRect().top < 160).pop();
+      history.replaceState(history.state, '', `${location.pathname}${location.search}${h ? `#~s${h.dataset.j}` : ''}`);
+      if (!h) scrollTo(0, 0);
+      return route(true);
+    }
+    const y = scrollY; route(true); setTimeout(() => scrollTo(0, y), 0);
   });
   const key = (t, path) => `${t.slug}|${path}`;
 
@@ -2063,6 +2072,15 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
     return got;
   }
 
+  // a note with no English version yet says so on its EN button, before anyone presses it
+  function markNoEn(t, path, got) {
+    const set = (missing) => main.querySelectorAll('.tr-note .lang button[data-lang="en"]').forEach((b) => {
+      b.classList.toggle('no-en', missing);
+      b.title = missing ? 'This note has no English version yet' : 'Every note in English only';
+    });
+    if (got && got.en) return set(false);
+    Promise.resolve(loadHeads()).then(() => { const e = HEADS.get(key(t, path)); if (e && !Array.isArray(e)) set(!(e.en && e.en.length)); });
+  }
   let readWatch = null;
   let trailWatch = null, pinWatch = null;
   async function renderNote(t, path) {
@@ -2085,7 +2103,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
           ${i > 0 ? `<a href="${noteHref(t, all[i - 1].path)}" aria-label="Previous note: ${esc(nameOf(all[i - 1]))}" title="Previous: ${esc(nameOf(all[i - 1]))}">${ic('chev')}</a>` : `<span class="off">${ic('chev')}</span>`}
           <b>${i + 1} / ${all.length}</b>
           ${i >= 0 && i < all.length - 1 ? `<a class="nx" href="${noteHref(t, all[i + 1].path)}" aria-label="Next note: ${esc(nameOf(all[i + 1]))}" title="Next: ${esc(nameOf(all[i + 1]))}">${ic('chev')}</a>` : `<span class="off nx">${ic('chev')}</span>`}
-        </span>`, 'tr-note')}
+        </span>${langSwitch('Notes language', true)}`, 'tr-note')}
         <header class="note-head" dir="ltr">
           ${(() => {
             const tops = topicsOf(t);
@@ -2099,7 +2117,6 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
             ${starBtn({ kind: 'note', t: t.slug, n: path, title: nameOf(n) }, 'star-note', true)}
             <span>Note ${i + 1} of ${all.length}</span>
             ${n.updated ? `<span class="upd" title="Last changed on ${fmtDate(n.updated)}">Updated <time datetime="${n.updated}">${fmtDate(n.updated)}</time></span>` : ''}
-            ${langSwitch()}
           </div>
         </header>
         <div class="prose" id="prose"><div class="skeleton" role="status" aria-label="Loading the note"><i></i><i></i><i></i><i></i></div></div>
@@ -2157,6 +2174,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
       }
       const html = DOMPurify.sanitize(marked.parse(got.text, { gfm: true, headerIds: false, mangle: false }));
       const box = prepare(html, t, path);
+      markNoEn(t, path, got);
       if (LANG === 'en' && !got.en) box.insertAdjacentHTML('afterbegin', '<p class="en-missing">This note isn\'t translated yet, so it is shown in the original Arabic with English terms.</p>');
       const dir = noteDir(box);
       prose.setAttribute('dir', dir);
