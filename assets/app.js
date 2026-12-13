@@ -874,7 +874,7 @@ ${trail([], 'Courses')}
                 ${cats.map((c) => `
                 <p class="rt-cat">${ic(c.icon || 'flask')}<a href="labs/#${esc(c.id)}">${esc(c.name)}</a></p>
                 <ol class="rt-list">${LABS.labs.filter((l) => l.category === c.id).map(labRow).join('')}</ol>`).join('')}
-                <a class="rt-all" href="labs/">Browse all labs${ic('chev', 'i')}</a>
+                <a class="rt-all" href="labs/">Browse all labs${ic('chev', 'i go-r')}</a>
               </div>
             </article>
           </li>`);
