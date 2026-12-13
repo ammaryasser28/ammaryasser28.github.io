@@ -249,7 +249,7 @@ function article(lab, cat, L, all) {
       </nav>`;
   const facts = [
     ['gauge', 'Difficulty', esc(lab.difficulty)],
-    ['layers', 'Tasks', `${tasks.length} tasks in ${L.parts.length} parts`],
+    ['layers', 'Stages', [...new Set(L.parts.map((p) => (KINDS[p.kind] || KINDS.build).label))].join(', ')],
     ...(lab.mitre && lab.mitre.length ? [['target', 'MITRE ATT&amp;CK', lab.mitre.map((m) => `<a href="https://attack.mitre.org/techniques/${esc(m.id.replace('.', '/'))}/" target="_blank" rel="noopener">${esc(m.id)}</a> ${esc(m.name)}`).join(', ')]] : []),
   ];
   const related = (lab.related || []).length ? `
