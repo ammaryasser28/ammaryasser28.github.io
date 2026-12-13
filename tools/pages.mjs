@@ -126,7 +126,7 @@ function page(t, n, i, all, mix, en) {
 // Keep the summary in step with ME.summary there.
 const WHO = {
   en: { url: `${SITE}/whoami/`, lang: 'en', dir: 'ltr', role: 'SOC Analyst & Cybersecurity Instructor', place: 'Cairo, Egypt',
-    summary: 'Blue Team and SOC-focused cybersecurity professional with a Computer Science degree and a SOC-specialized Cybersecurity Diploma. Hands-on in security monitoring, alert triage, log analysis and incident investigation with Splunk and Wazuh SIEM, Wireshark, and Windows Security Event Logs.',
+    summary: 'SOC-focused cybersecurity professional with a Computer Science degree and a SOC-specialized Cybersecurity Diploma. Hands-on in security monitoring, alert triage, log analysis and incident investigation with Splunk and Wazuh SIEM, Wireshark, and Windows Security Event Logs.',
     open: 'Open to SOC Analyst roles', cv: 'Download CV' },
 };
 function whoPage(k) {

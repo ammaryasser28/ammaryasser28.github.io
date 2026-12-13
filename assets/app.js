@@ -1750,7 +1750,7 @@ ${trail([], 'Interview Questions')}
     email: 'amry02077@gmail.com',
     linkedin: 'https://www.linkedin.com/in/bn-yasser/', github: 'https://github.com/ammaryasser28',
     cv: 'assets/Amr_Yasser_SOC_Analyst_CV.pdf',
-    summary: 'Blue Team and SOC-focused cybersecurity professional with a Computer Science degree and a SOC-specialized Cybersecurity Diploma. Hands-on in security monitoring, alert triage, log analysis and incident investigation with Splunk and Wazuh SIEM, Wireshark, and Windows Security Event Logs.',
+    summary: 'SOC-focused cybersecurity professional with a Computer Science degree and a SOC-specialized Cybersecurity Diploma. Hands-on in security monitoring, alert triage, log analysis and incident investigation with Splunk and Wazuh SIEM, Wireshark, and Windows Security Event Logs.',
     about: [
       'I teach the SOC-track Cybersecurity Diploma as an instructor at Route Academy, build detection and response labs mapped to MITRE ATT&CK, and administer Active Directory daily in an enterprise environment.',
       'I also built Blue Team Notes, this site: one free place where an aspiring SOC analyst follows a roadmap, learns the concepts, practises on hands-on labs, and prepares for the interview.',
