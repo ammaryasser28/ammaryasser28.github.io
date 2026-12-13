@@ -1488,8 +1488,8 @@ ${trail([], '<code>whoami</code>')}
         <div class="who-about">
           <div class="panel reveal who-bio">${ME.about.map((x) => `<p>${esc(x)}</p>`).join('')}
             <div class="who-nums">
-              <div><b data-count="${total}">${total}</b><span>Notes published</span></div>
-              <div><b data-count="${DIAGRAMS}">${DIAGRAMS}</b><span>Interactive diagrams</span></div>
+              <div><b data-count="${DATA.tracks.length}">${DATA.tracks.length}</b><span>Courses</span></div>
+              <div><b data-count="${LABS.labs.length}">${LABS.labs.length}</b><span>${LABS.labs.length === 1 ? 'Hands-on lab' : 'Hands-on labs'}</span></div>
               <div><b data-count="${ME.certs.length}">${ME.certs.length}</b><span>Certificates</span></div>
             </div>
           </div>
@@ -1543,9 +1543,8 @@ ${trail([], '<code>whoami</code>')}
             <div class="case-side">
               <p class="case-sub">By the numbers</p>
               <div class="case-nums">
-                <div><b>${total}</b><span>Notes</span></div>
                 <div><b>${DATA.tracks.length}</b><span>Courses</span></div>
-                <div><b>${DIAGRAMS}</b><span>Diagrams</span></div>
+                <div><b>${LABS.labs.length}</b><span>${LABS.labs.length === 1 ? 'Lab' : 'Labs'}</span></div>
                 <div><b>2</b><span>Languages</span></div>
               </div>
               <p class="case-sub">Labs</p>
