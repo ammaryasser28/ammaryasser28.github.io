@@ -55,7 +55,9 @@ const KINDS = {
   detect: { label: 'Detect', icon: 'search' }, mitigate: { label: 'Mitigate', icon: 'shield' }, verify: { label: 'Verify', icon: 'check' },
 };
 const STEPS = { 'what to do': ['do', 'What to do', 'list'], run: ['run', 'Run', 'term'], verify: ['verify', 'Verify', 'eye'] };
-const CALLOUTS = { note: ['Note', 'info'], tip: ['Tip', 'bulb'], warning: ['Warning', 'alert'], safety: ['Safety', 'shield'] };
+const CALLOUTS = { note: ['Note', 'info'], tip: ['Tip', 'bulb'], warning: ['Warning', 'alert'], safety: ['Safety', 'shield'], ip: ['Your IP addresses will be different', 'net'] };
+// <WAZUH_SERVER_IP>, <VICTIM_IP> and <KALI_IP> in the text and commands: the reader's own IPs replace them on the page
+const IPS = { WAZUH_SERVER_IP: 'wazuh', VICTIM_IP: 'victim', KALI_IP: 'kali' };
 
 // an image's width and height, read from its header (WebP, PNG or JPEG), so the page doesn't jump while it loads
 function size(file) {
@@ -138,6 +140,7 @@ function md(src, ctx) {
   html = html.replace(/<li><input disabled="" type="checkbox"> ?([\s\S]*?)<\/li>/g, (m, text) => `<li class="chk"><label><input type="checkbox" disabled><span>${text}</span></label></li>`);
   html = html.replace(/<table>/g, '<div class="table" tabindex="0"><table>').replace(/<\/table>/g, '</table></div>');
   html = html.replace(/<a href="(https?:[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener"');
+  html = html.replace(/&lt;(WAZUH_SERVER_IP|VICTIM_IP|KALI_IP)&gt;/g, (m, k) => `<span class="ipv" data-ip="${IPS[k]}">${m}</span>`);
   return html;
 }
 

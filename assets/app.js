@@ -835,6 +835,33 @@ ${trail([], 'Labs')}
       b.disabled = false; b.checked = ticked.has(i);
       b.addEventListener('change', () => { if (b.checked) ticked.add(i); else ticked.delete(i); store.set(`labchk:${slug}`, [...ticked]); });
     });
+    // the reader's own IPs: typed once, they replace <WAZUH_SERVER_IP> and the others in every command and step
+    const ipBox = art.querySelector('.lab-callout.ip');
+    const ipKeys = [['wazuh', 'Wazuh Server', '192.168.71.129'], ['victim', 'Victim', '192.168.71.131'], ['kali', 'Kali', '192.168.71.130']]
+      .filter(([k]) => art.querySelector(`.ipv[data-ip="${k}"]:not(.lab-callout.ip .ipv)`));
+    if (ipBox && ipKeys.length) {
+      const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
+      const mine = store.get(`labip:${slug}`, {});
+      ipBox.insertAdjacentHTML('afterend', `<div class="lab-ips"><p class="lab-ips-title">${ic('net')}Your lab IPs</p>
+        <div class="lab-ips-grid">${ipKeys.map(([k, label, ex]) => `<label><span>${label}</span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-ip="${k}" placeholder="e.g. ${ex}" value="${esc(mine[k] || '')}" aria-describedby="lab-ips-hint"></label>`).join('')}</div>
+        <p class="lab-ips-hint" id="lab-ips-hint">Kept in this browser only. Until you fill a box, the page shows the placeholder, like <code>&lt;VICTIM_IP&gt;</code>.</p></div>`);
+      const apply = () => {
+        ipKeys.forEach(([k]) => {
+          const v = IPV4.test(mine[k] || '') ? mine[k] : '';
+          art.querySelectorAll(`.ipv[data-ip="${k}"]:not(.lab-callout.ip .ipv)`).forEach((sp) => {
+            if (!sp.dataset.ph) sp.dataset.ph = sp.textContent;
+            sp.textContent = v || sp.dataset.ph; sp.classList.toggle('set', !!v);
+          });
+        });
+      };
+      art.querySelectorAll('.lab-ips input').forEach((inp) => inp.addEventListener('input', () => {
+        const v = inp.value.trim(), ok = !v || IPV4.test(v);
+        inp.setAttribute('aria-invalid', String(!ok));
+        mine[inp.dataset.ip] = ok ? v : '';
+        store.set(`labip:${slug}`, mine); apply();
+      }));
+      apply();
+    }
     // the outline folds away on small screens
     const toc = art.querySelector('.lab-toc');
     const tt = toc.querySelector('.lab-toc-title');

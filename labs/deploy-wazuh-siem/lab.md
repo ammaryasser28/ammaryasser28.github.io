@@ -6,7 +6,8 @@
     ### Task N: Title
     **What to do** / **Run** / **Verify** / **Expected result**   the steps of a task
     ![Caption](img/file.webp)  on its own line: a numbered figure with that caption
-    > [!NOTE] / [!TIP] / [!WARNING] / [!SAFETY]                   a callout
+    > [!NOTE] / [!TIP] / [!WARNING] / [!SAFETY] / [!IP]           a callout ([!IP] also shows the reader's IP box)
+    <WAZUH_SERVER_IP>, <VICTIM_IP>, <KALI_IP>                      replaced by the reader's own IPs
     ## Checklist / ## Safety                                       sections shown after the parts
 -->
 
@@ -39,7 +40,10 @@ Victim -> Wazuh Server : logs via the agent
 
 Ubuntu 22.04 and 24.04 are the Ubuntu versions Wazuh 4.14 officially supports. The victim in this lab's screenshots runs Ubuntu 26.04 LTS, where the same steps also worked.
 
-VMware's NAT gives each VM an IP address automatically, so yours will differ from the example plan below. **Write down the real IPs** you get in Task 2.
+> [!IP]
+> **Every IP address in this lab is only an example.** VMware's NAT gives each VM its own address, so the IPs on your machines will almost certainly be different from the ones below and from the ones in the screenshots. In Task 2 you find your real IPs: from then on, wherever you see `<WAZUH_SERVER_IP>` or `<VICTIM_IP>`, type **your** address, not the example. Enter your IPs in the box below and every command on this page uses them.
+
+The example plan the screenshots were taken with:
 
 Give the Wazuh Server at least 2 CPU cores (Wazuh recommends 4 vCPU and 8 GB of RAM for up to 25 agents). Its installer refuses to run with less than 4 GB of RAM or 2 cores.
 
@@ -81,21 +85,21 @@ ip a
 
 **Expected result**
 
-Each VM shows an IPv4 address on the NAT subnet. **Write all three down**: you will use the Wazuh Server IP and the Victim IP many times below.
+Each VM shows an IPv4 address on the NAT subnet. **Write all three down**: you will use the Wazuh Server IP and the Victim IP many times below. Your addresses will not match the example ones in this lab, and that is normal.
 
 **Verify**
 
-From the **Victim**, confirm it can reach the **Wazuh Server** (replace the IP with your own):
+From the **Victim**, confirm it can reach the **Wazuh Server**. Replace `<WAZUH_SERVER_IP>` with your Wazuh Server's IP:
 
 ```bash
-ping -c 3 192.168.71.129
+ping -c 3 <WAZUH_SERVER_IP>
 ```
 
 **Expected result**
 
 Three successful replies: the machines can see each other. If the ping fails, the agent will never reach the manager, so fix this first.
 
-![The victim pings the Wazuh server: 3 packets sent, 3 received, 0% packet loss.](img/wazuh-02.webp)
+![The victim pings the Wazuh server (192.168.71.129 here; yours will differ): 3 packets sent, 3 received, 0% packet loss.](img/wazuh-02.webp)
 
 # Part 2: Deploy the Wazuh server (all-in-one) {build}
 
@@ -357,7 +361,7 @@ The agent shows the status **active** (green dot), with its IP address and opera
 
 **What to do**
 
-From the **Kali** VM, request a few pages that don't exist on the victim's web app (replace the IP with the Victim's). A normal 200 OK page view is logged but raises no alert, while these 404s produce web events you can see:
+From the **Kali** VM, request a few pages that don't exist on the victim's web app (use your Victim's IP). A normal 200 OK page view is logged but raises no alert, while these 404s produce web events you can see:
 
 **Run**
 
