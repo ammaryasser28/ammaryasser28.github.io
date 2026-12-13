@@ -8,6 +8,7 @@
   let DATA = null;
   let INDEX = [];
   let WRITEUPS = []; // data/writeups.json: investigation and lab write-ups, shown once there is at least one
+  let LABS = { categories: [], labs: [] }; // labs/index.json, built by tools/labs.mjs from data/labs.json
   let DIAGRAMS = 658; // replaced by the sum of each course repo's .site/meta.json, or the site's diagrams/meta.json
   const noteCache = new Map();
   const V = window.Visuals;
@@ -36,12 +37,16 @@
   const NOTE_PATH = /^\/notes\/([a-z0-9-]+)\/([a-z0-9-]+)\/?$/;
   // the profile has its own address too, so its link preview is the author's, not the site's: whoami/
   const WHO_PATH = /^\/whoami\/?$/;
+  // the Labs page and each lab's own page: labs/ and labs/<slug>/ (tools/labs.mjs writes both)
+  const LAB_PATH = /^\/labs(?:\/([a-z0-9-]+))?\/?$/;
   const noteHref = (t, path) => { const s = SLUG.get(`${t.slug}|${path}`); return s ? `notes/${t.slug}/${s}/` : `?t=${t.slug}&n=${encodeURIComponent(path)}`; };
   // the page's parameters, read from ?t=&n= or from a note's own address
   function qp() {
     const p = new URLSearchParams(location.search);
     const w = WHO_PATH.exec(location.pathname);
     if (w) p.set('whoami', '');
+    const lb = LAB_PATH.exec(location.pathname);
+    if (lb && !p.has('labs')) p.set('labs', lb[1] || '');
     const m = NOTE_PATH.exec(location.pathname);
     if (m && !p.get('n')) {
       const path = BYSLUG.get(`${m[1]}|${m[2]}`);
@@ -254,6 +259,10 @@
     zoom: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     tools: '<path d="M14.5 6.5a4 4 0 0 0 5 5l-9 9a2.1 2.1 0 0 1-3-3l9-9a4 4 0 0 0-2-2z"/><path d="m4 4 4.5 4.5"/>',
+    flask: '<path d="M9 3h6M10 3v6.2L4.8 18.4A1.7 1.7 0 0 0 6.300 21h11.4a1.7 1.7 0 0 0 1.5-2.600L14 9.200V3"/><path d="M7.3 15h9.4"/>',
+    gauge: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4-5"/>',
+    image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   };
   const ic = (name, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[name]}</svg>`;
   const avatar = (cls) => `<span class="avatar ${cls}"><img src="${PHOTO}" alt="Bn Yasser" loading="lazy" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>`;
@@ -303,7 +312,8 @@
     const onIv = p.has('interview') && !cur;
     const onNew = p.has('new') && !cur;
     const onWu = p.has('writeups') && !cur;
-    const onHome = !cur && !onCourses && !onMe && !onStars && !onIv && !onNew && !onWu;
+    const onLabs = p.has('labs') && !cur;
+    const onHome = !cur && !onCourses && !onMe && !onStars && !onIv && !onNew && !onWu && !onLabs;
     if (!onCourses) coursesFold = null;
     const open = coursesFold === null ? (onCourses || !!cur) : !coursesFold;
     const animate = open && !coursesWasOpen;
@@ -337,6 +347,7 @@
         }).join('')}
         </div></div>
         <a class="nav-item nav-iv${onIv ? ' active' : ''}" href="?interview" title="Interview questions from the notes and real SOC interviews">${ic('qa')}<span>Interview Questions</span></a>
+        ${LABS.labs.length ? `<a class="nav-item nav-labs${onLabs ? ' active' : ''}" href="labs/" title="Hands-on labs, step by step with screenshots">${ic('flask')}<span>Labs</span><span class="nc-count">${LABS.labs.length}</span></a>` : ''}
         ${WRITEUPS.length ? `<a class="nav-item nav-wu${onWu ? ' active' : ''}" href="?writeups" title="Investigations and lab write-ups">${ic('pen')}<span>Write-ups</span><span class="nc-count">${WRITEUPS.length}</span></a>` : ''}
         <p class="nav-label">Explore</p>
         <a class="nav-item nav-new${onNew ? ' active' : ''}" href="?new" title="The newest and most recently updated notes">${ic('spark')}<span>What's new</span></a>
@@ -396,7 +407,7 @@
   /* ---------- routing ---------- */
   function go(href) { history.pushState({}, '', new URL(href, document.baseURI)); route(); }
   // the pages this script draws: the dashboard with its ?parameters, and each note's own address
-  const ownPage = (u) => u.origin === location.origin && (u.pathname === '/' || u.pathname === '/index.html' || NOTE_PATH.test(u.pathname) || WHO_PATH.test(u.pathname));
+  const ownPage = (u) => u.origin === location.origin && (u.pathname === '/' || u.pathname === '/index.html' || NOTE_PATH.test(u.pathname) || WHO_PATH.test(u.pathname) || LAB_PATH.test(u.pathname));
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return;
@@ -483,6 +494,12 @@
       const to = 'whoami/';
       if (!WHO_PATH.test(location.pathname)) history.replaceState(history.state, '', new URL(`${to}${location.hash}`, document.baseURI));
       canonical(to); renderNav(); return renderWhoami();
+    }
+    // the Labs page and the labs: an old ?labs link moves to its own address
+    if (p.has('labs') && !t) {
+      const s = p.get('labs'), to = s ? `labs/${s}/` : 'labs/';
+      if (location.pathname !== `/${to}`) history.replaceState(history.state, '', new URL(`${to}${location.hash}`, document.baseURI));
+      canonical(to); renderNav(); return s ? renderLab(s) : renderLabs();
     }
     canonical(pretty ? `notes/${t.slug}/${pretty}/` : canonicalSearch(p));
     renderNav();
@@ -692,6 +709,239 @@ ${trail([{ href: '?writeups', label: 'Write-ups' }], esc(w.title))}
     } catch (e) {
       box.innerHTML = '<div class="state"><h1>This write-up didn\'t load</h1><p>Check your connection and reload the page.</p></div>';
     }
+  }
+
+  /* ---------- labs: hands-on build guides, each a page of its own at labs/<slug>/ ---------- */
+  // tools/labs.mjs turns labs/<slug>/lab.md into that page's lab markup; the site shows the same markup,
+  // taken from the page itself on a first visit or fetched once when the reader comes from another page.
+  const STATIC_LAB = (() => { const a = main.querySelector('article.lab'); return a ? { slug: a.dataset.lab, html: a.outerHTML } : null; })();
+  const labCache = new Map();
+  if (STATIC_LAB) labCache.set(STATIC_LAB.slug, STATIC_LAB.html);
+  const labDone = (slug) => new Set(store.get(`lab:${slug}`, []));
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  let labFilter = '';
+
+  function renderLabs() {
+    setTitle('Labs');
+    const cats = LABS.categories.filter((c) => LABS.labs.some((l) => l.category === c.id));
+    if (labFilter && !cats.some((c) => c.id === labFilter)) labFilter = '';
+    const total = (k) => LABS.labs.reduce((a, l) => a + (l[k] || 0), 0);
+    const card = (l, k) => {
+      const done = labDone(l.slug).size, pct = l.tasks ? Math.round((done / l.tasks) * 100) : 0;
+      return `
+          <a class="lab-card reveal" style="--d:${Math.min(k, 6)}" href="labs/${esc(l.slug)}/">
+            <span class="lab-card-shot">${l.cover ? `<img src="${esc(l.cover)}" alt="" loading="lazy" decoding="async">` : ''}</span>
+            <span class="lab-card-body">
+              <span class="lab-card-meta"><span>${ic('gauge')}${esc(l.difficulty)}</span><span>${ic('clock')}${esc(l.time)}</span></span>
+              <strong>${esc(l.title)}</strong>
+              <span class="lab-card-sum">${esc(l.summary)}</span>
+              <span class="lab-card-foot">
+                <span>${ic('layers')}${plural(l.tasks, 'task')}</span><span>${ic('image')}${plural(l.figures, 'screenshot')}</span>
+                ${done ? `<span class="lab-card-prog" title="${done} of ${l.tasks} tasks done in this browser"><i style="width:${pct}%"></i></span><span class="lab-card-pct">${pct}%</span>` : ''}
+              </span>
+              <span class="lab-card-tools">${(l.tools || []).map((x) => `<span>${esc(x)}</span>`).join('')}</span>
+            </span>
+            <span class="lab-card-go" aria-hidden="true">${ic('arrow')}</span>
+          </a>`;
+    };
+    main.innerHTML = `
+    <div class="page labs-page">
+${trail([], 'Labs')}
+      <header class="cp-head reveal">
+        <div class="cp-text"><h1>Labs</h1>
+          <p>Hands-on SOC labs you build on your own virtual machines, step by step: every command, its expected result, and a screenshot of what you should see.</p></div>
+        <div class="ch-stats cp-stats">
+          <div><b>${LABS.labs.length}</b><span>${LABS.labs.length === 1 ? 'Lab' : 'Labs'}</span></div>
+          <div><b>${total('tasks')}</b><span>Tasks</span></div>
+          <div><b>${total('figures')}</b><span>Screenshots</span></div>
+        </div>
+      </header>
+      ${cats.length > 1 ? `<div class="cert-tabs labs-tabs reveal" role="group" aria-label="Show one category">
+        ${[{ id: '', name: 'All' }, ...cats].map((c) => `<button type="button" data-cat="${c.id}" aria-pressed="${labFilter === c.id}">${esc(c.name)}<span>${c.id ? LABS.labs.filter((l) => l.category === c.id).length : LABS.labs.length}</span></button>`).join('')}
+      </div>` : ''}
+      ${cats.map((c) => `
+      <section class="labs-cat" id="${esc(c.id)}" data-cat="${esc(c.id)}"${labFilter && labFilter !== c.id ? ' hidden' : ''}>
+        <header class="labs-cat-head reveal"><span class="labs-cat-ico">${ic(c.icon || 'flask')}</span><div><h2>${esc(c.name)}</h2><p>${esc(c.blurb || '')}</p></div></header>
+        <div class="labs-list">${LABS.labs.filter((l) => l.category === c.id).map(card).join('')}</div>
+      </section>`).join('')}
+    </div>`;
+    main.querySelectorAll('.labs-tabs button').forEach((b) => b.addEventListener('click', () => {
+      labFilter = b.dataset.cat;
+      main.querySelectorAll('.labs-tabs button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      main.querySelectorAll('.labs-cat').forEach((s) => { s.hidden = !!labFilter && s.dataset.cat !== labFilter; });
+    }));
+    V.enhance(main);
+    if (location.hash) setTimeout(() => scrollToHash(location.hash), 60); else scrollTo(0, 0);
+  }
+
+  async function renderLab(slug) {
+    const lab = LABS.labs.find((l) => l.slug === slug);
+    if (!lab) return renderMissing();
+    setTitle(lab.title);
+    let html = labCache.get(slug);
+    if (!html) {
+      main.innerHTML = `<div class="page lab-page"><div class="skeleton" role="status" aria-label="Loading the lab"><i></i><i></i><i></i></div></div>`;
+      scrollTo(0, 0);
+      try {
+        const r = await fetch(`labs/${slug}/`);
+        if (!r.ok) throw new Error(r.status);
+        const a = new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('article.lab');
+        if (!a) throw new Error('no lab');
+        html = a.outerHTML; labCache.set(slug, html);
+      } catch (e) {
+        if (qp().get('labs') !== slug) return;
+        main.innerHTML = '<div class="page"><div class="state"><h1>This lab didn\'t load</h1><p>Check your connection and reload the page.</p></div></div>';
+        return;
+      }
+      if (qp().get('labs') !== slug) return;
+    }
+    main.innerHTML = `<div class="page lab-page">${html}</div>`;
+    labEnhance(main.querySelector('article.lab'), lab);
+    if (location.hash) setTimeout(() => scrollToHash(location.hash), 60); else scrollTo(0, 0);
+  }
+
+  function labEnhance(art, lab) {
+    const slug = lab.slug;
+    const tasks = [...art.querySelectorAll('.lab-task')];
+    const bar = art.querySelector('.lab-progress');
+    // tasks the reader marked as done, kept in this browser
+    const done = labDone(slug);
+    const sync = () => {
+      store.set(`lab:${slug}`, [...done]);
+      tasks.forEach((t) => {
+        const on = done.has(t.id);
+        t.classList.toggle('is-done', on);
+        const b = t.querySelector('.lab-done');
+        if (b) { b.setAttribute('aria-pressed', String(on)); b.querySelector('span').textContent = on ? 'Done' : 'Mark as done'; }
+        const a = art.querySelector(`.lab-toc a[data-task="${t.id}"]`);
+        if (a) a.classList.toggle('done', on);
+      });
+      const n = tasks.filter((t) => done.has(t.id)).length;
+      bar.hidden = false;
+      bar.querySelector('[data-done]').textContent = n;
+      bar.querySelector('i').style.width = `${tasks.length ? (n / tasks.length) * 100 : 0}%`;
+      bar.classList.toggle('complete', n === tasks.length);
+    };
+    tasks.forEach((t) => {
+      const head = t.querySelector('.lab-task-head');
+      head.insertAdjacentHTML('beforeend', `<button type="button" class="lab-done" aria-pressed="false" aria-label="Mark task ${t.id.replace('task-', '')} as done">${ic('check')}<span>Mark as done</span></button>`);
+      head.querySelector('.lab-done').addEventListener('click', () => { if (done.has(t.id)) done.delete(t.id); else done.add(t.id); sync(); });
+    });
+    sync();
+    // the checklist at the end: real checkboxes, remembered too
+    const boxes = [...art.querySelectorAll('.lab-check input[type="checkbox"]')];
+    const ticked = new Set(store.get(`labchk:${slug}`, []));
+    boxes.forEach((b, i) => {
+      b.disabled = false; b.checked = ticked.has(i);
+      b.addEventListener('change', () => { if (b.checked) ticked.add(i); else ticked.delete(i); store.set(`labchk:${slug}`, [...ticked]); });
+    });
+    // the reader's own IPs: typed once, they replace <WAZUH_SERVER_IP> and the others in every command and step
+    const ipBox = art.querySelector('.lab-callout.ip');
+    const ipKeys = [['wazuh', 'Wazuh Server', '192.168.71.129'], ['victim', 'Victim', '192.168.71.131'], ['kali', 'Kali', '192.168.71.130']]
+      .filter(([k]) => art.querySelector(`.ipv[data-ip="${k}"]:not(.lab-callout.ip .ipv)`));
+    if (ipBox && ipKeys.length) {
+      const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
+      const mine = store.get(`labip:${slug}`, {});
+      ipBox.insertAdjacentHTML('afterend', `<div class="lab-ips"><p class="lab-ips-title">${ic('net')}Your lab IPs</p>
+        <div class="lab-ips-grid">${ipKeys.map(([k, label, ex]) => `<label><span>${label}</span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-ip="${k}" placeholder="e.g. ${ex}" value="${esc(mine[k] || '')}" aria-describedby="lab-ips-hint"></label>`).join('')}</div>
+        <p class="lab-ips-hint" id="lab-ips-hint">Kept in this browser only. Until you fill a box, the page shows the placeholder, like <code>&lt;VICTIM_IP&gt;</code>.</p></div>`);
+      const apply = () => {
+        ipKeys.forEach(([k]) => {
+          const v = IPV4.test(mine[k] || '') ? mine[k] : '';
+          art.querySelectorAll(`.ipv[data-ip="${k}"]:not(.lab-callout.ip .ipv)`).forEach((sp) => {
+            if (!sp.dataset.ph) sp.dataset.ph = sp.textContent;
+            sp.textContent = v || sp.dataset.ph; sp.classList.toggle('set', !!v);
+          });
+        });
+      };
+      art.querySelectorAll('.lab-ips input').forEach((inp) => inp.addEventListener('input', () => {
+        const v = inp.value.trim(), ok = !v || IPV4.test(v);
+        inp.setAttribute('aria-invalid', String(!ok));
+        mine[inp.dataset.ip] = ok ? v : '';
+        store.set(`labip:${slug}`, mine); apply();
+      }));
+      apply();
+    }
+    // the outline folds away on small screens
+    const toc = art.querySelector('.lab-toc');
+    const tt = toc.querySelector('.lab-toc-title');
+    tt.outerHTML = `<button type="button" class="lab-toc-title" aria-expanded="false" aria-controls="lab-toc-list">${ic('c_list')}<span>Lab outline</span>${ic('chev', 'i lab-toc-chev')}</button>`;
+    const list = toc.querySelector('.lab-toc-list'); list.id = 'lab-toc-list';
+    toc.classList.add('folded');
+    const tbtn = toc.querySelector('.lab-toc-title');
+    tbtn.addEventListener('click', () => { const o = toc.classList.toggle('folded'); tbtn.setAttribute('aria-expanded', String(!o)); });
+    list.addEventListener('click', (e) => { if (e.target.closest('a') && matchMedia('(max-width: 1100px)').matches) { toc.classList.add('folded'); tbtn.setAttribute('aria-expanded', 'false'); } });
+    // the outline follows the reader: the task on screen is highlighted
+    const links = new Map([...toc.querySelectorAll('a[href^="#"]')].map((a) => [a.getAttribute('href').slice(1), a]));
+    const targets = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean);
+    if (targets.length) {
+      let cur = null, raf = 0;
+      const spy = () => {
+        raf = 0;
+        if (!art.isConnected) return removeEventListener('scroll', onScroll);
+        let pick = null;
+        for (const el of targets) { if (el.getBoundingClientRect().top <= 140) pick = el; }
+        const a = pick && links.get(pick.id);
+        if (a === cur) return;
+        if (cur) cur.classList.remove('on');
+        cur = a;
+        if (!a) return;
+        a.classList.add('on');
+        // keep the highlighted line inside the outline's own scroll box
+        if (!toc.classList.contains('folded') || !matchMedia('(max-width: 1100px)').matches) {
+          const tr = toc.getBoundingClientRect(), r = a.getBoundingClientRect();
+          if (r.top < tr.top + 60 || r.bottom > tr.bottom - 20) toc.scrollTop += r.top - tr.top - tr.height / 3;
+        }
+      };
+      const onScroll = () => { if (!raf) raf = requestAnimationFrame(spy); };
+      addEventListener('scroll', onScroll, { passive: true });
+      setTimeout(spy, 400);
+    }
+    // screenshots open full size, with the caption, and the arrows (or a swipe) go through all of them
+    const figs = [...art.querySelectorAll('.lab-fig')];
+    if (!figs.length) return;
+    art.insertAdjacentHTML('beforeend', `<dialog class="lab-lb" aria-label="Screenshot viewer">
+      <div class="lab-lb-top"><p class="lab-lb-count" aria-live="polite"></p><div class="lab-lb-tools"><a class="lab-lb-full" href="" target="_blank" rel="noopener">${ic('zoom')}Full size</a><button type="button" class="lab-lb-close" aria-label="Close">${ic('close')}</button></div></div>
+      <figure><img alt=""><figcaption></figcaption></figure>
+      <button type="button" class="lab-lb-nav prev" aria-label="Previous screenshot">${ic('chev')}</button>
+      <button type="button" class="lab-lb-nav next" aria-label="Next screenshot">${ic('chev')}</button>
+    </dialog>`);
+    const lb = art.querySelector('.lab-lb'), img = lb.querySelector('img'), cap = lb.querySelector('figcaption'), count = lb.querySelector('.lab-lb-count'), full = lb.querySelector('.lab-lb-full');
+    let at = 0;
+    const show = (i) => {
+      at = (i + figs.length) % figs.length;
+      const f = figs[at], fi = f.querySelector('img');
+      img.src = fi.currentSrc || fi.src; img.alt = fi.alt;
+      full.href = img.src; full.setAttribute('aria-label', `Open screenshot ${at + 1} full size in a new tab`);
+      img.setAttribute('width', fi.getAttribute('width') || ''); img.setAttribute('height', fi.getAttribute('height') || '');
+      cap.innerHTML = f.querySelector('figcaption').innerHTML;
+      count.textContent = `Screenshot ${at + 1} of ${figs.length}`;
+    };
+    figs.forEach((f, i) => f.querySelector('.fig-open').addEventListener('click', () => {
+      show(i);
+      if (lb.showModal) { lb.showModal(); document.documentElement.classList.add('lb-lock'); } else window.open(img.src, '_blank', 'noopener');
+    }));
+    lb.addEventListener('close', () => {
+      document.documentElement.classList.remove('lb-lock');
+      const f = figs[at];
+      if (f && f.getBoundingClientRect().top > innerHeight) f.scrollIntoView({ block: 'center' });
+      if (f) f.querySelector('.fig-open').focus({ preventScroll: true });
+    });
+    lb.querySelector('.lab-lb-close').addEventListener('click', () => lb.close());
+    lb.querySelector('.prev').addEventListener('click', () => show(at - 1));
+    lb.querySelector('.next').addEventListener('click', () => show(at + 1));
+    lb.addEventListener('click', (e) => { if (e.target === lb || e.target.tagName === 'FIGURE') lb.close(); });
+    lb.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(at - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(at + 1); }
+    });
+    let x0 = null;
+    lb.addEventListener('touchstart', (e) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    lb.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1));
+    });
   }
 
   function renderStarred() {
@@ -2478,7 +2728,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('[data-copy]');
     if (!b || !navigator.clipboard) return;
-    navigator.clipboard.writeText(b.closest('.code').querySelector('pre').textContent).then(() => {
+    navigator.clipboard.writeText(b.closest('.code').querySelector('pre').textContent.replace(/\n+$/, '')).then(() => {
       b.classList.add('done'); b.querySelector('span').textContent = 'Copied';
       setTimeout(() => { b.classList.remove('done'); b.querySelector('span').textContent = 'Copy'; }, 1600);
     }).catch(() => {});
@@ -2549,6 +2799,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
   /* ---------- boot ---------- */
   document.querySelectorAll('[data-year]').forEach((e) => { e.textContent = String(new Date().getFullYear()); });
   const movedP = fetch('data/moved.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const labsP = fetch('labs/index.json').then((r) => (r.ok ? r.json() : null)).then((d) => (d && Array.isArray(d.labs) ? d : null)).catch(() => null);
   const wuP = fetch('data/writeups.json').then((r) => (r.ok ? r.json() : null)).then((d) => (d && Array.isArray(d.writeups) ? d.writeups : [])).catch(() => []);
   const metaP = fetch('diagrams/meta.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   fetch('data/manifest.json')
@@ -2560,6 +2811,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
       // the number of diagrams on the site, which the workflow counts when it draws them
       const m = await metaP;
       if (m && m.diagrams > 0) DIAGRAMS = m.diagrams;
+      LABS = (await labsP) || LABS;
       WRITEUPS = (await wuP).filter((w) => w && w.slug && w.title).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
       buildIndex();
       route();

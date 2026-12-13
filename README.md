@@ -26,6 +26,7 @@ The notes are written in Arabic (Egyptian dialect) with every technical term kep
 - Search across every note, down to the section
 - Arabic with English terms, or English only
 - Reading progress, saved in the browser
+- Hands-on labs, step by step with a screenshot of every result
 
 The site updates itself: every change pushed to a course repo shows up on the site automatically.
 
@@ -39,4 +40,5 @@ The site updates itself: every change pushed to a course repo shows up on the si
 ## Adding content
 
 - **A write-up:** put the Markdown in `writeups/<slug>.md` and add it to `data/writeups.json`: `{"slug": "...", "title": "...", "date": "YYYY-MM-DD", "summary": "...", "tags": ["..."], "file": "writeups/<slug>.md"}`. The Write-ups page and its menu item appear with the first one.
+- **A lab:** put the lab in `labs/<slug>/lab.md` (the conventions are at the top of `labs/deploy-wazuh-siem/lab.md`) and its screenshots in `labs/<slug>/img/` as WebP, then add it to `data/labs.json` with its category. `tools/labs.mjs` writes its page at `/labs/<slug>/`, its link preview and the Labs page; the workflow runs it on every push. A category shows on the Labs page once it has a lab.
 - **A testimonial:** add `{ quote, name, role, url }` to `testimonials` in `ME` in `assets/app.js`. The section appears on the whoami page with the first one.

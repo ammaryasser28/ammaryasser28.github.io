@@ -5,7 +5,7 @@
 # (a note added, edited, moved or deleted), it rebuilds data/manifest.json from the repos and
 # draws every Mermaid diagram ahead of time into diagrams/.
 # Every run that changes anything also rebuilds the ready-made note pages (notes/, og/, sitemap.xml,
-# robots.txt, 404.html, by tools/pages.mjs) and the minified scripts and styles (tools/assets.sh),
+# robots.txt, 404.html, by tools/pages.mjs), the lab pages (labs/, by tools/labs.mjs) and the minified scripts and styles (tools/assets.sh),
 # then publishes the site.
 name: Update site from notes
 
@@ -25,6 +25,10 @@ on:
       - 'tools/prerender.mjs'
       - 'tools/manifest.py'
       - 'tools/pages.mjs'
+      - 'tools/labs.mjs'
+      - 'data/labs.json'
+      - 'labs/*/lab.md'
+      - 'labs/*/img/**'
       - 'tools/assets.sh'
       - '.github/workflows/diagrams.yml'
 
@@ -104,6 +108,10 @@ jobs:
         if: steps.check.outputs.pages == 'true'
         run: NOTES_DIR="$RUNNER_TEMP/notes" node tools/pages.mjs
 
+      - name: Build the lab pages and their link previews
+        if: steps.check.outputs.pages == 'true'
+        run: node tools/labs.mjs
+
       - name: Minify the scripts and styles
         if: steps.check.outputs.pages == 'true'
         run: ESBUILD="npx esbuild" bash tools/assets.sh
@@ -114,7 +122,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data/manifest.json diagrams index.html 404.html sitemap.xml robots.txt notes whoami og assets/app.min.js assets/visuals.min.js assets/site.min.css
+          git add -A data/manifest.json diagrams index.html 404.html sitemap.xml robots.txt notes whoami og labs assets/app.min.js assets/visuals.min.js assets/site.min.css
           if git diff --cached --quiet; then
             echo "pushed=false" >> "$GITHUB_OUTPUT"
           else
