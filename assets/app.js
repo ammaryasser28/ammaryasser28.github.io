@@ -1455,21 +1455,23 @@ ${trail([], 'Interview Questions')}
 ${trail([], '<code>whoami</code>')}
 
       <header class="who-hero reveal">
-        <div class="profile-bg" aria-hidden="true"><span class="beam"></span><span class="beam b2"></span></div>
+        <div class="profile-bg" aria-hidden="true"></div>
         <div class="who-id">
-          <span class="who-ph">${photo}<i class="who-ring" aria-hidden="true"></i></span>
-          <div class="who-text">
-            <p class="who-open"><i></i>Open to SOC Analyst roles</p>
-            <h1 aria-label="${esc(ME.name)}" dir="ltr">${[...ME.name].map((ch, k) => `<span aria-hidden="true" style="--i:${k}">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('')}</h1>
-            <p class="who-legal">${esc(ME.legal)}</p>
-            <p class="who-role"><span dir="ltr">${ME.role}</span><span>${ic('pin')}${ME.place}</span></p>
-            <p class="who-sum">${esc(ME.summary)}</p>
-            <div class="actions">
-              <a class="btn primary" href="${ME.cv}" download target="_blank" rel="noopener">${ic('download')}Download CV</a>
-              <a class="btn" href="${ME.linkedin}" target="_blank" rel="noopener">${ic('linkedin')}LinkedIn</a>
-              <a class="btn icon-only" href="${ME.github}" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">${ic('github')}</a>
-              <a class="btn icon-only" href="mailto:${ME.email}" aria-label="Send an email" title="Send an email">${ic('mail')}</a>
+          <p class="who-open"><i></i>Open to SOC Analyst roles</p>
+          <div class="who-top">
+            <span class="who-ph">${photo}<i class="who-ring" aria-hidden="true"></i></span>
+            <div class="who-name">
+              <h1 aria-label="${esc(ME.name)}" dir="ltr">${[...ME.name].map((ch, k) => `<span aria-hidden="true" style="--i:${k}">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('')}</h1>
+              <p class="who-legal">${esc(ME.legal)}</p>
+              <p class="who-role"><span dir="ltr">${ME.role}</span><span>${ic('pin')}${ME.place}</span></p>
             </div>
+          </div>
+          <p class="who-sum">${esc(ME.summary)}</p>
+          <div class="actions">
+            <a class="btn primary" href="${ME.cv}" download target="_blank" rel="noopener">${ic('download')}Download CV</a>
+            <a class="btn who-li" href="${ME.linkedin}" target="_blank" rel="noopener" aria-label="LinkedIn">${ic('linkedin')}<span>LinkedIn</span></a>
+            <a class="btn icon-only" href="${ME.github}" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">${ic('github')}</a>
+            <a class="btn icon-only" href="mailto:${ME.email}" aria-label="Send an email" title="Send an email">${ic('mail')}</a>
           </div>
         </div>
         <div class="term" role="img" aria-label="Terminal: whoami prints bn_yasser, a SOC Analyst in Cairo, Egypt">
@@ -1497,10 +1499,9 @@ ${trail([], '<code>whoami</code>')}
       ${sec('skills', 'shield', 'Skills', 'What I work with, grouped the way a SOC uses it. Highlighted skills link to the note I wrote on them.', `
         <div class="who-skills">${ME.skills.map(([icon, name, list], i) => {
           const proofOf = (x) => { const pr = ME.proof[x]; const t = pr && trackBy(pr[0]); const path = t && BYSLUG.get(`${t.slug}|${pr[1]}`); return path ? { t, path, n: flatNotes(t).find((y) => y.path === path) } : null; };
-          const backed = list.filter((x) => proofOf(x)).length;
           return `
           <div class="panel reveal skill${i === 0 ? ' wide' : ''}" style="--d:${i % 3}">
-            <div class="skill-head"><span class="skill-ico">${ic(icon)}</span><h3>${esc(name)}</h3>${backed ? `<span class="skill-proof" title="Skills with a note of mine behind them">${ic('notes')}${backed}/${list.length}</span>` : ''}</div>
+            <div class="skill-head"><span class="skill-ico">${ic(icon)}</span><h3>${esc(name)}</h3></div>
             <ul class="chips skill-chips">${list.map((x) => { const pf = proofOf(x); return pf ? `<li class="has-proof"><a href="${noteHref(pf.t, pf.path)}" title="Read my note: ${esc(nameOf(pf.n))}">${esc(x)}${ic('chev', 'i sp-go')}</a></li>` : `<li>${esc(x)}</li>`; }).join('')}</ul>
           </div>`; }).join('')}
         </div>`)}
@@ -1539,14 +1540,14 @@ ${trail([], '<code>whoami</code>')}
               <div><dt>${ic('c_target')}Goal</dt><dd>${esc('Practise the full analyst loop on real evidence: run an attack, find it in the logs and packets, stop it, and report it.')}</dd></div>
               <div><dt>${ic('tools')}What I built</dt><dd>${esc('A home SOC lab on VMware (Kali Linux, Ubuntu, Windows 11) with isolated host-only networking, plus Cisco Packet Tracer. Every lab follows an Attack, Detect, Mitigate workflow and ends with an incident report mapped to MITRE ATT&CK.')}</dd></div>
             </dl>
-            <p class="case-sub">Labs</p>
+            <div class="case-side"><p class="case-sub">Labs</p>
             <div class="case-labs">
               ${[['Windows Security Monitoring', 'Investigated suspicious account creation and privileged group changes through Security Event IDs 4720, 4732 and 4726, and enforced least privilege with NTFS permissions.', ['4720', '4732', '4726']],
                 ['Man-in-the-Middle Attacks', 'Simulated ARP spoofing and DHCP starvation / rogue DHCP, detected them in Wireshark, and mitigated with Dynamic ARP Inspection and DHCP Snooping.', ['T1557.002', 'T1557.003']],
                 ['PCAP Investigation', 'Analyzed a MAC flooding capture, identified CAM table overflow indicators, and contained the attack with switch Port Security.', ['Port Security']],
                 ['Network Traffic Analysis', 'Baselined ARP, ICMP, DHCP, DNS, HTTP and TCP traffic with Wireshark filters, and exposed cleartext credentials in HTTP versus HTTPS.', ['Wireshark']]]
                 .map(([h, d, tags], k) => `<div class="case-lab"><b>${esc(h)}</b><p>${esc(d)}</p><span class="case-tags">${tags.map((x) => `<code>${esc(x)}</code>`).join('')}</span></div>`).join('')}
-            </div>
+            </div></div>
             <footer class="case-foot"><ul class="chips sm">${['VMware', 'Wireshark', 'Windows Event Logs', 'Packet Tracer', 'MITRE ATT&CK'].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></footer>
           </article>
           <article class="panel reveal case" style="--d:1">
@@ -1555,13 +1556,13 @@ ${trail([], '<code>whoami</code>')}
               <div><dt>${ic('c_target')}Goal</dt><dd>${esc('A free place for aspiring SOC analysts to learn the field from zero, in Arabic with English terms or in English only.')}</dd></div>
               <div><dt>${ic('tools')}What I built</dt><dd>${esc('This site. Every push to a course repository rebuilds the index, the search and the diagrams with GitHub Actions, so new notes go live with no manual steps.')}</dd></div>
             </dl>
-            <p class="case-sub">By the numbers</p>
+            <div class="case-side"><p class="case-sub">By the numbers</p>
             <div class="case-nums">
               <div><b>${total}</b><span>Notes</span></div>
               <div><b>${DATA.tracks.length}</b><span>Courses</span></div>
               <div><b>${DIAGRAMS}</b><span>Diagrams</span></div>
               <div><b>2</b><span>Languages</span></div>
-            </div>
+            </div></div>
             <footer class="case-foot"><ul class="chips sm">${['JavaScript', 'GitHub Actions', 'GitHub Pages', 'Mermaid', 'Technical Writing'].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
               <a class="btn proj-go" href="?courses">${ic('layers')}Browse the courses</a></footer>
           </article>
@@ -1627,6 +1628,13 @@ ${trail([], '<code>whoami</code>')}
     </div>`;
     V.enhance(main);
 
+    // on a phone the quick-contact dock appears only once the hero (which has the same buttons) is scrolled away
+    const dock = main.querySelector('.who-dock'), hero = main.querySelector('.who-hero');
+    if (dock && hero && 'IntersectionObserver' in window) {
+      dock.classList.add('away');
+      new IntersectionObserver(([e]) => { dock.classList.toggle('away', e.isIntersecting || e.boundingClientRect.top > 0); }).observe(hero);
+    }
+
     // the terminal types its commands once, then stays
     clearTimeout(whoTimer);
     const term = document.getElementById('term');
@@ -1637,7 +1645,7 @@ ${trail([], '<code>whoami</code>')}
     const feed = [['info', '4624', 'logon ok', 'jdoe @ WS-14'], ['warn', '4625', 'failed logon x6', 'admin @ DC-01'], ['alert', 'T1110', 'brute force', 'triaged, #1042'],
       ['info', 'dns', 'query ok', 'updates.microsoft.com'], ['alert', 'T1557', 'arp spoofing', '10.0.0.23, contained'], ['info', '4688', 'powershell.exe', 'reviewed'],
       ['warn', 'T1071', 'beaconing 60s', 'WS-07, escalated'], ['info', '4720', 'user created', 'approved change']];
-    const fl = (f) => `<div class="t-log t-${f[0]}"><b>${f[0].toUpperCase().padEnd(5)}</b> <span class="t-id">${esc(f[1].padEnd(5))}</span> ${esc(f[2].padEnd(15))} <span class="t-who">${esc(f[3])}</span></div>`;
+    const fl = (f) => `<div class="t-log t-${f[0]}"><b>${f[0].toUpperCase()}</b><span class="t-id">${esc(f[1])}</span><span class="t-what">${esc(f[2])}</span><span class="t-who">${esc(f[3])}</span></div>`;
     const done = () => {
       term.innerHTML = `${lines.map(([c, o]) => row(c, o)).join('')}<div class="t-row">${prompt}<span class="t-cmd">tail -f alerts.log</span></div><div class="t-feed" aria-hidden="true">${feed.slice(0, 3).map(fl).join('')}</div>`;
       if (reduceMotion()) return;
@@ -2450,12 +2458,12 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
     main.innerHTML = `
     <div class="reader3">
       <article class="note" data-c="${t.slug}">
-        ${trail([courseCrumb(t), ...(topIdx >= 0 ? [{ href: `?t=${t.slug}#topic-${topIdx}`, label: tops[topIdx].name }] : [])], `<span dir="auto">${esc(nameOf(n))}</span>`, `
+        ${trail([courseCrumb(t), ...(topIdx >= 0 ? [{ href: `?t=${t.slug}#topic-${topIdx}`, label: tops[topIdx].name }] : [])], `<span dir="auto">${esc(nameOf(n))}</span>`, `<span class="tr-tools">
         <span class="tr-pager">
           ${i > 0 ? `<a href="${noteHref(t, all[i - 1].path)}" aria-label="Previous note: ${esc(nameOf(all[i - 1]))}" title="Previous: ${esc(nameOf(all[i - 1]))}">${ic('chev')}</a>` : `<span class="off">${ic('chev')}</span>`}
           <b>${i + 1} / ${all.length}</b>
           ${i >= 0 && i < all.length - 1 ? `<a class="nx" href="${noteHref(t, all[i + 1].path)}" aria-label="Next note: ${esc(nameOf(all[i + 1]))}" title="Next: ${esc(nameOf(all[i + 1]))}">${ic('chev')}</a>` : `<span class="off nx">${ic('chev')}</span>`}
-        </span>${langSwitch('Notes language', true)}`, 'tr-note')}
+        </span>${langSwitch('Notes language', true)}</span>`, 'tr-note')}
         <header class="note-head" dir="ltr">
           ${(() => {
             const tops = topicsOf(t);
@@ -2818,7 +2826,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
 
   function renderMissing() {
     setTitle('Not found');
-    main.innerHTML = `<div class="page"><div class="state"><p class="state-code">404</p><h1>This page isn't here</h1>
+    main.innerHTML = `<div class="page">${trail([], 'Not found')}<div class="state"><p class="state-code">404</p><h1>This page isn't here</h1>
       <p>The link may be from an older version of the site, or the note was renamed. Search for it with the box above, or <a href="?courses">browse all ${DATA.tracks.length} courses</a>.</p>
       <div class="actions"><a class="btn primary" href="./">${ic('home')}Go to the dashboard</a><a class="btn" href="?courses">${ic('layers')}Browse the courses</a></div></div></div>`;
   }

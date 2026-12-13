@@ -2291,6 +2291,106 @@ html.lb-lock { overflow: hidden; }
 @media (max-width: 620px) { .lab-fig { padding: 10px 10px 0; border-radius: 12px; } .lab-fig figcaption { margin: 12px -10px 0; padding: 10px 12px 11px; flex-direction: column; gap: 2px; } }
 .lab-body code.nw { white-space: nowrap; }
 @media (max-width: 720px) { .lab-facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* ---------- whoami polish (2026-12-13) ---------- */
+/* hero: identity on the left (photo beside the name, so the text gets the full column), terminal on the right */
+.who-hero { grid-template-columns: minmax(0, 1fr) minmax(380px, .72fr); gap: 40px; padding: 40px 44px; }
+.who-id { display: block; }
+.who-top { display: flex; align-items: center; gap: 24px; }
+.who-top .who-ph { flex: none; }
+.who-hero .who-top .avatar.xl { width: 112px; height: 112px; font-size: 34px; margin: 0; }
+.who-name { min-width: 0; }
+.who-open { margin: 0 0 20px; }
+.who-sum { margin: 20px 0 0; max-width: 68ch; }
+.who-id .actions { margin-top: 22px; }
+.who-hero .term { align-self: center; width: 100%; }
+/* the alert feed: fixed columns, only the description can shorten, so nothing is cut mid-word */
+.t-log { display: grid; grid-template-columns: 6ch 6ch minmax(0, 1fr) auto; column-gap: 0; white-space: nowrap; text-overflow: clip; }
+.t-log > * { overflow: hidden; text-overflow: ellipsis; }
+.t-log .t-what { color: #8796ad; }
+.t-log .t-who { padding-left: 1ch; text-align: right; }
+.t-out { white-space: pre-wrap; }
+@media (max-width: 1280px) {
+  .who-hero { grid-template-columns: 1fr; padding: 36px; gap: 28px; }
+  .who-hero .term { max-width: 640px; }
+  .term-body { min-height: 0; }
+}
+@media (max-width: 720px) {
+  .who-hero { padding: 24px 18px; gap: 22px; }
+  .who-id { text-align: center; }
+  .who-top { flex-direction: column; gap: 14px; }
+  .who-open { margin-bottom: 16px; }
+  .who-hero .term { font-size: 11.5px; }
+  .term-body { padding: 12px 12px 14px; }
+  .who-id .actions { justify-content: center; gap: 6px; }
+  .who-id .actions .btn { padding: 0 12px; font-size: 14px; }
+}
+/* About: the three numbers always share one row */
+.who-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.who-nums > div { min-width: 0; }
+@media (max-width: 480px) { .who-nums b { font-size: 22px; } .who-nums > div { padding: 10px 12px; } .who-nums span { font-size: 12px; line-height: 1.35; display: block; } }
+/* Projects: one full-width case study per row, story on the left, evidence on the right */
+.who-cases { grid-template-columns: 1fr; }
+.case-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.case-side .case-sub { margin: 0; }
+@media (min-width: 1281px) {
+  .case { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: 28px; row-gap: 16px; align-items: start; }
+  .case > .case-head { grid-column: 1; grid-row: 1; }
+  .case > .case-grid { grid-column: 1; grid-row: 2; }
+  .case > .case-side { grid-column: 2; grid-row: 1 / span 2; }
+  .case > .case-foot { grid-column: 1 / -1; }
+  .case-nums { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 721px) and (max-width: 1280px) { .case-labs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Certificates: four across on a wide screen, two otherwise, so no card is left alone on a row */
+.certs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1280px) { .certs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .certs { grid-template-columns: 1fr; } }
+@media (max-width: 480px) {
+  .who-id .actions .who-li { width: 40px; padding: 0; justify-content: center; }
+  .who-id .actions .who-li span { display: none; }
+}
+@media (max-width: 900px) {
+  .who-dock { transition: transform .3s cubic-bezier(.2,.7,.2,1), opacity .3s; }
+  .who-dock.away { transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; visibility: hidden; }
+  body:has(.who-dock.away) .to-top { bottom: calc(18px + env(safe-area-inset-bottom)); }
+}
+/* breadcrumb: when space runs short the chips shorten with an ellipsis instead of being clipped mid-word */
+.trail li:has(> .tr-chip) { flex: 0 1 auto; min-width: 0; }
+.trail li:has(> .tr-chip.tr-course) { flex-shrink: .6; min-width: 116px; }
+.trail li:has(> .tr-chip:not(.tr-course)) { min-width: 92px; }
+.tr-chip { max-width: min(320px, 100%); min-width: 0; }
+.tr-chip > span:last-child { min-width: 0; white-space: nowrap; }
+/* footer: lined up with the page's content column (same left and right edges), not a narrower centred box */
+.foot { padding: 40px 14px 28px 0; }
+.foot-in, .foot-legal { max-width: none; margin-inline: 0 !important; }
+@media (max-width: 1100px) { .foot { padding: 36px 16px 26px; } }
+/* empty and error states (404, a lab or note that didn't load): a proper card like every other page header */
+.page > .state { position: relative; isolation: isolate; overflow: hidden; max-width: none; margin: 0; padding: 56px 48px; border: 1px solid var(--rule); border-radius: 24px; background: var(--surface); }
+.page > .state::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(var(--art-line) 1px, transparent 1px), linear-gradient(90deg, var(--art-line) 1px, transparent 1px); background-size: 28px 28px; opacity: .3; -webkit-mask: radial-gradient(60% 120% at 90% 0%, #000, transparent 70%); mask: radial-gradient(60% 120% at 90% 0%, #000, transparent 70%); }
+.page > .state > p:not(.state-code) { max-width: 60ch; font-size: 16px; line-height: 1.6; }
+@media (max-width: 720px) { .page > .state { padding: 32px 22px; } .state-code { font-size: 52px; } }
+/* side menu: a course's full name shows (two lines at most) instead of "Introduction to Cyb..." */
+.course-item .ci-text { white-space: normal; min-width: 0; }
+.course-item .ci-text > span:first-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; overflow-wrap: anywhere; }
+.course-item { align-items: center; }
+/* a note's bar: at the top of the note the course and topic show in full; the tools move to a second line if needed */
+@media (min-width: 721px) {
+  .tr-note:not(.stuck) { flex-wrap: wrap; row-gap: 8px; }
+  .tr-note:not(.stuck) ol { flex: 1 1 auto; }
+  .tr-note:not(.stuck) li:has(> .tr-chip) { flex-shrink: 0; }
+}
+.tr-tools { flex: none; display: inline-flex; align-items: center; gap: 12px; margin-inline-start: auto; }
+@media (max-width: 720px) { .tr-tools { gap: 8px; } }
+/* page-header numbers on a phone: equal tiles in full rows (2, 3 or 2x2), never one tile left alone on a line */
+@media (max-width: 720px) {
+  .ch-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-self: stretch; width: 100%; }
+  .ch-stats:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ch-stats:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+  .ch-stats > div { min-width: 0; padding: 10px 12px; }
+  .ch-stats b { font-size: 21px; }
+  .ch-stats span { font-size: 12px; line-height: 1.35; }
+}
 /* the home page's two headline numbers: the courses and the hands-on labs */
 .stat-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .stat-big { padding: 22px 24px; gap: 18px; }
