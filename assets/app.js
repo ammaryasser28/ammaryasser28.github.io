@@ -1750,14 +1750,14 @@ ${trail([], 'Interview Questions')}
     email: 'amry02077@gmail.com',
     linkedin: 'https://www.linkedin.com/in/bn-yasser/', github: 'https://github.com/ammaryasser28',
     cv: 'assets/Amr_Yasser_SOC_Analyst_CV.pdf',
-    summary: 'Blue Team and SOC-focused cybersecurity professional with a Computer Science degree and a SOC-specialized Cybersecurity Diploma. Hands-on in security monitoring, alert triage, log analysis and incident investigation with Splunk SIEM, Wireshark, and Windows Security Event Logs.',
+    summary: 'Blue Team and SOC-focused cybersecurity professional with a Computer Science degree and a SOC-specialized Cybersecurity Diploma. Hands-on in security monitoring, alert triage, log analysis and incident investigation with Splunk and Wazuh SIEM, Wireshark, and Windows Security Event Logs.',
     about: [
       'I teach the SOC-track Cybersecurity Diploma as an instructor at Route Academy, build detection and response labs mapped to MITRE ATT&CK, and administer Active Directory daily in an enterprise environment.',
-      'I also write up everything I study and publish it here as Blue Team Notes, so the next analyst can learn it faster.',
+      'I also built Blue Team Notes, this site: one free place where an aspiring SOC analyst follows a roadmap, learns the concepts, practises on hands-on labs, and prepares for the interview.',
     ],
     facts: [['Based in', 'Cairo, Egypt'], ['Focus', 'SOC, detection and response'], ['Languages', 'Arabic (native), English'], ['Degree', 'B.Sc. Computer Science'], ['Military service', 'Completed'], ['Open to', 'SOC Analyst L1 roles']],
     skills: [
-      ['shield', 'Security Operations', ['SIEM (Splunk)', 'Security Monitoring', 'Alert Triage', 'False-Positive Analysis', 'Log Analysis', 'Incident Response', 'Incident Reporting', 'IOC Analysis', 'Threat Hunting', 'Threat Intelligence', 'Phishing Analysis', 'Vulnerability Assessment']],
+      ['shield', 'Security Operations', ['SIEM (Splunk, Wazuh)', 'Security Monitoring', 'Alert Triage', 'False-Positive Analysis', 'Log Analysis', 'Incident Response', 'Incident Reporting', 'IOC Analysis', 'Threat Hunting', 'Threat Intelligence', 'Phishing Analysis', 'Vulnerability Assessment']],
       ['layers', 'Frameworks', ['MITRE ATT&CK', 'Cyber Kill Chain', 'Pyramid of Pain', 'NIST Cybersecurity Framework', 'Zero Trust']],
       ['net', 'Network Security', ['Wireshark', 'TCP/IP', 'OSI Model', 'ARP / DHCP / DNS / HTTP Analysis', 'IDS/IPS', 'Firewalls (FortiGate)', 'VLANs', 'Port Security', 'DHCP Snooping', 'Dynamic ARP Inspection']],
       ['lock', 'Windows & Identity', ['Active Directory', 'Kerberos & NTLM', 'Windows Security Event Logs', 'Sysmon', 'PowerShell Logging', 'EDR Concepts', 'NTFS Permissions', 'Windows Hardening']],
@@ -1791,7 +1791,7 @@ ${trail([], 'Interview Questions')}
     ],
     // the note on this site that backs each skill up: [course, note address]
     proof: {
-      "SIEM (Splunk)": ["sec450", "siem-and-automation"],
+      "SIEM (Splunk, Wazuh)": ["sec450", "siem-and-automation"],
       "Security Monitoring": ["sec450", "defensible-network-concepts"],
       "Alert Triage": ["sec450", "events-alerts-anomalies-and-incidents"],
       "Log Analysis": ["essentials", "core-log-types-and-web-server-logs"],
@@ -1935,8 +1935,8 @@ ${trail([], '<code>whoami</code>')}
           <article class="panel reveal case case-one">
             <header class="case-head"><p class="proj-kind">Personal project · 2026 – Present</p><h3>Blue Team Notes <span class="case-url">bnyasser.com</span></h3></header>
             <dl class="case-grid">
-              <div><dt>${ic('c_target')}Goal</dt><dd>${esc('A free SOC learning platform that takes aspiring analysts from zero to job-ready: learn the concepts, prepare for the interview, and practise on real labs, in Arabic with English terms or in English only.')}</dd></div>
-              <div><dt>${ic('tools')}What I built</dt><dd>${esc('This site: a guided roadmap from zero to job-ready (four courses in order, a hands-on labs module, then interview practice) with a “Where should I start?” check and progress tracking; study notes in Arabic and English; SOC interview questions with model answers and a mock-interview mode; and step-by-step hands-on labs.')}</dd></div>
+              <div><dt>${ic('c_target')}Goal</dt><dd>${esc('A free SOC learning platform that takes aspiring analysts from zero to job-ready in one place: follow the roadmap, learn the concepts, practise on hands-on labs, and prepare for the interview, in Arabic with English terms or in English only.')}</dd></div>
+              <div><dt>${ic('tools')}What I built</dt><dd>${esc('This site: a guided roadmap from zero to job-ready (four courses in order, a hands-on labs module, then interview practice) with a “Where should I start?” check and progress tracking; study notes in Arabic and English; SOC interview questions with model answers and a timed mock-interview mode; and step-by-step hands-on labs.')}</dd></div>
             </dl>
             <div class="case-side">
               <p class="case-sub">By the numbers</p>
@@ -2154,7 +2154,7 @@ ${trail([], '<code>whoami</code>')}
             <p class="hello">Welcome, I'm</p>
             <h1>Bn Yasser</h1>
             <p class="role">SOC Analyst &amp; Cybersecurity Instructor</p>
-            <p class="tagline">Documenting everything I learn in blue team, so others can learn it faster.</p>
+            <p class="tagline">One free place to learn SOC: roadmap, notes, hands-on labs and interview prep.</p>
             <p class="bio">${total} notes across four security courses, from networking basics to SANS SEC450, each with interactive diagrams and a full English version${LABS.labs.length ? ', plus hands-on labs' : ''}.</p>
             <div class="actions">
               <a class="btn primary" href="?roadmap">${ic('route')}Start the roadmap</a>
