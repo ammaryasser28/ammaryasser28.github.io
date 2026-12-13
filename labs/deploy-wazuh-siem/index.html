@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy a Wazuh SIEM Lab | Labs | Bn Yasser</title>
+<meta name="description" content="Build a SOC lab from scratch: a Wazuh SIEM server, a monitored DVWA web server and a Kali attacker, then prove the logs flow end to end.">
+<link rel="canonical" href="https://bnyasser.com/labs/deploy-wazuh-siem/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://bnyasser.com/labs/deploy-wazuh-siem/">
+<meta property="og:title" content="Deploy a Wazuh SIEM Lab | Labs | Bn Yasser">
+<meta property="og:description" content="Build a SOC lab from scratch: a Wazuh SIEM server, a monitored DVWA web server and a Kali attacker, then prove the logs flow end to end.">
+<meta property="og:image" content="https://bnyasser.com/labs/deploy-wazuh-siem/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Deploy a Wazuh SIEM Lab, a hands-on lab on Blue Team Notes">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Deploy a Wazuh SIEM Lab","description":"Build a SOC lab from scratch: a Wazuh SIEM server, a monitored DVWA web server and a Kali attacker, then prove the logs flow end to end.","url":"https://bnyasser.com/labs/deploy-wazuh-siem/","image":"https://bnyasser.com/labs/deploy-wazuh-siem/og.jpg","inLanguage":"en","proficiencyLevel":"Beginner","author":{"@type":"Person","name":"Bn Yasser","alternateName":"Amr Yasser","url":"https://bnyasser.com/whoami/"},"datePublished":"2026-12-13"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blue Team Notes","item":"https://bnyasser.com/"},{"@type":"ListItem","position":2,"name":"Labs","item":"https://bnyasser.com/labs/"},{"@type":"ListItem","position":3,"name":"Deploy a Wazuh SIEM Lab","item":"https://bnyasser.com/labs/deploy-wazuh-siem/"}]}]</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.min.css?v=e548305b41">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  try { var l = new URLSearchParams(location.search).get('lang') || JSON.parse(localStorage.getItem('btn:lang') || '"mix"'); document.documentElement.setAttribute('data-lang', l === 'en' ? 'en' : 'mix'); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidenav" id="nav" aria-label="Sidebar"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="frame">
+  <header class="topbar">
+    <button class="menu" id="menu" type="button" aria-label="Open the menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 notes: Kerberos, DNS tunneling, 4624"
+        aria-label="Search notes" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+      <ul class="results" id="results" role="listbox" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <button class="theme" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <a class="me-chip" href="whoami/" title="About the author">
+        <span class="avatar sm"><img src="https://github.com/ammaryasser28.png?size=96" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="avatar-fb" aria-hidden="true">BY</span></span>
+        <span class="me-name">Bn Yasser</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="page lab-page">
+    <article class="lab" data-lab="deploy-wazuh-siem" lang="en" dir="ltr">
+      <nav class="trail" aria-label="You are here" dir="ltr"><ol>
+        <li><a class="tr-home" href="./" aria-label="Dashboard" title="Dashboard"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg></a></li>
+        <li><a class="tr-chip" href="labs/"><span>Labs</span></a></li>
+        <li><a class="tr-chip" href="labs/#soc-lab"><span>Build Your SOC Lab</span></a></li>
+        <li class="tr-here" aria-current="page"><span>Deploy a Wazuh SIEM Lab</span></li>
+      </ol></nav>
+      <header class="lab-hero" id="top">
+        <p class="lab-eyebrow"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Build Your SOC Lab</span></p>
+        <h1>Deploy a Wazuh SIEM Lab</h1>
+        <p class="lab-sum">Build a SOC lab from scratch: a Wazuh SIEM server, a monitored DVWA web server and a Kali attacker, then prove the logs flow end to end.</p>
+        <dl class="lab-facts"><div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4-5"/></svg><dt>Difficulty</dt><dd>Beginner</dd></div><div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><dt>Time</dt><dd>2 to 2.5 hours</dd></div><div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><dt>Tasks</dt><dd>11 tasks in 5 parts</dd></div><div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><dt>Screenshots</dt><dd>13</dd></div></dl>
+        <div class="lab-tools"><span>Tools</span><ul class="chips sm"><li>Wazuh</li><li>DVWA</li><li>Apache</li><li>VMware</li></ul></div>
+        <p class="lab-by">By <a href="whoami/">Bn Yasser</a> · <time datetime="2026-12-13">13 Dec 2026</time></p>
+      </header>
+      <div class="lab-layout">
+        
+      <nav class="lab-toc" aria-label="Lab outline">
+        <p class="lab-toc-title">Lab outline</p>
+        <div class="lab-progress" hidden><div class="lab-progress-bar"><i></i></div><p><b data-done>0</b> of 11 tasks done</p></div>
+        <ol class="lab-toc-list">
+          <li class="lab-toc-intro"><a href="#scenario">Overview</a></li>
+          <li class="lab-toc-part"><a href="#part-1"><span>Part 1</span>Prepare the VMs and the network</a>
+            <ol><li><a href="#task-1" data-task="task-1"><span class="lab-toc-dot" aria-hidden="true"></span>Put all three VMs on the same NAT network</a></li><li><a href="#task-2" data-task="task-2"><span class="lab-toc-dot" aria-hidden="true"></span>Record each VM&#39;s IP and test connectivity</a></li></ol></li><li class="lab-toc-part"><a href="#part-2"><span>Part 2</span>Deploy the Wazuh server (all-in-one)</a>
+            <ol><li><a href="#task-3" data-task="task-3"><span class="lab-toc-dot" aria-hidden="true"></span>Download and run the Wazuh installer</a></li><li><a href="#task-4" data-task="task-4"><span class="lab-toc-dot" aria-hidden="true"></span>Log in to the Wazuh dashboard</a></li></ol></li><li class="lab-toc-part"><a href="#part-3"><span>Part 3</span>Set up the victim web server (DVWA)</a>
+            <ol><li><a href="#task-5" data-task="task-5"><span class="lab-toc-dot" aria-hidden="true"></span>Install the web stack and download DVWA</a></li><li><a href="#task-6" data-task="task-6"><span class="lab-toc-dot" aria-hidden="true"></span>Create the DVWA database and config</a></li><li><a href="#task-7" data-task="task-7"><span class="lab-toc-dot" aria-hidden="true"></span>Finish the DVWA setup and set security to Low</a></li></ol></li><li class="lab-toc-part"><a href="#part-4"><span>Part 4</span>Install and connect the Wazuh agent</a>
+            <ol><li><a href="#task-8" data-task="task-8"><span class="lab-toc-dot" aria-hidden="true"></span>Deploy the agent on the victim</a></li><li><a href="#task-9" data-task="task-9"><span class="lab-toc-dot" aria-hidden="true"></span>Tell the agent to monitor the web logs</a></li><li><a href="#task-10" data-task="task-10"><span class="lab-toc-dot" aria-hidden="true"></span>Confirm the agent is active in Wazuh</a></li></ol></li><li class="lab-toc-part"><a href="#part-5"><span>Part 5</span>Verify the whole pipeline end to end</a>
+            <ol><li><a href="#task-11" data-task="task-11"><span class="lab-toc-dot" aria-hidden="true"></span>Generate traffic and see it in Wazuh</a></li></ol></li>
+          <li class="lab-toc-intro"><a href="#checklist">Checklist</a></li>
+        </ol>
+      </nav>
+        <div class="lab-body prose">
+          <section class="lab-scenario" id="scenario" aria-labelledby="scenario-h"><p class="lab-kicker" id="scenario-h"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Scenario</p><p>You are a SOC analyst setting up a new monitoring environment. Before you can detect any web attack, you have to stand up the environment itself: deploy a <strong>Wazuh SIEM</strong> server, connect a <strong>victim web server</strong> (DVWA) through a Wazuh <strong>agent</strong>, and keep a <strong>Kali</strong> attacker ready. By the end, Wazuh receives the victim&#39;s logs live, ready for attack detection.</p>
+</section>
+<section class="lab-sec" id="before-you-start"><h2>Before you start</h2><ul>
+<li>Basic Linux terminal: <code>cd</code>, <code>sudo</code>, <code>nano</code>, <code>systemctl</code></li>
+<li>How to create and configure VMs in VMware</li>
+<li>Basic networking: IP addresses and <code>ping</code></li>
+</ul>
+</section>
+<section class="lab-sec" id="lab-environment"><h2>Lab environment</h2><div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Machine</th>
+<th>OS</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Wazuh Server</td>
+<td>Ubuntu 22.04</td>
+<td>Runs Wazuh: manager, indexer and dashboard</td>
+</tr>
+<tr>
+<td>Victim</td>
+<td>Ubuntu 22.04</td>
+<td>DVWA web app and the Wazuh agent: the monitored host</td>
+</tr>
+<tr>
+<td>Kali</td>
+<td>Kali Linux</td>
+<td>Attacker: sends the test traffic at the end</td>
+</tr>
+</tbody></table></div>
+<figure class="lab-topo"><svg viewBox="0 0 920 238" role="img" aria-label="Lab network: Kali (Kali Linux · attacker), Victim (Apache · DVWA · Wazuh agent), Wazuh Server (Manager · Indexer · Dashboard). Kali to Victim: web requests. Victim to Wazuh Server: logs via the agent."><rect class="tp-net" x="8" y="34" width="904" height="196" rx="18"/><text class="tp-net-label" x="28" y="60">VMware NAT network (VMnet8)</text><path class="tp-edge" d="M226 136H355"/><path class="tp-head" d="M353 130l9 6-9 6z"/><text class="tp-edge-label" x="292.5" y="124" text-anchor="middle">web requests</text><path class="tp-edge" d="M561 136H690"/><path class="tp-head" d="M688 130l9 6-9 6z"/><text class="tp-edge-label" x="627.5" y="124" text-anchor="middle">logs via the agent</text><g class="tp-node tp-attacker" transform="translate(30 74)">
+      <rect width="190" height="112" rx="14"/>
+      <g transform="translate(81 16) scale(1.17)"><svg width="24" height="24" viewBox="0 0 24 24" class="tp-ico"><rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 7V4M4 13h4M16 13h4M5 8l3 2M19 8l-3 2M5 19l3-2M19 19l-3-2"/></svg></g>
+      <text class="tp-name" x="95" y="66" text-anchor="middle">Kali</text>
+      <text class="tp-sub" x="95" y="88" text-anchor="middle">Kali Linux · attacker</text></g><g class="tp-node tp-victim" transform="translate(365 74)">
+      <rect width="190" height="112" rx="14"/>
+      <g transform="translate(81 16) scale(1.17)"><svg width="24" height="24" viewBox="0 0 24 24" class="tp-ico"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.2M8 16.5h.2"/></svg></g>
+      <text class="tp-name" x="95" y="66" text-anchor="middle">Victim</text>
+      <text class="tp-sub" x="95" y="88" text-anchor="middle">Apache · DVWA · Wazuh agent</text></g><g class="tp-node tp-siem" transform="translate(700 74)">
+      <rect width="190" height="112" rx="14"/>
+      <g transform="translate(81 16) scale(1.17)"><svg width="24" height="24" viewBox="0 0 24 24" class="tp-ico"><path d="M12 3 19 6v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></g>
+      <text class="tp-name" x="95" y="66" text-anchor="middle">Wazuh Server</text>
+      <text class="tp-sub" x="95" y="88" text-anchor="middle">Manager · Indexer · Dashboard</text></g></svg></figure>
+<p>VMware&#39;s NAT gives each VM an IP address automatically, so yours will differ from the example plan below. <strong>Write down the real IPs</strong> you get in Task 2.</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Machine</th>
+<th>Example IP</th>
+<th>RAM</th>
+<th>Disk</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Wazuh Server</td>
+<td>192.168.71.129</td>
+<td><strong>6 GB minimum</strong></td>
+<td><strong>50 GB</strong>, the all-in-one stack is large</td>
+</tr>
+<tr>
+<td>Victim</td>
+<td>192.168.71.131</td>
+<td>2 GB</td>
+<td>25 GB</td>
+</tr>
+<tr>
+<td>Kali</td>
+<td>192.168.71.130</td>
+<td>2–4 GB</td>
+<td>25 GB</td>
+</tr>
+</tbody></table></div>
+</section>
+          
+      <section class="lab-part" id="part-1" data-kind="setup" aria-labelledby="part-1-h">
+        <header class="lab-part-head"><span class="lab-part-ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0 5 5l-9 9a2.1 2.1 0 0 1-3-3l9-9a4 4 0 0 0-2-2z"/><path d="m4 4 4.5 4.5"/></svg></span><div><p class="lab-part-num">Part 1 <span class="lab-part-kind">Setup</span></p><h2 id="part-1-h">Prepare the VMs and the network</h2></div></header>
+        
+        <section class="lab-task" id="task-1" aria-labelledby="task-1-h">
+          <header class="lab-task-head"><span class="lab-task-num" aria-hidden="true">01</span><h3 id="task-1-h"><span class="sr-only">Task 1: </span>Put all three VMs on the same NAT network</h3></header>
+          <div class="lab-task-body"><div class="lab-step" data-k="do"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>What to do</p><ol>
+<li>Shut down the three VMs.</li>
+<li>For <strong>each</strong> VM, open <strong>VMware → VM → Settings → Network Adapter</strong>, choose <strong>NAT</strong> and click <strong>OK</strong>.</li>
+<li>Power on all three VMs.</li>
+</ol>
+</div>
+<div class="lab-step" data-k="verify"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Verify</p><p>All three adapters are set to <strong>NAT</strong> (VMnet8 by default).</p>
+</div>
+<div class="lab-result"><p class="lab-result-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Expected result</p><p>The three VMs share one NAT network: they can reach each other <strong>and</strong> the internet. That internet access is what lets you install Wazuh, DVWA and the agent, while NAT still keeps the vulnerable DVWA unreachable from the outside internet.</p>
+</div></div>
+        </section>
+        <section class="lab-task" id="task-2" aria-labelledby="task-2-h">
+          <header class="lab-task-head"><span class="lab-task-num" aria-hidden="true">02</span><h3 id="task-2-h"><span class="sr-only">Task 2: </span>Record each VM&#39;s IP and test connectivity</h3></header>
+          <div class="lab-task-body"><div class="lab-step" data-k="do"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>What to do</p><p>On <strong>each</strong> VM, find its IP address.</p>
+</div>
+<div class="lab-step" data-k="run"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></svg>Run</p><div class="code" dir="ltr"><div class="code-head"><span>bash</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-bash">ip a
+</code></pre></div>
+</div>
+<div class="lab-result"><p class="lab-result-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Expected result</p><p>Each VM shows an IPv4 address on the NAT subnet. <strong>Write all three down</strong>: you will use the Wazuh Server IP and the Victim IP many times below.</p>
+</div>
+<div class="lab-step" data-k="verify"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Verify</p><p>From the <strong>Victim</strong>, confirm it can reach the <strong>Wazuh Server</strong> (replace the IP with your own):</p>
+<div class="code" dir="ltr"><div class="code-head"><span>bash</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-bash">ping -c 3 192.168.71.129
+</code></pre></div>
+</div>
+<div class="lab-result"><p class="lab-result-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Expected result</p><p>Three successful replies: the machines can see each other. If the ping fails, the agent will never reach the manager, so fix this first.</p>
+
+</div><figure class="lab-fig" id="figure-1" style="--w:635px"><button class="fig-open" type="button" data-fig="1" aria-label="Enlarge figure 1"><img src="labs/deploy-wazuh-siem/img/wazuh-02.webp" alt="The victim pings the Wazuh server: 3 packets sent, 3 received, 0% packet loss." width="635" height="238" loading="lazy" decoding="async"><span class="fig-zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5"/></svg></span></button><figcaption><b>Figure 1</b>The victim pings the Wazuh server: 3 packets sent, 3 received, 0% packet loss.</figcaption></figure></div>
+        </section>
+      </section>
+
+      <section class="lab-part" id="part-2" data-kind="build" aria-labelledby="part-2-h">
+        <header class="lab-part-head"><span class="lab-part-ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></span><div><p class="lab-part-num">Part 2 <span class="lab-part-kind">Build</span></p><h2 id="part-2-h">Deploy the Wazuh server (all-in-one)</h2></div></header>
+        
+        <section class="lab-task" id="task-3" aria-labelledby="task-3-h">
+          <header class="lab-task-head"><span class="lab-task-num" aria-hidden="true">03</span><h3 id="task-3-h"><span class="sr-only">Task 3: </span>Download and run the Wazuh installer</h3></header>
+          <div class="lab-task-body"><div class="lab-step" data-k="do"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>What to do</p><p>On the <strong>Wazuh Server</strong> VM, download Wazuh&#39;s official all-in-one install script. The <code>-a</code> flag installs the manager, indexer and dashboard together on this one machine.</p>
+</div>
+<div class="lab-step" data-k="run"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></svg>Run</p><div class="code" dir="ltr"><div class="code-head"><span>bash</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-bash">curl -sO https://packages.wazuh.com/4.14/wazuh-install.sh
+head -n 1 wazuh-install.sh
+</code></pre></div>
+</div>
+<div class="lab-result"><p class="lab-result-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Expected result</p><p>The first line printed is <code>#!/bin/sh</code>, which confirms the script downloaded correctly.</p>
+</div>
+<div class="lab-step" data-k="run"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></svg>Run</p><div class="code" dir="ltr"><div class="code-head"><span>bash</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-bash">sudo bash ./wazuh-install.sh -a
+</code></pre></div>
+</div>
+<div class="lab-step" data-k="verify"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Verify</p><p>Wait for it to finish (several minutes), then read the last lines of the output.</p>
+</div>
+<div class="lab-result"><p class="lab-result-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Expected result</p><p>It ends with a success summary like <code>INFO: You can access the web interface https://&lt;WAZUH_SERVER_IP&gt;</code>, a line showing <code>User: admin</code> and a generated <code>Password:</code>. If it stops early complaining about RAM, give the VM at least 6 GB and run it again.</p>
+
+</div><figure class="lab-fig" id="figure-2" style="--w:925px"><button class="fig-open" type="button" data-fig="2" aria-label="Enlarge figure 2"><img src="labs/deploy-wazuh-siem/img/wazuh-03.webp" alt="The end of the installer output: the dashboard address and the generated admin credentials (the password is blurred here)." width="925" height="137" loading="lazy" decoding="async"><span class="fig-zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5"/></svg></span></button><figcaption><b>Figure 2</b>The end of the installer output: the dashboard address and the generated admin credentials (the password is blurred here).</figcaption></figure></div>
+        </section>
+        <section class="lab-task" id="task-4" aria-labelledby="task-4-h">
+          <header class="lab-task-head"><span class="lab-task-num" aria-hidden="true">04</span><h3 id="task-4-h"><span class="sr-only">Task 4: </span>Log in to the Wazuh dashboard</h3></header>
+          <div class="lab-task-body"><div class="lab-step" data-k="do"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>What to do</p><p>If you missed the admin password, print it from the file the installer created:</p>
+</div>
+<div class="lab-step" data-k="run"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></svg>Run</p><div class="code" dir="ltr"><div class="code-head"><span>bash</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-bash">sudo tar -O -xvf wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt
+</code></pre></div>
+</div>
+<div class="lab-result"><p class="lab-result-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Expected result</p><p>The file prints the <code>admin</code> user&#39;s password: look for <code>indexer_username: &#39;admin&#39;</code> and the password under it.</p>
+</div>
+<div class="lab-step" data-k="do"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>What to do</p><p>On <strong>any VM with a browser</strong> (or the host), open <code>https://&lt;WAZUH_SERVER_IP&gt;</code>, accept the self-signed certificate warning, and log in as <code>admin</code> with the password above.</p>
+</div>
+<div class="lab-result"><p class="lab-result-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Expected result</p><p>The Wazuh dashboard opens. This is the SOC analyst&#39;s screen for every investigation that follows.</p>
+
+
+</div><figure class="lab-fig" id="figure-3" style="--w:1452px"><button class="fig-open" type="button" data-fig="3" aria-label="Enlarge figure 3"><img src="labs/deploy-wazuh-siem/img/wazuh-04.webp" alt="The Wazuh login page, served over HTTPS by the Wazuh server." width="1452" height="992" loading="lazy" decoding="async"><span class="fig-zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5"/></svg></span></button><figcaption><b>Figure 3</b>The Wazuh login page, served over HTTPS by the Wazuh server.</figcaption></figure><figure class="lab-fig" id="figure-4" style="--w:1450px"><button class="fig-open" type="button" data-fig="4" aria-label="Enlarge figure 4"><img src="labs/deploy-wazuh-siem/img/wazuh-05.webp" alt="The Wazuh overview after the first login. No agents are registered yet." width="1450" height="1022" loading="lazy" decoding="async"><span class="fig-zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5"/></svg></span></button><figcaption><b>Figure 4</b>The Wazuh overview after the first login. No agents are registered yet.</figcaption></figure></div>
+        </section>
+      </section>
+
+      <section class="lab-part" id="part-3" data-kind="build" aria-labelledby="part-3-h">
+        <header class="lab-part-head"><span class="lab-part-ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></span><div><p class="lab-part-num">Part 3 <span class="lab-part-kind">Build</span></p><h2 id="part-3-h">Set up the victim web server (DVWA)</h2></div></header>
+        
+        <section class="lab-task" id="task-5" aria-labelledby="task-5-h">
+          <header class="lab-task-head"><span class="lab-task-num" aria-hidden="true">05</span><h3 id="task-5-h"><span class="sr-only">Task 5: </span>Install the web stack and download DVWA</h3></header>
+          <div class="lab-task-body"><div class="lab-step" data-k="do"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>What to do</p><p>On the <strong>Victim</strong> VM, install Apache, MariaDB, PHP and Git, then download DVWA into the web root.</p>
+</div>
+<div class="lab-step" data-k="run"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></svg>Run</p><div class="code" dir="ltr"><div class="code-head"><span>bash</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-bash">sudo apt update
+sudo apt install -y apache2 mariadb-server php libapache2-mod-php php-mysql php-gd git
+</code></pre></div>
+</div>
+<div class="lab-step" data-k="run"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></svg>Run</p><div class="code" dir="ltr"><div class="code-head"><span>bash</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-bash">sudo systemctl enable --now apache2 mariadb
+</code></pre></div>
+<p>This command prints no output. It starts the web and database services and enables them at boot.</p>
+</div>
+<div class="lab-step" data-k="run"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></svg>Run</p><div class="code" dir="ltr"><div class="code-head"><span>bash</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-bash">sudo git clone https://github.com/digininja/DVWA.git /var/www/html/dvwa
+</code></pre></div>
+</div>
+<div class="lab-result"><p class="lab-result-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Expected result</p><p>DVWA is cloned into <code>/var/www/html/dvwa</code>. Browsing to <code>http://&lt;VICTIM_IP&gt;/dvwa/</code> now shows a DVWA <em>&quot;config file not found&quot;</em> message. That is expected at this point: you create the config file and the database in the next task.</p>
+
+</div><figure class="lab-fig" id="figure-5" style="--w:1447px"><button class="fig-open" type="button" data-fig="5" aria-label="Enlarge figure 5"><img src="labs/deploy-wazuh-siem/img/wazuh-06.webp" alt="DVWA before it is configured: the expected &quot;config file not found&quot; message." width="1447" height="992" loading="lazy" decoding="async"><span class="fig-zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5"/></svg></span></button><figcaption><b>Figure 5</b>DVWA before it is configured: the expected &quot;config file not found&quot; message.</figcaption></figure></div>
+        </section>
+        <section class="lab-task" id="task-6" aria-labelledby="task-6-h">
+          <header class="lab-task-head"><span class="lab-task-num" aria-hidden="true">06</span><h3 id="task-6-h"><span class="sr-only">Task 6: </span>Create the DVWA database and config</h3></header>
+          <div class="lab-task-body"><div class="lab-step" data-k="do"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>What to do</p><p>Create the database and the user DVWA expects:</p>
+</div>
+<div class="lab-step" data-k="run"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></svg>Run</p><div class="code" dir="ltr"><div class="code-head"><span>bash</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-bash">sudo mysql -e &quot;CREATE DATABASE dvwa; CREATE USER &#39;dvwa&#39;@&#39;localhost&#39; IDENTIFIED BY &#39;p@ssw0rd&#39;; CREATE USER &#39;dvwa&#39;@&#39;127.0.0.1&#39; IDENTIFIED BY &#39;p@ssw0rd&#39;; GRANT ALL PRIVILEGES ON dvwa.* TO &#39;dvwa&#39;@&#39;localhost&#39;; GRANT ALL PRIVILEGES ON dvwa.* TO &#39;dvwa&#39;@&#39;127.0.0.1&#39;; FLUSH PRIVILEGES;&quot;
+</code></pre></div>
+<p>This prints no output. It creates the <code>dvwa</code> database and user (password <code>p@ssw0rd</code>) for <strong>both</strong> <code>localhost</code> and <code>127.0.0.1</code>, so it works whichever one DVWA&#39;s config uses. That avoids DVWA&#39;s most common &quot;could not connect to the database&quot; error.</p>
+</div>
+<div class="lab-step" data-k="do"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>What to do</p><p>Create DVWA&#39;s config from its template (the defaults already use database <code>dvwa</code>, user <code>dvwa</code> and password <code>p@ssw0rd</code>) and fix the folder&#39;s ownership:</p>
+</div>
+<div class="lab-step" data-k="run"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></svg>Run</p><div class="code" dir="ltr"><div class="code-head"><span>bash</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-bash">sudo cp /var/www/html/dvwa/config/config.inc.php.dist /var/www/html/dvwa/config/config.inc.php
+sudo chown -R www-data:www-data /var/www/html/dvwa
+</code></pre></div>
+<p>These print no output. They copy the default config and give the folder to the web server&#39;s user.</p>
+</div>
+<div class="lab-result"><p class="lab-result-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Expected result</p><p>The config file exists at <code>/var/www/html/dvwa/config/config.inc.php</code> and the <code>dvwa</code> folder is owned by <code>www-data</code>. If <code>setup.php</code> in the next task ever shows a database error, open that config and check that <code>db_user = &#39;dvwa&#39;</code>, <code>db_password = &#39;p@ssw0rd&#39;</code> and <code>db_database = &#39;dvwa&#39;</code> match what you created.</p>
+
+</div><figure class="lab-fig" id="figure-6" style="--w:650px"><button class="fig-open" type="button" data-fig="6" aria-label="Enlarge figure 6"><img src="labs/deploy-wazuh-siem/img/wazuh-07.webp" alt="Creating the DVWA database and user, copying the config and fixing ownership: none of the commands print anything." width="650" height="173" loading="lazy" decoding="async"><span class="fig-zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5"/></svg></span></button><figcaption><b>Figure 6</b>Creating the DVWA database and user, copying the config and fixing ownership: none of the commands print anything.</figcaption></figure></div>
+        </section>
+        <section class="lab-task" id="task-7" aria-labelledby="task-7-h">
+          <header class="lab-task-head"><span class="lab-task-num" aria-hidden="true">07</span><h3 id="task-7-h"><span class="sr-only">Task 7: </span>Finish the DVWA setup and set security to Low</h3></header>
+          <div class="lab-task-body"><div class="lab-step" data-k="do"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>What to do</p><ol>
+<li>In any browser in the lab, open <code>http://&lt;VICTIM_IP&gt;/dvwa/setup.php</code>.</li>
+<li>Scroll down and click <strong>Create / Reset Database</strong>.</li>
+</ol>
+<figure class="lab-fig" id="figure-7" style="--w:1447px"><button class="fig-open" type="button" data-fig="7" aria-label="Enlarge figure 7"><img src="labs/deploy-wazuh-siem/img/wazuh-08.webp" alt="The DVWA setup page and its Create / Reset Database button." width="1447" height="1016" loading="lazy" decoding="async"><span class="fig-zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5"/></svg></span></button><figcaption><b>Figure 7</b>The DVWA setup page and its Create / Reset Database button.</figcaption></figure>
+<ol start="3">
+<li>You are sent to the login page. Log in with username <code>admin</code> and password <code>password</code>.</li>
+</ol>
+<figure class="lab-fig" id="figure-8" style="--w:1446px"><button class="fig-open" type="button" data-fig="8" aria-label="Enlarge figure 8"><img src="labs/deploy-wazuh-siem/img/wazuh-09.webp" alt="The DVWA home page after logging in as admin." width="1446" height="1017" loading="lazy" decoding="async"><span class="fig-zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5"/></svg></span></button><figcaption><b>Figure 8</b>The DVWA home page after logging in as admin.</figcaption></figure>
+<ol start="4">
+<li>Open <strong>DVWA Security</strong> in the left menu, set the level to <strong>Low</strong> and click <strong>Submit</strong>.</li>
+</ol>
+<figure class="lab-fig" id="figure-9" style="--w:1448px"><button class="fig-open" type="button" data-fig="9" aria-label="Enlarge figure 9"><img src="labs/deploy-wazuh-siem/img/wazuh-10.webp" alt="DVWA Security: choose Low, then Submit." width="1448" height="1015" loading="lazy" decoding="async"><span class="fig-zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5"/></svg></span></button><figcaption><b>Figure 9</b>DVWA Security: choose Low, then Submit.</figcaption></figure>
+</div>
+<div class="lab-step" data-k="verify"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Verify</p><p>Open the <strong>SQL Injection</strong> page from the left menu.</p>
+</div></div>
+        </section>
+      </section>
+
+      <section class="lab-part" id="part-4" data-kind="build" aria-labelledby="part-4-h">
+        <header class="lab-part-head"><span class="lab-part-ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></span><div><p class="lab-part-num">Part 4 <span class="lab-part-kind">Build</span></p><h2 id="part-4-h">Install and connect the Wazuh agent</h2></div></header>
+        
+        <section class="lab-task" id="task-8" aria-labelledby="task-8-h">
+          <header class="lab-task-head"><span class="lab-task-num" aria-hidden="true">08</span><h3 id="task-8-h"><span class="sr-only">Task 8: </span>Deploy the agent on the victim</h3></header>
+          <div class="lab-task-body"><div class="lab-step" data-k="do"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>What to do</p><p>Use the dashboard&#39;s built-in wizard, so the command always matches your Wazuh version.</p>
+<ol>
+<li>In the Wazuh dashboard, open the menu → <strong>Agents</strong> → <strong>Deploy new agent</strong>.</li>
+<li>Select <strong>DEB amd64</strong> as the package.</li>
+<li>In <strong>Server address</strong>, enter your <strong>Wazuh Server IP</strong>.</li>
+<li>In <strong>Assign an agent name</strong>, type <code>victim-dvwa</code>.</li>
+<li>Copy the command it generates, then paste it and run it on the <strong>Victim</strong> VM.</li>
+</ol>
+</div>
+<div class="lab-step" data-k="run"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></svg>Run</p><p>Then start the agent (the wizard shows these too):</p>
+<div class="code" dir="ltr"><div class="code-head"><span>bash</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl enable --now wazuh-agent
+</code></pre></div>
+</div>
+<div class="lab-step" data-k="verify"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Verify</p><div class="code" dir="ltr"><div class="code-head"><span>bash</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-bash">sudo systemctl status wazuh-agent
+</code></pre></div>
+</div>
+<div class="lab-result"><p class="lab-result-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Expected result</p><p>The agent service is <code>active (running)</code>.</p>
+
+</div><figure class="lab-fig" id="figure-10" style="--w:647px"><button class="fig-open" type="button" data-fig="10" aria-label="Enlarge figure 10"><img src="labs/deploy-wazuh-siem/img/wazuh-11.webp" alt="The wazuh-agent service is active (running) on the victim." width="647" height="437" loading="lazy" decoding="async"><span class="fig-zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5"/></svg></span></button><figcaption><b>Figure 10</b>The wazuh-agent service is active (running) on the victim.</figcaption></figure></div>
+        </section>
+        <section class="lab-task" id="task-9" aria-labelledby="task-9-h">
+          <header class="lab-task-head"><span class="lab-task-num" aria-hidden="true">09</span><h3 id="task-9-h"><span class="sr-only">Task 9: </span>Tell the agent to monitor the web logs</h3></header>
+          <div class="lab-task-body"><div class="lab-step" data-k="do"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>What to do</p><p>For Wazuh to see web attacks, the agent has to read Apache&#39;s access log. Open the agent&#39;s config on the <strong>Victim</strong>:</p>
+</div>
+<div class="lab-step" data-k="run"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></svg>Run</p><div class="code" dir="ltr"><div class="code-head"><span>bash</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-bash">sudo nano /var/ossec/etc/ossec.conf
+</code></pre></div>
+</div>
+<div class="lab-step" data-k="do"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>What to do</p><p>Add this block just before the closing <code>&lt;/ossec_config&gt;</code> tag at the very bottom, then save (<code>Ctrl+O</code>, <code>Enter</code>) and exit (<code>Ctrl+X</code>):</p>
+<div class="code" dir="ltr"><div class="code-head"><span>xml</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-xml">&lt;localfile&gt;
+  &lt;log_format&gt;apache&lt;/log_format&gt;
+  &lt;location&gt;/var/log/apache2/access.log&lt;/location&gt;
+&lt;/localfile&gt;
+</code></pre></div>
+</div>
+<div class="lab-step" data-k="run"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></svg>Run</p><div class="code" dir="ltr"><div class="code-head"><span>bash</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-bash">sudo systemctl restart wazuh-agent
+</code></pre></div>
+<p>This prints no output. From now on the agent ships every Apache request to Wazuh.</p>
+</div>
+<div class="lab-result"><p class="lab-result-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Expected result</p><p>The agent restarts without errors and is now watching <code>/var/log/apache2/access.log</code>.</p>
+
+</div><figure class="lab-fig" id="figure-11" style="--w:648px"><button class="fig-open" type="button" data-fig="11" aria-label="Enlarge figure 11"><img src="labs/deploy-wazuh-siem/img/wazuh-12.webp" alt="The agent is running again after the restart, now with the Apache access log in its config." width="648" height="433" loading="lazy" decoding="async"><span class="fig-zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5"/></svg></span></button><figcaption><b>Figure 11</b>The agent is running again after the restart, now with the Apache access log in its config.</figcaption></figure></div>
+        </section>
+        <section class="lab-task" id="task-10" aria-labelledby="task-10-h">
+          <header class="lab-task-head"><span class="lab-task-num" aria-hidden="true">10</span><h3 id="task-10-h"><span class="sr-only">Task 10: </span>Confirm the agent is active in Wazuh</h3></header>
+          <div class="lab-task-body"><div class="lab-step" data-k="do"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>What to do</p><p>In the Wazuh dashboard, open the menu → <strong>Agents</strong>.</p>
+</div>
+<div class="lab-step" data-k="verify"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Verify</p><p>Find the <code>victim-dvwa</code> agent in the list.</p>
+</div>
+<div class="lab-result"><p class="lab-result-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Expected result</p><p>The agent shows the status <strong>Active</strong> (green), with its IP and operating system. If it shows <strong>Disconnected</strong>, re-check the server IP you entered in Task 8 and that the ping in Task 2 worked.</p>
+
+</div><figure class="lab-fig" id="figure-12" style="--w:1451px"><button class="fig-open" type="button" data-fig="12" aria-label="Enlarge figure 12"><img src="labs/deploy-wazuh-siem/img/wazuh-13.webp" alt="Wazuh&#39;s Endpoints page: victim-dvwa is registered and active." width="1451" height="1020" loading="lazy" decoding="async"><span class="fig-zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5"/></svg></span></button><figcaption><b>Figure 12</b>Wazuh&#39;s Endpoints page: victim-dvwa is registered and active.</figcaption></figure></div>
+        </section>
+      </section>
+
+      <section class="lab-part" id="part-5" data-kind="verify" aria-labelledby="part-5-h">
+        <header class="lab-part-head"><span class="lab-part-ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span><div><p class="lab-part-num">Part 5 <span class="lab-part-kind">Verify</span></p><h2 id="part-5-h">Verify the whole pipeline end to end</h2></div></header>
+        
+        <section class="lab-task" id="task-11" aria-labelledby="task-11-h">
+          <header class="lab-task-head"><span class="lab-task-num" aria-hidden="true">11</span><h3 id="task-11-h"><span class="sr-only">Task 11: </span>Generate traffic and see it in Wazuh</h3></header>
+          <div class="lab-task-body"><div class="lab-step" data-k="do"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>What to do</p><p>From the <strong>Kali</strong> VM, request a few pages that don&#39;t exist on the victim&#39;s web app (replace the IP with the Victim&#39;s). A normal 200 OK page view is logged but raises no alert, while these 404s produce web events you can see:</p>
+</div>
+<div class="lab-step" data-k="run"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></svg>Run</p><div class="code" dir="ltr"><div class="code-head"><span>bash</span><button class="code-copy" type="button" data-copy><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div><pre tabindex="0"><code class="language-bash">for i in 1 2 3 4 5; do curl -s http://&lt;VICTIM_IP&gt;/dvwa/notfound_$i; done
+</code></pre></div>
+</div>
+<div class="lab-step" data-k="do"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>What to do</p><p>In the Wazuh dashboard, open <strong>Threat Hunting</strong> (or <strong>Discover</strong>), select the <code>victim-dvwa</code> agent and set the time range to <strong>Last 15 minutes</strong>.</p>
+</div>
+<div class="lab-step" data-k="verify"><p class="lab-step-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Verify</p><p>Look for the new web events from the Apache access log, and open one to check its source IP.</p>
+</div>
+<div class="lab-result"><p class="lab-result-title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Expected result</p><p>Threat Hunting shows new web events from the <code>victim-dvwa</code> agent, with web rule IDs in the <code>31xxx</code> range. Opening one shows a <strong>source IP equal to Kali&#39;s IP</strong>: proof that the full chain works, <strong>Kali → Victim (Apache) → agent → Wazuh</strong>. Your SOC environment is live.</p>
+
+</div><figure class="lab-fig" id="figure-13" style="--w:1451px"><button class="fig-open" type="button" data-fig="13" aria-label="Enlarge figure 13"><img src="labs/deploy-wazuh-siem/img/wazuh-14.webp" alt="Threat Hunting: the five requests from Kali arrive as &quot;Web server 400 error code&quot; events, rule 31101." width="1451" height="1016" loading="lazy" decoding="async"><span class="fig-zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5"/></svg></span></button><figcaption><b>Figure 13</b>Threat Hunting: the five requests from Kali arrive as &quot;Web server 400 error code&quot; events, rule 31101.</figcaption></figure></div>
+        </section>
+      </section>
+          <section class="lab-sec lab-check" id="checklist"><h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.2M4.500 12h.2M4.500 18h.2"/></svg>Checklist</h2><p class="lab-check-lead">Tick each one off before you call the lab done.</p><ul>
+<li class="chk"><label><input type="checkbox" disabled><span>All three VMs are on the same NAT network and can ping each other</span></label></li>
+<li class="chk"><label><input type="checkbox" disabled><span>The Wazuh dashboard opens at <code>https://&lt;WAZUH_SERVER_IP&gt;</code> and you can log in</span></label></li>
+<li class="chk"><label><input type="checkbox" disabled><span>DVWA loads at <code>http://&lt;VICTIM_IP&gt;/dvwa/</code> and is set to <strong>Low</strong></span></label></li>
+<li class="chk"><label><input type="checkbox" disabled><span>The <code>victim-dvwa</code> agent shows <strong>Active</strong> in the dashboard</span></label></li>
+<li class="chk"><label><input type="checkbox" disabled><span>A request from Kali shows up as an event in Wazuh</span></label></li>
+</ul>
+</section>
+          <section class="lab-safety" id="safety" aria-labelledby="safety-h"><p class="lab-kicker" id="safety-h"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>Safety</p><ul>
+<li>Keep all three VMs on <strong>NAT</strong>. Never switch to <strong>Bridged</strong>: that would put the deliberately vulnerable DVWA on your real network. NAT already blocks inbound access from the internet, so DVWA stays isolated while it can still download updates.</li>
+<li>The credentials and keys in this lab are for this isolated lab only. Never reuse them anywhere real.</li>
+<li>This lab only builds and verifies the environment. It runs no attacks.</li>
+</ul>
+</section>
+          
+      <section class="lab-sec lab-related" id="theory">
+        <h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>The theory behind this lab</h2>
+        <ul class="lab-related-list"><li><a href="notes/sec450/siem-and-automation/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span>SIEM and Automation</span></a></li><li><a href="notes/sec450/log-collection-parsing-and-normalization/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span>Log Collection, Parsing, and Normalization</span></a></li></ul>
+      </section>
+        </div>
+      </div>
+    </article>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="foot-logo" href="./"><img src="assets/logo.svg" alt="" width="28" height="28"><b>Blue Team Notes</b></a>
+        <p>Documenting everything I learn in blue team, so others can learn it faster.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <p>Explore</p>
+        <a href="?courses">Courses</a>
+        <a href="?new">What's new</a>
+        <a href="?interview">Interview Questions</a>
+        <a href="labs/">Labs</a>
+        <a href="whoami/">About the author</a>
+      </nav>
+      <nav class="foot-links" aria-label="Elsewhere">
+        <p>Elsewhere</p>
+        <a href="https://www.linkedin.com/in/bn-yasser/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ammaryasser28" target="_blank" rel="noopener">GitHub</a>
+        <a href="assets/Amr_Yasser_SOC_Analyst_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </nav>
+    </div>
+    <p class="foot-legal">© <span data-year>2026</span> Bn Yasser · The notes are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="license noopener">CC BY-NC 4.0</a>: share and adapt them with credit, not for commercial use.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script data-goatcounter="https://bnyasser.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+<script src="assets/visuals.min.js?v=e548305b41"></script>
+<script src="assets/app.min.js?v=e548305b41"></script>
+</body>
+</html>
