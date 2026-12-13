@@ -870,7 +870,7 @@ ${trail([], 'Labs')}
     toc.classList.add('folded');
     const tbtn = toc.querySelector('.lab-toc-title');
     tbtn.addEventListener('click', () => { const o = toc.classList.toggle('folded'); tbtn.setAttribute('aria-expanded', String(!o)); });
-    list.addEventListener('click', (e) => { if (e.target.closest('a') && matchMedia('(max-width: 1100px)').matches) { toc.classList.add('folded'); tbtn.setAttribute('aria-expanded', 'false'); } });
+    list.addEventListener('click', (e) => { if (e.target.closest('a') && matchMedia('(max-width: 1279px)').matches) { toc.classList.add('folded'); tbtn.setAttribute('aria-expanded', 'false'); } });
     // the outline follows the reader: the task on screen is highlighted
     const links = new Map([...toc.querySelectorAll('a[href^="#"]')].map((a) => [a.getAttribute('href').slice(1), a]));
     const targets = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean);
@@ -888,7 +888,7 @@ ${trail([], 'Labs')}
         if (!a) return;
         a.classList.add('on');
         // keep the highlighted line inside the outline's own scroll box
-        if (!toc.classList.contains('folded') || !matchMedia('(max-width: 1100px)').matches) {
+        if (!toc.classList.contains('folded') || !matchMedia('(max-width: 1279px)').matches) {
           const tr = toc.getBoundingClientRect(), r = a.getBoundingClientRect();
           if (r.top < tr.top + 60 || r.bottom > tr.bottom - 20) toc.scrollTop += r.top - tr.top - tr.height / 3;
         }
