@@ -665,9 +665,16 @@ ${trail([], 'Courses')}
         </section>`;
   }
   const startQuestion = (i) => `
-            <p class="rs-step">Question ${i + 1} of ${START_Q.length}</p>
+            <div class="rs-meta">
+              <p class="rs-step">Question ${i + 1} of ${START_Q.length}</p>
+              <ol class="rs-dots" aria-hidden="true">${START_Q.map((x, k) => `<li class="${k < i ? 'done' : k === i ? 'on' : ''}"></li>`).join('')}</ol>
+              ${i ? '<button class="rs-back" type="button" data-start-back>Back</button>' : ''}
+            </div>
             <p class="rs-q" id="rs-q">${esc(START_Q[i].q)}</p>
-            <div class="rs-go" role="group" aria-labelledby="rs-q"><button class="btn primary" type="button" data-start-yes>Yes, I know this</button><button class="btn" type="button" data-start-no>Not yet</button></div>`;
+            <div class="rs-opts" role="group" aria-labelledby="rs-q">
+              <button class="rs-opt" type="button" data-start-yes><span class="rs-opt-ico">${ic('check')}</span><span><b>Yes, I know this</b><small>Skip ahead to the next question</small></span></button>
+              <button class="rs-opt" type="button" data-start-no><span class="rs-opt-ico">${ic('book')}</span><span><b>Not yet</b><small>Start the path from here</small></span></button>
+            </div>`;
   function wireStart(root) {
     const box = root.querySelector('.rm-start');
     if (!box) return;
@@ -678,6 +685,7 @@ ${trail([], 'Courses')}
       const quiz = box.querySelector('.rs-quiz');
       if (!quiz) return;
       const i = Number(quiz.dataset.q);
+      if (b.hasAttribute('data-start-back')) { quiz.dataset.q = i - 1; quiz.innerHTML = startQuestion(i - 1); quiz.querySelector('[data-start-yes]').focus(); return; }
       if (b.hasAttribute('data-start-no')) { store.set('start', START_Q[i].t); return rerender('#start'); }
       if (b.hasAttribute('data-start-yes')) {
         if (i + 1 >= START_Q.length) { store.set('start', DATA.tracks[DATA.tracks.length - 1].slug); return rerender('#start'); }
@@ -792,7 +800,7 @@ ${trail([], 'Courses')}
       const state = fin ? 'done' : here ? 'here' : before ? 'skip' : 'next';
       const cta = fin ? 'Review' : d ? 'Continue' : 'Start';
       return `
-          <li class="rm-step is-${state} reveal" style="--d:${i}" data-c="${t.slug}"${here ? ' aria-current="step"' : ''}>
+          <li class="rm-step is-${state} reveal" id="step-${i + 1}" style="--d:${i}" data-c="${t.slug}"${here ? ' aria-current="step"' : ''}>
             <span class="rm-node" aria-hidden="true">${fin ? ic('check') : i + 1}</span>
             <article class="rm-card">
               <div class="rm-top">
@@ -810,6 +818,7 @@ ${trail([], 'Courses')}
                 <li>${ic('clock')}<b>~${Math.max(1, Math.round(t.words / 200 / 60))}</b> hours</li>
                 ${labs.length ? `<li>${ic('flask')}<b>${labs.length}</b> ${labs.length === 1 ? 'lab' : 'labs'}</li>` : ''}
               </ul>
+              <div class="rm-learn"><p class="rm-sub">What you'll learn</p><ul class="cp-topics">${topicsOf(t).slice(0, 7).map((x) => `<li>${esc(x.name.replace(/^[\d.]+\s*-\s*/, ''))}</li>`).join('')}${topicsOf(t).length > 7 ? `<li class="more"><a href="?t=${t.slug}">+${topicsOf(t).length - 7} more</a></li>` : ''}</ul></div>
               <div class="cp-prog rm-prog"><span class="pbar thin"><i style="--w:${p}%"></i></span><small><b>${d}</b> of ${t.count} notes read · ${p}%</small></div>
               ${labs.length ? `
               <div class="rm-labs">
@@ -818,6 +827,26 @@ ${trail([], 'Courses')}
               </div>` : ''}
             </article>
           </li>`;
+    };
+    // the journey at a glance: one stop per course, then the interview, each with its progress
+    const journey = () => {
+      const stops = tracks.map((t, i) => {
+        const d = readCount(t), p = Math.round((d / t.count) * 100);
+        return { href: `#step-${i + 1}`, c: t.slug, label: t.name, sub: `${d}/${t.count} notes`, p, done: d >= t.count, here: i === cur, num: i + 1 };
+      });
+      stops.push({ href: '#step-iv', label: 'Interview practice', sub: 'Final step', p: 0, iv: true, here: cur < 0 });
+      return `
+      <nav class="rm-journey reveal" aria-label="The path at a glance">
+        <ol>${stops.map((x) => `
+          <li class="rj-stop${x.done ? ' done' : ''}${x.here ? ' here' : ''}"${x.c ? ` data-c="${x.c}"` : ''}>
+            <a href="${x.href}"${x.here ? ' aria-current="step"' : ''} aria-label="${esc(`${x.label}, ${x.here ? 'you are here' : x.sub}`)}">
+              <span class="rj-dot" style="--p:${x.p}">${x.done ? ic('check') : x.iv ? ic('qa') : x.num}</span>
+              <span class="rj-text"><b>${esc(x.label)}</b><small>${x.here ? 'You are here' : esc(x.sub)}</small></span>
+            </a>
+          </li>`).join('')}
+        </ol>
+        ${(() => { const h = stops.findIndex((x) => x.here); return h >= 0 ? `<p class="rj-cap">You are here: step ${h + 1} of ${stops.length}, <b>${esc(stops[h].label)}</b></p>` : ''; })()}
+      </nav>`;
     };
     let k = tracks.length;
     const extra = [];
@@ -834,7 +863,7 @@ ${trail([], 'Courses')}
     }
     k += 1;
     extra.push(`
-          <li class="rm-step rm-iv is-next reveal" style="--d:${k}">
+          <li class="rm-step rm-iv is-next reveal" id="step-iv" style="--d:${k}">
             <span class="rm-node" aria-hidden="true">${ic('qa')}</span>
             <article class="rm-card">
               <div class="rm-top">
@@ -859,6 +888,7 @@ ${trail([], 'Roadmap')}
           ${LABS.labs.length ? `<div><b>${LABS.labs.length}</b><span>${LABS.labs.length === 1 ? 'Lab' : 'Labs'}</span></div>` : ''}
           <div class="ring" style="--p:${pct}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16" class="fg"/></svg><span><b>${pct}%</b><small>of the path done</small></span></div>
         </div>
+        ${journey()}
       </header>
       ${startBox()}
       <ol class="rm-path" aria-label="The path, step by step">
@@ -868,6 +898,9 @@ ${trail([], 'Roadmap')}
     </div>`;
     V.enhance(main);
     wireStart(main);
+    // on a narrow screen the journey scrolls sideways: bring "You are here" into view
+    const rj = main.querySelector('.rm-journey'), hereStop = rj && rj.querySelector('.rj-stop.here');
+    if (rj && hereStop && rj.scrollWidth > rj.clientWidth) rj.scrollLeft = hereStop.offsetLeft - (rj.clientWidth - hereStop.offsetWidth) / 2;
     fillLevels(main);
     const ivFill = (n) => {
       const el = main.querySelector('#rm-iv-n'); if (!el) return;
