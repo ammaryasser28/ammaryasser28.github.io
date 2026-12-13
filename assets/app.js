@@ -399,7 +399,7 @@
     const next = curT === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('theme', next); } catch (e) { /* storage unavailable */ }
-    if (DATA && qp().get('n') && document.querySelector('.diagram')) {
+    if (((DATA && qp().get('n')) || LAB_PATH.test(location.pathname)) && document.querySelector('.diagram')) {
       const y = scrollY; route(); setTimeout(() => scrollTo(0, y), 60);
     }
   });
@@ -736,7 +736,7 @@ ${trail([{ href: '?writeups', label: 'Write-ups' }], esc(w.title))}
               <strong>${esc(l.title)}</strong>
               <span class="lab-card-sum">${esc(l.summary)}</span>
               <span class="lab-card-foot">
-                <span>${ic('layers')}${plural(l.tasks, 'task')}</span><span>${ic('image')}${plural(l.figures, 'screenshot')}</span>
+                <span>${ic('layers')}${plural(l.tasks, 'task')}</span>
                 ${done ? `<span class="lab-card-prog" title="${done} of ${l.tasks} tasks done in this browser"><i style="width:${pct}%"></i></span><span class="lab-card-pct">${pct}%</span>` : ''}
               </span>
               <span class="lab-card-tools">${(l.tools || []).map((x) => `<span>${esc(x)}</span>`).join('')}</span>
@@ -753,7 +753,6 @@ ${trail([], 'Labs')}
         <div class="ch-stats cp-stats">
           <div><b>${LABS.labs.length}</b><span>${LABS.labs.length === 1 ? 'Lab' : 'Labs'}</span></div>
           <div><b>${total('tasks')}</b><span>Tasks</span></div>
-          <div><b>${total('figures')}</b><span>Screenshots</span></div>
         </div>
       </header>
       ${cats.length > 1 ? `<div class="cert-tabs labs-tabs reveal" role="group" aria-label="Show one category">
@@ -889,13 +888,35 @@ ${trail([], 'Labs')}
         a.classList.add('on');
         // keep the highlighted line inside the outline's own scroll box
         if (!toc.classList.contains('folded') || !matchMedia('(max-width: 1279px)').matches) {
-          const tr = toc.getBoundingClientRect(), r = a.getBoundingClientRect();
-          if (r.top < tr.top + 60 || r.bottom > tr.bottom - 20) toc.scrollTop += r.top - tr.top - tr.height / 3;
+          const tr = list.getBoundingClientRect(), r = a.getBoundingClientRect();
+          if (r.top < tr.top + 24 || r.bottom > tr.bottom - 24) list.scrollTop += r.top - tr.top - tr.height / 3;
         }
       };
       const onScroll = () => { if (!raf) raf = requestAnimationFrame(spy); };
       addEventListener('scroll', onScroll, { passive: true });
       setTimeout(spy, 400);
+    }
+    // the lab's network diagram: drawn with Mermaid and made interactive, exactly like the notes' diagrams
+    const dgs = [...art.querySelectorAll('figure.lab-dg')].filter((f) => f.querySelector('pre.mermaid') && !f.dataset.ready);
+    if (dgs.length) {
+      (async () => {
+        let mm;
+        try { if (document.fonts && document.fonts.ready) await document.fonts.ready; mm = await readyMermaid(); } catch (e) { return; }
+        const mode = isDark() ? 'd' : 'l';
+        for (const f of dgs) {
+          if (!f.isConnected || f.dataset.ready) continue;
+          // a narrow screen gets the machines stacked top to bottom instead of squeezed in a row
+          const narrow = (f.clientWidth || 640) < 700;
+          const key = `${mode}|${f.dataset.h}|${narrow ? 'tb' : 'lr'}`;
+          try {
+            let svg = svgCache.get(key);
+            let src = f.querySelector('pre.mermaid').textContent;
+            if (narrow) src = src.replace(/^flowchart LR/m, 'flowchart TB').replace(/direction LR/g, 'direction TB');
+            if (!svg) { svg = await drawLive(mm, src, f.clientWidth || 640); svgCache.set(key, svg); }
+            place(f, svg);
+          } catch (e) { /* the drawing stays */ }
+        }
+      })();
     }
     // screenshots open full size, with the caption, and the arrows (or a swipe) go through all of them
     const figs = [...art.querySelectorAll('.lab-fig')];

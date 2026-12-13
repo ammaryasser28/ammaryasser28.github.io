@@ -79,6 +79,8 @@ function size(file) {
   throw new Error(`can't read the size of ${file}`);
 }
 
+const h36 = (str) => { let h = 0; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h.toString(36); };
+
 // a small network drawing from a ```topology block: machines in a row on one network, arrows between them
 //   network: VMware NAT network
 //   Kali | Kali Linux | attacker          name | what runs on it | attacker, victim or siem
@@ -118,7 +120,16 @@ function topology(src) {
       <text class="tp-sub" x="${nw / 2}" y="${88}" text-anchor="middle">${esc(n.sub)}</text></g>`);
   });
   const label = `Lab network: ${nodes.map((n) => `${n.name} (${n.sub})`).join(', ')}. ${edges.map((e) => `${e.from} to ${e.to}: ${e.label}`).join('. ')}.`;
-  return `<figure class="lab-topo"><svg viewBox="0 0 ${W} ${nh + 126}" role="img" aria-label="${esc(label)}">${parts.join('')}</svg></figure>`;
+  // the same network as a Mermaid flowchart: on the page it is drawn and made interactive like the notes'
+  // diagrams (zoom, full screen, hover to trace links); the drawing above is what shows until then, or without JavaScript
+  const id = (n) => `n${idx(n)}`;
+  const mm = ['flowchart LR', `  subgraph net["${net.replace(/"/g, "'")}"]`, '    direction LR',
+    ...nodes.map((n, i) => `    n${i}["<b>${n.name.replace(/"/g, "'")}</b><br/>${n.sub.replace(/"/g, "'").replace(/ /g, '#nbsp;')}"]:::${n.role}`),
+    ...edges.filter((e) => idx(e.from) >= 0 && idx(e.to) >= 0).map((e) => `    ${id(e.from)} -- "${e.label.replace(/"/g, "'")}" --> ${id(e.to)}`),
+    '  end',
+    '  classDef attacker stroke:#e5484d,stroke-width:2px',
+    '  classDef siem stroke:#3e63dd,stroke-width:2px'].join('\n');
+  return `<figure class="diagram lab-dg" dir="ltr" data-h="${h36(mm)}" aria-label="${esc(label)}"><pre class="mermaid">${esc(mm)}</pre><div class="dg-fallback lab-topo"><svg viewBox="0 0 ${W} ${nh + 126}" role="img" aria-label="${esc(label)}">${parts.join('')}</svg></div></figure>`;
 }
 
 // Markdown to HTML, then the lab's own pieces: numbered figures, code blocks with a copy button, callouts
@@ -126,6 +137,8 @@ function md(src, ctx) {
   let html = marked.parse(src, { gfm: true, headerIds: false, mangle: false });
   html = html.replace(/<pre><code class="language-topology">([\s\S]*?)<\/code><\/pre>/g, (m, code) => topology(code.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")));
   html = html.replace(/<pre><code(?: class="language-([\w+#-]+)")?>([\s\S]*?)<\/code><\/pre>/g, (m, lang, code) => `<div class="code" dir="ltr"><div class="code-head"><span>${esc(lang || 'code')}</span><button class="code-copy" type="button" data-copy>${ic('copy')}<span>Copy</span></button></div><pre tabindex="0"><code${lang ? ` class="language-${lang}"` : ''}>${code}</code></pre></div>`);
+  // short inline code (a flag, a command, a path) never breaks across lines; long ones still wrap
+  html = html.replace(/<code>([^<]{1,28})<\/code>/g, '<code class="nw">$1</code>');
   html = html.replace(/<p><img src="([^"]+)" alt="([^"]*)"(?: title="[^"]*")?><\/p>/g, (m, src, alt) => {
     const n = ++ctx.figs;
     const file = path.join(ROOT, 'labs', ctx.slug, src);
@@ -238,7 +251,6 @@ function article(lab, cat, L, all) {
     ['gauge', 'Difficulty', esc(lab.difficulty)],
     ['clock', 'Time', esc(lab.time)],
     ['layers', 'Tasks', `${tasks.length} tasks in ${L.parts.length} parts`],
-    ['image', 'Screenshots', String(L.figures.length)],
     ...(lab.mitre && lab.mitre.length ? [['target', 'MITRE ATT&amp;CK', lab.mitre.map((m) => `<a href="https://attack.mitre.org/techniques/${esc(m.id.replace('.', '/'))}/" target="_blank" rel="noopener">${esc(m.id)}</a> ${esc(m.name)}`).join(', ')]] : []),
   ];
   const related = (lab.related || []).length ? `

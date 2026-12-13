@@ -45,13 +45,13 @@ Ubuntu 22.04 and 24.04 are the Ubuntu versions Wazuh 4.14 officially supports. T
 
 The example plan the screenshots were taken with:
 
-Give the Wazuh Server at least 2 CPU cores (Wazuh recommends 4 vCPU and 8 GB of RAM for up to 25 agents). Its installer refuses to run with less than 4 GB of RAM or 2 cores.
-
 | Machine | Example IP | RAM | Disk |
 |---|---|---|---|
 | Wazuh Server | 192.168.71.129 | **8 GB** recommended, 4 GB minimum | **50 GB** |
 | Victim | 192.168.71.131 | 2 GB | 25 GB |
 | Kali | 192.168.71.130 | 2–4 GB | 25 GB |
+
+Give the Wazuh Server at least 2 CPU cores (Wazuh recommends 4 vCPU and 8 GB of RAM for up to 25 agents). Its installer refuses to run with less than 4 GB of RAM or 2 cores.
 
 # Part 1: Prepare the VMs and the network {setup}
 
