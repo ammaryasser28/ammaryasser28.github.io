@@ -137,7 +137,7 @@
     store.set('stars', STARS);
     renderNav();
     const p = qp();
-    if (p.has('starred') || (!p.get('t') && !p.has('courses') && !p.has('whoami') && !p.has('interview'))) { const y = scrollY; route(true); scrollTo(0, y); return; }
+    if (p.has('starred') || (!p.get('t') && !p.has('courses') && !p.has('roadmap') && !p.has('whoami') && !p.has('interview'))) { const y = scrollY; route(true); scrollTo(0, y); return; }
     document.querySelectorAll('[data-star]').forEach((x) => {
       if (x.dataset.star !== k) return;
       x.setAttribute('aria-pressed', String(!had));
@@ -250,6 +250,8 @@
     term: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/>',
     qa: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/><path d="M9.8 8a2.3 2.3 0 1 1 3.2 2.1c-.6.3-1 .8-1 1.400v.2M12 13.6v.2"/>',
     download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',
+    upload: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 20h14"/>',
+    route: '<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/>',
     phone: '<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/>',
     pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     brief: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',
@@ -313,7 +315,8 @@
     const onNew = p.has('new') && !cur;
     const onWu = p.has('writeups') && !cur;
     const onLabs = p.has('labs') && !cur;
-    const onHome = !cur && !onCourses && !onMe && !onStars && !onIv && !onNew && !onWu && !onLabs;
+    const onRm = p.has('roadmap') && !cur;
+    const onHome = !cur && !onCourses && !onMe && !onStars && !onIv && !onNew && !onWu && !onLabs && !onRm;
     if (!onCourses) coursesFold = null;
     const open = coursesFold === null ? (onCourses || !!cur) : !coursesFold;
     const animate = open && !coursesWasOpen;
@@ -329,6 +332,7 @@
         <a class="nav-item nav-stars${onStars ? ' active' : ''}" href="?starred">${ic('star')}<span>Starred</span>${STARS.length ? `<span class="nc-count">${STARS.length}</span>` : ''}</a>
         <a class="nav-item nav-who${onMe ? ' active' : ''}" href="whoami/" title="About the author">${ic('term')}<span><code>whoami</code></span></a>
         <p class="nav-label">Learn</p>
+        <a class="nav-item nav-rm${onRm ? ' active' : ''}" href="?roadmap" title="The whole path from zero to job-ready on one page">${ic('route')}<span>Roadmap</span></a>
         <a class="nav-item nav-courses${onCourses ? ' active' : ''}" href="?courses" aria-expanded="${open}" aria-controls="nav-courses">${ic('layers')}<span>Courses</span><span class="nc-count">${DATA.tracks.length}</span>${ic('chev', 'i nc-chev')}</a>
         <div class="nav-group${open && !animate ? ' open' : ''}" id="nav-courses"><div class="ng-inner">
         ${DATA.tracks.map((t, i) => {
@@ -507,6 +511,7 @@
     if (t) return renderTrack(t);
     if (p.get('t')) return renderMissing();
     if (p.has('courses')) return renderCourses();
+    if (p.has('roadmap')) return renderRoadmap();
     if (p.has('whoami')) return renderWhoami();
     if (p.has('interview')) return renderInterview();
     if (p.has('new')) return renderNew();
@@ -521,7 +526,7 @@
     l.href = new URL(rel, 'https://bnyasser.com/').href;
   }
   function canonicalSearch(p) {
-    const keep = ['t', 'courses', 'whoami', 'interview', 'new', 'writeups'].filter((k) => p.has(k));
+    const keep = ['t', 'courses', 'roadmap', 'whoami', 'interview', 'new', 'writeups'].filter((k) => p.has(k));
     if (!keep.length || (p.get('t') && !trackBy(p.get('t')))) return './';
     return `?${keep.map((k) => (p.get(k) ? `${k}=${encodeURIComponent(p.get(k))}` : k)).join('&')}`;
   }
@@ -603,6 +608,275 @@ ${trail([], 'Courses')}
     </div>`;
     V.enhance(main);
     scrollTo(0, 0);
+  }
+
+  /* ---------- the roadmap: the whole path, from zero to job-ready, on one page ---------- */
+  // A course's level comes from its notes' levels in data/lessons.json: one level when at least 80% of
+  // the notes that have one share it, otherwise the range ("Beginner to Intermediate").
+  const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+  function courseLevel(t) {
+    const c = {}; let n = 0;
+    flatNotes(t).forEach((x) => { const L = LESSONS[`${t.slug}|${x.path}`]; if (L && LEVELS.includes(L.level)) { c[L.level] = (c[L.level] || 0) + 1; n += 1; } });
+    if (!n) return '';
+    const [top, k] = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+    if (k / n >= 0.8) return top;
+    const have = LEVELS.filter((l) => c[l]);
+    return `${have[0]} to ${have[have.length - 1]}`;
+  }
+  // fills every [data-level="<course>"] on the page once the lesson details have loaded; hides the ones
+  // for a course whose notes have no level yet
+  const fillLevels = (root) => loadLessons().then(() => root.querySelectorAll('[data-level]').forEach((el) => {
+    const t = trackBy(el.dataset.level), lv = t ? courseLevel(t) : '';
+    const box = el.closest('[data-level-box]') || el;
+    if (lv) { el.textContent = lv; box.hidden = false; } else box.hidden = true;
+  }));
+  // a lab belongs to the course most of its "theory behind this lab" notes come from
+  const labCourse = (l) => {
+    const c = {};
+    (l.related || []).forEach((r) => { if (trackBy(r.t)) c[r.t] = (c[r.t] || 0) + 1; });
+    const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+    return top ? top[0] : '';
+  };
+  const labsOf = (t) => LABS.labs.filter((l) => labCourse(l) === t.slug);
+  const labTasks = (l) => Math.min(labDone(l.slug).size, l.tasks || 0);
+  const labTasksDone = () => LABS.labs.reduce((a, l) => a + labTasks(l), 0);
+  const labTasksAll = () => LABS.labs.reduce((a, l) => a + (l.tasks || 0), 0);
+
+  // "Where do I start?": three yes-or-no questions, one per course; the first "not yet" is the starting point
+  const START_Q = [
+    { t: 'pre-security', q: 'Can you explain what an IP address and a port are, and the layers of the OSI model?' },
+    { t: 'intro', q: 'Do you know the CIA triad, how encryption works and what a firewall does?' },
+    { t: 'essentials', q: 'Do you know how a SOC works, the Cyber Kill Chain and MITRE ATT&CK?' },
+  ];
+  const startCourse = () => { const s = store.get('start', ''); return trackBy(s) ? s : ''; };
+  function startBox() {
+    const s = startCourse(), t = s && trackBy(s);
+    const first = t && flatNotes(t)[0];
+    const done = t ? `
+          <div class="rs-result">
+            <p class="rs-k">Your starting point</p>
+            <p class="rs-pick" data-c="${t.slug}"><span class="rs-num">${DATA.tracks.indexOf(t) + 1}</span><span><b>${esc(t.name)}</b><small>${DATA.tracks.indexOf(t) ? 'The courses before it cover what you said you already know. Come back to them whenever you need a refresher.' : 'The path starts here, and no background is needed.'}</small></span></p>
+            <div class="rs-go"><a class="btn primary" href="${noteHref(t, first.path)}">Start with the first note${ic('chev', 'i go-r')}</a><button class="btn" type="button" data-start-again>Answer again</button></div>
+          </div>` : '';
+    return `
+        <section class="panel rm-start reveal" id="start" aria-labelledby="rs-h">
+          <div class="panel-head"><span class="panel-ico">${ic('c_target')}</span><div><h2 id="rs-h">Where should I start?</h2><p>Three quick questions place you on the path, so you don't reread what you already know.</p></div></div>
+          ${done || `<div class="rs-quiz" data-q="0">${startQuestion(0)}</div>`}
+        </section>`;
+  }
+  const startQuestion = (i) => `
+            <p class="rs-step">Question ${i + 1} of ${START_Q.length}</p>
+            <p class="rs-q" id="rs-q">${esc(START_Q[i].q)}</p>
+            <div class="rs-go" role="group" aria-labelledby="rs-q"><button class="btn primary" type="button" data-start-yes>Yes, I know this</button><button class="btn" type="button" data-start-no>Not yet</button></div>`;
+  function wireStart(root) {
+    const box = root.querySelector('.rm-start');
+    if (!box) return;
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.hasAttribute('data-start-again')) { store.set('start', ''); return rerender('#start'); }
+      const quiz = box.querySelector('.rs-quiz');
+      if (!quiz) return;
+      const i = Number(quiz.dataset.q);
+      if (b.hasAttribute('data-start-no')) { store.set('start', START_Q[i].t); return rerender('#start'); }
+      if (b.hasAttribute('data-start-yes')) {
+        if (i + 1 >= START_Q.length) { store.set('start', DATA.tracks[DATA.tracks.length - 1].slug); return rerender('#start'); }
+        quiz.dataset.q = i + 1; quiz.innerHTML = startQuestion(i + 1);
+        quiz.querySelector('[data-start-yes]').focus();
+      }
+    });
+  }
+  // draws the page again in place, keeping the reader where they were
+  const rerender = (focusSel) => {
+    const y = scrollY; route(true); scrollTo(0, y);
+    const f = focusSel && main.querySelector(`${focusSel} .btn, ${focusSel} h2`);
+    if (f) f.focus({ preventScroll: true });
+  };
+
+  /* ---------- progress backup: everything this browser remembers, as a file ---------- */
+  const BACKUP_SITE = 'bnyasser.com';
+  const backupBox = () => `
+        <section class="panel rm-backup reveal" id="backup" aria-labelledby="bk-h">
+          <div class="panel-head"><span class="panel-ico">${ic('download')}</span><div><h2 id="bk-h">Keep your progress safe</h2><p>Notes read, lab tasks, stars and interview practice are saved in this browser only. Download a backup file to move them to another device or browser, or to keep them if you clear your browsing data.</p></div></div>
+          <div class="bk-go"><button class="btn primary" type="button" data-backup>${ic('download')}Download a backup</button><button class="btn" type="button" data-restore>${ic('upload')}Restore from a file</button><input type="file" accept=".json,application/json" data-restore-file hidden></div>
+          <p class="bk-msg" role="status" aria-live="polite"></p>
+        </section>`;
+  function backupNow() {
+    const data = {};
+    try {
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('btn:')) { try { data[k.slice(4)] = JSON.parse(localStorage.getItem(k)); } catch (e) { /* skip a broken value */ } }
+      }
+    } catch (e) { return false; }
+    const day = new Date().toISOString().slice(0, 10);
+    const blob = new Blob([JSON.stringify({ site: BACKUP_SITE, version: 1, saved: new Date().toISOString(), data }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `bnyasser-progress-${day}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    return true;
+  }
+  // a restore adds to what this browser already has: lists are merged, and a setting this browser
+  // already has (language, last note, starting point) is kept
+  function restoreFrom(obj) {
+    if (!obj || obj.site !== BACKUP_SITE || !obj.data || typeof obj.data !== 'object' || Array.isArray(obj.data)) throw new Error('not a backup');
+    let n = 0;
+    Object.entries(obj.data).forEach(([k, v]) => {
+      if (!/^[\w:.-]{1,120}$/.test(k) || v === null || v === undefined) return;
+      const cur = store.get(k, undefined);
+      if (k === 'stars') {
+        if (!Array.isArray(v)) return;
+        const mine = Array.isArray(cur) ? cur : [];
+        const have = new Set(mine.map((e) => e && e.k));
+        const add = v.filter((e) => e && typeof e === 'object' && typeof e.k === 'string' && typeof e.t === 'string' && typeof e.n === 'string' && !have.has(e.k));
+        if (add.length) { store.set(k, [...mine, ...add]); n += 1; }
+      } else if (Array.isArray(v)) {
+        const mine = Array.isArray(cur) ? cur : [];
+        const merged = [...new Set([...mine, ...v.filter((x) => typeof x === 'string' || typeof x === 'number')])];
+        if (merged.length !== mine.length) { store.set(k, merged); n += 1; }
+      } else if (cur === undefined || cur === '' ) { store.set(k, v); n += 1; }
+    });
+    return n;
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-backup], [data-restore]');
+    if (!b) return;
+    const box = b.closest('.rm-backup'), msg = box && box.querySelector('.bk-msg');
+    if (b.hasAttribute('data-backup')) {
+      const ok = backupNow();
+      if (msg) msg.textContent = ok ? 'Backup downloaded. Keep the file somewhere safe, and restore it from this page on any browser.' : 'This browser blocks saved data, so there is nothing to back up.';
+      return;
+    }
+    box.querySelector('[data-restore-file]').click();
+  });
+  document.addEventListener('change', (e) => {
+    const inp = e.target.closest && e.target.closest('[data-restore-file]');
+    if (!inp || !inp.files || !inp.files[0]) return;
+    const msg = inp.closest('.rm-backup').querySelector('.bk-msg');
+    const f = inp.files[0];
+    inp.value = '';
+    if (f.size > 2e6) { msg.textContent = 'That file is too big to be a backup from this site.'; return; }
+    f.text().then((txt) => {
+      const n = restoreFrom(JSON.parse(txt));
+      msg.textContent = n ? 'Progress restored. Reloading the page…' : 'Nothing new in that file: this browser already has all of it.';
+      if (n) setTimeout(() => location.reload(), 900);
+    }).catch(() => { msg.textContent = 'That file isn\'t a progress backup from this site. Pick the .json file you downloaded here.'; });
+  });
+
+  function renderRoadmap() {
+    setTitle('Roadmap');
+    const tracks = DATA.tracks;
+    const total = tracks.reduce((a, t) => a + t.count, 0);
+    const readTotal = tracks.reduce((a, t) => a + readCount(t), 0);
+    const tAll = labTasksAll(), tDone = labTasksDone();
+    const pct = Math.round(((readTotal + tDone) / Math.max(1, total + tAll)) * 100);
+    const s = startCourse(), si = Math.max(0, tracks.findIndex((t) => t.slug === s));
+    // "You are here": the first course, from the starting point on, that isn't finished
+    const cur = tracks.findIndex((t, i) => i >= si && readCount(t) < t.count);
+    const loose = LABS.labs.filter((l) => !labCourse(l));
+    const labRow = (l) => {
+      const d = labTasks(l), all = l.tasks || 0;
+      return `<li><a href="labs/${esc(l.slug)}/"${all && d >= all ? ' class="done"' : ''}>
+                <span class="rl-ico">${ic(all && d >= all ? 'check' : 'flask')}</span>
+                <span class="rl-text"><b>${esc(l.title)}</b><small>${esc(l.difficulty)} · ${esc(l.time)}</small></span>
+                <span class="rl-prog">${d ? `${d}/${all} tasks` : plural(all, 'task')}</span>
+              </a></li>`;
+    };
+    const step = (t, i) => {
+      const d = readCount(t), p = Math.round((d / t.count) * 100), fin = d >= t.count;
+      const all = flatNotes(t);
+      const next = all.find((n) => !isRead(t, n.path)) || all[0];
+      const here = i === cur, before = i < si && !fin;
+      const labs = labsOf(t);
+      const state = fin ? 'done' : here ? 'here' : before ? 'skip' : 'next';
+      const cta = fin ? 'Review' : d ? 'Continue' : 'Start';
+      return `
+          <li class="rm-step is-${state} reveal" style="--d:${i}" data-c="${t.slug}"${here ? ' aria-current="step"' : ''}>
+            <span class="rm-node" aria-hidden="true">${fin ? ic('check') : i + 1}</span>
+            <article class="rm-card">
+              <div class="rm-top">
+                <div class="rm-title">
+                  <p class="rm-kicker">Step ${i + 1}${here ? '<b>You are here</b>' : ''}${fin ? '<em class="ok">Finished</em>' : ''}${before ? '<em>Optional refresher</em>' : ''}${t.status ? '<em>In progress</em>' : ''}</p>
+                  <h2><a href="?t=${t.slug}">${esc(t.name)}</a></h2>
+                  <p class="ar" dir="rtl" lang="ar">${esc(t.ar)}</p>
+                </div>
+                <a class="btn${here ? ' primary' : ''} rm-go" href="${noteHref(t, next.path)}" title="${esc(nameOf(next))}">${cta}${ic('chev', 'i go-r')}</a>
+              </div>
+              <p class="rm-blurb">${esc(t.blurb)}</p>
+              <ul class="cp-facts rm-facts">
+                <li data-level-box hidden>${ic('gauge')}<b data-level="${t.slug}"></b></li>
+                <li>${ic('notes')}<b>${t.count}</b> notes</li>
+                <li>${ic('clock')}<b>~${Math.max(1, Math.round(t.words / 200 / 60))}</b> hours</li>
+                ${labs.length ? `<li>${ic('flask')}<b>${labs.length}</b> ${labs.length === 1 ? 'lab' : 'labs'}</li>` : ''}
+              </ul>
+              <div class="cp-prog rm-prog"><span class="pbar thin"><i style="--w:${p}%"></i></span><small><b>${d}</b> of ${t.count} notes read · ${p}%</small></div>
+              ${labs.length ? `
+              <div class="rm-labs">
+                <p class="rm-sub">Hands-on practice for this course</p>
+                <ul class="rm-lab-list">${labs.map(labRow).join('')}</ul>
+              </div>` : ''}
+            </article>
+          </li>`;
+    };
+    let k = tracks.length;
+    const extra = [];
+    if (loose.length) {
+      k += 1;
+      extra.push(`
+          <li class="rm-step is-next reveal" style="--d:${k}">
+            <span class="rm-node" aria-hidden="true">${k}</span>
+            <article class="rm-card">
+              <div class="rm-top"><div class="rm-title"><p class="rm-kicker">Step ${k}</p><h2><a href="labs/">Hands-on labs</a></h2></div><a class="btn rm-go" href="labs/">All labs${ic('chev', 'i go-r')}</a></div>
+              <ul class="rm-lab-list">${loose.map(labRow).join('')}</ul>
+            </article>
+          </li>`);
+    }
+    k += 1;
+    extra.push(`
+          <li class="rm-step rm-iv is-next reveal" style="--d:${k}">
+            <span class="rm-node" aria-hidden="true">${ic('qa')}</span>
+            <article class="rm-card">
+              <div class="rm-top">
+                <div class="rm-title"><p class="rm-kicker">Step ${k} · Final step</p><h2><a href="?interview">Interview practice</a></h2></div>
+                <a class="btn rm-go" href="?interview&amp;mock">Start a mock interview${ic('chev', 'i go-r')}</a>
+              </div>
+              <p class="rm-blurb">SOC Analyst interview questions with model answers, in Arabic and English.</p>
+              <div class="cp-prog rm-prog"><span class="pbar thin"><i id="rm-iv-bar" style="--w:0%"></i></span><small id="rm-iv-n"><b>${ivSeen.size}</b> practised</small></div>
+            </article>
+          </li>`);
+
+    main.innerHTML = `
+    <div class="page roadmap-page">
+${trail([], 'Roadmap')}
+      <header class="cp-head reveal">
+        <div class="cp-text">
+          <h1>Roadmap</h1>
+          <p>The whole path on one page: ${tracks.length} courses in reading order, the hands-on labs where they fit, then interview practice. Start where your knowledge ends, and pick up where you stopped.</p>
+        </div>
+        <div class="ch-stats cp-stats">
+          <div><b>${tracks.length}</b><span>Courses</span></div>
+          ${LABS.labs.length ? `<div><b>${LABS.labs.length}</b><span>${LABS.labs.length === 1 ? 'Lab' : 'Labs'}</span></div>` : ''}
+          <div class="ring" style="--p:${pct}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16" class="fg"/></svg><span><b>${pct}%</b><small>of the path done</small></span></div>
+        </div>
+      </header>
+      ${startBox()}
+      <ol class="rm-path" aria-label="The path, step by step">
+        ${tracks.map(step).join('')}${extra.join('')}
+      </ol>
+      ${backupBox()}
+    </div>`;
+    V.enhance(main);
+    wireStart(main);
+    fillLevels(main);
+    const ivFill = (n) => {
+      const el = main.querySelector('#rm-iv-n'); if (!el) return;
+      const d = IV.questions.filter((q) => ivSeen.has(q.id)).length;
+      el.innerHTML = `<b>${d}</b> of ${n} questions practised`;
+      main.querySelector('#rm-iv-bar').style.setProperty('--w', `${Math.round((d / n) * 100)}%`);
+    };
+    if (IV) ivFill(IV.questions.length); else loadIvCore().then(() => ivFill(IV.questions.length)).catch(() => {});
+    if (location.hash) setTimeout(() => scrollToHash(location.hash), 60); else scrollTo(0, 0);
   }
 
   /* ---------- starred ---------- */
@@ -812,6 +1086,19 @@ ${trail([], 'Labs')}
 
   function labEnhance(art, lab) {
     const slug = lab.slug;
+    // "Read first": the theory notes behind the lab, ticked when read, at the top of the lab
+    const rel = (lab.related || []).map((r) => ({ ...r, t: trackBy(r.t), path: BYSLUG.get(`${r.t}|${r.slug}`) })).filter((r) => r.t && r.path);
+    const hero = art.querySelector('.lab-hero');
+    if (rel.length && hero && !hero.querySelector('.lab-prep')) {
+      const rd = rel.filter((r) => isRead(r.t, r.path)).length;
+      const by = hero.querySelector('.lab-by');
+      const html = `
+        <div class="lab-prep${rd === rel.length ? ' all-read' : ''}">
+          <p class="lab-prep-h">${ic('book')}<b>Read first</b><small>${rd === rel.length ? 'You read all of them' : `${rd} of ${rel.length} read`}</small></p>
+          <ul>${rel.map((r) => { const on = isRead(r.t, r.path); return `<li><a href="${noteHref(r.t, r.path)}" data-c="${r.t.slug}"${on ? ' class="read"' : ''}>${ic(on ? 'check' : 'notes')}<span>${esc(r.title)}</span><small>${esc(r.t.name)}</small></a></li>`; }).join('')}</ul>
+        </div>`;
+      if (by) by.insertAdjacentHTML('beforebegin', html); else hero.insertAdjacentHTML('beforeend', html);
+    }
     const tasks = [...art.querySelectorAll('.lab-task')];
     const bar = art.querySelector('.lab-progress');
     // tasks the reader marked as done, kept in this browser
@@ -1743,7 +2030,9 @@ ${trail([], '<code>whoami</code>')}
     const last = store.get('last', null);
     const lastT = last && trackBy(last.t);
     const lastN = lastT && flatNotes(lastT).find((n) => n.path === last.n);
-    const next = lastN ? { t: lastT, n: lastN } : { t: picks[0].track, n: picks[0].note };
+    // a reader with no note yet starts at the first note of their starting point (Roadmap), or of the path
+    const startT = trackBy(startCourse()) || DATA.tracks[0];
+    const next = lastN ? { t: lastT, n: lastN } : { t: startT, n: flatNotes(startT)[0] };
 
     main.innerHTML = `
     <div class="page home3">
@@ -1758,7 +2047,7 @@ ${trail([], '<code>whoami</code>')}
             <p class="tagline">Documenting everything I learn in blue team, so others can learn it faster.</p>
             <p class="bio">${total} notes across four security courses, from networking basics to SANS SEC450, each with interactive diagrams and a full English version${LABS.labs.length ? ', plus step-by-step hands-on labs you build on your own virtual machines' : ''}.</p>
             <div class="actions">
-              <a class="btn primary" href="?courses">${ic('layers')}Browse the courses</a>
+              <a class="btn primary" href="?roadmap">${ic('route')}Start the roadmap</a>
               ${LABS.labs.length ? `<a class="btn" href="labs/">${ic('flask')}Hands-on labs</a>` : ''}
               <a class="btn btn-who" href="whoami/" title="About the author">${ic('term')}<code>whoami</code></a>
             </div>
@@ -1783,7 +2072,7 @@ ${trail([], '<code>whoami</code>')}
 
       <section class="duo">
         <div class="panel reveal continue">
-          <div class="panel-head"><span class="panel-ico">${ic('book')}</span><div><h2>${lastN ? 'Continue where you stopped' : 'Where to begin'}</h2><p>${lastN ? 'Your last note in this browser' : 'The note most analysts reach for first'}</p></div></div>
+          <div class="panel-head"><span class="panel-ico">${ic('book')}</span><div><h2>${lastN ? 'Continue where you stopped' : 'Where to begin'}</h2><p>${lastN ? 'Your last note in this browser' : startCourse() ? 'The first note of your starting point' : 'The first note on the path'}</p></div>${lastN ? '' : `<a class="panel-link" href="?roadmap#start">${startCourse() ? 'Change' : 'Not sure? Find your level'}${ic('chev')}</a>`}</div>
           <a class="continue-card" data-c="${next.t.slug}" href="${noteHref(next.t, next.n.path)}">
             <span class="cc-art">${V.courseArt(next.t.slug)}</span>
             <span class="cc-text"><small>${esc(next.t.name)} / ${esc(next.n.section)}</small><b>${esc(nameOf(next.n))}</b><span>${minutes(next.n.words)} min read</span></span>
@@ -1794,10 +2083,11 @@ ${trail([], '<code>whoami</code>')}
           <ol class="up-next" data-c="${next.t.slug}">${up.map((u, j) => `<li><a href="${noteHref(next.t, u.path)}"${isRead(next.t, u.path) ? ' class="read"' : ''}><span class="idx">${String(k + j + 2).padStart(2, '0')}</span><span class="c-title">${esc(nameOf(u))}</span><small>${minutes(u.words || 200)} min</small></a></li>`).join('')}</ol>` : ''; })()}
         </div>
         <div class="panel reveal progress-panel" style="--d:1">
-          <div class="panel-head"><span class="panel-ico">${ic('check')}</span><div><h2>Your progress</h2><p>${readTotal ? `${readTotal} of ${total} notes read` : 'Notes you finish are ticked off here'}</p></div><a class="panel-link" href="?courses">All courses${ic('chev')}</a></div>
+          <div class="panel-head"><span class="panel-ico">${ic('check')}</span><div><h2>Your progress</h2><p>${readTotal ? `${readTotal} of ${total} notes read` : 'Notes and lab tasks you finish are ticked off here'}</p></div><a class="panel-link" href="?roadmap">Roadmap${ic('chev')}</a></div>
           <ul class="bars">${DATA.tracks.map((t) => { const d = readCount(t), pct = Math.round((d / t.count) * 100); return `
-            <li><a href="?t=${t.slug}"><span class="bar-top"><span>${esc(t.name)}</span><span>${d}/${t.count}</span></span><span class="pbar"><i style="--w:${pct}%"></i></span></a></li>`; }).join('')}</ul>
-          <p class="fine">Saved in this browser only.</p>
+            <li><a href="?t=${t.slug}"><span class="bar-top"><span>${esc(t.name)}</span><span>${d}/${t.count}</span></span><span class="pbar"><i style="--w:${pct}%"></i></span></a></li>`; }).join('')}${LABS.labs.length ? (() => { const d = labTasksDone(), a = labTasksAll(); return `
+            <li class="bar-labs"><a href="labs/"><span class="bar-top"><span>${ic('flask')}Hands-on labs</span><span>${d}/${a} tasks</span></span><span class="pbar"><i style="--w:${Math.round((d / Math.max(1, a)) * 100)}%"></i></span></a></li>`; })() : ''}</ul>
+          <p class="fine">Saved in this browser only. <a href="?roadmap#backup">Back it up</a> to keep it or move it to another device.</p>
         </div>
       </section>
 
@@ -1996,6 +2286,17 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
             <div><b data-count="${Math.round(t.words / 200 / 60)}">${Math.round(t.words / 200 / 60)}</b><span>Hours of reading</span></div>
           </div>
           ${(() => {
+            const i = DATA.tracks.indexOf(t), prev = DATA.tracks[i - 1], nxt = DATA.tracks[i + 1], labs = labsOf(t);
+            const crumb = (x) => `<a href="?t=${x.slug}" data-c="${x.slug}"><span class="cg-num">${DATA.tracks.indexOf(x) + 1}</span>${esc(x.name)}</a>`;
+            return `<dl class="ch-glance">
+            <div data-level-box hidden><dt>${ic('gauge')}Level</dt><dd data-level="${t.slug}"></dd></div>
+            <div><dt>${ic('book')}Before this course</dt><dd>${prev ? crumb(prev) : 'None, the path starts here'}</dd></div>
+            <div><dt>${ic('chev', 'i cg-next')}After this course</dt><dd>${nxt ? crumb(nxt) : '<a href="?interview">Interview practice</a>'}</dd></div>
+            ${labs.length ? `<div><dt>${ic('flask')}Hands-on ${labs.length === 1 ? 'lab' : 'labs'}</dt><dd>${labs.map((l) => `<a href="labs/${esc(l.slug)}/">${esc(l.title)}</a>`).join('<br>')}</dd></div>` : ''}
+            <div><dt>${ic('route')}On the roadmap</dt><dd><a href="?roadmap">Step ${i + 1} of ${DATA.tracks.length + (LABS.labs.some((l) => !labCourse(l)) ? 2 : 1)}</a></dd></div>
+          </dl>`;
+          })()}
+          ${(() => {
             const flat = flatNotes(t), last = store.get('last', null);
             const lastN = last && last.t === t.slug && flat.find((x) => x.path === last.n);
             const nextN = (lastN && !isRead(t, lastN.path) && lastN) || flat.find((x) => !isRead(t, x.path)) || flat[0];
@@ -2044,6 +2345,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
     </div>`;
     V.enhance(main);
     V.mapFx(main);
+    fillLevels(main);
     if (location.hash) setTimeout(() => scrollToHash(location.hash), 60); else scrollTo(0, 0);
 
     // the map and the cards light each other up
@@ -2481,7 +2783,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
         </nav>
         <div class="note-end" dir="ltr">
           <button class="btn mark-read" id="mark-read" type="button" aria-pressed="${read}">${ic('check')}<span>${read ? 'Mark as unread' : 'Mark as read'}</span></button>
-          <span class="note-end-hint">Your progress is saved in this browser only.</span>
+          <span class="note-end-hint">Your progress is saved in this browser only. <a href="?roadmap#backup">Back it up</a></span>
         </div>
         ${(() => {
           // more from the same topic: what comes after this note first, then what came before it

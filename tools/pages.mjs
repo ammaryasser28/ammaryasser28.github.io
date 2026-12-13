@@ -259,7 +259,7 @@ const ogCard = (t, title, num) => `<!doctype html><html><head><meta charset="utf
   // sitemap: the main pages, every course and every note
   const today = new Date().toISOString().slice(0, 10);
   const newest = urls.map((u) => u.lastmod).filter(Boolean).sort().pop() || today;
-  const main = ['', '?courses', '?new', '?interview', 'whoami/'].map((q) => ({ loc: `${SITE}/${q}`, lastmod: newest }))
+  const main = ['', '?roadmap', '?courses', '?new', '?interview', 'whoami/'].map((q) => ({ loc: `${SITE}/${q}`, lastmod: newest }))
     .concat(manifest.tracks.map((t) => ({ loc: `${SITE}/?t=${t.slug}`, lastmod: newest })));
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${main.concat(urls).map((u) => `  <url><loc>${xml(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
