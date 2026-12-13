@@ -24,8 +24,8 @@ You are a SOC analyst setting up a new monitoring environment. Before you can de
 
 | Machine | OS | Role |
 |---|---|---|
-| Wazuh Server | Ubuntu 22.04 LTS or newer | Runs Wazuh: manager, indexer and dashboard |
-| Victim | Ubuntu 22.04 LTS or newer | DVWA web app and the Wazuh agent: the monitored host |
+| Wazuh Server | Ubuntu 22.04 or 24.04 LTS | Runs Wazuh: manager, indexer and dashboard |
+| Victim | Ubuntu 22.04 or 24.04 LTS | DVWA web app and the Wazuh agent: the monitored host |
 | Kali | Kali Linux | Attacker: sends the test traffic at the end |
 
 ```topology
@@ -37,13 +37,15 @@ Kali -> Victim : web requests
 Victim -> Wazuh Server : logs via the agent
 ```
 
-The screenshots in this lab were taken on Ubuntu 26.04 LTS with Wazuh 4.14.
+Ubuntu 22.04 and 24.04 are the Ubuntu versions Wazuh 4.14 officially supports. The victim in this lab's screenshots runs Ubuntu 26.04 LTS, where the same steps also worked.
 
 VMware's NAT gives each VM an IP address automatically, so yours will differ from the example plan below. **Write down the real IPs** you get in Task 2.
 
+Give the Wazuh Server at least 2 CPU cores (Wazuh recommends 4 vCPU and 8 GB of RAM for up to 25 agents). Its installer refuses to run with less than 4 GB of RAM or 2 cores.
+
 | Machine | Example IP | RAM | Disk |
 |---|---|---|---|
-| Wazuh Server | 192.168.71.129 | **6 GB minimum** | **50 GB**, the all-in-one stack is large |
+| Wazuh Server | 192.168.71.129 | **8 GB** recommended, 4 GB minimum | **50 GB** |
 | Victim | 192.168.71.131 | 2 GB | 25 GB |
 | Kali | 192.168.71.130 | 2–4 GB | 25 GB |
 
@@ -112,7 +114,7 @@ head -n 1 wazuh-install.sh
 
 **Expected result**
 
-The first line printed is `#!/bin/sh`, which confirms the script downloaded correctly.
+The first line printed is `#!/bin/bash`, which confirms the script downloaded correctly.
 
 **Run**
 
@@ -126,7 +128,7 @@ Wait for it to finish (several minutes), then read the last lines of the output.
 
 **Expected result**
 
-It ends with a success summary like `INFO: You can access the web interface https://<WAZUH_SERVER_IP>`, a line showing `User: admin` and a generated `Password:`. If it stops early complaining about RAM, give the VM at least 6 GB and run it again.
+It ends with `INFO: Installation finished.`, after the lines `INFO: You can access the web interface https://<wazuh-dashboard-ip>:443`, `User: admin` and a generated `Password:`. Save that password: you log in with it in the next task. If instead it stops at the start with *"Your system does not meet the recommended minimum hardware requirements of 4Gb of RAM and 2 CPU cores"*, give the VM more RAM or CPU cores and run it again.
 
 ![The end of the installer output: the dashboard address and the generated admin credentials (the password is blurred here).](img/wazuh-03.webp)
 
@@ -235,7 +237,7 @@ The config file exists at `/var/www/html/dvwa/config/config.inc.php` and the `dv
 
 ![The DVWA setup page and its Create / Reset Database button.](img/wazuh-08.webp)
 
-3. You are sent to the login page. Log in with username `admin` and password `password`.
+3. DVWA shows **Setup successful!** and sends you to the login page after a few seconds. Log in with username `admin` and password `password`.
 
 ![The DVWA home page after logging in as admin.](img/wazuh-09.webp)
 
@@ -259,7 +261,7 @@ The SQL Injection page opens with its **User ID** box, and the bottom of the lef
 
 Use the dashboard's built-in wizard, so the command always matches your Wazuh version.
 
-1. In the Wazuh dashboard, open the menu → **Agents** → **Deploy new agent**.
+1. In the Wazuh dashboard, click **Deploy new agent** on the Overview page (Figure 4), or open the menu → **Agents management** → **Summary** → **Deploy new agent**.
 2. Select **DEB amd64** as the package.
 3. In **Server address**, enter your **Wazuh Server IP**.
 4. In **Assign an agent name**, type `victim-dvwa`.
@@ -290,7 +292,17 @@ The agent service is `active (running)`.
 
 **What to do**
 
-For Wazuh to see web attacks, the agent has to read Apache's access log. Open the agent's config on the **Victim**:
+For Wazuh to see web attacks, the agent has to read Apache's access log. When the agent is installed, it adds the common log files that already exist on the machine to its config, so Apache's log may be there already. Check on the **Victim**:
+
+**Run**
+
+```bash
+sudo grep -n "apache2/access.log" /var/ossec/etc/ossec.conf
+```
+
+**Expected result**
+
+If it prints a line with `/var/log/apache2/access.log`, the agent already reads the log: skip to the restart command below. If it prints nothing, add the log as follows.
 
 **Run**
 
@@ -319,15 +331,15 @@ This prints no output. From now on the agent ships every Apache request to Wazuh
 
 **Expected result**
 
-The agent restarts without errors and is now watching `/var/log/apache2/access.log`.
+The agent restarts without errors, and its config reads `/var/log/apache2/access.log`. Check that it is still running with `sudo systemctl status wazuh-agent`.
 
-![The agent is running again after the restart, now with the Apache access log in its config.](img/wazuh-12.webp)
+![The wazuh-agent service is active (running) again after the restart.](img/wazuh-12.webp)
 
 ### Task 10: Confirm the agent is active in Wazuh
 
 **What to do**
 
-In the Wazuh dashboard, open the menu → **Agents**.
+In the Wazuh dashboard, open the menu → **Agents management** → **Summary**.
 
 **Verify**
 
@@ -335,7 +347,7 @@ Find the `victim-dvwa` agent in the list.
 
 **Expected result**
 
-The agent shows the status **Active** (green), with its IP and operating system. If it shows **Disconnected**, re-check the server IP you entered in Task 8 and that the ping in Task 2 worked.
+The agent shows the status **active** (green dot), with its IP address and operating system. If it shows **Disconnected**, re-check the server IP you entered in Task 8 and that the ping in Task 2 worked.
 
 ![Wazuh's Endpoints page: victim-dvwa is registered and active.](img/wazuh-13.webp)
 
