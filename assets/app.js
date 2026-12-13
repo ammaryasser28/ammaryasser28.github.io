@@ -1872,7 +1872,7 @@ ${trail([], '<code>whoami</code>')}
             <header class="case-head"><p class="proj-kind">Personal project · 2026 – Present</p><h3>Blue Team Notes <span class="case-url">bnyasser.com</span></h3></header>
             <dl class="case-grid">
               <div><dt>${ic('c_target')}Goal</dt><dd>${esc('A free SOC learning platform that takes aspiring analysts from zero to job-ready: learn the concepts, prepare for the interview, and practise on real labs, in Arabic with English terms or in English only.')}</dd></div>
-              <div><dt>${ic('tools')}What I built</dt><dd>${esc('This site: study notes for four courses with interactive diagrams, SOC interview questions with model answers and a mock-interview mode, and hands-on labs. Every push to a course repository rebuilds the index, the search and the diagrams with GitHub Actions, so new content goes live with no manual steps.')}</dd></div>
+              <div><dt>${ic('tools')}What I built</dt><dd>${esc('This site: a guided roadmap from zero to job-ready (four courses in order, the hands-on labs under their course, then interview practice) with a “Where should I start?” check and progress tracking; study notes in Arabic and English; SOC interview questions with model answers and a mock-interview mode; and step-by-step hands-on labs. Every push to a course repository rebuilds the index, the search and the pages with GitHub Actions, so new content goes live with no manual steps.')}</dd></div>
             </dl>
             <div class="case-side">
               <p class="case-sub">By the numbers</p>
@@ -1893,7 +1893,7 @@ ${trail([], '<code>whoami</code>')}
               </div>
             </div>
             <footer class="case-foot"><ul class="chips sm">${['Wazuh', 'Splunk', 'Wireshark', 'VMware', 'MITRE ATT&CK', 'GitHub Actions', 'Technical Writing'].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-              <span class="case-go"><a class="btn proj-go" href="?courses">${ic('layers')}Browse the courses</a>${LABS.labs.length ? `<a class="btn proj-go" href="labs/">${ic('flask')}See the labs</a>` : ''}</span></footer>
+              <span class="case-go"><a class="btn proj-go" href="?roadmap">${ic('route')}See the roadmap</a><a class="btn proj-go" href="?courses">${ic('layers')}Browse the courses</a>${LABS.labs.length ? `<a class="btn proj-go" href="labs/">${ic('flask')}See the labs</a>` : ''}</span></footer>
           </article>
         </div>`)}
 
