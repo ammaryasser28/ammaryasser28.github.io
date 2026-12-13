@@ -2158,7 +2158,7 @@ ${trail([], '<code>whoami</code>')}
             <p class="bio">${total} notes across four security courses, from networking basics to SANS SEC450, each with interactive diagrams and a full English version${LABS.labs.length ? ', plus hands-on labs' : ''}.</p>
             <div class="actions">
               <a class="btn primary" href="?roadmap">${ic('route')}Start the roadmap</a>
-              ${LABS.labs.length ? `<a class="btn" href="labs/">${ic('flask')}Hands-on labs</a>` : ''}
+              ${LABS.labs.length ? `<a class="btn" href="labs/">${ic('flask')}Labs</a>` : ''}
               <a class="btn btn-who" href="whoami/" title="About the author">${ic('term')}<code>whoami</code></a>
             </div>
           </div>
