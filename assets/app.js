@@ -783,6 +783,9 @@ ${trail([], 'Courses')}
     // "You are here": the first course, from the starting point on, that isn't finished
     const cur = tracks.findIndex((t, i) => i >= si && readCount(t) < t.count);
     const loose = LABS.labs.filter((l) => !labCourse(l));
+    // reading time of every note, plus the longest time each lab gives ("2 to 2.5 hours" counts 2.5)
+    const labHours = LABS.labs.reduce((a, l) => { const m = String(l.time || '').match(/([\d.]+)\s*hours?/i); return a + (m ? Number(m[1]) : 0); }, 0);
+    const pathHours = Math.round(tracks.reduce((a, t) => a + t.words, 0) / 200 / 60 + labHours);
     const labRow = (l) => {
       const d = labTasks(l), all = l.tasks || 0;
       return `<li><a href="labs/${esc(l.slug)}/"${all && d >= all ? ' class="done"' : ''}>
@@ -881,16 +884,27 @@ ${trail([], 'Roadmap')}
       <header class="cp-head reveal">
         <div class="cp-text">
           <h1>Roadmap</h1>
-          <p>The whole path on one page: ${tracks.length} courses in reading order, the hands-on labs where they fit, then interview practice. Start where your knowledge ends, and pick up where you stopped.</p>
+          <p>From zero to job-ready as a SOC analyst, free: ${tracks.length} courses in reading order, the hands-on labs where they fit, then interview practice. Start where your knowledge ends, and pick up where you stopped.</p>
         </div>
         <div class="ch-stats cp-stats">
           <div><b>${tracks.length}</b><span>Courses</span></div>
           ${LABS.labs.length ? `<div><b>${LABS.labs.length}</b><span>${LABS.labs.length === 1 ? 'Lab' : 'Labs'}</span></div>` : ''}
+          <div><b>~${pathHours}</b><span>Hours in all</span></div>
           <div class="ring" style="--p:${pct}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16" class="fg"/></svg><span><b>${pct}%</b><small>of the path done</small></span></div>
         </div>
         ${journey()}
       </header>
       ${startBox()}
+      <section class="rm-how reveal" aria-labelledby="how-h">
+        <h2 id="how-h">How the path works</h2>
+        <ol>
+          <li><span class="rh-ico">${ic('book')}</span><b>Read the notes in order</b><p>The notes explain each topic with interactive diagrams, in Arabic with English terms or in English only. Mark each note as read when you finish it.</p></li>
+          <li><span class="rh-ico">${ic('flask')}</span><b>Build it in a lab</b><p>Each lab sits after the course it practises. You build it on your own virtual machines, step by step, and tick off every task.</p></li>
+          <li><span class="rh-ico">${ic('qa')}</span><b>Prepare for the interview</b><p>Practise SOC Analyst interview questions with model answers, then run a mock interview.</p></li>
+          <li><span class="rh-ico">${ic('check')}</span><b>Track your progress</b><p>This page and the dashboard show how far you are. Back up your progress to keep it or move it to another device.</p></li>
+        </ol>
+      </section>
+      <h2 class="rm-path-h reveal">The path, step by step</h2>
       <ol class="rm-path" aria-label="The path, step by step">
         ${tracks.map(step).join('')}${extra.join('')}
       </ol>
