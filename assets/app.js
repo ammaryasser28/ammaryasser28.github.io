@@ -1532,39 +1532,35 @@ ${trail([], '<code>whoami</code>')}
           </li>`; }).join(''); })()}
         </ol>`)}
 
-      ${sec('projects', 'diagram', 'Projects', 'Two projects I built and run, laid out as case studies.', `
+      ${sec('projects', 'diagram', 'Projects', 'The platform I built and run, laid out as a case study.', `
         <div class="who-cases">
-          <article class="panel reveal case">
-            <header class="case-head"><p class="proj-kind">Home lab · 2026</p><h3>SOC Detection &amp; Response Lab Series</h3></header>
+          <article class="panel reveal case case-one">
+            <header class="case-head"><p class="proj-kind">Personal project · 2026 – Present</p><h3>Blue Team Notes <span class="case-url">bnyasser.com</span></h3></header>
             <dl class="case-grid">
-              <div><dt>${ic('c_target')}Goal</dt><dd>${esc('Practise the full analyst loop on real evidence: run an attack, find it in the logs and packets, stop it, and report it.')}</dd></div>
-              <div><dt>${ic('tools')}What I built</dt><dd>${esc('A home SOC lab on VMware (Kali Linux, Ubuntu, Windows 11) with isolated host-only networking, plus Cisco Packet Tracer. Every lab follows an Attack, Detect, Mitigate workflow and ends with an incident report mapped to MITRE ATT&CK.')}</dd></div>
+              <div><dt>${ic('c_target')}Goal</dt><dd>${esc('A free SOC learning platform that takes aspiring analysts from zero to job-ready: learn the concepts, prepare for the interview, and practise on real labs, in Arabic with English terms or in English only.')}</dd></div>
+              <div><dt>${ic('tools')}What I built</dt><dd>${esc('This site: study notes for four courses with interactive diagrams, SOC interview questions with model answers and a mock-interview mode, and hands-on labs. Every push to a course repository rebuilds the index, the search and the diagrams with GitHub Actions, so new content goes live with no manual steps.')}</dd></div>
             </dl>
-            <div class="case-side"><p class="case-sub">Labs</p>
-            <div class="case-labs">
+            <div class="case-side">
+              <p class="case-sub">By the numbers</p>
+              <div class="case-nums">
+                <div><b>${total}</b><span>Notes</span></div>
+                <div><b>${DATA.tracks.length}</b><span>Courses</span></div>
+                <div><b>${DIAGRAMS}</b><span>Diagrams</span></div>
+                <div><b>2</b><span>Languages</span></div>
+              </div>
+              <p class="case-sub">Labs</p>
+              <p class="case-note">${esc('I build every lab first in a home SOC lab on VMware (Kali Linux, Ubuntu, Windows 11) with isolated host-only networking, plus Cisco Packet Tracer. Each one follows Attack, Detect, Mitigate and ends with an incident report mapped to MITRE ATT&CK, then goes on the site as a step-by-step guide.')}</p>
+              ${LABS.labs.map((l) => `<a class="case-lab case-lab-live" href="labs/${l.slug}/"><span class="cl-top"><b>${esc(l.title)}</b><span class="cl-live">On the site${ic('chev', 'i')}</span></span><p>${esc(l.summary || '')}</p></a>`).join('')}
+              <div class="case-labs">
               ${[['Windows Security Monitoring', 'Investigated suspicious account creation and privileged group changes through Security Event IDs 4720, 4732 and 4726, and enforced least privilege with NTFS permissions.', ['4720', '4732', '4726']],
                 ['Man-in-the-Middle Attacks', 'Simulated ARP spoofing and DHCP starvation / rogue DHCP, detected them in Wireshark, and mitigated with Dynamic ARP Inspection and DHCP Snooping.', ['T1557.002', 'T1557.003']],
                 ['PCAP Investigation', 'Analyzed a MAC flooding capture, identified CAM table overflow indicators, and contained the attack with switch Port Security.', ['Port Security']],
                 ['Network Traffic Analysis', 'Baselined ARP, ICMP, DHCP, DNS, HTTP and TCP traffic with Wireshark filters, and exposed cleartext credentials in HTTP versus HTTPS.', ['Wireshark']]]
-                .map(([h, d, tags], k) => `<div class="case-lab"><b>${esc(h)}</b><p>${esc(d)}</p><span class="case-tags">${tags.map((x) => `<code>${esc(x)}</code>`).join('')}</span></div>`).join('')}
-            </div></div>
-            <footer class="case-foot"><ul class="chips sm">${['VMware', 'Wireshark', 'Windows Event Logs', 'Packet Tracer', 'MITRE ATT&CK'].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></footer>
-          </article>
-          <article class="panel reveal case" style="--d:1">
-            <header class="case-head"><p class="proj-kind">Personal project · 2026</p><h3>Blue Team Notes</h3></header>
-            <dl class="case-grid">
-              <div><dt>${ic('c_target')}Goal</dt><dd>${esc('A free place for aspiring SOC analysts to learn the field from zero, in Arabic with English terms or in English only.')}</dd></div>
-              <div><dt>${ic('tools')}What I built</dt><dd>${esc('This site. Every push to a course repository rebuilds the index, the search and the diagrams with GitHub Actions, so new notes go live with no manual steps.')}</dd></div>
-            </dl>
-            <div class="case-side"><p class="case-sub">By the numbers</p>
-            <div class="case-nums">
-              <div><b>${total}</b><span>Notes</span></div>
-              <div><b>${DATA.tracks.length}</b><span>Courses</span></div>
-              <div><b>${DIAGRAMS}</b><span>Diagrams</span></div>
-              <div><b>2</b><span>Languages</span></div>
-            </div></div>
-            <footer class="case-foot"><ul class="chips sm">${['JavaScript', 'GitHub Actions', 'GitHub Pages', 'Mermaid', 'Technical Writing'].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-              <a class="btn proj-go" href="?courses">${ic('layers')}Browse the courses</a></footer>
+                .map(([h, d, tags]) => `<div class="case-lab"><b>${esc(h)}</b><p>${esc(d)}</p><span class="case-tags">${tags.map((x) => `<code>${esc(x)}</code>`).join('')}</span></div>`).join('')}
+              </div>
+            </div>
+            <footer class="case-foot"><ul class="chips sm">${['Wazuh', 'Splunk', 'Wireshark', 'VMware', 'MITRE ATT&CK', 'GitHub Actions', 'Technical Writing'].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+              <span class="case-go"><a class="btn proj-go" href="?courses">${ic('layers')}Browse the courses</a>${LABS.labs.length ? `<a class="btn proj-go" href="labs/">${ic('flask')}See the labs</a>` : ''}</span></footer>
           </article>
         </div>`)}
 
