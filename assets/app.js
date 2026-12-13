@@ -16,7 +16,6 @@
   /* ---------- helpers ---------- */
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const enc = (path) => path.split('/').map(encodeURIComponent).join('/');
-  const minutes = (w) => Math.max(1, Math.round(w / 200));
   // "2026-12-04" as "4 Dec 2026"
   const fmtDate = (d) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
   const trackBy = (slug) => DATA.tracks.find((t) => t.slug === slug);
@@ -173,7 +172,7 @@
     store.set('read', [...readSet]);
     renderNav();
     const chip = document.getElementById('read-chip');
-    if (chip) { chip.textContent = on ? 'Read' : chip.dataset.min; chip.classList.toggle('done', on); chip.classList.toggle('pop', on); }
+    if (chip) { chip.hidden = !on; chip.classList.toggle('pop', on); }
     const mb = document.getElementById('mark-read');
     if (mb) { mb.setAttribute('aria-pressed', String(on)); mb.querySelector('span').textContent = on ? 'Mark as unread' : 'Mark as read'; }
   }
@@ -553,7 +552,7 @@
           ${DATA.tracks.map((t, i) => {
             const all = flatNotes(t), d = readCount(t), pct = Math.round((d / t.count) * 100);
             const next = all.find((n) => !isRead(t, n.path)) || all[0];
-            const tops = topicsOf(t), hrs = Math.max(1, Math.round(t.words / 200 / 60));
+            const tops = topicsOf(t);
             const cta = d === 0 ? 'Start the course' : d >= t.count ? 'Review the course' : 'Continue';
             return `
             <li class="cp-step reveal" style="--d:${i}" data-c="${t.slug}">
@@ -570,7 +569,6 @@
                   <ul class="cp-facts">
                     <li>${ic('notes')}<b>${t.count}</b> notes</li>
                     <li>${ic('layers')}<b>${tops.length}</b> topics</li>
-                    <li>${ic('clock')}<b>~${hrs}</b> hours</li>
                   </ul>
                   <ul class="cp-topics" aria-label="Topics">${tops.slice(0, 6).map((x) => `<li>${esc(x.name.replace(/^[\d.]+\s*-\s*/, ''))}</li>`).join('')}${tops.length > 6 ? `<li class="more">+${tops.length - 6} more</li>` : ''}</ul>
                   <div class="cp-foot">
@@ -586,7 +584,6 @@
   function renderCourses() {
     setTitle('Courses');
     const total = DATA.tracks.reduce((a, t) => a + t.count, 0);
-    const hours = Math.round(DATA.tracks.reduce((a, t) => a + t.words, 0) / 200 / 60);
     const readTotal = DATA.tracks.reduce((a, t) => a + readCount(t), 0);
     const pct = Math.round((readTotal / total) * 100);
     main.innerHTML = `
@@ -600,7 +597,6 @@ ${trail([], 'Courses')}
         <div class="ch-stats cp-stats">
           <div><b data-count="${DATA.tracks.length}">${DATA.tracks.length}</b><span>Courses</span></div>
           <div><b data-count="${total}">${total}</b><span>Notes</span></div>
-          <div><b data-count="${hours}">${hours}</b><span>Hours of reading</span></div>
           <div class="ring" style="--p:${pct}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16" class="fg"/></svg><span><b>${pct}%</b><small>${readTotal}/${total} read</small></span></div>
         </div>
       </header>
@@ -782,85 +778,74 @@ ${trail([], 'Courses')}
     const s = startCourse(), si = Math.max(0, tracks.findIndex((t) => t.slug === s));
     // "You are here": the first course, from the starting point on, that isn't finished
     const cur = tracks.findIndex((t, i) => i >= si && readCount(t) < t.count);
+    const curT = tracks[cur];
+    const nextNote = curT && (flatNotes(curT).find((n) => !isRead(curT, n.path)) || flatNotes(curT)[0]);
     const loose = LABS.labs.filter((l) => !labCourse(l));
-    // reading time of every note, plus the longest time each lab gives ("2 to 2.5 hours" counts 2.5)
-    const labHours = LABS.labs.reduce((a, l) => { const m = String(l.time || '').match(/([\d.]+)\s*hours?/i); return a + (m ? Number(m[1]) : 0); }, 0);
-    const pathHours = Math.round(tracks.reduce((a, t) => a + t.words, 0) / 200 / 60 + labHours);
+    const nMods = tracks.length + (loose.length ? 1 : 0) + 1;
     const labRow = (l) => {
-      const d = labTasks(l), all = l.tasks || 0;
-      return `<li><a href="labs/${esc(l.slug)}/"${all && d >= all ? ' class="done"' : ''}>
-                <span class="rl-ico">${ic(all && d >= all ? 'check' : 'flask')}</span>
-                <span class="rl-text"><b>${esc(l.title)}</b><small>${esc(l.difficulty)} · ${esc(l.time)}</small></span>
-                <span class="rl-prog">${d ? `${d}/${all} tasks` : plural(all, 'task')}</span>
-              </a></li>`;
+      const d = labTasks(l), all = l.tasks || 0, fin = all && d >= all;
+      return `<li><a class="rt-row rt-lab${fin ? ' done' : ''}" href="labs/${esc(l.slug)}/">
+                  <span class="rt-ico">${ic(fin ? 'check' : 'flask')}</span>
+                  <span class="rt-name"><span class="rt-tag">Lab</span>${esc(l.title)}<small>${esc(l.difficulty)}</small></span>
+                  <span class="rt-prog"><span>${d}/${all} tasks</span><span class="pbar thin"><i style="--w:${all ? Math.round((d / all) * 100) : 0}%"></i></span></span>
+                </a></li>`;
     };
-    const step = (t, i) => {
+    const topicRows = (t) => topicsOf(t).map((x, k) => {
+      const d = x.notes.filter((n) => isRead(t, n.path)).length, all = x.notes.length, fin = d >= all;
+      return `<li><a class="rt-row${fin ? ' done' : ''}" href="?t=${t.slug}#topic-${k}">
+                  <span class="rt-ico">${ic(fin ? 'check' : topicIcon(x.name))}</span>
+                  <span class="rt-name">${esc(x.name.replace(/^[\d.]+\s*-\s*/, ''))}</span>
+                  <span class="rt-prog"><span>${d}/${plural(all, 'note')}</span><span class="pbar thin"><i style="--w:${Math.round((d / all) * 100)}%"></i></span></span>
+                </a></li>`;
+    }).join('');
+    const mod = (t, i) => {
       const d = readCount(t), p = Math.round((d / t.count) * 100), fin = d >= t.count;
       const all = flatNotes(t);
       const next = all.find((n) => !isRead(t, n.path)) || all[0];
       const here = i === cur, before = i < si && !fin;
-      const labs = labsOf(t);
+      const labs = labsOf(t), tops = topicsOf(t);
       const state = fin ? 'done' : here ? 'here' : before ? 'skip' : 'next';
       const cta = fin ? 'Review' : d ? 'Continue' : 'Start';
       return `
           <li class="rm-step is-${state} reveal" id="step-${i + 1}" style="--d:${i}" data-c="${t.slug}"${here ? ' aria-current="step"' : ''}>
             <span class="rm-node" aria-hidden="true">${fin ? ic('check') : i + 1}</span>
-            <article class="rm-card">
-              <div class="rm-top">
-                <div class="rm-title">
-                  <p class="rm-kicker">Step ${i + 1}${here ? '<b>You are here</b>' : ''}${fin ? '<em class="ok">Finished</em>' : ''}${before ? '<em>Optional refresher</em>' : ''}${t.status ? '<em>In progress</em>' : ''}</p>
-                  <h2><a href="?t=${t.slug}">${esc(t.name)}</a></h2>
+            <article class="rm-mod">
+              <div class="rm-mod-head">
+                <a class="rm-art" href="?t=${t.slug}" tabindex="-1" aria-hidden="true">${V.courseArt(t.slug)}</a>
+                <div class="rm-mod-body">
+                  <p class="rm-kicker">Module ${i + 1}${here ? '<b>You are here</b>' : ''}${fin ? '<em class="ok">Completed</em>' : ''}${before ? '<em>Optional refresher</em>' : ''}${t.status ? '<em>In progress</em>' : ''}</p>
+                  <h3><a href="?t=${t.slug}">${esc(t.name)}</a></h3>
                   <p class="ar" dir="rtl" lang="ar">${esc(t.ar)}</p>
+                  <p class="rm-blurb">${esc(t.blurb)}</p>
+                  <ul class="rm-chips">
+                    <li data-level-box hidden>${ic('gauge')}<span data-level="${t.slug}"></span></li>
+                    <li>${ic('notes')}${t.count} notes</li>
+                    <li>${ic('layers')}${plural(tops.length, 'topic')}</li>
+                    ${labs.length ? `<li>${ic('flask')}${plural(labs.length, 'lab')}</li>` : ''}
+                  </ul>
                 </div>
+              </div>
+              <div class="rm-mod-foot">
+                <div class="rm-prog"><span class="pbar"><i style="--w:${p}%"></i></span><small><b>${p}%</b> · ${d} of ${t.count} notes read</small></div>
+                <button class="btn rm-toggle" type="button" aria-expanded="${here}" aria-controls="mod-${i + 1}">${ic('chev', 'i rm-chev')}<span>${here ? 'Hide' : 'Show'} contents</span></button>
                 <a class="btn${here ? ' primary' : ''} rm-go" href="${noteHref(t, next.path)}" title="${esc(nameOf(next))}">${cta}${ic('chev', 'i go-r')}</a>
               </div>
-              <p class="rm-blurb">${esc(t.blurb)}</p>
-              <ul class="cp-facts rm-facts">
-                <li data-level-box hidden>${ic('gauge')}<b data-level="${t.slug}"></b></li>
-                <li>${ic('notes')}<b>${t.count}</b> notes</li>
-                <li>${ic('clock')}<b>~${Math.max(1, Math.round(t.words / 200 / 60))}</b> hours</li>
-                ${labs.length ? `<li>${ic('flask')}<b>${labs.length}</b> ${labs.length === 1 ? 'lab' : 'labs'}</li>` : ''}
-              </ul>
-              <div class="rm-learn"><p class="rm-sub">What you'll learn</p><ul class="cp-topics">${topicsOf(t).slice(0, 7).map((x) => `<li>${esc(x.name.replace(/^[\d.]+\s*-\s*/, ''))}</li>`).join('')}${topicsOf(t).length > 7 ? `<li class="more"><a href="?t=${t.slug}">+${topicsOf(t).length - 7} more</a></li>` : ''}</ul></div>
-              <div class="cp-prog rm-prog"><span class="pbar thin"><i style="--w:${p}%"></i></span><small><b>${d}</b> of ${t.count} notes read · ${p}%</small></div>
-              ${labs.length ? `
-              <div class="rm-labs">
-                <p class="rm-sub">Hands-on practice for this course</p>
-                <ul class="rm-lab-list">${labs.map(labRow).join('')}</ul>
-              </div>` : ''}
+              <div class="rm-mod-list" id="mod-${i + 1}"${here ? '' : ' hidden'}>
+                <ol class="rt-list">${topicRows(t)}${labs.map(labRow).join('')}</ol>
+              </div>
             </article>
           </li>`;
-    };
-    // the journey at a glance: one stop per course, then the interview, each with its progress
-    const journey = () => {
-      const stops = tracks.map((t, i) => {
-        const d = readCount(t), p = Math.round((d / t.count) * 100);
-        return { href: `#step-${i + 1}`, c: t.slug, label: t.name, sub: `${d}/${t.count} notes`, p, done: d >= t.count, here: i === cur, num: i + 1 };
-      });
-      stops.push({ href: '#step-iv', label: 'Interview practice', sub: 'Final step', p: 0, iv: true, here: cur < 0 });
-      return `
-      <nav class="rm-journey reveal" aria-label="The path at a glance">
-        <ol>${stops.map((x) => `
-          <li class="rj-stop${x.done ? ' done' : ''}${x.here ? ' here' : ''}"${x.c ? ` data-c="${x.c}"` : ''}>
-            <a href="${x.href}"${x.here ? ' aria-current="step"' : ''} aria-label="${esc(`${x.label}, ${x.here ? 'you are here' : x.sub}`)}">
-              <span class="rj-dot" style="--p:${x.p}">${x.done ? ic('check') : x.iv ? ic('qa') : x.num}</span>
-              <span class="rj-text"><b>${esc(x.label)}</b><small>${x.here ? 'You are here' : esc(x.sub)}</small></span>
-            </a>
-          </li>`).join('')}
-        </ol>
-        ${(() => { const h = stops.findIndex((x) => x.here); return h >= 0 ? `<p class="rj-cap">You are here: step ${h + 1} of ${stops.length}, <b>${esc(stops[h].label)}</b></p>` : ''; })()}
-      </nav>`;
     };
     let k = tracks.length;
     const extra = [];
     if (loose.length) {
       k += 1;
       extra.push(`
-          <li class="rm-step is-next reveal" style="--d:${k}">
+          <li class="rm-step is-next reveal" id="step-${k}" style="--d:${k}">
             <span class="rm-node" aria-hidden="true">${k}</span>
-            <article class="rm-card">
-              <div class="rm-top"><div class="rm-title"><p class="rm-kicker">Step ${k}</p><h2><a href="labs/">Hands-on labs</a></h2></div><a class="btn rm-go" href="labs/">All labs${ic('chev', 'i go-r')}</a></div>
-              <ul class="rm-lab-list">${loose.map(labRow).join('')}</ul>
+            <article class="rm-mod rm-mod-plain">
+              <div class="rm-mod-body"><p class="rm-kicker">Module ${k}</p><h3><a href="labs/">Hands-on labs</a></h3></div>
+              <ol class="rt-list">${loose.map(labRow).join('')}</ol>
             </article>
           </li>`);
     }
@@ -868,59 +853,110 @@ ${trail([], 'Courses')}
     extra.push(`
           <li class="rm-step rm-iv is-next reveal" id="step-iv" style="--d:${k}">
             <span class="rm-node" aria-hidden="true">${ic('qa')}</span>
-            <article class="rm-card">
-              <div class="rm-top">
-                <div class="rm-title"><p class="rm-kicker">Step ${k} · Final step</p><h2><a href="?interview">Interview practice</a></h2></div>
-                <a class="btn rm-go" href="?interview&amp;mock">Start a mock interview${ic('chev', 'i go-r')}</a>
+            <article class="rm-mod rm-mod-plain">
+              <div class="rm-iv-row">
+                <span class="rm-iv-ico">${ic('qa')}</span>
+                <div class="rm-mod-body">
+                  <p class="rm-kicker">Module ${k} · Final module</p>
+                  <h3><a href="?interview">Interview practice</a></h3>
+                  <p class="rm-blurb">SOC Analyst interview questions with model answers, in Arabic and English. Practise them one by one, then run a mock interview.</p>
+                </div>
               </div>
-              <p class="rm-blurb">SOC Analyst interview questions with model answers, in Arabic and English.</p>
-              <div class="cp-prog rm-prog"><span class="pbar thin"><i id="rm-iv-bar" style="--w:0%"></i></span><small id="rm-iv-n"><b>${ivSeen.size}</b> practised</small></div>
+              <div class="rm-mod-foot">
+                <div class="rm-prog"><span class="pbar"><i id="rm-iv-bar" style="--w:0%"></i></span><small id="rm-iv-n">${ivSeen.size} practised</small></div>
+                <a class="btn" href="?interview">Browse the questions</a>
+                <a class="btn rm-go" href="?interview&amp;mock">Mock interview${ic('chev', 'i go-r')}</a>
+              </div>
             </article>
           </li>`);
+    // the path at a glance: one stop per course, then the interview, each with its progress
+    const stops = tracks.map((t, i) => {
+      const d = readCount(t);
+      return { href: `#step-${i + 1}`, c: t.slug, label: t.name, sub: `${d}/${t.count} notes`, p: Math.round((d / t.count) * 100), done: d >= t.count, here: i === cur, num: i + 1 };
+    });
+    stops.push({ href: '#step-iv', label: 'Interview practice', sub: 'Final module', p: 0, iv: true, here: cur < 0 });
+    const hereStop = stops.findIndex((x) => x.here);
 
     main.innerHTML = `
     <div class="page roadmap-page">
 ${trail([], 'Roadmap')}
-      <header class="cp-head reveal">
-        <div class="cp-text">
-          <h1>Roadmap</h1>
-          <p>From zero to job-ready as a SOC analyst, free: ${tracks.length} courses in reading order, the hands-on labs where they fit, then interview practice. Start where your knowledge ends, and pick up where you stopped.</p>
+      <header class="rp-hero reveal">
+        <div class="rp-top">
+          <div class="rp-main">
+            <p class="rp-eyebrow">${ic('route')}Learning path</p>
+            <h1>SOC Analyst Roadmap</h1>
+            <p class="rp-lead">From zero to job-ready as a SOC analyst, free: ${tracks.length} courses in reading order, the hands-on labs where they fit, then interview practice. Start where your knowledge ends, and pick up where you stopped.</p>
+            <ul class="rp-meta">
+              <li data-level-box hidden>${ic('gauge')}<span data-level-path></span></li>
+              <li>${ic('layers')}${plural(nMods, 'module')}</li>
+              <li>${ic('notes')}${total} notes</li>
+              ${LABS.labs.length ? `<li>${ic('flask')}${plural(LABS.labs.length, 'lab')}</li>` : ''}
+              <li data-iv-count hidden>${ic('qa')}<span></span></li>
+            </ul>
+          </div>
+          <aside class="rp-card" aria-label="Your progress on the path">
+            <div class="rp-ring" style="--p:${pct}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="52" class="fg" pathLength="100"/></svg><span><b>${pct}%</b><small>complete</small></span></div>
+            <ul class="rp-counts">
+              <li><span>Notes read</span><b>${readTotal}<small> / ${total}</small></b></li>
+              ${tAll ? `<li><span>Lab tasks done</span><b>${tDone}<small> / ${tAll}</small></b></li>` : ''}
+            </ul>
+            ${nextNote ? `<a class="btn primary rp-go" href="${noteHref(curT, nextNote.path)}" title="${esc(nameOf(nextNote))}">${readTotal ? 'Continue the path' : 'Start the path'}${ic('chev', 'i go-r')}</a>` : `<a class="btn primary rp-go" href="?interview&amp;mock">Start a mock interview${ic('chev', 'i go-r')}</a>`}
+          </aside>
         </div>
-        <div class="ch-stats cp-stats">
-          <div><b>${tracks.length}</b><span>Courses</span></div>
-          ${LABS.labs.length ? `<div><b>${LABS.labs.length}</b><span>${LABS.labs.length === 1 ? 'Lab' : 'Labs'}</span></div>` : ''}
-          <div><b>~${pathHours}</b><span>Hours in all</span></div>
-          <div class="ring" style="--p:${pct}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16" class="fg"/></svg><span><b>${pct}%</b><small>Path done</small></span></div>
-        </div>
-        ${journey()}
+        <nav class="rm-journey" aria-label="The path at a glance">
+          <ol>${stops.map((x) => `
+            <li class="rj-stop${x.done ? ' done' : ''}${x.here ? ' here' : ''}"${x.c ? ` data-c="${x.c}"` : ''}>
+              <a href="${x.href}"${x.here ? ' aria-current="step"' : ''} aria-label="${esc(`${x.label}, ${x.here ? 'you are here' : x.sub}`)}">
+                <span class="rj-dot" style="--p:${x.p}">${x.done ? ic('check') : x.iv ? ic('qa') : x.num}</span>
+                <span class="rj-text"><b>${esc(x.label)}</b><small>${x.here ? 'You are here' : esc(x.sub)}</small></span>
+              </a>
+            </li>`).join('')}
+          </ol>
+          ${hereStop >= 0 ? `<p class="rj-cap">You are here: module ${hereStop + 1} of ${stops.length}, <b>${esc(stops[hereStop].label)}</b></p>` : ''}
+        </nav>
       </header>
       ${startBox()}
+      <section class="rp-content" aria-labelledby="rpc-h">
+        <div class="rp-content-head reveal"><h2 id="rpc-h">Path content</h2><button class="rp-all" type="button" data-expand-all>Expand all</button></div>
+        <ol class="rm-path" aria-label="Modules of the path">
+          ${tracks.map(mod).join('')}${extra.join('')}
+        </ol>
+      </section>
       <section class="rm-how reveal" aria-labelledby="how-h">
         <h2 id="how-h">How the path works</h2>
         <ol>
           <li><span class="rh-ico">${ic('book')}</span><b>Read the notes in order</b><p>The notes explain each topic with interactive diagrams, in Arabic with English terms or in English only. Mark each note as read when you finish it.</p></li>
-          <li><span class="rh-ico">${ic('flask')}</span><b>Build it in a lab</b><p>Each lab sits after the course it practises. You build it on your own virtual machines, step by step, and tick off every task.</p></li>
+          <li><span class="rh-ico">${ic('flask')}</span><b>Build it in a lab</b><p>Each lab sits in the module it practises. You build it on your own virtual machines, step by step, and tick off every task.</p></li>
           <li><span class="rh-ico">${ic('qa')}</span><b>Prepare for the interview</b><p>Practise SOC Analyst interview questions with model answers, then run a mock interview.</p></li>
-          <li><span class="rh-ico">${ic('check')}</span><b>Track your progress</b><p>This page and the dashboard show how far you are. Back up your progress to keep it or move it to another device.</p></li>
+          <li><span class="rh-ico">${ic('check')}</span><b>Track your progress</b><p>This page shows how far you are in every module. Back up your progress to keep it or move it to another device.</p></li>
         </ol>
       </section>
-      <h2 class="rm-path-h reveal">The path, step by step</h2>
-      <ol class="rm-path" aria-label="The path, step by step">
-        ${tracks.map(step).join('')}${extra.join('')}
-      </ol>
       ${backupBox()}
     </div>`;
     V.enhance(main);
     wireStart(main);
-    // on a narrow screen the journey scrolls sideways: bring "You are here" into view
-    const rj = main.querySelector('.rm-journey'), hereStop = rj && rj.querySelector('.rj-stop.here');
-    if (rj && hereStop && rj.scrollWidth > rj.clientWidth) rj.scrollLeft = hereStop.offsetLeft - (rj.clientWidth - hereStop.offsetWidth) / 2;
-    fillLevels(main);
+    // a module's contents open and close; "Expand all" opens every one (or closes them all)
+    const toggles = [...main.querySelectorAll('.rm-toggle')];
+    const setOpen = (b, o) => { b.setAttribute('aria-expanded', String(o)); b.querySelector('span').textContent = `${o ? 'Hide' : 'Show'} contents`; main.querySelector(`#${b.getAttribute('aria-controls')}`).hidden = !o; };
+    const allBtn = main.querySelector('[data-expand-all]');
+    const syncAll = () => { allBtn.textContent = toggles.every((b) => b.getAttribute('aria-expanded') === 'true') ? 'Collapse all' : 'Expand all'; };
+    toggles.forEach((b) => b.addEventListener('click', () => { setOpen(b, b.getAttribute('aria-expanded') !== 'true'); syncAll(); }));
+    allBtn.addEventListener('click', () => { const o = allBtn.textContent === 'Expand all'; toggles.forEach((b) => setOpen(b, o)); syncAll(); });
+    syncAll();
+    // the path's level: from its first course's level to its last one's
+    loadLessons().then(() => {
+      main.querySelectorAll('[data-level]').forEach((el) => { const lv = courseLevel(trackBy(el.dataset.level)); el.closest('[data-level-box]').hidden = !lv; el.textContent = lv; });
+      const lv = tracks.map(courseLevel).filter(Boolean).flatMap((x) => x.split(' to '));
+      const box = main.querySelector('[data-level-path]');
+      if (box && lv.length) { const a = lv[0], b = lv[lv.length - 1]; box.textContent = a === b ? a : `${a} to ${b}`; box.closest('[data-level-box]').hidden = false; }
+    });
     const ivFill = (n) => {
       const el = main.querySelector('#rm-iv-n'); if (!el) return;
       const d = IV.questions.filter((q) => ivSeen.has(q.id)).length;
-      el.innerHTML = `<b>${d}</b> of ${n} questions practised`;
+      el.innerHTML = `<b>${Math.round((d / n) * 100)}%</b> · ${d} of ${n} questions practised`;
       main.querySelector('#rm-iv-bar').style.setProperty('--w', `${Math.round((d / n) * 100)}%`);
+      const c = main.querySelector('[data-iv-count]');
+      if (c) { c.querySelector('span').textContent = `${n} interview questions`; c.hidden = false; }
     };
     if (IV) ivFill(IV.questions.length); else loadIvCore().then(() => ivFill(IV.questions.length)).catch(() => {});
     if (location.hash) setTimeout(() => scrollToHash(location.hash), 60); else scrollTo(0, 0);
@@ -952,7 +988,7 @@ ${trail([], 'Roadmap')}
         <a class="lab-card reveal" style="--d:${Math.min(k, 6)}" href="labs/${esc(l.slug)}/">
           <span class="lab-card-shot">${l.cover ? `<img src="${esc(l.cover)}" alt="" loading="lazy" decoding="async">` : ''}</span>
           <span class="lab-card-body">
-            <span class="lab-card-meta"><span>${ic('gauge')}${esc(l.difficulty)}</span><span>${ic('clock')}${esc(l.time)}</span></span>
+            <span class="lab-card-meta"><span>${ic('gauge')}${esc(l.difficulty)}</span></span>
             <strong>${esc(l.title)}</strong>
             <span class="lab-card-sum">${esc(l.summary)}</span>
             <span class="lab-card-foot">
@@ -2071,7 +2107,6 @@ ${trail([], '<code>whoami</code>')}
   function renderHome() {
     setTitle('');
     const total = DATA.tracks.reduce((a, t) => a + t.count, 0);
-    const hours = Math.round(DATA.tracks.reduce((a, t) => a + t.words, 0) / 200 / 60);
     const readTotal = DATA.tracks.reduce((a, t) => a + readCount(t), 0);
     const picks = pickList();
     const last = store.get('last', null);
@@ -2111,44 +2146,48 @@ ${trail([], '<code>whoami</code>')}
         ${LABS.labs.length ? `<a class="stat stat-big reveal" style="--d:1" href="labs/"><span class="stat-ico">${ic('flask')}</span><span><small>Hands-on labs</small><b data-count="${LABS.labs.length}">${LABS.labs.length}</b><em>${plural(LABS.labs.reduce((a, l) => a + (l.tasks || 0), 0), 'step-by-step task')} on your own virtual machines</em></span><span class="stat-go">${ic('chev')}</span></a>` : ''}
       </section>
 
-      ${LABS.labs.length ? `
-      <section class="block home-labs" aria-labelledby="labs-h">
-        <div class="section-head reveal"><div><h2 id="labs-h">Hands-on labs</h2><p>Build a real SOC environment on your own virtual machines, step by step, with a screenshot for every result.</p></div><a class="panel-link" href="labs/">${LABS.labs.length > 1 ? `All ${LABS.labs.length} labs` : 'All labs'}${ic('chev')}</a></div>
-        <div class="labs-list">${[...LABS.labs].sort((a, b) => (b.added || '').localeCompare(a.added || '')).slice(0, 2).map((l, k) => labCard(l, k)).join('')}</div>
-      </section>` : ''}
-
       <section class="duo">
         <div class="panel reveal continue">
           <div class="panel-head"><span class="panel-ico">${ic('book')}</span><div><h2>${lastN ? 'Continue where you stopped' : 'Where to begin'}</h2><p>${lastN ? 'Your last note in this browser' : startCourse() ? 'The first note of your starting point' : 'The first note on the path'}</p></div>${lastN ? '' : `<a class="panel-link" href="?roadmap#start">${startCourse() ? 'Change' : 'Not sure? Find your level'}${ic('chev')}</a>`}</div>
           <a class="continue-card" data-c="${next.t.slug}" href="${noteHref(next.t, next.n.path)}">
             <span class="cc-art">${V.courseArt(next.t.slug)}</span>
-            <span class="cc-text"><small>${esc(next.t.name)} / ${esc(next.n.section)}</small><b>${esc(nameOf(next.n))}</b><span>${minutes(next.n.words)} min read</span></span>
+            <span class="cc-text"><small>${esc(next.t.name)} / ${esc(next.n.section)}</small><b>${esc(nameOf(next.n))}</b></span>
             <span class="cc-go">${ic('chev')}</span>
           </a>
           ${(() => { const all = flatNotes(next.t); const k = all.findIndex((x) => x.path === next.n.path); const up = all.slice(k + 1, k + 4); return up.length ? `
           <p class="up-h">Up next in ${esc(next.t.name)}</p>
-          <ol class="up-next" data-c="${next.t.slug}">${up.map((u, j) => `<li><a href="${noteHref(next.t, u.path)}"${isRead(next.t, u.path) ? ' class="read"' : ''}><span class="idx">${String(k + j + 2).padStart(2, '0')}</span><span class="c-title">${esc(nameOf(u))}</span><small>${minutes(u.words || 200)} min</small></a></li>`).join('')}</ol>` : ''; })()}
+          <ol class="up-next" data-c="${next.t.slug}">${up.map((u, j) => `<li><a href="${noteHref(next.t, u.path)}"${isRead(next.t, u.path) ? ' class="read"' : ''}><span class="idx">${String(k + j + 2).padStart(2, '0')}</span><span class="c-title">${esc(nameOf(u))}</span></a></li>`).join('')}</ol>` : ''; })()}
         </div>
-        <div class="panel reveal progress-panel" style="--d:1">
-          <div class="panel-head"><span class="panel-ico">${ic('check')}</span><div><h2>Your progress</h2><p>${readTotal ? `${readTotal} of ${total} notes read` : 'Notes and lab tasks you finish are ticked off here'}</p></div><a class="panel-link" href="?roadmap">Roadmap${ic('chev')}</a></div>
-          <ul class="bars">${DATA.tracks.map((t) => { const d = readCount(t), pct = Math.round((d / t.count) * 100); return `
-            <li><a href="?t=${t.slug}"><span class="bar-top"><span>${esc(t.name)}</span><span>${d}/${t.count}</span></span><span class="pbar"><i style="--w:${pct}%"></i></span></a></li>`; }).join('')}${LABS.labs.length ? (() => { const d = labTasksDone(), a = labTasksAll(); return `
-            <li class="bar-labs"><a href="labs/"><span class="bar-top"><span>${ic('flask')}Hands-on labs</span><span>${d}/${a} tasks</span></span><span class="pbar"><i style="--w:${Math.round((d / Math.max(1, a)) * 100)}%"></i></span></a></li>`; })() : ''}</ul>
-          <p class="fine">Saved in this browser only. <a href="?roadmap#backup">Back it up</a> to keep it or move it to another device.</p>
+        <div class="panel reveal path-panel" style="--d:1">
+          ${(() => {
+            const tr = DATA.tracks, tAll = labTasksAll(), tDone = labTasksDone();
+            const pct = Math.round(((readTotal + tDone) / Math.max(1, total + tAll)) * 100);
+            const si = Math.max(0, tr.findIndex((t) => t.slug === startCourse()));
+            const cur = tr.findIndex((t, i) => i >= si && readCount(t) < t.count);
+            const mods = tr.length + (LABS.labs.some((l) => !labCourse(l)) ? 1 : 0) + 1;
+            const where = cur >= 0 ? `Module ${cur + 1} of ${mods}: <b>${esc(tr[cur].name)}</b>` : `Module ${mods} of ${mods}: <b>Interview practice</b>`;
+            return `
+          <div class="panel-head"><span class="panel-ico">${ic('route')}</span><div><h2>Your path</h2><p>SOC Analyst Roadmap</p></div><a class="panel-link" href="?roadmap">Roadmap${ic('chev')}</a></div>
+          <div class="pp-top">
+            <div class="rp-ring pp-ring" style="--p:${pct}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="52" class="fg" pathLength="100"/></svg><span><b>${pct}%</b><small>complete</small></span></div>
+            <div class="pp-where"><small>You are at</small><p>${where}</p></div>
+          </div>
+          <ul class="rp-counts pp-counts">
+            <li><span>Notes read</span><b>${readTotal}<small> / ${total}</small></b></li>
+            ${tAll ? `<li><span>Lab tasks done</span><b>${tDone}<small> / ${tAll}</small></b></li>` : ''}
+            <li><span>Interview questions practised</span><b id="ivh-n">${ivSeen.size}</b><i id="ivh-bar" hidden></i></li>
+          </ul>
+          <div class="pp-go"><a class="btn primary" href="?roadmap">${ic('route')}Open the roadmap</a><a class="btn" href="?interview&amp;mock">${ic('qa')}Mock interview</a></div>
+          <p class="fine">Saved in this browser only. <a href="?roadmap#backup">Back it up</a> to keep it or move it to another device.</p>`;
+          })()}
         </div>
       </section>
 
-      <section class="panel reveal iv-home" aria-labelledby="ivh-h">
-        <div class="ivh-text">
-          <div class="panel-head"><span class="panel-ico">${ic('qa')}</span><div><h2 id="ivh-h">Interview practice</h2><p>SOC Analyst interview questions with model answers, in Arabic and English.</p></div></div>
-          <div class="ivh-prog"><span class="bar-top"><span>Practised</span><b id="ivh-n">${ivSeen.size}</b></span><span class="pbar"><i id="ivh-bar" style="--w:0%"></i></span>
-            <small id="ivh-rev">${ivReview().size ? `${ivReview().size} marked to review · ` : ''}Saved in this browser only.</small></div>
-        </div>
-        <div class="ivh-go">
-          <a class="btn primary" href="?interview&mock">${ic('qa')}Start a mock interview</a>
-          <a class="btn" href="?interview">Browse the questions${ic('chev', 'i ivh-chev')}</a>
-        </div>
-      </section>
+      ${LABS.labs.length ? `
+      <section class="block home-labs" aria-labelledby="labs-h">
+        <div class="section-head reveal"><div><h2 id="labs-h">Latest labs</h2><p>Build a real SOC environment on your own virtual machines, step by step, with a screenshot for every result.</p></div><a class="panel-link" href="labs/">${LABS.labs.length > 1 ? `All ${LABS.labs.length} labs` : 'All labs'}${ic('chev')}</a></div>
+        <div class="labs-list">${[...LABS.labs].sort((a, b) => (b.added || '').localeCompare(a.added || '')).slice(0, 2).map((l, k) => labCard(l, k)).join('')}</div>
+      </section>` : ''}
 
       <section class="block" aria-labelledby="picks-h">
         <div class="section-head reveal"><div><h2 id="picks-h">Essential reading</h2><p>Eight notes every SOC analyst should know, from all four courses.</p></div><a class="panel-link" href="?courses">All ${total} notes${ic('chev')}</a></div>
@@ -2158,7 +2197,6 @@ ${trail([], '<code>whoami</code>')}
             <span class="pick-course">${esc(p.track.name)}</span>
             <strong>${esc(nameOf(p.note))}</strong>
             <span class="pick-hook">${esc(p.hook)}</span>
-            <span class="pick-time">${minutes(p.note.words)} min read</span>
           </a>`).join('')}
         </div>
       </section>
@@ -2184,7 +2222,7 @@ ${trail([], '<code>whoami</code>')}
     </div>`;
     V.enhance(main);
     // the practice card's total comes from the questions file, fetched after the page is drawn
-    const ivFill = (n) => { const el = main.querySelector('#ivh-n'); if (!el) return; const d = IV.questions.filter((q) => ivSeen.has(q.id)).length; el.textContent = `${d} of ${n}`; main.querySelector('#ivh-bar').style.setProperty('--w', `${Math.round((d / n) * 100)}%`); };
+    const ivFill = (n) => { const el = main.querySelector('#ivh-n'); if (!el) return; const d = IV.questions.filter((q) => ivSeen.has(q.id)).length; el.innerHTML = `${d}<small> / ${n}</small>`; main.querySelector('#ivh-bar').style.setProperty('--w', `${Math.round((d / n) * 100)}%`); };
     if (IV) ivFill(IV.questions.length);
     else loadIvCore().then(() => ivFill(IV.questions.length)).catch(() => {});
     if (location.hash) setTimeout(() => scrollToHash(location.hash), 50); else scrollTo(0, 0);
@@ -2295,7 +2333,6 @@ ${trail([], '<code>whoami</code>')}
     [/framework|mitre|kill|defen|control|security/i, 'shield'],
   ];
   const topicIcon = (name) => (TOPIC_ICONS.find(([re]) => re.test(name)) || [0, 'layers'])[1];
-  const fmtMin = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ''}` : `${m} min`).trim();
   const SHOW = 6;
   // a course with only a couple of big folders is split one level deeper, so each topic stays readable
   function topicsOf(t) {
@@ -2317,7 +2354,6 @@ ${trail([], '<code>whoami</code>')}
     setTitle(t.name);
     const d = readCount(t);
     const pct = Math.round((d / t.count) * 100);
-    const secMin = (s) => s.notes.reduce((a, n) => a + minutes(n.words || 200), 0);
     const topics = topicsOf(t);
     main.innerHTML = `
     <div class="page course-page" data-c="${t.slug}">
@@ -2330,7 +2366,6 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
           <div class="ch-stats">
             <div><b data-count="${t.count}">${t.count}</b><span>Notes</span></div>
             <div><b data-count="${topics.length}">${topics.length}</b><span>Topics</span></div>
-            <div><b data-count="${Math.round(t.words / 200 / 60)}">${Math.round(t.words / 200 / 60)}</b><span>Hours of reading</span></div>
           </div>
           ${(() => {
             const i = DATA.tracks.indexOf(t), prev = DATA.tracks[i - 1], nxt = DATA.tracks[i + 1], labs = labsOf(t);
@@ -2340,7 +2375,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
             <div><dt>${ic('book')}Before this course</dt><dd>${prev ? crumb(prev) : 'None, the path starts here'}</dd></div>
             <div><dt>${ic('chev', 'i cg-next')}After this course</dt><dd>${nxt ? crumb(nxt) : '<a href="?interview">Interview practice</a>'}</dd></div>
             ${labs.length ? `<div><dt>${ic('flask')}Hands-on ${labs.length === 1 ? 'lab' : 'labs'}</dt><dd>${labs.map((l) => `<a href="labs/${esc(l.slug)}/">${esc(l.title)}</a>`).join('<br>')}</dd></div>` : ''}
-            <div><dt>${ic('route')}On the roadmap</dt><dd><a href="?roadmap">Step ${i + 1} of ${DATA.tracks.length + (LABS.labs.some((l) => !labCourse(l)) ? 2 : 1)}</a></dd></div>
+            <div><dt>${ic('route')}On the roadmap</dt><dd><a href="?roadmap#step-${i + 1}">Module ${i + 1} of ${DATA.tracks.length + (LABS.labs.some((l) => !labCourse(l)) ? 2 : 1)}</a></dd></div>
           </dl>`;
           })()}
           ${(() => {
@@ -2374,14 +2409,13 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
           <section class="topic reveal" id="topic-${i}" style="--d:${i % 2}">
             <header class="topic-head">
               <span class="topic-ico">${ic(topicIcon(s.name))}</span>
-              <div class="topic-title"><h2>${esc(s.name)}</h2><p>${s.notes.length} notes · ${fmtMin(secMin(s))}</p></div>
+              <div class="topic-title"><h2>${esc(s.name)}</h2><p>${plural(s.notes.length, 'note')}</p></div>
               <div class="topic-prog"><span>${done}/${s.notes.length}</span><span class="pbar thin"><i style="--w:${Math.round((done / s.notes.length) * 100)}%"></i></span></div>
             </header>
             <ol class="topic-list">${s.notes.map((n, k) => `
               <li${k >= SHOW ? ' class="more" hidden' : ''}><a href="${noteHref(t, n.path)}" class="${isRead(t, n.path) ? 'read' : ''}" data-hay="${esc([n.title, ...n.sub, s.name].join(' ').toLowerCase())}">
                 <span class="idx">${isRead(t, n.path) ? ic('check', 'tick') : String(k + 1).padStart(2, '0')}</span>
                 <span class="c-title">${n.tagSub.length ? `<span class="tag">${esc(n.tagSub.join(' / '))}</span>` : ''}${esc(n.title)}${starMark(t, n.path)}</span>
-                <small>${minutes(n.words || 200)} min</small>
                 <span class="go" aria-hidden="true">${ic('chev')}</span>
               </a></li>`).join('')}
             </ol>
@@ -2817,7 +2851,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
           })()}
           <h1 dir="auto">${esc(nameOf(n))}</h1>
           <div class="meta">
-            <span id="read-chip" class="read-chip${read ? ' done' : ''}" data-min="${minutes(n.words || 200)} min read">${read ? 'Read' : `${minutes(n.words || 200)} min read`}</span>
+            <span id="read-chip" class="read-chip done"${read ? '' : ' hidden'}>Read</span>
             ${starBtn({ kind: 'note', t: t.slug, n: path, title: nameOf(n) }, 'star-note', true)}
             <span>Note ${i + 1} of ${all.length}</span>
             ${n.updated ? `<span class="upd" title="Last changed on ${fmtDate(n.updated)}">Updated <time datetime="${n.updated}">${fmtDate(n.updated)}</time></span>` : ''}
@@ -2841,7 +2875,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
           if (!rel.length) return '';
           return `<section class="related" aria-labelledby="rel-h" dir="ltr">
           <h2 id="rel-h">More in ${esc(top.name)}</h2>
-          <div class="rel-grid">${rel.map((m) => `<a class="rel${isRead(t, m.path) ? ' read' : ''}" href="${noteHref(t, m.path)}"><span class="rel-ico">${isRead(t, m.path) ? ic('check') : ic('notes')}</span><b dir="auto">${esc(nameOf(m))}</b><small>${minutes(m.words || 200)} min${isRead(t, m.path) ? ' · Read' : ''}</small></a>`).join('')}</div>
+          <div class="rel-grid">${rel.map((m) => `<a class="rel${isRead(t, m.path) ? ' read' : ''}" href="${noteHref(t, m.path)}"><span class="rel-ico">${isRead(t, m.path) ? ic('check') : ic('notes')}</span><b dir="auto">${esc(nameOf(m))}</b><small>${isRead(t, m.path) ? 'Read' : esc(top.name)}</small></a>`).join('')}</div>
         </section>`;
         })()}
       </article>
