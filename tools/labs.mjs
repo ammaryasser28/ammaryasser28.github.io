@@ -249,7 +249,7 @@ function article(lab, cat, L, all) {
       </nav>`;
   const facts = [
     ['gauge', 'Difficulty', esc(lab.difficulty)],
-    ['layers', 'Tasks', `${tasks.length} tasks in ${L.parts.length} parts`],
+    ['layers', 'Stages', [...new Set(L.parts.map((p) => (KINDS[p.kind] || KINDS.build).label))].join(', ')],
     ...(lab.mitre && lab.mitre.length ? [['target', 'MITRE ATT&amp;CK', lab.mitre.map((m) => `<a href="https://attack.mitre.org/techniques/${esc(m.id.replace('.', '/'))}/" target="_blank" rel="noopener">${esc(m.id)}</a> ${esc(m.name)}`).join(', ')]] : []),
   ];
   const related = (lab.related || []).length ? `
@@ -270,7 +270,6 @@ function article(lab, cat, L, all) {
         <li class="tr-here" aria-current="page"><span>${esc(lab.title)}</span></li>
       </ol></nav>
       <header class="lab-hero" id="top">
-        <p class="lab-eyebrow">${ic(cat.icon)}<span>${esc(cat.name)}</span></p>
         <h1>${esc(lab.title)}</h1>
         <p class="lab-sum">${esc(lab.summary)}</p>
         <dl class="lab-facts">${facts.map(([i, k, v]) => `<div>${ic(i)}<dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
