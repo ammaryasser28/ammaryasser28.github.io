@@ -874,18 +874,28 @@ ${trail([], 'Labs')}
     // the outline follows the reader: the task on screen is highlighted
     const links = new Map([...toc.querySelectorAll('a[href^="#"]')].map((a) => [a.getAttribute('href').slice(1), a]));
     const targets = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean);
-    if ('IntersectionObserver' in window && targets.length) {
-      let cur = null;
-      const io = new IntersectionObserver(() => {
-        if (!art.isConnected) return io.disconnect();
+    if (targets.length) {
+      let cur = null, raf = 0;
+      const spy = () => {
+        raf = 0;
+        if (!art.isConnected) return removeEventListener('scroll', onScroll);
         let pick = null;
         for (const el of targets) { if (el.getBoundingClientRect().top <= 140) pick = el; }
         const a = pick && links.get(pick.id);
         if (a === cur) return;
         if (cur) cur.classList.remove('on');
-        cur = a; if (a) a.classList.add('on');
-      }, { rootMargin: '-120px 0px -55% 0px', threshold: [0, 1] });
-      targets.forEach((el) => io.observe(el));
+        cur = a;
+        if (!a) return;
+        a.classList.add('on');
+        // keep the highlighted line inside the outline's own scroll box
+        if (!toc.classList.contains('folded') || !matchMedia('(max-width: 1100px)').matches) {
+          const tr = toc.getBoundingClientRect(), r = a.getBoundingClientRect();
+          if (r.top < tr.top + 60 || r.bottom > tr.bottom - 20) toc.scrollTop += r.top - tr.top - tr.height / 3;
+        }
+      };
+      const onScroll = () => { if (!raf) raf = requestAnimationFrame(spy); };
+      addEventListener('scroll', onScroll, { passive: true });
+      setTimeout(spy, 400);
     }
     // screenshots open full size, with the caption, and the arrows (or a swipe) go through all of them
     const figs = [...art.querySelectorAll('.lab-fig')];
