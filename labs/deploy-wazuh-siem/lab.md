@@ -24,8 +24,8 @@ You are a SOC analyst setting up a new monitoring environment. Before you can de
 
 | Machine | OS | Role |
 |---|---|---|
-| Wazuh Server | Ubuntu 22.04 | Runs Wazuh: manager, indexer and dashboard |
-| Victim | Ubuntu 22.04 | DVWA web app and the Wazuh agent: the monitored host |
+| Wazuh Server | Ubuntu 22.04 LTS or newer | Runs Wazuh: manager, indexer and dashboard |
+| Victim | Ubuntu 22.04 LTS or newer | DVWA web app and the Wazuh agent: the monitored host |
 | Kali | Kali Linux | Attacker: sends the test traffic at the end |
 
 ```topology
@@ -36,6 +36,8 @@ Wazuh Server | Manager · Indexer · Dashboard | siem
 Kali -> Victim : web requests
 Victim -> Wazuh Server : logs via the agent
 ```
+
+The screenshots in this lab were taken on Ubuntu 26.04 LTS with Wazuh 4.14.
 
 VMware's NAT gives each VM an IP address automatically, so yours will differ from the example plan below. **Write down the real IPs** you get in Task 2.
 
@@ -244,6 +246,10 @@ The config file exists at `/var/www/html/dvwa/config/config.inc.php` and the `dv
 **Verify**
 
 Open the **SQL Injection** page from the left menu.
+
+**Expected result**
+
+The SQL Injection page opens with its **User ID** box, and the bottom of the left menu shows **Security Level: low**. DVWA is installed, you are logged in, and it is set up as a deliberately vulnerable target.
 
 # Part 4: Install and connect the Wazuh agent {build}
 
