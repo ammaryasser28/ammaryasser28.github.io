@@ -890,7 +890,7 @@ ${trail([], 'Roadmap')}
           <div><b>${tracks.length}</b><span>Courses</span></div>
           ${LABS.labs.length ? `<div><b>${LABS.labs.length}</b><span>${LABS.labs.length === 1 ? 'Lab' : 'Labs'}</span></div>` : ''}
           <div><b>~${pathHours}</b><span>Hours in all</span></div>
-          <div class="ring" style="--p:${pct}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16" class="fg"/></svg><span><b>${pct}%</b><small>of the path done</small></span></div>
+          <div class="ring" style="--p:${pct}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16" class="fg"/></svg><span><b>${pct}%</b><small>Path done</small></span></div>
         </div>
         ${journey()}
       </header>
