@@ -182,7 +182,7 @@
   const narrow = matchMedia('(max-width: 600px)');
   function searchHint() {
     const q = document.getElementById('q');
-    if (q && INDEX) q.placeholder = narrow.matches ? 'Search' : `Search ${INDEX.length} notes: Kerberos, DNS tunneling, 4624`;
+    if (q && INDEX) q.placeholder = narrow.matches ? 'Search' : `Search ${INDEX.length} notes${LABS.labs.length ? ' and labs' : ''}: Kerberos, Wazuh, 4624`;
   }
   narrow.addEventListener('change', searchHint);
   function buildIndex() {
@@ -624,6 +624,26 @@ ${trail([], 'Courses')}
           </li>`; }).join('')}
         </ul>`;
   let starFilter = '';
+  // one lab as a card: cover, difficulty and time, summary, tasks, progress in this browser, tools
+  function labCard(l, k) {
+    const done = labDone(l.slug).size, pct = l.tasks ? Math.round((done / l.tasks) * 100) : 0;
+    return `
+        <a class="lab-card reveal" style="--d:${Math.min(k, 6)}" href="labs/${esc(l.slug)}/">
+          <span class="lab-card-shot">${l.cover ? `<img src="${esc(l.cover)}" alt="" loading="lazy" decoding="async">` : ''}</span>
+          <span class="lab-card-body">
+            <span class="lab-card-meta"><span>${ic('gauge')}${esc(l.difficulty)}</span><span>${ic('clock')}${esc(l.time)}</span></span>
+            <strong>${esc(l.title)}</strong>
+            <span class="lab-card-sum">${esc(l.summary)}</span>
+            <span class="lab-card-foot">
+              <span>${ic('layers')}${plural(l.tasks, 'task')}</span>
+              ${done ? `<span class="lab-card-prog" title="${done} of ${l.tasks} tasks done in this browser"><i style="width:${pct}%"></i></span><span class="lab-card-pct">${pct}%</span>` : ''}
+            </span>
+            <span class="lab-card-tools">${(l.tools || []).map((x) => `<span>${esc(x)}</span>`).join('')}</span>
+          </span>
+          <span class="lab-card-go" aria-hidden="true">${ic('arrow')}</span>
+        </a>`;
+  }
+
   /* ---------- what's new: the newest notes and the latest edits, from the course repos' history ---------- */
   function renderNew() {
     setTitle("What's new");
@@ -650,9 +670,17 @@ ${trail([], "What's new")}
         </div>
         <div class="ch-stats cp-stats">
           <div><b data-count="${all.length}">${all.length}</b><span>Notes</span></div>
+          ${LABS.labs.length ? `<div><b data-count="${LABS.labs.length}">${LABS.labs.length}</b><span>${LABS.labs.length === 1 ? 'Lab' : 'Labs'}</span></div>` : ''}
           ${last ? `<div><b class="wn-last">${fmtDate(last)}</b><span>Last update</span></div>` : ''}
         </div>
       </header>
+      ${LABS.labs.length ? `
+      <section class="wn-sec"><h2 class="reveal">${ic('flask')}New labs</h2><ul class="wn-list">${[...LABS.labs].sort((a, b) => (b.added || '').localeCompare(a.added || '')).map((l, k) => `
+        <li class="reveal" style="--d:${Math.min(k, 8)}"><a class="wn-row" href="labs/${esc(l.slug)}/">
+          ${l.added ? `<time datetime="${esc(l.added)}">${fmtDate(l.added)}</time>` : '<span></span>'}
+          <span class="wn-text"><b>${esc(l.title)}</b><small>Lab · ${esc((LABS.categories.find((c) => c.id === l.category) || {}).name || 'Labs')} · ${plural(l.tasks, 'task')}</small></span>
+          ${ic('chev', 'i wn-go')}
+        </a></li>`).join('')}</ul></section>` : ''}
       ${dated.length ? `
       <section class="wn-sec"><h2 class="reveal">${ic('spark')}Newest notes</h2><ul class="wn-list">${added.map((x, k) => row(x, x.n.added || x.n.updated, k)).join('')}</ul></section>
       ${edited.length ? `<section class="wn-sec"><h2 class="reveal">${ic('pen')}Recently updated</h2><ul class="wn-list">${edited.map((x, k) => row(x, x.n.updated, k)).join('')}</ul></section>` : ''}` : `
@@ -726,24 +754,7 @@ ${trail([{ href: '?writeups', label: 'Write-ups' }], esc(w.title))}
     const cats = LABS.categories.filter((c) => LABS.labs.some((l) => l.category === c.id));
     if (labFilter && !cats.some((c) => c.id === labFilter)) labFilter = '';
     const total = (k) => LABS.labs.reduce((a, l) => a + (l[k] || 0), 0);
-    const card = (l, k) => {
-      const done = labDone(l.slug).size, pct = l.tasks ? Math.round((done / l.tasks) * 100) : 0;
-      return `
-          <a class="lab-card reveal" style="--d:${Math.min(k, 6)}" href="labs/${esc(l.slug)}/">
-            <span class="lab-card-shot">${l.cover ? `<img src="${esc(l.cover)}" alt="" loading="lazy" decoding="async">` : ''}</span>
-            <span class="lab-card-body">
-              <span class="lab-card-meta"><span>${ic('gauge')}${esc(l.difficulty)}</span><span>${ic('clock')}${esc(l.time)}</span></span>
-              <strong>${esc(l.title)}</strong>
-              <span class="lab-card-sum">${esc(l.summary)}</span>
-              <span class="lab-card-foot">
-                <span>${ic('layers')}${plural(l.tasks, 'task')}</span>
-                ${done ? `<span class="lab-card-prog" title="${done} of ${l.tasks} tasks done in this browser"><i style="width:${pct}%"></i></span><span class="lab-card-pct">${pct}%</span>` : ''}
-              </span>
-              <span class="lab-card-tools">${(l.tools || []).map((x) => `<span>${esc(x)}</span>`).join('')}</span>
-            </span>
-            <span class="lab-card-go" aria-hidden="true">${ic('arrow')}</span>
-          </a>`;
-    };
+    const card = labCard;
     main.innerHTML = `
     <div class="page labs-page">
 ${trail([], 'Labs')}
@@ -1742,9 +1753,10 @@ ${trail([], '<code>whoami</code>')}
             <h1>Bn Yasser</h1>
             <p class="role">SOC Analyst &amp; Cybersecurity Instructor</p>
             <p class="tagline">Documenting everything I learn in blue team, so others can learn it faster.</p>
-            <p class="bio">${total} notes across four security courses, from networking basics to SANS SEC450, each with interactive diagrams and a full English version.</p>
+            <p class="bio">${total} notes across four security courses, from networking basics to SANS SEC450, each with interactive diagrams and a full English version${LABS.labs.length ? ', plus step-by-step hands-on labs you build on your own virtual machines' : ''}.</p>
             <div class="actions">
               <a class="btn primary" href="?courses">${ic('layers')}Browse the courses</a>
+              ${LABS.labs.length ? `<a class="btn" href="labs/">${ic('flask')}Hands-on labs</a>` : ''}
               <a class="btn btn-who" href="whoami/" title="About the author">${ic('term')}<code>whoami</code></a>
             </div>
           </div>
@@ -1755,10 +1767,16 @@ ${trail([], '<code>whoami</code>')}
         </div>
       </section>
 
-      <section class="stat-row" aria-label="Site at a glance">
-        ${[['notes', 'Notes', total], ['layers', 'Courses', DATA.tracks.length], ['diagram', 'Diagrams', DIAGRAMS], ['clock', 'Hours of reading', hours]].map(([i, l, v], k) => `
-          <${i === 'layers' ? 'a href="?courses"' : 'div'} class="stat reveal" style="--d:${k}"><span class="stat-ico">${ic(i)}</span><span><small>${l}</small><b data-count="${v}">${v}</b></span>${i === 'layers' ? `<span class="stat-go">${ic('chev')}</span>` : ''}</${i === 'layers' ? 'a' : 'div'}>`).join('')}
+      <section class="stat-row two" aria-label="What the site holds">
+        <a class="stat stat-big reveal" href="?courses"><span class="stat-ico">${ic('layers')}</span><span><small>Courses</small><b data-count="${DATA.tracks.length}">${DATA.tracks.length}</b><em>${total} notes, from networking basics to SANS SEC450</em></span><span class="stat-go">${ic('chev')}</span></a>
+        ${LABS.labs.length ? `<a class="stat stat-big reveal" style="--d:1" href="labs/"><span class="stat-ico">${ic('flask')}</span><span><small>Hands-on labs</small><b data-count="${LABS.labs.length}">${LABS.labs.length}</b><em>${plural(LABS.labs.reduce((a, l) => a + (l.tasks || 0), 0), 'step-by-step task')} on your own virtual machines</em></span><span class="stat-go">${ic('chev')}</span></a>` : ''}
       </section>
+
+      ${LABS.labs.length ? `
+      <section class="block home-labs" aria-labelledby="labs-h">
+        <div class="section-head reveal"><div><h2 id="labs-h">Hands-on labs</h2><p>Build a real SOC environment on your own virtual machines, step by step, with a screenshot for every result.</p></div><a class="panel-link" href="labs/">${LABS.labs.length > 1 ? `All ${LABS.labs.length} labs` : 'All labs'}${ic('chev')}</a></div>
+        <div class="labs-list">${[...LABS.labs].sort((a, b) => (b.added || '').localeCompare(a.added || '')).slice(0, 2).map((l, k) => labCard(l, k)).join('')}</div>
+      </section>` : ''}
 
       <section class="duo">
         <div class="panel reveal continue">
@@ -1838,14 +1856,12 @@ ${trail([], '<code>whoami</code>')}
     const input = document.getElementById('q');
     const list = document.getElementById('results');
     let hits = [], sel = -1;
+    // every searched word highlighted in one pass, so a short word ("a") never matches inside an earlier <mark>
     const mark = (text, words) => {
-      let out = esc(text);
-      words.forEach((w) => {
-        if (!w) return;
-        const re = new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;')})`, 'ig');
-        out = out.replace(re, '<mark>$1</mark>');
-      });
-      return out;
+      const ws = words.filter(Boolean).sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      if (!ws.length) return esc(text);
+      const re = new RegExp(`(${ws.join('|')})`, 'ig');
+      return String(text).split(re).map((part, i) => (i % 2 ? `<mark>${esc(part)}</mark>` : esc(part))).join('');
     };
     const draw = () => {
       const q = input.value.trim().toLowerCase();
@@ -1866,6 +1882,18 @@ ${trail([], '<code>whoami</code>')}
         const score = (x.note.title.toLowerCase().includes(q) ? 4 : 0) + (inTitle ? 2 : 0) + (head >= 0 && hs[head].toLowerCase().includes(q) ? 1 : 0);
         return { ...x, hs, head, href, score };
       }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 8);
+      // labs: a lab matches on its title, summary, tools, category or one of its task titles; a task match opens that task
+      const labHits = LABS.labs.map((l) => {
+        const cat = (LABS.categories.find((c) => c.id === l.category) || {}).name || '';
+        const hay = [l.title, l.summary, cat, ...(l.tools || []), 'lab'].join(' ').toLowerCase();
+        const steps = l.steps || [];
+        const all = `${hay} ${steps.join(' ').toLowerCase()}`;
+        if (!words.every((w) => all.includes(w))) return null;
+        let step = -1;
+        if (!words.every((w) => hay.includes(w))) { let best = 0; steps.forEach((t, i) => { const c = words.filter((w) => t.toLowerCase().includes(w)).length; if (c > best) { best = c; step = i; } }); }
+        return { lab: l, cat, step, href: `labs/${l.slug}/${step >= 0 ? `#task-${step + 1}` : ''}`, score: l.title.toLowerCase().includes(q) ? 5 : 3 };
+      }).filter(Boolean);
+      if (labHits.length) hits = [...labHits.filter((h) => h.score >= 5), ...hits.filter((h) => h.score >= 4), ...labHits.filter((h) => h.score < 5), ...hits.filter((h) => h.score < 4)].slice(0, 8);
       // interview questions whose question matches, in the language on screen (loaded on the first search)
       if (IV && IV.has[ivLang()]) {
         const qh = IV.questions.filter((x) => { const L = x[ivLang()]; if (!L) return false; const t = L.q.toLowerCase(); return words.every((w) => t.includes(w)); }).slice(0, 4);
@@ -1875,9 +1903,12 @@ ${trail([], '<code>whoami</code>')}
       }
       sel = hits.length ? 0 : -1;
       list.innerHTML = hits.length
-        ? hits.map((h, i) => h.iq ? `<li role="option" id="r${i}" aria-selected="${i === sel}"${i && !hits[i - 1].iq ? ' class="r-first-iq"' : ''}><a href="${h.href}">
+        ? hits.map((h, i) => h.lab ? `<li role="none"><a href="${h.href}" tabindex="-1" role="option" id="r${i}" aria-selected="${i === sel}">
+            <span class="r-title"><span class="r-iq r-lab">${ic('flask')}</span><span>${mark(h.lab.title, words)}</span></span>
+            ${h.step >= 0 ? `<span class="r-head">Task ${h.step + 1}: ${mark(h.lab.steps[h.step], words)}</span>` : ''}
+            <small>Lab · ${esc(h.cat)} · ${esc(h.lab.difficulty)}</small></a></li>` : h.iq ? `<li role="none"${i && !hits[i - 1].iq ? ' class="r-first-iq"' : ''}><a href="${h.href}" tabindex="-1" role="option" id="r${i}" aria-selected="${i === sel}">
             <span class="r-title"><span class="r-iq">${ic('qa')}</span><span${ivLang() === 'ar' ? ' dir="rtl" lang="ar"' : ''}>${mark(h.iq[ivLang()].q.replace(/`/g, ''), words)}</span></span>
-            <small>Interview question · ${esc((IV.topics.find((x) => x.id === h.iq.topic) || {}).en || '')} · ${esc(h.iq.level)}</small></a></li>` : `<li role="option" id="r${i}" aria-selected="${i === sel}"><a href="${h.href}">
+            <small>Interview question · ${esc((IV.topics.find((x) => x.id === h.iq.topic) || {}).en || '')} · ${esc(h.iq.level)}</small></a></li>` : `<li role="none"><a href="${h.href}" tabindex="-1" role="option" id="r${i}" aria-selected="${i === sel}">
             <span class="r-title"><span>${mark(h.note.title, words)}</span>${starMark(h.track, h.note.path)}${isRead(h.track, h.note.path) ? `<span class="r-read">${ic('check')}</span>` : ''}</span>
             ${h.head >= 0 ? `<span class="r-head">${mark(h.hs[h.head], words)}</span>` : ''}
             <small>${esc(h.track.name)} / ${esc(h.note.section)}</small></a></li>`).join('')
@@ -1889,7 +1920,7 @@ ${trail([], '<code>whoami</code>')}
     const move = (d) => {
       if (!hits.length) return;
       sel = (sel + d + hits.length) % hits.length;
-      [...list.children].forEach((li, i) => li.setAttribute('aria-selected', i === sel));
+      list.querySelectorAll('[role="option"]').forEach((o, i) => o.setAttribute('aria-selected', i === sel));
       input.setAttribute('aria-activedescendant', `r${sel}`);
     };
     input.addEventListener('input', draw);

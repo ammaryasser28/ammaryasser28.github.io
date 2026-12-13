@@ -367,7 +367,7 @@ const ogCard = (cat, title) => `<!doctype html><html><head><meta charset="utf-8"
     }];
     const html = withHead(headOf({ title: `${lab.title} | Labs | Bn Yasser`, desc, url, img, alt: `${lab.title}, a hands-on lab on Blue Team Notes`, ld }), `\n    <div class="page lab-page">${article(lab, cat, L, data.labs)}\n    </div>`);
     fs.writeFileSync(path.join(ROOT, 'labs', lab.slug, 'index.html'), html);
-    index.push({ ...lab, parts: L.parts.length, tasks: tasks.length, figures: L.figures.length, cover: fs.existsSync(path.join(ROOT, 'labs', lab.slug, 'img/cover.webp')) ? `labs/${lab.slug}/img/cover.webp` : '' });
+    index.push({ ...lab, parts: L.parts.length, tasks: tasks.length, steps: tasks.map((t) => t.title), figures: L.figures.length, cover: fs.existsSync(path.join(ROOT, 'labs', lab.slug, 'img/cover.webp')) ? `labs/${lab.slug}/img/cover.webp` : '' });
     const sig = crypto.createHash('sha1').update(JSON.stringify([OG_VERSION, cat.name, lab.title])).digest('hex').slice(0, 12);
     if (OG && (ogDone[lab.slug] !== sig || !fs.existsSync(ogFile))) jobs.push({ cat, title: lab.title, file: ogFile, k: lab.slug, sig });
   }
