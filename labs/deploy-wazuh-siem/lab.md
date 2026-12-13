@@ -71,6 +71,8 @@ All three adapters are set to **NAT** (VMnet8 by default).
 
 The three VMs share one NAT network: they can reach each other **and** the internet. That internet access is what lets you install Wazuh, DVWA and the agent, while NAT still keeps the vulnerable DVWA unreachable from the outside internet.
 
+![The Kali VM in VMware with its Network Adapter set to NAT. The Victim and the Wazuh Server get the same setting.](img/wazuh-01.webp)
+
 ### Task 2: Record each VM's IP and test connectivity
 
 **What to do**
