@@ -270,7 +270,6 @@ function article(lab, cat, L, all) {
         <li class="tr-here" aria-current="page"><span>${esc(lab.title)}</span></li>
       </ol></nav>
       <header class="lab-hero" id="top">
-        <p class="lab-eyebrow">${ic(cat.icon)}<span>${esc(cat.name)}</span></p>
         <h1>${esc(lab.title)}</h1>
         <p class="lab-sum">${esc(lab.summary)}</p>
         <dl class="lab-facts">${facts.map(([i, k, v]) => `<div>${ic(i)}<dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
