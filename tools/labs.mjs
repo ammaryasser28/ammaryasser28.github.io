@@ -47,6 +47,7 @@ const I = {
   gauge: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4-5"/>',
   image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>',
   server: '<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.2M8 16.5h.2"/>',
+  route: '<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/>',
   flask: '<path d="M9 3h6M10 3v6.2L4.8 18.4A1.7 1.7 0 0 0 6.300 21h11.4a1.7 1.7 0 0 0 1.5-2.600L14 9.200V3"/><path d="M7.3 15h9.4"/>',
 };
 const ic = (name, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[name] || I.notes}</svg>`;
@@ -249,7 +250,10 @@ function article(lab, cat, L, all) {
       </nav>`;
   const facts = [
     ['gauge', 'Difficulty', esc(lab.difficulty)],
-    ['layers', 'Stages', [...new Set(L.parts.map((p) => (KINDS[p.kind] || KINDS.build).label))].join(', ')],
+    ['route', 'On the path', `<a href="labs/#${esc(cat.id)}">Stage ${cat.stage} · ${esc(cat.name)}</a>`],
+    ['shield', 'SIEM', esc(lab.siem)],
+    ['flask', 'Lab type', esc(lab.type)],
+    ['layers', 'Phases', [...new Set(L.parts.map((p) => (KINDS[p.kind] || KINDS.build).label))].join(', ')],
     ...(lab.mitre && lab.mitre.length ? [['target', 'MITRE ATT&amp;CK', lab.mitre.map((m) => `<a href="https://attack.mitre.org/techniques/${esc(m.id.replace('.', '/'))}/" target="_blank" rel="noopener">${esc(m.id)}</a> ${esc(m.name)}`).join(', ')]] : []),
   ];
   const related = (lab.related || []).length ? `
@@ -266,7 +270,7 @@ function article(lab, cat, L, all) {
       <nav class="trail" aria-label="You are here" dir="ltr"><ol>
         <li><a class="tr-home" href="./" aria-label="Dashboard" title="Dashboard"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg></a></li>
         <li><a class="tr-chip" href="labs/"><span>Labs</span></a></li>
-        <li><a class="tr-chip" href="labs/#${esc(cat.id)}"><span>${esc(cat.name)}</span></a></li>
+        <li><a class="tr-chip" href="labs/#${esc(cat.id)}"><span>Stage ${cat.stage} · ${esc(cat.name)}</span></a></li>
         <li class="tr-here" aria-current="page"><span>${esc(lab.title)}</span></li>
       </ol></nav>
       <header class="lab-hero" id="top">
@@ -292,7 +296,23 @@ function article(lab, cat, L, all) {
 // ---------- the pages ----------
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/labs.json'), 'utf8'));
 const shell = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const catBy = new Map(data.categories.map((c) => [c.id, c]));
+// the path: 7 stages in order; stage 3 holds three tracks that run side by side. Every stage without tracks,
+// and every track, is a section a lab belongs to (its "stage" in data/labs.json).
+const sections = data.stages.flatMap((st) => (st.tracks
+  ? st.tracks.map((t) => ({ ...t, stage: st.n, stageName: st.name, level: st.level, track: true }))
+  : [{ id: st.id, name: st.name, icon: st.icon, blurb: st.blurb, stage: st.n, stageName: st.name, level: st.level }]));
+const catBy = new Map(sections.map((c) => [c.id, c]));
+const SIEMS = ['Wazuh', 'Splunk', 'Wazuh + Splunk', 'No SIEM'], TYPES = ['Investigate', 'Build'];
+data.path.forEach((x) => {
+  if (!catBy.has(x.stage)) throw new Error(`path: ${x.title}: unknown stage ${x.stage}`);
+  if (!SIEMS.includes(x.siem) || !TYPES.includes(x.type)) throw new Error(`path: ${x.title}: bad siem or type`);
+});
+data.labs.forEach((l) => {
+  const p = data.path.find((x) => x.title === l.title);
+  if (!p) throw new Error(`${l.slug}: not on the path (data/labs.json "path" needs an entry with its exact title)`);
+  if (p.stage !== l.stage || p.siem !== l.siem || p.type !== l.type) throw new Error(`${l.slug}: stage, siem or type differ from its path entry`);
+  l.category = l.stage;
+});
 const withHead = (head, body) => shell
   .replace(/<title>[\s\S]*?<\/title>\n/, '')
   .replace(/<meta name="description"[^>]*>\n/, '')
@@ -345,7 +365,7 @@ const ogCard = (cat, title) => `<!doctype html><html><head><meta charset="utf-8"
   const jobs = [];
   for (const lab of data.labs) {
     const cat = catBy.get(lab.category);
-    if (!cat) throw new Error(`${lab.slug}: unknown category ${lab.category}`);
+    if (!cat) throw new Error(`${lab.slug}: unknown stage ${lab.category}`);
     const L = parse(lab.slug, fs.readFileSync(path.join(ROOT, 'labs', lab.slug, 'lab.md'), 'utf8'));
     const tasks = L.parts.flatMap((p) => p.tasks);
     const url = `${SITE}/labs/${lab.slug}/`;
@@ -369,17 +389,23 @@ const ogCard = (cat, title) => `<!doctype html><html><head><meta charset="utf-8"
     const sig = crypto.createHash('sha1').update(JSON.stringify([OG_VERSION, cat.name, lab.title])).digest('hex').slice(0, 12);
     if (OG && (ogDone[lab.slug] !== sig || !fs.existsSync(ogFile))) jobs.push({ cat, title: lab.title, file: ogFile, k: lab.slug, sig });
   }
-  const cats = data.categories.filter((c) => index.some((l) => l.category === c.id));
-  fs.writeFileSync(path.join(ROOT, 'labs/index.json'), `${JSON.stringify({ categories: cats, labs: index }, null, 1)}\n`);
+  const cats = sections.filter((c) => index.some((l) => l.category === c.id));
+  // what the site reads: the stages, every section (a stage or a track), the published labs, and the whole path
+  // (each entry with its lab's slug once that lab is published)
+  const bySlug = new Map(index.map((l) => [l.title, l.slug]));
+  const pathOut = data.path.map((x) => ({ ...x, ...(bySlug.has(x.title) ? { slug: bySlug.get(x.title) } : {}) }));
+  fs.writeFileSync(path.join(ROOT, 'labs/index.json'), `${JSON.stringify({ stages: data.stages, categories: sections, labs: index, path: pathOut }, null, 1)}\n`);
 
-  // the Labs page: every category that has a lab, and its labs
-  const listDesc = 'Hands-on SOC labs built on your own virtual machines, step by step: every command, its expected result and a screenshot of it.';
+  // the Labs page: the path, stage by stage, with every lab on it (published ones linked)
+  const listDesc = 'The SOC analyst labs path: seven stages of hands-on labs, from reading your first log line to a full intrusion investigation, in Wazuh and Splunk.';
+  const row = (x) => (x.slug ? `<li><a href="labs/${esc(x.slug)}/">${esc(x.title)}</a>: ${esc(index.find((l) => l.slug === x.slug).summary)}</li>` : `<li>${esc(x.title)} (coming soon)</li>`);
   const list = `
     <div class="page labs-page static-labs">
       <header class="cp-head"><div class="cp-text"><h1>Labs</h1><p>${esc(listDesc)}</p></div></header>
-      ${cats.map((c) => `
-      <section class="labs-cat" id="${esc(c.id)}"><h2>${esc(c.name)}</h2><p>${esc(c.blurb)}</p>
-        <ul>${index.filter((l) => l.category === c.id).map((l) => `<li><a href="labs/${esc(l.slug)}/">${esc(l.title)}</a>: ${esc(l.summary)}</li>`).join('')}</ul>
+      ${data.stages.map((st) => `
+      <section class="labs-cat" id="${esc(st.id)}"><h2>Stage ${st.n}: ${esc(st.name)}</h2><p>${esc(st.blurb)}</p>
+        ${st.tracks ? st.tracks.map((t) => `<h3 id="${esc(t.id)}">${esc(t.name)}</h3><p>${esc(t.blurb)}</p><ul>${pathOut.filter((x) => x.stage === t.id).map(row).join('')}</ul>`).join('')
+    : `<ul>${pathOut.filter((x) => x.stage === st.id).map(row).join('')}</ul>`}
       </section>`).join('')}
     </div>`;
   fs.writeFileSync(path.join(ROOT, 'labs/index.html'), withHead(headOf({
@@ -411,5 +437,5 @@ const ogCard = (cat, title) => `<!doctype html><html><head><meta charset="utf-8"
     s = s.replace('</urlset>', `${urls.map((u) => `  <url><loc>${xml(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>`);
     fs.writeFileSync(sm, s);
   }
-  console.log(`labs ${index.length} in ${cats.length} categories, preview images drawn ${jobs.length}`);
+  console.log(`labs ${index.length} published, ${data.path.length} on the path, preview images drawn ${jobs.length}`);
 })();
