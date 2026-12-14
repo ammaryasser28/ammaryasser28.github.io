@@ -580,30 +580,77 @@
             </li>`; }).join('')}
         </ol>`;
 
-  /* ---------- the Courses page ---------- */
+  /* ---------- the Courses page: the four courses as one study map, each course a stage and each topic a stop on it ---------- */
+  const COURSE_HUE = { 'pre-security': 192, intro: 252, essentials: 156, sec450: 26 };
   function renderCourses() {
     setTitle('Courses');
     const total = DATA.tracks.reduce((a, t) => a + t.count, 0);
     const readTotal = DATA.tracks.reduce((a, t) => a + readCount(t), 0);
     const pct = Math.round((readTotal / total) * 100);
+    const curT = DATA.tracks.find((t) => readCount(t) < t.count) || DATA.tracks[0];
+    const nextN = flatNotes(curT).find((n) => !isRead(curT, n.path)) || flatNotes(curT)[0];
+    const topicTile = (t, x, k) => {
+      const d = x.notes.filter((n) => isRead(t, n.path)).length, all = x.notes.length, fin = d >= all, p = Math.round((d / all) * 100);
+      return `<li><a class="lm-tile is-live is-topic${fin ? ' done' : ''}" href="?t=${t.slug}#topic-${k}">
+              <span class="lm-art" aria-hidden="true">${ic(topicIcon(x.name))}<i>Topic ${k + 1}</i></span>
+              <span class="lm-body"><b dir="auto">${esc(x.name.replace(/^[\d.]+\s*-\s*/, ''))}</b><span class="lm-tags"><span class="lm-type">${ic('notes')}${plural(all, 'note')}</span>${d && !fin ? `<small class="lm-read">${d} of ${all} read</small>` : ''}</span></span>
+              <span class="lm-state${fin ? ' ok' : d ? ' prog' : ''}"${d && !fin ? ` style="--p:${p}"` : ''} title="${fin ? 'Read' : d ? `${p}% read` : 'Open the topic'}">${fin ? ic('check') : d ? `<small>${p}%</small>` : ic('arrow')}</span>
+            </a></li>`;
+    };
+    const courseBlock = (t, i) => {
+      const all = flatNotes(t), d = readCount(t), p = Math.round((d / t.count) * 100);
+      const next = all.find((n) => !isRead(t, n.path)) || all[0];
+      const cta = d === 0 ? 'Start the course' : d >= t.count ? 'Review the course' : 'Continue';
+      return `
+        <li class="lm-stage lm-course${d ? ' has-live' : ''}" id="course-${t.slug}" data-c="${t.slug}" style="--h:${COURSE_HUE[t.slug] || 228}" aria-labelledby="course-${t.slug}-h">
+          <header class="lm-head lm-course-head">
+            <a class="lm-banner" href="?t=${t.slug}" tabindex="-1" aria-hidden="true">${V.courseArt(t.slug)}</a>
+            <p class="lm-kicker"><b>Course ${i + 1}</b><span>${plural(t.count, 'note')} · ${plural(topicsOf(t).length, 'topic')}</span>${i === 0 ? '<em>Start here</em>' : ''}${t.status ? '<em>In progress</em>' : ''}</p>
+            <h2 id="course-${t.slug}-h"><a href="?t=${t.slug}">${esc(t.name)}</a></h2>
+            <p class="lm-ar" dir="rtl" lang="ar">${esc(t.ar)}</p>
+            <p>${esc(t.blurb)}</p>
+            <div class="lm-course-foot">
+              <div class="lm-course-prog"><span class="pbar thin"><i style="--w:${p}%"></i></span><small><b>${p}%</b> · ${d} of ${t.count} read</small></div>
+              <a class="btn primary" href="${noteHref(t, next.path)}" title="${esc(nameOf(next))}">${cta}${ic('chev', 'i go-r')}</a>
+            </div>
+          </header>
+          <ul class="lm-tiles">${topicsOf(t).map((x, k) => topicTile(t, x, k)).join('')}</ul>
+        </li>`;
+    };
     main.innerHTML = `
     <div class="page courses-page">
 ${trail([], 'Courses')}
-      <header class="cp-head reveal">
-        <div class="cp-text">
+      <header class="lp-hero reveal">
+        <div class="lp-hero-text">
+          <p class="lp-eyebrow">${ic('route')}Study path</p>
           <h1>Courses</h1>
-          <p>Four courses in reading order, from networking basics to SANS SEC450. Each one builds on the one before it.</p>
+          <p>Four courses in reading order, from networking basics to SANS SEC450. Each one builds on the one before it, and every topic opens straight to its notes.</p>
+          <ul class="lp-goal">
+            <li>${ic('layers')}${DATA.tracks.length} courses in order</li>
+            <li>${ic('notes')}${total} notes</li>
+            <li>${ic('globe')}Arabic with English terms, or English only</li>
+          </ul>
         </div>
-        <div class="ch-stats cp-stats">
-          <div><b data-count="${DATA.tracks.length}">${DATA.tracks.length}</b><span>Courses</span></div>
-          <div><b data-count="${total}">${total}</b><span>Notes</span></div>
-          <div class="ring" style="--p:${pct}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16" class="fg"/></svg><span><b>${pct}%</b><small>${readTotal}/${total} read</small></span></div>
+        <div class="lp-prog-card">
+          <p class="lp-prog-label">Your progress</p>
+          <div class="lp-prog-row"><b>${pct}%</b><span class="pbar"><i style="--w:${pct}%"></i></span></div>
+          <p class="lp-prog-sub">${readTotal} of ${total} notes read</p>
+          <a class="btn primary" href="${noteHref(curT, nextN.path)}" title="${esc(nameOf(nextN))}">${readTotal ? 'Continue' : 'Start'}: ${esc(curT.name)}${ic('chev', 'i go-r')}</a>
+          <p class="fine">Saved in this browser only.</p>
         </div>
       </header>
-      ${courseCards()}
+      <nav class="lp-steps lp-steps-c reveal" aria-label="Courses in order"><ol>
+        ${DATA.tracks.map((t, i) => `<li class="${readCount(t) ? 'has-live' : ''}"><a href="?courses#course-${t.slug}"><span class="lp-step-n">${i + 1}</span><span class="lp-step-name">${esc(t.name)}<small>${Math.round((readCount(t) / t.count) * 100)}% read</small></span></a></li>`).join('')}
+      </ol></nav>
+      <div class="lm-canvas">
+        <ol class="lm-flow">
+          ${DATA.tracks.map(courseBlock).join('')}
+          <li class="lm-stage lm-end"><a class="lm-finish" href="labs/">${ic('flask')}<div><h2>Next: Hands-on Labs</h2><p>Put the courses into practice on your own virtual machines, stage by stage.</p></div>${ic('chev', 'i go-r')}</a></li>
+        </ol>
+      </div>
     </div>`;
     V.enhance(main);
-    scrollTo(0, 0);
+    if (location.hash) setTimeout(() => scrollToHash(location.hash), 60); else scrollTo(0, 0);
   }
 
   /* ---------- the roadmap: the whole path, from zero to job-ready, on one page ---------- */
@@ -1154,49 +1201,42 @@ ${trail([{ href: '?writeups', label: 'Write-ups' }], esc(w.title))}
     const next = ordered.find((l) => labPct(l) > 0 && labPct(l) < 100) || ordered.find((l) => labPct(l) < 100);
     const pct = LABS.labs.length ? Math.round((done / LABS.labs.length) * 100) : 0;
     const filt = (e) => ` data-siem="${esc(e.siem)}"`;
-    // a published lab inside a track: a compact card; a lab still being written: one muted row
-    const row = (e) => {
+    // each stage and track has its own colour; each lab's art shows its main tool
+    const HUE = { foundations: 188, build: 228, 'windows-ad': 262, network: 24, web: 152, intel: 326, detection: 42, ir: 356, capstone: 214, tracks: 228 };
+    const TOOL_ICON = { 'Linux shell': 'term', 'Event Viewer': 'log', Wireshark: 'net', Wazuh: 'shield', Splunk: 'search', 'Wazuh + Splunk': 'layers', Thunderbird: 'mail', oletools: 'notes', VirusTotal: 'globe', YARA: 'bug', Hayabusa: 'log', 'Volatility 3': 'monitor' };
+    const art = (e) => `<span class="lm-art" aria-hidden="true">${ic(TOOL_ICON[e.tool] || 'flask')}<i>${esc(e.tool)}</i></span>`;
+    // one lab on the map: published ones open; the rest are locked until they are published
+    const tile = (e) => {
+      const tags = `<span class="lm-tags">${siemBadge(e.siem)}<span class="lm-type">${ic(e.type === 'Build' ? 'tools' : 'search')}${esc(e.type)}</span></span>`;
       if (e.lab) {
-        const l = e.lab, p = labPct(l);
-        return `<li${filt(e)}><a class="lp-row is-live${p >= 100 ? ' done' : ''}" href="labs/${esc(l.slug)}/">
-              <span class="lp-row-ico">${ic(p >= 100 ? 'check' : e.type === 'Build' ? 'tools' : 'search')}</span>
-              <span class="lp-row-name"><b>${esc(l.title)}</b><span class="lp-row-meta">${siemBadge(e.siem)}<small>${esc(e.type)} · ${esc(l.difficulty)}${p ? ` · ${p >= 100 ? 'Completed' : `${p}% done`}` : ''}</small></span></span>
-              ${ic('chev', 'i lp-go')}
+        const l = e.lab, p = labPct(l), fin = p >= 100;
+        return `<li${filt(e)}><a class="lm-tile is-live${fin ? ' done' : ''}" href="labs/${esc(l.slug)}/">${art(e)}
+              <span class="lm-body"><b>${esc(l.title)}</b>${tags}</span>
+              <span class="lm-state${fin ? ' ok' : p ? ' prog' : ''}"${p && !fin ? ` style="--p:${p}"` : ''} title="${fin ? 'Completed' : p ? `${p}% done` : 'Open the lab'}">${fin ? ic('check') : p ? `<small>${p}%</small>` : ic('arrow')}</span>
             </a></li>`;
       }
-      return `<li${filt(e)}><div class="lp-row is-soon" aria-label="${esc(e.title)}, coming soon">
-              <span class="lp-row-ico">${ic('lock')}</span>
-              <span class="lp-row-name"><b>${esc(e.title)}</b><span class="lp-row-meta">${siemBadge(e.siem)}<small>${esc(e.type)}<span class="lp-soon">Coming soon</span></small></span></span>
+      return `<li${filt(e)}><div class="lm-tile is-soon">${art(e)}
+              <span class="lm-body"><b>${esc(e.title)}</b>${tags}</span>
+              <span class="lm-state lock">${ic('lock')}<small>Coming soon</small></span>
             </div></li>`;
     };
-    // a stage without tracks: its published labs as full cards, then the rest as a grid of rows, in path order
-    const stageBody = (id) => {
-      const es = entries(id), out = [];
-      let soon = [];
-      const flush = () => { if (soon.length) out.push(`<ul class="lp-rows">${soon.map(row).join('')}</ul>`); soon = []; };
-      es.forEach((e, k) => { if (e.lab) { flush(); out.push(`<div class="lp-card"${filt(e)}>${labCard(e.lab, k)}</div>`); } else soon.push(e); });
-      flush();
-      return out.join('');
-    };
-    const stageCard = (st) => `
-        <li class="lp-stage${liveIn(st) ? ' has-live' : ''}" id="${esc(st.id)}">
-          <span class="lp-node" aria-hidden="true">${st.n}</span>
-          <section class="lp-stage-card" aria-labelledby="${esc(st.id)}-h">
-            <header class="lp-stage-head">
-              <span class="lp-stage-ico">${ic(st.icon || 'flask')}</span>
-              <div>
-                <p class="lp-kicker">Stage ${st.n}<span>${esc(st.level)}</span>${st.tracks ? '<em>Any order</em>' : ''}</p>
-                <h2 id="${esc(st.id)}-h">${esc(st.name)}</h2>
-                <p class="lp-blurb">${esc(st.blurb)}</p>
-              </div>
-            </header>
-            ${st.tracks ? `<div class="lp-tracks">${st.tracks.map((t) => `
-              <section class="lp-track" id="${esc(t.id)}" aria-labelledby="${esc(t.id)}-h">
-                <header class="lp-track-head"><span class="lp-track-ico">${ic(t.icon || 'flask')}</span><div><h3 id="${esc(t.id)}-h">${esc(t.name)}</h3><p>${esc(t.blurb)}</p></div></header>
-                <ul class="lp-rows one">${entries(t.id).map(row).join('')}</ul>
-              </section>`).join('')}
-            </div>` : stageBody(st.id)}
-          </section>
+    const head = (x, kicker, small) => `
+            <header class="lm-head${small ? ' small' : ''}">
+              <span class="lm-head-ico">${ic(x.icon || 'flask')}</span>
+              <p class="lm-kicker">${kicker}</p>
+              <h${small ? 3 : 2} id="${esc(x.id)}-h">${esc(x.name)}</h${small ? 3 : 2}>
+              <p>${esc(x.blurb)}</p>
+            </header>`;
+    const stageBlock = (st) => `
+        <li class="lm-stage${st.tracks ? ' lm-split' : ''}${liveIn(st) ? ' has-live' : ''}" id="${esc(st.id)}" style="--h:${HUE[st.id] || 228}" aria-labelledby="${esc(st.id)}-h">
+          ${head(st, `<b>Stage ${st.n}</b><span>${esc(st.level)}</span>${st.tracks ? '<em>Any order</em>' : ''}`)}
+          ${st.tracks ? `<div class="lm-branches">${st.tracks.map((t) => `
+            <section class="lm-track" id="${esc(t.id)}" style="--h:${HUE[t.id] || 228}" aria-labelledby="${esc(t.id)}-h">
+              ${head(t, '<b>Track</b>', true)}
+              <ul class="lm-tiles">${entries(t.id).map(tile).join('')}</ul>
+              <span class="lm-tail" aria-hidden="true"></span>
+            </section>`).join('')}
+          </div>` : `<ul class="lm-tiles">${entries(st.id).map(tile).join('')}</ul>`}
         </li>`;
     main.innerHTML = `
     <div class="page labs-page">
@@ -1233,18 +1273,17 @@ ${trail([], 'Labs')}
           <div>${ic('tools')}<dt>Build</dt><dd>set up and test on your own VMs</dd></div>
         </dl>
       </div>
-      <ol class="lp-path">
-        ${LABS.stages.map(stageCard).join('')}
-        <li class="lp-stage lp-end">
-          <span class="lp-node" aria-hidden="true">${ic('check')}</span>
-          <div class="lp-finish"><h2>Job-ready SOC Tier 1</h2><p>Triage alerts, investigate endpoints, network and web, enrich indicators and write the report.</p></div>
-        </li>
-      </ol>
+      <div class="lm-canvas">
+        <ol class="lm-flow">
+          ${LABS.stages.map(stageBlock).join('')}
+          <li class="lm-stage lm-end"><div class="lm-finish">${ic('award')}<div><h2>Job-ready SOC Tier 1</h2><p>Triage alerts, investigate endpoints, network and web, enrich indicators and write the report.</p></div></div></li>
+        </ol>
+      </div>
       <p class="lp-note">${ic('c_info')}New labs are published here as they are finished. Lab names and order can still change before a lab goes live.</p>
     </div>`;
     const apply = () => {
       main.querySelectorAll('.lp-filter button').forEach((x) => x.setAttribute('aria-pressed', String((x.dataset.siem || '') === labFilter)));
-      main.querySelectorAll('.lp-path [data-siem]').forEach((el) => {
+      main.querySelectorAll('.lm-flow [data-siem]').forEach((el) => {
         const v = el.dataset.siem;
         el.classList.toggle('lp-dim', !!labFilter && !(v === labFilter || (v === 'Wazuh + Splunk' && labFilter !== 'No SIEM')));
       });
