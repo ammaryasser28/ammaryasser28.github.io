@@ -8,7 +8,7 @@
   let DATA = null;
   let INDEX = [];
   let WRITEUPS = []; // data/writeups.json: investigation and lab write-ups, shown once there is at least one
-  let LABS = { stages: [], categories: [], labs: [], path: [] }; // labs/index.json, built by tools/labs.mjs from data/labs.json
+  let LABS = { categories: [], labs: [] }; // labs/index.json, built by tools/labs.mjs from data/labs.json
   let DIAGRAMS = 658; // replaced by the sum of each course repo's .site/meta.json, or the site's diagrams/meta.json
   const noteCache = new Map();
   const V = window.Visuals;
@@ -861,7 +861,7 @@ ${trail([], 'Courses')}
                   <p class="rm-blurb">Put the courses into practice on your own virtual machines: build the SOC stack, run real attacks against it, then catch them in the logs. Each lab lists the notes to read first, so you can open one as soon as you reach its topic.</p>
                   <ul class="rm-chips">
                     <li>${ic('flask')}${plural(nLabs, 'lab')}</li>
-                    <li>${ic('route')}${plural(LABS.stages.length, 'stage')}</li>
+                    <li>${ic('layers')}${plural(cats.length, 'category', 'categories')}</li>
                   </ul>
                 </div>
               </div>
@@ -872,9 +872,9 @@ ${trail([], 'Courses')}
               </div>
               <div class="rm-mod-list" id="mod-labs"${labsHere ? '' : ' hidden'}>
                 ${cats.map((c) => `
-                <p class="rt-cat">${ic(c.icon || 'flask')}<a href="labs/#${esc(c.id)}">Stage ${c.stage} · ${esc(c.name)}</a></p>
+                <p class="rt-cat">${ic(c.icon || 'flask')}<a href="labs/#${esc(c.id)}">${esc(c.name)}</a></p>
                 <ol class="rt-list">${LABS.labs.filter((l) => l.category === c.id).map(labRow).join('')}</ol>`).join('')}
-                <a class="rt-all" href="labs/">See the whole labs path${ic('chev', 'i go-r')}</a>
+                <a class="rt-all" href="labs/">Browse all labs${ic('chev', 'i go-r')}</a>
               </div>
             </article>
           </li>`);
@@ -1020,7 +1020,7 @@ ${trail([], 'Roadmap')}
         <a class="lab-card reveal" style="--d:${Math.min(k, 6)}" href="labs/${esc(l.slug)}/">
           <span class="lab-card-shot">${l.cover ? `<img src="${esc(l.cover)}" alt="" loading="lazy" decoding="async">` : ''}</span>
           <span class="lab-card-body">
-            <span class="lab-card-meta"><span>${ic('gauge')}${esc(l.difficulty)}</span>${withCat === true ? `<span>${ic(cat.icon || 'flask')}${cat.stage ? `Stage ${cat.stage} · ` : ''}${esc(cat.name)}</span>` : ''}${l.type ? `<span>${ic(l.type === 'Build' ? 'tools' : 'search')}${esc(l.type)}</span>` : ''}${l.siem ? siemBadge(l.siem) : ''}</span>
+            <span class="lab-card-meta"><span>${ic('gauge')}${esc(l.difficulty)}</span>${withCat === true ? `<span>${ic(cat.icon || 'flask')}${esc(cat.name)}</span>` : ''}</span>
             <strong>${esc(l.title)}</strong>
             <span class="lab-card-sum">${esc(l.summary)}</span>
             ${pct ? `<span class="lab-card-foot"><span>${pct >= 100 ? `${ic('check')}Completed` : 'Your progress'}</span><span class="lab-card-prog" role="img" aria-label="${pct}% done"><i style="width:${pct}%"></i></span><span class="lab-card-pct">${pct}%</span></span>` : ''}
@@ -1135,125 +1135,38 @@ ${trail([{ href: '?writeups', label: 'Write-ups' }], esc(w.title))}
   const plural = (n, w, ws) => `${n} ${n === 1 ? w : ws || `${w}s`}`;
   let labFilter = '';
 
-  // a lab's SIEM as a small badge: Wazuh, Splunk, both, or No SIEM
-  const SIEM_CLS = { Wazuh: 'wz', Splunk: 'sp', 'Wazuh + Splunk': 'both', 'No SIEM': 'none' };
-  const siemBadge = (x) => `<span class="siem-b ${SIEM_CLS[x] || 'none'}">${esc(x)}</span>`;
-  // old addresses of the Labs page's sections, from before the path had stages
-  const LAB_HASH_ALIAS = { '#soc-lab': '#build' };
-
-  // the Labs page: one learning path in seven stages (stage 3 is three tracks side by side), every lab of the
-  // path in order; published labs open, the rest show as coming soon
   function renderLabs() {
     setTitle('Labs');
-    const byTitle = new Map(LABS.labs.map((l) => [l.title, l]));
-    const entries = (id) => LABS.path.filter((x) => x.stage === id).map((x) => ({ ...x, lab: x.slug ? LABS.labs.find((l) => l.slug === x.slug) : byTitle.get(x.title) }));
-    const stageIds = (st) => (st.tracks ? st.tracks.map((t) => t.id) : [st.id]);
-    const liveIn = (st) => stageIds(st).some((id) => entries(id).some((e) => e.lab));
-    const done = LABS.labs.filter((l) => labPct(l) >= 100).length;
-    const ordered = LABS.path.map((x) => byTitle.get(x.title)).filter(Boolean);
-    const next = ordered.find((l) => labPct(l) > 0 && labPct(l) < 100) || ordered.find((l) => labPct(l) < 100);
-    const pct = LABS.labs.length ? Math.round((done / LABS.labs.length) * 100) : 0;
-    const filt = (e) => ` data-siem="${esc(e.siem)}"`;
-    // a published lab inside a track: a compact card; a lab still being written: one muted row
-    const row = (e) => {
-      if (e.lab) {
-        const l = e.lab, p = labPct(l);
-        return `<li${filt(e)}><a class="lp-row is-live${p >= 100 ? ' done' : ''}" href="labs/${esc(l.slug)}/">
-              <span class="lp-row-ico">${ic(p >= 100 ? 'check' : e.type === 'Build' ? 'tools' : 'search')}</span>
-              <span class="lp-row-name"><b>${esc(l.title)}</b><span class="lp-row-meta">${siemBadge(e.siem)}<small>${esc(e.type)} · ${esc(l.difficulty)}${p ? ` · ${p >= 100 ? 'Completed' : `${p}% done`}` : ''}</small></span></span>
-              ${ic('chev', 'i lp-go')}
-            </a></li>`;
-      }
-      return `<li${filt(e)}><div class="lp-row is-soon" aria-label="${esc(e.title)}, coming soon">
-              <span class="lp-row-ico">${ic('lock')}</span>
-              <span class="lp-row-name"><b>${esc(e.title)}</b><span class="lp-row-meta">${siemBadge(e.siem)}<small>${esc(e.type)}<span class="lp-soon">Coming soon</span></small></span></span>
-            </div></li>`;
-    };
-    // a stage without tracks: its published labs as full cards, then the rest as a grid of rows, in path order
-    const stageBody = (id) => {
-      const es = entries(id), out = [];
-      let soon = [];
-      const flush = () => { if (soon.length) out.push(`<ul class="lp-rows">${soon.map(row).join('')}</ul>`); soon = []; };
-      es.forEach((e, k) => { if (e.lab) { flush(); out.push(`<div class="lp-card"${filt(e)}>${labCard(e.lab, k)}</div>`); } else soon.push(e); });
-      flush();
-      return out.join('');
-    };
-    const stageCard = (st) => `
-        <li class="lp-stage${liveIn(st) ? ' has-live' : ''}" id="${esc(st.id)}">
-          <span class="lp-node" aria-hidden="true">${st.n}</span>
-          <section class="lp-stage-card" aria-labelledby="${esc(st.id)}-h">
-            <header class="lp-stage-head">
-              <span class="lp-stage-ico">${ic(st.icon || 'flask')}</span>
-              <div>
-                <p class="lp-kicker">Stage ${st.n}<span>${esc(st.level)}</span>${st.tracks ? '<em>Any order</em>' : ''}</p>
-                <h2 id="${esc(st.id)}-h">${esc(st.name)}</h2>
-                <p class="lp-blurb">${esc(st.blurb)}</p>
-              </div>
-            </header>
-            ${st.tracks ? `<div class="lp-tracks">${st.tracks.map((t) => `
-              <section class="lp-track" id="${esc(t.id)}" aria-labelledby="${esc(t.id)}-h">
-                <header class="lp-track-head"><span class="lp-track-ico">${ic(t.icon || 'flask')}</span><div><h3 id="${esc(t.id)}-h">${esc(t.name)}</h3><p>${esc(t.blurb)}</p></div></header>
-                <ul class="lp-rows one">${entries(t.id).map(row).join('')}</ul>
-              </section>`).join('')}
-            </div>` : stageBody(st.id)}
-          </section>
-        </li>`;
+    const cats = LABS.categories.filter((c) => LABS.labs.some((l) => l.category === c.id));
+    if (labFilter && !cats.some((c) => c.id === labFilter)) labFilter = '';
+    const card = (l, k) => labCard(l, k);
     main.innerHTML = `
     <div class="page labs-page">
 ${trail([], 'Labs')}
-      <header class="lp-hero reveal">
-        <div class="lp-hero-text">
-          <p class="lp-eyebrow">${ic('route')}Learning path</p>
-          <h1>SOC Analyst Labs</h1>
-          <p>One path of hands-on labs, from reading your first log line to running a full intrusion investigation. Each stage builds on the one before it, and every lab ends with evidence you found yourself.</p>
-          <ul class="lp-goal">
-            <li>${ic('check')}Zero experience to SOC Tier 1</li>
-            <li>${ic('shield')}Defensive: you are the analyst</li>
-            <li>${ic('layers')}Wazuh and Splunk</li>
-            <li>${ic('monitor')}Runs on a normal laptop</li>
-          </ul>
-        </div>
-        <div class="lp-prog-card">
-          <p class="lp-prog-label">Your progress</p>
-          <div class="lp-prog-row"><b>${pct}%</b><span class="pbar"><i style="--w:${pct}%"></i></span></div>
-          <p class="lp-prog-sub">${done} of ${plural(LABS.labs.length, 'published lab')} completed</p>
-          ${next ? `<a class="btn primary" href="labs/${esc(next.slug)}/">${labPct(next) ? 'Continue' : 'Start'}: ${esc(next.title)}${ic('chev', 'i go-r')}</a>` : ''}
-          <p class="fine">Saved in this browser only.</p>
+      <header class="cp-head reveal">
+        <div class="cp-text"><h1>Labs</h1>
+          <p>Hands-on SOC labs you build on your own virtual machines, step by step: every command, its expected result, and a screenshot of what you should see.</p></div>
+        <div class="ch-stats cp-stats">
+          <div><b>${LABS.labs.length}</b><span>${LABS.labs.length === 1 ? 'Lab' : 'Labs'}</span></div>
+          <div><b>${cats.length}</b><span>${cats.length === 1 ? 'Category' : 'Categories'}</span></div>
         </div>
       </header>
-      <nav class="lp-steps reveal" aria-label="Stages of the path"><ol>
-        ${LABS.stages.map((st) => `<li class="${liveIn(st) ? 'has-live' : ''}"><a href="labs/#${esc(st.id)}"><span class="lp-step-n">${st.n}</span><span class="lp-step-name">${esc(st.name)}${st.tracks ? `<small>${st.tracks.length} tracks</small>` : `<small>${esc(st.level)}</small>`}</span></a></li>`).join('')}
-      </ol></nav>
-      <div class="lp-bar reveal">
-        <div class="cert-tabs lp-filter" role="group" aria-label="Show labs by SIEM">
-          ${['All labs', 'Wazuh', 'Splunk', 'No SIEM'].map((x) => `<button type="button" data-siem="${x === 'All labs' ? '' : esc(x)}" aria-pressed="${(labFilter || 'All labs') === x}">${esc(x)}</button>`).join('')}
-        </div>
-        <dl class="lp-legend">
-          <div>${ic('search')}<dt>Investigate</dt><dd>work from provided evidence</dd></div>
-          <div>${ic('tools')}<dt>Build</dt><dd>set up and test on your own VMs</dd></div>
-        </dl>
-      </div>
-      <ol class="lp-path">
-        ${LABS.stages.map(stageCard).join('')}
-        <li class="lp-stage lp-end">
-          <span class="lp-node" aria-hidden="true">${ic('check')}</span>
-          <div class="lp-finish"><h2>Job-ready SOC Tier 1</h2><p>Triage alerts, investigate endpoints, network and web, enrich indicators and write the report.</p></div>
-        </li>
-      </ol>
-      <p class="lp-note">${ic('c_info')}New labs are published here as they are finished. Lab names and order can still change before a lab goes live.</p>
+      ${cats.length > 1 ? `<div class="cert-tabs labs-tabs reveal" role="group" aria-label="Show one category">
+        ${[{ id: '', name: 'All' }, ...cats].map((c) => `<button type="button" data-cat="${c.id}" aria-pressed="${labFilter === c.id}">${esc(c.name)}<span>${c.id ? LABS.labs.filter((l) => l.category === c.id).length : LABS.labs.length}</span></button>`).join('')}
+      </div>` : ''}
+      ${cats.map((c) => `
+      <section class="labs-cat" id="${esc(c.id)}" data-cat="${esc(c.id)}"${labFilter && labFilter !== c.id ? ' hidden' : ''}>
+        <header class="labs-cat-head reveal"><span class="labs-cat-ico">${ic(c.icon || 'flask')}</span><div><h2>${esc(c.name)}</h2><p>${esc(c.blurb || '')}</p></div></header>
+        <div class="labs-list">${LABS.labs.filter((l) => l.category === c.id).map(card).join('')}</div>
+      </section>`).join('')}
     </div>`;
-    const apply = () => {
-      main.querySelectorAll('.lp-filter button').forEach((x) => x.setAttribute('aria-pressed', String((x.dataset.siem || '') === labFilter)));
-      main.querySelectorAll('.lp-path [data-siem]').forEach((el) => {
-        const v = el.dataset.siem;
-        el.classList.toggle('lp-dim', !!labFilter && !(v === labFilter || (v === 'Wazuh + Splunk' && labFilter !== 'No SIEM')));
-      });
-    };
-    main.querySelectorAll('.lp-filter button').forEach((b) => b.addEventListener('click', () => { labFilter = b.dataset.siem; apply(); }));
-    apply();
+    main.querySelectorAll('.labs-tabs button').forEach((b) => b.addEventListener('click', () => {
+      labFilter = b.dataset.cat;
+      main.querySelectorAll('.labs-tabs button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      main.querySelectorAll('.labs-cat').forEach((s) => { s.hidden = !!labFilter && s.dataset.cat !== labFilter; });
+    }));
     V.enhance(main);
-    const h = LAB_HASH_ALIAS[location.hash] || location.hash;
-    if (h) setTimeout(() => scrollToHash(h), 60); else scrollTo(0, 0);
+    if (location.hash) setTimeout(() => scrollToHash(location.hash), 60); else scrollTo(0, 0);
   }
 
   async function renderLab(slug) {
