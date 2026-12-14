@@ -1164,8 +1164,8 @@ ${trail([{ href: '?writeups', label: 'Write-ups' }], esc(w.title))}
               ${ic('chev', 'i lp-go')}
             </a></li>`;
       }
-      return `<li${filt(e)}><div class="lp-row is-soon">
-              <span class="lp-row-ico">${ic(e.type === 'Build' ? 'tools' : 'search')}</span>
+      return `<li${filt(e)}><div class="lp-row is-soon" aria-label="${esc(e.title)}, coming soon">
+              <span class="lp-row-ico">${ic('lock')}</span>
               <span class="lp-row-name"><b>${esc(e.title)}</b><span class="lp-row-meta">${siemBadge(e.siem)}<small>${esc(e.type)}<span class="lp-soon">Coming soon</span></small></span></span>
             </div></li>`;
     };
