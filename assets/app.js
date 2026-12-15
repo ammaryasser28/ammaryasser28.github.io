@@ -2287,6 +2287,7 @@ ${trail([], '<code>whoami</code>')}
     }).join('');
     return `<aside class="hx-card hx-dia" aria-label="How the platform works" data-active="0">
             <p class="hx-card-h">How it works</p>
+            <div class="hx-body">
             <svg class="hx-svg" viewBox="0 22 420 330" role="group" aria-label="Learn, practice and prepare for the interview to become a job-ready SOC analyst">
               <defs><marker id="hx-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L8 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
               ${ring}${nodes}
@@ -2294,6 +2295,7 @@ ${trail([], '<code>whoami</code>')}
                 <text class="hx-core-lbl" x="${cx}" y="${cy + 10}" text-anchor="middle">JOB&#8209;READY</text><text class="hx-core-sub" x="${cx}" y="${cy + 25}" text-anchor="middle">SOC Analyst</text></g>
             </svg>
             <div class="hx-info" aria-live="polite">${hxInfo(0)}</div>
+            </div>
           </aside>`;
   }
   const hxInfo = (k) => { const n = HX[k]; return `<p class="hx-info-h"><em>0${k + 1}</em>${n.t}</p><p class="hx-info-g">${n.goal}</p><a class="hx-info-go" href="${n.href}">${n.go}${ic('chev', 'i hx-go')}</a>`; };
@@ -2343,9 +2345,10 @@ ${trail([], '<code>whoami</code>')}
         </div>
       </section>
 
-      <section class="stat-row two" aria-label="What the site holds">
+      <section class="stat-row three" aria-label="What the site holds">
         <a class="stat stat-big reveal" href="?courses"><span class="stat-ico">${ic('layers')}</span><span><small>Courses</small><b data-count="${DATA.tracks.length}">${DATA.tracks.length}</b><em>${total} notes, from networking basics to SANS SEC450</em></span><span class="stat-go">${ic('chev')}</span></a>
-        ${LABS.labs.length ? `<a class="stat stat-big reveal" style="--d:1" href="labs/"><span class="stat-ico">${ic('flask')}</span><span><small>Hands-on labs</small><b data-count="${LABS.labs.length}">${LABS.labs.length}</b><em>Step by step on your own virtual machines, with a screenshot for every result</em></span><span class="stat-go">${ic('chev')}</span></a>` : ''}
+        ${LABS.labs.length ? `<a class="stat stat-big reveal" style="--d:1" href="labs/"><span class="stat-ico">${ic('flask')}</span><span><small>Hands-on labs</small><b data-count="${LABS.labs.length}">${LABS.labs.length}</b><em>Step by step on your own virtual machines</em></span><span class="stat-go">${ic('chev')}</span></a>` : ''}
+        <a class="stat stat-big reveal" style="--d:2" href="?interview"><span class="stat-ico">${ic('qa')}</span><span><small>Interview questions</small><b class="iv-total">&nbsp;</b><em>With model answers and a mock interview mode</em></span><span class="stat-go">${ic('chev')}</span></a>
       </section>
 
       <section class="duo">
@@ -2386,11 +2389,6 @@ ${trail([], '<code>whoami</code>')}
         </div>
       </section>
 
-      ${LABS.labs.length ? `
-      <section class="block home-labs" aria-labelledby="labs-h">
-        <div class="section-head reveal"><div><h2 id="labs-h">Latest labs</h2><p>The newest additions to the labs.</p></div><a class="panel-link" href="labs/">${LABS.labs.length > 1 ? `All ${LABS.labs.length} labs` : 'All labs'}${ic('chev')}</a></div>
-        <div class="labs-list">${[...LABS.labs].sort((a, b) => (b.added || '').localeCompare(a.added || '')).slice(0, 2).map((l, k) => labCard(l, k, true)).join('')}</div>
-      </section>` : ''}
 
       <section class="block" aria-labelledby="picks-h">
         <div class="section-head reveal"><div><h2 id="picks-h">Essential reading</h2><p>Eight notes every SOC analyst should know, from all four courses.</p></div><a class="panel-link" href="?courses">All ${total} notes${ic('chev')}</a></div>
@@ -2416,6 +2414,12 @@ ${trail([], '<code>whoami</code>')}
         </ul>
       </section>` : ''; })()}
 
+      ${LABS.labs.length ? `
+      <section class="block home-labs" aria-labelledby="labs-h">
+        <div class="section-head reveal"><div><h2 id="labs-h">Latest labs</h2><p>The newest additions to the labs.</p></div><a class="panel-link" href="labs/">${LABS.labs.length > 1 ? `All ${LABS.labs.length} labs` : 'All labs'}${ic('chev')}</a></div>
+        <div class="labs-list">${[...LABS.labs].sort((a, b) => (b.added || '').localeCompare(a.added || '')).slice(0, 2).map((l, k) => labCard(l, k, true)).join('')}</div>
+      </section>` : ''}
+
       ${STARS.length ? `
       <section class="block" id="stars" aria-labelledby="stars-h">
         <div class="section-head reveal"><h2 id="stars-h">Your stars</h2><a class="panel-link" href="?starred">All ${STARS.length} starred${ic('chev')}</a></div>
@@ -2426,7 +2430,7 @@ ${trail([], '<code>whoami</code>')}
     V.enhance(main);
     hxBind(main);
     // the practice card's total comes from the questions file, fetched after the page is drawn
-    const ivFill = (n) => { const el = main.querySelector('#ivh-n'); if (!el) return; const d = IV.questions.filter((q) => ivSeen.has(q.id)).length; el.innerHTML = `${d}<small> / ${n}</small>`; main.querySelector('#ivh-bar').style.setProperty('--w', `${Math.round((d / n) * 100)}%`); };
+    const ivFill = (n) => { main.querySelectorAll('.iv-total').forEach((x) => { x.textContent = n; }); const el = main.querySelector('#ivh-n'); if (!el) return; const d = IV.questions.filter((q) => ivSeen.has(q.id)).length; el.innerHTML = `${d}<small> / ${n}</small>`; main.querySelector('#ivh-bar').style.setProperty('--w', `${Math.round((d / n) * 100)}%`); };
     if (IV) ivFill(IV.questions.length);
     else loadIvCore().then(() => ivFill(IV.questions.length)).catch(() => {});
     if (location.hash) setTimeout(() => scrollToHash(location.hash), 50); else scrollTo(0, 0);
