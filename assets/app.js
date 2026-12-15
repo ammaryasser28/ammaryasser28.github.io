@@ -355,7 +355,7 @@
         <p class="nav-label">Explore</p>
         <a class="nav-item nav-new${onNew ? ' active' : ''}" href="?new" title="The newest and most recently updated notes">${ic('spark')}<span>What's new</span></a>
       </nav>
-      <a class="nav-me" href="whoami/" title="About the author">${avatar('sm')}<span><b>Bn Yasser</b><small>SOC Analyst &amp; Instructor</small></span>${ic('chev', 'i nm-go')}</a>`;
+`;
     navEl.querySelector('.collapse').addEventListener('click', () => {
       const c = document.body.classList.toggle('nav-collapsed');
       store.set('collapsed', c);
@@ -2277,9 +2277,9 @@ ${trail([], '<code>whoami</code>')}
         <div class="welcome-me">
           ${avatar('xl')}
           <div class="welcome-text">
-            <p class="hello">Welcome, I'm</p>
-            <h1>Bn Yasser</h1>
-            <p class="role">SOC Analyst &amp; Cybersecurity Instructor</p>
+            <p class="hello">Free SOC learning platform</p>
+            <h1>Become a job&#8209;ready SOC Analyst</h1>
+            <p class="role">By <a href="whoami/">Bn Yasser</a>, SOC Analyst &amp; Instructor</p>
             <p class="tagline">One free place to learn SOC: roadmap, notes, hands-on labs and interview prep.</p>
             <p class="bio">${total} notes across four security courses, from networking basics to SANS SEC450, each with interactive diagrams and a full English version${LABS.labs.length ? ', plus hands-on labs' : ''}.</p>
             <div class="actions">
