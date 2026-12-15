@@ -2258,6 +2258,61 @@ ${trail([], '<code>whoami</code>')}
     if (location.hash) setTimeout(() => scrollToHash(location.hash), 80); else scrollTo(0, 0);
   }
 
+  // Home hero: interactive diagram of the three goals around the job-ready target
+  const HX = [
+    { href: '?courses', icon: 'layers', t: 'Learn', goal: 'Understand how networks, systems and attacks work, so every alert you see makes sense.', go: 'Open the courses' },
+    { href: 'labs/', icon: 'flask', t: 'Practice', goal: 'Turn knowledge into skill: build your own SOC lab, then detect and investigate real attacks in a SIEM.', go: 'Open the labs' },
+    { href: '?interview', icon: 'qa', t: 'Interview', goal: 'Explain what you know clearly and confidently, the way SOC interviewers expect.', go: 'Open the interview questions' },
+  ];
+  function hxDiagram() {
+    const cx = 210, cy = 160, R = 120, r = 34;
+    const at = (deg, rad = R) => [cx + rad * Math.cos(deg * Math.PI / 180), cy + rad * Math.sin(deg * Math.PI / 180)];
+    const ang = [-150, -30, 90];
+    const f = (n) => n.toFixed(1);
+    const arc = (a1, a2) => { const [x1, y1] = at(a1); const [x2, y2] = at(a2); return `M${f(x1)} ${f(y1)} A${R} ${R} 0 0 1 ${f(x2)} ${f(y2)}`; };
+    const ring = ang.map((a, k) => `<path class="hx-ring" d="${arc(a + 24, (k < 2 ? ang[k + 1] : ang[0] + 360) - 26)}" marker-end="url(#hx-arrow)"/>`).join('');
+    const nodes = HX.map((n, k) => {
+      const [x, y] = at(ang[k]);
+      const [sx, sy] = at(ang[k], R - r - 2);
+      const [ex, ey] = at(ang[k], 46);
+      const [lx, ly] = at(ang[k], R + r + 16);
+      const anchor = k === 0 ? 'end' : k === 1 ? 'start' : 'middle';
+      return `<path class="hx-spoke" data-k="${k}" d="M${f(sx)} ${f(sy)} L${f(ex)} ${f(ey)}"/>
+        <a class="hx-node" data-k="${k}" href="${n.href}" aria-label="${n.t}: ${n.goal}">
+          <circle class="hx-halo" cx="${f(x)}" cy="${f(y)}" r="${r + 8}"/>
+          <circle class="hx-dot" cx="${f(x)}" cy="${f(y)}" r="${r}"/>
+          <g class="hx-ico" transform="translate(${f(x - 13)} ${f(y - 13)}) scale(1.0833)">${I[n.icon]}</g>
+          <text class="hx-lbl" x="${f(lx)}" y="${f(k === 2 ? ly + 6 : ly + 5)}" text-anchor="${anchor}">${n.t}</text>
+        </a>`;
+    }).join('');
+    return `<aside class="hx-card hx-dia" aria-label="How the platform works" data-active="0">
+            <p class="hx-card-h">How it works</p>
+            <svg class="hx-svg" viewBox="0 22 420 330" role="group" aria-label="Learn, practice and prepare for the interview to become a job-ready SOC analyst">
+              <defs><marker id="hx-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L8 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+              ${ring}${nodes}
+              <g class="hx-core"><circle cx="${cx}" cy="${cy}" r="44"/><g class="hx-ico" transform="translate(${cx - 11} ${cy - 30}) scale(.9167)">${I.shield}<path d="m9 12 2 2 4-4"/></g>
+                <text class="hx-core-lbl" x="${cx}" y="${cy + 10}" text-anchor="middle">JOB&#8209;READY</text><text class="hx-core-sub" x="${cx}" y="${cy + 25}" text-anchor="middle">SOC Analyst</text></g>
+            </svg>
+            <div class="hx-info" aria-live="polite">${hxInfo(0)}</div>
+          </aside>`;
+  }
+  const hxInfo = (k) => { const n = HX[k]; return `<p class="hx-info-h"><em>0${k + 1}</em>${n.t}</p><p class="hx-info-g">${n.goal}</p><a class="hx-info-go" href="${n.href}">${n.go}${ic('chev', 'i hx-go')}</a>`; };
+  function hxBind(root) {
+    const card = root.querySelector('.hx-dia');
+    if (!card) return;
+    const info = card.querySelector('.hx-info');
+    let cur = 0, timer = null;
+    const set = (k) => { if (k === cur) return; cur = k; card.dataset.active = k; info.innerHTML = hxInfo(k); };
+    const stop = () => { clearInterval(timer); timer = null; };
+    card.querySelectorAll('.hx-node').forEach((a) => {
+      const k = +a.dataset.k;
+      a.addEventListener('mouseenter', () => { stop(); set(k); });
+      a.addEventListener('focus', () => { stop(); set(k); });
+    });
+    card.addEventListener('pointerdown', stop);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => { if (!document.body.contains(card)) return stop(); set((cur + 1) % HX.length); }, 4000);
+  }
+
   function renderHome() {
     setTitle('');
     const total = DATA.tracks.reduce((a, t) => a + t.count, 0);
@@ -2284,14 +2339,7 @@ ${trail([], '<code>whoami</code>')}
               <a class="btn btn-who" href="whoami/" title="About the author">${ic('term')}<code>whoami</code></a>
             </div>
           </div>
-          <aside class="hx-card" aria-label="How the platform works">
-            <p class="hx-card-h">How it works</p>
-            <ol>${[
-              ['?courses', 'layers', 'Learn', 'The concepts, from networking basics to SIEM, logs and incident response.'],
-              ['labs/', 'flask', 'Practice', 'Hands-on labs on your own virtual machines, step by step.'],
-              ['?interview', 'qa', 'Get interview&#8209;ready', 'Real SOC interview questions with clear model answers.'],
-            ].map(([href, icon, t, d], k) => `<li style="--k:${k}"><a href="${href}"><span class="hx-step">${ic(icon)}</span><span class="hx-txt"><b><em>0${k + 1}</em>${t}</b><span>${d}</span></span>${ic('chev', 'i hx-go')}</a></li>`).join('')}</ol>
-          </aside>
+          ${hxDiagram()}
         </div>
       </section>
 
@@ -2376,6 +2424,7 @@ ${trail([], '<code>whoami</code>')}
 
     </div>`;
     V.enhance(main);
+    hxBind(main);
     // the practice card's total comes from the questions file, fetched after the page is drawn
     const ivFill = (n) => { const el = main.querySelector('#ivh-n'); if (!el) return; const d = IV.questions.filter((q) => ivSeen.has(q.id)).length; el.innerHTML = `${d}<small> / ${n}</small>`; main.querySelector('#ivh-bar').style.setProperty('--w', `${Math.round((d / n) * 100)}%`); };
     if (IV) ivFill(IV.questions.length);
