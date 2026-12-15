@@ -338,7 +338,7 @@ const headOf = ({ title, desc, url, img, alt, type = 'article', ld }) => [
 
 const OG_INDEX = path.join(ROOT, 'labs/og.json');
 const ogDone = fs.existsSync(OG_INDEX) ? JSON.parse(fs.readFileSync(OG_INDEX, 'utf8')) : {};
-const OG_VERSION = 1;
+const OG_VERSION = 2;
 const ogCard = (cat, title) => `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -358,7 +358,7 @@ const ogCard = (cat, title) => `<!doctype html><html><head><meta charset="utf-8"
 </style></head><body><div class="grid"></div><div class="glow"></div><div class="bar"></div>
 <div class="in"><div class="top"><img src="data:image/svg+xml;base64,${fs.readFileSync(path.join(ROOT, 'assets/logo.svg')).toString('base64')}"><span class="eyebrow">Hands-on lab · ${esc(cat.name)}</span></div>
 <h1>${esc(title)}</h1>
-<div class="foot"><span><b>Blue Team Notes</b> · by Bn Yasser</span><span class="chip">bnyasser.com/labs</span></div></div></body></html>`;
+<div class="foot"><span><b>Bn Yasser</b> · From Zero to SOC Analyst</span><span class="chip">bnyasser.com/labs</span></div></div></body></html>`;
 
 (async () => {
   const index = [];
@@ -378,12 +378,12 @@ const ogCard = (cat, title) => `<!doctype html><html><head><meta charset="utf-8"
       ...(lab.added ? { datePublished: lab.added } : {}), ...(lab.updated ? { dateModified: lab.updated } : {}),
     }, {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Blue Team Notes', item: `${SITE}/` },
+        { '@type': 'ListItem', position: 1, name: 'Bn Yasser', item: `${SITE}/` },
         { '@type': 'ListItem', position: 2, name: 'Labs', item: `${SITE}/labs/` },
         { '@type': 'ListItem', position: 3, name: lab.title, item: url },
       ],
     }];
-    const html = withHead(headOf({ title: `${lab.title} | Labs | Bn Yasser`, desc, url, img, alt: `${lab.title}, a hands-on lab on Blue Team Notes`, ld }), `\n    <div class="page lab-page">${article(lab, cat, L, data.labs)}\n    </div>`);
+    const html = withHead(headOf({ title: `${lab.title} | Labs | Bn Yasser`, desc, url, img, alt: `${lab.title}, a hands-on lab on bnyasser.com`, ld }), `\n    <div class="page lab-page">${article(lab, cat, L, data.labs)}\n    </div>`);
     fs.writeFileSync(path.join(ROOT, 'labs', lab.slug, 'index.html'), html);
     index.push({ ...lab, parts: L.parts.length, tasks: tasks.length, steps: tasks.map((t) => t.title), figures: L.figures.length, cover: fs.existsSync(path.join(ROOT, 'labs', lab.slug, 'img/cover.webp')) ? `labs/${lab.slug}/img/cover.webp` : '' });
     const sig = crypto.createHash('sha1').update(JSON.stringify([OG_VERSION, cat.name, lab.title])).digest('hex').slice(0, 12);
@@ -409,7 +409,7 @@ const ogCard = (cat, title) => `<!doctype html><html><head><meta charset="utf-8"
       </section>`).join('')}
     </div>`;
   fs.writeFileSync(path.join(ROOT, 'labs/index.html'), withHead(headOf({
-    title: 'Labs | Bn Yasser', desc: listDesc, url: `${SITE}/labs/`, img: `${SITE}/assets/og.png`, alt: 'Hands-on SOC labs on Blue Team Notes', type: 'website',
+    title: 'Labs | Bn Yasser', desc: listDesc, url: `${SITE}/labs/`, img: `${SITE}/assets/og.png`, alt: 'Hands-on SOC labs on bnyasser.com', type: 'website',
     ld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Labs', url: `${SITE}/labs/`, description: listDesc,
       hasPart: index.map((l) => ({ '@type': 'TechArticle', headline: l.title, url: `${SITE}/labs/${l.slug}/` })) }],
   }), list));

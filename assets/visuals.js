@@ -231,10 +231,13 @@ window.Visuals = (() => {
   /* monogram for the sidebar */
   const monogram = () => `
     <svg class="monogram" viewBox="0 0 96 96" aria-hidden="true">
-      <defs><linearGradient id="mono-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a72ff"/><stop offset="1" stop-color="#1c37a6"/></linearGradient></defs>
-      <rect width="96" height="96" rx="24" fill="url(#mono-g)"/>
-      <path d="M48 15 74 25v21c0 17-10.5 29-26 36-15.5-7-26-19-26-36V25z" fill="#fff"/>
-      <path class="mono-pulse" pathLength="1" d="M30 50h9l5.5-13 8 25 5.5-12h8" fill="none" stroke="#2343c4" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect width="96" height="96" rx="24" fill="#0b1220"/>
+      <rect x="1" y="1" width="94" height="94" rx="23" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="2"/>
+      <g transform="translate(14.4 14.4) scale(1.05)">
+        <path class="mono-path" pathLength="1" d="M15 12 L32 33 L49 12 M32 33 V46" fill="none" stroke="#f8fafc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="15" cy="12" r="5" fill="#f8fafc"/><circle cx="49" cy="12" r="5" fill="#f8fafc"/>
+        <circle class="mono-node" cx="32" cy="52" r="6.5" fill="#38bdf8"/>
+      </g>
     </svg>`;
 
   /* ---------- motion ---------- */

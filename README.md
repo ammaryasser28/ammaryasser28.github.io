@@ -1,6 +1,6 @@
-# Blue Team Notes
+# Bn Yasser · From Zero to SOC Analyst
 
-The source of **[bnyasser.com](https://bnyasser.com/)**: blue team study notes by **Bn Yasser**, SOC Analyst & Cybersecurity Instructor.
+The source of **[bnyasser.com](https://bnyasser.com/)**: a free SOC learning platform by **Bn Yasser**, SOC Analyst & Cybersecurity Instructor. It takes aspiring analysts from zero to SOC analyst with a roadmap, study notes, hands-on labs and interview prep.
 
 <p>
   <img alt="Notes" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fbnyasser.com%2Fdiagrams%2Fmeta.json&query=%24.notes&label=notes&color=2747c9&style=flat-square">
