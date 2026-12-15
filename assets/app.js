@@ -349,13 +349,13 @@
           </div>` : ''}`;
         }).join('')}
         </div></div>
-        <a class="nav-item nav-iv${onIv ? ' active' : ''}" href="?interview" title="Interview questions from the notes and real SOC interviews">${ic('qa')}<span>Interview Questions</span></a>
         ${LABS.labs.length ? `<a class="nav-item nav-labs${onLabs ? ' active' : ''}" href="labs/" title="Hands-on labs, step by step with screenshots">${ic('flask')}<span>Labs</span><span class="nc-count">${LABS.labs.length}</span></a>` : ''}
+        <a class="nav-item nav-iv${onIv ? ' active' : ''}" href="?interview" title="Interview questions from the notes and real SOC interviews">${ic('qa')}<span>Interview Questions</span></a>
         ${WRITEUPS.length ? `<a class="nav-item nav-wu${onWu ? ' active' : ''}" href="?writeups" title="Investigations and lab write-ups">${ic('pen')}<span>Write-ups</span><span class="nc-count">${WRITEUPS.length}</span></a>` : ''}
         <p class="nav-label">Explore</p>
         <a class="nav-item nav-new${onNew ? ' active' : ''}" href="?new" title="The newest and most recently updated notes">${ic('spark')}<span>What's new</span></a>
       </nav>
-      <a class="nav-me" href="whoami/" title="About the author">${avatar('sm')}<span><b>Bn Yasser</b><small>SOC Analyst &amp; Instructor</small></span>${ic('chev', 'i nm-go')}</a>`;
+`;
     navEl.querySelector('.collapse').addEventListener('click', () => {
       const c = document.body.classList.toggle('nav-collapsed');
       store.set('collapsed', c);
@@ -2274,23 +2274,23 @@ ${trail([], '<code>whoami</code>')}
     <div class="page home3">
       <section class="welcome profile reveal" id="about">
         <div class="profile-bg" aria-hidden="true"><span class="beam"></span><span class="beam b2"></span></div>
-        <div class="welcome-me">
-          ${avatar('xl')}
-          <div class="welcome-text">
-            <p class="hello">Welcome, I'm</p>
-            <h1>Bn Yasser</h1>
-            <p class="role">SOC Analyst &amp; Cybersecurity Instructor</p>
-            <p class="tagline">One free place to learn SOC: roadmap, notes, hands-on labs and interview prep.</p>
-            <p class="bio">${total} notes across four security courses, from networking basics to SANS SEC450, each with interactive diagrams and a full English version${LABS.labs.length ? ', plus hands-on labs' : ''}.</p>
+        <div class="welcome-me hero-x">
+          <div class="hx-main">
+            <p class="hx-eyebrow">${ic('shield')}Free SOC learning platform</p>
+            <h1>Become a job&#8209;ready <span class="hx-accent">SOC Analyst</span></h1>
+            <p class="hx-lead">Everything you need to land your first SOC role, in one structured path, from your first networking lesson to your first interview.</p>
             <div class="actions">
               <a class="btn primary" href="?roadmap">${ic('route')}Start the roadmap</a>
-              ${LABS.labs.length ? `<a class="btn" href="labs/">${ic('flask')}Labs</a>` : ''}
               <a class="btn btn-who" href="whoami/" title="About the author">${ic('term')}<code>whoami</code></a>
             </div>
           </div>
-          <aside class="focus-box" aria-label="What the notes cover">
-            <p class="focus-h">What I write about</p>
-            <ul>${['SIEM and detection', 'Windows and Linux logs', 'Active Directory', 'MITRE ATT&CK', 'Network traffic', 'Incident response', 'Cryptography', 'Zero Trust'].map((f, k) => `<li style="--k:${k}">${esc(f)}</li>`).join('')}</ul>
+          <aside class="hx-card" aria-label="How the platform works">
+            <p class="hx-card-h">How it works</p>
+            <ol>${[
+              ['?courses', 'layers', 'Learn', 'The concepts, from networking basics to SIEM, logs and incident response.'],
+              ['labs/', 'flask', 'Practice', 'Hands-on labs on your own virtual machines, step by step.'],
+              ['?interview', 'qa', 'Get interview&#8209;ready', 'Real SOC interview questions with clear model answers.'],
+            ].map(([href, icon, t, d], k) => `<li style="--k:${k}"><a href="${href}"><span class="hx-step">${ic(icon)}</span><span class="hx-txt"><b><em>0${k + 1}</em>${t}</b><span>${d}</span></span>${ic('chev', 'i hx-go')}</a></li>`).join('')}</ol>
           </aside>
         </div>
       </section>
