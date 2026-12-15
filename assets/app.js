@@ -349,8 +349,8 @@
           </div>` : ''}`;
         }).join('')}
         </div></div>
-        <a class="nav-item nav-iv${onIv ? ' active' : ''}" href="?interview" title="Interview questions from the notes and real SOC interviews">${ic('qa')}<span>Interview Questions</span></a>
         ${LABS.labs.length ? `<a class="nav-item nav-labs${onLabs ? ' active' : ''}" href="labs/" title="Hands-on labs, step by step with screenshots">${ic('flask')}<span>Labs</span><span class="nc-count">${LABS.labs.length}</span></a>` : ''}
+        <a class="nav-item nav-iv${onIv ? ' active' : ''}" href="?interview" title="Interview questions from the notes and real SOC interviews">${ic('qa')}<span>Interview Questions</span></a>
         ${WRITEUPS.length ? `<a class="nav-item nav-wu${onWu ? ' active' : ''}" href="?writeups" title="Investigations and lab write-ups">${ic('pen')}<span>Write-ups</span><span class="nc-count">${WRITEUPS.length}</span></a>` : ''}
         <p class="nav-label">Explore</p>
         <a class="nav-item nav-new${onNew ? ' active' : ''}" href="?new" title="The newest and most recently updated notes">${ic('spark')}<span>What's new</span></a>
@@ -2275,11 +2275,14 @@ ${trail([], '<code>whoami</code>')}
       <section class="welcome profile reveal" id="about">
         <div class="profile-bg" aria-hidden="true"><span class="beam"></span><span class="beam b2"></span></div>
         <div class="welcome-me">
-          ${avatar('xl')}
+          <a class="author" href="whoami/" title="About the author">
+            ${avatar('xl')}
+            <span class="author-name">Bn Yasser</span>
+            <span class="author-role">SOC Analyst &amp; Instructor</span>
+          </a>
           <div class="welcome-text">
             <p class="hello">Free SOC learning platform</p>
             <h1>Become a job&#8209;ready SOC Analyst</h1>
-            <p class="role">By <a href="whoami/">Bn Yasser</a>, SOC Analyst &amp; Instructor</p>
             <p class="tagline">One free place to learn SOC: roadmap, notes, hands-on labs and interview prep.</p>
             <p class="bio">${total} notes across four security courses, from networking basics to SANS SEC450, each with interactive diagrams and a full English version${LABS.labs.length ? ', plus hands-on labs' : ''}.</p>
             <div class="actions">
