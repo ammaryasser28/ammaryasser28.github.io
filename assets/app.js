@@ -322,7 +322,7 @@
     coursesWasOpen = open;
     navEl.innerHTML = `
       <div class="nav-top">
-        <a class="brand" href="./" title="Home">${V.monogram()}<span class="brand-text">Blue Team <b>Notes</b><small> by Bn Yasser</small></span></a>
+        <a class="brand" href="./" title="Home">${V.monogram()}<span class="brand-text">Bn <b>Yasser</b><small> From Zero to SOC Analyst</small></span></a>
         <button class="collapse" type="button" aria-label="Collapse the sidebar" title="Collapse the sidebar">${ic('chev')}</button>
       </div>
       <nav class="nav-scroll" aria-label="Site">
@@ -529,7 +529,7 @@
     if (!keep.length || (p.get('t') && !trackBy(p.get('t')))) return './';
     return `?${keep.map((k) => (p.get(k) ? `${k}=${encodeURIComponent(p.get(k))}` : k)).join('&')}`;
   }
-  function setTitle(s) { document.title = s ? `${s} | Bn Yasser` : 'Bn Yasser | Blue Team Notes'; }
+  function setTitle(s) { document.title = s ? `${s} | Bn Yasser` : 'Bn Yasser | From Zero to SOC Analyst'; }
 
   /* ---------- home ---------- */
   const PICKS = [
@@ -1879,7 +1879,7 @@ ${trail([], 'Interview Questions')}
     summary: 'SOC-focused cybersecurity professional with a Computer Science degree and a SOC-specialized Cybersecurity Diploma. Hands-on in security monitoring, alert triage, log analysis and incident investigation with Splunk and Wazuh SIEM, Wireshark, and Windows Security Event Logs.',
     about: [
       'I teach the SOC-track Cybersecurity Diploma as an instructor at Route Academy, build detection and response labs mapped to MITRE ATT&CK, and administer Active Directory daily in an enterprise environment.',
-      'I also built Blue Team Notes, this site: one free place where an aspiring SOC analyst follows a roadmap, learns the concepts, practises on hands-on labs, and prepares for the interview.',
+      'I also built this site, bnyasser.com: a free SOC learning platform that takes aspiring analysts from zero to SOC analyst, with a roadmap, the concepts, hands-on labs and interview prep in one place.',
     ],
     facts: [['Based in', 'Cairo, Egypt'], ['Focus', 'SOC, detection and response'], ['Languages', 'Arabic (native), English'], ['Degree', 'B.Sc. Computer Science'], ['Military service', 'Completed'], ['Open to', 'SOC Analyst L1 roles']],
     skills: [
@@ -2059,7 +2059,7 @@ ${trail([], '<code>whoami</code>')}
       ${sec('projects', 'diagram', 'Projects', 'The platform I built and run, laid out as a case study.', `
         <div class="who-cases">
           <article class="panel reveal case case-one">
-            <header class="case-head"><p class="proj-kind">Personal project · 2026 – Present</p><h3>Blue Team Notes <span class="case-url">bnyasser.com</span></h3></header>
+            <header class="case-head"><p class="proj-kind">Personal project · 2026 – Present</p><h3>Free SOC Learning Platform <span class="case-url">bnyasser.com</span></h3></header>
             <dl class="case-grid">
               <div><dt>${ic('c_target')}Goal</dt><dd>${esc('A free SOC learning platform that takes aspiring analysts from zero to job-ready in one place: follow the roadmap, learn the concepts, practise on hands-on labs, and prepare for the interview, in Arabic with English terms or in English only.')}</dd></div>
               <div><dt>${ic('tools')}What I built</dt><dd>${esc('This site: a guided roadmap from zero to job-ready (four courses in order, a hands-on labs module, then interview practice) with a “Where should I start?” check and progress tracking; study notes in Arabic and English; SOC interview questions with model answers and a timed mock-interview mode; and step-by-step hands-on labs.')}</dd></div>
@@ -3409,7 +3409,7 @@ ${trail([{ href: '?courses', label: 'Courses' }], esc(t.name))}
       route();
     })
     .catch((e) => {
-      console.error('Blue Team Notes:', e);
+      console.error('bnyasser.com:', e);
       main.innerHTML = `<div class="page"><div class="state"><h1>The notes index didn't load</h1>
         <p>Check your connection and reload the page.</p></div></div>`;
     });

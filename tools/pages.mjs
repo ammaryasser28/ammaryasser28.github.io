@@ -78,7 +78,7 @@ function page(t, n, i, all, mix, en) {
     isPartOf: { '@type': 'Course', name: t.name, url: `${SITE}/?t=${t.slug}` }, ...(n.updated ? { dateModified: n.updated } : {}), ...(n.added ? { datePublished: n.added } : {}),
   }, {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Blue Team Notes', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 1, name: 'Bn Yasser', item: `${SITE}/` },
       { '@type': 'ListItem', position: 2, name: t.name, item: `${SITE}/?t=${t.slug}` },
       { '@type': 'ListItem', position: 3, name: title, item: url },
     ],
@@ -89,12 +89,12 @@ function page(t, n, i, all, mix, en) {
     `<link rel="canonical" href="${url}">`,
     `<meta property="og:type" content="article">`,
     `<meta property="og:url" content="${url}">`,
-    `<meta property="og:title" content="${esc(title)} | Blue Team Notes">`,
+    `<meta property="og:title" content="${esc(title)} | Bn Yasser">`,
     `<meta property="og:description" content="${esc(desc)}">`,
     `<meta property="og:image" content="${img}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="${OG ? 630 : 627}">`,
-    `<meta property="og:image:alt" content="${esc(`${title}, a ${t.name} note on Blue Team Notes`)}">`,
+    `<meta property="og:image:alt" content="${esc(`${title}, a ${t.name} note on bnyasser.com`)}">`,
     `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
   ].join('\n');
   let html = shell
@@ -106,7 +106,7 @@ function page(t, n, i, all, mix, en) {
     .replace('<meta name="twitter:card"', `${head}\n<meta name="twitter:card"`);
   const article = `
     <article class="note static-note" data-c="${t.slug}">
-      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Blue Team Notes</a></li><li><a href="?t=${t.slug}">${esc(t.name)}</a></li><li aria-current="page">${esc(title)}</li></ol></nav>
+      <nav class="strail" aria-label="You are here"><ol><li><a href="./">Bn Yasser</a></li><li><a href="?t=${t.slug}">${esc(t.name)}</a></li><li aria-current="page">${esc(title)}</li></ol></nav>
       <header class="note-head"><h1>${esc(title)}</h1>
         <p class="meta">${esc(t.name)}${n.section ? ` · ${esc(n.section)}` : ''} · Note ${i + 1} of ${all.length}${n.updated ? ` · Updated <time datetime="${n.updated}">${fmtDate(n.updated)}</time>` : ''} · by <a href="whoami/">Bn Yasser</a></p>
       </header>
@@ -182,7 +182,7 @@ fs.writeFileSync(path.join(ROOT, 'whoami/ar', 'index.html'), `<!doctype html><ht
 // ---------- the preview images ----------
 const OG_INDEX = path.join(ROOT, 'og/index.json');
 const ogDone = fs.existsSync(OG_INDEX) ? JSON.parse(fs.readFileSync(OG_INDEX, 'utf8')) : {};
-const OG_VERSION = 1; // bump to redraw every image after changing the design below
+const OG_VERSION = 2; // bump to redraw every image after changing the design below
 const ogCard = (t, title, num) => `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -202,7 +202,7 @@ const ogCard = (t, title, num) => `<!doctype html><html><head><meta charset="utf
 </style></head><body><div class="grid"></div><div class="glow"></div><div class="bar"></div>
 <div class="in"><div class="top"><img src="data:image/svg+xml;base64,${fs.readFileSync(path.join(ROOT, 'assets/logo.svg')).toString('base64')}"><span class="eyebrow">${esc(t.name)} · Note ${num}</span></div>
 <h1>${esc(title)}</h1>
-<div class="foot"><span><b>Blue Team Notes</b> · by Bn Yasser</span><span class="chip">bnyasser.com</span></div></div></body></html>`;
+<div class="foot"><span><b>Bn Yasser</b> · From Zero to SOC Analyst</span><span class="chip">bnyasser.com</span></div></div></body></html>`;
 
 (async () => {
   const keep = new Set();
