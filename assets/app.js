@@ -2287,6 +2287,7 @@ ${trail([], '<code>whoami</code>')}
     }).join('');
     return `<aside class="hx-card hx-dia" aria-label="How the platform works" data-active="0">
             <p class="hx-card-h">How it works</p>
+            <div class="hx-body">
             <svg class="hx-svg" viewBox="0 22 420 330" role="group" aria-label="Learn, practice and prepare for the interview to become a job-ready SOC analyst">
               <defs><marker id="hx-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L8 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
               ${ring}${nodes}
@@ -2294,6 +2295,7 @@ ${trail([], '<code>whoami</code>')}
                 <text class="hx-core-lbl" x="${cx}" y="${cy + 10}" text-anchor="middle">JOB&#8209;READY</text><text class="hx-core-sub" x="${cx}" y="${cy + 25}" text-anchor="middle">SOC Analyst</text></g>
             </svg>
             <div class="hx-info" aria-live="polite">${hxInfo(0)}</div>
+            </div>
           </aside>`;
   }
   const hxInfo = (k) => { const n = HX[k]; return `<p class="hx-info-h"><em>0${k + 1}</em>${n.t}</p><p class="hx-info-g">${n.goal}</p><a class="hx-info-go" href="${n.href}">${n.go}${ic('chev', 'i hx-go')}</a>`; };
