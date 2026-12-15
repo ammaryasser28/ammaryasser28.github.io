@@ -2278,15 +2278,19 @@ ${trail([], '<code>whoami</code>')}
           <div class="hx-main">
             <p class="hx-eyebrow">${ic('shield')}Free SOC learning platform</p>
             <h1>Become a job&#8209;ready <span class="hx-accent">SOC Analyst</span></h1>
-            <p class="hx-lead">A structured path from networking fundamentals to SIEM, log analysis and incident response, with hands-on labs and real interview preparation.</p>
+            <p class="hx-lead">Everything you need to land your first SOC role, in one structured path, from your first networking lesson to your first interview.</p>
             <div class="actions">
               <a class="btn primary" href="?roadmap">${ic('route')}Start the roadmap</a>
               <a class="btn btn-who" href="whoami/" title="About the author">${ic('term')}<code>whoami</code></a>
             </div>
           </div>
-          <aside class="hx-card" aria-label="What you will learn">
-            <p class="hx-card-h">What you'll learn</p>
-            <ul>${['SIEM and detection', 'Windows and Linux logs', 'Active Directory', 'MITRE ATT&CK', 'Network traffic analysis', 'Incident response', 'Cryptography', 'Zero Trust'].map((f, k) => `<li style="--k:${k}">${ic('check')}<span>${esc(f)}</span></li>`).join('')}</ul>
+          <aside class="hx-card" aria-label="How the platform works">
+            <p class="hx-card-h">How it works</p>
+            <ol>${[
+              ['?courses', 'layers', 'Learn', 'The concepts, from networking basics to SIEM, logs and incident response.'],
+              ['labs/', 'flask', 'Practice', 'Hands-on labs on your own virtual machines, step by step.'],
+              ['?interview', 'qa', 'Get interview&#8209;ready', 'Real SOC interview questions with clear model answers.'],
+            ].map(([href, icon, t, d], k) => `<li style="--k:${k}"><a href="${href}"><span class="hx-step">${ic(icon)}</span><span class="hx-txt"><b><em>0${k + 1}</em>${t}</b><span>${d}</span></span>${ic('chev', 'i hx-go')}</a></li>`).join('')}</ol>
           </aside>
         </div>
       </section>
