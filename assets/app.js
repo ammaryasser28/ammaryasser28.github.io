@@ -2274,26 +2274,19 @@ ${trail([], '<code>whoami</code>')}
     <div class="page home3">
       <section class="welcome profile reveal" id="about">
         <div class="profile-bg" aria-hidden="true"><span class="beam"></span><span class="beam b2"></span></div>
-        <div class="welcome-me">
-          <a class="author" href="whoami/" title="About the author">
-            ${avatar('xl')}
-            <span class="author-name">Bn Yasser</span>
-            <span class="author-role">SOC Analyst &amp; Instructor</span>
-          </a>
-          <div class="welcome-text">
-            <p class="hello">Free SOC learning platform</p>
-            <h1>Become a job&#8209;ready SOC Analyst</h1>
-            <p class="tagline">One free place to learn SOC: roadmap, notes, hands-on labs and interview prep.</p>
-            <p class="bio">${total} notes across four security courses, from networking basics to SANS SEC450, each with interactive diagrams and a full English version${LABS.labs.length ? ', plus hands-on labs' : ''}.</p>
+        <div class="welcome-me hero-x">
+          <div class="hx-main">
+            <p class="hx-eyebrow">${ic('shield')}Free SOC learning platform</p>
+            <h1>Become a job&#8209;ready <span class="hx-accent">SOC Analyst</span></h1>
+            <p class="hx-lead">A structured path from networking fundamentals to SIEM, log analysis and incident response, with hands-on labs and real interview preparation.</p>
             <div class="actions">
               <a class="btn primary" href="?roadmap">${ic('route')}Start the roadmap</a>
-              ${LABS.labs.length ? `<a class="btn" href="labs/">${ic('flask')}Labs</a>` : ''}
               <a class="btn btn-who" href="whoami/" title="About the author">${ic('term')}<code>whoami</code></a>
             </div>
           </div>
-          <aside class="focus-box" aria-label="What the notes cover">
-            <p class="focus-h">What I write about</p>
-            <ul>${['SIEM and detection', 'Windows and Linux logs', 'Active Directory', 'MITRE ATT&CK', 'Network traffic', 'Incident response', 'Cryptography', 'Zero Trust'].map((f, k) => `<li style="--k:${k}">${esc(f)}</li>`).join('')}</ul>
+          <aside class="hx-card" aria-label="What you will learn">
+            <p class="hx-card-h">What you'll learn</p>
+            <ul>${['SIEM and detection', 'Windows and Linux logs', 'Active Directory', 'MITRE ATT&CK', 'Network traffic analysis', 'Incident response', 'Cryptography', 'Zero Trust'].map((f, k) => `<li style="--k:${k}">${ic('check')}<span>${esc(f)}</span></li>`).join('')}</ul>
           </aside>
         </div>
       </section>
