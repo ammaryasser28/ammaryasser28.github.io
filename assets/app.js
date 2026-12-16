@@ -1898,7 +1898,7 @@ ${trail([], 'Interview Questions')}
         'Mentored Cybersecurity Diploma students (SOC track) and ran weekly hands-on workshops covering the Introduction to Cybersecurity and Cybersecurity Essentials courses.',
         'Reviewed and graded student incident reports, giving feedback on evidence, indicators of compromise, and recommended mitigations.'] },
       { t: 'Senior IT Specialist', kind: '', org: 'NG University', when: 'Dec 2026 – Present', now: true, pts: [
-        'Primary IT in charge of the School of Medicine building (2A): its users, computer labs, and exams. Promoted from IT Specialist.',
+        'Primary IT in charge of the School of Medicine building: its users, computer labs, and exams. Promoted from IT Specialist.',
         'Own Kaspersky endpoint updates through Kaspersky Security Center: deploy updates across the university\'s devices and follow up on any device that misses them.',
         'Administer Active Directory user accounts, security groups, permissions, and password resets, following access control and least-privilege practices.',
         'Triage, document, and resolve user incidents and service requests through Zoho ServiceDesk Plus, escalating when needed.',
